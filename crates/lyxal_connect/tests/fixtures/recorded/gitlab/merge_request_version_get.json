@@ -1,0 +1,134 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "config": {
+    "base_url": "https://gitlab.example"
+  },
+  "input": {
+    "id": "exemple",
+    "merge_request_iid": 1,
+    "version_id": 1
+  },
+  "request": {
+    "method": "GET",
+    "path": "/api/v4/projects/exemple/merge_requests/1/versions/1",
+    "query": {},
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "id": 1,
+      "head_commit_sha": "1234abcd",
+      "base_commit_sha": "1234abcd",
+      "start_commit_sha": "1234abcd",
+      "created_at": "2022-01-31T15:10:45.080Z",
+      "merge_request_id": 1,
+      "state": "collected",
+      "real_size": "1",
+      "patch_id_sha": "1234abcd",
+      "commits": [
+        {
+          "id": "2695effb5807a22ff3d138d593fd856244e155e7",
+          "short_id": "2695effb",
+          "created_at": "2017-07-26T11:08:53.000+02:00",
+          "parent_ids": [
+            "2a4b78934375d7f53875269ffd4f45fd83a84ebe"
+          ],
+          "title": "Initial commit",
+          "message": "Initial commit",
+          "author_name": "John Smith",
+          "author_email": "john@example.com",
+          "authored_date": "2012-05-28T04:42:42-07:00",
+          "committer_name": "Jack Smith",
+          "committer_email": "jack@example.com",
+          "committed_date": "2012-05-28T04:42:42-07:00",
+          "trailers": {
+            "Merged-By": "Jane Doe janedoe@gitlab.com"
+          },
+          "extended_trailers": {
+            "Signed-off-by": [
+              "John Doe <johndoe@gitlab.com>",
+              "Jane Doe <janedoe@gitlab.com>"
+            ]
+          },
+          "web_url": "https://gitlab.example.com/janedoe/gitlab-foss/-/commit/ed899a2f4b50b4370feeea94676502b42383c746"
+        }
+      ],
+      "diffs": [
+        {
+          "diff": "@@ -71,6 +71,8 @@\\n...",
+          "collapsed": false,
+          "too_large": false,
+          "new_path": "doc/update/5.4-to-6.0.md",
+          "old_path": "doc/update/5.4-to-6.0.md",
+          "a_mode": "100755",
+          "b_mode": "100644",
+          "new_file": false,
+          "renamed_file": false,
+          "deleted_file": false,
+          "generated_file": false
+        }
+      ]
+    }
+  },
+  "output": {
+    "id": 1,
+    "head_commit_sha": "1234abcd",
+    "base_commit_sha": "1234abcd",
+    "start_commit_sha": "1234abcd",
+    "created_at": "2022-01-31T15:10:45.080Z",
+    "merge_request_id": 1,
+    "state": "collected",
+    "real_size": "1",
+    "patch_id_sha": "1234abcd",
+    "commits": [
+      {
+        "id": "2695effb5807a22ff3d138d593fd856244e155e7",
+        "short_id": "2695effb",
+        "created_at": "2017-07-26T11:08:53.000+02:00",
+        "parent_ids": [
+          "2a4b78934375d7f53875269ffd4f45fd83a84ebe"
+        ],
+        "title": "Initial commit",
+        "message": "Initial commit",
+        "author_name": "John Smith",
+        "author_email": "john@example.com",
+        "authored_date": "2012-05-28T04:42:42-07:00",
+        "committer_name": "Jack Smith",
+        "committer_email": "jack@example.com",
+        "committed_date": "2012-05-28T04:42:42-07:00",
+        "trailers": {
+          "Merged-By": "Jane Doe janedoe@gitlab.com"
+        },
+        "extended_trailers": {
+          "Signed-off-by": [
+            "John Doe <johndoe@gitlab.com>",
+            "Jane Doe <janedoe@gitlab.com>"
+          ]
+        },
+        "web_url": "https://gitlab.example.com/janedoe/gitlab-foss/-/commit/ed899a2f4b50b4370feeea94676502b42383c746"
+      }
+    ],
+    "diffs": [
+      {
+        "diff": "@@ -71,6 +71,8 @@\\n...",
+        "collapsed": false,
+        "too_large": false,
+        "new_path": "doc/update/5.4-to-6.0.md",
+        "old_path": "doc/update/5.4-to-6.0.md",
+        "a_mode": "100755",
+        "b_mode": "100644",
+        "new_file": false,
+        "renamed_file": false,
+        "deleted_file": false,
+        "generated_file": false
+      }
+    ]
+  }
+}

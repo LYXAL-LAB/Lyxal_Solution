@@ -1,0 +1,37 @@
+{
+  "connection": "oauth",
+  "scopes": [
+    "write:jira-work"
+  ],
+  "config": {
+    "cloud_id": "0b2a4c1e-0000-4000-8000-000000000001"
+  },
+  "input": {
+    "id": "exemple",
+    "category": "Design",
+    "title": "Design link",
+    "url": "https://www.atlassian.com"
+  },
+  "request": {
+    "method": "PUT",
+    "path": "/ex/jira/0b2a4c1e-0000-4000-8000-000000000001/rest/api/3/version/exemple/relatedwork",
+    "query": {},
+    "body_json": {
+      "category": "Design",
+      "title": "Design link",
+      "url": "https://www.atlassian.com"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": "{\"category\":\"Design\",\"relatedWorkId\":\"fabcdef6-7878-1234-beaf-43211234abcd\",\"title\":\"Design link\",\"url\":\"https://www.atlassian.com\"}"
+  },
+  "output": "{\"category\":\"Design\",\"relatedWorkId\":\"fabcdef6-7878-1234-beaf-43211234abcd\",\"title\":\"Design link\",\"url\":\"https://www.atlassian.com\"}"
+}

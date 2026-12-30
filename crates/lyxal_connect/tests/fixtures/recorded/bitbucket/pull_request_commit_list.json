@@ -1,0 +1,35 @@
+{
+  "connection": "oauth",
+  "scopes": [
+    "pullrequest"
+  ],
+  "input": {
+    "pull_request_id": 1,
+    "repo_slug": "exemple",
+    "workspace": "exemple"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/2.0/repositories/exemple/exemple/pullrequests/1/commits",
+    "query": {},
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "values": [],
+      "next": "https://api.bitbucket.org/2.0/page-2"
+    }
+  },
+  "output": {
+    "commits": []
+  },
+  "next": {
+    "url": "https://api.bitbucket.org/2.0/page-2"
+  }
+}

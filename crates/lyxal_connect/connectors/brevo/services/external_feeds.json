@@ -150,54 +150,6 @@
             ],
             "required": true
           },
-          "auth_type": {
-            "pipeline": [
-              {
-                "rule": "enum",
-                "options": {
-                  "allowed": [
-                    "basic",
-                    "token",
-                    "noAuth"
-                  ],
-                  "case_sensitive": true
-                }
-              }
-            ]
-          },
-          "username": {
-            "pipeline": [
-              {
-                "rule": "required_string",
-                "options": {
-                  "min_length": 1,
-                  "max_length": 4096
-                }
-              }
-            ]
-          },
-          "password": {
-            "pipeline": [
-              {
-                "rule": "required_string",
-                "options": {
-                  "min_length": 1,
-                  "max_length": 4096
-                }
-              }
-            ]
-          },
-          "token": {
-            "pipeline": [
-              {
-                "rule": "required_string",
-                "options": {
-                  "min_length": 1,
-                  "max_length": 4096
-                }
-              }
-            ]
-          },
           "max_retries": {
             "pipeline": [
               {
@@ -215,66 +167,6 @@
                 "rule": "boolean"
               }
             ]
-          },
-          "headers": {
-            "pipeline": [
-              {
-                "rule": "array_objects",
-                "options": {
-                  "allow_empty_objects": true
-                }
-              },
-              {
-                "rule": "array_length",
-                "options": {
-                  "max_length": 1000
-                }
-              },
-              {
-                "rule": "each",
-                "options": {
-                  "pipeline": [
-                    {
-                      "rule": "is_object"
-                    },
-                    {
-                      "rule": "object",
-                      "options": {
-                        "schema": {
-                          "fields": {
-                            "name": {
-                              "pipeline": [
-                                {
-                                  "rule": "required_string",
-                                  "options": {
-                                    "min_length": 1,
-                                    "max_length": 4096
-                                  }
-                                }
-                              ],
-                              "required": true
-                            },
-                            "value": {
-                              "pipeline": [
-                                {
-                                  "rule": "required_string",
-                                  "options": {
-                                    "min_length": 1,
-                                    "max_length": 4096
-                                  }
-                                }
-                              ],
-                              "required": true
-                            }
-                          },
-                          "unknown_keys": "reject"
-                        }
-                      }
-                    }
-                  ]
-                }
-              }
-            ]
           }
         },
         "unknown_keys": "reject"
@@ -288,13 +180,8 @@
           "json": {
             "name": "input.name",
             "url": "input.url",
-            "authType": "input.auth_type",
-            "username": "input.username",
-            "password": "input.password",
-            "token": "input.token",
             "maxRetries": "input.max_retries",
-            "cache": "input.cache",
-            "headers": "input.headers"
+            "cache": "input.cache"
           }
         }
       },
@@ -387,114 +274,6 @@
               }
             ]
           },
-          "auth_type": {
-            "pipeline": [
-              {
-                "rule": "enum",
-                "options": {
-                  "allowed": [
-                    "basic",
-                    "token",
-                    "noAuth"
-                  ],
-                  "case_sensitive": true
-                }
-              }
-            ]
-          },
-          "username": {
-            "pipeline": [
-              {
-                "rule": "required_string",
-                "options": {
-                  "min_length": 1,
-                  "max_length": 4096
-                }
-              }
-            ]
-          },
-          "password": {
-            "pipeline": [
-              {
-                "rule": "required_string",
-                "options": {
-                  "min_length": 1,
-                  "max_length": 4096
-                }
-              }
-            ]
-          },
-          "token": {
-            "pipeline": [
-              {
-                "rule": "required_string",
-                "options": {
-                  "min_length": 1,
-                  "max_length": 4096
-                }
-              }
-            ]
-          },
-          "headers": {
-            "pipeline": [
-              {
-                "rule": "array_objects",
-                "options": {
-                  "allow_empty_objects": true
-                }
-              },
-              {
-                "rule": "array_length",
-                "options": {
-                  "max_length": 1000
-                }
-              },
-              {
-                "rule": "each",
-                "options": {
-                  "pipeline": [
-                    {
-                      "rule": "is_object"
-                    },
-                    {
-                      "rule": "object",
-                      "options": {
-                        "schema": {
-                          "fields": {
-                            "name": {
-                              "pipeline": [
-                                {
-                                  "rule": "required_string",
-                                  "options": {
-                                    "min_length": 1,
-                                    "max_length": 4096
-                                  }
-                                }
-                              ],
-                              "required": true
-                            },
-                            "value": {
-                              "pipeline": [
-                                {
-                                  "rule": "required_string",
-                                  "options": {
-                                    "min_length": 1,
-                                    "max_length": 4096
-                                  }
-                                }
-                              ],
-                              "required": true
-                            }
-                          },
-                          "unknown_keys": "reject"
-                        }
-                      }
-                    }
-                  ]
-                }
-              }
-            ]
-          },
           "max_retries": {
             "pipeline": [
               {
@@ -526,11 +305,6 @@
           "json": {
             "name": "input.name",
             "url": "input.url",
-            "authType": "input.auth_type",
-            "username": "input.username",
-            "password": "input.password",
-            "token": "input.token",
-            "headers": "input.headers",
             "maxRetries": "input.max_retries",
             "cache": "input.cache"
           }

@@ -97,7 +97,7 @@ Services (`src/services.rs`, rendus par `runtime::start` dans `Started::services
 | `lyxal_scheduler` | Planificateur élu pour toute la base (bail `leader` du runtime, partagé avec `lyxal-server`), un exécuteur par file, sonde ; registre des handlers avec celui de `mail.maintenance` : seul un nœud de cet hôte réserve cette tâche ; les tâches `handler` de `lyxal-server` ne sont jamais réservées ici |
 | `lyxal_infra` | Fichiers SurrealQL seulement (`ManifestModule`) : `fn::infra_records_*` appelées par `fn::mail_dns_declare` et `fn::mail_dns_sync` |
 | `lyxal_i18n` | Langue et textes des invitations envoyées par courrier |
-| `lyxal_calendar` | Service DAV des agendas (§4 duodecies), worker des invitations `lyxal_calendar:calendar.scheduling` (collègues, et courrier par la file d'envoi), abonnements `mail.submission.failed` et `.bounced` (échecs) et `mail.message.received` (invitations et réponses reçues), clés « fichiers », `CalendarMaintenance` (tâche `calendar.maintenance`, toutes les 10 minutes, chevauchement `skip`) |
+| `lyxal_calendar` | Service DAV des agendas (§4 duodecies), worker des invitations `lyxal_calendar:calendar.scheduling` (collègues, et courrier par la file d'envoi), worker des rappels `lyxal_calendar:calendar.reminders` (avec `crypto.application_key`, la même que `lyxal-server`), abonnements `mail.submission.failed` et `.bounced` (échecs) et `mail.message.received` (invitations et réponses reçues), clés « fichiers », `CalendarMaintenance` (tâche `calendar.maintenance`, toutes les 10 minutes, chevauchement `skip`) |
 | `lyxal_contacts` | Service DAV des contacts (§4 duodecies), clés « fichiers », `ContactsMaintenance` (tâche `contacts.maintenance`, toutes les 10 minutes, chevauchement `skip`) |
 | `lyxal_mail` | `MailIngest` (dépôt, bucket chiffré `lyxal-mail` de chaque organisation créé sur le support `mail.storage_backend`, sans événements `storage.object.*` : `emit_events` faux, décision S14), `MailContent` (lecture), `MailMaintenance` (tâche `mail.maintenance`, toutes les 10 minutes, chevauchement `skip`), `MailHealthCheck` avec l'hôte requis `lyxal_server` (`RequiredHost`, §9), composée avec la sonde des écoutes |
 
@@ -599,6 +599,40 @@ Section `[dav]`, désactivée par défaut. Services inscrits, chacun annoncé et
   machine, 400 requêtes) : `PROPFIND` connecté, médiane 4,9 ms, 95ᵉ centile 6,9 ms (objectif : 10 ms).
   Refus : 22 ms en médiane, compte inconnu ou mauvais mot de passe, sans écart entre les deux.
 
+### Import de fichiers `.ics` et `.vcf` (sous-lot 20b)
+
+Sur le même nom, avec le même mot de passe d'application et les mêmes limites par compte. Réponses JSON au
+contrat `{ ok, data, error }`.
+
+| Demande | Réponse |
+| :--- | :--- |
+| `POST /api/v1/calendars/<agenda>/import`, `Content-Type: text/calendar` ; choix `?duplicates=skip\|replace&elsewhere=skip\|import` | `202 { import }` |
+| `POST /api/v1/contacts/<carnet>/import`, `Content-Type: text/vcard` (`text/x-vcard`, `text/directory`) ; choix `?duplicates=skip\|replace&similar=import\|skip` | `202 { import }` |
+| `GET /api/v1/imports/<import>` | état, comptes, rang et code des 100 premiers éléments signalés |
+
+`<agenda>` et `<carnet>` : dernier segment de l'adresse DAV de la personne. Le premier choix est celui par
+défaut ; leur sens est dans [`lyxal_calendar`](../../crates/lyxal_calendar/README.md#import-dun-fichier-ics)
+et [`lyxal_contacts`](../../crates/lyxal_contacts/README.md#import-dun-fichier-vcf).
+
+* **Fichier** : 20 Mio (`413`), reçu en 2 minutes (`408`), en mémoire seulement ; sa taille et 32 Mio de
+  travail sont réservés avant la lecture et rendus à la fin de l'import (`503` si le budget manque).
+* **Deux imports à la fois par nœud** (`429`, `Retry-After: 30`), un par personne et par module (`409`). Le
+  droit d'écrire est contrôlé avant de lire le corps.
+* **Worker** `lyxal_calendar:calendar.import`, pour les deux modules. À l'arrêt du nœud, le lot en cours se
+  termine et le suivi se dit `interrupted` ; après une panne, il le dit au bout de 2 minutes. Remettre le
+  même fichier reprend sans doublon.
+* **Mesures** : `imports.done`, `.interrupted`, `.failed`, `.written`, `.refused`, `.micros`,
+  `limited.imports` ; journal : issue, octets, comptes et durée. Ni nom, ni adresse, ni identifiant.
+* **Relevés** du 30 décembre 2026 (`imports::measures` : hôte non optimisé, serveur SurrealDB 3.3.4 sur la même
+  machine, très chargée ; éléments de 0,8 Kio) :
+
+| Fichier | Importé | Remis | Objectif | Mémoire de plus dans l'hôte |
+| :--- | -: | -: | -: | -: |
+| 1 000 événements | 17,7 s | 2,0 s | 20 s | 6 Mio |
+| 10 000 fiches | 174 s | 20 s | 180 s | 12 Mio (15 remis) ; objectif : 100 |
+
+### Conformité
+
 * **Conformité des agendas** : `scripts/conformance/caldav.sh`, résultats dans
   [`lyxal_calendar`](../../crates/lyxal_calendar/README.md#conformité).
 * **Conformité `litmus`** 0.13 (outil extérieur, 27 décembre 2026, magasin d'essai, TLS) : suites
@@ -784,8 +818,12 @@ installées avec le socle (hors empreinte du socle), contrôlées contre `src/er
 | `GROUPWARE_DAV_BAD_REQUEST` | Requête DAV illisible (`400`) |
 | `GROUPWARE_DAV_UNAUTHORIZED` | Connexion DAV refusée, quelle que soit la raison (`401`) |
 | `GROUPWARE_DAV_RATE_LIMITED` | Trop de requêtes DAV pour ce compte (`429`) |
-| `GROUPWARE_DAV_TOO_LARGE` | Corps de plus de 1 Mio (`413`), trop d'adresses (`403`) |
+| `GROUPWARE_DAV_TOO_LARGE` | Corps de plus de 1 Mio, ou de 20 Mio à importer (`413`), trop d'adresses (`403`) |
 | `GROUPWARE_DAV_UNAVAILABLE` | Mémoire, base ou clés indisponibles (`503`) |
+| `GROUPWARE_API_FORBIDDEN` | Import dans un agenda ou un carnet que la personne lit seulement (`403`) |
+| `GROUPWARE_API_NOT_FOUND` | Adresse de `/api/v1/` inconnue, ou hors des droits du mot de passe (`404`) |
+| `GROUPWARE_API_MEDIA_TYPE` | Type du fichier à importer absent ou refusé (`415`) |
+| `GROUPWARE_API_TIMEOUT` | Fichier à importer non reçu en 2 minutes (`408`) |
 | `GROUPWARE_JMAP_BAD_REQUEST` | Requête JMAP illisible (`400`) |
 | `GROUPWARE_JMAP_UNAUTHORIZED` | Connexion JMAP refusée, quelle que soit la raison (`401`) |
 | `GROUPWARE_JMAP_RATE_LIMITED` | Trop de requêtes JMAP pour ce compte (`429`) |

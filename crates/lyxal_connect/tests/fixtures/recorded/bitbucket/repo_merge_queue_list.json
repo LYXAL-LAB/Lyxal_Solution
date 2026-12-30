@@ -1,0 +1,51 @@
+{
+  "connection": "oauth",
+  "scopes": [
+    "repository"
+  ],
+  "input": {
+    "workspace": "exemple",
+    "repo_slug": "exemple"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/2.0/repositories/exemple/exemple/merge-queues",
+    "query": {},
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "page": 1,
+      "size": 1,
+      "pagelen": 1,
+      "values": [
+        {
+          "type": "exemple",
+          "uuid": "exemple",
+          "name": "exemple",
+          "state": "exemple"
+        }
+      ],
+      "next": "https://api.bitbucket.org/2.0/page-2"
+    }
+  },
+  "output": {
+    "merge_queues": [
+      {
+        "type": "exemple",
+        "uuid": "exemple",
+        "name": "exemple",
+        "state": "exemple"
+      }
+    ]
+  },
+  "next": {
+    "url": "https://api.bitbucket.org/2.0/page-2"
+  }
+}

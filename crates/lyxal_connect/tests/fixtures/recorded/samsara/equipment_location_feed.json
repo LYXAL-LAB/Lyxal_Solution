@@ -1,0 +1,59 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "config": {
+    "region": "eu"
+  },
+  "input": {},
+  "request": {
+    "method": "GET",
+    "path": "/fleet/equipment/locations/feed",
+    "query": {},
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": [
+        {
+          "id": "112",
+          "locations": [
+            {
+              "latitude": 122.142,
+              "longitude": -93.343,
+              "time": "2020-01-27T07:06:25Z"
+            }
+          ],
+          "name": "Crane A7"
+        }
+      ],
+      "pagination": {
+        "endCursor": "MjkY",
+        "hasNextPage": true
+      }
+    }
+  },
+  "output": {
+    "feed": [
+      {
+        "id": "112",
+        "locations": [
+          {
+            "latitude": 122.142,
+            "longitude": -93.343,
+            "time": "2020-01-27T07:06:25Z"
+          }
+        ],
+        "name": "Crane A7"
+      }
+    ]
+  },
+  "next": {
+    "after": "MjkY"
+  }
+}

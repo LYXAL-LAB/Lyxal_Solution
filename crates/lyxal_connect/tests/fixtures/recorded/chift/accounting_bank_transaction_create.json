@@ -1,0 +1,140 @@
+{
+  "connection": "static",
+  "auth_mode": "session",
+  "credentials": {
+    "parts": {
+      "account_id": "account-id-essai",
+      "client_id": "client-id-essai",
+      "client_secret": "client-secret-essai"
+    }
+  },
+  "login": {
+    "request": {
+      "method": "POST",
+      "path": "/token",
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body_json": {
+        "accountId": "account-id-essai",
+        "clientId": "client-id-essai",
+        "clientSecret": "client-secret-essai"
+      }
+    },
+    "response": {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "access_token": "jeton-session-essai",
+        "expires_in": 1800
+      }
+    }
+  },
+  "input": {
+    "consumer_id": "0190a2b4-7c1e-7d3a-9f00-1234567890ab",
+    "bank_statement_date": "2026-01-15",
+    "bank_account_id": "<accounting-bank-account-id>",
+    "currency": "EUR",
+    "external_bank_statement_id": "1234567890",
+    "opening_balance": 1000.0,
+    "items": [
+      {
+        "general_ledger_account": "<accounting-account-number>",
+        "description": "Bank charges",
+        "external_transaction_id": "TXN-2026-0001",
+        "amount": 242.0,
+        "fee_amount": 0.0,
+        "tax_amount": 0.0
+      }
+    ]
+  },
+  "request": {
+    "method": "POST",
+    "path": "/consumers/0190a2b4-7c1e-7d3a-9f00-1234567890ab/accounting/bank-transactions",
+    "query": {},
+    "body_json": {
+      "bank_statement_date": "2026-01-15",
+      "bank_account_id": "<accounting-bank-account-id>",
+      "currency": "EUR",
+      "external_bank_statement_id": "1234567890",
+      "opening_balance": 1000.0,
+      "items": [
+        {
+          "general_ledger_account": "<accounting-account-number>",
+          "description": "Bank charges",
+          "external_transaction_id": "TXN-2026-0001",
+          "amount": 242.0,
+          "fee_amount": 0.0,
+          "tax_amount": 0.0
+        }
+      ]
+    },
+    "headers": {
+      "authorization": "Bearer jeton-session-essai",
+      "content-type": "application/json"
+    },
+    "headers_present": [
+      "x-chift-client-requestid"
+    ]
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "bank_statement_date": "2026-01-15",
+      "bank_account_id": "<accounting-bank-account-id>",
+      "currency": "EUR",
+      "id": "<this-bank-statement-id>",
+      "external_bank_statement_id": "1234567890",
+      "items": [
+        {
+          "general_ledger_account": "<accounting-account-number>",
+          "description": "Bank charges",
+          "external_transaction_id": "TXN-2026-0001",
+          "amount": 242.0,
+          "fee_amount": 0.0,
+          "tax_amount": 0.0,
+          "currency_exchange_rate": 2,
+          "counterpart": {
+            "counterpart_type": "customer",
+            "id": "exemple",
+            "name": "Camille Exemple",
+            "iban": "BE00000000000000",
+            "bank_account": "0000000000"
+          },
+          "id": "<this-bank-transaction-id>"
+        }
+      ]
+    }
+  },
+  "output": {
+    "bank_statement_date": "2026-01-15",
+    "bank_account_id": "<accounting-bank-account-id>",
+    "currency": "EUR",
+    "id": "<this-bank-statement-id>",
+    "external_bank_statement_id": "1234567890",
+    "items": [
+      {
+        "general_ledger_account": "<accounting-account-number>",
+        "description": "Bank charges",
+        "external_transaction_id": "TXN-2026-0001",
+        "amount": 242.0,
+        "fee_amount": 0.0,
+        "tax_amount": 0.0,
+        "currency_exchange_rate": 2,
+        "counterpart": {
+          "counterpart_type": "customer",
+          "id": "exemple",
+          "name": "Camille Exemple",
+          "iban": "BE00000000000000",
+          "bank_account": "0000000000"
+        },
+        "id": "<this-bank-transaction-id>"
+      }
+    ]
+  }
+}

@@ -1,0 +1,55 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "config": {
+    "region": "eu"
+  },
+  "input": {},
+  "request": {
+    "method": "GET",
+    "path": "/users",
+    "query": {},
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": [
+        {
+          "authType": "default",
+          "email": "user@company.com",
+          "id": "123",
+          "name": "Camille Martin",
+          "roles": [
+            {}
+          ]
+        }
+      ],
+      "pagination": {
+        "endCursor": "MjkY",
+        "hasNextPage": true
+      }
+    }
+  },
+  "output": {
+    "users": [
+      {
+        "authType": "default",
+        "email": "user@company.com",
+        "id": "123",
+        "name": "Camille Martin",
+        "roles": [
+          {}
+        ]
+      }
+    ]
+  },
+  "next": {
+    "after": "MjkY"
+  }
+}

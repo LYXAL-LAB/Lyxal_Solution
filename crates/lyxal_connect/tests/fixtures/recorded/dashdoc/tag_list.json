@@ -1,0 +1,48 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "config": {
+    "environment": "production"
+  },
+  "input": {},
+  "request": {
+    "method": "GET",
+    "path": "/api/v4/tags/",
+    "query": {},
+    "headers": {
+      "authorization": "Token jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "count": 10,
+      "next": "https://api.dashdoc.eu/api/v4/page-2",
+      "previous": "exemple",
+      "results": [
+        {
+          "pk": 1,
+          "name": "Urgent",
+          "color": "#E5291D",
+          "tag_group_id": 1
+        }
+      ]
+    }
+  },
+  "output": {
+    "tags": [
+      {
+        "pk": 1,
+        "name": "Urgent",
+        "color": "#E5291D",
+        "tag_group_id": 1
+      }
+    ]
+  },
+  "next": {
+    "url": "https://api.dashdoc.eu/api/v4/page-2"
+  }
+}

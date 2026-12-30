@@ -162,17 +162,6 @@
                 "options": {
                   "schema": {
                     "fields": {
-                      "pin": {
-                        "pipeline": [
-                          {
-                            "rule": "required_string",
-                            "options": {
-                              "min_length": 1,
-                              "max_length": 4096
-                            }
-                          }
-                        ]
-                      },
                       "show_security_notifications": {
                         "pipeline": [
                           {
@@ -194,17 +183,6 @@
               }
             ]
           },
-          "pin": {
-            "pipeline": [
-              {
-                "rule": "required_string",
-                "options": {
-                  "min_length": 1,
-                  "max_length": 4096
-                }
-              }
-            ]
-          },
           "search_visibility": {
             "pipeline": [
               {
@@ -215,45 +193,6 @@
                     "HIDDEN"
                   ],
                   "case_sensitive": true
-                }
-              }
-            ]
-          },
-          "webhook_configuration": {
-            "pipeline": [
-              {
-                "rule": "is_object"
-              },
-              {
-                "rule": "object",
-                "options": {
-                  "schema": {
-                    "fields": {
-                      "override_callback_uri": {
-                        "pipeline": [
-                          {
-                            "rule": "url",
-                            "options": {
-                              "max_length": 2048
-                            }
-                          }
-                        ],
-                        "required": true
-                      },
-                      "verify_token": {
-                        "pipeline": [
-                          {
-                            "rule": "required_string",
-                            "options": {
-                              "min_length": 1,
-                              "max_length": 4096
-                            }
-                          }
-                        ]
-                      }
-                    },
-                    "unknown_keys": "reject"
-                  }
                 }
               }
             ]
@@ -297,9 +236,7 @@
             "connection_status": "input.connection_status",
             "webhook_url": "input.webhook_url",
             "whatsapp_business_api_data": "input.whatsapp_business_api_data",
-            "pin": "input.pin",
             "search_visibility": "input.search_visibility",
-            "webhook_configuration": "input.webhook_configuration",
             "new_display_name": "input.new_display_name",
             "username": "input.username"
           }
@@ -1124,185 +1061,6 @@
             "parent_business_or_brand": "input.parent_business_or_brand",
             "supporting_links": "input.supporting_links",
             "additional_supporting_information": "input.additional_supporting_information"
-          }
-        }
-      },
-      "errors": {
-        "style": "meta"
-      }
-    },
-    {
-      "id": "phone_number_register",
-      "effect": "write",
-      "labels": {
-        "fr": "Inscrire un numéro de téléphone",
-        "en": "Register WhatsApp Business Phone Number"
-      },
-      "input": {
-        "fields": {
-          "user_agent": {
-            "pipeline": [
-              {
-                "rule": "required_string",
-                "options": {
-                  "min_length": 1,
-                  "max_length": 4096
-                }
-              },
-              {
-                "rule": "regex",
-                "options": {
-                  "pattern": "^[a-zA-Z0-9\\-_]+\\/[0-9]+\\.[0-9]+\\.[0-9]+(;[a-zA-Z0-9\\-=\\.]+)?(\\s+[a-zA-Z0-9\\-_]+\\/[0-9\\-\\.]+)?$"
-                }
-              }
-            ]
-          },
-          "phone_number_id": {
-            "pipeline": [
-              {
-                "rule": "required_string",
-                "options": {
-                  "min_length": 1,
-                  "max_length": 4096
-                }
-              },
-              {
-                "rule": "regex",
-                "options": {
-                  "pattern": "^[0-9]+$"
-                }
-              }
-            ],
-            "required": true
-          },
-          "messaging_product": {
-            "pipeline": [
-              {
-                "rule": "enum",
-                "options": {
-                  "allowed": [
-                    "whatsapp"
-                  ],
-                  "case_sensitive": true
-                }
-              }
-            ],
-            "required": true
-          },
-          "pin": {
-            "pipeline": [
-              {
-                "rule": "required_string",
-                "options": {
-                  "min_length": 6,
-                  "max_length": 6
-                }
-              },
-              {
-                "rule": "regex",
-                "options": {
-                  "pattern": "^[0-9]{6}$"
-                }
-              }
-            ],
-            "required": true
-          },
-          "backup": {
-            "pipeline": [
-              {
-                "rule": "is_object"
-              },
-              {
-                "rule": "object",
-                "options": {
-                  "schema": {
-                    "fields": {
-                      "password": {
-                        "pipeline": [
-                          {
-                            "rule": "required_string",
-                            "options": {
-                              "min_length": 1,
-                              "max_length": 4096
-                            }
-                          }
-                        ]
-                      },
-                      "data": {
-                        "pipeline": [
-                          {
-                            "rule": "required_string",
-                            "options": {
-                              "min_length": 1,
-                              "max_length": 4096
-                            }
-                          }
-                        ]
-                      }
-                    },
-                    "unknown_keys": "reject"
-                  }
-                }
-              }
-            ]
-          },
-          "data_localization_region": {
-            "pipeline": [
-              {
-                "rule": "enum",
-                "options": {
-                  "allowed": [
-                    "AE",
-                    "AU",
-                    "BH",
-                    "BR",
-                    "CA",
-                    "CH",
-                    "DE",
-                    "GB",
-                    "ID",
-                    "IN",
-                    "JP",
-                    "KR",
-                    "SG",
-                    "ZA"
-                  ],
-                  "case_sensitive": true
-                }
-              }
-            ]
-          },
-          "meta_store_retention_minutes": {
-            "pipeline": [
-              {
-                "rule": "integer",
-                "options": {
-                  "min_value": 60,
-                  "max_value": 60
-                }
-              }
-            ]
-          }
-        },
-        "unknown_keys": "reject"
-      },
-      "http": {
-        "method": "POST",
-        "path": [
-          "v23.0",
-          "input.phone_number_id",
-          "register"
-        ],
-        "headers": {
-          "user-agent": "input.user_agent"
-        },
-        "body": {
-          "json": {
-            "messaging_product": "input.messaging_product",
-            "pin": "input.pin",
-            "backup": "input.backup",
-            "data_localization_region": "input.data_localization_region",
-            "meta_store_retention_minutes": "input.meta_store_retention_minutes"
           }
         }
       },

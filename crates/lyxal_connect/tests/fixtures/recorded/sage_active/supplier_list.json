@@ -1,0 +1,249 @@
+{
+  "connection": "oauth",
+  "scopes": [],
+  "credentials": {
+    "parts": {
+      "subscription_key": "cle-abonnement-essai"
+    }
+  },
+  "config": {
+    "region": "fr"
+  },
+  "input": {
+    "organization_id": "11111111-2222-4333-8444-555555555555"
+  },
+  "request": {
+    "method": "POST",
+    "path": "/graphql",
+    "query": {},
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "x-api-key": "cle-abonnement-essai",
+      "content-type": "application/json",
+      "x-organizationid": "11111111-2222-4333-8444-555555555555"
+    },
+    "body_json": {
+      "query": "query LyxalSupplierList($first: Int, $after: String) {\n  suppliers(first: $first, after: $after) {\n    edges {\n      node {\n        sourceType\n        id\n        socialName\n        tradeName\n        code\n        documentId\n        documentTypeId\n        countryAcronym\n        viesCode\n        vatCriterion\n        personalIncomeTax\n        taxTreatmentId\n        taxTreatment {\n          taxCode\n          description\n        }\n        transactionCategoryId\n        transactionCategory {\n          reason\n          type\n          default\n        }\n        addresses {\n          id\n          firstLine\n          secondLine\n          city\n          zipCode\n          countryId\n          countryName\n          countryIsoCodeAlpha2\n          name\n          isMainAddress\n        }\n        contacts {\n          isDefaultSupplier\n          courtesy\n          name\n          surname\n          emails {\n            emailAddress\n            usage\n          }\n          phones {\n            number\n            type\n          }\n          socialMedias {\n            link\n            name\n          }\n        }\n        paymentTermLines {\n          id\n          day\n          condition\n          payDays\n          order\n        }\n        defaultAccountingAccount {\n          code\n        }\n        defaultPurchaseAccount {\n          code\n        }\n        modificationDate\n        creationDate\n        vatNumber\n        defaultAccountingAccountId\n        businessAreaId\n        nafApeCode\n        comments\n        status\n        gdprApplied\n        gdprAppliedDate\n        disabled\n        disabledDate\n        defaultPurchaseAccountId\n        accountHolder\n        iban\n        bic\n      }\n    }\n    pageInfo {\n      hasNextPage\n      endCursor\n    }\n  }\n}",
+      "variables": {
+        "first": 100
+      },
+      "operationName": "LyxalSupplierList"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": {
+        "suppliers": {
+          "edges": [
+            {
+              "node": {
+                "sourceType": "EXEMPLE",
+                "id": "99999999-8888-4777-8666-555555555555",
+                "socialName": "EXEMPLE",
+                "tradeName": "EXEMPLE",
+                "code": "EXEMPLE",
+                "documentId": "99999999-8888-4777-8666-555555555555",
+                "documentTypeId": "99999999-8888-4777-8666-555555555555",
+                "countryAcronym": "EXEMPLE",
+                "viesCode": "EXEMPLE",
+                "vatCriterion": "EXEMPLE",
+                "personalIncomeTax": "EXEMPLE",
+                "taxTreatmentId": "99999999-8888-4777-8666-555555555555",
+                "taxTreatment": {
+                  "taxCode": "EXEMPLE",
+                  "description": "EXEMPLE"
+                },
+                "transactionCategoryId": "99999999-8888-4777-8666-555555555555",
+                "transactionCategory": {
+                  "reason": "EXEMPLE",
+                  "type": "EXEMPLE",
+                  "default": "EXEMPLE"
+                },
+                "addresses": [
+                  {
+                    "id": "99999999-8888-4777-8666-555555555555",
+                    "firstLine": "EXEMPLE",
+                    "secondLine": "EXEMPLE",
+                    "city": "EXEMPLE",
+                    "zipCode": "EXEMPLE",
+                    "countryId": "99999999-8888-4777-8666-555555555555",
+                    "countryName": "EXEMPLE",
+                    "countryIsoCodeAlpha2": "EXEMPLE",
+                    "name": "EXEMPLE",
+                    "isMainAddress": false
+                  }
+                ],
+                "contacts": [
+                  {
+                    "isDefaultSupplier": false,
+                    "courtesy": "EXEMPLE",
+                    "name": "EXEMPLE",
+                    "surname": "EXEMPLE",
+                    "emails": [
+                      {
+                        "emailAddress": "client@exemple.test",
+                        "usage": "EXEMPLE"
+                      }
+                    ],
+                    "phones": [
+                      {
+                        "number": "EXEMPLE",
+                        "type": "EXEMPLE"
+                      }
+                    ],
+                    "socialMedias": [
+                      {
+                        "link": "EXEMPLE",
+                        "name": "EXEMPLE"
+                      }
+                    ]
+                  }
+                ],
+                "paymentTermLines": [
+                  {
+                    "id": "99999999-8888-4777-8666-555555555555",
+                    "day": "EXEMPLE",
+                    "condition": "EXEMPLE",
+                    "payDays": "EXEMPLE",
+                    "order": "EXEMPLE"
+                  }
+                ],
+                "defaultAccountingAccount": {
+                  "code": "EXEMPLE"
+                },
+                "defaultPurchaseAccount": {
+                  "code": "EXEMPLE"
+                },
+                "modificationDate": "2026-01-31T00:00:00.000Z",
+                "creationDate": "2026-01-31T00:00:00.000Z",
+                "vatNumber": "EXEMPLE",
+                "defaultAccountingAccountId": "99999999-8888-4777-8666-555555555555",
+                "businessAreaId": "99999999-8888-4777-8666-555555555555",
+                "nafApeCode": "EXEMPLE",
+                "comments": "EXEMPLE",
+                "status": "EXEMPLE",
+                "gdprApplied": "EXEMPLE",
+                "gdprAppliedDate": "2026-01-31T00:00:00.000Z",
+                "disabled": false,
+                "disabledDate": "2026-01-31T00:00:00.000Z",
+                "defaultPurchaseAccountId": "99999999-8888-4777-8666-555555555555",
+                "accountHolder": "EXEMPLE",
+                "iban": "EXEMPLE",
+                "bic": "EXEMPLE"
+              }
+            }
+          ],
+          "pageInfo": {
+            "hasNextPage": false,
+            "endCursor": "curseur-exemple"
+          }
+        }
+      }
+    }
+  },
+  "output": {
+    "suppliers": [
+      {
+        "node": {
+          "sourceType": "EXEMPLE",
+          "id": "99999999-8888-4777-8666-555555555555",
+          "socialName": "EXEMPLE",
+          "tradeName": "EXEMPLE",
+          "code": "EXEMPLE",
+          "documentId": "99999999-8888-4777-8666-555555555555",
+          "documentTypeId": "99999999-8888-4777-8666-555555555555",
+          "countryAcronym": "EXEMPLE",
+          "viesCode": "EXEMPLE",
+          "vatCriterion": "EXEMPLE",
+          "personalIncomeTax": "EXEMPLE",
+          "taxTreatmentId": "99999999-8888-4777-8666-555555555555",
+          "taxTreatment": {
+            "taxCode": "EXEMPLE",
+            "description": "EXEMPLE"
+          },
+          "transactionCategoryId": "99999999-8888-4777-8666-555555555555",
+          "transactionCategory": {
+            "reason": "EXEMPLE",
+            "type": "EXEMPLE",
+            "default": "EXEMPLE"
+          },
+          "addresses": [
+            {
+              "id": "99999999-8888-4777-8666-555555555555",
+              "firstLine": "EXEMPLE",
+              "secondLine": "EXEMPLE",
+              "city": "EXEMPLE",
+              "zipCode": "EXEMPLE",
+              "countryId": "99999999-8888-4777-8666-555555555555",
+              "countryName": "EXEMPLE",
+              "countryIsoCodeAlpha2": "EXEMPLE",
+              "name": "EXEMPLE",
+              "isMainAddress": false
+            }
+          ],
+          "contacts": [
+            {
+              "isDefaultSupplier": false,
+              "courtesy": "EXEMPLE",
+              "name": "EXEMPLE",
+              "surname": "EXEMPLE",
+              "emails": [
+                {
+                  "emailAddress": "client@exemple.test",
+                  "usage": "EXEMPLE"
+                }
+              ],
+              "phones": [
+                {
+                  "number": "EXEMPLE",
+                  "type": "EXEMPLE"
+                }
+              ],
+              "socialMedias": [
+                {
+                  "link": "EXEMPLE",
+                  "name": "EXEMPLE"
+                }
+              ]
+            }
+          ],
+          "paymentTermLines": [
+            {
+              "id": "99999999-8888-4777-8666-555555555555",
+              "day": "EXEMPLE",
+              "condition": "EXEMPLE",
+              "payDays": "EXEMPLE",
+              "order": "EXEMPLE"
+            }
+          ],
+          "defaultAccountingAccount": {
+            "code": "EXEMPLE"
+          },
+          "defaultPurchaseAccount": {
+            "code": "EXEMPLE"
+          },
+          "modificationDate": "2026-01-31T00:00:00.000Z",
+          "creationDate": "2026-01-31T00:00:00.000Z",
+          "vatNumber": "EXEMPLE",
+          "defaultAccountingAccountId": "99999999-8888-4777-8666-555555555555",
+          "businessAreaId": "99999999-8888-4777-8666-555555555555",
+          "nafApeCode": "EXEMPLE",
+          "comments": "EXEMPLE",
+          "status": "EXEMPLE",
+          "gdprApplied": "EXEMPLE",
+          "gdprAppliedDate": "2026-01-31T00:00:00.000Z",
+          "disabled": false,
+          "disabledDate": "2026-01-31T00:00:00.000Z",
+          "defaultPurchaseAccountId": "99999999-8888-4777-8666-555555555555",
+          "accountHolder": "EXEMPLE",
+          "iban": "EXEMPLE",
+          "bic": "EXEMPLE"
+        }
+      }
+    ]
+  }
+}

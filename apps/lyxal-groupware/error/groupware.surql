@@ -370,12 +370,12 @@ IF !record::exists(error_definition:GROUPWARE_DAV_TOO_LARGE) THEN (
         translations: {
             fr: {
                 label: "Requête DAV trop grande",
-                description: "Le corps dépasse 1 Mio, ou la requête demande plus d'adresses que permis.",
+                description: "Le corps dépasse 1 Mio (20 Mio pour un fichier à importer), ou la requête demande plus d'adresses que permis.",
                 resolution: "Demander moins de ressources à la fois."
             },
             en: {
                 label: "DAV request too large",
-                description: "The body exceeds 1 MiB, or the request names more addresses than allowed.",
+                description: "The body exceeds 1 MiB (20 MiB for a file to import), or the request names more addresses than allowed.",
                 resolution: "Request fewer resources at once."
             }
         }
@@ -404,6 +404,114 @@ IF !record::exists(error_definition:GROUPWARE_DAV_UNAVAILABLE) THEN (
                 label: "DAV service unavailable",
                 description: "The memory reserved for connections, the database or the node keys do not allow an answer.",
                 resolution: "Check the database, the application key and limits.memory_budget_bytes; the software retries by itself."
+            }
+        }
+    }
+) END;
+
+IF !record::exists(error_definition:GROUPWARE_API_FORBIDDEN) THEN (
+    CREATE error_definition:GROUPWARE_API_FORBIDDEN CONTENT {
+        code: "GROUPWARE_API_FORBIDDEN",
+        module: "groupware",
+        domain: "api",
+        category: "authorization",
+        severity: "error",
+        message: "This collection cannot be written",
+        default_language: "fr",
+        http_status: 403,
+        retryable: false,
+        enabled: true,
+        translations: {
+            fr: {
+                label: "Écriture non permise",
+                description: "La personne lit cet agenda ou ce carnet, sans pouvoir y écrire.",
+                resolution: "Demander l'écriture à son propriétaire."
+            },
+            en: {
+                label: "Writing not allowed",
+                description: "You may read this calendar or address book, not write to it.",
+                resolution: "Ask its owner for write access."
+            }
+        }
+    }
+) END;
+
+IF !record::exists(error_definition:GROUPWARE_API_NOT_FOUND) THEN (
+    CREATE error_definition:GROUPWARE_API_NOT_FOUND CONTENT {
+        code: "GROUPWARE_API_NOT_FOUND",
+        module: "groupware",
+        domain: "api",
+        category: "not_found",
+        severity: "error",
+        message: "Unknown address",
+        default_language: "fr",
+        http_status: 404,
+        retryable: false,
+        enabled: true,
+        translations: {
+            fr: {
+                label: "Adresse inconnue",
+                description: "Aucune adresse de ce nom, ou le mot de passe d'application n'y donne pas accès.",
+                resolution: "Vérifier l'adresse et les droits du mot de passe."
+            },
+            en: {
+                label: "Unknown address",
+                description: "No such address, or the application password does not give access to it.",
+                resolution: "Check the address and the rights of the password."
+            }
+        }
+    }
+) END;
+
+IF !record::exists(error_definition:GROUPWARE_API_MEDIA_TYPE) THEN (
+    CREATE error_definition:GROUPWARE_API_MEDIA_TYPE CONTENT {
+        code: "GROUPWARE_API_MEDIA_TYPE",
+        module: "groupware",
+        domain: "api",
+        category: "validation",
+        severity: "error",
+        message: "The content type is not accepted",
+        default_language: "fr",
+        http_status: 415,
+        retryable: false,
+        enabled: true,
+        translations: {
+            fr: {
+                label: "Type de contenu refusé",
+                description: "L'en-tête Content-Type doit nommer le format du fichier.",
+                resolution: "Envoyer text/calendar pour un agenda, text/vcard pour des contacts."
+            },
+            en: {
+                label: "Content type refused",
+                description: "The Content-Type header must name the format of the file.",
+                resolution: "Send text/calendar for a calendar, text/vcard for contacts."
+            }
+        }
+    }
+) END;
+
+IF !record::exists(error_definition:GROUPWARE_API_TIMEOUT) THEN (
+    CREATE error_definition:GROUPWARE_API_TIMEOUT CONTENT {
+        code: "GROUPWARE_API_TIMEOUT",
+        module: "groupware",
+        domain: "api",
+        category: "timeout",
+        severity: "error",
+        message: "The file was not received in time",
+        default_language: "fr",
+        http_status: 408,
+        retryable: true,
+        enabled: true,
+        translations: {
+            fr: {
+                label: "Fichier non reçu à temps",
+                description: "Le fichier n'est pas arrivé en entier en deux minutes.",
+                resolution: "Le renvoyer par une connexion plus rapide, ou le couper en deux."
+            },
+            en: {
+                label: "File not received in time",
+                description: "The file was not fully received within two minutes.",
+                resolution: "Send it again over a faster connection, or split it."
             }
         }
     }

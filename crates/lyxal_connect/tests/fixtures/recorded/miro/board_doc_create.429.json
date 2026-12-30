@@ -1,0 +1,38 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "board_id": "exemple",
+    "data": {
+      "contentType": "markdown",
+      "content": "exemple"
+    }
+  },
+  "request": {
+    "method": "POST",
+    "path": "/v2/boards/exemple/docs",
+    "query": {},
+    "body_json": {
+      "data": {
+        "contentType": "markdown",
+        "content": "exemple"
+      }
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "requests": 3,
+  "response": {
+    "status": 429,
+    "headers": {
+      "content-type": "application/json",
+      "retry-after": "0"
+    },
+    "body": {
+      "code": "rate_limited"
+    }
+  },
+  "error": "CONNECT_REMOTE_RATE_LIMITED"
+}

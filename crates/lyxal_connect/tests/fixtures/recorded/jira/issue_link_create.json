@@ -1,0 +1,92 @@
+{
+  "connection": "oauth",
+  "scopes": [
+    "write:jira-work"
+  ],
+  "config": {
+    "cloud_id": "0b2a4c1e-0000-4000-8000-000000000001"
+  },
+  "input": {
+    "comment": {
+      "body": {
+        "content": [
+          {
+            "content": [
+              {
+                "text": "Linked related issue!",
+                "type": "text"
+              }
+            ],
+            "type": "paragraph"
+          }
+        ],
+        "type": "doc",
+        "version": 1
+      },
+      "visibility": {
+        "identifier": "276f955c-63d7-42c8-9520-92d01dca0625",
+        "type": "group",
+        "value": "jira-software-users"
+      }
+    },
+    "inward_issue": {
+      "key": "HSP-1"
+    },
+    "outward_issue": {
+      "key": "MKY-1"
+    },
+    "type": {
+      "name": "Duplicate"
+    }
+  },
+  "request": {
+    "method": "POST",
+    "path": "/ex/jira/0b2a4c1e-0000-4000-8000-000000000001/rest/api/3/issueLink",
+    "query": {},
+    "body_json": {
+      "comment": {
+        "body": {
+          "content": [
+            {
+              "content": [
+                {
+                  "text": "Linked related issue!",
+                  "type": "text"
+                }
+              ],
+              "type": "paragraph"
+            }
+          ],
+          "type": "doc",
+          "version": 1
+        },
+        "visibility": {
+          "identifier": "276f955c-63d7-42c8-9520-92d01dca0625",
+          "type": "group",
+          "value": "jira-software-users"
+        }
+      },
+      "inwardIssue": {
+        "key": "HSP-1"
+      },
+      "outwardIssue": {
+        "key": "MKY-1"
+      },
+      "type": {
+        "name": "Duplicate"
+      }
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 201,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {}
+  },
+  "output": {}
+}

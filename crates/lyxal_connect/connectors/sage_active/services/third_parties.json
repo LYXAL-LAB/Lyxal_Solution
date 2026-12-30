@@ -1,0 +1,5376 @@
+{
+  "operations": [
+    {
+      "id": "customer_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les clients",
+        "en": "List customers"
+      },
+      "input": {
+        "fields": {
+          "organization_id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "first": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 500
+                }
+              }
+            ],
+            "default": 100
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql"
+        ],
+        "body": {
+          "graphql": {
+            "query": "query LyxalCustomerList($first: Int, $after: String) {\n  customers(first: $first, after: $after) {\n    edges {\n      node {\n        sourceType\n        id\n        socialName\n        tradeName\n        code\n        customerType\n        documentId\n        documentTypeId\n        documentLanguage\n        eInvoicingAddressType\n        eInvoicingAddress\n        buyerReference\n        vatSubjection\n        countryAcronym\n        viesCode\n        addresses {\n          id\n          firstLine\n          secondLine\n          city\n          zipCode\n          countryId\n          countryName\n          countryIsoCodeAlpha2\n          name\n          isMainAddress\n          isDeliveryAddress\n          isDefaultDeliveryAddress\n        }\n        contacts {\n          isDefaultCustomer\n          courtesy\n          name\n          surname\n          emails {\n            emailAddress\n            usage\n          }\n          phones {\n            number\n            type\n          }\n          socialMedias {\n            link\n            name\n          }\n          isDefault\n        }\n        paymentTermLines {\n          id\n          day\n          condition\n          type\n          value\n          payDays\n          order\n        }\n        defaultAccountingAccountId\n        defaultAccountingAccount {\n          code\n          name\n        }\n        defaultPrepaymentAccountingAccountId\n        defaultPrepaymentAccountingAccount {\n          code\n          name\n        }\n        specialMention\n        modificationDate\n        creationDate\n        vatNumber\n        businessAreaId\n        nafApeCode\n        comments\n        status\n        gdprApplied\n        gdprAppliedDate\n        disabled\n        disabledDate\n        hasEquivalenceSurcharge\n        taxExemptionReasonId\n        taxExemptionReasonDescriptionId\n        salesDiscountGroupId\n        salesTariffId\n        discount\n        blockDeliveryNoteEnabled\n        blockInvoiceEnabled\n        blockOrderEnabled\n        blockQuoteEnabled\n        nonIdentifiedCustomer\n        isPreloadedEndCustomer\n        printNameOnPdf\n        accountHolder\n        iban\n        bic\n        sepaMandateReference\n        sepaSignatureDate\n        sepaSchemeType\n      }\n    }\n    pageInfo {\n      hasNextPage\n      endCursor\n    }\n  }\n}",
+            "variables": {
+              "first": "input.first"
+            },
+            "operation_name": "LyxalCustomerList"
+          }
+        },
+        "headers": {
+          "x-organizationid": "input.organization_id"
+        }
+      },
+      "pagination": {
+        "style": "graphql_cursor",
+        "field": "after",
+        "next": "/data/customers/pageInfo/endCursor",
+        "has_more": "/data/customers/pageInfo/hasNextPage"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/data/customers/edges",
+        "key": "customers"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      }
+    },
+    {
+      "id": "customer_modified_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les clients modifiés depuis une date",
+        "en": "List customers modified since a date"
+      },
+      "input": {
+        "fields": {
+          "organization_id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "modified_since": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}(T[0-9]{2}:[0-9]{2}:[0-9]{2}([.][0-9]{1,7})?(Z|[+-][0-9]{2}:[0-9]{2})?)?$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "first": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 500
+                }
+              }
+            ],
+            "default": 100
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql"
+        ],
+        "body": {
+          "graphql": {
+            "query": "query LyxalCustomerModifiedList($modified_since: DateTime!, $first: Int, $after: String) {\n  customers(where: { modificationDate: { gt: $modified_since } }, order: { modificationDate: ASC }, first: $first, after: $after) {\n    edges {\n      node {\n        sourceType\n        id\n        socialName\n        tradeName\n        code\n        customerType\n        documentId\n        documentTypeId\n        documentLanguage\n        eInvoicingAddressType\n        eInvoicingAddress\n        buyerReference\n        vatSubjection\n        countryAcronym\n        viesCode\n        addresses {\n          id\n          firstLine\n          secondLine\n          city\n          zipCode\n          countryId\n          countryName\n          countryIsoCodeAlpha2\n          name\n          isMainAddress\n          isDeliveryAddress\n          isDefaultDeliveryAddress\n        }\n        contacts {\n          isDefaultCustomer\n          courtesy\n          name\n          surname\n          emails {\n            emailAddress\n            usage\n          }\n          phones {\n            number\n            type\n          }\n          socialMedias {\n            link\n            name\n          }\n          isDefault\n        }\n        paymentTermLines {\n          id\n          day\n          condition\n          type\n          value\n          payDays\n          order\n        }\n        defaultAccountingAccountId\n        defaultAccountingAccount {\n          code\n          name\n        }\n        defaultPrepaymentAccountingAccountId\n        defaultPrepaymentAccountingAccount {\n          code\n          name\n        }\n        specialMention\n        modificationDate\n        creationDate\n        vatNumber\n        businessAreaId\n        nafApeCode\n        comments\n        status\n        gdprApplied\n        gdprAppliedDate\n        disabled\n        disabledDate\n        hasEquivalenceSurcharge\n        taxExemptionReasonId\n        taxExemptionReasonDescriptionId\n        salesDiscountGroupId\n        salesTariffId\n        discount\n        blockDeliveryNoteEnabled\n        blockInvoiceEnabled\n        blockOrderEnabled\n        blockQuoteEnabled\n        nonIdentifiedCustomer\n        isPreloadedEndCustomer\n        printNameOnPdf\n        accountHolder\n        iban\n        bic\n        sepaMandateReference\n        sepaSignatureDate\n        sepaSchemeType\n      }\n    }\n    pageInfo {\n      hasNextPage\n      endCursor\n    }\n  }\n}",
+            "variables": {
+              "modified_since": "input.modified_since",
+              "first": "input.first"
+            },
+            "operation_name": "LyxalCustomerModifiedList"
+          }
+        },
+        "headers": {
+          "x-organizationid": "input.organization_id"
+        }
+      },
+      "pagination": {
+        "style": "graphql_cursor",
+        "field": "after",
+        "next": "/data/customers/pageInfo/endCursor",
+        "has_more": "/data/customers/pageInfo/hasNextPage"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/data/customers/edges",
+        "key": "customers"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      }
+    },
+    {
+      "id": "customer_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire un client",
+        "en": "Get a customer"
+      },
+      "input": {
+        "fields": {
+          "organization_id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql"
+        ],
+        "body": {
+          "graphql": {
+            "query": "query LyxalCustomerGet($id: UUID!) {\n  customers(where: { id: { eq: $id } }) {\n    edges {\n      node {\n        sourceType\n        id\n        socialName\n        tradeName\n        code\n        customerType\n        documentId\n        documentTypeId\n        documentLanguage\n        eInvoicingAddressType\n        eInvoicingAddress\n        buyerReference\n        vatSubjection\n        countryAcronym\n        viesCode\n        addresses {\n          id\n          firstLine\n          secondLine\n          city\n          zipCode\n          countryId\n          countryName\n          countryIsoCodeAlpha2\n          name\n          isMainAddress\n          isDeliveryAddress\n          isDefaultDeliveryAddress\n        }\n        contacts {\n          isDefaultCustomer\n          courtesy\n          name\n          surname\n          emails {\n            emailAddress\n            usage\n          }\n          phones {\n            number\n            type\n          }\n          socialMedias {\n            link\n            name\n          }\n          isDefault\n        }\n        paymentTermLines {\n          id\n          day\n          condition\n          type\n          value\n          payDays\n          order\n        }\n        defaultAccountingAccountId\n        defaultAccountingAccount {\n          code\n          name\n        }\n        defaultPrepaymentAccountingAccountId\n        defaultPrepaymentAccountingAccount {\n          code\n          name\n        }\n        specialMention\n        modificationDate\n        creationDate\n        vatNumber\n        businessAreaId\n        nafApeCode\n        comments\n        status\n        gdprApplied\n        gdprAppliedDate\n        disabled\n        disabledDate\n        hasEquivalenceSurcharge\n        taxExemptionReasonId\n        taxExemptionReasonDescriptionId\n        salesDiscountGroupId\n        salesTariffId\n        discount\n        blockDeliveryNoteEnabled\n        blockInvoiceEnabled\n        blockOrderEnabled\n        blockQuoteEnabled\n        nonIdentifiedCustomer\n        isPreloadedEndCustomer\n        printNameOnPdf\n        accountHolder\n        iban\n        bic\n        sepaMandateReference\n        sepaSignatureDate\n        sepaSchemeType\n      }\n    }\n  }\n}",
+            "variables": {
+              "id": "input.id"
+            },
+            "operation_name": "LyxalCustomerGet"
+          }
+        },
+        "headers": {
+          "x-organizationid": "input.organization_id"
+        }
+      },
+      "output": {
+        "pointer": "/data/customers/edges/0/node"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      }
+    },
+    {
+      "id": "customer_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Créer un client",
+        "en": "Create a customer"
+      },
+      "input": {
+        "fields": {
+          "organization_id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "code": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 17
+                }
+              }
+            ]
+          },
+          "social_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 70
+                }
+              }
+            ],
+            "required": true
+          },
+          "trade_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 70
+                }
+              }
+            ]
+          },
+          "country_acronym": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 2
+                }
+              }
+            ]
+          },
+          "document_type_id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ]
+          },
+          "document_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 25
+                }
+              }
+            ]
+          },
+          "vat_number": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 25
+                }
+              }
+            ]
+          },
+          "default_accounting_account_id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ]
+          },
+          "business_area_id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ]
+          },
+          "naf_ape_code": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 7
+                }
+              }
+            ]
+          },
+          "comments": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 2000
+                }
+              }
+            ]
+          },
+          "gdpr_applied": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "gdpr_applied_date": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}(T[0-9]{2}:[0-9]{2}:[0-9]{2}([.][0-9]{1,7})?(Z|[+-][0-9]{2}:[0-9]{2})?)?$"
+                }
+              }
+            ]
+          },
+          "disabled": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "disabled_date": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}(T[0-9]{2}:[0-9]{2}:[0-9]{2}([.][0-9]{1,7})?(Z|[+-][0-9]{2}:[0-9]{2})?)?$"
+                }
+              }
+            ]
+          },
+          "addresses": {
+            "pipeline": [
+              {
+                "rule": "array_objects",
+                "options": {
+                  "allow_empty_objects": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 500
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "is_object"
+                    },
+                    {
+                      "rule": "object",
+                      "options": {
+                        "schema": {
+                          "fields": {
+                            "countryId": {
+                              "pipeline": [
+                                {
+                                  "rule": "regex",
+                                  "options": {
+                                    "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                                  }
+                                }
+                              ]
+                            },
+                            "countryIsoCodeAlpha2": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 2
+                                  }
+                                }
+                              ]
+                            },
+                            "name": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 50
+                                  }
+                                }
+                              ]
+                            },
+                            "firstLine": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 35
+                                  }
+                                }
+                              ]
+                            },
+                            "secondLine": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 35
+                                  }
+                                }
+                              ]
+                            },
+                            "city": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 35
+                                  }
+                                }
+                              ]
+                            },
+                            "zipCode": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 9
+                                  }
+                                }
+                              ]
+                            },
+                            "province": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 25
+                                  }
+                                }
+                              ]
+                            },
+                            "isDefaultDeliveryAddress": {
+                              "pipeline": [
+                                {
+                                  "rule": "boolean"
+                                }
+                              ]
+                            }
+                          },
+                          "unknown_keys": "reject"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            ],
+            "required": true
+          },
+          "contacts": {
+            "pipeline": [
+              {
+                "rule": "array_objects",
+                "options": {
+                  "allow_empty_objects": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 500
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "is_object"
+                    },
+                    {
+                      "rule": "object",
+                      "options": {
+                        "schema": {
+                          "fields": {
+                            "isDefault": {
+                              "pipeline": [
+                                {
+                                  "rule": "boolean"
+                                }
+                              ]
+                            },
+                            "courtesy": {
+                              "pipeline": [
+                                {
+                                  "rule": "enum",
+                                  "options": {
+                                    "allowed": [
+                                      "NONE",
+                                      "BLANK",
+                                      "MISS",
+                                      "MR"
+                                    ],
+                                    "case_sensitive": true
+                                  }
+                                }
+                              ]
+                            },
+                            "name": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 35
+                                  }
+                                }
+                              ]
+                            },
+                            "surname": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 35
+                                  }
+                                }
+                              ]
+                            },
+                            "jobName": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 35
+                                  }
+                                }
+                              ]
+                            },
+                            "jobAreaId": {
+                              "pipeline": [
+                                {
+                                  "rule": "regex",
+                                  "options": {
+                                    "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                                  }
+                                }
+                              ]
+                            },
+                            "emails": {
+                              "pipeline": [
+                                {
+                                  "rule": "array_objects",
+                                  "options": {
+                                    "allow_empty_objects": true
+                                  }
+                                },
+                                {
+                                  "rule": "array_length",
+                                  "options": {
+                                    "max_length": 500
+                                  }
+                                },
+                                {
+                                  "rule": "each",
+                                  "options": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "is_object"
+                                      },
+                                      {
+                                        "rule": "max_serialized_length",
+                                        "options": {
+                                          "max_length": 65536
+                                        }
+                                      }
+                                    ]
+                                  }
+                                }
+                              ]
+                            },
+                            "phones": {
+                              "pipeline": [
+                                {
+                                  "rule": "array_objects",
+                                  "options": {
+                                    "allow_empty_objects": true
+                                  }
+                                },
+                                {
+                                  "rule": "array_length",
+                                  "options": {
+                                    "max_length": 500
+                                  }
+                                },
+                                {
+                                  "rule": "each",
+                                  "options": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "is_object"
+                                      },
+                                      {
+                                        "rule": "max_serialized_length",
+                                        "options": {
+                                          "max_length": 65536
+                                        }
+                                      }
+                                    ]
+                                  }
+                                }
+                              ]
+                            },
+                            "socialMedias": {
+                              "pipeline": [
+                                {
+                                  "rule": "array_objects",
+                                  "options": {
+                                    "allow_empty_objects": true
+                                  }
+                                },
+                                {
+                                  "rule": "array_length",
+                                  "options": {
+                                    "max_length": 500
+                                  }
+                                },
+                                {
+                                  "rule": "each",
+                                  "options": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "is_object"
+                                      },
+                                      {
+                                        "rule": "max_serialized_length",
+                                        "options": {
+                                          "max_length": 65536
+                                        }
+                                      }
+                                    ]
+                                  }
+                                }
+                              ]
+                            },
+                            "isDefaultCustomer": {
+                              "pipeline": [
+                                {
+                                  "rule": "boolean"
+                                }
+                              ]
+                            }
+                          },
+                          "unknown_keys": "reject"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "payment_term_lines": {
+            "pipeline": [
+              {
+                "rule": "array_objects",
+                "options": {
+                  "allow_empty_objects": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 500
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "is_object"
+                    },
+                    {
+                      "rule": "object",
+                      "options": {
+                        "schema": {
+                          "fields": {
+                            "order": {
+                              "pipeline": [
+                                {
+                                  "rule": "integer"
+                                }
+                              ]
+                            },
+                            "paymentMeanId": {
+                              "pipeline": [
+                                {
+                                  "rule": "regex",
+                                  "options": {
+                                    "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                                  }
+                                }
+                              ]
+                            },
+                            "type": {
+                              "pipeline": [
+                                {
+                                  "rule": "enum",
+                                  "options": {
+                                    "allowed": [
+                                      "NONE",
+                                      "FIXED_AMOUNT",
+                                      "PERCENTAGE",
+                                      "REMAINING_AMOUNT"
+                                    ],
+                                    "case_sensitive": true
+                                  }
+                                }
+                              ]
+                            },
+                            "value": {
+                              "pipeline": [
+                                {
+                                  "rule": "number"
+                                }
+                              ]
+                            },
+                            "condition": {
+                              "pipeline": [
+                                {
+                                  "rule": "enum",
+                                  "options": {
+                                    "allowed": [
+                                      "NONE",
+                                      "DAY_OF_PAYMENT",
+                                      "END_OF_MONTH"
+                                    ],
+                                    "case_sensitive": true
+                                  }
+                                }
+                              ]
+                            },
+                            "day": {
+                              "pipeline": [
+                                {
+                                  "rule": "integer"
+                                }
+                              ]
+                            },
+                            "payDays": {
+                              "pipeline": [
+                                {
+                                  "rule": "array_length",
+                                  "options": {
+                                    "max_length": 500
+                                  }
+                                },
+                                {
+                                  "rule": "each",
+                                  "options": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "integer"
+                                      }
+                                    ]
+                                  }
+                                }
+                              ]
+                            }
+                          },
+                          "unknown_keys": "reject"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "customer_type": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "BUSINESS",
+                    "INDIVIDUAL"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "has_equivalence_surcharge": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "vat_subjection": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "NOT_SPECIFIED",
+                    "EXEMPT",
+                    "PRODUCT"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "tax_exemption_reason_id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ]
+          },
+          "tax_exemption_reason_description_id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ]
+          },
+          "special_mention": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 250
+                }
+              }
+            ]
+          },
+          "document_language": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "ENGLISH",
+                    "FRENCH",
+                    "GERMAN",
+                    "PORTUGUESE",
+                    "SPANISH"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "e_invoicing_address_type": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 10000
+                }
+              }
+            ]
+          },
+          "e_invoicing_address": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 10000
+                }
+              }
+            ]
+          },
+          "buyer_reference": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 10000
+                }
+              }
+            ]
+          },
+          "sales_discount_group_id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ]
+          },
+          "sales_tariff_id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ]
+          },
+          "discount": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ]
+          },
+          "block_delivery_note_enabled": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "block_invoice_enabled": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "block_order_enabled": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "non_identified_customer": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "print_name_on_pdf": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "account_holder": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 70
+                }
+              }
+            ]
+          },
+          "iban": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 34
+                }
+              }
+            ]
+          },
+          "bic": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 11
+                }
+              }
+            ]
+          },
+          "sepa_mandate_reference": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 35
+                }
+              }
+            ]
+          },
+          "sepa_signature_date": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}(T[0-9]{2}:[0-9]{2}:[0-9]{2}([.][0-9]{1,7})?(Z|[+-][0-9]{2}:[0-9]{2})?)?$"
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql"
+        ],
+        "body": {
+          "graphql": {
+            "query": "mutation LyxalCustomerCreate($input: CustomerCreateGLDtoInput!) {\n  createCustomer(input: $input) {\n    id\n    code\n  }\n}",
+            "variables": {
+              "input": {
+                "code": "input.code",
+                "socialName": "input.social_name",
+                "tradeName": "input.trade_name",
+                "countryAcronym": "input.country_acronym",
+                "documentTypeId": "input.document_type_id",
+                "documentId": "input.document_id",
+                "vatNumber": "input.vat_number",
+                "defaultAccountingAccountId": "input.default_accounting_account_id",
+                "businessAreaId": "input.business_area_id",
+                "nafApeCode": "input.naf_ape_code",
+                "comments": "input.comments",
+                "gdprApplied": "input.gdpr_applied",
+                "gdprAppliedDate": "input.gdpr_applied_date",
+                "disabled": "input.disabled",
+                "disabledDate": "input.disabled_date",
+                "addresses": "input.addresses",
+                "contacts": "input.contacts",
+                "paymentTermLines": "input.payment_term_lines",
+                "customerType": "input.customer_type",
+                "hasEquivalenceSurcharge": "input.has_equivalence_surcharge",
+                "vatSubjection": "input.vat_subjection",
+                "taxExemptionReasonId": "input.tax_exemption_reason_id",
+                "taxExemptionReasonDescriptionId": "input.tax_exemption_reason_description_id",
+                "specialMention": "input.special_mention",
+                "documentLanguage": "input.document_language",
+                "eInvoicingAddressType": "input.e_invoicing_address_type",
+                "eInvoicingAddress": "input.e_invoicing_address",
+                "buyerReference": "input.buyer_reference",
+                "salesDiscountGroupId": "input.sales_discount_group_id",
+                "salesTariffId": "input.sales_tariff_id",
+                "discount": "input.discount",
+                "blockDeliveryNoteEnabled": "input.block_delivery_note_enabled",
+                "blockInvoiceEnabled": "input.block_invoice_enabled",
+                "blockOrderEnabled": "input.block_order_enabled",
+                "nonIdentifiedCustomer": "input.non_identified_customer",
+                "printNameOnPdf": "input.print_name_on_pdf",
+                "accountHolder": "input.account_holder",
+                "iban": "input.iban",
+                "bic": "input.bic",
+                "sepaMandateReference": "input.sepa_mandate_reference",
+                "sepaSignatureDate": "input.sepa_signature_date"
+              }
+            },
+            "operation_name": "LyxalCustomerCreate"
+          }
+        },
+        "headers": {
+          "x-organizationid": "input.organization_id"
+        }
+      },
+      "output": {
+        "pointer": "/data/createCustomer"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      }
+    },
+    {
+      "id": "customer_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier un client",
+        "en": "Update a customer"
+      },
+      "input": {
+        "fields": {
+          "organization_id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "code": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 17
+                }
+              }
+            ]
+          },
+          "social_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 70
+                }
+              }
+            ]
+          },
+          "trade_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 70
+                }
+              }
+            ]
+          },
+          "country_acronym": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 2
+                }
+              }
+            ]
+          },
+          "document_type_id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ]
+          },
+          "document_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 25
+                }
+              }
+            ]
+          },
+          "vat_number": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 25
+                }
+              }
+            ]
+          },
+          "default_accounting_account_id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ]
+          },
+          "business_area_id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ]
+          },
+          "naf_ape_code": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 7
+                }
+              }
+            ]
+          },
+          "comments": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 2000
+                }
+              }
+            ]
+          },
+          "gdpr_applied": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "gdpr_applied_date": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}(T[0-9]{2}:[0-9]{2}:[0-9]{2}([.][0-9]{1,7})?(Z|[+-][0-9]{2}:[0-9]{2})?)?$"
+                }
+              }
+            ]
+          },
+          "disabled": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "disabled_date": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}(T[0-9]{2}:[0-9]{2}:[0-9]{2}([.][0-9]{1,7})?(Z|[+-][0-9]{2}:[0-9]{2})?)?$"
+                }
+              }
+            ]
+          },
+          "addresses": {
+            "pipeline": [
+              {
+                "rule": "array_objects",
+                "options": {
+                  "allow_empty_objects": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 500
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "is_object"
+                    },
+                    {
+                      "rule": "max_serialized_length",
+                      "options": {
+                        "max_length": 65536
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "contacts": {
+            "pipeline": [
+              {
+                "rule": "array_objects",
+                "options": {
+                  "allow_empty_objects": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 500
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "is_object"
+                    },
+                    {
+                      "rule": "max_serialized_length",
+                      "options": {
+                        "max_length": 65536
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "payment_term_lines": {
+            "pipeline": [
+              {
+                "rule": "array_objects",
+                "options": {
+                  "allow_empty_objects": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 500
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "is_object"
+                    },
+                    {
+                      "rule": "max_serialized_length",
+                      "options": {
+                        "max_length": 65536
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "customer_type": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "BUSINESS",
+                    "INDIVIDUAL"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "has_equivalence_surcharge": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "vat_subjection": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "NOT_SPECIFIED",
+                    "EXEMPT",
+                    "PRODUCT"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "tax_exemption_reason_id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ]
+          },
+          "tax_exemption_reason_description_id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ]
+          },
+          "special_mention": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 250
+                }
+              }
+            ]
+          },
+          "document_language": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "ENGLISH",
+                    "FRENCH",
+                    "GERMAN",
+                    "PORTUGUESE",
+                    "SPANISH"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "e_invoicing_address_type": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 10000
+                }
+              }
+            ]
+          },
+          "e_invoicing_address": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 10000
+                }
+              }
+            ]
+          },
+          "buyer_reference": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 10000
+                }
+              }
+            ]
+          },
+          "sales_discount_group_id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ]
+          },
+          "sales_tariff_id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ]
+          },
+          "discount": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ]
+          },
+          "block_delivery_note_enabled": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "block_invoice_enabled": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "block_order_enabled": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "non_identified_customer": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "print_name_on_pdf": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "account_holder": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 70
+                }
+              }
+            ]
+          },
+          "iban": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 34
+                }
+              }
+            ]
+          },
+          "bic": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 11
+                }
+              }
+            ]
+          },
+          "sepa_mandate_reference": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 35
+                }
+              }
+            ]
+          },
+          "sepa_signature_date": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}(T[0-9]{2}:[0-9]{2}:[0-9]{2}([.][0-9]{1,7})?(Z|[+-][0-9]{2}:[0-9]{2})?)?$"
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql"
+        ],
+        "body": {
+          "graphql": {
+            "query": "mutation LyxalCustomerUpdate($input: CustomerUpdateGLDtoInput!) {\n  updateCustomer(input: $input) {\n    id\n  }\n}",
+            "variables": {
+              "input": {
+                "id": "input.id",
+                "code": "input.code",
+                "socialName": "input.social_name",
+                "tradeName": "input.trade_name",
+                "countryAcronym": "input.country_acronym",
+                "documentTypeId": "input.document_type_id",
+                "documentId": "input.document_id",
+                "vatNumber": "input.vat_number",
+                "defaultAccountingAccountId": "input.default_accounting_account_id",
+                "businessAreaId": "input.business_area_id",
+                "nafApeCode": "input.naf_ape_code",
+                "comments": "input.comments",
+                "gdprApplied": "input.gdpr_applied",
+                "gdprAppliedDate": "input.gdpr_applied_date",
+                "disabled": "input.disabled",
+                "disabledDate": "input.disabled_date",
+                "addresses": "input.addresses",
+                "contacts": "input.contacts",
+                "paymentTermLines": "input.payment_term_lines",
+                "customerType": "input.customer_type",
+                "hasEquivalenceSurcharge": "input.has_equivalence_surcharge",
+                "vatSubjection": "input.vat_subjection",
+                "taxExemptionReasonId": "input.tax_exemption_reason_id",
+                "taxExemptionReasonDescriptionId": "input.tax_exemption_reason_description_id",
+                "specialMention": "input.special_mention",
+                "documentLanguage": "input.document_language",
+                "eInvoicingAddressType": "input.e_invoicing_address_type",
+                "eInvoicingAddress": "input.e_invoicing_address",
+                "buyerReference": "input.buyer_reference",
+                "salesDiscountGroupId": "input.sales_discount_group_id",
+                "salesTariffId": "input.sales_tariff_id",
+                "discount": "input.discount",
+                "blockDeliveryNoteEnabled": "input.block_delivery_note_enabled",
+                "blockInvoiceEnabled": "input.block_invoice_enabled",
+                "blockOrderEnabled": "input.block_order_enabled",
+                "nonIdentifiedCustomer": "input.non_identified_customer",
+                "printNameOnPdf": "input.print_name_on_pdf",
+                "accountHolder": "input.account_holder",
+                "iban": "input.iban",
+                "bic": "input.bic",
+                "sepaMandateReference": "input.sepa_mandate_reference",
+                "sepaSignatureDate": "input.sepa_signature_date"
+              }
+            },
+            "operation_name": "LyxalCustomerUpdate"
+          }
+        },
+        "headers": {
+          "x-organizationid": "input.organization_id"
+        }
+      },
+      "output": {
+        "pointer": "/data/updateCustomer"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      }
+    },
+    {
+      "id": "customer_delete",
+      "effect": "write",
+      "labels": {
+        "fr": "Supprimer un client",
+        "en": "Delete a customer"
+      },
+      "input": {
+        "fields": {
+          "organization_id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql"
+        ],
+        "body": {
+          "graphql": {
+            "query": "mutation LyxalCustomerDelete($input: CustomerDeleteGLDtoInput!) {\n  deleteCustomer(input: $input) {\n    id\n  }\n}",
+            "variables": {
+              "input": {
+                "id": "input.id"
+              }
+            },
+            "operation_name": "LyxalCustomerDelete"
+          }
+        },
+        "headers": {
+          "x-organizationid": "input.organization_id"
+        }
+      },
+      "output": {
+        "pointer": "/data/deleteCustomer"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      }
+    },
+    {
+      "id": "supplier_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les fournisseurs",
+        "en": "List suppliers"
+      },
+      "input": {
+        "fields": {
+          "organization_id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "first": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 500
+                }
+              }
+            ],
+            "default": 100
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql"
+        ],
+        "body": {
+          "graphql": {
+            "query": "query LyxalSupplierList($first: Int, $after: String) {\n  suppliers(first: $first, after: $after) {\n    edges {\n      node {\n        sourceType\n        id\n        socialName\n        tradeName\n        code\n        documentId\n        documentTypeId\n        countryAcronym\n        viesCode\n        vatCriterion\n        personalIncomeTax\n        taxTreatmentId\n        taxTreatment {\n          taxCode\n          description\n        }\n        transactionCategoryId\n        transactionCategory {\n          reason\n          type\n          default\n        }\n        addresses {\n          id\n          firstLine\n          secondLine\n          city\n          zipCode\n          countryId\n          countryName\n          countryIsoCodeAlpha2\n          name\n          isMainAddress\n        }\n        contacts {\n          isDefaultSupplier\n          courtesy\n          name\n          surname\n          emails {\n            emailAddress\n            usage\n          }\n          phones {\n            number\n            type\n          }\n          socialMedias {\n            link\n            name\n          }\n        }\n        paymentTermLines {\n          id\n          day\n          condition\n          payDays\n          order\n        }\n        defaultAccountingAccount {\n          code\n        }\n        defaultPurchaseAccount {\n          code\n        }\n        modificationDate\n        creationDate\n        vatNumber\n        defaultAccountingAccountId\n        businessAreaId\n        nafApeCode\n        comments\n        status\n        gdprApplied\n        gdprAppliedDate\n        disabled\n        disabledDate\n        defaultPurchaseAccountId\n        accountHolder\n        iban\n        bic\n      }\n    }\n    pageInfo {\n      hasNextPage\n      endCursor\n    }\n  }\n}",
+            "variables": {
+              "first": "input.first"
+            },
+            "operation_name": "LyxalSupplierList"
+          }
+        },
+        "headers": {
+          "x-organizationid": "input.organization_id"
+        }
+      },
+      "pagination": {
+        "style": "graphql_cursor",
+        "field": "after",
+        "next": "/data/suppliers/pageInfo/endCursor",
+        "has_more": "/data/suppliers/pageInfo/hasNextPage"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/data/suppliers/edges",
+        "key": "suppliers"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      }
+    },
+    {
+      "id": "supplier_modified_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les fournisseurs modifiés depuis une date",
+        "en": "List suppliers modified since a date"
+      },
+      "input": {
+        "fields": {
+          "organization_id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "modified_since": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}(T[0-9]{2}:[0-9]{2}:[0-9]{2}([.][0-9]{1,7})?(Z|[+-][0-9]{2}:[0-9]{2})?)?$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "first": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 500
+                }
+              }
+            ],
+            "default": 100
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql"
+        ],
+        "body": {
+          "graphql": {
+            "query": "query LyxalSupplierModifiedList($modified_since: DateTime!, $first: Int, $after: String) {\n  suppliers(where: { modificationDate: { gt: $modified_since } }, order: { modificationDate: ASC }, first: $first, after: $after) {\n    edges {\n      node {\n        sourceType\n        id\n        socialName\n        tradeName\n        code\n        documentId\n        documentTypeId\n        countryAcronym\n        viesCode\n        vatCriterion\n        personalIncomeTax\n        taxTreatmentId\n        taxTreatment {\n          taxCode\n          description\n        }\n        transactionCategoryId\n        transactionCategory {\n          reason\n          type\n          default\n        }\n        addresses {\n          id\n          firstLine\n          secondLine\n          city\n          zipCode\n          countryId\n          countryName\n          countryIsoCodeAlpha2\n          name\n          isMainAddress\n        }\n        contacts {\n          isDefaultSupplier\n          courtesy\n          name\n          surname\n          emails {\n            emailAddress\n            usage\n          }\n          phones {\n            number\n            type\n          }\n          socialMedias {\n            link\n            name\n          }\n        }\n        paymentTermLines {\n          id\n          day\n          condition\n          payDays\n          order\n        }\n        defaultAccountingAccount {\n          code\n        }\n        defaultPurchaseAccount {\n          code\n        }\n        modificationDate\n        creationDate\n        vatNumber\n        defaultAccountingAccountId\n        businessAreaId\n        nafApeCode\n        comments\n        status\n        gdprApplied\n        gdprAppliedDate\n        disabled\n        disabledDate\n        defaultPurchaseAccountId\n        accountHolder\n        iban\n        bic\n      }\n    }\n    pageInfo {\n      hasNextPage\n      endCursor\n    }\n  }\n}",
+            "variables": {
+              "modified_since": "input.modified_since",
+              "first": "input.first"
+            },
+            "operation_name": "LyxalSupplierModifiedList"
+          }
+        },
+        "headers": {
+          "x-organizationid": "input.organization_id"
+        }
+      },
+      "pagination": {
+        "style": "graphql_cursor",
+        "field": "after",
+        "next": "/data/suppliers/pageInfo/endCursor",
+        "has_more": "/data/suppliers/pageInfo/hasNextPage"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/data/suppliers/edges",
+        "key": "suppliers"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      }
+    },
+    {
+      "id": "supplier_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire un fournisseur",
+        "en": "Get a supplier"
+      },
+      "input": {
+        "fields": {
+          "organization_id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql"
+        ],
+        "body": {
+          "graphql": {
+            "query": "query LyxalSupplierGet($id: UUID!) {\n  suppliers(where: { id: { eq: $id } }) {\n    edges {\n      node {\n        sourceType\n        id\n        socialName\n        tradeName\n        code\n        documentId\n        documentTypeId\n        countryAcronym\n        viesCode\n        vatCriterion\n        personalIncomeTax\n        taxTreatmentId\n        taxTreatment {\n          taxCode\n          description\n        }\n        transactionCategoryId\n        transactionCategory {\n          reason\n          type\n          default\n        }\n        addresses {\n          id\n          firstLine\n          secondLine\n          city\n          zipCode\n          countryId\n          countryName\n          countryIsoCodeAlpha2\n          name\n          isMainAddress\n        }\n        contacts {\n          isDefaultSupplier\n          courtesy\n          name\n          surname\n          emails {\n            emailAddress\n            usage\n          }\n          phones {\n            number\n            type\n          }\n          socialMedias {\n            link\n            name\n          }\n        }\n        paymentTermLines {\n          id\n          day\n          condition\n          payDays\n          order\n        }\n        defaultAccountingAccount {\n          code\n        }\n        defaultPurchaseAccount {\n          code\n        }\n        modificationDate\n        creationDate\n        vatNumber\n        defaultAccountingAccountId\n        businessAreaId\n        nafApeCode\n        comments\n        status\n        gdprApplied\n        gdprAppliedDate\n        disabled\n        disabledDate\n        defaultPurchaseAccountId\n        accountHolder\n        iban\n        bic\n      }\n    }\n  }\n}",
+            "variables": {
+              "id": "input.id"
+            },
+            "operation_name": "LyxalSupplierGet"
+          }
+        },
+        "headers": {
+          "x-organizationid": "input.organization_id"
+        }
+      },
+      "output": {
+        "pointer": "/data/suppliers/edges/0/node"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      }
+    },
+    {
+      "id": "supplier_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Créer un fournisseur",
+        "en": "Create a supplier"
+      },
+      "input": {
+        "fields": {
+          "organization_id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "code": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 17
+                }
+              }
+            ]
+          },
+          "social_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 70
+                }
+              }
+            ],
+            "required": true
+          },
+          "trade_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 70
+                }
+              }
+            ]
+          },
+          "country_acronym": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 2
+                }
+              }
+            ]
+          },
+          "document_type_id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ]
+          },
+          "document_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 25
+                }
+              }
+            ]
+          },
+          "vat_number": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 25
+                }
+              }
+            ]
+          },
+          "default_accounting_account_id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ]
+          },
+          "business_area_id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ]
+          },
+          "naf_ape_code": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 7
+                }
+              }
+            ]
+          },
+          "comments": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 2000
+                }
+              }
+            ]
+          },
+          "gdpr_applied": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "gdpr_applied_date": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}(T[0-9]{2}:[0-9]{2}:[0-9]{2}([.][0-9]{1,7})?(Z|[+-][0-9]{2}:[0-9]{2})?)?$"
+                }
+              }
+            ]
+          },
+          "disabled": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "disabled_date": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}(T[0-9]{2}:[0-9]{2}:[0-9]{2}([.][0-9]{1,7})?(Z|[+-][0-9]{2}:[0-9]{2})?)?$"
+                }
+              }
+            ]
+          },
+          "addresses": {
+            "pipeline": [
+              {
+                "rule": "array_objects",
+                "options": {
+                  "allow_empty_objects": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 500
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "is_object"
+                    },
+                    {
+                      "rule": "object",
+                      "options": {
+                        "schema": {
+                          "fields": {
+                            "countryId": {
+                              "pipeline": [
+                                {
+                                  "rule": "regex",
+                                  "options": {
+                                    "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                                  }
+                                }
+                              ]
+                            },
+                            "countryIsoCodeAlpha2": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 2
+                                  }
+                                }
+                              ]
+                            },
+                            "name": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 50
+                                  }
+                                }
+                              ]
+                            },
+                            "firstLine": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 35
+                                  }
+                                }
+                              ]
+                            },
+                            "secondLine": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 35
+                                  }
+                                }
+                              ]
+                            },
+                            "city": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 35
+                                  }
+                                }
+                              ]
+                            },
+                            "zipCode": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 9
+                                  }
+                                }
+                              ]
+                            },
+                            "province": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 25
+                                  }
+                                }
+                              ]
+                            }
+                          },
+                          "unknown_keys": "reject"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            ],
+            "required": true
+          },
+          "contacts": {
+            "pipeline": [
+              {
+                "rule": "array_objects",
+                "options": {
+                  "allow_empty_objects": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 500
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "is_object"
+                    },
+                    {
+                      "rule": "object",
+                      "options": {
+                        "schema": {
+                          "fields": {
+                            "isDefault": {
+                              "pipeline": [
+                                {
+                                  "rule": "boolean"
+                                }
+                              ]
+                            },
+                            "courtesy": {
+                              "pipeline": [
+                                {
+                                  "rule": "enum",
+                                  "options": {
+                                    "allowed": [
+                                      "NONE",
+                                      "BLANK",
+                                      "MISS",
+                                      "MR"
+                                    ],
+                                    "case_sensitive": true
+                                  }
+                                }
+                              ]
+                            },
+                            "name": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 35
+                                  }
+                                }
+                              ]
+                            },
+                            "surname": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 35
+                                  }
+                                }
+                              ]
+                            },
+                            "jobName": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 35
+                                  }
+                                }
+                              ]
+                            },
+                            "jobAreaId": {
+                              "pipeline": [
+                                {
+                                  "rule": "regex",
+                                  "options": {
+                                    "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                                  }
+                                }
+                              ]
+                            },
+                            "emails": {
+                              "pipeline": [
+                                {
+                                  "rule": "array_objects",
+                                  "options": {
+                                    "allow_empty_objects": true
+                                  }
+                                },
+                                {
+                                  "rule": "array_length",
+                                  "options": {
+                                    "max_length": 500
+                                  }
+                                },
+                                {
+                                  "rule": "each",
+                                  "options": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "is_object"
+                                      },
+                                      {
+                                        "rule": "max_serialized_length",
+                                        "options": {
+                                          "max_length": 65536
+                                        }
+                                      }
+                                    ]
+                                  }
+                                }
+                              ]
+                            },
+                            "phones": {
+                              "pipeline": [
+                                {
+                                  "rule": "array_objects",
+                                  "options": {
+                                    "allow_empty_objects": true
+                                  }
+                                },
+                                {
+                                  "rule": "array_length",
+                                  "options": {
+                                    "max_length": 500
+                                  }
+                                },
+                                {
+                                  "rule": "each",
+                                  "options": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "is_object"
+                                      },
+                                      {
+                                        "rule": "max_serialized_length",
+                                        "options": {
+                                          "max_length": 65536
+                                        }
+                                      }
+                                    ]
+                                  }
+                                }
+                              ]
+                            },
+                            "socialMedias": {
+                              "pipeline": [
+                                {
+                                  "rule": "array_objects",
+                                  "options": {
+                                    "allow_empty_objects": true
+                                  }
+                                },
+                                {
+                                  "rule": "array_length",
+                                  "options": {
+                                    "max_length": 500
+                                  }
+                                },
+                                {
+                                  "rule": "each",
+                                  "options": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "is_object"
+                                      },
+                                      {
+                                        "rule": "max_serialized_length",
+                                        "options": {
+                                          "max_length": 65536
+                                        }
+                                      }
+                                    ]
+                                  }
+                                }
+                              ]
+                            },
+                            "isDefaultSupplier": {
+                              "pipeline": [
+                                {
+                                  "rule": "boolean"
+                                }
+                              ]
+                            }
+                          },
+                          "unknown_keys": "reject"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "payment_term_lines": {
+            "pipeline": [
+              {
+                "rule": "array_objects",
+                "options": {
+                  "allow_empty_objects": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 500
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "is_object"
+                    },
+                    {
+                      "rule": "object",
+                      "options": {
+                        "schema": {
+                          "fields": {
+                            "order": {
+                              "pipeline": [
+                                {
+                                  "rule": "integer"
+                                }
+                              ]
+                            },
+                            "paymentMeanId": {
+                              "pipeline": [
+                                {
+                                  "rule": "regex",
+                                  "options": {
+                                    "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                                  }
+                                }
+                              ]
+                            },
+                            "type": {
+                              "pipeline": [
+                                {
+                                  "rule": "enum",
+                                  "options": {
+                                    "allowed": [
+                                      "NONE",
+                                      "FIXED_AMOUNT",
+                                      "PERCENTAGE",
+                                      "REMAINING_AMOUNT"
+                                    ],
+                                    "case_sensitive": true
+                                  }
+                                }
+                              ]
+                            },
+                            "value": {
+                              "pipeline": [
+                                {
+                                  "rule": "number"
+                                }
+                              ]
+                            },
+                            "condition": {
+                              "pipeline": [
+                                {
+                                  "rule": "enum",
+                                  "options": {
+                                    "allowed": [
+                                      "NONE",
+                                      "DAY_OF_PAYMENT",
+                                      "END_OF_MONTH"
+                                    ],
+                                    "case_sensitive": true
+                                  }
+                                }
+                              ]
+                            },
+                            "day": {
+                              "pipeline": [
+                                {
+                                  "rule": "integer"
+                                }
+                              ]
+                            },
+                            "payDays": {
+                              "pipeline": [
+                                {
+                                  "rule": "array_length",
+                                  "options": {
+                                    "max_length": 500
+                                  }
+                                },
+                                {
+                                  "rule": "each",
+                                  "options": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "integer"
+                                      }
+                                    ]
+                                  }
+                                }
+                              ]
+                            }
+                          },
+                          "unknown_keys": "reject"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "default_purchase_account_id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ]
+          },
+          "vat_criterion": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "transaction_category_id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ]
+          },
+          "account_holder": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 70
+                }
+              }
+            ]
+          },
+          "iban": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 34
+                }
+              }
+            ]
+          },
+          "bic": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 11
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql"
+        ],
+        "body": {
+          "graphql": {
+            "query": "mutation LyxalSupplierCreate($input: SupplierCreateGLDtoInput!) {\n  createSupplier(input: $input) {\n    id\n    code\n  }\n}",
+            "variables": {
+              "input": {
+                "code": "input.code",
+                "socialName": "input.social_name",
+                "tradeName": "input.trade_name",
+                "countryAcronym": "input.country_acronym",
+                "documentTypeId": "input.document_type_id",
+                "documentId": "input.document_id",
+                "vatNumber": "input.vat_number",
+                "defaultAccountingAccountId": "input.default_accounting_account_id",
+                "businessAreaId": "input.business_area_id",
+                "nafApeCode": "input.naf_ape_code",
+                "comments": "input.comments",
+                "gdprApplied": "input.gdpr_applied",
+                "gdprAppliedDate": "input.gdpr_applied_date",
+                "disabled": "input.disabled",
+                "disabledDate": "input.disabled_date",
+                "addresses": "input.addresses",
+                "contacts": "input.contacts",
+                "paymentTermLines": "input.payment_term_lines",
+                "defaultPurchaseAccountId": "input.default_purchase_account_id",
+                "vatCriterion": "input.vat_criterion",
+                "transactionCategoryId": "input.transaction_category_id",
+                "accountHolder": "input.account_holder",
+                "iban": "input.iban",
+                "bic": "input.bic"
+              }
+            },
+            "operation_name": "LyxalSupplierCreate"
+          }
+        },
+        "headers": {
+          "x-organizationid": "input.organization_id"
+        }
+      },
+      "output": {
+        "pointer": "/data/createSupplier"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      }
+    },
+    {
+      "id": "supplier_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier un fournisseur",
+        "en": "Update a supplier"
+      },
+      "input": {
+        "fields": {
+          "organization_id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "code": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 17
+                }
+              }
+            ]
+          },
+          "social_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 70
+                }
+              }
+            ]
+          },
+          "trade_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 70
+                }
+              }
+            ]
+          },
+          "country_acronym": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 2
+                }
+              }
+            ]
+          },
+          "document_type_id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ]
+          },
+          "document_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 25
+                }
+              }
+            ]
+          },
+          "vat_number": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 25
+                }
+              }
+            ]
+          },
+          "default_accounting_account_id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ]
+          },
+          "business_area_id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ]
+          },
+          "naf_ape_code": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 7
+                }
+              }
+            ]
+          },
+          "comments": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 2000
+                }
+              }
+            ]
+          },
+          "gdpr_applied": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "gdpr_applied_date": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}(T[0-9]{2}:[0-9]{2}:[0-9]{2}([.][0-9]{1,7})?(Z|[+-][0-9]{2}:[0-9]{2})?)?$"
+                }
+              }
+            ]
+          },
+          "disabled": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "disabled_date": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}(T[0-9]{2}:[0-9]{2}:[0-9]{2}([.][0-9]{1,7})?(Z|[+-][0-9]{2}:[0-9]{2})?)?$"
+                }
+              }
+            ]
+          },
+          "addresses": {
+            "pipeline": [
+              {
+                "rule": "array_objects",
+                "options": {
+                  "allow_empty_objects": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 500
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "is_object"
+                    },
+                    {
+                      "rule": "max_serialized_length",
+                      "options": {
+                        "max_length": 65536
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "contacts": {
+            "pipeline": [
+              {
+                "rule": "array_objects",
+                "options": {
+                  "allow_empty_objects": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 500
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "is_object"
+                    },
+                    {
+                      "rule": "max_serialized_length",
+                      "options": {
+                        "max_length": 65536
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "payment_term_lines": {
+            "pipeline": [
+              {
+                "rule": "array_objects",
+                "options": {
+                  "allow_empty_objects": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 500
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "is_object"
+                    },
+                    {
+                      "rule": "max_serialized_length",
+                      "options": {
+                        "max_length": 65536
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "default_purchase_account_id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ]
+          },
+          "vat_criterion": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "transaction_category_id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ]
+          },
+          "account_holder": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 70
+                }
+              }
+            ]
+          },
+          "iban": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 34
+                }
+              }
+            ]
+          },
+          "bic": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 11
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql"
+        ],
+        "body": {
+          "graphql": {
+            "query": "mutation LyxalSupplierUpdate($input: SupplierUpdateGLDtoInput!) {\n  updateSupplier(input: $input) {\n    id\n  }\n}",
+            "variables": {
+              "input": {
+                "id": "input.id",
+                "code": "input.code",
+                "socialName": "input.social_name",
+                "tradeName": "input.trade_name",
+                "countryAcronym": "input.country_acronym",
+                "documentTypeId": "input.document_type_id",
+                "documentId": "input.document_id",
+                "vatNumber": "input.vat_number",
+                "defaultAccountingAccountId": "input.default_accounting_account_id",
+                "businessAreaId": "input.business_area_id",
+                "nafApeCode": "input.naf_ape_code",
+                "comments": "input.comments",
+                "gdprApplied": "input.gdpr_applied",
+                "gdprAppliedDate": "input.gdpr_applied_date",
+                "disabled": "input.disabled",
+                "disabledDate": "input.disabled_date",
+                "addresses": "input.addresses",
+                "contacts": "input.contacts",
+                "paymentTermLines": "input.payment_term_lines",
+                "defaultPurchaseAccountId": "input.default_purchase_account_id",
+                "vatCriterion": "input.vat_criterion",
+                "transactionCategoryId": "input.transaction_category_id",
+                "accountHolder": "input.account_holder",
+                "iban": "input.iban",
+                "bic": "input.bic"
+              }
+            },
+            "operation_name": "LyxalSupplierUpdate"
+          }
+        },
+        "headers": {
+          "x-organizationid": "input.organization_id"
+        }
+      },
+      "output": {
+        "pointer": "/data/updateSupplier"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      }
+    },
+    {
+      "id": "supplier_delete",
+      "effect": "write",
+      "labels": {
+        "fr": "Supprimer un fournisseur",
+        "en": "Delete a supplier"
+      },
+      "input": {
+        "fields": {
+          "organization_id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql"
+        ],
+        "body": {
+          "graphql": {
+            "query": "mutation LyxalSupplierDelete($input: SupplierDeleteGLDtoInput!) {\n  deleteSupplier(input: $input) {\n    id\n  }\n}",
+            "variables": {
+              "input": {
+                "id": "input.id"
+              }
+            },
+            "operation_name": "LyxalSupplierDelete"
+          }
+        },
+        "headers": {
+          "x-organizationid": "input.organization_id"
+        }
+      },
+      "output": {
+        "pointer": "/data/deleteSupplier"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      }
+    },
+    {
+      "id": "employee_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les salariés",
+        "en": "List employees"
+      },
+      "input": {
+        "fields": {
+          "organization_id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "first": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 500
+                }
+              }
+            ],
+            "default": 100
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql"
+        ],
+        "body": {
+          "graphql": {
+            "query": "query LyxalEmployeeList($first: Int, $after: String) {\n  employees(first: $first, after: $after) {\n    edges {\n      node {\n        sourceType\n        id\n        code\n        name\n        shortName\n        status\n        comments\n        addresses {\n          firstLine\n          secondLine\n          zipCode\n          city\n          countryName\n          countryIsoCodeAlpha2\n        }\n        contacts {\n          isDefault\n          courtesy\n          name\n          surname\n          emails {\n            emailAddress\n            usage\n          }\n          phones {\n            number\n            type\n          }\n          socialMedias {\n            link\n            name\n          }\n        }\n        defaultAccountingAccountId\n        creationDate\n        modificationDate\n        disabled\n        disabledDate\n        gdprApplied\n        gdprAppliedDate\n        businessAreaId\n      }\n    }\n    pageInfo {\n      hasNextPage\n      endCursor\n    }\n  }\n}",
+            "variables": {
+              "first": "input.first"
+            },
+            "operation_name": "LyxalEmployeeList"
+          }
+        },
+        "headers": {
+          "x-organizationid": "input.organization_id"
+        }
+      },
+      "pagination": {
+        "style": "graphql_cursor",
+        "field": "after",
+        "next": "/data/employees/pageInfo/endCursor",
+        "has_more": "/data/employees/pageInfo/hasNextPage"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/data/employees/edges",
+        "key": "employees"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      }
+    },
+    {
+      "id": "employee_modified_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les salariés modifiés depuis une date",
+        "en": "List employees modified since a date"
+      },
+      "input": {
+        "fields": {
+          "organization_id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "modified_since": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}(T[0-9]{2}:[0-9]{2}:[0-9]{2}([.][0-9]{1,7})?(Z|[+-][0-9]{2}:[0-9]{2})?)?$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "first": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 500
+                }
+              }
+            ],
+            "default": 100
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql"
+        ],
+        "body": {
+          "graphql": {
+            "query": "query LyxalEmployeeModifiedList($modified_since: DateTime!, $first: Int, $after: String) {\n  employees(where: { modificationDate: { gt: $modified_since } }, order: { modificationDate: ASC }, first: $first, after: $after) {\n    edges {\n      node {\n        sourceType\n        id\n        code\n        name\n        shortName\n        status\n        comments\n        addresses {\n          firstLine\n          secondLine\n          zipCode\n          city\n          countryName\n          countryIsoCodeAlpha2\n        }\n        contacts {\n          isDefault\n          courtesy\n          name\n          surname\n          emails {\n            emailAddress\n            usage\n          }\n          phones {\n            number\n            type\n          }\n          socialMedias {\n            link\n            name\n          }\n        }\n        defaultAccountingAccountId\n        creationDate\n        modificationDate\n        disabled\n        disabledDate\n        gdprApplied\n        gdprAppliedDate\n        businessAreaId\n      }\n    }\n    pageInfo {\n      hasNextPage\n      endCursor\n    }\n  }\n}",
+            "variables": {
+              "modified_since": "input.modified_since",
+              "first": "input.first"
+            },
+            "operation_name": "LyxalEmployeeModifiedList"
+          }
+        },
+        "headers": {
+          "x-organizationid": "input.organization_id"
+        }
+      },
+      "pagination": {
+        "style": "graphql_cursor",
+        "field": "after",
+        "next": "/data/employees/pageInfo/endCursor",
+        "has_more": "/data/employees/pageInfo/hasNextPage"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/data/employees/edges",
+        "key": "employees"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      }
+    },
+    {
+      "id": "employee_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire un salarié",
+        "en": "Get a employee"
+      },
+      "input": {
+        "fields": {
+          "organization_id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql"
+        ],
+        "body": {
+          "graphql": {
+            "query": "query LyxalEmployeeGet($id: UUID!) {\n  employees(where: { id: { eq: $id } }) {\n    edges {\n      node {\n        sourceType\n        id\n        code\n        name\n        shortName\n        status\n        comments\n        addresses {\n          firstLine\n          secondLine\n          zipCode\n          city\n          countryName\n          countryIsoCodeAlpha2\n        }\n        contacts {\n          isDefault\n          courtesy\n          name\n          surname\n          emails {\n            emailAddress\n            usage\n          }\n          phones {\n            number\n            type\n          }\n          socialMedias {\n            link\n            name\n          }\n        }\n        defaultAccountingAccountId\n        creationDate\n        modificationDate\n        disabled\n        disabledDate\n        gdprApplied\n        gdprAppliedDate\n        businessAreaId\n      }\n    }\n  }\n}",
+            "variables": {
+              "id": "input.id"
+            },
+            "operation_name": "LyxalEmployeeGet"
+          }
+        },
+        "headers": {
+          "x-organizationid": "input.organization_id"
+        }
+      },
+      "output": {
+        "pointer": "/data/employees/edges/0/node"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      }
+    },
+    {
+      "id": "employee_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Créer un salarié",
+        "en": "Create a employee"
+      },
+      "input": {
+        "fields": {
+          "organization_id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "code": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 17
+                }
+              }
+            ]
+          },
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 70
+                }
+              }
+            ],
+            "required": true
+          },
+          "short_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 70
+                }
+              }
+            ]
+          },
+          "disabled": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "disabled_date": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}(T[0-9]{2}:[0-9]{2}:[0-9]{2}([.][0-9]{1,7})?(Z|[+-][0-9]{2}:[0-9]{2})?)?$"
+                }
+              }
+            ]
+          },
+          "default_accounting_account_id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ]
+          },
+          "comments": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 2000
+                }
+              }
+            ]
+          },
+          "gdpr_applied": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "gdpr_applied_date": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}(T[0-9]{2}:[0-9]{2}:[0-9]{2}([.][0-9]{1,7})?(Z|[+-][0-9]{2}:[0-9]{2})?)?$"
+                }
+              }
+            ]
+          },
+          "business_area_id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ]
+          },
+          "addresses": {
+            "pipeline": [
+              {
+                "rule": "array_objects",
+                "options": {
+                  "allow_empty_objects": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 500
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "is_object"
+                    },
+                    {
+                      "rule": "object",
+                      "options": {
+                        "schema": {
+                          "fields": {
+                            "countryId": {
+                              "pipeline": [
+                                {
+                                  "rule": "regex",
+                                  "options": {
+                                    "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                                  }
+                                }
+                              ]
+                            },
+                            "countryIsoCodeAlpha2": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 2
+                                  }
+                                }
+                              ]
+                            },
+                            "name": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 50
+                                  }
+                                }
+                              ]
+                            },
+                            "firstLine": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 35
+                                  }
+                                }
+                              ]
+                            },
+                            "secondLine": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 35
+                                  }
+                                }
+                              ]
+                            },
+                            "city": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 35
+                                  }
+                                }
+                              ]
+                            },
+                            "zipCode": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 9
+                                  }
+                                }
+                              ]
+                            },
+                            "province": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 25
+                                  }
+                                }
+                              ]
+                            }
+                          },
+                          "unknown_keys": "reject"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "contacts": {
+            "pipeline": [
+              {
+                "rule": "array_objects",
+                "options": {
+                  "allow_empty_objects": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 500
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "is_object"
+                    },
+                    {
+                      "rule": "object",
+                      "options": {
+                        "schema": {
+                          "fields": {
+                            "isDefault": {
+                              "pipeline": [
+                                {
+                                  "rule": "boolean"
+                                }
+                              ]
+                            },
+                            "courtesy": {
+                              "pipeline": [
+                                {
+                                  "rule": "enum",
+                                  "options": {
+                                    "allowed": [
+                                      "NONE",
+                                      "BLANK",
+                                      "MISS",
+                                      "MR"
+                                    ],
+                                    "case_sensitive": true
+                                  }
+                                }
+                              ]
+                            },
+                            "name": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 35
+                                  }
+                                }
+                              ]
+                            },
+                            "surname": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 35
+                                  }
+                                }
+                              ]
+                            },
+                            "jobName": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 35
+                                  }
+                                }
+                              ]
+                            },
+                            "jobAreaId": {
+                              "pipeline": [
+                                {
+                                  "rule": "regex",
+                                  "options": {
+                                    "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                                  }
+                                }
+                              ]
+                            },
+                            "emails": {
+                              "pipeline": [
+                                {
+                                  "rule": "array_objects",
+                                  "options": {
+                                    "allow_empty_objects": true
+                                  }
+                                },
+                                {
+                                  "rule": "array_length",
+                                  "options": {
+                                    "max_length": 500
+                                  }
+                                },
+                                {
+                                  "rule": "each",
+                                  "options": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "is_object"
+                                      },
+                                      {
+                                        "rule": "max_serialized_length",
+                                        "options": {
+                                          "max_length": 65536
+                                        }
+                                      }
+                                    ]
+                                  }
+                                }
+                              ]
+                            },
+                            "phones": {
+                              "pipeline": [
+                                {
+                                  "rule": "array_objects",
+                                  "options": {
+                                    "allow_empty_objects": true
+                                  }
+                                },
+                                {
+                                  "rule": "array_length",
+                                  "options": {
+                                    "max_length": 500
+                                  }
+                                },
+                                {
+                                  "rule": "each",
+                                  "options": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "is_object"
+                                      },
+                                      {
+                                        "rule": "max_serialized_length",
+                                        "options": {
+                                          "max_length": 65536
+                                        }
+                                      }
+                                    ]
+                                  }
+                                }
+                              ]
+                            },
+                            "socialMedias": {
+                              "pipeline": [
+                                {
+                                  "rule": "array_objects",
+                                  "options": {
+                                    "allow_empty_objects": true
+                                  }
+                                },
+                                {
+                                  "rule": "array_length",
+                                  "options": {
+                                    "max_length": 500
+                                  }
+                                },
+                                {
+                                  "rule": "each",
+                                  "options": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "is_object"
+                                      },
+                                      {
+                                        "rule": "max_serialized_length",
+                                        "options": {
+                                          "max_length": 65536
+                                        }
+                                      }
+                                    ]
+                                  }
+                                }
+                              ]
+                            }
+                          },
+                          "unknown_keys": "reject"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql"
+        ],
+        "body": {
+          "graphql": {
+            "query": "mutation LyxalEmployeeCreate($input: EmployeeCreateGLDtoInput!) {\n  createEmployee(input: $input) {\n    id\n    code\n  }\n}",
+            "variables": {
+              "input": {
+                "code": "input.code",
+                "name": "input.name",
+                "shortName": "input.short_name",
+                "disabled": "input.disabled",
+                "disabledDate": "input.disabled_date",
+                "defaultAccountingAccountId": "input.default_accounting_account_id",
+                "comments": "input.comments",
+                "gdprApplied": "input.gdpr_applied",
+                "gdprAppliedDate": "input.gdpr_applied_date",
+                "businessAreaId": "input.business_area_id",
+                "addresses": "input.addresses",
+                "contacts": "input.contacts"
+              }
+            },
+            "operation_name": "LyxalEmployeeCreate"
+          }
+        },
+        "headers": {
+          "x-organizationid": "input.organization_id"
+        }
+      },
+      "output": {
+        "pointer": "/data/createEmployee"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      }
+    },
+    {
+      "id": "employee_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier un salarié",
+        "en": "Update a employee"
+      },
+      "input": {
+        "fields": {
+          "organization_id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "code": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 17
+                }
+              }
+            ]
+          },
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 70
+                }
+              }
+            ]
+          },
+          "short_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 70
+                }
+              }
+            ]
+          },
+          "disabled": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "disabled_date": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}(T[0-9]{2}:[0-9]{2}:[0-9]{2}([.][0-9]{1,7})?(Z|[+-][0-9]{2}:[0-9]{2})?)?$"
+                }
+              }
+            ]
+          },
+          "default_accounting_account_id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ]
+          },
+          "comments": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 2000
+                }
+              }
+            ]
+          },
+          "gdpr_applied": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "gdpr_applied_date": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}(T[0-9]{2}:[0-9]{2}:[0-9]{2}([.][0-9]{1,7})?(Z|[+-][0-9]{2}:[0-9]{2})?)?$"
+                }
+              }
+            ]
+          },
+          "business_area_id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ]
+          },
+          "addresses": {
+            "pipeline": [
+              {
+                "rule": "array_objects",
+                "options": {
+                  "allow_empty_objects": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 500
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "is_object"
+                    },
+                    {
+                      "rule": "max_serialized_length",
+                      "options": {
+                        "max_length": 65536
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "contacts": {
+            "pipeline": [
+              {
+                "rule": "array_objects",
+                "options": {
+                  "allow_empty_objects": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 500
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "is_object"
+                    },
+                    {
+                      "rule": "max_serialized_length",
+                      "options": {
+                        "max_length": 65536
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql"
+        ],
+        "body": {
+          "graphql": {
+            "query": "mutation LyxalEmployeeUpdate($input: EmployeeUpdateGLDtoInput!) {\n  updateEmployee(input: $input) {\n    id\n  }\n}",
+            "variables": {
+              "input": {
+                "id": "input.id",
+                "code": "input.code",
+                "name": "input.name",
+                "shortName": "input.short_name",
+                "disabled": "input.disabled",
+                "disabledDate": "input.disabled_date",
+                "defaultAccountingAccountId": "input.default_accounting_account_id",
+                "comments": "input.comments",
+                "gdprApplied": "input.gdpr_applied",
+                "gdprAppliedDate": "input.gdpr_applied_date",
+                "businessAreaId": "input.business_area_id",
+                "addresses": "input.addresses",
+                "contacts": "input.contacts"
+              }
+            },
+            "operation_name": "LyxalEmployeeUpdate"
+          }
+        },
+        "headers": {
+          "x-organizationid": "input.organization_id"
+        }
+      },
+      "output": {
+        "pointer": "/data/updateEmployee"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      }
+    },
+    {
+      "id": "employee_delete",
+      "effect": "write",
+      "labels": {
+        "fr": "Supprimer un salarié",
+        "en": "Delete a employee"
+      },
+      "input": {
+        "fields": {
+          "organization_id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql"
+        ],
+        "body": {
+          "graphql": {
+            "query": "mutation LyxalEmployeeDelete($input: EmployeeDeleteGLDtoInput!) {\n  deleteEmployee(input: $input) {\n    id\n  }\n}",
+            "variables": {
+              "input": {
+                "id": "input.id"
+              }
+            },
+            "operation_name": "LyxalEmployeeDelete"
+          }
+        },
+        "headers": {
+          "x-organizationid": "input.organization_id"
+        }
+      },
+      "output": {
+        "pointer": "/data/deleteEmployee"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      }
+    },
+    {
+      "id": "company_identification_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Identifier une entreprise française (SIRET ou SIREN)",
+        "en": "Identify a French company"
+      },
+      "input": {
+        "fields": {
+          "organization_id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 200
+                }
+              }
+            ]
+          },
+          "siret": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 14
+                }
+              }
+            ]
+          },
+          "address": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 200
+                }
+              }
+            ]
+          },
+          "city": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 100
+                }
+              }
+            ]
+          },
+          "zip_code": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 10
+                }
+              }
+            ]
+          },
+          "naf_code": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 5
+                }
+              }
+            ]
+          },
+          "search_limit": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql"
+        ],
+        "body": {
+          "graphql": {
+            "query": "query LyxalCompanyIdentificationGet($input: ThirdPartyIdentificationDtoInput!) {\n  thirdPartyIdentification(input: $input) {\n    businessName\n    siretSiren\n    address\n    city\n    zipCode\n    nafApeCode\n    vatNumber\n  }\n}",
+            "variables": {
+              "input": {
+                "name": "input.name",
+                "siret": "input.siret",
+                "address": "input.address",
+                "city": "input.city",
+                "zipCode": "input.zip_code",
+                "nafCode": "input.naf_code",
+                "searchLimit": "input.search_limit"
+              }
+            },
+            "operation_name": "LyxalCompanyIdentificationGet"
+          }
+        },
+        "headers": {
+          "x-organizationid": "input.organization_id"
+        }
+      },
+      "output": {
+        "pointer": "/data/thirdPartyIdentification"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      }
+    },
+    {
+      "id": "business_area_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les secteurs d'activité",
+        "en": "List business areas"
+      },
+      "input": {
+        "fields": {
+          "organization_id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "first": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 500
+                }
+              }
+            ],
+            "default": 100
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql"
+        ],
+        "body": {
+          "graphql": {
+            "query": "query LyxalBusinessAreaList($first: Int, $after: String) {\n  businessAreas(first: $first, after: $after) {\n    edges {\n      node {\n        id\n        name\n        creationDate\n        modificationDate\n      }\n    }\n    pageInfo {\n      hasNextPage\n      endCursor\n    }\n  }\n}",
+            "variables": {
+              "first": "input.first"
+            },
+            "operation_name": "LyxalBusinessAreaList"
+          }
+        },
+        "headers": {
+          "x-organizationid": "input.organization_id"
+        }
+      },
+      "pagination": {
+        "style": "graphql_cursor",
+        "field": "after",
+        "next": "/data/businessAreas/pageInfo/endCursor",
+        "has_more": "/data/businessAreas/pageInfo/hasNextPage"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/data/businessAreas/edges",
+        "key": "business_areas"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      }
+    },
+    {
+      "id": "business_area_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire un secteur d'activité",
+        "en": "Get a business area"
+      },
+      "input": {
+        "fields": {
+          "organization_id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql"
+        ],
+        "body": {
+          "graphql": {
+            "query": "query LyxalBusinessAreaGet($id: UUID!) {\n  businessAreas(where: { id: { eq: $id } }) {\n    edges {\n      node {\n        id\n        name\n        creationDate\n        modificationDate\n      }\n    }\n  }\n}",
+            "variables": {
+              "id": "input.id"
+            },
+            "operation_name": "LyxalBusinessAreaGet"
+          }
+        },
+        "headers": {
+          "x-organizationid": "input.organization_id"
+        }
+      },
+      "output": {
+        "pointer": "/data/businessAreas/edges/0/node"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      }
+    },
+    {
+      "id": "business_area_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Créer un secteur d'activité",
+        "en": "Create a business area"
+      },
+      "input": {
+        "fields": {
+          "organization_id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 17
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql"
+        ],
+        "body": {
+          "graphql": {
+            "query": "mutation LyxalBusinessAreaCreate($input: BusinessAreaCreateGLDtoInput!) {\n  createBusinessArea(input: $input) {\n    id\n  }\n}",
+            "variables": {
+              "input": {
+                "name": "input.name"
+              }
+            },
+            "operation_name": "LyxalBusinessAreaCreate"
+          }
+        },
+        "headers": {
+          "x-organizationid": "input.organization_id"
+        }
+      },
+      "output": {
+        "pointer": "/data/createBusinessArea"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      }
+    },
+    {
+      "id": "business_area_delete",
+      "effect": "write",
+      "labels": {
+        "fr": "Supprimer un secteur d'activité",
+        "en": "Delete a business area"
+      },
+      "input": {
+        "fields": {
+          "organization_id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql"
+        ],
+        "body": {
+          "graphql": {
+            "query": "mutation LyxalBusinessAreaDelete($input: BusinessAreaDeleteGLDtoInput!) {\n  deleteBusinessArea(input: $input) {\n    id\n  }\n}",
+            "variables": {
+              "input": {
+                "id": "input.id"
+              }
+            },
+            "operation_name": "LyxalBusinessAreaDelete"
+          }
+        },
+        "headers": {
+          "x-organizationid": "input.organization_id"
+        }
+      },
+      "output": {
+        "pointer": "/data/deleteBusinessArea"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      }
+    },
+    {
+      "id": "job_area_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les fonctions des contacts",
+        "en": "List job areas"
+      },
+      "input": {
+        "fields": {
+          "organization_id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "first": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 500
+                }
+              }
+            ],
+            "default": 100
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql"
+        ],
+        "body": {
+          "graphql": {
+            "query": "query LyxalJobAreaList($first: Int, $after: String) {\n  jobAreas(first: $first, after: $after) {\n    edges {\n      node {\n        id\n        name\n        creationDate\n        modificationDate\n      }\n    }\n    pageInfo {\n      hasNextPage\n      endCursor\n    }\n  }\n}",
+            "variables": {
+              "first": "input.first"
+            },
+            "operation_name": "LyxalJobAreaList"
+          }
+        },
+        "headers": {
+          "x-organizationid": "input.organization_id"
+        }
+      },
+      "pagination": {
+        "style": "graphql_cursor",
+        "field": "after",
+        "next": "/data/jobAreas/pageInfo/endCursor",
+        "has_more": "/data/jobAreas/pageInfo/hasNextPage"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/data/jobAreas/edges",
+        "key": "job_areas"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      }
+    },
+    {
+      "id": "job_area_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire une fonction de contact",
+        "en": "Get a job area"
+      },
+      "input": {
+        "fields": {
+          "organization_id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql"
+        ],
+        "body": {
+          "graphql": {
+            "query": "query LyxalJobAreaGet($id: UUID!) {\n  jobAreas(where: { id: { eq: $id } }) {\n    edges {\n      node {\n        id\n        name\n        creationDate\n        modificationDate\n      }\n    }\n  }\n}",
+            "variables": {
+              "id": "input.id"
+            },
+            "operation_name": "LyxalJobAreaGet"
+          }
+        },
+        "headers": {
+          "x-organizationid": "input.organization_id"
+        }
+      },
+      "output": {
+        "pointer": "/data/jobAreas/edges/0/node"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      }
+    },
+    {
+      "id": "job_area_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Créer une fonction de contact",
+        "en": "Create a job area"
+      },
+      "input": {
+        "fields": {
+          "organization_id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 50
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql"
+        ],
+        "body": {
+          "graphql": {
+            "query": "mutation LyxalJobAreaCreate($input: JobAreaCreateGLDtoInput!) {\n  createJobArea(input: $input) {\n    id\n  }\n}",
+            "variables": {
+              "input": {
+                "name": "input.name"
+              }
+            },
+            "operation_name": "LyxalJobAreaCreate"
+          }
+        },
+        "headers": {
+          "x-organizationid": "input.organization_id"
+        }
+      },
+      "output": {
+        "pointer": "/data/createJobArea"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      }
+    },
+    {
+      "id": "payment_mean_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les moyens de paiement",
+        "en": "List payment means"
+      },
+      "input": {
+        "fields": {
+          "organization_id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "first": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 500
+                }
+              }
+            ],
+            "default": 100
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql"
+        ],
+        "body": {
+          "graphql": {
+            "query": "query LyxalPaymentMeanList($first: Int, $after: String) {\n  paymentMeans(first: $first, after: $after) {\n    edges {\n      node {\n        id\n        creationDate\n        description\n        type\n        inactive\n        modificationDate\n        saftType\n      }\n    }\n    pageInfo {\n      hasNextPage\n      endCursor\n    }\n  }\n}",
+            "variables": {
+              "first": "input.first"
+            },
+            "operation_name": "LyxalPaymentMeanList"
+          }
+        },
+        "headers": {
+          "x-organizationid": "input.organization_id"
+        }
+      },
+      "pagination": {
+        "style": "graphql_cursor",
+        "field": "after",
+        "next": "/data/paymentMeans/pageInfo/endCursor",
+        "has_more": "/data/paymentMeans/pageInfo/hasNextPage"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/data/paymentMeans/edges",
+        "key": "payment_means"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      }
+    },
+    {
+      "id": "payment_mean_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire un moyen de paiement",
+        "en": "Get a payment mean"
+      },
+      "input": {
+        "fields": {
+          "organization_id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql"
+        ],
+        "body": {
+          "graphql": {
+            "query": "query LyxalPaymentMeanGet($id: UUID!) {\n  paymentMeans(where: { id: { eq: $id } }) {\n    edges {\n      node {\n        id\n        creationDate\n        description\n        type\n        inactive\n        modificationDate\n        saftType\n      }\n    }\n  }\n}",
+            "variables": {
+              "id": "input.id"
+            },
+            "operation_name": "LyxalPaymentMeanGet"
+          }
+        },
+        "headers": {
+          "x-organizationid": "input.organization_id"
+        }
+      },
+      "output": {
+        "pointer": "/data/paymentMeans/edges/0/node"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      }
+    },
+    {
+      "id": "payment_mean_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Créer un moyen de paiement",
+        "en": "Create a payment mean"
+      },
+      "input": {
+        "fields": {
+          "organization_id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "description": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 20
+                }
+              }
+            ]
+          },
+          "inactive": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "saft_type": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "NOT_SPECIFIED",
+                    "CC",
+                    "CD",
+                    "CH",
+                    "CS",
+                    "MB",
+                    "NU",
+                    "OU",
+                    "TB"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql"
+        ],
+        "body": {
+          "graphql": {
+            "query": "mutation LyxalPaymentMeanCreate($input: PaymentMeanCreateGLDtoInput!) {\n  createPaymentMean(input: $input) {\n    id\n  }\n}",
+            "variables": {
+              "input": {
+                "description": "input.description",
+                "inactive": "input.inactive",
+                "saftType": "input.saft_type"
+              }
+            },
+            "operation_name": "LyxalPaymentMeanCreate"
+          }
+        },
+        "headers": {
+          "x-organizationid": "input.organization_id"
+        }
+      },
+      "output": {
+        "pointer": "/data/createPaymentMean"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      }
+    },
+    {
+      "id": "payment_mean_delete",
+      "effect": "write",
+      "labels": {
+        "fr": "Supprimer un moyen de paiement",
+        "en": "Delete a payment mean"
+      },
+      "input": {
+        "fields": {
+          "organization_id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql"
+        ],
+        "body": {
+          "graphql": {
+            "query": "mutation LyxalPaymentMeanDelete($input: PaymentMeanDeleteGLDtoInput!) {\n  deletePaymentMean(input: $input) {\n    id\n  }\n}",
+            "variables": {
+              "input": {
+                "id": "input.id"
+              }
+            },
+            "operation_name": "LyxalPaymentMeanDelete"
+          }
+        },
+        "headers": {
+          "x-organizationid": "input.organization_id"
+        }
+      },
+      "output": {
+        "pointer": "/data/deletePaymentMean"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      }
+    },
+    {
+      "id": "payment_term_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les conditions de paiement",
+        "en": "List payment terms"
+      },
+      "input": {
+        "fields": {
+          "organization_id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "first": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 500
+                }
+              }
+            ],
+            "default": 100
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql"
+        ],
+        "body": {
+          "graphql": {
+            "query": "query LyxalPaymentTermList($first: Int, $after: String) {\n  paymentTerms(first: $first, after: $after) {\n    edges {\n      node {\n        id\n        name\n        modificationDate\n        lines {\n          type\n          paymentMeanId\n          id\n          day\n          condition\n          order\n          payDays\n        }\n        creationDate\n      }\n    }\n    pageInfo {\n      hasNextPage\n      endCursor\n    }\n  }\n}",
+            "variables": {
+              "first": "input.first"
+            },
+            "operation_name": "LyxalPaymentTermList"
+          }
+        },
+        "headers": {
+          "x-organizationid": "input.organization_id"
+        }
+      },
+      "pagination": {
+        "style": "graphql_cursor",
+        "field": "after",
+        "next": "/data/paymentTerms/pageInfo/endCursor",
+        "has_more": "/data/paymentTerms/pageInfo/hasNextPage"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/data/paymentTerms/edges",
+        "key": "payment_terms"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      }
+    },
+    {
+      "id": "payment_term_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire une condition de paiement",
+        "en": "Get a payment term"
+      },
+      "input": {
+        "fields": {
+          "organization_id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql"
+        ],
+        "body": {
+          "graphql": {
+            "query": "query LyxalPaymentTermGet($id: UUID!) {\n  paymentTerms(where: { id: { eq: $id } }) {\n    edges {\n      node {\n        id\n        name\n        modificationDate\n        lines {\n          type\n          paymentMeanId\n          id\n          day\n          condition\n          order\n          payDays\n        }\n        creationDate\n      }\n    }\n  }\n}",
+            "variables": {
+              "id": "input.id"
+            },
+            "operation_name": "LyxalPaymentTermGet"
+          }
+        },
+        "headers": {
+          "x-organizationid": "input.organization_id"
+        }
+      },
+      "output": {
+        "pointer": "/data/paymentTerms/edges/0/node"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      }
+    },
+    {
+      "id": "payment_term_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Créer une condition de paiement",
+        "en": "Create a payment term"
+      },
+      "input": {
+        "fields": {
+          "organization_id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 50
+                }
+              }
+            ]
+          },
+          "lines": {
+            "pipeline": [
+              {
+                "rule": "array_objects",
+                "options": {
+                  "allow_empty_objects": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 500
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "is_object"
+                    },
+                    {
+                      "rule": "object",
+                      "options": {
+                        "schema": {
+                          "fields": {
+                            "order": {
+                              "pipeline": [
+                                {
+                                  "rule": "integer"
+                                }
+                              ]
+                            },
+                            "paymentMeanId": {
+                              "pipeline": [
+                                {
+                                  "rule": "regex",
+                                  "options": {
+                                    "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                                  }
+                                }
+                              ]
+                            },
+                            "type": {
+                              "pipeline": [
+                                {
+                                  "rule": "enum",
+                                  "options": {
+                                    "allowed": [
+                                      "NONE",
+                                      "FIXED_AMOUNT",
+                                      "PERCENTAGE",
+                                      "REMAINING_AMOUNT"
+                                    ],
+                                    "case_sensitive": true
+                                  }
+                                }
+                              ]
+                            },
+                            "value": {
+                              "pipeline": [
+                                {
+                                  "rule": "number"
+                                }
+                              ]
+                            },
+                            "condition": {
+                              "pipeline": [
+                                {
+                                  "rule": "enum",
+                                  "options": {
+                                    "allowed": [
+                                      "NONE",
+                                      "DAY_OF_PAYMENT",
+                                      "END_OF_MONTH"
+                                    ],
+                                    "case_sensitive": true
+                                  }
+                                }
+                              ]
+                            },
+                            "day": {
+                              "pipeline": [
+                                {
+                                  "rule": "integer"
+                                }
+                              ]
+                            },
+                            "payDays": {
+                              "pipeline": [
+                                {
+                                  "rule": "array_length",
+                                  "options": {
+                                    "max_length": 500
+                                  }
+                                },
+                                {
+                                  "rule": "each",
+                                  "options": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "integer"
+                                      }
+                                    ]
+                                  }
+                                }
+                              ]
+                            }
+                          },
+                          "unknown_keys": "reject"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql"
+        ],
+        "body": {
+          "graphql": {
+            "query": "mutation LyxalPaymentTermCreate($input: PaymentTermCreateGLDtoInput!) {\n  createPaymentTerm(input: $input) {\n    id\n  }\n}",
+            "variables": {
+              "input": {
+                "name": "input.name",
+                "lines": "input.lines"
+              }
+            },
+            "operation_name": "LyxalPaymentTermCreate"
+          }
+        },
+        "headers": {
+          "x-organizationid": "input.organization_id"
+        }
+      },
+      "output": {
+        "pointer": "/data/createPaymentTerm"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      }
+    },
+    {
+      "id": "payment_term_delete",
+      "effect": "write",
+      "labels": {
+        "fr": "Supprimer une condition de paiement",
+        "en": "Delete a payment term"
+      },
+      "input": {
+        "fields": {
+          "organization_id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql"
+        ],
+        "body": {
+          "graphql": {
+            "query": "mutation LyxalPaymentTermDelete($input: PaymentTermDeleteGLDtoInput!) {\n  deletePaymentTerm(input: $input) {\n    id\n  }\n}",
+            "variables": {
+              "input": {
+                "id": "input.id"
+              }
+            },
+            "operation_name": "LyxalPaymentTermDelete"
+          }
+        },
+        "headers": {
+          "x-organizationid": "input.organization_id"
+        }
+      },
+      "output": {
+        "pointer": "/data/deletePaymentTerm"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      }
+    }
+  ]
+}

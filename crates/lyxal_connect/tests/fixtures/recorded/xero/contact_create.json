@@ -1,0 +1,281 @@
+{
+  "connection": "oauth",
+  "scopes": [
+    "accounting.contacts"
+  ],
+  "input": {
+    "xero_tenant_id": "YOUR_XERO_TENANT_ID",
+    "summarize_errors": true,
+    "contacts": [
+      {
+        "ContactID": "3ff6d40c-af9a-40a3-89ce-3c1556a25591",
+        "ContactStatus": "ACTIVE",
+        "Name": "Foo9987",
+        "EmailAddress": "client@exemple.test",
+        "Addresses": [
+          {
+            "AddressType": "STREET"
+          },
+          {
+            "AddressType": "POBOX"
+          }
+        ],
+        "Phones": [
+          {
+            "PhoneType": "DEFAULT"
+          },
+          {
+            "PhoneType": "DDI"
+          },
+          {
+            "PhoneType": "FAX"
+          },
+          {
+            "PhoneType": "MOBILE",
+            "PhoneNumber": "0100000000",
+            "PhoneAreaCode": "415"
+          }
+        ],
+        "ContactGroups": [],
+        "IsSupplier": false,
+        "IsCustomer": false,
+        "SalesTrackingCategories": [],
+        "PurchasesTrackingCategories": [],
+        "PaymentTerms": {
+          "Bills": {
+            "Day": 15,
+            "Type": "OFCURRENTMONTH"
+          },
+          "Sales": {
+            "Day": 10,
+            "Type": "DAYSAFTERBILLMONTH"
+          }
+        },
+        "ContactPersons": []
+      }
+    ]
+  },
+  "request": {
+    "method": "PUT",
+    "path": "/api.xro/2.0/Contacts",
+    "query": {
+      "summarizeErrors": "true"
+    },
+    "body_json": {
+      "Contacts": [
+        {
+          "ContactID": "3ff6d40c-af9a-40a3-89ce-3c1556a25591",
+          "ContactStatus": "ACTIVE",
+          "Name": "Foo9987",
+          "EmailAddress": "client@exemple.test",
+          "Addresses": [
+            {
+              "AddressType": "STREET"
+            },
+            {
+              "AddressType": "POBOX"
+            }
+          ],
+          "Phones": [
+            {
+              "PhoneType": "DEFAULT"
+            },
+            {
+              "PhoneType": "DDI"
+            },
+            {
+              "PhoneType": "FAX"
+            },
+            {
+              "PhoneType": "MOBILE",
+              "PhoneNumber": "0100000000",
+              "PhoneAreaCode": "415"
+            }
+          ],
+          "ContactGroups": [],
+          "IsSupplier": false,
+          "IsCustomer": false,
+          "SalesTrackingCategories": [],
+          "PurchasesTrackingCategories": [],
+          "PaymentTerms": {
+            "Bills": {
+              "Day": 15,
+              "Type": "OFCURRENTMONTH"
+            },
+            "Sales": {
+              "Day": 10,
+              "Type": "DAYSAFTERBILLMONTH"
+            }
+          },
+          "ContactPersons": []
+        }
+      ]
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "xero-tenant-id": "YOUR_XERO_TENANT_ID",
+      "content-type": "application/json"
+    },
+    "headers_present": [
+      "idempotency-key"
+    ]
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "Id": "e997d6d7-6dad-4458-beb8-d9c1bf7f2edf",
+      "Status": "OK",
+      "ProviderName": "Xero API Partner",
+      "DateTimeUTC": "/Date(1551399321121)/",
+      "Contacts": [
+        {
+          "ContactID": "3ff6d40c-af9a-40a3-89ce-3c1556a25591",
+          "ContactStatus": "ACTIVE",
+          "CompanyNumber": "NumberBusiness1234",
+          "Name": "Foo9987",
+          "EmailAddress": "client@exemple.test",
+          "BankAccountDetails": "",
+          "Addresses": [
+            {
+              "AddressType": "STREET",
+              "City": "",
+              "Region": "",
+              "PostalCode": "",
+              "Country": ""
+            },
+            {
+              "AddressType": "POBOX",
+              "City": "",
+              "Region": "",
+              "PostalCode": "",
+              "Country": ""
+            }
+          ],
+          "Phones": [
+            {
+              "PhoneType": "DEFAULT",
+              "PhoneNumber": "",
+              "PhoneAreaCode": "",
+              "PhoneCountryCode": ""
+            },
+            {
+              "PhoneType": "DDI",
+              "PhoneNumber": "",
+              "PhoneAreaCode": "",
+              "PhoneCountryCode": ""
+            },
+            {
+              "PhoneType": "FAX",
+              "PhoneNumber": "",
+              "PhoneAreaCode": "",
+              "PhoneCountryCode": ""
+            },
+            {
+              "PhoneType": "MOBILE",
+              "PhoneNumber": "0100000000",
+              "PhoneAreaCode": "415",
+              "PhoneCountryCode": ""
+            }
+          ],
+          "UpdatedDateUTC": "/Date(1551399321043+0000)/",
+          "ContactGroups": [],
+          "IsSupplier": false,
+          "IsCustomer": false,
+          "SalesDefaultLineAmountType": "INCLUSIVE",
+          "PurchasesDefaultLineAmountType": "INCLUSIVE",
+          "SalesTrackingCategories": [],
+          "PurchasesTrackingCategories": [],
+          "PaymentTerms": {
+            "Bills": {
+              "Day": 15,
+              "Type": "OFCURRENTMONTH"
+            },
+            "Sales": {
+              "Day": 10,
+              "Type": "DAYSAFTERBILLMONTH"
+            }
+          },
+          "ContactPersons": [],
+          "HasValidationErrors": false
+        }
+      ]
+    }
+  },
+  "output": {
+    "contacts": [
+      {
+        "ContactID": "3ff6d40c-af9a-40a3-89ce-3c1556a25591",
+        "ContactStatus": "ACTIVE",
+        "CompanyNumber": "NumberBusiness1234",
+        "Name": "Foo9987",
+        "EmailAddress": "client@exemple.test",
+        "BankAccountDetails": "",
+        "Addresses": [
+          {
+            "AddressType": "STREET",
+            "City": "",
+            "Region": "",
+            "PostalCode": "",
+            "Country": ""
+          },
+          {
+            "AddressType": "POBOX",
+            "City": "",
+            "Region": "",
+            "PostalCode": "",
+            "Country": ""
+          }
+        ],
+        "Phones": [
+          {
+            "PhoneType": "DEFAULT",
+            "PhoneNumber": "",
+            "PhoneAreaCode": "",
+            "PhoneCountryCode": ""
+          },
+          {
+            "PhoneType": "DDI",
+            "PhoneNumber": "",
+            "PhoneAreaCode": "",
+            "PhoneCountryCode": ""
+          },
+          {
+            "PhoneType": "FAX",
+            "PhoneNumber": "",
+            "PhoneAreaCode": "",
+            "PhoneCountryCode": ""
+          },
+          {
+            "PhoneType": "MOBILE",
+            "PhoneNumber": "0100000000",
+            "PhoneAreaCode": "415",
+            "PhoneCountryCode": ""
+          }
+        ],
+        "UpdatedDateUTC": "/Date(1551399321043+0000)/",
+        "ContactGroups": [],
+        "IsSupplier": false,
+        "IsCustomer": false,
+        "SalesDefaultLineAmountType": "INCLUSIVE",
+        "PurchasesDefaultLineAmountType": "INCLUSIVE",
+        "SalesTrackingCategories": [],
+        "PurchasesTrackingCategories": [],
+        "PaymentTerms": {
+          "Bills": {
+            "Day": 15,
+            "Type": "OFCURRENTMONTH"
+          },
+          "Sales": {
+            "Day": 10,
+            "Type": "DAYSAFTERBILLMONTH"
+          }
+        },
+        "ContactPersons": [],
+        "HasValidationErrors": false
+      }
+    ]
+  }
+}

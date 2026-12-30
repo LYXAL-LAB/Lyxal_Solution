@@ -6,8 +6,8 @@
 use super::{
     answers::{IGNORED, STATUS},
     render::{self, Draft},
-    view::{dated, Instance, Part, View, DATED, NEEDS_ACTION, REPLIED},
-    Changes, ItipError, Message, Method, Scheduling, MAX_ATTENDEES,
+    view::{dated, Instance, Origin, Part, View, DATED, NEEDS_ACTION, REPLIED},
+    Changes, ItipError, Message, Method, Rescheduled, Scheduling, MAX_ATTENDEES,
 };
 use crate::{
     ical::{Calendar, ComponentKind, Property},
@@ -76,6 +76,7 @@ impl Scheduling<'_> {
         let nobody = Seat::default();
         // Beaucoup d'invités ont les mêmes occurrences : la comparaison n'est faite qu'une fois
         let mut compared: HashMap<(&Seats, &Seats), (bool, bool)> = HashMap::new();
+        let mut moved: BTreeMap<(&Seats, &Seats), Vec<Address>> = BTreeMap::new();
         let people: BTreeSet<&Address> = before.keys().chain(after.keys()).collect();
         for person in people {
             let was = before.get(person).unwrap_or(&nobody);
@@ -87,6 +88,10 @@ impl Scheduling<'_> {
             } else {
                 was.seats.difference(&is.seats).copied().collect()
             };
+            if !was.seats.is_empty() {
+                let group = moved.entry((&was.seats, &is.seats)).or_default();
+                group.push(person.clone());
+            }
             if !gone.is_empty() {
                 let group = groups.entry(Group::Cancel(gone)).or_default();
                 group.push(person.clone());
@@ -110,6 +115,16 @@ impl Scheduling<'_> {
                     significant,
                 };
                 groups.entry(group).or_default().push(person.clone());
+            }
+        }
+
+        if let Some(old) = &old {
+            for ((was, is), guests) in moved {
+                let instances = rescheduled(old, was, new.as_ref(), is);
+                if instances.as_ref().is_none_or(|dates| !dates.is_empty()) {
+                    let one = Rescheduled { guests, instances };
+                    changes.rescheduled.push(one);
+                }
             }
         }
 
@@ -353,6 +368,44 @@ fn withheld<'v, 'c>(
 ) -> impl Iterator<Item = (&'v Instance, &'v Part<'c>)> {
     let apart = view.parts.iter();
     apart.filter(|(instance, _)| instance.is_some() && !seats.contains(instance))
+}
+
+/// Occurrences dont la date n'est plus la même pour un invité ; `None` : toute la réunion.
+fn rescheduled(
+    old: &View<'_>,
+    was: &Seats,
+    new: Option<&View<'_>>,
+    is: &Seats,
+) -> Option<BTreeSet<i64>> {
+    let mut found = BTreeSet::new();
+    if was.contains(&None) {
+        let after = new.filter(|_| is.contains(&None))?.parts.get(&None)?;
+        found = old.parts.get(&None)?.timing.retouched(&after.timing)?;
+    }
+    // Début, durée et journée entière d'une occurrence, si l'invité y est
+    let dates = |view: &View<'_>, seats: &Seats, origin: Origin| {
+        let apart = view.parts.get(&Some(origin));
+        let seat = apart.map(|_| origin);
+        let timing = &apart.or_else(|| view.parts.get(&None))?.timing;
+        let start = apart.map_or(Some(origin.at), |_| timing.start);
+        seats
+            .contains(&seat)
+            .then_some((start, timing.length, timing.all_day))
+    };
+    let parts = old
+        .parts
+        .keys()
+        .chain(new.into_iter().flat_map(|new| new.parts.keys()));
+    for origin in parts.copied().flatten() {
+        if dates(old, was, origin) != new.and_then(|new| dates(new, is, origin)) {
+            // Cette date et les suivantes : leur nombre n'est pas borné
+            if origin.following {
+                return None;
+            }
+            found.insert(origin.at);
+        }
+    }
+    Some(found)
 }
 
 /// Ce que voit un invité a-t-il changé, et dans ses dates ?

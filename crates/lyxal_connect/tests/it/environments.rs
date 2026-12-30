@@ -565,6 +565,117 @@ async fn an_authorization_names_its_external_account() {
             ("org_12345678", "Atelier Exemple"),
         ),
         (
+            "xero",
+            json!({}),
+            "https://login.xero.com/identity/connect/authorize?",
+            "/connect/token",
+            "accounting.settings.read",
+            Some((
+                "/connections",
+                json!([{ "id": "e1eede29-f875-4a5d-8470-17f6a29a88b1", "tenantId": "aef86862-2015-4b6b-88bc-d89032cecc50", "tenantType": "ORGANISATION", "tenantName": "Atelier Exemple", "createdDateUtc": "2026-11-02T10:00:00.0000000" }]),
+            )),
+            ("aef86862-2015-4b6b-88bc-d89032cecc50", "Atelier Exemple"),
+        ),
+        (
+            "sage_accounting",
+            json!({}),
+            "https://www.sageone.com/oauth2/auth/central?",
+            "/token",
+            "full_access",
+            Some((
+                "/v3.1/user",
+                json!({ "id": "2b486e58632aa6cd6ea8eb5183931ad3", "displayed_as": "Camille Exemple", "email": "client@exemple.test" }),
+            )),
+            ("2b486e58632aa6cd6ea8eb5183931ad3", "Camille Exemple"),
+        ),
+        (
+            "sage_active",
+            json!({ "region": "es" }),
+            "https://sbcauth.sage.fr/connect/authorize?",
+            "/connect/token",
+            "RDSA",
+            Some((
+                "/graphql",
+                json!({ "data": { "userProfile": { "id": "c1f1a6a4-5d0e-4c0b-9b57-0f7d7a4f3b21", "fullName": "Camille Exemple" } } }),
+            )),
+            ("c1f1a6a4-5d0e-4c0b-9b57-0f7d7a4f3b21", "Camille Exemple"),
+        ),
+        (
+            "jira",
+            json!({"cloud_id": "0b2a4c1e-0000-4000-8000-000000000001"}),
+            "https://auth.atlassian.com/authorize?",
+            "/oauth/token",
+            "offline_access",
+            Some((
+                "/ex/jira/0b2a4c1e-0000-4000-8000-000000000001/rest/api/3/myself",
+                json!({"accountId": "5b10a2844c20165700ede21g", "displayName": "Camille Exemple"}),
+            )),
+            ("5b10a2844c20165700ede21g", "Camille Exemple"),
+        ),
+        (
+            "confluence",
+            json!({"cloud_id": "0b2a4c1e-0000-4000-8000-000000000001"}),
+            "https://auth.atlassian.com/authorize?",
+            "/oauth/token",
+            "read:page:confluence",
+            Some((
+                "/ex/confluence/0b2a4c1e-0000-4000-8000-000000000001/wiki/rest/api/user/current",
+                json!({"type": "known", "accountId": "5b10a2844c20165700ede21g", "displayName": "Camille Exemple"}),
+            )),
+            ("5b10a2844c20165700ede21g", "Camille Exemple"),
+        ),
+        (
+            "bitbucket",
+            json!({}),
+            "https://bitbucket.org/site/oauth2/authorize?",
+            "/site/oauth2/access_token",
+            "pullrequest",
+            Some((
+                "/2.0/user",
+                json!({"type": "user", "uuid": "{0b2a4c1e-0000-4000-8000-000000000001}", "display_name": "Camille Exemple"}),
+            )),
+            ("{0b2a4c1e-0000-4000-8000-000000000001}", "Camille Exemple"),
+        ),
+        (
+            "miro",
+            json!({}),
+            "https://miro.com/oauth/authorize?",
+            "/v1/oauth/token",
+            "boards:read",
+            Some((
+                "/v1/oauth-token",
+                json!({"team": {"name": "Chantiers", "id": "3074457345618265001"}, "user": {"name": "Camille Exemple", "id": "3074457345618265002"}}),
+            )),
+            (
+                "3074457345618265001:3074457345618265002",
+                "Chantiers – Camille Exemple",
+            ),
+        ),
+        (
+            "smartsheet",
+            json!({"region": "eu"}),
+            "https://app.smartsheet.eu/b/authorize?",
+            "/2.0/token",
+            "READ_SHEETS",
+            Some((
+                "/2.0/users/me",
+                json!({"id": 4856934849340120_i64, "email": "client@exemple.test", "firstName": "Camille", "lastName": "Exemple"}),
+            )),
+            ("4856934849340120", "Camille Exemple"),
+        ),
+        (
+            "samsara",
+            json!({"region": "eu"}),
+            "https://api.eu.samsara.com/oauth2/authorize?",
+            "/oauth2/token",
+            "admin:read",
+            Some((
+                "/me",
+                json!({"data": {"id": "123", "name": "Transports Exemple"}}),
+            )),
+            ("123", "Transports Exemple"),
+        ),
+        (
             "test_auth",
             json!({}),
             "https://api.auth.lyxal.test/oauth/authorize?",
@@ -593,6 +704,15 @@ async fn an_authorization_names_its_external_account() {
         "gocardless",
         "mollie",
         "square",
+        "xero",
+        "sage_accounting",
+        "sage_active",
+        "jira",
+        "confluence",
+        "bitbucket",
+        "miro",
+        "smartsheet",
+        "samsara",
     ]
     .map(package)
     .to_vec();
@@ -600,7 +720,10 @@ async fn an_authorization_names_its_external_account() {
     let world = world_named(&packages).await;
     let user = marie(&world).await;
     for connector in packages.iter().map(|package| package.id) {
-        let secret = json!({ "client_secret": "secret-client" });
+        let mut secret = json!({ "client_secret": "secret-client" });
+        if connector == "sage_active" {
+            secret["subscription_key"] = json!("cle-abonnement-essai");
+        }
         app_with_secret(&world, connector, "client-essai", json!({}), &secret).await;
     }
     for (connector, config, authorize_url, token_path, scope, whoami, account) in cases {
@@ -624,6 +747,8 @@ async fn an_authorization_names_its_external_account() {
             let last = seen.last().expect("qui suis-je");
             assert_eq!(last.header("authorization"), Some("Bearer jeton-exemple"));
             assert_eq!(last.header("procore-company-id"), None);
+            let subscription = (connector == "sage_active").then_some("cle-abonnement-essai");
+            assert_eq!(last.header("x-api-key"), subscription);
         }
     }
 }

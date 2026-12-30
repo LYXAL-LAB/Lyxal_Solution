@@ -170,6 +170,15 @@ pub struct CalendarChanges {
     pub changes: Vec<CalendarChange>,
 }
 
+/// Contre-propositions qu'une écriture retire.
+#[derive(Clone, SurrealValue)]
+pub(crate) struct SettledProposals {
+    /// Adresses des invités.
+    pub(crate) senders: Vec<String>,
+    /// Dates d'origine des occurrences changées ; `None` : toute la réunion.
+    pub(crate) instances: Option<Vec<CalendarDatetime>>,
+}
+
 /// Paramètres de `fn::calendar_object_put`.
 #[derive(Clone, SurrealValue)]
 pub(crate) struct ObjectPutParams {
@@ -182,13 +191,13 @@ pub(crate) struct ObjectPutParams {
     pub(crate) starts_at: CalendarDatetime,
     pub(crate) ends_at: CalendarDatetime,
     pub(crate) recurring: bool,
+    pub(crate) alarm: bool,
     pub(crate) content: CalendarBytes,
     pub(crate) sealed_key: String,
     pub(crate) expected: Vec<ExpectedEntry>,
     pub(crate) scheduling: bool,
     pub(crate) messages: Vec<OutgoingMessage>,
-    /// Invités dont les contre-propositions sont retirées.
-    pub(crate) settles: Vec<String>,
+    pub(crate) settles: Vec<SettledProposals>,
     pub(crate) person: Option<PersonRef>,
 }
 

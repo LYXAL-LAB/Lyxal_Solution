@@ -1,0 +1,951 @@
+{
+  "operations": [
+    {
+      "id": "asset_type_list",
+      "effect": "read",
+      "scopes": [
+        "assets.read"
+      ],
+      "scopes_any": [
+        [
+          "assets.read"
+        ],
+        [
+          "assets"
+        ]
+      ],
+      "labels": {
+        "fr": "Lister les types d'immobilisation",
+        "en": "searches fixed asset types"
+      },
+      "input": {
+        "fields": {
+          "xero_tenant_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "assets.xro",
+          "1.0",
+          "AssetTypes"
+        ],
+        "headers": {
+          "xero-tenant-id": "input.xero_tenant_id"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/Type"
+      }
+    },
+    {
+      "id": "asset_type_create",
+      "effect": "write",
+      "scopes": [
+        "assets"
+      ],
+      "labels": {
+        "fr": "Créer un type d'immobilisation",
+        "en": "adds a fixed asset type"
+      },
+      "input": {
+        "fields": {
+          "xero_tenant_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "asset_type_id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ]
+          },
+          "asset_type_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "fixed_asset_account_id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ]
+          },
+          "depreciation_expense_account_id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ]
+          },
+          "accumulated_depreciation_account_id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ]
+          },
+          "book_depreciation_setting": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "depreciationMethod": {
+                        "pipeline": [
+                          {
+                            "rule": "enum",
+                            "options": {
+                              "allowed": [
+                                "NoDepreciation",
+                                "StraightLine",
+                                "DiminishingValue100",
+                                "DiminishingValue150",
+                                "DiminishingValue200",
+                                "FullDepreciation"
+                              ],
+                              "case_sensitive": true
+                            }
+                          }
+                        ]
+                      },
+                      "averagingMethod": {
+                        "pipeline": [
+                          {
+                            "rule": "enum",
+                            "options": {
+                              "allowed": [
+                                "FullMonth",
+                                "ActualDays"
+                              ],
+                              "case_sensitive": true
+                            }
+                          }
+                        ]
+                      },
+                      "depreciationRate": {
+                        "pipeline": [
+                          {
+                            "rule": "number"
+                          }
+                        ]
+                      },
+                      "effectiveLifeYears": {
+                        "pipeline": [
+                          {
+                            "rule": "integer"
+                          }
+                        ]
+                      },
+                      "depreciationCalculationMethod": {
+                        "pipeline": [
+                          {
+                            "rule": "enum",
+                            "options": {
+                              "allowed": [
+                                "Rate",
+                                "Life",
+                                "None"
+                              ],
+                              "case_sensitive": true
+                            }
+                          }
+                        ]
+                      },
+                      "depreciableObjectId": {
+                        "pipeline": [
+                          {
+                            "rule": "regex",
+                            "options": {
+                              "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                            }
+                          }
+                        ]
+                      },
+                      "depreciableObjectType": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ]
+                      },
+                      "bookEffectiveDateOfChangeId": {
+                        "pipeline": [
+                          {
+                            "rule": "regex",
+                            "options": {
+                              "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ],
+            "required": true
+          },
+          "locks": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "assets.xro",
+          "1.0",
+          "AssetTypes"
+        ],
+        "headers": {
+          "xero-tenant-id": "input.xero_tenant_id"
+        },
+        "body": {
+          "json": {
+            "assetTypeId": "input.asset_type_id",
+            "assetTypeName": "input.asset_type_name",
+            "fixedAssetAccountId": "input.fixed_asset_account_id",
+            "depreciationExpenseAccountId": "input.depreciation_expense_account_id",
+            "accumulatedDepreciationAccountId": "input.accumulated_depreciation_account_id",
+            "bookDepreciationSetting": "input.book_depreciation_setting",
+            "locks": "input.locks"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/Type"
+      },
+      "idempotency_header": "idempotency-key"
+    },
+    {
+      "id": "asset_list",
+      "effect": "read",
+      "scopes": [
+        "assets.read"
+      ],
+      "scopes_any": [
+        [
+          "assets.read"
+        ],
+        [
+          "assets"
+        ]
+      ],
+      "labels": {
+        "fr": "Lister les immobilisations",
+        "en": "searches fixed asset"
+      },
+      "input": {
+        "fields": {
+          "xero_tenant_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "status": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "DRAFT",
+                    "REGISTERED",
+                    "DISPOSED"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          },
+          "page": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "default": 1
+          },
+          "page_size": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "order_by": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "AssetType",
+                    "AssetName",
+                    "AssetNumber",
+                    "PurchaseDate",
+                    "PurchasePrice",
+                    "DisposalDate",
+                    "DisposalPrice"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "sort_direction": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "asc",
+                    "desc"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "filter_by": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "assets.xro",
+          "1.0",
+          "Assets"
+        ],
+        "query": {
+          "status": "input.status",
+          "page": "input.page",
+          "pageSize": "input.page_size",
+          "orderBy": "input.order_by",
+          "sortDirection": "input.sort_direction",
+          "filterBy": "input.filter_by"
+        },
+        "headers": {
+          "xero-tenant-id": "input.xero_tenant_id"
+        }
+      },
+      "pagination": {
+        "style": "page_number",
+        "param": "page"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/items",
+        "key": "items"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/Type"
+      }
+    },
+    {
+      "id": "asset_create",
+      "effect": "write",
+      "scopes": [
+        "assets"
+      ],
+      "labels": {
+        "fr": "Créer une immobilisation",
+        "en": "adds a fixed asset"
+      },
+      "input": {
+        "fields": {
+          "xero_tenant_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "asset_id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ]
+          },
+          "asset_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "asset_type_id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ]
+          },
+          "asset_number": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "purchase_date": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "purchase_price": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ]
+          },
+          "disposal_date": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "disposal_price": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ]
+          },
+          "asset_status": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "Draft",
+                    "Registered",
+                    "Disposed"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "warranty_expiry_date": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "serial_number": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "book_depreciation_setting": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "depreciationMethod": {
+                        "pipeline": [
+                          {
+                            "rule": "enum",
+                            "options": {
+                              "allowed": [
+                                "NoDepreciation",
+                                "StraightLine",
+                                "DiminishingValue100",
+                                "DiminishingValue150",
+                                "DiminishingValue200",
+                                "FullDepreciation"
+                              ],
+                              "case_sensitive": true
+                            }
+                          }
+                        ]
+                      },
+                      "averagingMethod": {
+                        "pipeline": [
+                          {
+                            "rule": "enum",
+                            "options": {
+                              "allowed": [
+                                "FullMonth",
+                                "ActualDays"
+                              ],
+                              "case_sensitive": true
+                            }
+                          }
+                        ]
+                      },
+                      "depreciationRate": {
+                        "pipeline": [
+                          {
+                            "rule": "number"
+                          }
+                        ]
+                      },
+                      "effectiveLifeYears": {
+                        "pipeline": [
+                          {
+                            "rule": "integer"
+                          }
+                        ]
+                      },
+                      "depreciationCalculationMethod": {
+                        "pipeline": [
+                          {
+                            "rule": "enum",
+                            "options": {
+                              "allowed": [
+                                "Rate",
+                                "Life",
+                                "None"
+                              ],
+                              "case_sensitive": true
+                            }
+                          }
+                        ]
+                      },
+                      "depreciableObjectId": {
+                        "pipeline": [
+                          {
+                            "rule": "regex",
+                            "options": {
+                              "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                            }
+                          }
+                        ]
+                      },
+                      "depreciableObjectType": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ]
+                      },
+                      "bookEffectiveDateOfChangeId": {
+                        "pipeline": [
+                          {
+                            "rule": "regex",
+                            "options": {
+                              "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ]
+          },
+          "book_depreciation_detail": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "currentCapitalGain": {
+                        "pipeline": [
+                          {
+                            "rule": "number"
+                          }
+                        ]
+                      },
+                      "currentGainLoss": {
+                        "pipeline": [
+                          {
+                            "rule": "number"
+                          }
+                        ]
+                      },
+                      "depreciationStartDate": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ]
+                      },
+                      "costLimit": {
+                        "pipeline": [
+                          {
+                            "rule": "number"
+                          }
+                        ]
+                      },
+                      "residualValue": {
+                        "pipeline": [
+                          {
+                            "rule": "number"
+                          }
+                        ]
+                      },
+                      "priorAccumDepreciationAmount": {
+                        "pipeline": [
+                          {
+                            "rule": "number"
+                          }
+                        ]
+                      },
+                      "currentAccumDepreciationAmount": {
+                        "pipeline": [
+                          {
+                            "rule": "number"
+                          }
+                        ]
+                      },
+                      "businessUseCapitalGain": {
+                        "pipeline": [
+                          {
+                            "rule": "number"
+                          }
+                        ]
+                      },
+                      "businessUseCurrentGainLoss": {
+                        "pipeline": [
+                          {
+                            "rule": "number"
+                          }
+                        ]
+                      },
+                      "privateUseCapitalGain": {
+                        "pipeline": [
+                          {
+                            "rule": "number"
+                          }
+                        ]
+                      },
+                      "privateUseCurrentGainLoss": {
+                        "pipeline": [
+                          {
+                            "rule": "number"
+                          }
+                        ]
+                      },
+                      "initialDeductionPercentage": {
+                        "pipeline": [
+                          {
+                            "rule": "number"
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ]
+          },
+          "can_rollback": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "accounting_book_value": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ]
+          },
+          "is_delete_enabled_for_date": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "assets.xro",
+          "1.0",
+          "Assets"
+        ],
+        "headers": {
+          "xero-tenant-id": "input.xero_tenant_id"
+        },
+        "body": {
+          "json": {
+            "assetId": "input.asset_id",
+            "assetName": "input.asset_name",
+            "assetTypeId": "input.asset_type_id",
+            "assetNumber": "input.asset_number",
+            "purchaseDate": "input.purchase_date",
+            "purchasePrice": "input.purchase_price",
+            "disposalDate": "input.disposal_date",
+            "disposalPrice": "input.disposal_price",
+            "assetStatus": "input.asset_status",
+            "warrantyExpiryDate": "input.warranty_expiry_date",
+            "serialNumber": "input.serial_number",
+            "bookDepreciationSetting": "input.book_depreciation_setting",
+            "bookDepreciationDetail": "input.book_depreciation_detail",
+            "canRollback": "input.can_rollback",
+            "accountingBookValue": "input.accounting_book_value",
+            "isDeleteEnabledForDate": "input.is_delete_enabled_for_date"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/Type"
+      },
+      "idempotency_header": "idempotency-key"
+    },
+    {
+      "id": "asset_get",
+      "effect": "read",
+      "scopes": [
+        "assets.read"
+      ],
+      "scopes_any": [
+        [
+          "assets.read"
+        ],
+        [
+          "assets"
+        ]
+      ],
+      "labels": {
+        "fr": "Lire une immobilisation",
+        "en": "Retrieves fixed asset by id"
+      },
+      "input": {
+        "fields": {
+          "xero_tenant_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "assets.xro",
+          "1.0",
+          "Assets",
+          "input.id"
+        ],
+        "headers": {
+          "xero-tenant-id": "input.xero_tenant_id"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/Type"
+      }
+    },
+    {
+      "id": "asset_setting_get",
+      "effect": "read",
+      "scopes": [
+        "assets.read"
+      ],
+      "scopes_any": [
+        [
+          "assets.read"
+        ],
+        [
+          "assets"
+        ]
+      ],
+      "labels": {
+        "fr": "Lire les réglages des immobilisations",
+        "en": "searches fixed asset settings"
+      },
+      "input": {
+        "fields": {
+          "xero_tenant_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "assets.xro",
+          "1.0",
+          "Settings"
+        ],
+        "headers": {
+          "xero-tenant-id": "input.xero_tenant_id"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/Type"
+      }
+    }
+  ]
+}

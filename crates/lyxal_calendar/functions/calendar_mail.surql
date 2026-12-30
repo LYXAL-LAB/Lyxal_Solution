@@ -128,7 +128,9 @@ DEFINE FUNCTION OVERWRITE fn::calendar_mail_receive($params: object) {
     IF !fn::calendar_can({ action: "worker" }) { RETURN fn::error_result("CALENDAR_PERMISSION_DENIED", $p.language, {}); };
     LET $message = $p.message;
     IF $message.recipient IS NOT NONE OR $message.guest IS NOT NONE { RETURN fn::error_result("CALENDAR_INVALID_PARAMETERS", $p.language, { fields: { message: ["recipient_set_by_account"] } }); };
-    IF record::exists($message.message) { RETURN fn::result_ok({ outcome: "duplicate" }); };
+    -- Le reçu, pas le message : refusé ou effacé, celui-ci n'est plus là
+    LET $receipt = type::record("calendar_message_receipt", record::id($message.message));
+    IF record::exists($receipt) { RETURN fn::result_ok({ outcome: "duplicate" }); };
     LET $account = fn::mail_account_get({ account: <string> $p.account });
     IF !$account.ok { RETURN IF $account.error.code = "MAIL_ACCOUNT_NOT_FOUND" { fn::result_ok({ outcome: "no_calendar" }) } ELSE { $account }; };
     LET $owner = $account.data.identity;
@@ -149,6 +151,7 @@ DEFINE FUNCTION OVERWRITE fn::calendar_mail_receive($params: object) {
         tenant: $tenant, recipient: $owner, by_mail: true, method: $message.method, sender: $sender,
         size: $message.size, content: $message.content, sealed_key: $message.sealed_key
     };
+    CREATE ONLY $receipt CONTENT { tenant: $tenant };
     UPSERT $day SET origin = $owner, received = (received ?? 0) + 1 RETURN NONE;
     RETURN fn::result_ok({ outcome: "queued" });
-} COMMENT "Met dans la file un message d'agenda reçu par courrier, dont l'hôte a vérifié l'expéditeur ({ account (mail_account), uid, message (fn::calendar_message_check, sans recipient ni guest ; identifiant tiré du courrier) }) : { outcome } : queued ; duplicate (déjà vu) ; no_calendar (compte sans personne active qui ait un agenda) ; own (la personne en est l'organisateur) ; unknown (UID absent de ses agendas, et pas une invitation d'un correspondant connu) ; limit (1 000 par personne et par jour UTC). Rien n'est rangé hors de queued. Le worker juge ensuite organisateur, invité et SEQUENCE. Droit : calendar.worker (session système)";
+} COMMENT "Met dans la file un message d'agenda reçu par courrier, dont l'hôte a vérifié l'expéditeur ({ account (mail_account), uid, message (fn::calendar_message_check, sans recipient ni guest ; identifiant tiré du courrier) }) : { outcome } : queued ; duplicate (déjà vu, même refusé ou effacé depuis : calendar_message_receipt) ; no_calendar (compte sans personne active qui ait un agenda) ; own (la personne en est l'organisateur) ; unknown (UID absent de ses agendas, et pas une invitation d'un correspondant connu) ; limit (1 000 par personne et par jour UTC). Rien n'est rangé hors de queued. Le worker juge ensuite organisateur, invité et SEQUENCE. Droit : calendar.worker (session système)";

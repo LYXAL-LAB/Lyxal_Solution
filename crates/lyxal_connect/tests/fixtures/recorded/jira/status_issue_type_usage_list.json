@@ -1,0 +1,49 @@
+{
+  "connection": "oauth",
+  "scopes": [
+    "manage:jira-configuration"
+  ],
+  "config": {
+    "cloud_id": "0b2a4c1e-0000-4000-8000-000000000001"
+  },
+  "input": {
+    "status_id": "exemple",
+    "project_id": "exemple"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/ex/jira/0b2a4c1e-0000-4000-8000-000000000001/rest/api/3/statuses/exemple/project/exemple/issueTypeUsages",
+    "query": {},
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "issueTypes": {
+        "nextPageToken": "exemple",
+        "values": [
+          {
+            "id": "exemple"
+          }
+        ]
+      },
+      "projectId": "exemple",
+      "statusId": "exemple"
+    }
+  },
+  "output": {
+    "issue_types": [
+      {
+        "id": "exemple"
+      }
+    ]
+  },
+  "next": {
+    "nextPageToken": "exemple"
+  }
+}

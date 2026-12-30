@@ -1,0 +1,48 @@
+{
+  "connection": "oauth",
+  "scopes": [
+    "repository:write"
+  ],
+  "input": {
+    "workspace": "atelier-exemple",
+    "repo_slug": "site",
+    "name": "devis",
+    "hash": "0123456789abcdef0123456789abcdef01234567"
+  },
+  "request": {
+    "method": "POST",
+    "path": "/2.0/repositories/atelier-exemple/site/refs/branches",
+    "query": {},
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    },
+    "json": {
+      "name": "devis",
+      "target": {
+        "hash": "0123456789abcdef0123456789abcdef01234567"
+      }
+    }
+  },
+  "response": {
+    "status": 201,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "type": "branch",
+      "name": "devis",
+      "target": {
+        "type": "commit",
+        "hash": "0123456789abcdef0123456789abcdef01234567"
+      }
+    }
+  },
+  "output": {
+    "type": "branch",
+    "name": "devis",
+    "target": {
+      "type": "commit",
+      "hash": "0123456789abcdef0123456789abcdef01234567"
+    }
+  }
+}

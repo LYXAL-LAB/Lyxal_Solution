@@ -1,0 +1,96 @@
+{
+  "connection": "oauth",
+  "scopes": [],
+  "credentials": {
+    "parts": {
+      "subscription_key": "cle-abonnement-essai"
+    }
+  },
+  "config": {
+    "region": "fr"
+  },
+  "input": {
+    "organization_id": "11111111-2222-4333-8444-555555555555",
+    "context_contains": "Invoice"
+  },
+  "request": {
+    "method": "POST",
+    "path": "/graphql",
+    "query": {},
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "x-api-key": "cle-abonnement-essai",
+      "content-type": "application/json",
+      "x-organizationid": "11111111-2222-4333-8444-555555555555"
+    },
+    "body_json": {
+      "query": "query LyxalAggregationCatalogGet($context_contains: String) {\n  aggregationCatalog(contextContains: $context_contains) {\n    definitions {\n      entityKey\n      context\n      aggregationTypes\n      periodTypes\n      filters\n      groupBy {\n        name\n        title1\n        title2\n        dimensions {\n          name\n          title1\n          title2\n        }\n      }\n      valueColumns\n      distinctCounts\n      searchScopes\n    }\n  }\n}",
+      "variables": {
+        "context_contains": "Invoice"
+      },
+      "operationName": "LyxalAggregationCatalogGet"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": {
+        "aggregationCatalog": {
+          "definitions": [
+            {
+              "entityKey": "EXEMPLE",
+              "context": "EXEMPLE",
+              "aggregationTypes": "EXEMPLE",
+              "periodTypes": "EXEMPLE",
+              "filters": "EXEMPLE",
+              "groupBy": {
+                "name": "EXEMPLE",
+                "title1": "EXEMPLE",
+                "title2": "EXEMPLE",
+                "dimensions": [
+                  {
+                    "name": "EXEMPLE",
+                    "title1": "EXEMPLE",
+                    "title2": "EXEMPLE"
+                  }
+                ]
+              },
+              "valueColumns": 120.5,
+              "distinctCounts": "EXEMPLE",
+              "searchScopes": "EXEMPLE"
+            }
+          ]
+        }
+      }
+    }
+  },
+  "output": {
+    "definitions": [
+      {
+        "entityKey": "EXEMPLE",
+        "context": "EXEMPLE",
+        "aggregationTypes": "EXEMPLE",
+        "periodTypes": "EXEMPLE",
+        "filters": "EXEMPLE",
+        "groupBy": {
+          "name": "EXEMPLE",
+          "title1": "EXEMPLE",
+          "title2": "EXEMPLE",
+          "dimensions": [
+            {
+              "name": "EXEMPLE",
+              "title1": "EXEMPLE",
+              "title2": "EXEMPLE"
+            }
+          ]
+        },
+        "valueColumns": 120.5,
+        "distinctCounts": "EXEMPLE",
+        "searchScopes": "EXEMPLE"
+      }
+    ]
+  }
+}

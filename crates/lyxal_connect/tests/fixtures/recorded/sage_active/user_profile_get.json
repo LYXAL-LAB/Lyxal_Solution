@@ -1,0 +1,54 @@
+{
+  "connection": "oauth",
+  "scopes": [],
+  "credentials": {
+    "parts": {
+      "subscription_key": "cle-abonnement-essai"
+    }
+  },
+  "config": {
+    "region": "fr"
+  },
+  "input": {},
+  "request": {
+    "method": "POST",
+    "path": "/graphql",
+    "query": {},
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "x-api-key": "cle-abonnement-essai",
+      "content-type": "application/json"
+    },
+    "body_json": {
+      "query": "query LyxalUserProfileGet {\n  userProfile {\n    id\n    firstName\n    lastName\n    fullName\n    applicationLanguageCode\n    authenticationEmail\n  }\n}",
+      "variables": {},
+      "operationName": "LyxalUserProfileGet"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": {
+        "userProfile": {
+          "id": "99999999-8888-4777-8666-555555555555",
+          "firstName": "EXEMPLE",
+          "lastName": "EXEMPLE",
+          "fullName": "EXEMPLE",
+          "applicationLanguageCode": "EXEMPLE",
+          "authenticationEmail": "client@exemple.test"
+        }
+      }
+    }
+  },
+  "output": {
+    "id": "99999999-8888-4777-8666-555555555555",
+    "firstName": "EXEMPLE",
+    "lastName": "EXEMPLE",
+    "fullName": "EXEMPLE",
+    "applicationLanguageCode": "EXEMPLE",
+    "authenticationEmail": "client@exemple.test"
+  }
+}

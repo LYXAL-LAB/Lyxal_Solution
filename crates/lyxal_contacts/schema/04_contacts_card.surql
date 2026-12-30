@@ -99,6 +99,8 @@ DEFINE FIELD OVERWRITE updated_at ON TABLE contacts_card
 DEFINE INDEX OVERWRITE contacts_card_name ON TABLE contacts_card FIELDS book, name UNIQUE;
 DEFINE INDEX OVERWRITE contacts_card_uid ON TABLE contacts_card FIELDS book, uid UNIQUE;
 DEFINE INDEX OVERWRITE contacts_card_seq ON TABLE contacts_card FIELDS book, seq;
+-- Contact semblable à un contact importé
+DEFINE INDEX OVERWRITE contacts_card_display_name ON TABLE contacts_card FIELDS book, display_name;
 
 -- Débuts de mots de 2 à 12 lettres, sans accent ni casse : « elo » trouve « Élodie »
 DEFINE ANALYZER OVERWRITE contacts_words TOKENIZERS blank, punct FILTERS lowercase, ascii, edgengram(2, 12);

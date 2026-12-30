@@ -1,0 +1,204 @@
+{
+  "id": "sage_active",
+  "version": "0.1.0",
+  "labels": {
+    "name": "connect.sage_active.name",
+    "description": "connect.sage_active.description"
+  },
+  "categories": [
+    "accounting"
+  ],
+  "stability": "beta",
+  "documentation": "https://developer.sage.com/active/",
+  "hosts": {
+    "exact": [
+      "api.fr.active.sage.com",
+      "api.es.active.sage.com",
+      "api.de.active.sage.com",
+      "sbcauth.sage.fr"
+    ],
+    "suffixes": []
+  },
+  "base_url": "https://{region.api}",
+  "address_labels": {
+    "region": {
+      "source": "config",
+      "default": "fr",
+      "hosts": {
+        "fr": {
+          "api": "api.fr.active.sage.com"
+        },
+        "es": {
+          "api": "api.es.active.sage.com"
+        },
+        "de": {
+          "api": "api.de.active.sage.com"
+        }
+      }
+    }
+  },
+  "auth": [
+    {
+      "kind": "oauth2_code",
+      "apply": "bearer",
+      "authorize_url": "https://sbcauth.sage.fr/connect/authorize",
+      "token_url": "https://sbcauth.sage.fr/connect/token",
+      "revoke_url": "https://sbcauth.sage.fr/connect/revocation",
+      "pkce": "none",
+      "client_auth": "client_secret_post",
+      "scope_separator": " ",
+      "default_scopes": [
+        "RDSA",
+        "WDSA",
+        "offline_access"
+      ],
+      "parts": [
+        "subscription_key"
+      ],
+      "headers": [
+        {
+          "name": "x-api-key",
+          "template": "{subscription_key}",
+          "hosts": [
+            "api.fr.active.sage.com",
+            "api.es.active.sage.com",
+            "api.de.active.sage.com"
+          ]
+        }
+      ]
+    }
+  ],
+  "rate_limit": {
+    "level": "connection",
+    "per_second": 10
+  },
+  "test": {
+    "operation": "user_whoami"
+  },
+  "whoami": {
+    "operation": "user_whoami"
+  },
+  "services": [
+    {
+      "id": "organizations",
+      "labels": {
+        "fr": "Entreprises et utilisateurs",
+        "en": "Businesses and users"
+      }
+    },
+    {
+      "id": "accounting",
+      "labels": {
+        "fr": "Comptabilité",
+        "en": "Accounting"
+      }
+    },
+    {
+      "id": "reports",
+      "labels": {
+        "fr": "États comptables et indicateurs",
+        "en": "Financial reports and indicators"
+      }
+    },
+    {
+      "id": "banks",
+      "labels": {
+        "fr": "Banque et remises",
+        "en": "Banking and remittances"
+      }
+    },
+    {
+      "id": "third_parties",
+      "labels": {
+        "fr": "Clients, fournisseurs et salariés",
+        "en": "Customers, suppliers and employees"
+      }
+    },
+    {
+      "id": "products",
+      "labels": {
+        "fr": "Articles et tarifs",
+        "en": "Products and prices"
+      }
+    },
+    {
+      "id": "sales",
+      "labels": {
+        "fr": "Ventes",
+        "en": "Sales"
+      }
+    },
+    {
+      "id": "purchases",
+      "labels": {
+        "fr": "Achats",
+        "en": "Purchases"
+      }
+    },
+    {
+      "id": "files",
+      "labels": {
+        "fr": "Fichiers",
+        "en": "Files"
+      }
+    },
+    {
+      "id": "references",
+      "labels": {
+        "fr": "Listes de référence",
+        "en": "Reference lists"
+      }
+    }
+  ],
+  "triggers": [
+    {
+      "id": "records_polled",
+      "kind": "polling",
+      "config": {
+        "fields": {
+          "organization_id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "resource": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "customers",
+                    "suppliers",
+                    "employees",
+                    "products",
+                    "salesQuotes",
+                    "salesOrders",
+                    "salesDeliveryNotes",
+                    "salesInvoices",
+                    "purchaseInvoices",
+                    "accountingEntries"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "operation": "record_changes",
+      "dedup": "timestamp",
+      "interval_seconds": 300,
+      "labels": {
+        "name": "connect.sage_active.records_polled"
+      }
+    }
+  ]
+}

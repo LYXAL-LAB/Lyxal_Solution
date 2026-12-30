@@ -1,0 +1,294 @@
+{
+  "operations": [
+    {
+      "id": "report_block_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire un bloc de rapport",
+        "en": "Get a report block"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "block",
+          "details"
+        ],
+        "query": {
+          "id": "input.id"
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "report_block_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les blocs de rapport",
+        "en": "List report blocks"
+      },
+      "input": {
+        "fields": {
+          "page": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1
+                }
+              }
+            ]
+          },
+          "page_size": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 100
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "block",
+          "list"
+        ],
+        "query": {
+          "page": "input.page",
+          "pageSize": "input.page_size"
+        }
+      },
+      "pagination": {
+        "style": "page_number",
+        "param": "page",
+        "size": "input.page_size"
+      },
+      "max_pages": 100,
+      "output": {
+        "pointer": "/data",
+        "key": "list"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "job_report_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire le rapport d'une intervention",
+        "en": "Get the report of a job"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "my_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "num": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "jobReport",
+          "details"
+        ],
+        "query": {
+          "id": "input.id",
+          "myId": "input.my_id",
+          "num": "input.num"
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "report_template_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire un modèle de rapport",
+        "en": "Get a report template"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "jobReportTemplate",
+          "details"
+        ],
+        "query": {
+          "id": "input.id"
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "report_template_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les modèles de rapport",
+        "en": "List report templates"
+      },
+      "input": {
+        "fields": {
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "is_published": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "sort": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "name"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "sort_order": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "ascending",
+                    "descending"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "page": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1
+                }
+              }
+            ]
+          },
+          "page_size": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 100
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "jobReportTemplate",
+          "list"
+        ],
+        "query": {
+          "name": "input.name",
+          "isPublished": "input.is_published",
+          "sort": "input.sort",
+          "sortOrder": "input.sort_order",
+          "page": "input.page",
+          "pageSize": "input.page_size"
+        }
+      },
+      "pagination": {
+        "style": "page_number",
+        "param": "page",
+        "size": "input.page_size"
+      },
+      "max_pages": 100,
+      "output": {
+        "pointer": "/data",
+        "key": "list"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    }
+  ]
+}

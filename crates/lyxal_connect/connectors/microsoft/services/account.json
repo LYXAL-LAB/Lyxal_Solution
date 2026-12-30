@@ -1242,16 +1242,6 @@
             ],
             "nullable": true
           },
-          "password_profile": {
-            "pipeline": [
-              {
-                "rule": "max_serialized_length",
-                "options": {
-                  "max_length": 65536
-                }
-              }
-            ]
-          },
           "past_projects": {
             "pipeline": [
               {
@@ -1745,7 +1735,6 @@
             "onPremisesUserPrincipalName": "input.on_premises_user_principal_name",
             "otherMails": "input.other_mails",
             "passwordPolicies": "input.password_policies",
-            "passwordProfile": "input.password_profile",
             "pastProjects": "input.past_projects",
             "postalCode": "input.postal_code",
             "preferredDataLocation": "input.preferred_data_location",
@@ -2418,62 +2407,6 @@
         ],
         "headers": {
           "if-match": "input.if_match"
-        }
-      },
-      "errors": {
-        "style": "graph"
-      }
-    },
-    {
-      "id": "me_change_password",
-      "effect": "write",
-      "scopes": [
-        "User-PasswordProfile.ReadWrite.All"
-      ],
-      "labels": {
-        "fr": "Changer le mot de passe du compte connecté",
-        "en": "Change password: the signed-in user"
-      },
-      "input": {
-        "fields": {
-          "current_password": {
-            "pipeline": [
-              {
-                "rule": "required_string",
-                "options": {
-                  "min_length": 1,
-                  "max_length": 4096
-                }
-              }
-            ],
-            "nullable": true
-          },
-          "new_password": {
-            "pipeline": [
-              {
-                "rule": "required_string",
-                "options": {
-                  "min_length": 1,
-                  "max_length": 4096
-                }
-              }
-            ],
-            "nullable": true
-          }
-        },
-        "unknown_keys": "reject"
-      },
-      "http": {
-        "method": "POST",
-        "path": [
-          "me",
-          "changePassword"
-        ],
-        "body": {
-          "json": {
-            "currentPassword": "input.current_password",
-            "newPassword": "input.new_password"
-          }
         }
       },
       "errors": {

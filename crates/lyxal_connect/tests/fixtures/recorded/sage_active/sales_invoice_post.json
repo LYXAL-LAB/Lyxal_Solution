@@ -1,0 +1,70 @@
+{
+  "connection": "oauth",
+  "scopes": [],
+  "credentials": {
+    "parts": {
+      "subscription_key": "cle-abonnement-essai"
+    }
+  },
+  "config": {
+    "region": "fr"
+  },
+  "input": {
+    "organization_id": "11111111-2222-4333-8444-555555555555",
+    "sales_invoice_id": "99999999-8888-4777-8666-555555555555",
+    "accounting_entry_description": "Exemple",
+    "journal_type_id": "99999999-8888-4777-8666-555555555555"
+  },
+  "request": {
+    "method": "POST",
+    "path": "/graphql",
+    "query": {},
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "x-api-key": "cle-abonnement-essai",
+      "content-type": "application/json",
+      "x-organizationid": "11111111-2222-4333-8444-555555555555"
+    },
+    "body_json": {
+      "query": "mutation LyxalSalesInvoicePost($input: PostSalesInvoiceGLDtoInput!) {\n  postSalesInvoice(input: $input) {\n    accountingEntryId\n    accountingEntryNumber\n    accountingEntries {\n      accountingEntryId\n      accountingEntryNumber\n    }\n  }\n}",
+      "variables": {
+        "input": {
+          "salesInvoiceId": "99999999-8888-4777-8666-555555555555",
+          "accountingEntryDescription": "Exemple",
+          "journalTypeId": "99999999-8888-4777-8666-555555555555"
+        }
+      },
+      "operationName": "LyxalSalesInvoicePost"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": {
+        "postSalesInvoice": {
+          "accountingEntryId": "99999999-8888-4777-8666-555555555555",
+          "accountingEntryNumber": "EXEMPLE",
+          "accountingEntries": [
+            {
+              "accountingEntryId": "99999999-8888-4777-8666-555555555555",
+              "accountingEntryNumber": "EXEMPLE"
+            }
+          ]
+        }
+      }
+    }
+  },
+  "output": {
+    "accountingEntryId": "99999999-8888-4777-8666-555555555555",
+    "accountingEntryNumber": "EXEMPLE",
+    "accountingEntries": [
+      {
+        "accountingEntryId": "99999999-8888-4777-8666-555555555555",
+        "accountingEntryNumber": "EXEMPLE"
+      }
+    ]
+  }
+}

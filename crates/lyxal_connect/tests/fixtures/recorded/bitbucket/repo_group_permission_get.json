@@ -1,0 +1,55 @@
+{
+  "connection": "oauth",
+  "scopes": [
+    "repository:admin"
+  ],
+  "input": {
+    "group_slug": "exemple",
+    "repo_slug": "exemple",
+    "workspace": "exemple"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/2.0/repositories/exemple/exemple/permissions-config/groups/exemple",
+    "query": {},
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "type": "repository_group_permission",
+      "group": {
+        "type": "group",
+        "name": "Developers",
+        "slug": "developers",
+        "full_slug": "atlassian_tutorial:developers"
+      },
+      "permission": "read",
+      "links": {
+        "self": {
+          "href": "https://api.bitbucket.org/2.0/repositories/atlassian_tutorial/geordi/permissions-config/groups/developers"
+        }
+      }
+    }
+  },
+  "output": {
+    "type": "repository_group_permission",
+    "group": {
+      "type": "group",
+      "name": "Developers",
+      "slug": "developers",
+      "full_slug": "atlassian_tutorial:developers"
+    },
+    "permission": "read",
+    "links": {
+      "self": {
+        "href": "https://api.bitbucket.org/2.0/repositories/atlassian_tutorial/geordi/permissions-config/groups/developers"
+      }
+    }
+  }
+}

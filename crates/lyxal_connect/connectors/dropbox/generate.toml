@@ -54,6 +54,17 @@ operation = "account_whoami"
 [whoami]
 operation = "account_whoami"
 
+# Un secret ne passe jamais par une opération déclarée (lot P5, CONNECTORS.md §11.2)
+[inputs.body_omitted]
+"POST /sharing/get_shared_link_metadata" = ["link_password"]
+"POST /sharing/share_folder" = ["link_settings/password"]
+"POST /sharing/update_file_policy" = ["link_settings/password"]
+"POST /sharing/update_folder_policy" = ["link_settings/password"]
+"POST /sharing/create_shared_link_with_settings" = ["settings/link_password"]
+"POST /sharing/modify_shared_link_settings" = ["settings/link_password"]
+"POST /files/list_folder" = ["shared_link/password"]
+"POST /files/list_folder/get_latest_cursor" = ["shared_link/password"]
+
 [cases]
 auth = "bearer"
 

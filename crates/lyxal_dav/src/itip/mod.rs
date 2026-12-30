@@ -28,6 +28,7 @@ use crate::{
     Address, DavFormatError, Limits,
 };
 use jiff::Timestamp;
+use std::collections::BTreeSet;
 
 /// Invités d'un événement au plus.
 pub const MAX_ATTENDEES: usize = 200;
@@ -114,11 +115,22 @@ pub struct Proposal {
     pub instance: Option<i64>,
 }
 
+/// Dates qu'un changement de l'organisateur déplace, ajoute ou retire pour des invités.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Rescheduled {
+    /// Invités, triés.
+    pub guests: Vec<Address>,
+    /// Occurrences touchées, par leur date d'origine en secondes ; `None` : toute la réunion.
+    pub instances: Option<BTreeSet<i64>>,
+}
+
 /// Suites d'un changement fait par le titulaire de l'agenda.
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct Changes {
     /// Messages, dans l'ordre d'envoi : une annulation précède une invitation.
     pub messages: Vec<Message>,
+    /// Dates changées par l'organisateur, pour ceux qu'il avait déjà invités.
+    pub rescheduled: Vec<Rescheduled>,
     /// Texte à ranger à la place de celui reçu (`SEQUENCE`, réponses remises à zéro) ; `None` s'il
     /// ne change pas.
     pub text: Option<String>,

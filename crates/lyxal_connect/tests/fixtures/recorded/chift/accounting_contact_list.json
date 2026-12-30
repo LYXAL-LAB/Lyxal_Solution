@@ -1,0 +1,93 @@
+{
+  "connection": "static",
+  "auth_mode": "session",
+  "credentials": {
+    "parts": {
+      "account_id": "account-id-essai",
+      "client_id": "client-id-essai",
+      "client_secret": "client-secret-essai"
+    }
+  },
+  "login": {
+    "request": {
+      "method": "POST",
+      "path": "/token",
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body_json": {
+        "accountId": "account-id-essai",
+        "clientId": "client-id-essai",
+        "clientSecret": "client-secret-essai"
+      }
+    },
+    "response": {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "access_token": "jeton-session-essai",
+        "expires_in": 1800
+      }
+    }
+  },
+  "input": {
+    "consumer_id": "0190a2b4-7c1e-7d3a-9f00-1234567890ab",
+    "partner_type": "client",
+    "partner_id": "exemple",
+    "size": 1
+  },
+  "request": {
+    "method": "GET",
+    "path": "/consumers/0190a2b4-7c1e-7d3a-9f00-1234567890ab/accounting/contacts",
+    "query": {
+      "size": "1",
+      "partner_type": "client",
+      "partner_id": "exemple"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-session-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "items": [
+        {
+          "id": "<this-contact-id>",
+          "name": "Camille Exemple",
+          "first_name": "Camille",
+          "last_name": "Exemple",
+          "function": "Accountant",
+          "email": "client@exemple.test",
+          "phone": "+32 2 000 00 00",
+          "mobile": "+32 4 000 00 00"
+        }
+      ],
+      "total": 1000,
+      "page": 1,
+      "size": 1
+    }
+  },
+  "output": {
+    "contacts": [
+      {
+        "id": "<this-contact-id>",
+        "name": "Camille Exemple",
+        "first_name": "Camille",
+        "last_name": "Exemple",
+        "function": "Accountant",
+        "email": "client@exemple.test",
+        "phone": "+32 2 000 00 00",
+        "mobile": "+32 4 000 00 00"
+      }
+    ]
+  },
+  "next": {
+    "page": 2
+  }
+}

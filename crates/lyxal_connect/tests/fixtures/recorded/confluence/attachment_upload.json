@@ -1,0 +1,56 @@
+{
+  "connection": "oauth",
+  "scopes": [
+    "write:confluence-file"
+  ],
+  "config": {
+    "cloud_id": "0b2a4c1e-0000-4000-8000-000000000001"
+  },
+  "input": {
+    "id": "123",
+    "filename": "notes.txt",
+    "content_type": "text/plain",
+    "content_base64": "Qm9uam91ciAhCg==",
+    "comment": "Relevé",
+    "minor_edit": "true"
+  },
+  "request": {
+    "method": "PUT",
+    "path": "/ex/confluence/0b2a4c1e-0000-4000-8000-000000000001/wiki/rest/api/content/123/child/attachment",
+    "query": {},
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "x-atlassian-token": "nocheck"
+    },
+    "body_contains": [
+      "Content-Disposition: form-data; name=\"file\"; filename=\"notes.txt\"",
+      "name=\"minorEdit\""
+    ]
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "results": [
+        {
+          "id": "att10",
+          "type": "attachment",
+          "title": "notes.txt"
+        }
+      ],
+      "size": 1
+    }
+  },
+  "output": {
+    "results": [
+      {
+        "id": "att10",
+        "type": "attachment",
+        "title": "notes.txt"
+      }
+    ],
+    "size": 1
+  }
+}

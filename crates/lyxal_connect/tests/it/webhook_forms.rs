@@ -148,6 +148,131 @@ async fn a_root_array_is_stored_item_by_item_after_its_signature() {
     assert_eq!(inbox_count(&world).await, 2, "rien d'un lot refusé");
 }
 
+/// Xero contrôle l'adresse par des lots vides (« intent to receive ») : `200` si la signature est
+/// bonne, `401` sinon ; rien n'est rangé. Un lot vide sans signature vérifiable reste refusé.
+#[tokio::test]
+async fn xero_checks_its_address_with_a_signed_empty_batch() {
+    let (world, hooks, key) = endpoint("xero", "events", SECRET).await;
+    let sent = |signature: &str, body: &[u8]| post(&[("x-xero-signature", signature)], body);
+    let empty =
+        br#"{"events":[],"firstEventSequence":0,"lastEventSequence":0,"entropy":"EXEMPLE"}"#;
+    let signed = STANDARD.encode(tag(SECRET, empty));
+    let reply = deliver(&hooks.receiver, &key, sent(&signed, empty)).await;
+    assert_eq!(reply.status, 200);
+    let wrong = STANDARD.encode(tag("autre-secret-de-signature", empty));
+    let reply = deliver(&hooks.receiver, &key, sent(&wrong, empty)).await;
+    assert_eq!(reply.status, 401);
+    // Liste absente, même bien signée : refusée
+    let absent = br#"{"firstEventSequence":0,"lastEventSequence":0}"#;
+    let signed = STANDARD.encode(tag(SECRET, absent));
+    let reply = deliver(&hooks.receiver, &key, sent(&signed, absent)).await;
+    assert_eq!(reply.status, 400);
+    assert_eq!(inbox_count(&world).await, 0);
+
+    let batch = br#"{"events":[{"resourceId":"55d84274-a3da-4829-a7c0-0cab601b95cc","tenantId":"aef86862-2015-4b6b-88bc-d89032cecc50","eventCategory":"INVOICE","eventType":"CREATE","eventDateUtc":"2026-12-02T00:44:09.923"},{"resourceId":"717f2bfc-c6d4-41fd-b238-3f2f0c0cf777","tenantId":"aef86862-2015-4b6b-88bc-d89032cecc50","eventCategory":"CONTACT","eventType":"UPDATE","eventDateUtc":"2026-12-02T00:44:10.120"}],"firstEventSequence":1,"lastEventSequence":2,"entropy":"EXEMPLE"}"#;
+    let signed = STANDARD.encode(tag(SECRET, batch));
+    for _ in 0..2 {
+        let reply = deliver(&hooks.receiver, &key, sent(&signed, batch)).await;
+        assert_eq!(reply.status, 200);
+    }
+    let mut kinds: Vec<_> = stored(&world)
+        .await
+        .into_iter()
+        .map(|r| r[1].clone())
+        .collect();
+    kinds.sort_by_key(ToString::to_string);
+    assert_eq!(kinds, [json!("CONTACT"), json!("INVOICE")]);
+}
+
+/// MyUnisoft signe « corps + date » (en-tête `date` en millisecondes, signature hexadécimale) et
+/// remet un tableau d'événements sans identifiant propre : l'empreinte de l'élément écarte un renvoi.
+#[tokio::test]
+async fn myunisoft_signs_the_body_followed_by_the_date_header() {
+    let (world, hooks, key) = endpoint("myunisoft", "events", SECRET).await;
+    let body = br#"[{"name":"connector","operation":"CREATE","scope":{"schemaId":1,"accountingFolderId":409},"data":{"id":1,"code":"JFAC"},"webhookId":"83c22567-fd2f-4a50-abbb-48aedefdcfa5","createdAt":1678457043533},{"name":"document","operation":"CREATE","scope":{"schemaId":1},"data":{"id":"7"},"webhookId":"83c22567-fd2f-4a50-abbb-48aedefdcfa5","createdAt":1678457043534}]"#;
+    let at = |shift: i64| (chrono::Utc::now().timestamp_millis() + shift).to_string();
+    let signed = |date: &str| {
+        let mut content = body.to_vec();
+        content.extend_from_slice(date.as_bytes());
+        hex(&tag(SECRET, &content))
+    };
+    let date = at(0);
+    let signature = signed(&date);
+    for _ in 0..2 {
+        let sent = post(&[("date", &date), ("signature", &signature)], body);
+        assert_eq!(deliver(&hooks.receiver, &key, sent).await.status, 200);
+    }
+    assert_eq!(inbox_count(&world).await, 2);
+    // Date changée après la signature, ou trop ancienne : refusée
+    let other = at(1000);
+    let sent = post(&[("date", &other), ("signature", &signature)], body);
+    assert_eq!(deliver(&hooks.receiver, &key, sent).await.status, 401);
+    let old = at(-3_600_000);
+    let signature = signed(&old);
+    let sent = post(&[("date", &old), ("signature", &signature)], body);
+    assert_eq!(deliver(&hooks.receiver, &key, sent).await.status, 401);
+    assert_eq!(inbox_count(&world).await, 2);
+}
+
+/// GitLab : jeton de signature au format « Standard Webhooks » (`whsec_` et Base64), ou jeton secret
+/// des anciennes installations ; un renvoi porte le même identifiant et n'est rangé qu'une fois.
+#[tokio::test]
+async fn gitlab_signs_its_events_or_sends_its_secret_token() {
+    let signing_key = "cle-de-signature-de-32-caracteres";
+    let whsec = format!("whsec_{}", STANDARD.encode(signing_key));
+    let (world, hooks, key) = endpoint("gitlab", "events", &whsec).await;
+    let body = br#"{"object_kind":"issue","object_attributes":{"id":76,"iid":3,"action":"open"}}"#;
+    let id = "f7b6a4c2-0000-4000-8000-000000000001";
+    let signed = |at: i64| {
+        let mut content = format!("{id}.{at}.").into_bytes();
+        content.extend_from_slice(body);
+        format!("v1,{}", STANDARD.encode(tag(signing_key, &content)))
+    };
+    let at = now();
+    let (stamp, signature) = (at.to_string(), signed(at));
+    let sent = |stamp: &str, signature: &str| {
+        post(
+            &[
+                ("x-gitlab-event", "Issue Hook"),
+                ("webhook-id", id),
+                ("webhook-timestamp", stamp),
+                ("webhook-signature", signature),
+            ],
+            body,
+        )
+    };
+    for _ in 0..2 {
+        let reply = deliver(&hooks.receiver, &key, sent(&stamp, &signature)).await;
+        assert_eq!(reply.status, 200);
+    }
+    let later = (at + 1).to_string();
+    let reply = deliver(&hooks.receiver, &key, sent(&later, &signature)).await;
+    assert_eq!(reply.status, 401);
+    let old = (at - 3600).to_string();
+    let reply = deliver(&hooks.receiver, &key, sent(&old, &signed(at - 3600))).await;
+    assert_eq!(reply.status, 401);
+    let kept = stored(&world).await;
+    assert_eq!(kept.len(), 1);
+    assert_eq!(kept[0][1], json!("Issue Hook"));
+
+    let (world, hooks, key) = endpoint("gitlab", "events_token", SECRET).await;
+    let sent = |given: &str| {
+        post(
+            &[
+                ("x-gitlab-event", "Push Hook"),
+                ("idempotency-key", id),
+                ("x-gitlab-token", given),
+            ],
+            br#"{"object_kind":"push"}"#,
+        )
+    };
+    let reply = deliver(&hooks.receiver, &key, sent("autre-jeton")).await;
+    assert_eq!(reply.status, 401);
+    let reply = deliver(&hooks.receiver, &key, sent(SECRET)).await;
+    assert_eq!(reply.status, 200);
+    assert_eq!(inbox_count(&world).await, 1);
+}
+
 #[tokio::test]
 async fn an_array_is_refused_by_a_trigger_that_does_not_declare_it() {
     let (world, hooks, key) = endpoint("quickbooks", "events_legacy", SECRET).await;

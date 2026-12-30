@@ -175,6 +175,7 @@ en = "Business portfolio"
 "POST /{Version}/{Flow-ID}" = "écrite à la main (flow_update) : champs texte en multipart/form-data (encodeur multipart_form_data)"
 "POST /{Version}/{WABA-ID}/migrate_flows" = "écrite à la main (flow_migrate) : champs texte en multipart/form-data (encodeur multipart_form_data)"
 "POST /{Version}/{Phone-Number-ID}/whatsapp_business_encryption" = "écrite à la main (business_encryption_key_set) : clé publique PEM en champ texte multipart/form-data (encodeur multipart_form_data)"
+"POST /{Version}/{Phone-Number-ID}/register" = "demande le code de vérification en deux étapes du numéro et le mot de passe d'une sauvegarde : un secret ne passe jamais par une opération"
 
 # Moyen écrit à la main (plan §7.8) : jeton d'utilisateur système (Bearer, longue durée). L'inscription
 # intégrée (« Embedded Signup », OAuth 2.0 de Meta) des fournisseurs de solutions reste à décider
@@ -320,7 +321,6 @@ phone_number_conversational_automation_set = "Configurer l'automatisation conver
 phone_number_deregister = "Désinscrire un numéro de téléphone"
 phone_number_official_business_account_get = "Lire le statut de compte professionnel officiel d'un numéro"
 phone_number_official_business_account_request = "Demander le statut de compte professionnel officiel d'un numéro"
-phone_number_register = "Inscrire un numéro de téléphone"
 phone_number_code_request = "Demander le code de vérification d'un numéro"
 phone_number_settings_get = "Lire les réglages d'un numéro"
 phone_number_settings_update = "Modifier les réglages d'un numéro"
@@ -338,6 +338,11 @@ template_update = "Modifier un modèle de message"
 template_list = "Lister les modèles de message (filtre par nom)"
 template_create = "Créer un modèle de message"
 template_delete_by_name = "Supprimer un modèle de message par son nom"
+
+# Un secret ne passe jamais par une opération déclarée (lot P5, CONNECTORS.md §11.2)
+[inputs.body_omitted]
+"POST /{Version}/{WABA-ID}/subscribed_apps" = ["override_callback_uri", "verify_token"]
+"POST /{Version}/{Phone-Number-ID}" = ["pin", "webhook_configuration", "whatsapp_business_api_data/pin"]
 
 # Secrets rendus par les réponses (lot F4, CONNECTORS.md §11.2) : retirés par Rust avant toute
 # fonction, ou acceptés avec leur raison
@@ -414,7 +419,6 @@ business_portfolio_credit_line_list = ["/paging/next", "/paging/previous"]
 "POST /{Version}/{Phone-Number-ID}/messages" = "message_send"
 "POST /{Version}/{Phone-Number-ID}/messages_encrypted" = "encrypted_message_send"
 "POST /{Version}/{Phone-Number-ID}/official_business_account" = "phone_number_official_business_account_request"
-"POST /{Version}/{Phone-Number-ID}/register" = "phone_number_register"
 "POST /{Version}/{Phone-Number-ID}/request_code" = "phone_number_code_request"
 "POST /{Version}/{Phone-Number-ID}/settings" = "phone_number_settings_update"
 "POST /{Version}/{Phone-Number-ID}/verify_code" = "phone_number_code_verify"

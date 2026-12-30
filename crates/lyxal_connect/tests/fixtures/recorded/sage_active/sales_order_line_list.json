@@ -1,0 +1,127 @@
+{
+  "connection": "oauth",
+  "scopes": [],
+  "credentials": {
+    "parts": {
+      "subscription_key": "cle-abonnement-essai"
+    }
+  },
+  "config": {
+    "region": "fr"
+  },
+  "input": {
+    "organization_id": "11111111-2222-4333-8444-555555555555"
+  },
+  "request": {
+    "method": "POST",
+    "path": "/graphql",
+    "query": {},
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "x-api-key": "cle-abonnement-essai",
+      "content-type": "application/json",
+      "x-organizationid": "11111111-2222-4333-8444-555555555555"
+    },
+    "body_json": {
+      "query": "query LyxalSalesOrderLineList($first: Int, $after: String) {\n  salesOrderLines(first: $first, after: $after) {\n    edges {\n      node {\n        id\n        creationDate\n        modificationDate\n        salesOrderId\n        productId\n        productCode\n        productName\n        order\n        unitOfMeasurementId\n        totalQuantity\n        unitPrice\n        vatPercentage\n        equivalenceSurchargePercentage\n        applyEquivalenceSurcharge\n        taxId\n        taxTreatmentId\n        totalNet\n        totalGross\n        totalDiscount\n        totalCustomerDiscount\n        totalLiquid\n        totalVat\n        totalVatBase\n        totalFeeSurcharge\n        totalVatFee\n        totalLiquidNoWithholding\n        totalWithholding\n        withholdingPercentage\n        firstDiscount\n        salesQuoteLineId\n        pendingQuantity\n        status\n      }\n    }\n    pageInfo {\n      hasNextPage\n      endCursor\n    }\n  }\n}",
+      "variables": {
+        "first": 100
+      },
+      "operationName": "LyxalSalesOrderLineList"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": {
+        "salesOrderLines": {
+          "edges": [
+            {
+              "node": {
+                "id": "99999999-8888-4777-8666-555555555555",
+                "creationDate": "2026-01-31T00:00:00.000Z",
+                "modificationDate": "2026-01-31T00:00:00.000Z",
+                "salesOrderId": "99999999-8888-4777-8666-555555555555",
+                "productId": "99999999-8888-4777-8666-555555555555",
+                "productCode": "EXEMPLE",
+                "productName": "EXEMPLE",
+                "order": "EXEMPLE",
+                "unitOfMeasurementId": "99999999-8888-4777-8666-555555555555",
+                "totalQuantity": 120.5,
+                "unitPrice": 120.5,
+                "vatPercentage": 120.5,
+                "equivalenceSurchargePercentage": 120.5,
+                "applyEquivalenceSurcharge": "EXEMPLE",
+                "taxId": "99999999-8888-4777-8666-555555555555",
+                "taxTreatmentId": "99999999-8888-4777-8666-555555555555",
+                "totalNet": 120.5,
+                "totalGross": 120.5,
+                "totalDiscount": 120.5,
+                "totalCustomerDiscount": 120.5,
+                "totalLiquid": 120.5,
+                "totalVat": 120.5,
+                "totalVatBase": 120.5,
+                "totalFeeSurcharge": 120.5,
+                "totalVatFee": 120.5,
+                "totalLiquidNoWithholding": 120.5,
+                "totalWithholding": 120.5,
+                "withholdingPercentage": 120.5,
+                "firstDiscount": "EXEMPLE",
+                "salesQuoteLineId": "99999999-8888-4777-8666-555555555555",
+                "pendingQuantity": 120.5,
+                "status": "EXEMPLE"
+              }
+            }
+          ],
+          "pageInfo": {
+            "hasNextPage": false,
+            "endCursor": "curseur-exemple"
+          }
+        }
+      }
+    }
+  },
+  "output": {
+    "sales_order_lines": [
+      {
+        "node": {
+          "id": "99999999-8888-4777-8666-555555555555",
+          "creationDate": "2026-01-31T00:00:00.000Z",
+          "modificationDate": "2026-01-31T00:00:00.000Z",
+          "salesOrderId": "99999999-8888-4777-8666-555555555555",
+          "productId": "99999999-8888-4777-8666-555555555555",
+          "productCode": "EXEMPLE",
+          "productName": "EXEMPLE",
+          "order": "EXEMPLE",
+          "unitOfMeasurementId": "99999999-8888-4777-8666-555555555555",
+          "totalQuantity": 120.5,
+          "unitPrice": 120.5,
+          "vatPercentage": 120.5,
+          "equivalenceSurchargePercentage": 120.5,
+          "applyEquivalenceSurcharge": "EXEMPLE",
+          "taxId": "99999999-8888-4777-8666-555555555555",
+          "taxTreatmentId": "99999999-8888-4777-8666-555555555555",
+          "totalNet": 120.5,
+          "totalGross": 120.5,
+          "totalDiscount": 120.5,
+          "totalCustomerDiscount": 120.5,
+          "totalLiquid": 120.5,
+          "totalVat": 120.5,
+          "totalVatBase": 120.5,
+          "totalFeeSurcharge": 120.5,
+          "totalVatFee": 120.5,
+          "totalLiquidNoWithholding": 120.5,
+          "totalWithholding": 120.5,
+          "withholdingPercentage": 120.5,
+          "firstDiscount": "EXEMPLE",
+          "salesQuoteLineId": "99999999-8888-4777-8666-555555555555",
+          "pendingQuantity": 120.5,
+          "status": "EXEMPLE"
+        }
+      }
+    ]
+  }
+}

@@ -18,7 +18,7 @@ mod error;
 use crate::config::JmapSection;
 use crate::error::JMAP_UNAVAILABLE;
 use crate::login::{AppLogins, UserSession};
-use crate::web::body::{self, whole, Cut, Reception, CHUNK};
+use crate::web::body::{self, whole, Cut, Reception, BODY_TIMEOUT, CHUNK};
 use crate::web::metrics::{Record, WebMetrics};
 use crate::web::{Door, Link};
 use axum::body::{Body, Bytes};
@@ -352,7 +352,14 @@ impl JmapSite {
             return Err(RequestError::NotJson.into());
         }
         let max = self.server.limits().max_size_request;
-        let bytes = body::receive(request, max, |length| length, &mut reservation).await?;
+        let bytes = body::receive(
+            request,
+            max,
+            BODY_TIMEOUT,
+            |length| length,
+            &mut reservation,
+        )
+        .await?;
         record.received = bytes.len() as u64;
         let mut meter = Meter::new(reservation);
         let received = meter.used();

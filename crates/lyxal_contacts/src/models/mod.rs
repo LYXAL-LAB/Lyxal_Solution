@@ -6,6 +6,7 @@
 mod access;
 mod book;
 mod card;
+mod import;
 mod settings;
 mod types;
 
@@ -24,6 +25,14 @@ pub use card::{
     SuggestedMember, Suggestion,
 };
 pub(crate) use card::{CardPutParams, FoundCard, FoundCards};
+pub use import::{
+    Import, ImportCounts, ImportGetParams, ImportIssue, ImportOpenParams, ImportOpened,
+    ImportOptions, ImportState, OnDuplicate, OnSimilar,
+};
+pub(crate) use import::{
+    ImportAction, ImportItem, ImportOutcome, ImportPlan, ImportPlanItem, ImportPlanParams,
+    ImportPlanned, ImportProgressParams, ImportPutParams, ImportWritten,
+};
 pub use settings::{
     ContactsLimits, ContactsSettings, PurgeParams, PurgeStep, SettingsGetParams, SettingsSetParams,
     SyncResetParams,

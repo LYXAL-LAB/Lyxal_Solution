@@ -1,0 +1,2309 @@
+{
+  "operations": [
+    {
+      "id": "issue_link_type_list",
+      "effect": "read",
+      "scopes": [
+        "read:jira-work"
+      ],
+      "labels": {
+        "fr": "Lister les types de lien entre tickets",
+        "en": "Get issue link types"
+      },
+      "input": {
+        "fields": {},
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "rest",
+          "api",
+          "3",
+          "issueLinkType"
+        ]
+      },
+      "output": {
+        "pointer": "/issueLinkTypes",
+        "key": "link_types"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "issue_link_type_create",
+      "effect": "write",
+      "scopes": [
+        "manage:jira-configuration"
+      ],
+      "labels": {
+        "fr": "Créer un type de lien entre tickets",
+        "en": "Create issue link type"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "inward": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "outward": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "rest",
+          "api",
+          "3",
+          "issueLinkType"
+        ],
+        "body": {
+          "json": {
+            "id": "input.id",
+            "inward": "input.inward",
+            "name": "input.name",
+            "outward": "input.outward"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "issue_link_type_get",
+      "effect": "read",
+      "scopes": [
+        "read:jira-work"
+      ],
+      "labels": {
+        "fr": "Lire un type de lien entre tickets",
+        "en": "Get issue link type"
+      },
+      "input": {
+        "fields": {
+          "issue_link_type_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "rest",
+          "api",
+          "3",
+          "issueLinkType",
+          "input.issue_link_type_id"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "issue_link_type_update",
+      "effect": "write",
+      "scopes": [
+        "manage:jira-configuration"
+      ],
+      "labels": {
+        "fr": "Modifier un type de lien entre tickets",
+        "en": "Update issue link type"
+      },
+      "input": {
+        "fields": {
+          "issue_link_type_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "inward": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "outward": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PUT",
+        "path": [
+          "rest",
+          "api",
+          "3",
+          "issueLinkType",
+          "input.issue_link_type_id"
+        ],
+        "body": {
+          "json": {
+            "id": "input.id",
+            "inward": "input.inward",
+            "name": "input.name",
+            "outward": "input.outward"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "issue_link_type_delete",
+      "effect": "write",
+      "scopes": [
+        "manage:jira-configuration"
+      ],
+      "labels": {
+        "fr": "Supprimer un type de lien entre tickets",
+        "en": "Delete issue link type"
+      },
+      "input": {
+        "fields": {
+          "issue_link_type_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "rest",
+          "api",
+          "3",
+          "issueLinkType",
+          "input.issue_link_type_id"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "security_scheme_member_list",
+      "effect": "read",
+      "scopes": [
+        "manage:jira-configuration"
+      ],
+      "labels": {
+        "fr": "Lister les membres des niveaux d'un schéma de sécurité",
+        "en": "Get issue security level members by issue security scheme"
+      },
+      "input": {
+        "fields": {
+          "issue_security_scheme_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "start_at": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "max_results": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "issue_security_level_id": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          },
+          "expand": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "rest",
+          "api",
+          "3",
+          "issuesecurityschemes",
+          "input.issue_security_scheme_id",
+          "members"
+        ],
+        "query": {
+          "startAt": "input.start_at",
+          "maxResults": "input.max_results",
+          "issueSecurityLevelId": "input.issue_security_level_id",
+          "expand": "input.expand"
+        }
+      },
+      "pagination": {
+        "style": "offset_limit",
+        "param": "startAt"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/values",
+        "key": "members"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "issue_type_list",
+      "effect": "read",
+      "scopes": [
+        "read:jira-work"
+      ],
+      "labels": {
+        "fr": "Lister les types de ticket",
+        "en": "Get all issue types for user"
+      },
+      "input": {
+        "fields": {},
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "rest",
+          "api",
+          "3",
+          "issuetype"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "issue_type_create",
+      "effect": "write",
+      "scopes": [
+        "manage:jira-configuration"
+      ],
+      "labels": {
+        "fr": "Créer un type de ticket",
+        "en": "Create issue type"
+      },
+      "input": {
+        "fields": {
+          "description": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "hierarchy_level": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "type": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "subtask",
+                    "standard"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "rest",
+          "api",
+          "3",
+          "issuetype"
+        ],
+        "body": {
+          "json": {
+            "description": "input.description",
+            "hierarchyLevel": "input.hierarchy_level",
+            "name": "input.name",
+            "type": "input.type"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "issue_type_project_list",
+      "effect": "read",
+      "scopes": [
+        "read:jira-work"
+      ],
+      "labels": {
+        "fr": "Lister les types de ticket d'un projet",
+        "en": "Get issue types for project"
+      },
+      "input": {
+        "fields": {
+          "project_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "level": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "rest",
+          "api",
+          "3",
+          "issuetype",
+          "project"
+        ],
+        "query": {
+          "projectId": "input.project_id",
+          "level": "input.level"
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "issue_type_get",
+      "effect": "read",
+      "scopes": [
+        "read:jira-work"
+      ],
+      "labels": {
+        "fr": "Lire un type de ticket",
+        "en": "Get issue type"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "rest",
+          "api",
+          "3",
+          "issuetype",
+          "input.id"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "issue_type_update",
+      "effect": "write",
+      "scopes": [
+        "manage:jira-configuration"
+      ],
+      "labels": {
+        "fr": "Modifier un type de ticket",
+        "en": "Update issue type"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "avatar_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "description": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PUT",
+        "path": [
+          "rest",
+          "api",
+          "3",
+          "issuetype",
+          "input.id"
+        ],
+        "body": {
+          "json": {
+            "avatarId": "input.avatar_id",
+            "description": "input.description",
+            "name": "input.name"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "issue_type_delete",
+      "effect": "write",
+      "scopes": [
+        "manage:jira-configuration"
+      ],
+      "labels": {
+        "fr": "Supprimer un type de ticket",
+        "en": "Delete issue type"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "alternative_issue_type_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "rest",
+          "api",
+          "3",
+          "issuetype",
+          "input.id"
+        ],
+        "query": {
+          "alternativeIssueTypeId": "input.alternative_issue_type_id"
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "issue_type_alternative_list",
+      "effect": "read",
+      "scopes": [
+        "read:jira-work"
+      ],
+      "labels": {
+        "fr": "Lister les types de ticket de remplacement",
+        "en": "Get alternative issue types"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "rest",
+          "api",
+          "3",
+          "issuetype",
+          "input.id",
+          "alternatives"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "priority_create",
+      "effect": "write",
+      "scopes": [
+        "manage:jira-configuration"
+      ],
+      "labels": {
+        "fr": "Créer une priorité",
+        "en": "Create priority"
+      },
+      "input": {
+        "fields": {
+          "avatar_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "description": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 255
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "icon_url": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "/images/icons/priorities/blocker.png",
+                    "/images/icons/priorities/critical.png",
+                    "/images/icons/priorities/high.png",
+                    "/images/icons/priorities/highest.png",
+                    "/images/icons/priorities/low.png",
+                    "/images/icons/priorities/lowest.png",
+                    "/images/icons/priorities/major.png",
+                    "/images/icons/priorities/medium.png",
+                    "/images/icons/priorities/minor.png",
+                    "/images/icons/priorities/trivial.png",
+                    "/images/icons/priorities/blocker_new.png",
+                    "/images/icons/priorities/critical_new.png",
+                    "/images/icons/priorities/high_new.png",
+                    "/images/icons/priorities/highest_new.png",
+                    "/images/icons/priorities/low_new.png",
+                    "/images/icons/priorities/lowest_new.png",
+                    "/images/icons/priorities/major_new.png",
+                    "/images/icons/priorities/medium_new.png",
+                    "/images/icons/priorities/minor_new.png",
+                    "/images/icons/priorities/trivial_new.png"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 60
+                }
+              }
+            ],
+            "required": true
+          },
+          "status_color": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "rest",
+          "api",
+          "3",
+          "priority"
+        ],
+        "body": {
+          "json": {
+            "avatarId": "input.avatar_id",
+            "description": "input.description",
+            "iconUrl": "input.icon_url",
+            "name": "input.name",
+            "statusColor": "input.status_color"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "priority_default_set",
+      "effect": "write",
+      "scopes": [
+        "manage:jira-configuration"
+      ],
+      "labels": {
+        "fr": "Définir la priorité par défaut",
+        "en": "Set default priority"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PUT",
+        "path": [
+          "rest",
+          "api",
+          "3",
+          "priority",
+          "default"
+        ],
+        "body": {
+          "json": {
+            "id": "input.id"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "priority_move",
+      "effect": "write",
+      "scopes": [
+        "manage:jira-configuration"
+      ],
+      "labels": {
+        "fr": "Réordonner les priorités",
+        "en": "Move priorities"
+      },
+      "input": {
+        "fields": {
+          "after": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "ids": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ],
+            "required": true
+          },
+          "position": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PUT",
+        "path": [
+          "rest",
+          "api",
+          "3",
+          "priority",
+          "move"
+        ],
+        "body": {
+          "json": {
+            "after": "input.after",
+            "ids": "input.ids",
+            "position": "input.position"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "priority_list",
+      "effect": "read",
+      "scopes": [
+        "manage:jira-configuration"
+      ],
+      "labels": {
+        "fr": "Lister les priorités",
+        "en": "Search priorities"
+      },
+      "input": {
+        "fields": {
+          "start_at": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "max_results": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "id": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          },
+          "project_id": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          },
+          "priority_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "only_default": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "expand": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "rest",
+          "api",
+          "3",
+          "priority",
+          "search"
+        ],
+        "query": {
+          "startAt": "input.start_at",
+          "maxResults": "input.max_results",
+          "id": "input.id",
+          "projectId": "input.project_id",
+          "priorityName": "input.priority_name",
+          "onlyDefault": "input.only_default",
+          "expand": "input.expand"
+        }
+      },
+      "pagination": {
+        "style": "offset_limit",
+        "param": "startAt"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/values",
+        "key": "priorities"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "priority_get",
+      "effect": "read",
+      "scopes": [
+        "read:jira-work"
+      ],
+      "labels": {
+        "fr": "Lire une priorité",
+        "en": "Get priority"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "rest",
+          "api",
+          "3",
+          "priority",
+          "input.id"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "priority_update",
+      "effect": "write",
+      "scopes": [
+        "manage:jira-configuration"
+      ],
+      "labels": {
+        "fr": "Modifier une priorité",
+        "en": "Update priority"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "avatar_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "description": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 255
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "icon_url": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "/images/icons/priorities/blocker.png",
+                    "/images/icons/priorities/critical.png",
+                    "/images/icons/priorities/high.png",
+                    "/images/icons/priorities/highest.png",
+                    "/images/icons/priorities/low.png",
+                    "/images/icons/priorities/lowest.png",
+                    "/images/icons/priorities/major.png",
+                    "/images/icons/priorities/medium.png",
+                    "/images/icons/priorities/minor.png",
+                    "/images/icons/priorities/trivial.png",
+                    "/images/icons/priorities/blocker_new.png",
+                    "/images/icons/priorities/critical_new.png",
+                    "/images/icons/priorities/high_new.png",
+                    "/images/icons/priorities/highest_new.png",
+                    "/images/icons/priorities/low_new.png",
+                    "/images/icons/priorities/lowest_new.png",
+                    "/images/icons/priorities/major_new.png",
+                    "/images/icons/priorities/medium_new.png",
+                    "/images/icons/priorities/minor_new.png",
+                    "/images/icons/priorities/trivial_new.png"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 60
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "status_color": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PUT",
+        "path": [
+          "rest",
+          "api",
+          "3",
+          "priority",
+          "input.id"
+        ],
+        "body": {
+          "json": {
+            "avatarId": "input.avatar_id",
+            "description": "input.description",
+            "iconUrl": "input.icon_url",
+            "name": "input.name",
+            "statusColor": "input.status_color"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "priority_delete",
+      "effect": "write",
+      "scopes": [
+        "manage:jira-configuration"
+      ],
+      "labels": {
+        "fr": "Supprimer une priorité",
+        "en": "Delete priority"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "rest",
+          "api",
+          "3",
+          "priority",
+          "input.id"
+        ]
+      },
+      "output": {
+        "format": "any"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "resolution_list",
+      "effect": "read",
+      "scopes": [
+        "read:jira-work"
+      ],
+      "labels": {
+        "fr": "Lister les résolutions",
+        "en": "Search resolutions"
+      },
+      "input": {
+        "fields": {
+          "start_at": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "max_results": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "id": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          },
+          "only_default": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "rest",
+          "api",
+          "3",
+          "resolution",
+          "search"
+        ],
+        "query": {
+          "startAt": "input.start_at",
+          "maxResults": "input.max_results",
+          "id": "input.id",
+          "onlyDefault": "input.only_default"
+        }
+      },
+      "pagination": {
+        "style": "offset_limit",
+        "param": "startAt"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/values",
+        "key": "resolutions"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "resolution_get",
+      "effect": "read",
+      "scopes": [
+        "read:jira-work"
+      ],
+      "labels": {
+        "fr": "Lire une résolution",
+        "en": "Get resolution"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "rest",
+          "api",
+          "3",
+          "resolution",
+          "input.id"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "security_level_get",
+      "effect": "read",
+      "scopes": [
+        "manage:jira-configuration"
+      ],
+      "labels": {
+        "fr": "Lire un niveau de sécurité de ticket",
+        "en": "Get issue security level"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "rest",
+          "api",
+          "3",
+          "securitylevel",
+          "input.id"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "status_list",
+      "effect": "read",
+      "scopes": [
+        "read:jira-work"
+      ],
+      "labels": {
+        "fr": "Lister les états de ticket",
+        "en": "Get all statuses"
+      },
+      "input": {
+        "fields": {},
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "rest",
+          "api",
+          "3",
+          "status"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "status_get",
+      "effect": "read",
+      "scopes": [
+        "read:jira-work"
+      ],
+      "labels": {
+        "fr": "Lire un état de ticket",
+        "en": "Get status"
+      },
+      "input": {
+        "fields": {
+          "id_or_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "rest",
+          "api",
+          "3",
+          "status",
+          "input.id_or_name"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "status_category_list",
+      "effect": "read",
+      "scopes": [
+        "read:jira-work"
+      ],
+      "labels": {
+        "fr": "Lister les catégories d'état",
+        "en": "Get all status categories"
+      },
+      "input": {
+        "fields": {},
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "rest",
+          "api",
+          "3",
+          "statuscategory"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "status_category_get",
+      "effect": "read",
+      "scopes": [
+        "read:jira-work"
+      ],
+      "labels": {
+        "fr": "Lire une catégorie d'état",
+        "en": "Get status category"
+      },
+      "input": {
+        "fields": {
+          "id_or_key": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "rest",
+          "api",
+          "3",
+          "statuscategory",
+          "input.id_or_key"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "status_batch_get",
+      "effect": "read",
+      "scopes": [
+        "manage:jira-configuration"
+      ],
+      "labels": {
+        "fr": "Lire plusieurs états par identifiants",
+        "en": "Bulk get statuses"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "rest",
+          "api",
+          "3",
+          "statuses"
+        ],
+        "query": {
+          "id": "input.id"
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "status_batch_create",
+      "effect": "write",
+      "scopes": [
+        "manage:jira-configuration"
+      ],
+      "labels": {
+        "fr": "Créer plusieurs états",
+        "en": "Bulk create statuses"
+      },
+      "input": {
+        "fields": {
+          "scope": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "project": {
+                        "pipeline": [
+                          {
+                            "rule": "is_object"
+                          },
+                          {
+                            "rule": "max_serialized_length",
+                            "options": {
+                              "max_length": 65536
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "type": {
+                        "pipeline": [
+                          {
+                            "rule": "enum",
+                            "options": {
+                              "allowed": [
+                                "PROJECT",
+                                "GLOBAL"
+                              ],
+                              "case_sensitive": true
+                            }
+                          }
+                        ],
+                        "required": true
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ],
+            "required": true
+          },
+          "statuses": {
+            "pipeline": [
+              {
+                "rule": "array_objects",
+                "options": {
+                  "allow_empty_objects": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "is_object"
+                    },
+                    {
+                      "rule": "max_serialized_length",
+                      "options": {
+                        "max_length": 65536
+                      }
+                    }
+                  ]
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "rest",
+          "api",
+          "3",
+          "statuses"
+        ],
+        "body": {
+          "json": {
+            "scope": "input.scope",
+            "statuses": "input.statuses"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "status_batch_update",
+      "effect": "write",
+      "scopes": [
+        "manage:jira-configuration"
+      ],
+      "labels": {
+        "fr": "Modifier plusieurs états",
+        "en": "Bulk update statuses"
+      },
+      "input": {
+        "fields": {
+          "statuses": {
+            "pipeline": [
+              {
+                "rule": "array_objects",
+                "options": {
+                  "allow_empty_objects": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "is_object"
+                    },
+                    {
+                      "rule": "max_serialized_length",
+                      "options": {
+                        "max_length": 65536
+                      }
+                    }
+                  ]
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PUT",
+        "path": [
+          "rest",
+          "api",
+          "3",
+          "statuses"
+        ],
+        "body": {
+          "json": {
+            "statuses": "input.statuses"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "status_batch_delete",
+      "effect": "write",
+      "scopes": [
+        "manage:jira-configuration"
+      ],
+      "labels": {
+        "fr": "Supprimer plusieurs états",
+        "en": "Bulk delete Statuses"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "rest",
+          "api",
+          "3",
+          "statuses"
+        ],
+        "query": {
+          "id": "input.id"
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "status_name_batch_get",
+      "effect": "read",
+      "scopes": [
+        "manage:jira-configuration"
+      ],
+      "labels": {
+        "fr": "Lire plusieurs états par leurs noms",
+        "en": "Bulk get statuses by name"
+      },
+      "input": {
+        "fields": {
+          "name": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ],
+            "required": true
+          },
+          "project_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "rest",
+          "api",
+          "3",
+          "statuses",
+          "byNames"
+        ],
+        "query": {
+          "name": "input.name",
+          "projectId": "input.project_id"
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "status_search",
+      "effect": "read",
+      "scopes": [
+        "manage:jira-configuration"
+      ],
+      "labels": {
+        "fr": "Rechercher des états",
+        "en": "Search statuses paginated"
+      },
+      "input": {
+        "fields": {
+          "project_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "start_at": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "max_results": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "search_string": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 255
+                }
+              }
+            ]
+          },
+          "status_category": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "include_global_statuses": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "rest",
+          "api",
+          "3",
+          "statuses",
+          "search"
+        ],
+        "query": {
+          "projectId": "input.project_id",
+          "startAt": "input.start_at",
+          "maxResults": "input.max_results",
+          "searchString": "input.search_string",
+          "statusCategory": "input.status_category",
+          "includeGlobalStatuses": "input.include_global_statuses"
+        }
+      },
+      "pagination": {
+        "style": "offset_limit",
+        "param": "startAt"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/values",
+        "key": "statuses"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "status_issue_type_usage_list",
+      "effect": "read",
+      "scopes": [
+        "manage:jira-configuration"
+      ],
+      "labels": {
+        "fr": "Lister les types de ticket d'un projet qui utilisent un état",
+        "en": "Get issue type usages by status and project"
+      },
+      "input": {
+        "fields": {
+          "status_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "project_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "next_page_token": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "max_results": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "rest",
+          "api",
+          "3",
+          "statuses",
+          "input.status_id",
+          "project",
+          "input.project_id",
+          "issueTypeUsages"
+        ],
+        "query": {
+          "nextPageToken": "input.next_page_token",
+          "maxResults": "input.max_results"
+        }
+      },
+      "pagination": {
+        "style": "page_token",
+        "param": "nextPageToken",
+        "next": "/issueTypes/nextPageToken"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/issueTypes/values",
+        "key": "issue_types"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "status_project_usage_list",
+      "effect": "read",
+      "scopes": [
+        "manage:jira-configuration"
+      ],
+      "labels": {
+        "fr": "Lister les projets qui utilisent un état",
+        "en": "Get project usages by status"
+      },
+      "input": {
+        "fields": {
+          "status_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "next_page_token": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "max_results": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "rest",
+          "api",
+          "3",
+          "statuses",
+          "input.status_id",
+          "projectUsages"
+        ],
+        "query": {
+          "nextPageToken": "input.next_page_token",
+          "maxResults": "input.max_results"
+        }
+      },
+      "pagination": {
+        "style": "page_token",
+        "param": "nextPageToken",
+        "next": "/projects/nextPageToken"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/projects/values",
+        "key": "projects"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "status_workflow_usage_list",
+      "effect": "read",
+      "scopes": [
+        "manage:jira-configuration"
+      ],
+      "labels": {
+        "fr": "Lister les processus qui utilisent un état",
+        "en": "Get workflow usages by status"
+      },
+      "input": {
+        "fields": {
+          "status_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "next_page_token": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "max_results": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "rest",
+          "api",
+          "3",
+          "statuses",
+          "input.status_id",
+          "workflowUsages"
+        ],
+        "query": {
+          "nextPageToken": "input.next_page_token",
+          "maxResults": "input.max_results"
+        }
+      },
+      "pagination": {
+        "style": "page_token",
+        "param": "nextPageToken",
+        "next": "/workflows/nextPageToken"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/workflows/values",
+        "key": "workflows"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    }
+  ]
+}

@@ -14,11 +14,13 @@
 
 mod dav;
 mod error;
+mod import;
 mod maintenance;
 pub mod models;
 mod module;
 mod object;
 mod privacy;
+mod reminder;
 mod schedule;
 mod store;
 
@@ -26,8 +28,10 @@ use lyxal_secrets::{FileKeys, SealedTexts};
 
 pub use dav::{CalendarDav, CalendarPerson};
 pub use error::CalendarError;
+pub use import::{CalendarImports, ImportJob, ImportReport, MAX_IMPORT_BYTES};
 pub use maintenance::{CalendarMaintenance, MaintenanceReport};
 pub use module::CalendarModule;
+pub use reminder::CalendarReminderWorker;
 pub use schedule::{
     CalendarScheduleWorker, InvitationMail, MailOutcomeConsumer, ReceivedMailConsumer,
     ScheduleSignal, MAIL_OUTCOME_HANDLER, MAIL_RECEIVED_HANDLER, MAIL_RECEIVED_SUBSCRIPTION,

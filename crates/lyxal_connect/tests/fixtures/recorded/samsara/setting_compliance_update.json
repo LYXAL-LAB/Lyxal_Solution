@@ -1,0 +1,74 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "config": {
+    "region": "eu"
+  },
+  "input": {
+    "allow_unregulated_vehicles_enabled": true,
+    "canada_hos_enabled": false,
+    "carrier_name": "ABC Trucking",
+    "dot_number": 12345678,
+    "driver_auto_duty_enabled": true,
+    "edit_certified_logs_enabled": true,
+    "force_manual_location_for_duty_status_changes_enabled": true,
+    "force_review_unassigned_hos_enabled": true,
+    "main_office_formatted_address": "123 Main Street",
+    "persistent_duty_status_enabled": true
+  },
+  "request": {
+    "method": "PATCH",
+    "path": "/fleet/settings/compliance",
+    "query": {},
+    "body_json": {
+      "allowUnregulatedVehiclesEnabled": true,
+      "canadaHosEnabled": false,
+      "carrierName": "ABC Trucking",
+      "dotNumber": 12345678,
+      "driverAutoDutyEnabled": true,
+      "editCertifiedLogsEnabled": true,
+      "forceManualLocationForDutyStatusChangesEnabled": true,
+      "forceReviewUnassignedHosEnabled": true,
+      "mainOfficeFormattedAddress": "123 Main Street",
+      "persistentDutyStatusEnabled": true
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": {
+        "allowUnregulatedVehiclesEnabled": false,
+        "canadaHosEnabled": false,
+        "carrierName": "ABC Trucking",
+        "dotNumber": 12345678,
+        "driverAutoDutyEnabled": false,
+        "editCertifiedLogsEnabled": false,
+        "forceManualLocationForDutyStatusChangesEnabled": false,
+        "forceReviewUnassignedHosEnabled": false,
+        "mainOfficeFormattedAddress": "123 Main Street",
+        "persistentDutyStatusEnabled": false
+      }
+    }
+  },
+  "output": {
+    "data": {
+      "allowUnregulatedVehiclesEnabled": false,
+      "canadaHosEnabled": false,
+      "carrierName": "ABC Trucking",
+      "dotNumber": 12345678,
+      "driverAutoDutyEnabled": false,
+      "editCertifiedLogsEnabled": false,
+      "forceManualLocationForDutyStatusChangesEnabled": false,
+      "forceReviewUnassignedHosEnabled": false,
+      "mainOfficeFormattedAddress": "123 Main Street",
+      "persistentDutyStatusEnabled": false
+    }
+  }
+}

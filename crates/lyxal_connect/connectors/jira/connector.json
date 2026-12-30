@@ -1,0 +1,195 @@
+{
+  "id": "jira",
+  "version": "0.1.0",
+  "labels": {
+    "name": "connect.jira.name",
+    "description": "connect.jira.description"
+  },
+  "categories": [
+    "productivity",
+    "developer"
+  ],
+  "stability": "beta",
+  "documentation": "https://developer.atlassian.com/cloud/jira/platform/rest/v3/intro/",
+  "hosts": {
+    "exact": [
+      "api.atlassian.com",
+      "auth.atlassian.com"
+    ],
+    "suffixes": []
+  },
+  "base_url": "https://api.atlassian.com/ex/jira/{cloud_id}",
+  "address_labels": {
+    "cloud_id": {
+      "source": "config",
+      "pipeline": [
+        {
+          "rule": "regex",
+          "options": {
+            "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+          }
+        }
+      ]
+    }
+  },
+  "auth": [
+    {
+      "kind": "basic",
+      "apply": "basic"
+    },
+    {
+      "kind": "oauth2_code",
+      "apply": "bearer",
+      "authorize_url": "https://auth.atlassian.com/authorize",
+      "token_url": "https://auth.atlassian.com/oauth/token",
+      "pkce": "none",
+      "client_auth": "client_secret_post",
+      "scope_separator": " ",
+      "default_scopes": [
+        "read:jira-user",
+        "read:jira-work",
+        "write:jira-work",
+        "offline_access"
+      ],
+      "authorize_params": {
+        "audience": "api.atlassian.com",
+        "prompt": "consent"
+      }
+    }
+  ],
+  "rate_limit": {
+    "level": "connection",
+    "per_second": 10
+  },
+  "test": {
+    "operation": "user_whoami"
+  },
+  "whoami": {
+    "operation": "user_whoami"
+  },
+  "services": [
+    {
+      "id": "issues",
+      "labels": {
+        "fr": "Tickets",
+        "en": "Issues"
+      }
+    },
+    {
+      "id": "comments",
+      "labels": {
+        "fr": "Commentaires",
+        "en": "Comments"
+      }
+    },
+    {
+      "id": "worklogs",
+      "labels": {
+        "fr": "Temps passé",
+        "en": "Worklogs"
+      }
+    },
+    {
+      "id": "attachments",
+      "labels": {
+        "fr": "Pièces jointes",
+        "en": "Attachments"
+      }
+    },
+    {
+      "id": "search",
+      "labels": {
+        "fr": "Recherche et filtres",
+        "en": "Search and filters"
+      }
+    },
+    {
+      "id": "projects",
+      "labels": {
+        "fr": "Projets",
+        "en": "Projects"
+      }
+    },
+    {
+      "id": "versions",
+      "labels": {
+        "fr": "Versions et composants",
+        "en": "Versions and components"
+      }
+    },
+    {
+      "id": "fields",
+      "labels": {
+        "fr": "Champs",
+        "en": "Fields"
+      }
+    },
+    {
+      "id": "referentials",
+      "labels": {
+        "fr": "Types, priorités et états",
+        "en": "Types, priorities and statuses"
+      }
+    },
+    {
+      "id": "dashboards",
+      "labels": {
+        "fr": "Tableaux de bord",
+        "en": "Dashboards"
+      }
+    },
+    {
+      "id": "users",
+      "labels": {
+        "fr": "Personnes, groupes et droits",
+        "en": "People, groups and permissions"
+      }
+    }
+  ],
+  "triggers": [
+    {
+      "id": "events",
+      "kind": "webhook_manual",
+      "labels": {
+        "name": "connect.jira.events"
+      },
+      "verification": "hmac",
+      "signature": {
+        "header": "x-hub-signature",
+        "prefix": "sha256=",
+        "encoding": "hex"
+      },
+      "secret": "supplied",
+      "event_id_headers": [
+        "x-atlassian-webhook-identifier"
+      ],
+      "event_type": "/webhookEvent"
+    },
+    {
+      "id": "issues_polled",
+      "kind": "polling",
+      "labels": {
+        "name": "connect.jira.issues_polled"
+      },
+      "operation": "issue_changes",
+      "dedup": "timestamp",
+      "interval_seconds": 300,
+      "config": {
+        "fields": {
+          "jql": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4000
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      }
+    }
+  ]
+}

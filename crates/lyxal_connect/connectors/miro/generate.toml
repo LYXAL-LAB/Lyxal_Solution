@@ -1,0 +1,421 @@
+# Réglages du générateur (scripts/connect/generate.py) du connecteur miro (lot P5 ; plan §17.49).
+# API REST 2.0 de Miro : tableaux blancs, éléments posés dessus, liens entre eux, étiquettes,
+# groupes d'éléments et personnes invitées. Générée depuis la description OpenAPI du dépôt
+# miroapp/api-clients, puis relue (plan §6.3).
+#
+# Aucune licence déclarée par la description : non recopiée dans le dépôt ; régénérer :
+#   python3 -I scripts/connect/generate.py crates/lyxal_connect/connectors/miro --spec <fichier>
+
+# « Qui suis-je » et tableaux créés ou modifiés (déclencheur boards_polled, functions/miro.surql) ;
+# envoi d'un fichier ; quatre opérations écrites à la main parce que la description donne au tableau
+# un nom d'emprunt dans leur chemin (board_id_PlatformTags)
+keep = ["token_whoami", "board_changes", "board_image_upload", "board_document_upload", "board_frame_item_list", "board_tag_item_list", "board_item_tag_add", "board_item_tag_remove"]
+
+[connector]
+id = "miro"
+version = "0.1.0"
+stability = "beta"
+categories = ["productivity"]
+documentation = "https://developers.miro.com/reference/overview"
+base_url = "https://api.miro.com"
+max_pages = 50
+
+[source]
+download = "https://raw.githubusercontent.com/miroapp/api-clients/main/packages/generator/spec.json"
+license = "aucune licence déclarée par la description : non recopiée dans le dépôt (sha256 f0e17b5b43c92ff2d85c7fbe9a84301e39df1d3c14e6738cd939a6d7142f44dd, relevée en décembre 2026), lue pour les noms, chemins et schémas"
+
+# OAuth 2.0 par code (« Get started with OAuth ») : jeton d'une heure et jeton de renouvellement de
+# 60 jours remplacé à chaque fois si l'application est créée avec « Expire user authorization
+# token », sinon jeton sans échéance. PKCE non décrit. Le jeton affiché par « Install app and get
+# OAuth token » se saisit aussi tel quel.
+[auth]
+entries = [
+    { kind = "oauth2_code", apply = "bearer", authorize_url = "https://miro.com/oauth/authorize", token_url = "https://api.miro.com/v1/oauth/token", pkce = "none", client_auth = "client_secret_post", default_scopes = ["boards:read"], offered_scopes = ["boards:write"] },
+    { kind = "bearer", apply = "bearer" },
+]
+
+[test]
+operation = "token_whoami"
+
+[whoami]
+operation = "token_whoami"
+
+# Crédits : 100 000 par minute et par personne ; de 50 (lectures) à 2 000 crédits par appel
+[rate_limit]
+level = "connection"
+per_second = 5
+
+# { status, code, message, type } ; le texte n'est jamais recopié
+[errors]
+style = "json_pointer"
+code = "/code"
+
+[scope]
+reason = "hors du périmètre"
+
+[[scope.rules]]
+path = "/v[12]/oauth/revoke"
+keep = false
+reason = "révocation du jeton : faite dans Miro, en retirant l'application"
+
+[[scope.rules]]
+path = "/v2-experimental/.*"
+keep = false
+reason = "version d'essai du fournisseur, sans engagement de stabilité"
+
+[[scope.rules]]
+path = "/(Users|Groups|ServiceProviderConfig|ResourceTypes|Schemas)(/.*)?"
+keep = false
+reason = "SCIM : autre hôte (miro.com/api/v1/scim) et autre jeton, réservé à l'offre Enterprise"
+
+[[scope.rules]]
+path = "/v2/(orgs|audit|sessions)/.*"
+keep = false
+reason = "administration de l'organisation, réservée à un administrateur de l'offre Enterprise"
+
+[[scope.rules]]
+path = "/.*"
+
+[exclude]
+"GET /v1/oauth-token" = "contexte du jeton : token_whoami (écrite à la main)"
+"DELETE /v2/boards/{board_id}/groups/{group_id}?" = "même appel que board_group_ungroup avec delete_items à vrai"
+"GET /v2/boards/{board_id_PlatformContainers}/items" = "écrite à la main : board_frame_item_list"
+"GET /v2/boards/{board_id_PlatformTags}/items" = "écrite à la main : board_tag_item_list"
+"POST /v2/boards/{board_id_PlatformTags}/items/{item_id}" = "écrite à la main : board_item_tag_add"
+"DELETE /v2/boards/{board_id_PlatformTags}/items/{item_id}" = "écrite à la main : board_item_tag_remove"
+"POST /v2/boards/{board_id_PlatformFileUpload}/images" = "écrite à la main : board_image_upload"
+"POST /v2/boards/{board_id_PlatformFileUpload}/documents" = "écrite à la main : board_document_upload"
+"PATCH /v2/boards/{board_id_PlatformFileUpload}/images/{item_id}" = "remplacement d'un fichier : supprimer l'élément puis board_image_upload"
+"PATCH /v2/boards/{board_id_PlatformFileUpload}/documents/{item_id}" = "remplacement d'un fichier : supprimer l'élément puis board_document_upload"
+"POST /v2/boards/{board_id_Platformcreateitemsinbulkusingfilefromdevice}/items/bulk" = "plusieurs fichiers dans un envoi, que l'encodeur multipart n'offre pas (un fichier) : board_image_upload, board_document_upload"
+
+[inputs]
+# La description déclare ces nombres comme des textes
+integers = ["limit", "offset"]
+
+# Texte d'une note, d'une forme, d'une carte ou d'un document (Markdown) : aucune limite publiée
+[inputs.text_lengths]
+content = 100000
+
+[pagination]
+size_max = 50
+
+# Listes par curseur (cursor absent sur la dernière page) ou par décalage (total)
+[pagination.operations]
+board_list = { style = "offset_limit", param = "offset", size = "input.limit", total = "/total" }
+board_member_list = { style = "offset_limit", param = "offset", size = "input.limit", total = "/total" }
+board_tag_list = { style = "offset_limit", param = "offset", size = "input.limit", total = "/total" }
+
+board_group_list = { style = "cursor_param", param = "cursor", next = "/cursor" }
+
+[output.operations]
+board_group_list = { pointer = "/data", key = "groups" }
+
+[writes]
+sensitive = [
+    "board_app_card_delete",
+    "board_card_delete",
+    "board_connector_delete",
+    "board_delete",
+    "board_doc_delete",
+    "board_document_delete",
+    "board_embed_delete",
+    "board_frame_delete",
+    "board_group_ungroup",
+    "board_image_delete",
+    "board_item_delete",
+    "board_member_add",
+    "board_member_remove",
+    "board_member_update",
+    "board_shape_delete",
+    "board_sticky_note_delete",
+    "board_tag_delete",
+    "board_text_delete",
+    "board_update",
+]
+
+
+[services.map]
+Boards = "boards"
+"Board members" = "boards"
+Items = "items"
+"Bulk operations" = "items"
+Connectors = "connectors"
+"App card items" = "cards"
+"Card items" = "cards"
+"doc formats" = "content"
+"Text items" = "content"
+"Sticky note items" = "content"
+"Shape items" = "content"
+"Document items" = "media"
+"Embed items" = "media"
+"Image items" = "media"
+frames = "groups"
+groups = "groups"
+tags = "tags"
+
+[services.labels.boards]
+fr = "Tableaux et personnes"
+en = "Boards and members"
+
+[services.labels.items]
+fr = "Éléments d'un tableau"
+en = "Board items"
+
+[services.labels.connectors]
+fr = "Lignes de liaison"
+en = "Connectors"
+
+[services.labels.cards]
+fr = "Cartes"
+en = "Cards"
+
+[services.labels.content]
+fr = "Textes, notes et formes"
+en = "Texts, notes and shapes"
+
+[services.labels.media]
+fr = "Images, documents et contenus intégrés"
+en = "Images, documents and embeds"
+
+[services.labels.groups]
+fr = "Cadres et groupes"
+en = "Frames and groups"
+
+[services.labels.tags]
+fr = "Étiquettes"
+en = "Tags"
+
+# Portée lue dans le texte de chaque opération (« Required scope »), absente du champ security
+[scopes]
+"DELETE /v2/boards/{board_id}" = ["boards:write"]
+"DELETE /v2/boards/{board_id}/app_cards/{item_id}" = ["boards:write"]
+"DELETE /v2/boards/{board_id}/cards/{item_id}" = ["boards:write"]
+"DELETE /v2/boards/{board_id}/connectors/{connector_id}" = ["boards:write"]
+"DELETE /v2/boards/{board_id}/docs/{item_id}" = ["boards:write"]
+"DELETE /v2/boards/{board_id}/documents/{item_id}" = ["boards:write"]
+"DELETE /v2/boards/{board_id}/embeds/{item_id}" = ["boards:write"]
+"DELETE /v2/boards/{board_id}/frames/{item_id}" = ["boards:write"]
+"DELETE /v2/boards/{board_id}/groups/{group_id}" = ["boards:write"]
+"DELETE /v2/boards/{board_id}/images/{item_id}" = ["boards:write"]
+"DELETE /v2/boards/{board_id}/items/{item_id}" = ["boards:write"]
+"DELETE /v2/boards/{board_id}/members/{board_member_id}" = ["boards:write"]
+"DELETE /v2/boards/{board_id}/shapes/{item_id}" = ["boards:write"]
+"DELETE /v2/boards/{board_id}/sticky_notes/{item_id}" = ["boards:write"]
+"DELETE /v2/boards/{board_id}/tags/{tag_id}" = ["boards:write"]
+"DELETE /v2/boards/{board_id}/texts/{item_id}" = ["boards:write"]
+"GET /v2/boards" = ["boards:read"]
+"GET /v2/boards/{board_id}" = ["boards:read"]
+"GET /v2/boards/{board_id}/app_cards/{item_id}" = ["boards:read"]
+"GET /v2/boards/{board_id}/cards/{item_id}" = ["boards:read"]
+"GET /v2/boards/{board_id}/connectors" = ["boards:read"]
+"GET /v2/boards/{board_id}/connectors/{connector_id}" = ["boards:read"]
+"GET /v2/boards/{board_id}/docs/{item_id}" = ["boards:read"]
+"GET /v2/boards/{board_id}/documents/{item_id}" = ["boards:read"]
+"GET /v2/boards/{board_id}/embeds/{item_id}" = ["boards:read"]
+"GET /v2/boards/{board_id}/frames/{item_id}" = ["boards:read"]
+"GET /v2/boards/{board_id}/groups" = ["boards:read"]
+"GET /v2/boards/{board_id}/groups/items" = ["boards:read"]
+"GET /v2/boards/{board_id}/groups/{group_id}" = ["boards:read"]
+"GET /v2/boards/{board_id}/images/{item_id}" = ["boards:read"]
+"GET /v2/boards/{board_id}/items" = ["boards:read"]
+"GET /v2/boards/{board_id}/items/{item_id}" = ["boards:read"]
+"GET /v2/boards/{board_id}/items/{item_id}/tags" = ["boards:read"]
+"GET /v2/boards/{board_id}/members" = ["boards:read"]
+"GET /v2/boards/{board_id}/members/{board_member_id}" = ["boards:read"]
+"GET /v2/boards/{board_id}/shapes/{item_id}" = ["boards:read"]
+"GET /v2/boards/{board_id}/sticky_notes/{item_id}" = ["boards:read"]
+"GET /v2/boards/{board_id}/tags" = ["boards:read"]
+"GET /v2/boards/{board_id}/tags/{tag_id}" = ["boards:write"]
+"GET /v2/boards/{board_id}/texts/{item_id}" = ["boards:read"]
+"PATCH /v2/boards/{board_id}" = ["boards:write"]
+"PATCH /v2/boards/{board_id}/app_cards/{item_id}" = ["boards:write"]
+"PATCH /v2/boards/{board_id}/cards/{item_id}" = ["boards:write"]
+"PATCH /v2/boards/{board_id}/connectors/{connector_id}" = ["boards:write"]
+"PATCH /v2/boards/{board_id}/documents/{item_id}" = ["boards:write"]
+"PATCH /v2/boards/{board_id}/embeds/{item_id}" = ["boards:write"]
+"PATCH /v2/boards/{board_id}/frames/{item_id}" = ["boards:write"]
+"PATCH /v2/boards/{board_id}/images/{item_id}" = ["boards:write"]
+"PATCH /v2/boards/{board_id}/items/{item_id}" = ["boards:write"]
+"PATCH /v2/boards/{board_id}/members/{board_member_id}" = ["boards:write"]
+"PATCH /v2/boards/{board_id}/shapes/{item_id}" = ["boards:write"]
+"PATCH /v2/boards/{board_id}/sticky_notes/{item_id}" = ["boards:write"]
+"PATCH /v2/boards/{board_id}/tags/{tag_id}" = ["boards:write"]
+"PATCH /v2/boards/{board_id}/texts/{item_id}" = ["boards:write"]
+"POST /v2/boards" = ["boards:write"]
+"POST /v2/boards/{board_id}/app_cards" = ["boards:write"]
+"POST /v2/boards/{board_id}/cards" = ["boards:write"]
+"POST /v2/boards/{board_id}/connectors" = ["boards:write"]
+"POST /v2/boards/{board_id}/docs" = ["boards:write"]
+"POST /v2/boards/{board_id}/documents" = ["boards:write"]
+"POST /v2/boards/{board_id}/embeds" = ["boards:write"]
+"POST /v2/boards/{board_id}/frames" = ["boards:write"]
+"POST /v2/boards/{board_id}/groups" = ["boards:write"]
+"POST /v2/boards/{board_id}/images" = ["boards:write"]
+"POST /v2/boards/{board_id}/items/bulk" = ["boards:write"]
+"POST /v2/boards/{board_id}/members" = ["boards:write"]
+"POST /v2/boards/{board_id}/shapes" = ["boards:write"]
+"POST /v2/boards/{board_id}/sticky_notes" = ["boards:write"]
+"POST /v2/boards/{board_id}/tags" = ["boards:write"]
+"POST /v2/boards/{board_id}/texts" = ["boards:write"]
+"PUT /v2/boards" = ["boards:write"]
+"PUT /v2/boards/{board_id}/groups/{group_id}" = ["boards:write"]
+
+[labels_fr]
+board_app_card_create = "Créer une carte d'application"
+board_app_card_delete = "Supprimer une carte d'application"
+board_app_card_get = "Lire une carte d'application"
+board_app_card_update = "Modifier une carte d'application"
+board_card_create = "Créer une carte"
+board_card_delete = "Supprimer une carte"
+board_card_get = "Lire une carte"
+board_card_update = "Modifier une carte"
+board_connector_create = "Créer une ligne de liaison"
+board_connector_delete = "Supprimer une ligne de liaison"
+board_connector_get = "Lire une ligne de liaison"
+board_connector_list = "Lister les lignes de liaison d'un tableau"
+board_connector_update = "Modifier une ligne de liaison"
+board_copy = "Copier un tableau"
+board_create = "Créer un tableau"
+board_delete = "Supprimer un tableau"
+board_doc_create = "Créer un document rédigé dans le tableau"
+board_doc_delete = "Supprimer un document rédigé dans le tableau"
+board_doc_get = "Lire un document rédigé dans le tableau"
+board_document_create = "Ajouter un document depuis une adresse web"
+board_document_delete = "Supprimer un document (fichier) du tableau"
+board_document_get = "Lire un document (fichier) du tableau"
+board_document_update = "Modifier un document ajouté depuis une adresse web"
+board_embed_create = "Intégrer un contenu depuis une adresse web"
+board_embed_delete = "Supprimer un contenu intégré"
+board_embed_get = "Lire un contenu intégré"
+board_embed_update = "Modifier un contenu intégré"
+board_frame_create = "Créer un cadre"
+board_frame_delete = "Supprimer un cadre"
+board_frame_get = "Lire un cadre"
+board_frame_update = "Modifier un cadre"
+board_get = "Lire un tableau"
+board_group_create = "Créer un groupe d'éléments"
+board_group_get = "Lire un groupe d'éléments"
+board_group_item_list = "Lister les éléments d'un groupe"
+board_group_list = "Lister les groupes d'éléments d'un tableau"
+board_group_ungroup = "Défaire un groupe d'éléments (ou les supprimer avec delete_items)"
+board_group_update = "Modifier un groupe d'éléments"
+board_image_create = "Ajouter une image depuis une adresse web"
+board_image_delete = "Supprimer une image"
+board_image_get = "Lire une image"
+board_image_update = "Modifier une image ajoutée depuis une adresse web"
+board_item_bulk_create = "Créer jusqu'à 20 éléments d'un coup"
+board_item_delete = "Supprimer un élément"
+board_item_get = "Lire un élément"
+board_item_list = "Lister les éléments d'un tableau"
+board_item_move = "Déplacer un élément ou changer son cadre"
+board_item_tag_list = "Lister les étiquettes d'un élément"
+board_list = "Lister les tableaux"
+board_member_add = "Inviter des personnes sur un tableau"
+board_member_get = "Lire une personne d'un tableau"
+board_member_list = "Lister les personnes d'un tableau"
+board_member_remove = "Retirer une personne d'un tableau"
+board_member_update = "Changer le rôle d'une personne sur un tableau"
+board_shape_create = "Créer une forme"
+board_shape_delete = "Supprimer une forme"
+board_shape_get = "Lire une forme"
+board_shape_update = "Modifier une forme"
+board_sticky_note_create = "Créer une note adhésive"
+board_sticky_note_delete = "Supprimer une note adhésive"
+board_sticky_note_get = "Lire une note adhésive"
+board_sticky_note_update = "Modifier une note adhésive"
+board_tag_create = "Créer une étiquette"
+board_tag_delete = "Supprimer une étiquette"
+board_tag_get = "Lire une étiquette"
+board_tag_list = "Lister les étiquettes d'un tableau"
+board_tag_update = "Modifier une étiquette"
+board_text_create = "Créer un texte"
+board_text_delete = "Supprimer un texte"
+board_text_get = "Lire un texte"
+board_text_update = "Modifier un texte"
+board_update = "Modifier un tableau"
+
+# La description donne un nombre en exemple d'un identifiant en texte
+[cases.input.board_group_get]
+group_id = "3458764584681774600"
+
+[cases.input.board_group_ungroup]
+group_id = "3458764584681774600"
+
+[cases.input.board_group_update]
+group_id = "3458764584681774600"
+
+# --- Noms stables : table tenue par generate.py (dernière table du fichier) ---
+[names]
+"DELETE /v2/boards/{board_id}" = "board_delete"
+"DELETE /v2/boards/{board_id}/app_cards/{item_id}" = "board_app_card_delete"
+"DELETE /v2/boards/{board_id}/cards/{item_id}" = "board_card_delete"
+"DELETE /v2/boards/{board_id}/connectors/{connector_id}" = "board_connector_delete"
+"DELETE /v2/boards/{board_id}/docs/{item_id}" = "board_doc_delete"
+"DELETE /v2/boards/{board_id}/documents/{item_id}" = "board_document_delete"
+"DELETE /v2/boards/{board_id}/embeds/{item_id}" = "board_embed_delete"
+"DELETE /v2/boards/{board_id}/frames/{item_id}" = "board_frame_delete"
+"DELETE /v2/boards/{board_id}/groups/{group_id}" = "board_group_ungroup"
+"DELETE /v2/boards/{board_id}/images/{item_id}" = "board_image_delete"
+"DELETE /v2/boards/{board_id}/items/{item_id}" = "board_item_delete"
+"DELETE /v2/boards/{board_id}/members/{board_member_id}" = "board_member_remove"
+"DELETE /v2/boards/{board_id}/shapes/{item_id}" = "board_shape_delete"
+"DELETE /v2/boards/{board_id}/sticky_notes/{item_id}" = "board_sticky_note_delete"
+"DELETE /v2/boards/{board_id}/tags/{tag_id}" = "board_tag_delete"
+"DELETE /v2/boards/{board_id}/texts/{item_id}" = "board_text_delete"
+"GET /v2/boards" = "board_list"
+"GET /v2/boards/{board_id}" = "board_get"
+"GET /v2/boards/{board_id}/app_cards/{item_id}" = "board_app_card_get"
+"GET /v2/boards/{board_id}/cards/{item_id}" = "board_card_get"
+"GET /v2/boards/{board_id}/connectors" = "board_connector_list"
+"GET /v2/boards/{board_id}/connectors/{connector_id}" = "board_connector_get"
+"GET /v2/boards/{board_id}/docs/{item_id}" = "board_doc_get"
+"GET /v2/boards/{board_id}/documents/{item_id}" = "board_document_get"
+"GET /v2/boards/{board_id}/embeds/{item_id}" = "board_embed_get"
+"GET /v2/boards/{board_id}/frames/{item_id}" = "board_frame_get"
+"GET /v2/boards/{board_id}/groups" = "board_group_list"
+"GET /v2/boards/{board_id}/groups/items" = "board_group_item_list"
+"GET /v2/boards/{board_id}/groups/{group_id}" = "board_group_get"
+"GET /v2/boards/{board_id}/images/{item_id}" = "board_image_get"
+"GET /v2/boards/{board_id}/items" = "board_item_list"
+"GET /v2/boards/{board_id}/items/{item_id}" = "board_item_get"
+"GET /v2/boards/{board_id}/items/{item_id}/tags" = "board_item_tag_list"
+"GET /v2/boards/{board_id}/members" = "board_member_list"
+"GET /v2/boards/{board_id}/members/{board_member_id}" = "board_member_get"
+"GET /v2/boards/{board_id}/shapes/{item_id}" = "board_shape_get"
+"GET /v2/boards/{board_id}/sticky_notes/{item_id}" = "board_sticky_note_get"
+"GET /v2/boards/{board_id}/tags" = "board_tag_list"
+"GET /v2/boards/{board_id}/tags/{tag_id}" = "board_tag_get"
+"GET /v2/boards/{board_id}/texts/{item_id}" = "board_text_get"
+"PATCH /v2/boards/{board_id}" = "board_update"
+"PATCH /v2/boards/{board_id}/app_cards/{item_id}" = "board_app_card_update"
+"PATCH /v2/boards/{board_id}/cards/{item_id}" = "board_card_update"
+"PATCH /v2/boards/{board_id}/connectors/{connector_id}" = "board_connector_update"
+"PATCH /v2/boards/{board_id}/documents/{item_id}" = "board_document_update"
+"PATCH /v2/boards/{board_id}/embeds/{item_id}" = "board_embed_update"
+"PATCH /v2/boards/{board_id}/frames/{item_id}" = "board_frame_update"
+"PATCH /v2/boards/{board_id}/images/{item_id}" = "board_image_update"
+"PATCH /v2/boards/{board_id}/items/{item_id}" = "board_item_move"
+"PATCH /v2/boards/{board_id}/members/{board_member_id}" = "board_member_update"
+"PATCH /v2/boards/{board_id}/shapes/{item_id}" = "board_shape_update"
+"PATCH /v2/boards/{board_id}/sticky_notes/{item_id}" = "board_sticky_note_update"
+"PATCH /v2/boards/{board_id}/tags/{tag_id}" = "board_tag_update"
+"PATCH /v2/boards/{board_id}/texts/{item_id}" = "board_text_update"
+"POST /v2/boards" = "board_create"
+"POST /v2/boards/{board_id}/app_cards" = "board_app_card_create"
+"POST /v2/boards/{board_id}/cards" = "board_card_create"
+"POST /v2/boards/{board_id}/connectors" = "board_connector_create"
+"POST /v2/boards/{board_id}/docs" = "board_doc_create"
+"POST /v2/boards/{board_id}/documents" = "board_document_create"
+"POST /v2/boards/{board_id}/embeds" = "board_embed_create"
+"POST /v2/boards/{board_id}/frames" = "board_frame_create"
+"POST /v2/boards/{board_id}/groups" = "board_group_create"
+"POST /v2/boards/{board_id}/images" = "board_image_create"
+"POST /v2/boards/{board_id}/items/bulk" = "board_item_bulk_create"
+"POST /v2/boards/{board_id}/members" = "board_member_add"
+"POST /v2/boards/{board_id}/shapes" = "board_shape_create"
+"POST /v2/boards/{board_id}/sticky_notes" = "board_sticky_note_create"
+"POST /v2/boards/{board_id}/tags" = "board_tag_create"
+"POST /v2/boards/{board_id}/texts" = "board_text_create"
+"PUT /v2/boards" = "board_copy"
+"PUT /v2/boards/{board_id}/groups/{group_id}" = "board_group_update"

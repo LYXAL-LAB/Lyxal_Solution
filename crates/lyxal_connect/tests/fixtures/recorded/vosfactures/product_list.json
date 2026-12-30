@@ -1,0 +1,49 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "config": {
+    "account": "exemple"
+  },
+  "input": {
+    "per_page": 1
+  },
+  "request": {
+    "method": "GET",
+    "path": "/products.json",
+    "query": {
+      "per_page": "1"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": [
+      {
+        "id": 333,
+        "name": "Produit A",
+        "code": "A001",
+        "price_gross": "100.0",
+        "tax": "20",
+        "currency": "EUR"
+      }
+    ]
+  },
+  "output": [
+    {
+      "id": 333,
+      "name": "Produit A",
+      "code": "A001",
+      "price_gross": "100.0",
+      "tax": "20",
+      "currency": "EUR"
+    }
+  ],
+  "next": {
+    "page": 2
+  }
+}

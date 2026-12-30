@@ -1,0 +1,2138 @@
+{
+  "operations": [
+    {
+      "id": "field_option_get",
+      "effect": "read",
+      "scopes": [
+        "read:jira-work"
+      ],
+      "labels": {
+        "fr": "Lire une option d'un champ personnalisé",
+        "en": "Get custom field option"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "rest",
+          "api",
+          "3",
+          "customFieldOption",
+          "input.id"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "field_list",
+      "effect": "read",
+      "scopes": [
+        "read:jira-work"
+      ],
+      "labels": {
+        "fr": "Lister les champs",
+        "en": "Get fields"
+      },
+      "input": {
+        "fields": {},
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "rest",
+          "api",
+          "3",
+          "field"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "field_create",
+      "effect": "write",
+      "scopes": [
+        "manage:jira-configuration"
+      ],
+      "labels": {
+        "fr": "Créer un champ personnalisé",
+        "en": "Create custom field"
+      },
+      "input": {
+        "fields": {
+          "description": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "searcher_key": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "com.atlassian.jira.plugin.system.customfieldtypes:cascadingselectsearcher",
+                    "com.atlassian.jira.plugin.system.customfieldtypes:daterange",
+                    "com.atlassian.jira.plugin.system.customfieldtypes:datetimerange",
+                    "com.atlassian.jira.plugin.system.customfieldtypes:exactnumber",
+                    "com.atlassian.jira.plugin.system.customfieldtypes:exacttextsearcher",
+                    "com.atlassian.jira.plugin.system.customfieldtypes:grouppickersearcher",
+                    "com.atlassian.jira.plugin.system.customfieldtypes:labelsearcher",
+                    "com.atlassian.jira.plugin.system.customfieldtypes:multiselectsearcher",
+                    "com.atlassian.jira.plugin.system.customfieldtypes:numberrange",
+                    "com.atlassian.jira.plugin.system.customfieldtypes:projectsearcher",
+                    "com.atlassian.jira.plugin.system.customfieldtypes:textsearcher",
+                    "com.atlassian.jira.plugin.system.customfieldtypes:userpickergroupsearcher",
+                    "com.atlassian.jira.plugin.system.customfieldtypes:versionsearcher"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "type": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "rest",
+          "api",
+          "3",
+          "field"
+        ],
+        "body": {
+          "json": {
+            "description": "input.description",
+            "name": "input.name",
+            "searcherKey": "input.searcher_key",
+            "type": "input.type"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "field_search",
+      "effect": "read",
+      "scopes": [
+        "read:jira-work"
+      ],
+      "labels": {
+        "fr": "Rechercher des champs",
+        "en": "Get fields paginated"
+      },
+      "input": {
+        "fields": {
+          "start_at": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "max_results": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "type": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "enum",
+                      "options": {
+                        "allowed": [
+                          "custom",
+                          "system"
+                        ],
+                        "case_sensitive": true
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "id": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          },
+          "query": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "order_by": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "contextsCount",
+                    "-contextsCount",
+                    "+contextsCount",
+                    "lastUsed",
+                    "-lastUsed",
+                    "+lastUsed",
+                    "name",
+                    "-name",
+                    "+name",
+                    "screensCount",
+                    "-screensCount",
+                    "+screensCount",
+                    "projectsCount",
+                    "-projectsCount",
+                    "+projectsCount"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "expand": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "project_ids": {
+            "pipeline": [
+              {
+                "rule": "array_integers"
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "rest",
+          "api",
+          "3",
+          "field",
+          "search"
+        ],
+        "query": {
+          "startAt": "input.start_at",
+          "maxResults": "input.max_results",
+          "type": "input.type",
+          "id": "input.id",
+          "query": "input.query",
+          "orderBy": "input.order_by",
+          "expand": "input.expand",
+          "projectIds": "input.project_ids"
+        }
+      },
+      "pagination": {
+        "style": "offset_limit",
+        "param": "startAt"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/values",
+        "key": "fields"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "field_trashed_list",
+      "effect": "read",
+      "scopes": [
+        "read:jira-work"
+      ],
+      "labels": {
+        "fr": "Lister les champs mis à la corbeille",
+        "en": "Get fields in trash paginated"
+      },
+      "input": {
+        "fields": {
+          "start_at": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "max_results": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "id": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          },
+          "query": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "expand": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "name",
+                    "-name",
+                    "+name",
+                    "trashDate",
+                    "-trashDate",
+                    "+trashDate",
+                    "plannedDeletionDate",
+                    "-plannedDeletionDate",
+                    "+plannedDeletionDate",
+                    "projectsCount",
+                    "-projectsCount",
+                    "+projectsCount"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "order_by": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "rest",
+          "api",
+          "3",
+          "field",
+          "search",
+          "trashed"
+        ],
+        "query": {
+          "startAt": "input.start_at",
+          "maxResults": "input.max_results",
+          "id": "input.id",
+          "query": "input.query",
+          "expand": "input.expand",
+          "orderBy": "input.order_by"
+        }
+      },
+      "pagination": {
+        "style": "offset_limit",
+        "param": "startAt"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/values",
+        "key": "fields"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "field_update",
+      "effect": "write",
+      "scopes": [
+        "manage:jira-configuration"
+      ],
+      "labels": {
+        "fr": "Modifier un champ personnalisé",
+        "en": "Update custom field"
+      },
+      "input": {
+        "fields": {
+          "field_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "description": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "searcher_key": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "com.atlassian.jira.plugin.system.customfieldtypes:cascadingselectsearcher",
+                    "com.atlassian.jira.plugin.system.customfieldtypes:daterange",
+                    "com.atlassian.jira.plugin.system.customfieldtypes:datetimerange",
+                    "com.atlassian.jira.plugin.system.customfieldtypes:exactnumber",
+                    "com.atlassian.jira.plugin.system.customfieldtypes:exacttextsearcher",
+                    "com.atlassian.jira.plugin.system.customfieldtypes:grouppickersearcher",
+                    "com.atlassian.jira.plugin.system.customfieldtypes:labelsearcher",
+                    "com.atlassian.jira.plugin.system.customfieldtypes:multiselectsearcher",
+                    "com.atlassian.jira.plugin.system.customfieldtypes:numberrange",
+                    "com.atlassian.jira.plugin.system.customfieldtypes:projectsearcher",
+                    "com.atlassian.jira.plugin.system.customfieldtypes:textsearcher",
+                    "com.atlassian.jira.plugin.system.customfieldtypes:userpickergroupsearcher",
+                    "com.atlassian.jira.plugin.system.customfieldtypes:versionsearcher"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PUT",
+        "path": [
+          "rest",
+          "api",
+          "3",
+          "field",
+          "input.field_id"
+        ],
+        "body": {
+          "json": {
+            "description": "input.description",
+            "name": "input.name",
+            "searcherKey": "input.searcher_key"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "field_context_list",
+      "effect": "read",
+      "scopes": [
+        "manage:jira-configuration"
+      ],
+      "labels": {
+        "fr": "Lister les contextes d'un champ personnalisé",
+        "en": "Get custom field contexts"
+      },
+      "input": {
+        "fields": {
+          "field_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "is_any_issue_type": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "is_global_context": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "context_id": {
+            "pipeline": [
+              {
+                "rule": "array_integers"
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          },
+          "start_at": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "max_results": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "rest",
+          "api",
+          "3",
+          "field",
+          "input.field_id",
+          "context"
+        ],
+        "query": {
+          "isAnyIssueType": "input.is_any_issue_type",
+          "isGlobalContext": "input.is_global_context",
+          "contextId": "input.context_id",
+          "startAt": "input.start_at",
+          "maxResults": "input.max_results"
+        }
+      },
+      "pagination": {
+        "style": "offset_limit",
+        "param": "startAt"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/values",
+        "key": "contexts"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "field_context_create",
+      "effect": "write",
+      "scopes": [
+        "manage:jira-configuration"
+      ],
+      "labels": {
+        "fr": "Créer un contexte d'un champ personnalisé",
+        "en": "Create custom field context"
+      },
+      "input": {
+        "fields": {
+          "field_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "description": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "issue_type_ids": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          },
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "project_ids": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "rest",
+          "api",
+          "3",
+          "field",
+          "input.field_id",
+          "context"
+        ],
+        "body": {
+          "json": {
+            "description": "input.description",
+            "issueTypeIds": "input.issue_type_ids",
+            "name": "input.name",
+            "projectIds": "input.project_ids"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "field_context_issue_type_list",
+      "effect": "read",
+      "scopes": [
+        "manage:jira-configuration"
+      ],
+      "labels": {
+        "fr": "Lister les types de ticket des contextes d'un champ",
+        "en": "Get issue types for custom field context"
+      },
+      "input": {
+        "fields": {
+          "field_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "context_id": {
+            "pipeline": [
+              {
+                "rule": "array_integers"
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          },
+          "start_at": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "max_results": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "rest",
+          "api",
+          "3",
+          "field",
+          "input.field_id",
+          "context",
+          "issuetypemapping"
+        ],
+        "query": {
+          "contextId": "input.context_id",
+          "startAt": "input.start_at",
+          "maxResults": "input.max_results"
+        }
+      },
+      "pagination": {
+        "style": "offset_limit",
+        "param": "startAt"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/values",
+        "key": "mappings"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "field_context_match",
+      "effect": "read",
+      "scopes": [
+        "manage:jira-configuration"
+      ],
+      "labels": {
+        "fr": "Trouver le contexte d'un champ pour des projets et types de ticket",
+        "en": "Get custom field contexts for projects and issue types"
+      },
+      "input": {
+        "fields": {
+          "field_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "start_at": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "max_results": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "mappings": {
+            "pipeline": [
+              {
+                "rule": "array_objects",
+                "options": {
+                  "allow_empty_objects": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "is_object"
+                    },
+                    {
+                      "rule": "max_serialized_length",
+                      "options": {
+                        "max_length": 65536
+                      }
+                    }
+                  ]
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "rest",
+          "api",
+          "3",
+          "field",
+          "input.field_id",
+          "context",
+          "mapping"
+        ],
+        "query": {
+          "startAt": "input.start_at",
+          "maxResults": "input.max_results"
+        },
+        "body": {
+          "json": {
+            "mappings": "input.mappings"
+          }
+        }
+      },
+      "pagination": {
+        "style": "offset_limit",
+        "param": "startAt"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/values",
+        "key": "contexts"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "field_context_project_list",
+      "effect": "read",
+      "scopes": [
+        "manage:jira-configuration"
+      ],
+      "labels": {
+        "fr": "Lister les projets des contextes d'un champ",
+        "en": "Get project mappings for custom field context"
+      },
+      "input": {
+        "fields": {
+          "field_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "context_id": {
+            "pipeline": [
+              {
+                "rule": "array_integers"
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          },
+          "start_at": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "max_results": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "rest",
+          "api",
+          "3",
+          "field",
+          "input.field_id",
+          "context",
+          "projectmapping"
+        ],
+        "query": {
+          "contextId": "input.context_id",
+          "startAt": "input.start_at",
+          "maxResults": "input.max_results"
+        }
+      },
+      "pagination": {
+        "style": "offset_limit",
+        "param": "startAt"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/values",
+        "key": "mappings"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "field_context_update",
+      "effect": "write",
+      "scopes": [
+        "manage:jira-configuration"
+      ],
+      "labels": {
+        "fr": "Modifier un contexte d'un champ personnalisé",
+        "en": "Update custom field context"
+      },
+      "input": {
+        "fields": {
+          "field_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "context_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "description": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PUT",
+        "path": [
+          "rest",
+          "api",
+          "3",
+          "field",
+          "input.field_id",
+          "context",
+          "input.context_id"
+        ],
+        "body": {
+          "json": {
+            "description": "input.description",
+            "name": "input.name"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "field_context_delete",
+      "effect": "write",
+      "scopes": [
+        "manage:jira-configuration"
+      ],
+      "labels": {
+        "fr": "Supprimer un contexte d'un champ personnalisé",
+        "en": "Delete custom field context"
+      },
+      "input": {
+        "fields": {
+          "field_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "context_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "rest",
+          "api",
+          "3",
+          "field",
+          "input.field_id",
+          "context",
+          "input.context_id"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "field_context_issue_type_add",
+      "effect": "write",
+      "scopes": [
+        "manage:jira-configuration"
+      ],
+      "labels": {
+        "fr": "Ajouter des types de ticket à un contexte d'un champ",
+        "en": "Add issue types to context"
+      },
+      "input": {
+        "fields": {
+          "field_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "context_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "is_any_issue_type": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "issue_type_ids": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PUT",
+        "path": [
+          "rest",
+          "api",
+          "3",
+          "field",
+          "input.field_id",
+          "context",
+          "input.context_id",
+          "issuetype"
+        ],
+        "body": {
+          "json": {
+            "isAnyIssueType": "input.is_any_issue_type",
+            "issueTypeIds": "input.issue_type_ids"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "field_context_issue_type_remove",
+      "effect": "write",
+      "scopes": [
+        "manage:jira-configuration"
+      ],
+      "labels": {
+        "fr": "Retirer des types de ticket d'un contexte d'un champ",
+        "en": "Remove issue types from context"
+      },
+      "input": {
+        "fields": {
+          "field_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "context_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "issue_type_ids": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "rest",
+          "api",
+          "3",
+          "field",
+          "input.field_id",
+          "context",
+          "input.context_id",
+          "issuetype",
+          "remove"
+        ],
+        "body": {
+          "json": {
+            "issueTypeIds": "input.issue_type_ids"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "field_context_option_list",
+      "effect": "read",
+      "scopes": [
+        "manage:jira-configuration"
+      ],
+      "labels": {
+        "fr": "Lister les options d'un champ personnalisé dans un contexte",
+        "en": "Get custom field options (context)"
+      },
+      "input": {
+        "fields": {
+          "field_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "context_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "option_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "query": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "only_options": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "start_at": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "max_results": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "rest",
+          "api",
+          "3",
+          "field",
+          "input.field_id",
+          "context",
+          "input.context_id",
+          "option"
+        ],
+        "query": {
+          "optionId": "input.option_id",
+          "query": "input.query",
+          "onlyOptions": "input.only_options",
+          "startAt": "input.start_at",
+          "maxResults": "input.max_results"
+        }
+      },
+      "pagination": {
+        "style": "offset_limit",
+        "param": "startAt"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/values",
+        "key": "options"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "field_context_option_create",
+      "effect": "write",
+      "scopes": [
+        "manage:jira-configuration"
+      ],
+      "labels": {
+        "fr": "Créer des options d'un champ personnalisé dans un contexte",
+        "en": "Create custom field options (context)"
+      },
+      "input": {
+        "fields": {
+          "field_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "context_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "options": {
+            "pipeline": [
+              {
+                "rule": "array_objects",
+                "options": {
+                  "allow_empty_objects": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "is_object"
+                    },
+                    {
+                      "rule": "max_serialized_length",
+                      "options": {
+                        "max_length": 65536
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "rest",
+          "api",
+          "3",
+          "field",
+          "input.field_id",
+          "context",
+          "input.context_id",
+          "option"
+        ],
+        "body": {
+          "json": {
+            "options": "input.options"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "field_context_option_update",
+      "effect": "write",
+      "scopes": [
+        "manage:jira-configuration"
+      ],
+      "labels": {
+        "fr": "Modifier les options d'un champ personnalisé dans un contexte",
+        "en": "Update custom field options (context)"
+      },
+      "input": {
+        "fields": {
+          "field_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "context_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "options": {
+            "pipeline": [
+              {
+                "rule": "array_objects",
+                "options": {
+                  "allow_empty_objects": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "is_object"
+                    },
+                    {
+                      "rule": "max_serialized_length",
+                      "options": {
+                        "max_length": 65536
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PUT",
+        "path": [
+          "rest",
+          "api",
+          "3",
+          "field",
+          "input.field_id",
+          "context",
+          "input.context_id",
+          "option"
+        ],
+        "body": {
+          "json": {
+            "options": "input.options"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "field_context_option_move",
+      "effect": "write",
+      "scopes": [
+        "manage:jira-configuration"
+      ],
+      "labels": {
+        "fr": "Réordonner les options d'un champ personnalisé",
+        "en": "Reorder custom field options (context)"
+      },
+      "input": {
+        "fields": {
+          "field_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "context_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "after": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "custom_field_option_ids": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ],
+            "required": true
+          },
+          "position": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "First",
+                    "Last"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PUT",
+        "path": [
+          "rest",
+          "api",
+          "3",
+          "field",
+          "input.field_id",
+          "context",
+          "input.context_id",
+          "option",
+          "move"
+        ],
+        "body": {
+          "json": {
+            "after": "input.after",
+            "customFieldOptionIds": "input.custom_field_option_ids",
+            "position": "input.position"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "field_context_option_delete",
+      "effect": "write",
+      "scopes": [
+        "manage:jira-configuration"
+      ],
+      "labels": {
+        "fr": "Supprimer une option d'un champ personnalisé dans un contexte",
+        "en": "Delete custom field options (context)"
+      },
+      "input": {
+        "fields": {
+          "field_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "context_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "option_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "rest",
+          "api",
+          "3",
+          "field",
+          "input.field_id",
+          "context",
+          "input.context_id",
+          "option",
+          "input.option_id"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "field_context_option_replace",
+      "effect": "write",
+      "scopes": [
+        "manage:jira-configuration"
+      ],
+      "labels": {
+        "fr": "Remplacer une option d'un champ dans les tickets",
+        "en": "Replace custom field options"
+      },
+      "input": {
+        "fields": {
+          "replace_with": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "jql": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "field_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "option_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "context_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "rest",
+          "api",
+          "3",
+          "field",
+          "input.field_id",
+          "context",
+          "input.context_id",
+          "option",
+          "input.option_id",
+          "issue"
+        ],
+        "query": {
+          "replaceWith": "input.replace_with",
+          "jql": "input.jql"
+        }
+      },
+      "output": {
+        "format": "any"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "field_context_project_add",
+      "effect": "write",
+      "scopes": [
+        "manage:jira-configuration"
+      ],
+      "labels": {
+        "fr": "Attribuer un contexte d'un champ à des projets",
+        "en": "Assign custom field context to projects"
+      },
+      "input": {
+        "fields": {
+          "field_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "context_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "project_ids": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PUT",
+        "path": [
+          "rest",
+          "api",
+          "3",
+          "field",
+          "input.field_id",
+          "context",
+          "input.context_id",
+          "project"
+        ],
+        "body": {
+          "json": {
+            "projectIds": "input.project_ids"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "field_context_project_remove",
+      "effect": "write",
+      "scopes": [
+        "manage:jira-configuration"
+      ],
+      "labels": {
+        "fr": "Retirer des projets d'un contexte d'un champ",
+        "en": "Remove custom field context from projects"
+      },
+      "input": {
+        "fields": {
+          "field_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "context_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "project_ids": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "rest",
+          "api",
+          "3",
+          "field",
+          "input.field_id",
+          "context",
+          "input.context_id",
+          "project",
+          "remove"
+        ],
+        "body": {
+          "json": {
+            "projectIds": "input.project_ids"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "field_delete",
+      "effect": "write",
+      "scopes": [
+        "manage:jira-configuration"
+      ],
+      "labels": {
+        "fr": "Supprimer un champ personnalisé",
+        "en": "Delete custom field"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "rest",
+          "api",
+          "3",
+          "field",
+          "input.id"
+        ]
+      },
+      "output": {
+        "format": "any"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "field_restore",
+      "effect": "write",
+      "scopes": [
+        "manage:jira-configuration"
+      ],
+      "labels": {
+        "fr": "Restaurer un champ mis à la corbeille",
+        "en": "Restore custom field from trash"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "rest",
+          "api",
+          "3",
+          "field",
+          "input.id",
+          "restore"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "field_trash",
+      "effect": "write",
+      "scopes": [
+        "manage:jira-configuration"
+      ],
+      "labels": {
+        "fr": "Mettre un champ à la corbeille",
+        "en": "Move custom field to trash"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "rest",
+          "api",
+          "3",
+          "field",
+          "input.id",
+          "trash"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    }
+  ]
+}

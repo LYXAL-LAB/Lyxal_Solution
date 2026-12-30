@@ -1,0 +1,64 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "config": {
+    "region": "eu"
+  },
+  "input": {
+    "end_ms": 1462881998034,
+    "series": [
+      {
+        "field": "ambientTemperature",
+        "widgetId": 1
+      }
+    ],
+    "start_ms": 1462878398034,
+    "step_ms": 3600000
+  },
+  "request": {
+    "method": "POST",
+    "path": "/v1/sensors/history",
+    "query": {},
+    "body_json": {
+      "endMs": 1462881998034,
+      "series": [
+        {
+          "field": "ambientTemperature",
+          "widgetId": 1
+        }
+      ],
+      "startMs": 1462878398034,
+      "stepMs": 3600000
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "results": [
+        {
+          "series": [
+            1
+          ],
+          "timeMs": 1453449599999
+        }
+      ]
+    }
+  },
+  "output": {
+    "history": [
+      {
+        "series": [
+          1
+        ],
+        "timeMs": 1453449599999
+      }
+    ]
+  }
+}

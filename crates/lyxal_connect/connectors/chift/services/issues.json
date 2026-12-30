@@ -1,0 +1,234 @@
+{
+  "operations": [
+    {
+      "id": "consumer_issue_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les incidents d'un client",
+        "en": "Get issues by consumer id"
+      },
+      "input": {
+        "fields": {
+          "consumer_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "created_on": {
+            "pipeline": [
+              {
+                "rule": "date_string"
+              }
+            ]
+          },
+          "last_seen_on": {
+            "pipeline": [
+              {
+                "rule": "date_string"
+              }
+            ]
+          },
+          "error_code": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "status": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "open",
+                    "closed",
+                    "all"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "level": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "error",
+                    "warning"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "consumers",
+          "input.consumer_id",
+          "issues"
+        ],
+        "query": {
+          "created_on": "input.created_on",
+          "last_seen_on": "input.last_seen_on",
+          "error_code": "input.error_code",
+          "status": "input.status",
+          "level": "input.level"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error_code"
+      }
+    },
+    {
+      "id": "issue_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les incidents du compte",
+        "en": "Get issues"
+      },
+      "input": {
+        "fields": {
+          "created_on": {
+            "pipeline": [
+              {
+                "rule": "date_string"
+              }
+            ]
+          },
+          "last_seen_on": {
+            "pipeline": [
+              {
+                "rule": "date_string"
+              }
+            ]
+          },
+          "error_code": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "status": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "open",
+                    "closed",
+                    "all"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "level": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "error",
+                    "warning"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "issues"
+        ],
+        "query": {
+          "created_on": "input.created_on",
+          "last_seen_on": "input.last_seen_on",
+          "error_code": "input.error_code",
+          "status": "input.status",
+          "level": "input.level"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error_code"
+      }
+    },
+    {
+      "id": "issue_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire un incident",
+        "en": "Get details about one issue"
+      },
+      "input": {
+        "fields": {
+          "issue_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "last_execution_only": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "issues",
+          "input.issue_id"
+        ],
+        "query": {
+          "last_execution_only": "input.last_execution_only"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error_code"
+      }
+    }
+  ]
+}

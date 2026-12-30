@@ -1,0 +1,76 @@
+{
+  "connection": "oauth",
+  "scopes": [],
+  "credentials": {
+    "parts": {
+      "subscription_key": "cle-abonnement-essai"
+    }
+  },
+  "config": {
+    "region": "fr"
+  },
+  "input": {
+    "organization_id": "11111111-2222-4333-8444-555555555555",
+    "document_origin_type": "OVERDUE_INVOICES",
+    "document_type": "INVOICES",
+    "subject": "Exemple",
+    "message": "Exemple",
+    "documents": [
+      {
+        "documentId": "99999999-8888-4777-8666-555555555555",
+        "customerId": "99999999-8888-4777-8666-555555555555",
+        "email": "client@exemple.test",
+        "isSelected": true,
+        "number": "Exemple",
+        "dueDate": "2026-01-31",
+        "amount": 732.6
+      }
+    ]
+  },
+  "request": {
+    "method": "POST",
+    "path": "/graphql",
+    "query": {},
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "x-api-key": "cle-abonnement-essai",
+      "content-type": "application/json",
+      "x-organizationid": "11111111-2222-4333-8444-555555555555"
+    },
+    "body_json": {
+      "query": "mutation LyxalReminderEmailSend($input: SendReminderEmailsGLDtoInput!) {\n  sendReminderEmails(input: $input)\n}",
+      "variables": {
+        "input": {
+          "documentOriginType": "OVERDUE_INVOICES",
+          "documentType": "INVOICES",
+          "subject": "Exemple",
+          "message": "Exemple",
+          "documents": [
+            {
+              "documentId": "99999999-8888-4777-8666-555555555555",
+              "customerId": "99999999-8888-4777-8666-555555555555",
+              "email": "client@exemple.test",
+              "isSelected": true,
+              "number": "Exemple",
+              "dueDate": "2026-01-31",
+              "amount": 732.6
+            }
+          ]
+        }
+      },
+      "operationName": "LyxalReminderEmailSend"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": {
+        "sendReminderEmails": true
+      }
+    }
+  },
+  "output": true
+}

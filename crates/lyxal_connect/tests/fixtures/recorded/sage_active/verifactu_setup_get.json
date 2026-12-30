@@ -1,0 +1,78 @@
+{
+  "connection": "oauth",
+  "scopes": [],
+  "credentials": {
+    "parts": {
+      "subscription_key": "cle-abonnement-essai"
+    }
+  },
+  "config": {
+    "region": "fr"
+  },
+  "input": {
+    "organization_id": "11111111-2222-4333-8444-555555555555",
+    "id": "11111111-2222-4333-8444-555555555555"
+  },
+  "request": {
+    "method": "POST",
+    "path": "/graphql",
+    "query": {},
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "x-api-key": "cle-abonnement-essai",
+      "content-type": "application/json",
+      "x-organizationid": "11111111-2222-4333-8444-555555555555"
+    },
+    "body_json": {
+      "query": "query LyxalVerifactuSetupGet($id: UUID!) {\n  organizationVerifactuSetupActiveByOrgId(organizationId: $id) {\n    id\n    organizationId\n    legalEnvironment\n    startDate\n    endDate\n    endDateCommunication\n    vatNumber\n    recBlocked\n    isTested\n    recCurrent\n    numAgreeTaxAuth\n    numAgreeTaxAuthSpecialApplic\n    reason\n    certificateExpirationDate\n    canChangeStartDate\n  }\n}",
+      "variables": {
+        "id": "11111111-2222-4333-8444-555555555555"
+      },
+      "operationName": "LyxalVerifactuSetupGet"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": {
+        "organizationVerifactuSetupActiveByOrgId": {
+          "id": "99999999-8888-4777-8666-555555555555",
+          "organizationId": "99999999-8888-4777-8666-555555555555",
+          "legalEnvironment": "EXEMPLE",
+          "startDate": "2026-01-31T00:00:00.000Z",
+          "endDate": "2026-01-31T00:00:00.000Z",
+          "endDateCommunication": "2026-01-31T00:00:00.000Z",
+          "vatNumber": "EXEMPLE",
+          "recBlocked": "EXEMPLE",
+          "isTested": false,
+          "recCurrent": "EXEMPLE",
+          "numAgreeTaxAuth": "EXEMPLE",
+          "numAgreeTaxAuthSpecialApplic": "EXEMPLE",
+          "reason": "EXEMPLE",
+          "certificateExpirationDate": "2026-01-31T00:00:00.000Z",
+          "canChangeStartDate": "2026-01-31T00:00:00.000Z"
+        }
+      }
+    }
+  },
+  "output": {
+    "id": "99999999-8888-4777-8666-555555555555",
+    "organizationId": "99999999-8888-4777-8666-555555555555",
+    "legalEnvironment": "EXEMPLE",
+    "startDate": "2026-01-31T00:00:00.000Z",
+    "endDate": "2026-01-31T00:00:00.000Z",
+    "endDateCommunication": "2026-01-31T00:00:00.000Z",
+    "vatNumber": "EXEMPLE",
+    "recBlocked": "EXEMPLE",
+    "isTested": false,
+    "recCurrent": "EXEMPLE",
+    "numAgreeTaxAuth": "EXEMPLE",
+    "numAgreeTaxAuthSpecialApplic": "EXEMPLE",
+    "reason": "EXEMPLE",
+    "certificateExpirationDate": "2026-01-31T00:00:00.000Z",
+    "canChangeStartDate": "2026-01-31T00:00:00.000Z"
+  }
+}

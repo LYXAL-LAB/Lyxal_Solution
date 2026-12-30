@@ -1,0 +1,52 @@
+{
+  "connection": "static",
+  "auth_mode": "composite_key",
+  "credentials": {
+    "parts": {
+      "api_token": "api-token-essai",
+      "third_party_secret": "third-party-secret-essai"
+    }
+  },
+  "input": {
+    "location": "ENTRIES",
+    "entry_id": 45,
+    "comment": "Commentaire exemple"
+  },
+  "request": {
+    "method": "POST",
+    "path": "/api/v1/entry/comment",
+    "query": {},
+    "body_json": {
+      "location": "ENTRIES",
+      "entry_id": 45,
+      "comment": "Commentaire exemple"
+    },
+    "headers": {
+      "authorization": "Bearer api-token-essai",
+      "x-third-party-secret": "third-party-secret-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": [
+      {
+        "id": 1,
+        "body": "Commentaire exemple",
+        "date": "2026-01-31T10:00:00",
+        "history": []
+      }
+    ]
+  },
+  "output": [
+    {
+      "id": 1,
+      "body": "Commentaire exemple",
+      "date": "2026-01-31T10:00:00",
+      "history": []
+    }
+  ]
+}

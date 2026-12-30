@@ -284,6 +284,63 @@ impl CalendarStore {
             .await
     }
 
+    /// `fn::calendar_import_open`.
+    pub async fn import_open(&self, params: ImportOpenParams) -> Call<ImportOpened> {
+        self.call_fn_replayed(REPLAY, "calendar_import_open", params)
+            .await
+    }
+
+    /// `fn::calendar_import_plan`.
+    pub(crate) async fn import_plan(&self, params: ImportPlanParams) -> Call<ImportPlan> {
+        self.call_fn("calendar_import_plan", params).await
+    }
+
+    /// `fn::calendar_object_put_many`.
+    pub(crate) async fn object_put_many(&self, params: ImportPutParams) -> Call<ImportWritten> {
+        self.call_fn_replayed(REPLAY, "calendar_object_put_many", params)
+            .await
+    }
+
+    /// `fn::calendar_reminders_set`.
+    pub async fn reminders_set(&self, params: RemindersSetParams) -> Call<RemindersSet> {
+        self.call_fn_replayed(REPLAY, "calendar_reminders_set", params)
+            .await
+    }
+
+    /// `fn::calendar_alarm_claim`.
+    pub(crate) async fn alarm_claim(&self, params: AlarmClaimParams) -> Call<ClaimedAlarms> {
+        self.call_fn_replayed(REPLAY, "calendar_alarm_claim", params)
+            .await
+    }
+
+    /// `fn::calendar_alarm_page`.
+    pub(crate) async fn alarm_page(&self, params: AlarmPageParams) -> Call<AlarmPage> {
+        self.call_fn("calendar_alarm_page", params).await
+    }
+
+    /// `fn::calendar_alarm_commit`.
+    pub(crate) async fn alarm_commit(&self, params: AlarmCommitParams) -> Call<AlarmCommitted> {
+        self.call_fn_replayed(REPLAY, "calendar_alarm_commit", params)
+            .await
+    }
+
+    /// `fn::calendar_alarm_fail`.
+    pub(crate) async fn alarm_fail(&self, params: AlarmFailParams) -> Call<AlarmFailed> {
+        self.call_fn_replayed(REPLAY, "calendar_alarm_fail", params)
+            .await
+    }
+
+    /// `fn::calendar_import_progress`.
+    pub(crate) async fn import_progress(&self, params: ImportProgressParams) -> Call<ImportOpened> {
+        self.call_fn_replayed(REPLAY, "calendar_import_progress", params)
+            .await
+    }
+
+    /// `fn::calendar_import_get`.
+    pub async fn import_get(&self, params: ImportGetParams) -> Call<Import> {
+        self.call_fn("calendar_import_get", params).await
+    }
+
     /// `fn::calendar_purge`.
     pub async fn purge(&self, params: PurgeParams) -> Call<PurgeStep> {
         self.call_fn_replayed(REPLAY, "calendar_purge", params)

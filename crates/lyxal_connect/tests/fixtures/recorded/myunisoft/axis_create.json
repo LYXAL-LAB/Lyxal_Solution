@@ -1,0 +1,48 @@
+{
+  "connection": "static",
+  "auth_mode": "composite_key",
+  "credentials": {
+    "parts": {
+      "api_token": "api-token-essai",
+      "third_party_secret": "third-party-secret-essai"
+    }
+  },
+  "input": {
+    "code": "EQUIPE",
+    "label": "Axe exemple"
+  },
+  "request": {
+    "method": "POST",
+    "path": "/api/v1/analytics/axes",
+    "query": {},
+    "body_json": {
+      "code": "EQUIPE",
+      "label": "Axe exemple"
+    },
+    "headers": {
+      "authorization": "Bearer api-token-essai",
+      "x-third-party-secret": "third-party-secret-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "id_axe": 1,
+      "code": "Exemple",
+      "label": "Exemple",
+      "id_societe": 1,
+      "id_section_default": null
+    }
+  },
+  "output": {
+    "id_axe": 1,
+    "code": "Exemple",
+    "label": "Exemple",
+    "id_societe": 1,
+    "id_section_default": null
+  }
+}

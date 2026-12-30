@@ -1,0 +1,2863 @@
+{
+  "operations": [
+    {
+      "id": "driver_trailer_assignment_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les affectations des remorques aux chauffeurs",
+        "en": "List driver trailer assignments"
+      },
+      "input": {
+        "fields": {
+          "driver_ids": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "after": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "include_external_ids": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "driver-trailer-assignments"
+        ],
+        "query": {
+          "driverIds": "input.driver_ids",
+          "after": "input.after",
+          "includeExternalIds": "input.include_external_ids"
+        }
+      },
+      "pagination": {
+        "style": "cursor_param",
+        "param": "after",
+        "next": "/pagination/endCursor",
+        "has_more": "/pagination/hasNextPage"
+      },
+      "max_pages": 100,
+      "output": {
+        "pointer": "/data",
+        "key": "driver_trailer_assignments"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "driver_trailer_assignment_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Créer l'affectation d'une remorque à un chauffeur",
+        "en": "Create a driver trailer assignment"
+      },
+      "input": {
+        "fields": {
+          "driver_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "start_time": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "trailer_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "driver-trailer-assignments"
+        ],
+        "body": {
+          "json": {
+            "driverId": "input.driver_id",
+            "startTime": "input.start_time",
+            "trailerId": "input.trailer_id"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "driver_trailer_assignment_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier l'affectation d'une remorque à un chauffeur",
+        "en": "Update a driver trailer assignment"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "end_time": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PATCH",
+        "path": [
+          "driver-trailer-assignments"
+        ],
+        "query": {
+          "id": "input.id"
+        },
+        "body": {
+          "json": {
+            "endTime": "input.end_time"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "driver_qr_code_revoke",
+      "effect": "write",
+      "labels": {
+        "fr": "Révoquer le QR code d'un chauffeur",
+        "en": "Revoke the QR code of a driver"
+      },
+      "input": {
+        "fields": {
+          "driver_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "drivers",
+          "qr-codes"
+        ],
+        "body": {
+          "json": {
+            "driverId": "input.driver_id"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "carrier_proposed_assignment_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les affectations proposées",
+        "en": "List carrier proposed assignments"
+      },
+      "input": {
+        "fields": {
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 512
+                }
+              }
+            ]
+          },
+          "after": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "driver_ids": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "active_time": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "fleet",
+          "carrier-proposed-assignments"
+        ],
+        "query": {
+          "limit": "input.limit",
+          "after": "input.after",
+          "driverIds": "input.driver_ids",
+          "activeTime": "input.active_time"
+        }
+      },
+      "pagination": {
+        "style": "cursor_param",
+        "param": "after",
+        "next": "/pagination/endCursor",
+        "has_more": "/pagination/hasNextPage"
+      },
+      "max_pages": 100,
+      "output": {
+        "pointer": "/data",
+        "key": "carrier_proposed_assignments"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "carrier_proposed_assignment_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Créer une affectation proposée",
+        "en": "Create a carrier proposed assignment"
+      },
+      "input": {
+        "fields": {
+          "active_time": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "driver_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "shipping_docs": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 40
+                }
+              }
+            ]
+          },
+          "trailer_ids": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          },
+          "trailer_names": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          },
+          "vehicle_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "fleet",
+          "carrier-proposed-assignments"
+        ],
+        "body": {
+          "json": {
+            "activeTime": "input.active_time",
+            "driverId": "input.driver_id",
+            "shippingDocs": "input.shipping_docs",
+            "trailerIds": "input.trailer_ids",
+            "trailerNames": "input.trailer_names",
+            "vehicleId": "input.vehicle_id"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "carrier_proposed_assignment_delete",
+      "effect": "write",
+      "labels": {
+        "fr": "Supprimer une affectation proposée",
+        "en": "Delete a carrier proposed assignment"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "fleet",
+          "carrier-proposed-assignments",
+          "input.id"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "driver_vehicle_assignment_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les affectations des véhicules aux chauffeurs",
+        "en": "List driver vehicle assignments"
+      },
+      "input": {
+        "fields": {
+          "filter_by": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "drivers",
+                    "vehicles"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          },
+          "start_time": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "end_time": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "driver_ids": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "vehicle_ids": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "source_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 100
+                }
+              }
+            ]
+          },
+          "driver_tag_ids": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "vehicle_tag_ids": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "after": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "assignment_type": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "HOS",
+                    "idCard",
+                    "static",
+                    "faceId",
+                    "tachograph",
+                    "safetyManual",
+                    "RFID",
+                    "trailer",
+                    "external",
+                    "qrCode",
+                    "driverApp",
+                    "voiceSignIn",
+                    "smartAssign",
+                    "visualBadgeId"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "fleet",
+          "driver-vehicle-assignments"
+        ],
+        "query": {
+          "filterBy": "input.filter_by",
+          "startTime": "input.start_time",
+          "endTime": "input.end_time",
+          "driverIds": "input.driver_ids",
+          "vehicleIds": "input.vehicle_ids",
+          "sourceName": "input.source_name",
+          "driverTagIds": "input.driver_tag_ids",
+          "vehicleTagIds": "input.vehicle_tag_ids",
+          "after": "input.after",
+          "assignmentType": "input.assignment_type"
+        }
+      },
+      "pagination": {
+        "style": "cursor_param",
+        "param": "after",
+        "next": "/pagination/endCursor",
+        "has_more": "/pagination/hasNextPage"
+      },
+      "max_pages": 100,
+      "output": {
+        "pointer": "/data",
+        "key": "driver_vehicle_assignments"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "driver_vehicle_assignment_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Créer l'affectation d'un véhicule à un chauffeur",
+        "en": "Create a driver vehicle assignment"
+      },
+      "input": {
+        "fields": {
+          "assigned_at_time": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "driver_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "end_time": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "is_passenger": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "metadata": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "sourceName": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 100
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ]
+          },
+          "start_time": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "vehicle_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "fleet",
+          "driver-vehicle-assignments"
+        ],
+        "body": {
+          "json": {
+            "assignedAtTime": "input.assigned_at_time",
+            "driverId": "input.driver_id",
+            "endTime": "input.end_time",
+            "isPassenger": "input.is_passenger",
+            "metadata": "input.metadata",
+            "startTime": "input.start_time",
+            "vehicleId": "input.vehicle_id"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "driver_vehicle_assignment_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier l'affectation d'un véhicule à un chauffeur",
+        "en": "Update a driver vehicle assignment"
+      },
+      "input": {
+        "fields": {
+          "assigned_at_time": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "driver_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "end_time": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "is_passenger": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "metadata": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "sourceName": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 100
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ]
+          },
+          "start_time": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "vehicle_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PATCH",
+        "path": [
+          "fleet",
+          "driver-vehicle-assignments"
+        ],
+        "body": {
+          "json": {
+            "assignedAtTime": "input.assigned_at_time",
+            "driverId": "input.driver_id",
+            "endTime": "input.end_time",
+            "isPassenger": "input.is_passenger",
+            "metadata": "input.metadata",
+            "startTime": "input.start_time",
+            "vehicleId": "input.vehicle_id"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "driver_vehicle_assignment_delete",
+      "effect": "write",
+      "labels": {
+        "fr": "Supprimer l'affectation d'un véhicule à un chauffeur",
+        "en": "Delete a driver vehicle assignment"
+      },
+      "input": {
+        "fields": {
+          "assigned_at_time": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "end_time": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "is_passenger": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "metadata": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "sourceName": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 100
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ]
+          },
+          "start_time": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "vehicle_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "fleet",
+          "driver-vehicle-assignments"
+        ],
+        "body": {
+          "json": {
+            "assignedAtTime": "input.assigned_at_time",
+            "endTime": "input.end_time",
+            "isPassenger": "input.is_passenger",
+            "metadata": "input.metadata",
+            "startTime": "input.start_time",
+            "vehicleId": "input.vehicle_id"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "driver_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les chauffeurs",
+        "en": "List drivers"
+      },
+      "input": {
+        "fields": {
+          "driver_activation_status": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "active",
+                    "deactivated"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 512
+                }
+              }
+            ]
+          },
+          "after": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "parent_tag_ids": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "tag_ids": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "attribute_value_ids": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "attributes": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "updated_after_time": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "created_after_time": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "fleet",
+          "drivers"
+        ],
+        "query": {
+          "driverActivationStatus": "input.driver_activation_status",
+          "limit": "input.limit",
+          "after": "input.after",
+          "parentTagIds": "input.parent_tag_ids",
+          "tagIds": "input.tag_ids",
+          "attributeValueIds": "input.attribute_value_ids",
+          "attributes": "input.attributes",
+          "updatedAfterTime": "input.updated_after_time",
+          "createdAfterTime": "input.created_after_time"
+        }
+      },
+      "pagination": {
+        "style": "cursor_param",
+        "param": "after",
+        "next": "/pagination/endCursor",
+        "has_more": "/pagination/hasNextPage"
+      },
+      "max_pages": 100,
+      "output": {
+        "pointer": "/data",
+        "key": "drivers",
+        "redact": [
+          "currentIdCardCode"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "driver_sign_out",
+      "effect": "write",
+      "labels": {
+        "fr": "Déconnecter un chauffeur",
+        "en": "Sign out a driver"
+      },
+      "input": {
+        "fields": {
+          "driver_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "fleet",
+          "drivers",
+          "remote-sign-out"
+        ],
+        "body": {
+          "json": {
+            "driverId": "input.driver_id"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "driver_tachograph_activity_history",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire l'activité des tachygraphes",
+        "en": "Get driver tachograph activity"
+      },
+      "input": {
+        "fields": {
+          "after": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "start_time": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "end_time": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "driver_ids": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "parent_tag_ids": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "tag_ids": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "fleet",
+          "drivers",
+          "tachograph-activity",
+          "history"
+        ],
+        "query": {
+          "after": "input.after",
+          "startTime": "input.start_time",
+          "endTime": "input.end_time",
+          "driverIds": "input.driver_ids",
+          "parentTagIds": "input.parent_tag_ids",
+          "tagIds": "input.tag_ids"
+        }
+      },
+      "pagination": {
+        "style": "cursor_param",
+        "param": "after",
+        "next": "/pagination/endCursor",
+        "has_more": "/pagination/hasNextPage"
+      },
+      "max_pages": 100,
+      "output": {
+        "pointer": "/data",
+        "key": "history"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "driver_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire un chauffeur",
+        "en": "Get a driver"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "fleet",
+          "drivers",
+          "input.id"
+        ]
+      },
+      "output": {
+        "redact": [
+          "currentIdCardCode"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "driver_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier un chauffeur",
+        "en": "Update a driver"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "attributes": {
+            "pipeline": [
+              {
+                "rule": "array_objects",
+                "options": {
+                  "allow_empty_objects": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "is_object"
+                    },
+                    {
+                      "rule": "object",
+                      "options": {
+                        "schema": {
+                          "fields": {
+                            "dateValues": {
+                              "pipeline": [
+                                {
+                                  "rule": "array_of_strings",
+                                  "options": {
+                                    "allow_empty": true
+                                  }
+                                },
+                                {
+                                  "rule": "array_length",
+                                  "options": {
+                                    "max_length": 1000
+                                  }
+                                }
+                              ]
+                            },
+                            "id": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ]
+                            },
+                            "name": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ]
+                            },
+                            "numberValues": {
+                              "pipeline": [
+                                {
+                                  "rule": "array"
+                                },
+                                {
+                                  "rule": "array_length",
+                                  "options": {
+                                    "max_length": 1000
+                                  }
+                                },
+                                {
+                                  "rule": "each",
+                                  "options": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "number"
+                                      }
+                                    ]
+                                  }
+                                }
+                              ]
+                            },
+                            "stringValues": {
+                              "pipeline": [
+                                {
+                                  "rule": "array_of_strings",
+                                  "options": {
+                                    "allow_empty": true
+                                  }
+                                },
+                                {
+                                  "rule": "array_length",
+                                  "options": {
+                                    "max_length": 1000
+                                  }
+                                }
+                              ]
+                            }
+                          },
+                          "unknown_keys": "reject"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "carrier_settings": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "carrierName": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 255
+                            }
+                          }
+                        ]
+                      },
+                      "dotNumber": {
+                        "pipeline": [
+                          {
+                            "rule": "integer"
+                          }
+                        ]
+                      },
+                      "homeTerminalAddress": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 255
+                            }
+                          }
+                        ]
+                      },
+                      "homeTerminalName": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 255
+                            }
+                          }
+                        ]
+                      },
+                      "mainOfficeAddress": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 255
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ]
+          },
+          "date_of_birth": {
+            "pipeline": [
+              {
+                "rule": "date_string"
+              }
+            ]
+          },
+          "deactivated_at_time": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "driver_activation_status": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "active",
+                    "deactivated"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "eld_adverse_weather_exemption_enabled": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "eld_big_day_exemption_enabled": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "eld_day_start_hour": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "eld_exempt": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "eld_exempt_reason": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "eld_pc_enabled": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "eld_ym_enabled": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "email": {
+            "pipeline": [
+              {
+                "rule": "email",
+                "options": {
+                  "max_length": 254
+                }
+              }
+            ]
+          },
+          "external_ids": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "max_serialized_length",
+                "options": {
+                  "max_length": 65536
+                }
+              }
+            ]
+          },
+          "has_driving_features_hidden": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "has_vehicle_unpinning_enabled": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "hos_setting": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "heavyHaulExemptionToggleEnabled": {
+                        "pipeline": [
+                          {
+                            "rule": "boolean"
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ]
+          },
+          "license_number": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "license_state": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "locale": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "us",
+                    "at",
+                    "be",
+                    "ca",
+                    "gb",
+                    "fr",
+                    "de",
+                    "ie",
+                    "it",
+                    "lu",
+                    "mx",
+                    "nl",
+                    "es",
+                    "ch",
+                    "pr"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 255
+                }
+              }
+            ]
+          },
+          "notes": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "peer_group_tag_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "phone": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 255
+                }
+              }
+            ]
+          },
+          "profile_image_base64": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "profile_image_url": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 1024
+                }
+              }
+            ]
+          },
+          "static_assigned_vehicle_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "tachograph_card_number": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "tag_ids": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          },
+          "timezone": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "trailer_group_tag_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "us_driver_ruleset_override": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "cycle": {
+                        "pipeline": [
+                          {
+                            "rule": "enum",
+                            "options": {
+                              "allowed": [
+                                "USA Property (8/70)",
+                                "USA Property (7/60)",
+                                "USA Passenger (8/70)",
+                                "USA Passenger (7/60)",
+                                "Alaska Property (8/80)",
+                                "Alaska Property (7/70)",
+                                "Alaska Passenger (8/80)",
+                                "Alaska Passenger (7/70)",
+                                "California School/FLV (8/80)",
+                                "California Farm (8/112)",
+                                "California Property (8/80)",
+                                "California Flammable Liquid (8/80)",
+                                "California Passenger (8/80)",
+                                "California Motion Picture (8/80)",
+                                "Florida (8/80)",
+                                "Florida (7/70)",
+                                "Nebraska (8/80)",
+                                "Nebraska (7/70)",
+                                "North Carolina (8/80)",
+                                "North Carolina (7/70)",
+                                "Oklahoma (8/70)",
+                                "Oklahoma (7/60)",
+                                "Oregon (8/80)",
+                                "Oregon (7/70)",
+                                "South Carolina (8/80)",
+                                "South Carolina (7/70)",
+                                "Texas (7/70)",
+                                "Wisconsin (8/80)",
+                                "Wisconsin (7/70)"
+                              ],
+                              "case_sensitive": true
+                            }
+                          }
+                        ],
+                        "required": true
+                      },
+                      "restart": {
+                        "pipeline": [
+                          {
+                            "rule": "enum",
+                            "options": {
+                              "allowed": [
+                                "34-hour Restart",
+                                "24-hour Restart",
+                                "36-hour Restart",
+                                "72-hour Restart",
+                                "None"
+                              ],
+                              "case_sensitive": true
+                            }
+                          }
+                        ],
+                        "required": true
+                      },
+                      "restbreak": {
+                        "pipeline": [
+                          {
+                            "rule": "enum",
+                            "options": {
+                              "allowed": [
+                                "Property (off-duty/sleeper)",
+                                "California Mealbreak (off-duty/sleeper)",
+                                "None"
+                              ],
+                              "case_sensitive": true
+                            }
+                          }
+                        ],
+                        "required": true
+                      },
+                      "usStateToOverride": {
+                        "pipeline": [
+                          {
+                            "rule": "enum_any",
+                            "options": {
+                              "allowed_values": [
+                                "",
+                                "AK",
+                                "CA",
+                                "FL",
+                                "NE",
+                                "NC",
+                                "OK",
+                                "OR",
+                                "SC",
+                                "TX",
+                                "WI"
+                              ]
+                            }
+                          }
+                        ],
+                        "required": true
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ]
+          },
+          "username": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 189
+                }
+              }
+            ]
+          },
+          "vehicle_group_tag_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "waiting_time_duty_status_enabled": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PATCH",
+        "path": [
+          "fleet",
+          "drivers",
+          "input.id"
+        ],
+        "body": {
+          "json": {
+            "attributes": "input.attributes",
+            "carrierSettings": "input.carrier_settings",
+            "dateOfBirth": "input.date_of_birth",
+            "deactivatedAtTime": "input.deactivated_at_time",
+            "driverActivationStatus": "input.driver_activation_status",
+            "eldAdverseWeatherExemptionEnabled": "input.eld_adverse_weather_exemption_enabled",
+            "eldBigDayExemptionEnabled": "input.eld_big_day_exemption_enabled",
+            "eldDayStartHour": "input.eld_day_start_hour",
+            "eldExempt": "input.eld_exempt",
+            "eldExemptReason": "input.eld_exempt_reason",
+            "eldPcEnabled": "input.eld_pc_enabled",
+            "eldYmEnabled": "input.eld_ym_enabled",
+            "email": "input.email",
+            "externalIds": "input.external_ids",
+            "hasDrivingFeaturesHidden": "input.has_driving_features_hidden",
+            "hasVehicleUnpinningEnabled": "input.has_vehicle_unpinning_enabled",
+            "hosSetting": "input.hos_setting",
+            "licenseNumber": "input.license_number",
+            "licenseState": "input.license_state",
+            "locale": "input.locale",
+            "name": "input.name",
+            "notes": "input.notes",
+            "peerGroupTagId": "input.peer_group_tag_id",
+            "phone": "input.phone",
+            "profileImageBase64": "input.profile_image_base64",
+            "profileImageUrl": "input.profile_image_url",
+            "staticAssignedVehicleId": "input.static_assigned_vehicle_id",
+            "tachographCardNumber": "input.tachograph_card_number",
+            "tagIds": "input.tag_ids",
+            "timezone": "input.timezone",
+            "trailerGroupTagId": "input.trailer_group_tag_id",
+            "usDriverRulesetOverride": "input.us_driver_ruleset_override",
+            "username": "input.username",
+            "vehicleGroupTagId": "input.vehicle_group_tag_id",
+            "waitingTimeDutyStatusEnabled": "input.waiting_time_duty_status_enabled"
+          }
+        }
+      },
+      "output": {
+        "redact": [
+          "currentIdCardCode"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "hos_clock_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les compteurs d'heures de service",
+        "en": "List hours-of-service clocks"
+      },
+      "input": {
+        "fields": {
+          "tag_ids": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "parent_tag_ids": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "driver_ids": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "after": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 512
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "fleet",
+          "hos",
+          "clocks"
+        ],
+        "query": {
+          "tagIds": "input.tag_ids",
+          "parentTagIds": "input.parent_tag_ids",
+          "driverIds": "input.driver_ids",
+          "after": "input.after",
+          "limit": "input.limit"
+        }
+      },
+      "pagination": {
+        "style": "cursor_param",
+        "param": "after",
+        "next": "/pagination/endCursor",
+        "has_more": "/pagination/hasNextPage"
+      },
+      "max_pages": 100,
+      "output": {
+        "pointer": "/data",
+        "key": "clocks"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "hos_daily_log_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les journaux d'activité par jour",
+        "en": "List hours-of-service daily logs"
+      },
+      "input": {
+        "fields": {
+          "driver_ids": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "start_date": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "end_date": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "tag_ids": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "parent_tag_ids": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "driver_activation_status": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "active",
+                    "deactivated"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "after": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "expand": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "vehicle"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "fleet",
+          "hos",
+          "daily-logs"
+        ],
+        "query": {
+          "driverIds": "input.driver_ids",
+          "startDate": "input.start_date",
+          "endDate": "input.end_date",
+          "tagIds": "input.tag_ids",
+          "parentTagIds": "input.parent_tag_ids",
+          "driverActivationStatus": "input.driver_activation_status",
+          "after": "input.after",
+          "expand": "input.expand"
+        }
+      },
+      "pagination": {
+        "style": "cursor_param",
+        "param": "after",
+        "next": "/pagination/endCursor",
+        "has_more": "/pagination/hasNextPage"
+      },
+      "max_pages": 100,
+      "output": {
+        "pointer": "/data",
+        "key": "daily_logs"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "hos_log_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les journaux d'activité",
+        "en": "List hours-of-service logs"
+      },
+      "input": {
+        "fields": {
+          "tag_ids": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "parent_tag_ids": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "driver_ids": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "start_time": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "end_time": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "after": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "fleet",
+          "hos",
+          "logs"
+        ],
+        "query": {
+          "tagIds": "input.tag_ids",
+          "parentTagIds": "input.parent_tag_ids",
+          "driverIds": "input.driver_ids",
+          "startTime": "input.start_time",
+          "endTime": "input.end_time",
+          "after": "input.after"
+        }
+      },
+      "pagination": {
+        "style": "cursor_param",
+        "param": "after",
+        "next": "/pagination/endCursor",
+        "has_more": "/pagination/hasNextPage"
+      },
+      "max_pages": 100,
+      "output": {
+        "pointer": "/data",
+        "key": "logs"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "hos_violation_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les dépassements des heures de service",
+        "en": "List hours-of-service violations"
+      },
+      "input": {
+        "fields": {
+          "driver_ids": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "start_time": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "end_time": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "tag_ids": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "parent_tag_ids": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "types": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "after": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "fleet",
+          "hos",
+          "violations"
+        ],
+        "query": {
+          "driverIds": "input.driver_ids",
+          "startTime": "input.start_time",
+          "endTime": "input.end_time",
+          "tagIds": "input.tag_ids",
+          "parentTagIds": "input.parent_tag_ids",
+          "types": "input.types",
+          "after": "input.after"
+        }
+      },
+      "pagination": {
+        "style": "cursor_param",
+        "param": "after",
+        "next": "/pagination/endCursor",
+        "has_more": "/pagination/hasNextPage"
+      },
+      "max_pages": 100,
+      "output": {
+        "pointer": "/data",
+        "key": "violations"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "driver_daily_log_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Compléter le journal d'activité d'un chauffeur",
+        "en": "Update the daily log of a driver"
+      },
+      "input": {
+        "fields": {
+          "hos_date": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "driver_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "shipping_docs": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PATCH",
+        "path": [
+          "hos",
+          "daily-logs",
+          "log-meta-data"
+        ],
+        "query": {
+          "hosDate": "input.hos_date",
+          "driverID": "input.driver_id"
+        },
+        "body": {
+          "json": {
+            "shippingDocs": "input.shipping_docs"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "driver_duty_status_set",
+      "effect": "write",
+      "labels": {
+        "fr": "Fixer l'état de service d'un chauffeur",
+        "en": "Set the duty status of a driver"
+      },
+      "input": {
+        "fields": {
+          "driver_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "duty_status": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "location": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "remark": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "status_change_at_ms": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ]
+          },
+          "vehicle_id": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "v1",
+          "fleet",
+          "drivers",
+          "input.driver_id",
+          "hos",
+          "duty_status"
+        ],
+        "body": {
+          "json": {
+            "duty_status": "input.duty_status",
+            "location": "input.location",
+            "remark": "input.remark",
+            "status_change_at_ms": "input.status_change_at_ms",
+            "vehicle_id": "input.vehicle_id"
+          }
+        }
+      },
+      "output": {
+        "format": "any"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "hos_authentication_log_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les connexions des chauffeurs",
+        "en": "List driver sign-ins and sign-outs"
+      },
+      "input": {
+        "fields": {
+          "driver_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "start_ms": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "end_ms": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v1",
+          "fleet",
+          "hos_authentication_logs"
+        ],
+        "query": {
+          "driverId": "input.driver_id",
+          "startMs": "input.start_ms",
+          "endMs": "input.end_ms"
+        }
+      },
+      "output": {
+        "pointer": "/authenticationLogs",
+        "key": "hos_authentication_logs"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "driver_message_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les messages aux chauffeurs",
+        "en": "List driver messages"
+      },
+      "input": {
+        "fields": {
+          "end_ms": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "duration_ms": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v1",
+          "fleet",
+          "messages"
+        ],
+        "query": {
+          "endMs": "input.end_ms",
+          "durationMs": "input.duration_ms"
+        }
+      },
+      "output": {
+        "pointer": "/data",
+        "key": "messages"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "driver_message_send",
+      "effect": "write",
+      "labels": {
+        "fr": "Envoyer un message à des chauffeurs",
+        "en": "Send a message to drivers"
+      },
+      "input": {
+        "fields": {
+          "driver_ids": {
+            "pipeline": [
+              {
+                "rule": "array"
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "number"
+                    }
+                  ]
+                }
+              }
+            ],
+            "required": true
+          },
+          "text": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "v1",
+          "fleet",
+          "messages"
+        ],
+        "body": {
+          "json": {
+            "driverIds": "input.driver_ids",
+            "text": "input.text"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    }
+  ]
+}

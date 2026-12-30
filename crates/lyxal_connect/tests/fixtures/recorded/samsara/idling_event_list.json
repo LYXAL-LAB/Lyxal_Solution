@@ -1,0 +1,113 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "config": {
+    "region": "eu"
+  },
+  "input": {
+    "start_time": "exemple",
+    "end_time": "exemple"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/idling/events",
+    "query": {
+      "startTime": "exemple",
+      "endTime": "exemple"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": [
+        {
+          "address": {
+            "addressTypes": [
+              "yard",
+              "industrialSite"
+            ],
+            "externalIds": {},
+            "id": "1234567890"
+          },
+          "airTemperatureMillicelsius": 25000,
+          "asset": {
+            "externalIds": {},
+            "id": 1234567890
+          },
+          "durationMilliseconds": 860000,
+          "eventUuid": "1234567890",
+          "fuelConsumedMilliliters": 2500,
+          "fuelCost": {
+            "amount": "640.2",
+            "currency": "usd"
+          },
+          "gaseousFuelConsumedGrams": 2500,
+          "gaseousFuelCost": {
+            "amount": "640.2",
+            "currency": "usd"
+          },
+          "latitude": 37.7749,
+          "longitude": -122.4194,
+          "operator": {
+            "externalIds": {},
+            "id": 1234567890
+          },
+          "ptoState": "inactive",
+          "startTime": "2019-06-13T17:08:25Z"
+        }
+      ],
+      "pagination": {
+        "endCursor": "MjkY",
+        "hasNextPage": true
+      }
+    }
+  },
+  "output": {
+    "events": [
+      {
+        "address": {
+          "addressTypes": [
+            "yard",
+            "industrialSite"
+          ],
+          "externalIds": {},
+          "id": "1234567890"
+        },
+        "airTemperatureMillicelsius": 25000,
+        "asset": {
+          "externalIds": {},
+          "id": 1234567890
+        },
+        "durationMilliseconds": 860000,
+        "eventUuid": "1234567890",
+        "fuelConsumedMilliliters": 2500,
+        "fuelCost": {
+          "amount": "640.2",
+          "currency": "usd"
+        },
+        "gaseousFuelConsumedGrams": 2500,
+        "gaseousFuelCost": {
+          "amount": "640.2",
+          "currency": "usd"
+        },
+        "latitude": 37.7749,
+        "longitude": -122.4194,
+        "operator": {
+          "externalIds": {},
+          "id": 1234567890
+        },
+        "ptoState": "inactive",
+        "startTime": "2019-06-13T17:08:25Z"
+      }
+    ]
+  },
+  "next": {
+    "after": "MjkY"
+  }
+}

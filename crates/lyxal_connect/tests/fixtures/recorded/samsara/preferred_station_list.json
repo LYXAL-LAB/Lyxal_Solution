@@ -1,0 +1,89 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "config": {
+    "region": "eu"
+  },
+  "input": {},
+  "request": {
+    "method": "GET",
+    "path": "/preferred-stations",
+    "query": {},
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": [
+        {
+          "address": {
+            "city": "Green River",
+            "country": "US",
+            "line1": "8901 US Hwy 374",
+            "postalCode": "82935",
+            "state": "WY"
+          },
+          "discounts": [
+            {
+              "discountType": "centsPerUnit",
+              "fuelType": "diesel"
+            }
+          ],
+          "externalIds": {},
+          "id": "sta_abc123",
+          "latitude": 41.5168,
+          "longitude": -109.471,
+          "name": "Station Exemple",
+          "prices": [
+            {
+              "fuelType": "diesel",
+              "volumeUnit": "gallon"
+            }
+          ]
+        }
+      ],
+      "pagination": {
+        "endCursor": "MjkY",
+        "hasNextPage": true
+      }
+    }
+  },
+  "output": {
+    "preferred_stations": [
+      {
+        "address": {
+          "city": "Green River",
+          "country": "US",
+          "line1": "8901 US Hwy 374",
+          "postalCode": "82935",
+          "state": "WY"
+        },
+        "discounts": [
+          {
+            "discountType": "centsPerUnit",
+            "fuelType": "diesel"
+          }
+        ],
+        "externalIds": {},
+        "id": "sta_abc123",
+        "latitude": 41.5168,
+        "longitude": -109.471,
+        "name": "Station Exemple",
+        "prices": [
+          {
+            "fuelType": "diesel",
+            "volumeUnit": "gallon"
+          }
+        ]
+      }
+    ]
+  },
+  "next": {
+    "after": "MjkY"
+  }
+}

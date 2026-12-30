@@ -1,0 +1,47 @@
+{
+  "connection": "oauth",
+  "scopes": [
+    "manage:jira-configuration"
+  ],
+  "config": {
+    "cloud_id": "0b2a4c1e-0000-4000-8000-000000000001"
+  },
+  "input": {
+    "status_id": "exemple"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/ex/jira/0b2a4c1e-0000-4000-8000-000000000001/rest/api/3/statuses/exemple/workflowUsages",
+    "query": {},
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "statusId": "exemple",
+      "workflows": {
+        "nextPageToken": "exemple",
+        "values": [
+          {
+            "id": "exemple"
+          }
+        ]
+      }
+    }
+  },
+  "output": {
+    "workflows": [
+      {
+        "id": "exemple"
+      }
+    ]
+  },
+  "next": {
+    "nextPageToken": "exemple"
+  }
+}

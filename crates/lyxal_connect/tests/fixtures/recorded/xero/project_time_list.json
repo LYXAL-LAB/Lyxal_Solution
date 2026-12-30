@@ -1,0 +1,91 @@
+{
+  "connection": "oauth",
+  "scopes": [
+    "projects.read"
+  ],
+  "input": {
+    "xero_tenant_id": "exemple",
+    "project_id": "0190a2b4-7c1e-7d3a-9f00-1234567890ab",
+    "page": 1,
+    "page_size": 1
+  },
+  "request": {
+    "method": "GET",
+    "path": "/projects.xro/2.0/Projects/0190a2b4-7c1e-7d3a-9f00-1234567890ab/Time",
+    "query": {
+      "page": "1",
+      "pageSize": "1"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "xero-tenant-id": "exemple"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "pagination": {
+        "page": 1,
+        "pageSize": 50,
+        "pageCount": 1,
+        "itemCount": 1000
+      },
+      "items": [
+        {
+          "timeEntryId": "3cd35eca-704f-4bca-b258-236028ae8ed1",
+          "userId": "740add2a-a703-4b8a-a670-1093919c2040",
+          "projectId": "b021e7cb-1903-4292-b48b-5b27b4271e3e",
+          "taskId": "7be77337-feec-4458-bb1b-dbaa5a4aafce",
+          "dateUtc": "2020-02-27T15:00:00Z",
+          "dateEnteredUtc": "2020-02-28T03:24:29.2215641Z",
+          "duration": 45,
+          "description": "My description",
+          "status": "ACTIVE"
+        },
+        {
+          "timeEntryId": "00000000-0000-0000-0000-000000000000",
+          "userId": "00000000-0000-0000-0000-000000000000",
+          "projectId": "00000000-0000-0000-0000-000000000000",
+          "taskId": "00000000-0000-0000-0000-000000000000",
+          "dateUtc": "2020-02-26T15:00:00Z",
+          "dateEnteredUtc": "2020-02-28T03:24:29.2215641Z",
+          "duration": 30,
+          "description": "My description",
+          "status": "ACTIVE"
+        }
+      ]
+    }
+  },
+  "output": {
+    "items": [
+      {
+        "timeEntryId": "3cd35eca-704f-4bca-b258-236028ae8ed1",
+        "userId": "740add2a-a703-4b8a-a670-1093919c2040",
+        "projectId": "b021e7cb-1903-4292-b48b-5b27b4271e3e",
+        "taskId": "7be77337-feec-4458-bb1b-dbaa5a4aafce",
+        "dateUtc": "2020-02-27T15:00:00Z",
+        "dateEnteredUtc": "2020-02-28T03:24:29.2215641Z",
+        "duration": 45,
+        "description": "My description",
+        "status": "ACTIVE"
+      },
+      {
+        "timeEntryId": "00000000-0000-0000-0000-000000000000",
+        "userId": "00000000-0000-0000-0000-000000000000",
+        "projectId": "00000000-0000-0000-0000-000000000000",
+        "taskId": "00000000-0000-0000-0000-000000000000",
+        "dateUtc": "2020-02-26T15:00:00Z",
+        "dateEnteredUtc": "2020-02-28T03:24:29.2215641Z",
+        "duration": 30,
+        "description": "My description",
+        "status": "ACTIVE"
+      }
+    ]
+  },
+  "next": {
+    "page": 2
+  }
+}

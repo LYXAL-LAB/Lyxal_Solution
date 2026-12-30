@@ -1,0 +1,120 @@
+{
+  "connection": "oauth",
+  "scopes": [
+    "accounting.payments.read"
+  ],
+  "input": {
+    "xero_tenant_id": "YOUR_XERO_TENANT_ID",
+    "if_modified_since": "2020-02-06T12:17:43.202-08:00",
+    "where": "Status==\"AUTHORISED\"",
+    "order": "Reference ASC",
+    "page": 1,
+    "unitdp": 4,
+    "page_size": 1
+  },
+  "request": {
+    "method": "GET",
+    "path": "/api.xro/2.0/Prepayments",
+    "query": {
+      "where": "Status==\"AUTHORISED\"",
+      "order": "Reference ASC",
+      "page": "1",
+      "unitdp": "4",
+      "pageSize": "1"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "xero-tenant-id": "YOUR_XERO_TENANT_ID",
+      "if-modified-since": "2020-02-06T12:17:43.202-08:00"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "Id": "d7a9ca0c-6159-4c26-ad2e-715440c50b7d",
+      "Status": "OK",
+      "ProviderName": "Provider Name Example",
+      "DateTimeUTC": "/Date(1552489227595)/",
+      "pagination": {
+        "page": 1,
+        "pageSize": 100,
+        "pageCount": 1,
+        "itemCount": 1000
+      },
+      "Prepayments": [
+        {
+          "PrepaymentID": "ce0cddef-cf5a-4e59-b638-f225679115a7",
+          "ID": "ce0cddef-cf5a-4e59-b638-f225679115a7",
+          "Type": "RECEIVE-PREPAYMENT",
+          "Reference": "INV-0011",
+          "InvoiceNumber": "INV-0011",
+          "RemainingCredit": 3450.0,
+          "Allocations": [],
+          "Payments": [],
+          "HasAttachments": true,
+          "Contact": {
+            "ContactID": "be392c72-c121-4f83-9512-03ac71e54c20",
+            "Name": "Luke Skywalker",
+            "Addresses": [],
+            "Phones": [],
+            "ContactGroups": [],
+            "ContactPersons": [],
+            "HasValidationErrors": false
+          },
+          "DateString": "2019-03-13T00:00:00",
+          "Date": "/Date(1552435200000+0000)/",
+          "Status": "AUTHORISED",
+          "LineAmountTypes": "Exclusive",
+          "LineItems": [],
+          "SubTotal": 3000.0,
+          "TotalTax": 450.0,
+          "Total": 3450.0,
+          "UpdatedDateUTC": "/Date(1552489187730+0000)/",
+          "UpdatedDateUTCString": "2019-03-13T14:59:47+00:00",
+          "CurrencyCode": "NZD"
+        }
+      ]
+    }
+  },
+  "output": {
+    "prepayments": [
+      {
+        "PrepaymentID": "ce0cddef-cf5a-4e59-b638-f225679115a7",
+        "ID": "ce0cddef-cf5a-4e59-b638-f225679115a7",
+        "Type": "RECEIVE-PREPAYMENT",
+        "Reference": "INV-0011",
+        "InvoiceNumber": "INV-0011",
+        "RemainingCredit": 3450.0,
+        "Allocations": [],
+        "Payments": [],
+        "HasAttachments": true,
+        "Contact": {
+          "ContactID": "be392c72-c121-4f83-9512-03ac71e54c20",
+          "Name": "Luke Skywalker",
+          "Addresses": [],
+          "Phones": [],
+          "ContactGroups": [],
+          "ContactPersons": [],
+          "HasValidationErrors": false
+        },
+        "DateString": "2019-03-13T00:00:00",
+        "Date": "/Date(1552435200000+0000)/",
+        "Status": "AUTHORISED",
+        "LineAmountTypes": "Exclusive",
+        "LineItems": [],
+        "SubTotal": 3000.0,
+        "TotalTax": 450.0,
+        "Total": 3450.0,
+        "UpdatedDateUTC": "/Date(1552489187730+0000)/",
+        "UpdatedDateUTCString": "2019-03-13T14:59:47+00:00",
+        "CurrencyCode": "NZD"
+      }
+    ]
+  },
+  "next": {
+    "page": 2
+  }
+}

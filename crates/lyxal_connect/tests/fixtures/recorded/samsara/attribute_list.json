@@ -1,0 +1,73 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "config": {
+    "region": "eu"
+  },
+  "input": {
+    "entity_type": "driver"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/attributes",
+    "query": {
+      "entityType": "driver"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": [
+        {
+          "attributeType": "single-select",
+          "entityType": "asset",
+          "id": "123e4567-e89b-12d3-a456-426614174000",
+          "name": "License Certifications",
+          "numberValues": [
+            2
+          ],
+          "stringValues": [
+            "exemple"
+          ],
+          "unit": "METER",
+          "values": [
+            {}
+          ]
+        }
+      ],
+      "pagination": {
+        "endCursor": "MjkY",
+        "hasNextPage": true
+      }
+    }
+  },
+  "output": {
+    "attributes": [
+      {
+        "attributeType": "single-select",
+        "entityType": "asset",
+        "id": "123e4567-e89b-12d3-a456-426614174000",
+        "name": "License Certifications",
+        "numberValues": [
+          2
+        ],
+        "stringValues": [
+          "exemple"
+        ],
+        "unit": "METER",
+        "values": [
+          {}
+        ]
+      }
+    ]
+  },
+  "next": {
+    "after": "MjkY"
+  }
+}

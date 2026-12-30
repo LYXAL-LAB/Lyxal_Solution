@@ -3719,17 +3719,6 @@
       },
       "input": {
         "fields": {
-          "client_secret": {
-            "pipeline": [
-              {
-                "rule": "required_string",
-                "options": {
-                  "min_length": 1,
-                  "max_length": 5000
-                }
-              }
-            ]
-          },
           "expand": {
             "pipeline": [
               {
@@ -3782,7 +3771,6 @@
           "input.intent"
         ],
         "query": {
-          "client_secret": "input.client_secret",
           "expand[]": "input.expand"
         },
         "headers": {
@@ -7510,16 +7498,6 @@
               }
             ]
           },
-          "client_secret": {
-            "pipeline": [
-              {
-                "rule": "max_length",
-                "options": {
-                  "max_length": 5000
-                }
-              }
-            ]
-          },
           "confirmation_token": {
             "pipeline": [
               {
@@ -10111,7 +10089,6 @@
             "amount_details": "input.amount_details",
             "amount_to_confirm": "input.amount_to_confirm",
             "capture_method": "input.capture_method",
-            "client_secret": "input.client_secret",
             "confirmation_token": "input.confirmation_token",
             "error_on_requires_action": "input.error_on_requires_action",
             "excluded_payment_method_types": "input.excluded_payment_method_types",
@@ -10520,16 +10497,6 @@
               }
             ]
           },
-          "client_secret": {
-            "pipeline": [
-              {
-                "rule": "max_length",
-                "options": {
-                  "max_length": 5000
-                }
-              }
-            ]
-          },
           "descriptor_code": {
             "pipeline": [
               {
@@ -10587,7 +10554,6 @@
           "encoder": "form_brackets",
           "value": {
             "amounts": "input.amounts",
-            "client_secret": "input.client_secret",
             "descriptor_code": "input.descriptor_code",
             "expand": "input.expand"
           }

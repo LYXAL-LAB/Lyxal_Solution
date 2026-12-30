@@ -1,0 +1,89 @@
+{
+  "connection": "oauth",
+  "scopes": [],
+  "input": {
+    "items_per_page": 1
+  },
+  "request": {
+    "method": "GET",
+    "path": "/v3.1/payment_methods",
+    "query": {
+      "items_per_page": "1"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "$total": 1000,
+      "$page": 1,
+      "$next": null,
+      "$back": null,
+      "$itemsPerPage": 20,
+      "$items": [
+        {
+          "id": "CASH",
+          "displayed_as": "Cash",
+          "$path": "/payment_methods/CASH"
+        },
+        {
+          "id": "CHECK",
+          "displayed_as": "Cheque",
+          "$path": "/payment_methods/CHECK"
+        },
+        {
+          "id": "ELECTRONIC",
+          "displayed_as": "Electronic",
+          "$path": "/payment_methods/ELECTRONIC"
+        },
+        {
+          "id": "CREDIT_DEBIT",
+          "displayed_as": "Credit/Debit Card",
+          "$path": "/payment_methods/CREDIT_DEBIT"
+        },
+        {
+          "id": "ONLINE_PAYMENT",
+          "displayed_as": "PayPal",
+          "$path": "/payment_methods/ONLINE_PAYMENT"
+        }
+      ]
+    }
+  },
+  "output": {
+    "items": [
+      {
+        "id": "CASH",
+        "displayed_as": "Cash",
+        "$path": "/payment_methods/CASH"
+      },
+      {
+        "id": "CHECK",
+        "displayed_as": "Cheque",
+        "$path": "/payment_methods/CHECK"
+      },
+      {
+        "id": "ELECTRONIC",
+        "displayed_as": "Electronic",
+        "$path": "/payment_methods/ELECTRONIC"
+      },
+      {
+        "id": "CREDIT_DEBIT",
+        "displayed_as": "Credit/Debit Card",
+        "$path": "/payment_methods/CREDIT_DEBIT"
+      },
+      {
+        "id": "ONLINE_PAYMENT",
+        "displayed_as": "PayPal",
+        "$path": "/payment_methods/ONLINE_PAYMENT"
+      }
+    ]
+  },
+  "next": {
+    "page": 2
+  }
+}

@@ -3,7 +3,7 @@
 **État : modèle de données et règles (sous-lot 16a), magasin WebDAV et maintenance (16b), recherches et
 création CalDAV (16c), requêtes des logiciels rejouées (16d), export, restauration et conformité (16e), servis par `lyxal-groupware`, qui annonce
 `calendar-access`.** Aucun logiciel d'agenda réel n'a encore été essayé ; partage et temps occupé servis (17) ; invitations entre collègues (18b1), disponibilités (18b2), `Schedule-Tag`, heures de travail et agenda par
-défaut (18b3), invitations envoyées (18c) et reçues (18d) par courrier, contre-propositions (18e) servies ; suite : JMAP
+défaut (18b3), invitations envoyées (18c) et reçues (18d) par courrier, contre-propositions (18e) servies ; fichiers `.ics` importés (20b) ; rappels (20c) ; suite : abonnement `.ics` et JMAP
 (lot 20) ([`ROADMAP.md`](ROADMAP.md)).
 
 Le programme courrier, agendas et contacts (architecture, 23 lots, décisions F1 à F5 et P1 à P15
@@ -40,7 +40,11 @@ deux restent séparés. La couche de protocole (XML DAV, iCalendar) est dans
 | `calendar_message` | invitation, réponse ou annulation : destinataire (aucun pour un courrier à envoyer, dont l'adresse est dans le texte chiffré), reçu par courrier ou non, sorte, texte chiffré, état de la remise |
 | `calendar_inbox` | réglages de la boîte d'arrivée d'une personne : agenda par défaut, heures de travail chiffrées |
 | `calendar_message_day` | messages envoyés par une personne en un jour |
-| `calendar_settings` | limites de l'installation et des organisations, disponibilités ouvertes ou non |
+| `calendar_message_receipt` | reçu d'un message arrivé par courrier : son identifiant et l'organisation, 30 jours |
+| `calendar_import` | suivi d'un fichier importé : état, comptes, rang et code des 100 premiers éléments signalés ; ni fichier, ni titre ; 30 jours |
+| `calendar_alarm` | objets qui ont une alarme : prochain examen, ce qui a déjà sonné, génération ; au worker seul |
+| `calendar_reminder_count` | rappels d'une personne par heure, deux jours |
+| `calendar_settings` | limites de l'installation et des organisations, disponibilités et rappels permis ou non |
 
 * **Numéros.** Chaque écriture d'un objet avance d'un le numéro (`seq`) de son agenda, que l'objet
   reçoit : il ordonne la synchronisation et fait l'ETag avec l'époque. Une époque nouvelle
@@ -130,10 +134,12 @@ l'organisation ; le meilleur niveau reçu l'emporte.
 - **Reçue** d'un collègue ou par courrier, d'un invité de la réunion seulement : elle entre dans la boîte
   d'arrivée de l'organisateur et ne change rien d'autre, ni la date ni la réponse de l'invité. La suivante du
   même invité pour la même occurrence la remplace. Arrivée après un changement de dates, elle est écartée.
-- **Acceptée** : l'organisateur change sa réunion, tous en sont prévenus. Nouvelle date, annulation ou
-  suppression retirent les propositions de cette réunion.
+- **Acceptée** : l'organisateur change sa réunion, tous en sont prévenus. Une nouvelle date ou une
+  annulation retire les propositions de ceux qu'elle concerne : pour les seules occurrences touchées, ou toutes
+  si la série entière change (heure, durée, règle, annulation). Supprimer la réunion les retire toutes.
 - **Refusée** : `POST` d'un `METHOD:DECLINECOUNTER` sur la boîte de départ ; l'invité le reçoit, la proposition est
-  retirée. L'effacer de la boîte d'arrivée la retire sans prévenir.
+  retirée. L'effacer de la boîte d'arrivée la retire sans prévenir. Son courrier, annoncé de nouveau
+  ou copié dans un autre dossier, ne la remet pas : son reçu (`calendar_message_receipt`) reste 30 jours.
 - **Envoyée** : `POST` d'un `METHOD:COUNTER`, sauf si l'organisateur l'interdit
   (`X-MICROSOFT-DISALLOW-COUNTER:TRUE`). De la demande, on ne prend que l'`UID`, l'occurrence, les dates, le lieu,
   le commentaire et la réponse ; le reste vient de la copie rangée.
@@ -214,6 +220,49 @@ que la partie `text/calendar`, et la range chiffrée dans la même file que les 
   posées à la boîte de départ rendent `BUSY-UNAVAILABLE`, sans aucun titre ; `free-busy-query`, qui parle
   d'un seul agenda, n'en dit rien.
 
+### Import d'un fichier `.ics`
+
+`POST /api/v1/calendars/<agenda>/import` ([hôte](../../apps/lyxal-groupware/README.md#import-de-fichiers-ics-et-vcf-sous-lot-20b)) :
+20 Mio et 10 000 éléments au plus, par une personne qui écrit dans l'agenda.
+
+* **Rien de perdu en silence.** Le fichier est découpé sans être interprété, puis chaque élément est lu
+  seul : un élément refusé ne touche que lui, et le suivi donne son rang et son code. Une série et ses
+  exceptions, où qu'elles soient dans le fichier, comptent pour un élément, avec ses fuseaux.
+* **Remis, il n'ajoute rien.** Un élément identique est compté `unchanged` ; le même `UID` avec un autre texte
+  est gardé (`duplicates=skip`) ou remplacé (`replace`). Un `UID` absent est tiré du texte, donc le même à
+  chaque fois.
+* **Déjà dans un autre agenda** du propriétaire : laissé là-bas (`elsewhere=skip`), ou importé aussi. Une
+  réunion n'est jamais copiée d'un agenda à l'autre.
+* **Personne n'est prévenu**, ni à l'import, ni quand la réunion change ou disparaît ensuite : l'organisateur
+  et les participants reçoivent `SCHEDULE-AGENT=NONE`. `METHOD:PUBLISH` et `REQUEST` sont ignorés ; un
+  fichier de réponse, d'annulation ou de contre-proposition est refusé (`CALENDAR_IMPORT_METHOD`). Une
+  réunion que Lyxal gère déjà n'est pas remplacée (`CALENDAR_IMPORT_MEETING`).
+* **Lots de 100**, une transaction chacun ; le droit de la personne est relu à chaque lot. Droit perdu,
+  limite ou quota atteint : `failed`, et ce qui est rangé reste. Hôte arrêté ou base en panne :
+  `interrupted`.
+
+### Rappels
+
+Éteints par défaut : une personne les allume agenda par agenda (`fn::calendar_reminders_set`), pour ses
+agendas et ceux dont elle lit les titres ; une organisation peut les interdire (`reminders_allowed`). Les
+logiciels d'agenda continuent de sonner de leur côté.
+
+* **L'enregistrement note seulement qu'il y a une alarme** (`calendar_alarm`). Le worker
+  `lyxal_calendar:calendar.reminders`, un par nœud, ouvre le texte à l'échéance, choisit les alarmes et
+  publie `calendar.alarm.due`. Si personne n'a allumé les rappels de l'agenda, aucun texte n'est ouvert.
+* **Un rappel part une fois** : publication et avance de la ligne dans la même transaction, bail et
+  génération entre les nœuds. Tous les abonnés d'un agenda sont servis, par pages de 500 ; après un arrêt au milieu,
+  un autre nœud reprend à la personne suivante. Après un arrêt, les alarmes des dernières 24 h sont rattrapées, une par
+  occurrence, si l'événement n'est pas fini.
+* **Ne sonnent pas** : occurrence annulée, invitation refusée, tâche faite, alarme acquittée
+  (`ACKNOWLEDGED`), alarme de lieu (`PROXIMITY`). Une alarme répétée plus tard par un logiciel est une alarme
+  comme une autre. Le lecteur d'un agenda partagé n'a pas les rappels des événements privés.
+* **Bornes** : 60 rappels par heure et 300 par jour et par personne, cinq minutes entre deux alarmes d'une
+  occurrence, cinq répétitions, 3 000 déclenchements calculés par examen.
+* **L'événement ne porte aucun titre en clair** : identifiants, dates, et le titre et le lieu scellés par la
+  clé applicative, commune aux deux hôtes ; sans elle, l'hôte ne lance pas le worker. La notification est
+  l'affaire de [`lyxal_notification`](../lyxal_notification/README.md#4-événements).
+
 ## Fonctions publiques
 
 | Fonction | Rôle |
@@ -236,6 +285,11 @@ que la partie `text/calendar`, et la range chiffrée dans la même file que les 
 | `fn::calendar_inbox_settings`, `_set` | agenda par défaut et heures de travail |
 | `fn::calendar_busy_people`, `fn::calendar_busy_texts`, `fn::calendar_busy_availability` | temps occupé et heures de travail d'un collègue (session système) |
 | `fn::calendar_settings_get`, `_set` | limites |
+| `fn::calendar_import_open`, `_plan`, `_progress` | import d'un fichier : ouverture, ce que devient chaque élément, avancement (session système) |
+| `fn::calendar_object_put_many` | écriture d'un lot de 100 objets importés (session système, au nom d'une personne) |
+| `fn::calendar_import_get` | suivi, pour la personne qui a remis le fichier |
+| `fn::calendar_reminders_set` | allumer ou éteindre les rappels d'un agenda pour soi |
+| `fn::calendar_alarm_claim`, `_page`, `_commit`, `_fail` | objets dont une alarme sonne : réservation, personnes suivantes, publication, échec (worker) |
 | `fn::calendar_purge`, `fn::calendar_sync_reset` | maintenance |
 | `fn::calendar_key_reseal_list`, `fn::calendar_key_reseal` | clés des textes après une rotation de la clé « fichiers » |
 
@@ -243,7 +297,7 @@ Les lectures d'objets acceptent `person`, réservé à la session système : l'h
 personne dont il vient de contrôler le droit.
 
 Événements, sans nom, UID ni adresse : `calendar.collection.created`, `.updated`, `.deleted`,
-`calendar.object.changed`, `calendar.schedule.received`, `.failed`, `calendar.access.granted`, `.revoked`.
+`calendar.object.changed`, `calendar.schedule.received`, `.failed`, `calendar.import.finished` (comptes), `calendar.access.granted`, `.revoked`, `calendar.alarm.due` (titre et lieu scellés).
 Abonnements : `mail.submission.failed` et `.bounced`, pour l'hôte `lyxal_groupware`.
 
 Mesures de bout en bout, chiffrement compris (`tests/it/measures.rs` : 10 000 objets d'1 Kio dans
@@ -268,7 +322,9 @@ fermeture par ligne coûte cinq fois plus.
 | `CalendarStore` | appels typés des fonctions `fn::calendar_*` |
 | `CalendarDav` | magasin du moteur de `lyxal_dav` pour une personne |
 | `sealed_texts` | chiffrement des textes par `lyxal_secrets::SealedTexts` |
+| `CalendarImports` | range un fichier `.ics` dans un agenda |
 | `CalendarMaintenance` | suppressions, agendas et réglages des personnes parties, textes rescellés après une rotation puis ancienne clé libérée |
+| `CalendarReminderWorker` | alarmes à l'échéance |
 | `CalendarScheduleWorker`, `ScheduleSignal` | remise des invitations ; son réveil |
 | `InvitationMail` | compose un courrier et le dépose dans la file de `lyxal_mail` |
 | `MailOutcomeConsumer`, `MAIL_SUBSCRIPTIONS` | échecs d'envoi, par `lyxal_event` |
@@ -410,7 +466,7 @@ Lyxal. Chaque élément porté est inscrit dans [`SOURCES.md`](SOURCES.md).
 | :- | :--- |
 | 16 — CalDAV | Création du module : agendas, événements, recherche par période, lecture groupée, propriétés Apple |
 | 18 — Planification | iTIP / iMIP : invitations internes et par e-mail, réponses, contre-propositions |
-| 20 — JMAP agendas et contacts | JSCalendar, méthodes JMAP, abonnement `.ics`, import, rappels |
+| 20 — JMAP agendas et contacts | Import (20b) et rappels (20c), réalisés ; abonnement `.ics`, JSCalendar, méthodes JMAP |
 | 21, 22 — Durcissement, essais réels, clôture | Conformité, essais sur appareils réels, audit |
 
 Prérequis : lots 1 (mots de passe d'application, réalisé), 3 (hôte), 14 et 15 (`lyxal_dav`) ;
@@ -429,7 +485,7 @@ le lot 18 exige le courrier (lots 5 et 6). Les lots 16 et 17 ne dépendent pas d
 | `lyxal_crypto` | Chiffrement au repos (niveau A), empreintes |
 | `lyxal_secrets` | Clé « fichiers » de chaque organisation |
 | `lyxal_auth` | Identités, organisations, permissions `calendar.*`, mots de passe d'application |
-| `lyxal_scheduler` | Rappels (la maintenance est planifiée par l'hôte) |
+| `lyxal_scheduler` | Maintenance, planifiée par l'hôte |
 | `lyxal_event`, `lyxal_runtime` | Événements `calendar.*`, module, workers, sondes de santé |
 | `lyxal_storage` | Pièces jointes gérées, plus tard |
 

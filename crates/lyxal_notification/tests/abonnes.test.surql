@@ -173,3 +173,25 @@ RETURN count(SELECT id FROM notification_preference) == 0
     RETURN count(SELECT id FROM notification_subscriber WHERE subscriber_id = "auth:claire") == 0
         AND count(SELECT id FROM notification_subscriber WHERE subscriber_id = "email:claire@lyxal.test") == 1;
 };
+
+-- test: à qui écrire pour une identité : adresse vérifiée, langue, fuseau ; rien pour qui n'est pas membre actif
+{
+    CREATE auth_identity:rappel CONTENT { schema: auth_identity_schema:default_v1, traits: { email: "rappel@lyxal.test", locale: "en", timezone: "Europe/London" } };
+    DELETE auth_address WHERE identity = auth_identity:rappel;
+    CREATE auth_address CONTENT { identity: auth_identity:rappel, channel: "email", value: "attente@lyxal.test", usage: "verification" };
+    LET $ask = || fn::notification_member_contact({ tenant: "auth_organization:alpha", identity: "auth_identity:rappel" }).data.contact;
+    LET $stranger = $ask();
+    RELATE auth_identity:rappel->auth_member_of->auth_organization:alpha;
+    LET $unverified = $ask();
+    CREATE auth_address CONTENT { identity: auth_identity:rappel, channel: "email", value: "rappel@lyxal.test", usage: "verification", verified_at: time::now() };
+    LET $member = $ask();
+    UPDATE auth_member_of SET state = "suspended" WHERE in = auth_identity:rappel;
+    RETURN $stranger IS NONE AND $unverified.identity == "auth_identity:rappel" AND $unverified.email IS NONE AND $ask() IS NONE
+        AND $member == { subscriber_id: "auth:rappel", identity: "auth_identity:rappel", email: "rappel@lyxal.test", locale: "en", timezone: "Europe/London" }
+        AND fn::notification_member_contact({ tenant: "auth_organization:alpha", identity: "auth_identity:absent" }).data == { contact: NONE }
+        AND fn::notification_member_contact({ tenant: "auth_organization:alpha" }).error.code == "NOTIFICATION_INVALID_INPUT";
+};
+
+-- test: réservé au worker
+-- en tant que: admin
+RETURN fn::notification_member_contact({ tenant: "auth_organization:alpha", identity: "auth_identity:membre" }).error.code == "NOTIFICATION_PERMISSION_DENIED";

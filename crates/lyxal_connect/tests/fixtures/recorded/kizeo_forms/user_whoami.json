@@ -1,0 +1,43 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {},
+  "request": {
+    "method": "GET",
+    "path": "/rest/v3/users",
+    "headers": {
+      "authorization": "jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "status": "ok",
+      "data": {
+        "users": [
+          {
+            "id": "6",
+            "login": "exemple",
+            "first_name": "Dominique",
+            "last_name": "Exemple",
+            "is_current_user": false
+          },
+          {
+            "id": "7",
+            "login": "camille",
+            "first_name": "Camille",
+            "last_name": "Martin",
+            "is_current_user": true
+          }
+        ]
+      }
+    }
+  },
+  "output": {
+    "account_id": "7",
+    "account_label": "Camille Martin"
+  }
+}

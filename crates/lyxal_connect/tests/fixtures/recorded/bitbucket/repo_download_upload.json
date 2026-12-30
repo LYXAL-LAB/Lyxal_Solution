@@ -1,0 +1,32 @@
+{
+  "connection": "oauth",
+  "scopes": [
+    "repository:write"
+  ],
+  "input": {
+    "workspace": "atelier-exemple",
+    "repo_slug": "site",
+    "content_type": "text/plain",
+    "content_base64": "Qm9uam91ciAhCg==",
+    "filename": "notes.txt"
+  },
+  "request": {
+    "method": "POST",
+    "path": "/2.0/repositories/atelier-exemple/site/downloads",
+    "query": {},
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    },
+    "body_contains": [
+      "Content-Disposition: form-data; name=\"files\"; filename=\"notes.txt\""
+    ]
+  },
+  "response": {
+    "status": 201,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {}
+  },
+  "output": {}
+}

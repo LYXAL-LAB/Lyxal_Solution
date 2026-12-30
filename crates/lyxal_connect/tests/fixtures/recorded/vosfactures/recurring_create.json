@@ -1,0 +1,52 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "config": {
+    "account": "exemple"
+  },
+  "input": {
+    "recurring": {
+      "name": "Abonnement",
+      "invoice_id": 1,
+      "start_date": "2026-12-01",
+      "every": "1m",
+      "send_email": true
+    }
+  },
+  "request": {
+    "method": "POST",
+    "path": "/recurrings.json",
+    "query": {},
+    "body_json": {
+      "recurring": {
+        "name": "Abonnement",
+        "invoice_id": 1,
+        "start_date": "2026-12-01",
+        "every": "1m",
+        "send_email": true
+      }
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "id": 111,
+      "name": "Abonnement",
+      "every": "1m",
+      "start_date": "2026-12-01"
+    }
+  },
+  "output": {
+    "id": 111,
+    "name": "Abonnement",
+    "every": "1m",
+    "start_date": "2026-12-01"
+  }
+}

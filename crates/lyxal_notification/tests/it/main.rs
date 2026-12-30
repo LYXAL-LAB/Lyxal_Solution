@@ -18,6 +18,7 @@ mod flow;
 mod integrations;
 mod providers;
 mod push;
+mod reminders;
 mod smtp_server;
 mod steps;
 mod store;

@@ -1,0 +1,1220 @@
+{
+  "operations": [
+    {
+      "id": "axis_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les axes analytiques",
+        "en": "List axes"
+      },
+      "input": {
+        "fields": {
+          "society_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "api",
+          "v1",
+          "analytics",
+          "axes"
+        ],
+        "headers": {
+          "society-id": "input.society_id"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/code"
+      }
+    },
+    {
+      "id": "axis_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Créer un axe analytique",
+        "en": "Create an axis"
+      },
+      "input": {
+        "fields": {
+          "society_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "code": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 64
+                }
+              }
+            ],
+            "required": true
+          },
+          "label": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 255
+                }
+              }
+            ]
+          },
+          "id_section_default": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "api",
+          "v1",
+          "analytics",
+          "axes"
+        ],
+        "headers": {
+          "society-id": "input.society_id"
+        },
+        "body": {
+          "json": {
+            "code": "input.code",
+            "label": "input.label",
+            "id_section_default": "input.id_section_default"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/code"
+      }
+    },
+    {
+      "id": "axis_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire un axe analytique",
+        "en": "Get an axis"
+      },
+      "input": {
+        "fields": {
+          "id_axe": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "society_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "api",
+          "v1",
+          "analytics",
+          "axes",
+          "input.id_axe"
+        ],
+        "headers": {
+          "society-id": "input.society_id"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/code"
+      }
+    },
+    {
+      "id": "axis_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier un axe analytique",
+        "en": "Update an axis"
+      },
+      "input": {
+        "fields": {
+          "id_axe": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "society_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "code": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 64
+                }
+              }
+            ]
+          },
+          "label": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 255
+                }
+              }
+            ]
+          },
+          "id_section_default": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PUT",
+        "path": [
+          "api",
+          "v1",
+          "analytics",
+          "axes",
+          "input.id_axe"
+        ],
+        "headers": {
+          "society-id": "input.society_id"
+        },
+        "body": {
+          "json": {
+            "code": "input.code",
+            "label": "input.label",
+            "id_section_default": "input.id_section_default"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/code"
+      }
+    },
+    {
+      "id": "axis_delete",
+      "effect": "write",
+      "labels": {
+        "fr": "Supprimer un axe analytique",
+        "en": "Delete an axis"
+      },
+      "input": {
+        "fields": {
+          "id_axe": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "society_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "api",
+          "v1",
+          "analytics",
+          "axes",
+          "input.id_axe"
+        ],
+        "headers": {
+          "society-id": "input.society_id"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/code"
+      }
+    },
+    {
+      "id": "default_section_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire la section par défaut d'un axe",
+        "en": "Get the default section"
+      },
+      "input": {
+        "fields": {
+          "id_axe": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "society_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "api",
+          "v1",
+          "analytics",
+          "axes",
+          "input.id_axe",
+          "defaultsection"
+        ],
+        "headers": {
+          "society-id": "input.society_id"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/code"
+      }
+    },
+    {
+      "id": "repartition_key_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les clés de répartition d'un axe",
+        "en": "List repartition keys"
+      },
+      "input": {
+        "fields": {
+          "id_axe": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "society_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "api",
+          "v1",
+          "analytics",
+          "axes",
+          "input.id_axe",
+          "repartition_keys"
+        ],
+        "headers": {
+          "society-id": "input.society_id"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/code"
+      }
+    },
+    {
+      "id": "repartition_key_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Créer une clé de répartition",
+        "en": "Create a repartition key"
+      },
+      "input": {
+        "fields": {
+          "id_axe": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "society_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "key": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 64
+                }
+              }
+            ]
+          },
+          "condition": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 1000
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "api",
+          "v1",
+          "analytics",
+          "axes",
+          "input.id_axe",
+          "repartition_keys"
+        ],
+        "headers": {
+          "society-id": "input.society_id"
+        },
+        "body": {
+          "json": {
+            "key": "input.key",
+            "condition": "input.condition"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/code"
+      }
+    },
+    {
+      "id": "repartition_key_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire une clé de répartition",
+        "en": "Get a repartition key"
+      },
+      "input": {
+        "fields": {
+          "id_axe": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "id_repartition_key": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "society_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "api",
+          "v1",
+          "analytics",
+          "axes",
+          "input.id_axe",
+          "repartition_keys",
+          "input.id_repartition_key"
+        ],
+        "headers": {
+          "society-id": "input.society_id"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/code"
+      }
+    },
+    {
+      "id": "repartition_key_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier une clé de répartition",
+        "en": "Update a repartition key"
+      },
+      "input": {
+        "fields": {
+          "id_axe": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "id_repartition_key": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "society_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "key": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 64
+                }
+              }
+            ]
+          },
+          "condition": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 1000
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PUT",
+        "path": [
+          "api",
+          "v1",
+          "analytics",
+          "axes",
+          "input.id_axe",
+          "repartition_keys",
+          "input.id_repartition_key"
+        ],
+        "headers": {
+          "society-id": "input.society_id"
+        },
+        "body": {
+          "json": {
+            "key": "input.key",
+            "condition": "input.condition"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/code"
+      }
+    },
+    {
+      "id": "repartition_key_delete",
+      "effect": "write",
+      "labels": {
+        "fr": "Supprimer une clé de répartition",
+        "en": "Delete a repartition key"
+      },
+      "input": {
+        "fields": {
+          "id_axe": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "id_repartition_key": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "society_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "api",
+          "v1",
+          "analytics",
+          "axes",
+          "input.id_axe",
+          "repartition_keys",
+          "input.id_repartition_key"
+        ],
+        "headers": {
+          "society-id": "input.society_id"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/code"
+      }
+    },
+    {
+      "id": "section_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les sections d'un axe",
+        "en": "List sections"
+      },
+      "input": {
+        "fields": {
+          "id_axe": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "society_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "closed_section": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "api",
+          "v1",
+          "analytics",
+          "axes",
+          "input.id_axe",
+          "sections"
+        ],
+        "query": {
+          "closed_section": "input.closed_section"
+        },
+        "headers": {
+          "society-id": "input.society_id"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/code"
+      }
+    },
+    {
+      "id": "section_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Créer une section",
+        "en": "Create a section"
+      },
+      "input": {
+        "fields": {
+          "id_axe": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "society_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "code": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 64
+                }
+              }
+            ],
+            "required": true
+          },
+          "label": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 255
+                }
+              }
+            ]
+          },
+          "by_default": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "api",
+          "v1",
+          "analytics",
+          "axes",
+          "input.id_axe",
+          "sections"
+        ],
+        "headers": {
+          "society-id": "input.society_id"
+        },
+        "body": {
+          "json": {
+            "code": "input.code",
+            "label": "input.label",
+            "by_default": "input.by_default"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/code"
+      }
+    },
+    {
+      "id": "entry_line_repartition_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire la répartition d'une ligne d'écriture",
+        "en": "Get an entry line repartition"
+      },
+      "input": {
+        "fields": {
+          "id_line_entry": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "society_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "api",
+          "v1",
+          "analytics",
+          "line_entries",
+          "input.id_line_entry",
+          "repartitions"
+        ],
+        "headers": {
+          "society-id": "input.society_id"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/code"
+      }
+    },
+    {
+      "id": "repartition_rate_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire les taux d'une clé de répartition",
+        "en": "Get repartition rates"
+      },
+      "input": {
+        "fields": {
+          "id_repartition_key": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "society_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "api",
+          "v1",
+          "analytics",
+          "repartition_keys",
+          "input.id_repartition_key",
+          "repartition"
+        ],
+        "headers": {
+          "society-id": "input.society_id"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/code"
+      }
+    },
+    {
+      "id": "repartition_rate_set",
+      "effect": "write",
+      "labels": {
+        "fr": "Fixer les taux d'une clé de répartition (somme de 100)",
+        "en": "Set repartition rates"
+      },
+      "input": {
+        "fields": {
+          "id_repartition_key": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "society_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "body": {
+            "pipeline": [
+              {
+                "rule": "array_objects",
+                "options": {
+                  "allow_empty_objects": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 200,
+                  "min_length": 1
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "is_object"
+                    },
+                    {
+                      "rule": "object",
+                      "options": {
+                        "schema": {
+                          "fields": {
+                            "id_section": {
+                              "pipeline": [
+                                {
+                                  "rule": "integer"
+                                }
+                              ],
+                              "required": true
+                            },
+                            "rate": {
+                              "pipeline": [
+                                {
+                                  "rule": "integer"
+                                }
+                              ],
+                              "required": true
+                            }
+                          },
+                          "unknown_keys": "reject"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "api",
+          "v1",
+          "analytics",
+          "repartition_keys",
+          "input.id_repartition_key",
+          "repartition"
+        ],
+        "headers": {
+          "society-id": "input.society_id"
+        },
+        "body": {
+          "json": "input.body"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/code"
+      }
+    },
+    {
+      "id": "default_repartition_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Calculer la répartition par défaut d'un montant",
+        "en": "Get default repartitions"
+      },
+      "input": {
+        "fields": {
+          "society_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "account": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 32
+                }
+              }
+            ],
+            "required": true
+          },
+          "value": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "api",
+          "v1",
+          "analytics",
+          "repartitions"
+        ],
+        "query": {
+          "account": "input.account",
+          "value": "input.value"
+        },
+        "headers": {
+          "society-id": "input.society_id"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/code"
+      }
+    },
+    {
+      "id": "section_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire une section",
+        "en": "Get a section"
+      },
+      "input": {
+        "fields": {
+          "id_section": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "society_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "api",
+          "v1",
+          "analytics",
+          "sections",
+          "input.id_section"
+        ],
+        "headers": {
+          "society-id": "input.society_id"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/code"
+      }
+    },
+    {
+      "id": "section_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier une section",
+        "en": "Update a section"
+      },
+      "input": {
+        "fields": {
+          "id_section": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "society_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "code": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 64
+                }
+              }
+            ]
+          },
+          "label": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 255
+                }
+              }
+            ]
+          },
+          "account": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 1000
+                }
+              }
+            ]
+          },
+          "closed": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PUT",
+        "path": [
+          "api",
+          "v1",
+          "analytics",
+          "sections",
+          "input.id_section"
+        ],
+        "headers": {
+          "society-id": "input.society_id"
+        },
+        "body": {
+          "json": {
+            "code": "input.code",
+            "label": "input.label",
+            "account": "input.account",
+            "closed": "input.closed"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/code"
+      }
+    },
+    {
+      "id": "section_delete",
+      "effect": "write",
+      "labels": {
+        "fr": "Supprimer une section",
+        "en": "Delete a section"
+      },
+      "input": {
+        "fields": {
+          "id_section": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "society_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "api",
+          "v1",
+          "analytics",
+          "sections",
+          "input.id_section"
+        ],
+        "headers": {
+          "society-id": "input.society_id"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/code"
+      }
+    }
+  ]
+}

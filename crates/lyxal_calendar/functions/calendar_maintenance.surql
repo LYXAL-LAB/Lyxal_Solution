@@ -7,7 +7,7 @@
 
 DEFINE FUNCTION OVERWRITE fn::calendar_purge($params: object) {
     LET $report = fn::validation_fields_execute($params, {
-        step: { checks: [|$v: any| fn::validation_enum($v, ["deleting", "tombstones", "messages", "departed", "settings"], true)], required: true },
+        step: { checks: [|$v: any| fn::validation_enum($v, ["deleting", "tombstones", "messages", "departed", "settings", "imports", "reminders"], true)], required: true },
         after: { checks: [|$v: any| fn::validation_record($v, IF $params.step = "settings" { "calendar_inbox" } ELSE { "calendar_collection" })] },
         limit: { checks: [|$v: any| fn::validation_integer($v, 1, 1000)], default: 500 },
         language: { checks: [|$v: any| fn::validation_language_code($v, false, NONE)], default: "fr" }
@@ -39,7 +39,26 @@ DEFINE FUNCTION OVERWRITE fn::calendar_purge($params: object) {
         LET $old = (SELECT VALUE id FROM calendar_message WHERE created_at < $old_before LIMIT $p.limit);
         DELETE $old;
         DELETE (SELECT VALUE id FROM calendar_message_day WHERE created_at < $old_before LIMIT $p.limit);
+        IF array::len($old) = $p.limit { RETURN fn::result_ok({ done: array::len($old), after: NONE, more: true }); };
+        -- Les reçus après les messages : un message n'est jamais là sans le sien
+        LET $receipts = (SELECT VALUE id FROM calendar_message_receipt WHERE created_at < $old_before LIMIT $p.limit);
+        DELETE $receipts;
+        RETURN fn::result_ok({ done: array::len($old), after: NONE, more: array::len($receipts) = $p.limit });
+    };
+    IF $p.step = "reminders" {
+        LET $old_before = time::now() - 2d;
+        LET $old = (SELECT VALUE id FROM calendar_reminder_count WHERE created_at < $old_before LIMIT $p.limit);
+        DELETE $old;
         RETURN fn::result_ok({ done: array::len($old), after: NONE, more: array::len($old) = $p.limit });
+    };
+    IF $p.step = "imports" {
+        LET $silent_before = time::now() - 2m;
+        LET $lost = (SELECT VALUE id FROM calendar_import WHERE state = "running" AND heartbeat_at < $silent_before LIMIT $p.limit);
+        UPDATE $lost SET state = "interrupted";
+        LET $old_before = time::now() - 30d;
+        LET $old = (SELECT VALUE id FROM calendar_import WHERE created_at < $old_before LIMIT $p.limit);
+        DELETE $old;
+        RETURN fn::result_ok({ done: array::len($lost) + array::len($old), after: NONE, more: array::len($old) = $p.limit OR array::len($lost) = $p.limit });
     };
     -- Personnes parties : date notée au premier constat, retirée si la personne revient, agenda ou réglages supprimés après le délai
     LET $closed_before = time::now() - duration::from_days($settings.departed_retention_days);
@@ -68,7 +87,7 @@ DEFINE FUNCTION OVERWRITE fn::calendar_purge($params: object) {
         RETURN 1;
     });
     RETURN fn::result_ok({ done: math::sum($done), after: array::last($page).id, more: array::len($page) = $p.limit });
-} COMMENT "Une étape de maintenance ({ step, after, limit }) : deleting (objets d'un agenda supprimé, puis l'agenda), tombstones (suppressions plus vieilles que leur conservation ; un jeton plus ancien est ensuite refusé), messages (invitations et comptes d'envoi de plus de 30 jours), departed (agendas dont le propriétaire n'est plus dans l'organisation : date notée, puis suppression après le délai ; after : dernier agenda vu), settings (de même pour les réglages d'invitation, avec ou sans agenda ; after : dernière fiche vue). { done, after, more }. Droit : calendar.worker (et auth.organization.manage pour departed et settings)";
+} COMMENT "Une étape de maintenance ({ step, after, limit }) : deleting (objets d'un agenda supprimé, puis l'agenda), tombstones (suppressions plus vieilles que leur conservation ; un jeton plus ancien est ensuite refusé), messages (invitations, comptes d'envoi et reçus de plus de 30 jours ; done : les invitations), departed (agendas dont le propriétaire n'est plus dans l'organisation : date notée, puis suppression après le délai ; after : dernier agenda vu), settings (de même pour les réglages d'invitation, avec ou sans agenda ; after : dernière fiche vue), imports (suivis d'import sans signe de vie depuis 2 minutes dits interrompus, suivis de plus de 30 jours effacés), reminders (comptes de rappels de plus de deux jours). { done, after, more }. Droit : calendar.worker (et auth.organization.manage pour departed et settings)";
 
 DEFINE FUNCTION OVERWRITE fn::calendar_sync_reset($params: object) {
     LET $report = fn::validation_fields_execute($params, {

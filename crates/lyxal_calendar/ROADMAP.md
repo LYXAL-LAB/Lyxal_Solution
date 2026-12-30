@@ -10,9 +10,12 @@ dépôt ; chaque lot a son propre plan, validé par le CTO avant toute ligne de 
 
 | Lot | Contenu pour ce crate | Sources principales | Prérequis |
 | :- | :--- | :--- | :--- |
-| 20 — JMAP agendas et contacts | JSCalendar, méthodes JMAP ; adresse d'abonnement `.ics` secrète, import d'un fichier, rappels par `lyxal_notification` | Stalwart `jmap` (agendas) | lots 12, 18, 19 |
+| 20 — JMAP agendas et contacts | JSCalendar, méthodes JMAP ; adresse d'abonnement `.ics` secrète ; route HTTP pour allumer les rappels d'un agenda ; plan : [`implementation_plan.md`](implementation_plan.md) | Stalwart `jmap` (agendas) | lots 12, 18, 19 |
 | 21 — Durcissement et conformité | Suites de conformité (CalDAVTester, `caldav-server-tester`, litmus), essais de charge, corrections | Tests de sabre/dav et de RustiCal transposés | lots 12, 20 |
 | 22 — Essais réels et clôture | Essais ci-dessous, audit `lyxal-audit`, procédures d'exploitation, documents définitifs | — | lot 21, moyens P11 |
+
+**Objectif non prouvé** : 1 000 rappels à la même minute publiés en 5 s (p95). Mesuré : 24 s en version d'essai ; la
+mesure en version optimisée est reportée au lot 20j.
 
 ## Chiffrement (décision C7)
 
@@ -47,5 +50,8 @@ courrier (IP avec port 25, boîtes d'essai chez Gmail, Outlook.com et Yahoo).
 | 16 | Idem | Modifier le même événement sur deux appareils | Conflit détecté par ETag ; aucune modification perdue en silence |
 | 17 | Idem, plus Rappels d'Apple et une application de tâches Android | Tâches, partage en lecture et en écriture entre deux comptes, délégation, disponibilités | Tâches synchronisées ; droits respectés ; plages occupées exactes |
 | 18 | Moyens du courrier ; comptes Gmail, Outlook.com et Yahoo | Inviter un compte interne et des comptes externes ; accepter, refuser, proposer un autre horaire puis refuser la proposition (forme réelle des courriers de Google et d'Apple à relever) ; modifier une occurrence | Invitations reçues et lisibles partout ; réponses rattachées au bon événement ; organisateur non usurpable |
+| 20b | Fichiers exportés de Google Agenda, d'Outlook et de Calendrier (Mac) | Les importer, deux fois | Aucun événement perdu sans être signalé ; rien en double ; aucun invité prévenu |
+| 20a | Un agenda abonné dans Google Agenda, Outlook et Calendrier (Mac, iPhone) par son adresse `.ics`, aux deux niveaux | Modifier un événement, un événement privé, une occurrence d'une série ; révoquer l'adresse | Changements vus à la relecture du logiciel ; rien de privé ; adresse morte aussitôt révoquée |
+| 20c | Rappels allumés sur un agenda ; navigateur ou téléphone inscrit au push ; e-mail allumé | Événement simple, série, journée entière, tâche ; arrêter les hôtes pendant une échéance | Un rappel et un seul par canal, à l'heure ; titre dans l'e-mail seulement ; rattrapé au redémarrage |
 | 20 | Client JMAP | Lire et modifier un agenda par JMAP | Même état que par CalDAV |
 | 22 | Outlook (classique et nouveau) | Relever ce qui fonctionne | Limites notées dans le `README.md` |

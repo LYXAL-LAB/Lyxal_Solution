@@ -1,0 +1,77 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "config": {
+    "region": "eu"
+  },
+  "input": {
+    "report_id": 2,
+    "body": [
+      {
+        "title": "Sheet Name",
+        "type": "TEXT_NUMBER",
+        "sheetNameColumn": true,
+        "index": 0
+      },
+      {
+        "title": "Item selected",
+        "type": "CHECKBOX",
+        "index": 0
+      },
+      {
+        "title": "Created by",
+        "type": "CONTACT_LIST",
+        "systemColumnType": "CREATED_BY",
+        "index": 0
+      }
+    ]
+  },
+  "request": {
+    "method": "POST",
+    "path": "/2.0/reports/2/columns",
+    "query": {},
+    "body_json": [
+      {
+        "title": "Sheet Name",
+        "type": "TEXT_NUMBER",
+        "sheetNameColumn": true,
+        "index": 0
+      },
+      {
+        "title": "Item selected",
+        "type": "CHECKBOX",
+        "index": 0
+      },
+      {
+        "title": "Created by",
+        "type": "CONTACT_LIST",
+        "systemColumnType": "CREATED_BY",
+        "index": 0
+      }
+    ],
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "message": "SUCCESS",
+      "resultCode": 0,
+      "result": [
+        {}
+      ]
+    }
+  },
+  "output": {
+    "message": "SUCCESS",
+    "resultCode": 0,
+    "result": [
+      {}
+    ]
+  }
+}

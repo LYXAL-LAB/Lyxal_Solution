@@ -1,0 +1,1583 @@
+{
+  "operations": [
+    {
+      "id": "alyacom_planning_send",
+      "effect": "write",
+      "labels": {
+        "fr": "Envoyer les tournées d'un planning à Alyacom",
+        "en": "Send the routes of a planning to Alyacom"
+      },
+      "input": {
+        "fields": {
+          "planning_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "0.1",
+          "devices",
+          "alyacom",
+          "send_multiple"
+        ],
+        "body": {
+          "json": {
+            "planning_id": "input.planning_id"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "device_demo_route_clear",
+      "effect": "write",
+      "labels": {
+        "fr": "Retirer une tournée de Démonstration",
+        "en": "Clear a route from Démonstration"
+      },
+      "input": {
+        "fields": {
+          "route_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "0.1",
+          "devices",
+          "device_demo",
+          "clear"
+        ],
+        "query": {
+          "route_id": "input.route_id"
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "device_demo_planning_clear",
+      "effect": "write",
+      "labels": {
+        "fr": "Retirer les tournées d'un planning de Démonstration",
+        "en": "Clear the routes of a planning from Démonstration"
+      },
+      "input": {
+        "fields": {
+          "planning_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "0.1",
+          "devices",
+          "device_demo",
+          "clear_multiple"
+        ],
+        "query": {
+          "planning_id": "input.planning_id"
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "device_demo_planning_send",
+      "effect": "write",
+      "labels": {
+        "fr": "Envoyer les tournées d'un planning à Démonstration",
+        "en": "Send the routes of a planning to Démonstration"
+      },
+      "input": {
+        "fields": {
+          "planning_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "0.1",
+          "devices",
+          "device_demo",
+          "send_multiple"
+        ],
+        "body": {
+          "json": {
+            "planning_id": "input.planning_id"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "fleet_route_clear",
+      "effect": "write",
+      "labels": {
+        "fr": "Retirer une tournée de Fleet",
+        "en": "Clear a route from Fleet"
+      },
+      "input": {
+        "fields": {
+          "route_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "0.1",
+          "devices",
+          "fleet",
+          "clear"
+        ],
+        "query": {
+          "route_id": "input.route_id"
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "fleet_device_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les appareils de Fleet",
+        "en": "List the devices of Fleet"
+      },
+      "input": {
+        "fields": {},
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "0.1",
+          "devices",
+          "fleet",
+          "devices"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "fleet_route_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les tournées de Fleet",
+        "en": "List Fleet routes"
+      },
+      "input": {
+        "fields": {
+          "from": {
+            "pipeline": [
+              {
+                "rule": "date_string"
+              }
+            ]
+          },
+          "to": {
+            "pipeline": [
+              {
+                "rule": "date_string"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "0.1",
+          "devices",
+          "fleet",
+          "fetch_routes"
+        ],
+        "query": {
+          "from": "input.from",
+          "to": "input.to"
+        }
+      },
+      "output": {
+        "format": "any"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "fleet_report_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les comptes rendus de Fleet",
+        "en": "List Fleet reports"
+      },
+      "input": {
+        "fields": {
+          "begin_date": {
+            "pipeline": [
+              {
+                "rule": "date_string"
+              }
+            ],
+            "required": true
+          },
+          "end_date": {
+            "pipeline": [
+              {
+                "rule": "date_string"
+              }
+            ],
+            "required": true
+          },
+          "with_actions": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "0.1",
+          "devices",
+          "fleet",
+          "reporting"
+        ],
+        "query": {
+          "begin_date": "input.begin_date",
+          "end_date": "input.end_date",
+          "with_actions": "input.with_actions"
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "fleet_form_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les formulaires remplis dans Fleet",
+        "en": "List forms filled in Fleet"
+      },
+      "input": {
+        "fields": {
+          "begin_date": {
+            "pipeline": [
+              {
+                "rule": "date_string"
+              }
+            ],
+            "required": true
+          },
+          "end_date": {
+            "pipeline": [
+              {
+                "rule": "date_string"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "0.1",
+          "devices",
+          "fleet",
+          "reporting",
+          "forms"
+        ],
+        "query": {
+          "begin_date": "input.begin_date",
+          "end_date": "input.end_date"
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "fleet_public_form_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les formulaires publics remplis dans Fleet",
+        "en": "List public forms filled in Fleet"
+      },
+      "input": {
+        "fields": {
+          "begin_date": {
+            "pipeline": [
+              {
+                "rule": "date_string"
+              }
+            ],
+            "required": true
+          },
+          "end_date": {
+            "pipeline": [
+              {
+                "rule": "date_string"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "0.1",
+          "devices",
+          "fleet",
+          "reporting",
+          "public_forms"
+        ],
+        "query": {
+          "begin_date": "input.begin_date",
+          "end_date": "input.end_date"
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "fleet_planning_send",
+      "effect": "write",
+      "labels": {
+        "fr": "Envoyer les tournées d'un planning à Fleet",
+        "en": "Send the routes of a planning to Fleet"
+      },
+      "input": {
+        "fields": {
+          "planning_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "routes": {
+            "pipeline": [
+              {
+                "rule": "array_objects",
+                "options": {
+                  "allow_empty_objects": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "is_object"
+                    },
+                    {
+                      "rule": "object",
+                      "options": {
+                        "schema": {
+                          "fields": {
+                            "id": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ]
+                            },
+                            "date": {
+                              "pipeline": [
+                                {
+                                  "rule": "date_string"
+                                }
+                              ]
+                            },
+                            "fleet_user": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ]
+                            }
+                          },
+                          "unknown_keys": "reject"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "merge_visits": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "with_geojson": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "all_stops": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "0.1",
+          "devices",
+          "fleet",
+          "send_multiple"
+        ],
+        "body": {
+          "json": {
+            "planning_id": "input.planning_id",
+            "routes": "input.routes",
+            "merge_visits": "input.merge_visits",
+            "with_geojson": "input.with_geojson",
+            "all_stops": "input.all_stops"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "fleet_vehicles_import",
+      "effect": "write",
+      "labels": {
+        "fr": "Importer les véhicules de Fleet",
+        "en": "Import vehicles from Fleet"
+      },
+      "input": {
+        "fields": {},
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PATCH",
+        "path": [
+          "0.1",
+          "devices",
+          "fleet",
+          "sync"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "masternaut_planning_send",
+      "effect": "write",
+      "labels": {
+        "fr": "Envoyer les tournées d'un planning à Masternaut",
+        "en": "Send the routes of a planning to Masternaut"
+      },
+      "input": {
+        "fields": {
+          "planning_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "0.1",
+          "devices",
+          "masternaut",
+          "send_multiple"
+        ],
+        "body": {
+          "json": {
+            "planning_id": "input.planning_id"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "notico_route_clear",
+      "effect": "write",
+      "labels": {
+        "fr": "Retirer une tournée de Notico",
+        "en": "Clear a route from Notico"
+      },
+      "input": {
+        "fields": {
+          "route_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "0.1",
+          "devices",
+          "notico",
+          "clear"
+        ],
+        "query": {
+          "route_id": "input.route_id"
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "notico_planning_clear",
+      "effect": "write",
+      "labels": {
+        "fr": "Retirer les tournées d'un planning de Notico",
+        "en": "Clear the routes of a planning from Notico"
+      },
+      "input": {
+        "fields": {
+          "planning_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "0.1",
+          "devices",
+          "notico",
+          "clear_multiple"
+        ],
+        "query": {
+          "planning_id": "input.planning_id"
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "notico_planning_send",
+      "effect": "write",
+      "labels": {
+        "fr": "Envoyer les tournées d'un planning à Notico",
+        "en": "Send the routes of a planning to Notico"
+      },
+      "input": {
+        "fields": {
+          "planning_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "0.1",
+          "devices",
+          "notico",
+          "send_multiple"
+        ],
+        "body": {
+          "json": {
+            "planning_id": "input.planning_id"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "orange_route_clear",
+      "effect": "write",
+      "labels": {
+        "fr": "Retirer une tournée de Orange",
+        "en": "Clear a route from Orange"
+      },
+      "input": {
+        "fields": {
+          "route_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "0.1",
+          "devices",
+          "orange",
+          "clear"
+        ],
+        "query": {
+          "route_id": "input.route_id"
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "orange_planning_clear",
+      "effect": "write",
+      "labels": {
+        "fr": "Retirer les tournées d'un planning de Orange",
+        "en": "Clear the routes of a planning from Orange"
+      },
+      "input": {
+        "fields": {
+          "planning_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "0.1",
+          "devices",
+          "orange",
+          "clear_multiple"
+        ],
+        "query": {
+          "planning_id": "input.planning_id"
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "orange_device_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les appareils de Orange",
+        "en": "List the devices of Orange"
+      },
+      "input": {
+        "fields": {},
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "0.1",
+          "devices",
+          "orange",
+          "devices"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "orange_planning_send",
+      "effect": "write",
+      "labels": {
+        "fr": "Envoyer les tournées d'un planning à Orange",
+        "en": "Send the routes of a planning to Orange"
+      },
+      "input": {
+        "fields": {
+          "planning_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "0.1",
+          "devices",
+          "orange",
+          "send_multiple"
+        ],
+        "body": {
+          "json": {
+            "planning_id": "input.planning_id"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "orange_vehicles_import",
+      "effect": "write",
+      "labels": {
+        "fr": "Importer les véhicules de Orange",
+        "en": "Import vehicles from Orange"
+      },
+      "input": {
+        "fields": {},
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PATCH",
+        "path": [
+          "0.1",
+          "devices",
+          "orange",
+          "sync"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "praxedo_route_clear",
+      "effect": "write",
+      "labels": {
+        "fr": "Retirer une tournée de Praxedo",
+        "en": "Clear a route from Praxedo"
+      },
+      "input": {
+        "fields": {
+          "route_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "0.1",
+          "devices",
+          "praxedo",
+          "clear"
+        ],
+        "query": {
+          "route_id": "input.route_id"
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "praxedo_planning_clear",
+      "effect": "write",
+      "labels": {
+        "fr": "Retirer les tournées d'un planning de Praxedo",
+        "en": "Clear the routes of a planning from Praxedo"
+      },
+      "input": {
+        "fields": {
+          "planning_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "0.1",
+          "devices",
+          "praxedo",
+          "clear_multiple"
+        ],
+        "query": {
+          "planning_id": "input.planning_id"
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "praxedo_planning_send",
+      "effect": "write",
+      "labels": {
+        "fr": "Envoyer les tournées d'un planning à Praxedo",
+        "en": "Send the routes of a planning to Praxedo"
+      },
+      "input": {
+        "fields": {
+          "planning_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "0.1",
+          "devices",
+          "praxedo",
+          "send_multiple"
+        ],
+        "body": {
+          "json": {
+            "planning_id": "input.planning_id"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "sopac_device_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les appareils de Sopac",
+        "en": "List the devices of Sopac"
+      },
+      "input": {
+        "fields": {},
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "0.1",
+          "devices",
+          "sopac",
+          "devices"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "stg_device_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les appareils de STG",
+        "en": "List the devices of STG"
+      },
+      "input": {
+        "fields": {},
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "0.1",
+          "devices",
+          "stg",
+          "devices"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "suivi_de_flotte_device_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les appareils de Suivi de flotte",
+        "en": "List the devices of Suivi de flotte"
+      },
+      "input": {
+        "fields": {},
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "0.1",
+          "devices",
+          "suivi_de_flotte",
+          "devices"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "teksat_route_clear",
+      "effect": "write",
+      "labels": {
+        "fr": "Retirer une tournée de Teksat",
+        "en": "Clear a route from Teksat"
+      },
+      "input": {
+        "fields": {
+          "route_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "0.1",
+          "devices",
+          "teksat",
+          "clear"
+        ],
+        "query": {
+          "route_id": "input.route_id"
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "teksat_planning_clear",
+      "effect": "write",
+      "labels": {
+        "fr": "Retirer les tournées d'un planning de Teksat",
+        "en": "Clear the routes of a planning from Teksat"
+      },
+      "input": {
+        "fields": {
+          "planning_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "0.1",
+          "devices",
+          "teksat",
+          "clear_multiple"
+        ],
+        "query": {
+          "planning_id": "input.planning_id"
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "teksat_device_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les appareils de Teksat",
+        "en": "List the devices of Teksat"
+      },
+      "input": {
+        "fields": {},
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "0.1",
+          "devices",
+          "teksat",
+          "devices"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "teksat_planning_send",
+      "effect": "write",
+      "labels": {
+        "fr": "Envoyer les tournées d'un planning à Teksat",
+        "en": "Send the routes of a planning to Teksat"
+      },
+      "input": {
+        "fields": {
+          "planning_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "0.1",
+          "devices",
+          "teksat",
+          "send_multiple"
+        ],
+        "body": {
+          "json": {
+            "planning_id": "input.planning_id"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "teksat_vehicles_import",
+      "effect": "write",
+      "labels": {
+        "fr": "Importer les véhicules de Teksat",
+        "en": "Import vehicles from Teksat"
+      },
+      "input": {
+        "fields": {},
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PATCH",
+        "path": [
+          "0.1",
+          "devices",
+          "teksat",
+          "sync"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "tomtom_route_clear",
+      "effect": "write",
+      "labels": {
+        "fr": "Retirer une tournée de Webfleet",
+        "en": "Clear a route from Webfleet"
+      },
+      "input": {
+        "fields": {
+          "route_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "0.1",
+          "devices",
+          "tomtom",
+          "clear"
+        ],
+        "query": {
+          "route_id": "input.route_id"
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "tomtom_planning_clear",
+      "effect": "write",
+      "labels": {
+        "fr": "Retirer les tournées d'un planning de Webfleet",
+        "en": "Clear the routes of a planning from Webfleet"
+      },
+      "input": {
+        "fields": {
+          "planning_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "0.1",
+          "devices",
+          "tomtom",
+          "clear_multiple"
+        ],
+        "query": {
+          "planning_id": "input.planning_id"
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "tomtom_device_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les appareils de Webfleet",
+        "en": "List the devices of Webfleet"
+      },
+      "input": {
+        "fields": {},
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "0.1",
+          "devices",
+          "tomtom",
+          "devices"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "tomtom_planning_send",
+      "effect": "write",
+      "labels": {
+        "fr": "Envoyer les tournées d'un planning à Webfleet",
+        "en": "Send the routes of a planning to Webfleet"
+      },
+      "input": {
+        "fields": {
+          "planning_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "type": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "waypoints",
+                    "orders"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "0.1",
+          "devices",
+          "tomtom",
+          "send_multiple"
+        ],
+        "body": {
+          "json": {
+            "planning_id": "input.planning_id",
+            "type": "input.type"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "tomtom_vehicles_import",
+      "effect": "write",
+      "labels": {
+        "fr": "Importer les véhicules de Webfleet",
+        "en": "Import vehicles from Webfleet"
+      },
+      "input": {
+        "fields": {},
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PATCH",
+        "path": [
+          "0.1",
+          "devices",
+          "tomtom",
+          "sync"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "device_credentials_check",
+      "effect": "read",
+      "labels": {
+        "fr": "Vérifier l'accès à un service d'appareils",
+        "en": "Check the credentials of a device service"
+      },
+      "input": {
+        "fields": {
+          "device": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "customer_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "0.1",
+          "devices",
+          "input.device",
+          "auth",
+          "input.customer_id"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "device_route_send",
+      "effect": "write",
+      "labels": {
+        "fr": "Envoyer une tournée à un appareil",
+        "en": "Send a route to a device"
+      },
+      "input": {
+        "fields": {
+          "device": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "route_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "type": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "with_geojson": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "0.1",
+          "devices",
+          "input.device",
+          "send"
+        ],
+        "body": {
+          "json": {
+            "route_id": "input.route_id",
+            "type": "input.type",
+            "with_geojson": "input.with_geojson"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    }
+  ]
+}

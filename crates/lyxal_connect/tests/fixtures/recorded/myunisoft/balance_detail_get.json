@@ -1,0 +1,56 @@
+{
+  "connection": "static",
+  "auth_mode": "composite_key",
+  "credentials": {
+    "parts": {
+      "api_token": "api-token-essai",
+      "third_party_secret": "third-party-secret-essai"
+    }
+  },
+  "input": {
+    "start_date": "20260131",
+    "end_date": "20260131"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/api/v1/balance_dynamique/v2",
+    "query": {
+      "start_date": "20260131",
+      "end_date": "20260131"
+    },
+    "headers": {
+      "authorization": "Bearer api-token-essai",
+      "x-third-party-secret": "third-party-secret-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "start_date": "2026-01-01",
+      "end_date": "2026-12-31",
+      "accounts": [
+        {
+          "account_number": "4011100",
+          "label": "Compte exemple",
+          "debit": 100,
+          "credit": 0
+        }
+      ]
+    }
+  },
+  "output": {
+    "start_date": "2026-01-01",
+    "end_date": "2026-12-31",
+    "accounts": [
+      {
+        "account_number": "4011100",
+        "label": "Compte exemple",
+        "debit": 100,
+        "credit": 0
+      }
+    ]
+  }
+}

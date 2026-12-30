@@ -1,0 +1,124 @@
+{
+  "connection": "static",
+  "auth_mode": "session",
+  "credentials": {
+    "parts": {
+      "account_id": "account-id-essai",
+      "client_id": "client-id-essai",
+      "client_secret": "client-secret-essai"
+    }
+  },
+  "login": {
+    "request": {
+      "method": "POST",
+      "path": "/token",
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body_json": {
+        "accountId": "account-id-essai",
+        "clientId": "client-id-essai",
+        "clientSecret": "client-secret-essai"
+      }
+    },
+    "response": {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "access_token": "jeton-session-essai",
+        "expires_in": 1800
+      }
+    }
+  },
+  "input": {
+    "integrationid": 1
+  },
+  "request": {
+    "method": "GET",
+    "path": "/integrations/1",
+    "query": {},
+    "headers": {
+      "authorization": "Bearer jeton-session-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "integrationid": 1,
+      "name": "exemple",
+      "description": "exemple",
+      "status": "active",
+      "api": "Point of Sale",
+      "logo_url": "exemple",
+      "icon_url": "exemple",
+      "post_connections": [
+        {
+          "id": "exemple",
+          "title": "exemple",
+          "optional": false,
+          "resource": "exemple",
+          "config": {
+            "enabled": false,
+            "allow_multiple": false
+          }
+        }
+      ],
+      "operations_coverage": [
+        {
+          "operation": "exemple",
+          "status": "SUPPORTED"
+        }
+      ],
+      "credentials": [
+        {
+          "name": "exemple",
+          "optional": false,
+          "visibility": "consumer"
+        }
+      ],
+      "supported_countries": "BE",
+      "local_agent": false
+    }
+  },
+  "output": {
+    "integrationid": 1,
+    "name": "exemple",
+    "description": "exemple",
+    "status": "active",
+    "api": "Point of Sale",
+    "logo_url": "exemple",
+    "icon_url": "exemple",
+    "post_connections": [
+      {
+        "id": "exemple",
+        "title": "exemple",
+        "optional": false,
+        "resource": "exemple",
+        "config": {
+          "enabled": false,
+          "allow_multiple": false
+        }
+      }
+    ],
+    "operations_coverage": [
+      {
+        "operation": "exemple",
+        "status": "SUPPORTED"
+      }
+    ],
+    "credentials": [
+      {
+        "name": "exemple",
+        "optional": false,
+        "visibility": "consumer"
+      }
+    ],
+    "supported_countries": "BE",
+    "local_agent": false
+  }
+}

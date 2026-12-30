@@ -61,6 +61,10 @@ DEFINE FIELD OVERWRITE freebusy_open ON TABLE calendar_settings
     TYPE option<bool>
     COMMENT "Chaque membre voit quand ses collègues sont occupés ; faux : seulement par un partage";
 
+DEFINE FIELD OVERWRITE reminders_allowed ON TABLE calendar_settings
+    TYPE option<bool>
+    COMMENT "Chaque membre peut allumer les rappels d'un agenda";
+
 DEFINE FIELD OVERWRITE created_at ON TABLE calendar_settings
     TYPE datetime
     DEFAULT time::now()

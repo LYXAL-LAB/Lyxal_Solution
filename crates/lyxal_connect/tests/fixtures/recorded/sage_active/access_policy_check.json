@@ -1,0 +1,56 @@
+{
+  "connection": "oauth",
+  "scopes": [],
+  "credentials": {
+    "parts": {
+      "subscription_key": "cle-abonnement-essai"
+    }
+  },
+  "config": {
+    "region": "fr"
+  },
+  "input": {
+    "organization_id": "11111111-2222-4333-8444-555555555555",
+    "actions": [
+      "createCustomer"
+    ]
+  },
+  "request": {
+    "method": "POST",
+    "path": "/graphql",
+    "query": {},
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "x-api-key": "cle-abonnement-essai",
+      "content-type": "application/json",
+      "x-organizationid": "11111111-2222-4333-8444-555555555555"
+    },
+    "body_json": {
+      "query": "query LyxalAccessPolicyCheck($actions: [String!]!) {\n  userAccessPolicyCheck(actions: $actions) {\n    action\n    isAllowed\n  }\n}",
+      "variables": {
+        "actions": [
+          "createCustomer"
+        ]
+      },
+      "operationName": "LyxalAccessPolicyCheck"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": {
+        "userAccessPolicyCheck": {
+          "action": "EXEMPLE",
+          "isAllowed": false
+        }
+      }
+    }
+  },
+  "output": {
+    "action": "EXEMPLE",
+    "isAllowed": false
+  }
+}

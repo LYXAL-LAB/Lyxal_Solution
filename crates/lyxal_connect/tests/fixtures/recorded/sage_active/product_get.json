@@ -1,0 +1,138 @@
+{
+  "connection": "oauth",
+  "scopes": [],
+  "credentials": {
+    "parts": {
+      "subscription_key": "cle-abonnement-essai"
+    }
+  },
+  "config": {
+    "region": "fr"
+  },
+  "input": {
+    "organization_id": "11111111-2222-4333-8444-555555555555",
+    "id": "99999999-8888-4777-8666-555555555555"
+  },
+  "request": {
+    "method": "POST",
+    "path": "/graphql",
+    "query": {},
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "x-api-key": "cle-abonnement-essai",
+      "content-type": "application/json",
+      "x-organizationid": "11111111-2222-4333-8444-555555555555"
+    },
+    "body_json": {
+      "query": "query LyxalProductGet($id: UUID!) {\n  products(where: { id: { eq: $id } }) {\n    edges {\n      node {\n        id\n        code\n        name\n        category\n        unitOfMeasurement {\n          name\n          numberOfDecimals\n        }\n        salesUnitPrice\n        firstSalesDiscount\n        taxGroupId\n        taxes {\n          groupName\n          name\n          percentage\n          equivalenceSurchargePercentage\n          taxType\n        }\n        lineDescription\n        comments\n        creationDate\n        modificationDate\n        obsolete\n        salesAccountingAccountId\n        salesAccountingAccount {\n          code\n        }\n        salesDeliveryNoteBlockingEnabled\n        salesInvoiceBlockingEnabled\n        salesOrderBlockingEnabled\n        useWithholding\n        registrationDate\n        obsoleteDate\n        unitOfMeasurementId\n        taxExemptionReasonId\n        taxExemptionReasonDescriptionId\n        salesVatPercentage\n        salesOrderBlockingDate\n        salesDeliveryNoteBlockingDate\n        salesInvoiceBlockingDate\n      }\n    }\n  }\n}",
+      "variables": {
+        "id": "99999999-8888-4777-8666-555555555555"
+      },
+      "operationName": "LyxalProductGet"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": {
+        "products": {
+          "edges": [
+            {
+              "node": {
+                "id": "99999999-8888-4777-8666-555555555555",
+                "code": "EXEMPLE",
+                "name": "EXEMPLE",
+                "category": "EXEMPLE",
+                "unitOfMeasurement": {
+                  "name": "EXEMPLE",
+                  "numberOfDecimals": "EXEMPLE"
+                },
+                "salesUnitPrice": 120.5,
+                "firstSalesDiscount": "EXEMPLE",
+                "taxGroupId": "99999999-8888-4777-8666-555555555555",
+                "taxes": [
+                  {
+                    "groupName": "EXEMPLE",
+                    "name": "EXEMPLE",
+                    "percentage": 120.5,
+                    "equivalenceSurchargePercentage": 120.5,
+                    "taxType": "EXEMPLE"
+                  }
+                ],
+                "lineDescription": "EXEMPLE",
+                "comments": "EXEMPLE",
+                "creationDate": "2026-01-31T00:00:00.000Z",
+                "modificationDate": "2026-01-31T00:00:00.000Z",
+                "obsolete": "EXEMPLE",
+                "salesAccountingAccountId": "99999999-8888-4777-8666-555555555555",
+                "salesAccountingAccount": {
+                  "code": "EXEMPLE"
+                },
+                "salesDeliveryNoteBlockingEnabled": false,
+                "salesInvoiceBlockingEnabled": false,
+                "salesOrderBlockingEnabled": false,
+                "useWithholding": "EXEMPLE",
+                "registrationDate": "2026-01-31T00:00:00.000Z",
+                "obsoleteDate": "2026-01-31T00:00:00.000Z",
+                "unitOfMeasurementId": "99999999-8888-4777-8666-555555555555",
+                "taxExemptionReasonId": "99999999-8888-4777-8666-555555555555",
+                "taxExemptionReasonDescriptionId": "99999999-8888-4777-8666-555555555555",
+                "salesVatPercentage": 120.5,
+                "salesOrderBlockingDate": "2026-01-31T00:00:00.000Z",
+                "salesDeliveryNoteBlockingDate": "2026-01-31T00:00:00.000Z",
+                "salesInvoiceBlockingDate": "2026-01-31T00:00:00.000Z"
+              }
+            }
+          ]
+        }
+      }
+    }
+  },
+  "output": {
+    "id": "99999999-8888-4777-8666-555555555555",
+    "code": "EXEMPLE",
+    "name": "EXEMPLE",
+    "category": "EXEMPLE",
+    "unitOfMeasurement": {
+      "name": "EXEMPLE",
+      "numberOfDecimals": "EXEMPLE"
+    },
+    "salesUnitPrice": 120.5,
+    "firstSalesDiscount": "EXEMPLE",
+    "taxGroupId": "99999999-8888-4777-8666-555555555555",
+    "taxes": [
+      {
+        "groupName": "EXEMPLE",
+        "name": "EXEMPLE",
+        "percentage": 120.5,
+        "equivalenceSurchargePercentage": 120.5,
+        "taxType": "EXEMPLE"
+      }
+    ],
+    "lineDescription": "EXEMPLE",
+    "comments": "EXEMPLE",
+    "creationDate": "2026-01-31T00:00:00.000Z",
+    "modificationDate": "2026-01-31T00:00:00.000Z",
+    "obsolete": "EXEMPLE",
+    "salesAccountingAccountId": "99999999-8888-4777-8666-555555555555",
+    "salesAccountingAccount": {
+      "code": "EXEMPLE"
+    },
+    "salesDeliveryNoteBlockingEnabled": false,
+    "salesInvoiceBlockingEnabled": false,
+    "salesOrderBlockingEnabled": false,
+    "useWithholding": "EXEMPLE",
+    "registrationDate": "2026-01-31T00:00:00.000Z",
+    "obsoleteDate": "2026-01-31T00:00:00.000Z",
+    "unitOfMeasurementId": "99999999-8888-4777-8666-555555555555",
+    "taxExemptionReasonId": "99999999-8888-4777-8666-555555555555",
+    "taxExemptionReasonDescriptionId": "99999999-8888-4777-8666-555555555555",
+    "salesVatPercentage": 120.5,
+    "salesOrderBlockingDate": "2026-01-31T00:00:00.000Z",
+    "salesDeliveryNoteBlockingDate": "2026-01-31T00:00:00.000Z",
+    "salesInvoiceBlockingDate": "2026-01-31T00:00:00.000Z"
+  }
+}

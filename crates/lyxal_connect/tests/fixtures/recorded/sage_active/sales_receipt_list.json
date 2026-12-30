@@ -1,0 +1,127 @@
+{
+  "connection": "oauth",
+  "scopes": [],
+  "credentials": {
+    "parts": {
+      "subscription_key": "cle-abonnement-essai"
+    }
+  },
+  "config": {
+    "region": "fr"
+  },
+  "input": {
+    "organization_id": "11111111-2222-4333-8444-555555555555"
+  },
+  "request": {
+    "method": "POST",
+    "path": "/graphql",
+    "query": {},
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "x-api-key": "cle-abonnement-essai",
+      "content-type": "application/json",
+      "x-organizationid": "11111111-2222-4333-8444-555555555555"
+    },
+    "body_json": {
+      "query": "query LyxalSalesReceiptList($first: Int, $after: String) {\n  salesReceipts(first: $first, after: $after) {\n    edges {\n      node {\n        id\n        customerId\n        date\n        operationalNumber\n        operationalNumberPresetTextId\n        paymentMeanId\n        paymentMethodId\n        discountAmount\n        enterAsPercentage\n        discountPercentage\n        financialDiscountAmount\n        totalReceived\n        comments\n        remarks\n        status\n        voidReason\n        originalDocumentNumber\n        originalDocumentManualNumber\n        originalDocumentSeries\n        accountingEntryId\n        atcud\n        statusEFAT\n        isIncludedSaft\n        lines {\n          id\n          openItemId\n          paidAmount\n          invoiceNumber\n          invoiceDate\n        }\n      }\n    }\n    pageInfo {\n      hasNextPage\n      endCursor\n    }\n  }\n}",
+      "variables": {
+        "first": 100
+      },
+      "operationName": "LyxalSalesReceiptList"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": {
+        "salesReceipts": {
+          "edges": [
+            {
+              "node": {
+                "id": "99999999-8888-4777-8666-555555555555",
+                "customerId": "99999999-8888-4777-8666-555555555555",
+                "date": "2026-01-31T00:00:00.000Z",
+                "operationalNumber": "EXEMPLE",
+                "operationalNumberPresetTextId": "99999999-8888-4777-8666-555555555555",
+                "paymentMeanId": "99999999-8888-4777-8666-555555555555",
+                "paymentMethodId": "99999999-8888-4777-8666-555555555555",
+                "discountAmount": 120.5,
+                "enterAsPercentage": 120.5,
+                "discountPercentage": 120.5,
+                "financialDiscountAmount": 120.5,
+                "totalReceived": 120.5,
+                "comments": "EXEMPLE",
+                "remarks": "EXEMPLE",
+                "status": "EXEMPLE",
+                "voidReason": "EXEMPLE",
+                "originalDocumentNumber": "EXEMPLE",
+                "originalDocumentManualNumber": "EXEMPLE",
+                "originalDocumentSeries": "EXEMPLE",
+                "accountingEntryId": "99999999-8888-4777-8666-555555555555",
+                "atcud": "EXEMPLE",
+                "statusEFAT": "EXEMPLE",
+                "isIncludedSaft": false,
+                "lines": [
+                  {
+                    "id": "99999999-8888-4777-8666-555555555555",
+                    "openItemId": "99999999-8888-4777-8666-555555555555",
+                    "paidAmount": 120.5,
+                    "invoiceNumber": "EXEMPLE",
+                    "invoiceDate": "2026-01-31T00:00:00.000Z"
+                  }
+                ]
+              }
+            }
+          ],
+          "pageInfo": {
+            "hasNextPage": false,
+            "endCursor": "curseur-exemple"
+          }
+        }
+      }
+    }
+  },
+  "output": {
+    "sales_receipts": [
+      {
+        "node": {
+          "id": "99999999-8888-4777-8666-555555555555",
+          "customerId": "99999999-8888-4777-8666-555555555555",
+          "date": "2026-01-31T00:00:00.000Z",
+          "operationalNumber": "EXEMPLE",
+          "operationalNumberPresetTextId": "99999999-8888-4777-8666-555555555555",
+          "paymentMeanId": "99999999-8888-4777-8666-555555555555",
+          "paymentMethodId": "99999999-8888-4777-8666-555555555555",
+          "discountAmount": 120.5,
+          "enterAsPercentage": 120.5,
+          "discountPercentage": 120.5,
+          "financialDiscountAmount": 120.5,
+          "totalReceived": 120.5,
+          "comments": "EXEMPLE",
+          "remarks": "EXEMPLE",
+          "status": "EXEMPLE",
+          "voidReason": "EXEMPLE",
+          "originalDocumentNumber": "EXEMPLE",
+          "originalDocumentManualNumber": "EXEMPLE",
+          "originalDocumentSeries": "EXEMPLE",
+          "accountingEntryId": "99999999-8888-4777-8666-555555555555",
+          "atcud": "EXEMPLE",
+          "statusEFAT": "EXEMPLE",
+          "isIncludedSaft": false,
+          "lines": [
+            {
+              "id": "99999999-8888-4777-8666-555555555555",
+              "openItemId": "99999999-8888-4777-8666-555555555555",
+              "paidAmount": 120.5,
+              "invoiceNumber": "EXEMPLE",
+              "invoiceDate": "2026-01-31T00:00:00.000Z"
+            }
+          ]
+        }
+      }
+    ]
+  }
+}

@@ -1,0 +1,103 @@
+{
+  "connection": "oauth",
+  "scopes": [
+    "read:page:confluence"
+  ],
+  "config": {
+    "cloud_id": "0b2a4c1e-0000-4000-8000-000000000001"
+  },
+  "input": {
+    "cursor": "2026-01-15T10:00:00.000Z",
+    "space_id": "65"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/ex/confluence/0b2a4c1e-0000-4000-8000-000000000001/wiki/api/v2/pages",
+    "query": {
+      "sort": "-modified-date",
+      "status": "current",
+      "limit": "100",
+      "space-id": "65"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "results": [
+        {
+          "id": "2",
+          "title": "Compte rendu de chantier",
+          "spaceId": "65",
+          "status": "current",
+          "createdAt": "2026-01-10T08:00:00.000Z",
+          "version": {
+            "number": 3,
+            "createdAt": "2026-01-15T11:00:00.000Z"
+          }
+        },
+        {
+          "id": "1",
+          "title": "Compte rendu de chantier",
+          "spaceId": "65",
+          "status": "current",
+          "createdAt": "2026-01-10T08:00:00.000Z",
+          "version": {
+            "number": 1,
+            "createdAt": "2026-01-15T10:30:00.000Z"
+          }
+        },
+        {
+          "id": "3",
+          "title": "Compte rendu de chantier",
+          "spaceId": "65",
+          "status": "current",
+          "createdAt": "2026-01-10T08:00:00.000Z",
+          "version": {
+            "number": 2,
+            "createdAt": "2026-01-14T09:00:00.000Z"
+          }
+        }
+      ],
+      "_links": {
+        "next": "/wiki/api/v2/pages?limit=100&cursor=suite"
+      }
+    }
+  },
+  "output": {
+    "items": [
+      {
+        "key": "2|2026-01-15T11:00:00.000Z",
+        "at": "2026-01-15T11:00:00.000Z",
+        "type": "page.updated",
+        "data": {
+          "id": "2",
+          "title": "Compte rendu de chantier",
+          "space_id": "65",
+          "version": 3,
+          "created_at": "2026-01-10T08:00:00.000Z",
+          "modified_at": "2026-01-15T11:00:00.000Z"
+        }
+      },
+      {
+        "key": "1|2026-01-15T10:30:00.000Z",
+        "at": "2026-01-15T10:30:00.000Z",
+        "type": "page.created",
+        "data": {
+          "id": "1",
+          "title": "Compte rendu de chantier",
+          "space_id": "65",
+          "version": 1,
+          "created_at": "2026-01-10T08:00:00.000Z",
+          "modified_at": "2026-01-15T10:30:00.000Z"
+        }
+      }
+    ],
+    "cursor": "2026-01-15T11:00:00.000Z"
+  }
+}

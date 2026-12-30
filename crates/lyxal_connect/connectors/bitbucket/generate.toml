@@ -1,0 +1,717 @@
+# Réglages du générateur (scripts/connect/generate.py) du connecteur bitbucket (lot P5 ; plan
+# §17.49). API REST 2.0 de Bitbucket Cloud : dépôts, commits, branches, demandes de fusion,
+# pipelines, déploiements, projets, espaces de travail et extraits. Générée depuis la description
+# Swagger 2.0 publiée par Atlassian, puis relue (plan §6.3).
+#
+# Aucune licence déclarée par la description : non recopiée dans le dépôt ; régénérer :
+#   python3 -I scripts/connect/generate.py crates/lyxal_connect/connectors/bitbucket --spec <fichier>
+
+# « Qui suis-je », contenu d'un fichier, racine d'un dépôt et commit d'un fichier
+# (functions/bitbucket.surql pour le premier et le dernier) ; dépôt d'un fichier à télécharger,
+# création de branche et recherche dans le code, dont la description ne donne pas le corps
+keep = ["user_whoami", "repo_file_get", "repo_src_root_list", "repo_file_commit", "repo_download_upload", "repo_branch_create", "workspace_code_search"]
+
+[connector]
+id = "bitbucket"
+version = "0.1.0"
+stability = "beta"
+categories = ["developer"]
+documentation = "https://developer.atlassian.com/cloud/bitbucket/rest/intro/"
+base_url = "https://api.bitbucket.org/2.0"
+max_pages = 50
+
+[source]
+download = "https://api.bitbucket.org/swagger.json"
+license = "aucune licence déclarée par la description : non recopiée dans le dépôt (sha256 d93bf2cecf5159b205974c178647fc03d5c22dac605fb477a9dd53c4ea82e04d, relevée en décembre 2026), lue pour les noms, chemins et schémas"
+
+# Jeton d'API à permissions choisies (adresse du compte et jeton, en Basic) ; il remplace les mots de
+# passe d'application, retirés en juillet 2026. OAuth 2.0 par code (« OAuth consumers ») : client en
+# Basic à la demande de jeton, jeton de deux heures, renouvellement tournant ; Bitbucket ne lit pas
+# les portées demandées : elles se cochent sur le consommateur. PKCE non décrit.
+[auth]
+entries = [
+    { kind = "basic", apply = "basic" },
+    { kind = "oauth2_code", apply = "bearer", authorize_url = "https://bitbucket.org/site/oauth2/authorize", token_url = "https://bitbucket.org/site/oauth2/access_token", pkce = "none", client_auth = "client_secret_basic", default_scopes = ["account", "repository", "pullrequest"] },
+]
+
+
+[test]
+operation = "user_whoami"
+
+[whoami]
+operation = "user_whoami"
+
+# 1 000 requêtes par heure sur les dépôts, davantage selon l'offre : débit moyen non imposé ici, le
+# 429 du service l'est
+[rate_limit]
+level = "connection"
+per_second = 5
+
+# { type: "error", error: { message, detail, fields } } : aucun code, le texte n'est jamais recopié
+[errors]
+style = "http_status"
+
+[scope]
+reason = "hors du périmètre"
+
+[[scope.rules]]
+path = "/(addon|hook_events)(/.*)?"
+keep = false
+reason = "réservé aux modules Connect et Forge, ou liste fixe d'événements"
+
+[[scope.rules]]
+path = "/.*/properties/.*"
+keep = false
+reason = "dépréciée par l'éditeur, réservée aux modules Connect"
+
+[[scope.rules]]
+path = "/.*/hooks(/.*)?"
+keep = false
+reason = "webhooks : créés dans Bitbucket avec le secret du point d'arrivée ; la création le reçoit en entrée"
+
+[[scope.rules]]
+path = "/.*(ssh-keys|gpg-keys|gpg/public-key|deploy-keys|ssh/key_pair|ssh/known_hosts)(/.*)?"
+keep = false
+reason = "clés d'accès des personnes, des dépôts et des pipelines : gérées dans Bitbucket"
+
+[[scope.rules]]
+path = "/.*/variables(/.*)?"
+keep = false
+reason = "variables des pipelines : elles portent des secrets, en entrée comme en réponse"
+
+[[scope.rules]]
+path = "/.*/runners(/.*)?"
+keep = false
+reason = "exécuteurs installés par le client : leur création rend un secret OAuth"
+
+[[scope.rules]]
+path = "/.*/identity/oidc/.*"
+keep = false
+reason = "clés publiques d'identité des pipelines, sans donnée du compte"
+
+[[scope.rules]]
+path = "/.*"
+
+
+[exclude]
+"POST /repositories/{workspace}/{repo_slug}/refs/branches" = "corps non décrit, écrite à la main : repo_branch_create"
+"POST /workspaces/{workspace}/codesearch" = "corps non décrit, écrite à la main : workspace_code_search"
+"PUT /repositories/{workspace}/{repo_slug}/branching-model/settings" = "corps non décrit par un schéma"
+"PUT /workspaces/{workspace}/projects/{project_key}/branching-model/settings" = "corps non décrit par un schéma"
+"PUT /repositories/{workspace}/{repo_slug}/override-settings" = "corps non décrit"
+"POST /repositories/{workspace}/{repo_slug}/environments/{environment_uuid}/changes" = "corps non décrit"
+"GET /user" = "écrite à la main : user_whoami"
+"GET /repositories/{workspace}/{repo_slug}/src" = "ne répond que par une redirection (jamais suivie) : repo_src_root_list"
+"POST /repositories/{workspace}/{repo_slug}/src" = "écrite à la main : repo_file_commit"
+"POST /repositories/{workspace}/{repo_slug}/downloads" = "écrite à la main : repo_download_upload"
+"GET /repositories/{workspace}/{repo_slug}/pipelines/{pipeline_uuid}/steps/{step_uuid}/log" = "peut répondre par une redirection vers un stockage (jamais suivie)"
+"GET /repositories/{workspace}/{repo_slug}/pipelines/{pipeline_uuid}/steps/{step_uuid}/logs/{log_uuid}" = "peut répondre par une redirection vers un stockage (jamais suivie)"
+"GET /repositories/{workspace}/{repo_slug}/pipelines-config/caches/{cache_uuid}/content-uri" = "ne rend qu'une adresse signée de stockage"
+"GET /repositories/{workspace}/{repo_slug}/pullrequests/{pull_request_id}/conflicts" = "ne répond que par une redirection (jamais suivie) : repo_file_conflict_list"
+"GET /repositories/{workspace}/{repo_slug}/pullrequests/{pull_request_id}/diff" = "ne répond que par une redirection (jamais suivie) : repo_diff_download"
+"GET /repositories/{workspace}/{repo_slug}/pullrequests/{pull_request_id}/diffstat" = "ne répond que par une redirection (jamais suivie) : repo_diffstat_get"
+"GET /repositories/{workspace}/{repo_slug}/pullrequests/{pull_request_id}/patch" = "ne répond que par une redirection (jamais suivie) : repo_patch_download"
+"POST /repositories/{workspace}/{repo_slug}/commits" = "même lecture que repo_commit_list, ses filtres dans le corps ne sont pas décrits"
+"POST /repositories/{workspace}/{repo_slug}/commits/{revision}" = "même lecture que repo_revision_commit_list, ses filtres dans le corps ne sont pas décrits"
+"GET /snippets/{workspace}/{encoded_id}/files/{path}" = "ne répond que par une redirection (jamais suivie) : snippet_file_download"
+"POST /snippets" = "un extrait se crée avec ses fichiers en multipart/form-data, sous des noms libres"
+"POST /snippets/{workspace}" = "un extrait se crée avec ses fichiers en multipart/form-data, sous des noms libres"
+"PUT /snippets/{workspace}/{encoded_id}" = "fichiers en multipart/form-data, sous des noms libres"
+"PUT /snippets/{workspace}/{encoded_id}/{node_id}" = "fichiers en multipart/form-data, sous des noms libres"
+
+[inputs]
+# Un corps reprend tout l'objet de la réponse, avec des objets liés entiers (dépôt, personne) : un
+# niveau contrôlé, le reste borné par sa taille ; type (nom de l'objet) jamais exigé
+max_depth = 1
+never_required = ["type"]
+
+# Champs que Bitbucket calcule, repris de la réponse par la description
+[inputs.body_omitted]
+"POST /snippets/{workspace}/{encoded_id}/comments" = ["links", "snippet"]
+"PUT /snippets/{workspace}/{encoded_id}/comments/{comment_id}" = ["links", "snippet"]
+"POST /repositories/{workspace}/{repo_slug}" = ["created_on", "full_name", "links", "owner", "parent", "size", "updated_on", "uuid"]
+"POST /repositories/{workspace}/{repo_slug}/branch-restrictions" = ["id", "links"]
+"POST /repositories/{workspace}/{repo_slug}/commit/{commit}/comments" = ["commit", "created_on", "deleted", "id", "links", "updated_on", "user"]
+"POST /repositories/{workspace}/{repo_slug}/commit/{commit}/statuses/build" = ["created_on", "links", "updated_on"]
+"POST /repositories/{workspace}/{repo_slug}/environments" = ["uuid"]
+"POST /repositories/{workspace}/{repo_slug}/forks" = ["created_on", "full_name", "links", "owner", "parent", "size", "updated_on", "uuid"]
+"POST /repositories/{workspace}/{repo_slug}/pipelines" = ["variables", "build_number", "build_seconds_used", "completed_on", "configuration_sources", "created_on", "creator", "links", "repository", "state", "trigger", "uuid"]
+"POST /repositories/{workspace}/{repo_slug}/pullrequests" = ["author", "closed_by", "closed_on", "comment_count", "created_on", "id", "links", "merge_commit", "participants", "queued", "reason", "rendered", "state", "task_count", "updated_on"]
+"POST /repositories/{workspace}/{repo_slug}/pullrequests/{pull_request_id}/comments" = ["created_on", "deleted", "id", "links", "pullrequest", "resolution", "updated_on", "user"]
+"POST /repositories/{workspace}/{repo_slug}/refs/tags" = ["links", "tagger"]
+"POST /workspaces/{workspace}/projects" = ["created_on", "has_publicly_visible_repos", "links", "owner", "updated_on", "uuid"]
+"PUT /repositories/{workspace}/{repo_slug}" = ["created_on", "full_name", "links", "owner", "parent", "size", "updated_on", "uuid"]
+"PUT /repositories/{workspace}/{repo_slug}/branch-restrictions/{id}" = ["id", "links"]
+"PUT /repositories/{workspace}/{repo_slug}/commit/{commit}/comments/{comment_id}" = ["commit", "created_on", "deleted", "id", "links", "parent", "updated_on", "user"]
+"PUT /repositories/{workspace}/{repo_slug}/commit/{commit}/reports/{reportId}" = ["created_on", "updated_on", "uuid"]
+"PUT /repositories/{workspace}/{repo_slug}/commit/{commit}/reports/{reportId}/annotations/{annotationId}" = ["created_on", "updated_on", "uuid"]
+"PUT /repositories/{workspace}/{repo_slug}/commit/{commit}/statuses/build/{key}" = ["created_on", "links", "updated_on"]
+"PUT /repositories/{workspace}/{repo_slug}/pipelines_config" = ["repository"]
+"PUT /repositories/{workspace}/{repo_slug}/pullrequests/{pull_request_id}" = ["author", "closed_by", "closed_on", "comment_count", "created_on", "id", "links", "merge_commit", "participants", "queued", "reason", "rendered", "state", "task_count", "updated_on"]
+"PUT /repositories/{workspace}/{repo_slug}/pullrequests/{pull_request_id}/comments/{comment_id}" = ["created_on", "deleted", "id", "links", "parent", "pullrequest", "resolution", "updated_on", "user"]
+"PUT /workspaces/{workspace}/projects/{project_key}" = ["created_on", "has_publicly_visible_repos", "links", "owner", "updated_on", "uuid"]
+
+# Propriétés dites par le texte des opérations, absentes de leur schéma
+[inputs.added."POST /snippets/{workspace}/{encoded_id}/comments"]
+content = { type = "object", required = true, properties = { raw = { type = "string" } } }
+[inputs.added."PUT /snippets/{workspace}/{encoded_id}/comments/{comment_id}"]
+content = { type = "object", required = true, properties = { raw = { type = "string" } } }
+[inputs.added."POST /repositories/{workspace}/{repo_slug}/forks"]
+workspace = { type = "object", properties = { slug = { type = "string" } } }
+
+# Textes : aucune limite publiée
+[inputs.text_lengths]
+raw = 100000
+message = 100000
+description = 100000
+details = 100000
+
+# Demandes de fusion et leur activité : 50 par page au plus (davantage est refusé)
+[inputs.maximums]
+"pull_request_list.pagelen" = 50
+"pull_request_activity_list.pagelen" = 50
+"repo_pull_request_activity_list.pagelen" = 50
+
+[inputs.list_query]
+pagelen = { type = "integer", minimum = 10, maximum = 100 }
+q = { type = "string" }
+sort = { type = "string" }
+
+# Page suivante : adresse complète « next », liste dans « values » (« Pagination ») ; la description
+# ne le dit pas pour ces lectures
+[pagination.operations]
+pull_request_activity_list = { style = "next_url", next = "/next" }
+pull_request_commit_list = { style = "next_url", next = "/next" }
+pull_request_merge_check_list = { style = "next_url", next = "/next" }
+repo_diffstat_get = { style = "next_url", next = "/next" }
+repo_download_list = { style = "next_url", next = "/next" }
+repo_file_conflict_list = { style = "next_url", next = "/next" }
+repo_file_history_list = { style = "next_url", next = "/next" }
+repo_list = { style = "next_url", next = "/next" }
+repo_merge_queue_entry_list = { style = "next_url", next = "/next" }
+repo_merge_queue_list = { style = "next_url", next = "/next" }
+repo_pull_request_activity_list = { style = "next_url", next = "/next" }
+repo_revision_commit_list = { style = "next_url", next = "/next" }
+repo_src_list = { style = "next_url", next = "/next" }
+snippet_list = { style = "next_url", next = "/next" }
+user_email_list = { style = "next_url", next = "/next" }
+workspace_pull_request_list = { style = "next_url", next = "/next" }
+workspace_repo_permission_get = { style = "next_url", next = "/next" }
+
+[output.operations]
+pull_request_activity_list = { pointer = "/values", key = "activity" }
+pull_request_commit_list = { pointer = "/values", key = "commits" }
+pull_request_merge_check_list = { pointer = "/values", key = "checks" }
+repo_diffstat_get = { pointer = "/values", key = "diffstat" }
+repo_download_list = { pointer = "/values", key = "downloads" }
+repo_file_conflict_list = { pointer = "/values", key = "conflicts" }
+repo_file_history_list = { pointer = "/values", key = "commits" }
+repo_list = { pointer = "/values", key = "repositories" }
+repo_merge_queue_entry_list = { pointer = "/values", key = "entries" }
+repo_merge_queue_list = { pointer = "/values", key = "merge_queues" }
+repo_pull_request_activity_list = { pointer = "/values", key = "activity" }
+repo_revision_commit_list = { pointer = "/values", key = "commits" }
+repo_src_list = { pointer = "/values", key = "src" }
+snippet_list = { pointer = "/values", key = "snippets" }
+user_email_list = { pointer = "/values", key = "emails" }
+workspace_pull_request_list = { pointer = "/values", key = "pull_requests" }
+workspace_repo_permission_get = { pointer = "/values", key = "permissions" }
+
+[output.formats]
+repo_diff_download = "text"
+repo_patch_download = "text"
+snippet_diff_download = "text"
+snippet_patch_download = "text"
+snippet_file_download = "binary"
+repo_download_get = "binary"
+
+# Fichier servi par une adresse signée du stockage de Bitbucket
+[redirect]
+operations = ["repo_download_get"]
+suffixes = ["bbuseruploads.s3.amazonaws.com"]
+
+[services.map]
+"Branch restrictions" = "branches"
+"Branching model" = "branches"
+Refs = "branches"
+Repositories = "repositories"
+"Merge queues" = "pull_requests"
+Pullrequests = "pull_requests"
+Commits = "commits"
+"Commit statuses" = "commits"
+Reports = "commits"
+Source = "source"
+Downloads = "source"
+Pipelines = "pipelines"
+Deployments = "pipelines"
+Projects = "projects"
+Snippets = "snippets"
+Users = "workspaces"
+Workspaces = "workspaces"
+
+[services.labels.repositories]
+fr = "Dépôts"
+en = "Repositories"
+
+[services.labels.source]
+fr = "Fichiers"
+en = "Files"
+
+[services.labels.commits]
+fr = "Commits et analyses"
+en = "Commits and reports"
+
+[services.labels.branches]
+fr = "Branches et étiquettes de version"
+en = "Branches and tags"
+
+[services.labels.pull_requests]
+fr = "Demandes de fusion"
+en = "Pull requests"
+
+[services.labels.pipelines]
+fr = "Pipelines et déploiements"
+en = "Pipelines and deployments"
+
+[services.labels.projects]
+fr = "Projets"
+en = "Projects"
+
+[services.labels.snippets]
+fr = "Extraits"
+en = "Snippets"
+
+[services.labels.workspaces]
+fr = "Espaces de travail et personnes"
+en = "Workspaces and users"
+
+[writes]
+# Pertes de données, droits d'autres personnes, code fusionné ou exécuté
+sensitive = [
+    "project_default_reviewer_add",
+    "project_default_reviewer_remove",
+    "project_delete",
+    "project_group_permission_delete",
+    "project_group_permission_set",
+    "project_user_permission_delete",
+    "project_user_permission_set",
+    "pull_request_change_request_remove",
+    "pull_request_comment_delete",
+    "pull_request_decline",
+    "pull_request_merge",
+    "pull_request_task_delete",
+    "repo_branch_delete",
+    "repo_branch_restriction_create",
+    "repo_branch_restriction_delete",
+    "repo_branch_restriction_update",
+    "repo_commit_comment_delete",
+    "repo_commit_report_annotation_delete",
+    "repo_commit_report_delete",
+    "repo_default_reviewer_add",
+    "repo_default_reviewer_remove",
+    "repo_delete",
+    "repo_download_delete",
+    "repo_environment_delete",
+    "repo_fork_create",
+    "repo_group_permission_delete",
+    "repo_group_permission_set",
+    "repo_merge_queue_entry_remove",
+    "repo_pipeline_run",
+    "repo_pipelines_build_number_set",
+    "repo_pipelines_cache_batch_delete",
+    "repo_pipelines_cache_delete",
+    "repo_pipelines_config_update",
+    "repo_pipelines_schedule_delete",
+    "repo_tag_delete",
+    "repo_update",
+    "repo_user_permission_delete",
+    "repo_user_permission_set",
+    "snippet_comment_delete",
+    "snippet_delete",
+    "snippet_revision_delete",
+]
+
+# Accès à l'image d'une étape de pipeline (registre privé)
+[secrets]
+redact = ["password"]
+
+[labels_en]
+repo_download_get = "Get a download artifact"
+repo_src_list = "List the contents of a repository directory"
+
+[labels_fr]
+repo_download_get = "Télécharger un fichier déposé dans un dépôt"
+project_branching_model_get = "Lire le modèle de branches d'un projet"
+project_branching_model_settings_get = "Lire les réglages du modèle de branches d'un projet"
+project_branching_model_settings_update = "Modifier les réglages du modèle de branches d'un projet"
+project_create = "Créer un projet"
+project_default_reviewer_add = "Ajouter un relecteur par défaut d'un projet"
+project_default_reviewer_get = "Lire un relecteur par défaut d'un projet"
+project_default_reviewer_list = "Lister les relecteurs par défaut d'un projet"
+project_default_reviewer_remove = "Retirer un relecteur par défaut d'un projet"
+project_delete = "Supprimer un projet"
+project_get = "Lire un projet"
+project_group_permission_delete = "Supprimer les droits d'un groupe sur un projet"
+project_group_permission_get = "Lire les droits d'un groupe sur un projet"
+project_group_permission_list = "Lister les droits des groupes sur un projet"
+project_group_permission_set = "Définir les droits d'un groupe sur un projet"
+project_list = "Lister les projets d'un espace de travail"
+project_update = "Modifier un projet"
+project_user_permission_delete = "Supprimer les droits d'une personne sur un projet"
+project_user_permission_get = "Lire les droits d'une personne sur un projet"
+project_user_permission_list = "Lister les droits des personnes sur un projet"
+project_user_permission_set = "Définir les droits d'une personne sur un projet"
+pull_request_activity_list = "Lister l'activité d'une demande de fusion"
+pull_request_approve = "Approuver une demande de fusion"
+pull_request_change_request_add = "Demander des modifications sur une demande de fusion"
+pull_request_change_request_remove = "Retirer sa demande de modifications"
+pull_request_comment_create = "Créer un commentaire d'une demande de fusion"
+pull_request_comment_delete = "Supprimer un commentaire d'une demande de fusion"
+pull_request_comment_get = "Lire un commentaire d'une demande de fusion"
+pull_request_comment_list = "Lister les commentaires d'une demande de fusion"
+pull_request_comment_reopen = "Rouvrir un fil de commentaires"
+pull_request_comment_resolve = "Marquer un fil de commentaires comme résolu"
+pull_request_comment_update = "Modifier un commentaire d'une demande de fusion"
+pull_request_commit_list = "Lister les commits d'une demande de fusion"
+pull_request_create = "Créer une demande de fusion"
+pull_request_decline = "Refuser une demande de fusion"
+pull_request_get = "Lire une demande de fusion"
+pull_request_list = "Lister les demandes de fusion d'un dépôt"
+pull_request_merge = "Fusionner une demande de fusion"
+pull_request_merge_check_list = "Lister les contrôles avant fusion d'une demande"
+pull_request_merge_task_get = "Lire l'avancement d'une fusion"
+pull_request_status_list = "Lister les états des commits d'une demande de fusion"
+pull_request_task_create = "Créer une tâche d'une demande de fusion"
+pull_request_task_delete = "Supprimer une tâche d'une demande de fusion"
+pull_request_task_get = "Lire une tâche d'une demande de fusion"
+pull_request_task_list = "Lister les tâches d'une demande de fusion"
+pull_request_task_update = "Modifier une tâche d'une demande de fusion"
+pull_request_unapprove = "Retirer son approbation d'une demande de fusion"
+pull_request_update = "Modifier une demande de fusion"
+repo_branch_create = "Créer une branche"
+repo_branch_delete = "Supprimer une branche"
+repo_branch_get = "Lire une branche"
+repo_branch_list = "Lister les branches"
+repo_branch_restriction_create = "Créer une règle de protection de branche"
+repo_branch_restriction_delete = "Supprimer une règle de protection de branche"
+repo_branch_restriction_get = "Lire une règle de protection de branche"
+repo_branch_restriction_list = "Lister les règles de protection de branche"
+repo_branch_restriction_update = "Modifier une règle de protection de branche"
+repo_branching_model_get = "Lire le modèle de branches d'un dépôt"
+repo_branching_model_settings_get = "Lire les réglages du modèle de branches d'un dépôt"
+repo_branching_model_settings_update = "Modifier les réglages du modèle de branches d'un dépôt"
+repo_commit_approve = "Approuver un commit"
+repo_commit_build_status_create = "Déclarer l'état de compilation d'un commit"
+repo_commit_build_status_get = "Lire l'état de compilation d'un commit"
+repo_commit_build_status_update = "Modifier l'état de compilation d'un commit"
+repo_commit_comment_create = "Créer un commentaire d'un commit"
+repo_commit_comment_delete = "Supprimer un commentaire d'un commit"
+repo_commit_comment_get = "Lire un commentaire d'un commit"
+repo_commit_comment_list = "Lister les commentaires d'un commit"
+repo_commit_comment_update = "Modifier un commentaire d'un commit"
+repo_commit_get = "Lire un commit"
+repo_commit_list = "Lister les commits d'un dépôt"
+repo_commit_pull_request_list = "Lister les demandes de fusion qui contiennent un commit"
+repo_commit_report_annotation_delete = "Supprimer une annotation d'un rapport d'analyse"
+repo_commit_report_annotation_get = "Lire une annotation d'un rapport d'analyse"
+repo_commit_report_annotation_list = "Lister les annotations d'un rapport d'analyse"
+repo_commit_report_annotation_set = "Créer ou modifier plusieurs annotations d'un rapport d'analyse"
+repo_commit_report_annotation_update = "Créer ou modifier une annotation d'un rapport d'analyse"
+repo_commit_report_delete = "Supprimer un rapport d'analyse d'un commit"
+repo_commit_report_get = "Lire un rapport d'analyse d'un commit"
+repo_commit_report_list = "Lister les rapports d'analyse d'un commit"
+repo_commit_report_set = "Créer ou modifier un rapport d'analyse d'un commit"
+repo_commit_status_list = "Lister les états d'un commit"
+repo_commit_unapprove = "Retirer son approbation d'un commit"
+repo_create = "Créer un dépôt"
+repo_default_reviewer_add = "Ajouter un relecteur par défaut"
+repo_default_reviewer_get = "Lire un relecteur par défaut"
+repo_default_reviewer_list = "Lister les relecteurs par défaut d'un dépôt"
+repo_default_reviewer_remove = "Retirer un relecteur par défaut"
+repo_delete = "Supprimer un dépôt"
+repo_deployment_get = "Lire un déploiement"
+repo_deployment_list = "Lister les déploiements"
+repo_diff_download = "Télécharger les différences entre deux commits"
+repo_diffstat_get = "Résumer les fichiers modifiés entre deux commits"
+repo_download_delete = "Supprimer un fichier à télécharger"
+repo_download_list = "Lister les fichiers à télécharger"
+repo_effective_branching_model_get = "Lire le modèle de branches appliqué à un dépôt"
+repo_effective_default_reviewer_list = "Lister les relecteurs par défaut effectifs d'un dépôt"
+repo_environment_create = "Créer un environnement de déploiement"
+repo_environment_delete = "Supprimer un environnement de déploiement"
+repo_environment_get = "Lire un environnement de déploiement"
+repo_environment_list = "Lister les environnements de déploiement"
+repo_environment_update = "Modifier un environnement de déploiement"
+repo_file_conflict_list = "Lister les conflits de fichiers entre deux commits"
+repo_file_history_list = "Lister les commits qui ont modifié un fichier"
+repo_fork_create = "Créer une copie (fork) d'un dépôt"
+repo_fork_list = "Lister les copies (forks) d'un dépôt"
+repo_get = "Lire un dépôt"
+repo_group_permission_delete = "Supprimer les droits d'un groupe sur un dépôt"
+repo_group_permission_get = "Lire les droits d'un groupe sur un dépôt"
+repo_group_permission_list = "Lister les droits des groupes sur un dépôt"
+repo_group_permission_set = "Définir les droits d'un groupe sur un dépôt"
+repo_list = "Lister les dépôts d'un espace de travail"
+repo_merge_base_get = "Lire l'ancêtre commun de deux commits"
+repo_merge_queue_entry_get = "Lire une demande de fusion d'une file"
+repo_merge_queue_entry_list = "Lister les demandes de fusion d'une file"
+repo_merge_queue_entry_remove = "Retirer une demande de fusion d'une file"
+repo_merge_queue_get = "Lire une file de fusion"
+repo_merge_queue_list = "Lister les files de fusion"
+repo_override_settings_get = "Lire l'héritage des réglages d'un dépôt"
+repo_override_settings_update = "Modifier l'héritage des réglages d'un dépôt"
+repo_patch_download = "Télécharger le correctif (patch) entre deux commits"
+repo_pipeline_get = "Lire un pipeline"
+repo_pipeline_list = "Lister les pipelines"
+repo_pipeline_run = "Lancer un pipeline"
+repo_pipeline_step_get = "Lire une étape d'un pipeline"
+repo_pipeline_step_list = "Lister les étapes d'un pipeline"
+repo_pipeline_step_start = "Reprendre une étape d'un pipeline"
+repo_pipeline_step_test_case_list = "Lister les tests d'une étape"
+repo_pipeline_step_test_case_reason_list = "Lister les sorties d'un test d'une étape"
+repo_pipeline_step_test_report_get = "Lire le résumé des tests d'une étape"
+repo_pipeline_stop = "Arrêter un pipeline"
+repo_pipelines_build_number_set = "Fixer le prochain numéro de compilation"
+repo_pipelines_cache_batch_delete = "Supprimer les caches de pipeline portant un nom"
+repo_pipelines_cache_delete = "Supprimer un cache de pipeline"
+repo_pipelines_cache_list = "Lister les caches de pipeline"
+repo_pipelines_config_get = "Lire la configuration des pipelines d'un dépôt"
+repo_pipelines_config_update = "Modifier la configuration des pipelines d'un dépôt"
+repo_pipelines_schedule_create = "Créer une planification de pipeline"
+repo_pipelines_schedule_delete = "Supprimer une planification de pipeline"
+repo_pipelines_schedule_execution_list = "Lister les exécutions d'une planification de pipeline"
+repo_pipelines_schedule_get = "Lire une planification de pipeline"
+repo_pipelines_schedule_list = "Lister les planifications de pipeline"
+repo_pipelines_schedule_update = "Modifier une planification de pipeline"
+repo_pull_request_activity_list = "Lister l'activité des demandes de fusion d'un dépôt"
+repo_ref_list = "Lister les branches et les étiquettes de version"
+repo_revision_commit_list = "Lister les commits d'une révision"
+repo_src_list = "Lister le contenu d'un dossier d'un dépôt"
+repo_tag_create = "Créer une étiquette de version"
+repo_tag_delete = "Supprimer une étiquette de version"
+repo_tag_get = "Lire une étiquette de version"
+repo_tag_list = "Lister les étiquettes de version"
+repo_update = "Modifier un dépôt"
+repo_user_permission_delete = "Supprimer les droits d'une personne sur un dépôt"
+repo_user_permission_get = "Lire les droits d'une personne sur un dépôt"
+repo_user_permission_list = "Lister les droits des personnes sur un dépôt"
+repo_user_permission_set = "Définir les droits d'une personne sur un dépôt"
+repo_watcher_list = "Lister les personnes qui suivent un dépôt"
+snippet_comment_create = "Créer un commentaire d'un extrait"
+snippet_comment_delete = "Supprimer un commentaire d'un extrait"
+snippet_comment_get = "Lire un commentaire d'un extrait"
+snippet_comment_list = "Lister les commentaires d'un extrait"
+snippet_comment_update = "Modifier un commentaire d'un extrait"
+snippet_commit_get = "Lire une modification d'un extrait"
+snippet_commit_list = "Lister les modifications d'un extrait"
+snippet_delete = "Supprimer un extrait"
+snippet_diff_download = "Télécharger les différences entre deux versions d'un extrait"
+snippet_file_download = "Télécharger un fichier d'un extrait"
+snippet_get = "Lire un extrait"
+snippet_list = "Lister les extraits d'un espace de travail"
+snippet_patch_download = "Télécharger le correctif entre deux versions d'un extrait"
+snippet_revision_delete = "Supprimer une version d'un extrait"
+snippet_revision_get = "Lire une version d'un extrait"
+snippet_unwatch = "Ne plus suivre un extrait"
+snippet_watch = "Suivre un extrait"
+snippet_watch_get = "Savoir si la personne connectée suit un extrait"
+user_email_get = "Lire une adresse électronique de la personne connectée"
+user_email_list = "Lister les adresses électroniques de la personne connectée"
+user_public_get = "Lire la fiche publique d'une personne"
+user_workspace_list = "Lister les espaces de travail de la personne connectée"
+user_workspace_permission_get = "Lire les droits de la personne connectée sur un espace de travail"
+user_workspace_repo_permission_list = "Lister les droits de la personne connectée sur les dépôts d'un espace de travail"
+workspace_code_search = "Rechercher dans le code d'un espace de travail"
+workspace_get = "Lire un espace de travail"
+workspace_member_get = "Lire un membre d'un espace de travail"
+workspace_member_list = "Lister les membres d'un espace de travail"
+workspace_permission_list = "Lister les droits des membres d'un espace de travail"
+workspace_pull_request_list = "Lister les demandes de fusion d'une personne dans un espace de travail"
+workspace_repo_permission_get = "Lire les droits sur un dépôt d'un espace de travail"
+workspace_repo_permission_list = "Lister les droits sur les dépôts d'un espace de travail"
+
+# --- Noms stables : table tenue par generate.py (dernière table du fichier) ---
+[names]
+"DELETE /repositories/{workspace}/{repo_slug}" = "repo_delete"
+"DELETE /repositories/{workspace}/{repo_slug}/branch-restrictions/{id}" = "repo_branch_restriction_delete"
+"DELETE /repositories/{workspace}/{repo_slug}/commit/{commit}/approve" = "repo_commit_unapprove"
+"DELETE /repositories/{workspace}/{repo_slug}/commit/{commit}/comments/{comment_id}" = "repo_commit_comment_delete"
+"DELETE /repositories/{workspace}/{repo_slug}/commit/{commit}/reports/{reportId}" = "repo_commit_report_delete"
+"DELETE /repositories/{workspace}/{repo_slug}/commit/{commit}/reports/{reportId}/annotations/{annotationId}" = "repo_commit_report_annotation_delete"
+"DELETE /repositories/{workspace}/{repo_slug}/default-reviewers/{target_username}" = "repo_default_reviewer_remove"
+"DELETE /repositories/{workspace}/{repo_slug}/downloads/{filename}" = "repo_download_delete"
+"DELETE /repositories/{workspace}/{repo_slug}/environments/{environment_uuid}" = "repo_environment_delete"
+"DELETE /repositories/{workspace}/{repo_slug}/merge-queues/{merge_queue_uuid}/queue/{pullrequest_id}" = "repo_merge_queue_entry_remove"
+"DELETE /repositories/{workspace}/{repo_slug}/permissions-config/groups/{group_slug}" = "repo_group_permission_delete"
+"DELETE /repositories/{workspace}/{repo_slug}/permissions-config/users/{selected_user_id}" = "repo_user_permission_delete"
+"DELETE /repositories/{workspace}/{repo_slug}/pipelines-config/caches" = "repo_pipelines_cache_batch_delete"
+"DELETE /repositories/{workspace}/{repo_slug}/pipelines-config/caches/{cache_uuid}" = "repo_pipelines_cache_delete"
+"DELETE /repositories/{workspace}/{repo_slug}/pipelines_config/schedules/{schedule_uuid}" = "repo_pipelines_schedule_delete"
+"DELETE /repositories/{workspace}/{repo_slug}/pullrequests/{pull_request_id}/approve" = "pull_request_unapprove"
+"DELETE /repositories/{workspace}/{repo_slug}/pullrequests/{pull_request_id}/comments/{comment_id}" = "pull_request_comment_delete"
+"DELETE /repositories/{workspace}/{repo_slug}/pullrequests/{pull_request_id}/comments/{comment_id}/resolve" = "pull_request_comment_reopen"
+"DELETE /repositories/{workspace}/{repo_slug}/pullrequests/{pull_request_id}/request-changes" = "pull_request_change_request_remove"
+"DELETE /repositories/{workspace}/{repo_slug}/pullrequests/{pull_request_id}/tasks/{task_id}" = "pull_request_task_delete"
+"DELETE /repositories/{workspace}/{repo_slug}/refs/branches/{name}" = "repo_branch_delete"
+"DELETE /repositories/{workspace}/{repo_slug}/refs/tags/{name}" = "repo_tag_delete"
+"DELETE /snippets/{workspace}/{encoded_id}" = "snippet_delete"
+"DELETE /snippets/{workspace}/{encoded_id}/comments/{comment_id}" = "snippet_comment_delete"
+"DELETE /snippets/{workspace}/{encoded_id}/watch" = "snippet_unwatch"
+"DELETE /snippets/{workspace}/{encoded_id}/{node_id}" = "snippet_revision_delete"
+"DELETE /workspaces/{workspace}/projects/{project_key}" = "project_delete"
+"DELETE /workspaces/{workspace}/projects/{project_key}/default-reviewers/{selected_user}" = "project_default_reviewer_remove"
+"DELETE /workspaces/{workspace}/projects/{project_key}/permissions-config/groups/{group_slug}" = "project_group_permission_delete"
+"DELETE /workspaces/{workspace}/projects/{project_key}/permissions-config/users/{selected_user_id}" = "project_user_permission_delete"
+"GET /repositories/{workspace}" = "repo_list"
+"GET /repositories/{workspace}/{repo_slug}" = "repo_get"
+"GET /repositories/{workspace}/{repo_slug}/branch-restrictions" = "repo_branch_restriction_list"
+"GET /repositories/{workspace}/{repo_slug}/branch-restrictions/{id}" = "repo_branch_restriction_get"
+"GET /repositories/{workspace}/{repo_slug}/branching-model" = "repo_branching_model_get"
+"GET /repositories/{workspace}/{repo_slug}/branching-model/settings" = "repo_branching_model_settings_get"
+"GET /repositories/{workspace}/{repo_slug}/commit/{commit}" = "repo_commit_get"
+"GET /repositories/{workspace}/{repo_slug}/commit/{commit}/comments" = "repo_commit_comment_list"
+"GET /repositories/{workspace}/{repo_slug}/commit/{commit}/comments/{comment_id}" = "repo_commit_comment_get"
+"GET /repositories/{workspace}/{repo_slug}/commit/{commit}/pullrequests" = "repo_commit_pull_request_list"
+"GET /repositories/{workspace}/{repo_slug}/commit/{commit}/reports" = "repo_commit_report_list"
+"GET /repositories/{workspace}/{repo_slug}/commit/{commit}/reports/{reportId}" = "repo_commit_report_get"
+"GET /repositories/{workspace}/{repo_slug}/commit/{commit}/reports/{reportId}/annotations" = "repo_commit_report_annotation_list"
+"GET /repositories/{workspace}/{repo_slug}/commit/{commit}/reports/{reportId}/annotations/{annotationId}" = "repo_commit_report_annotation_get"
+"GET /repositories/{workspace}/{repo_slug}/commit/{commit}/statuses" = "repo_commit_status_list"
+"GET /repositories/{workspace}/{repo_slug}/commit/{commit}/statuses/build/{key}" = "repo_commit_build_status_get"
+"GET /repositories/{workspace}/{repo_slug}/commits" = "repo_commit_list"
+"GET /repositories/{workspace}/{repo_slug}/commits/{revision}" = "repo_revision_commit_list"
+"GET /repositories/{workspace}/{repo_slug}/default-reviewers" = "repo_default_reviewer_list"
+"GET /repositories/{workspace}/{repo_slug}/default-reviewers/{target_username}" = "repo_default_reviewer_get"
+"GET /repositories/{workspace}/{repo_slug}/deployments" = "repo_deployment_list"
+"GET /repositories/{workspace}/{repo_slug}/deployments/{deployment_uuid}" = "repo_deployment_get"
+"GET /repositories/{workspace}/{repo_slug}/diff/{spec}" = "repo_diff_download"
+"GET /repositories/{workspace}/{repo_slug}/diffstat/{spec}" = "repo_diffstat_get"
+"GET /repositories/{workspace}/{repo_slug}/downloads" = "repo_download_list"
+"GET /repositories/{workspace}/{repo_slug}/downloads/{filename}" = "repo_download_get"
+"GET /repositories/{workspace}/{repo_slug}/effective-branching-model" = "repo_effective_branching_model_get"
+"GET /repositories/{workspace}/{repo_slug}/effective-default-reviewers" = "repo_effective_default_reviewer_list"
+"GET /repositories/{workspace}/{repo_slug}/environments" = "repo_environment_list"
+"GET /repositories/{workspace}/{repo_slug}/environments/{environment_uuid}" = "repo_environment_get"
+"GET /repositories/{workspace}/{repo_slug}/file-conflicts/{spec}" = "repo_file_conflict_list"
+"GET /repositories/{workspace}/{repo_slug}/filehistory/{commit}/{path}" = "repo_file_history_list"
+"GET /repositories/{workspace}/{repo_slug}/forks" = "repo_fork_list"
+"GET /repositories/{workspace}/{repo_slug}/merge-base/{revspec}" = "repo_merge_base_get"
+"GET /repositories/{workspace}/{repo_slug}/merge-queues" = "repo_merge_queue_list"
+"GET /repositories/{workspace}/{repo_slug}/merge-queues/{merge_queue_uuid}" = "repo_merge_queue_get"
+"GET /repositories/{workspace}/{repo_slug}/merge-queues/{merge_queue_uuid}/queue" = "repo_merge_queue_entry_list"
+"GET /repositories/{workspace}/{repo_slug}/merge-queues/{merge_queue_uuid}/queue/{pullrequest_id}" = "repo_merge_queue_entry_get"
+"GET /repositories/{workspace}/{repo_slug}/override-settings" = "repo_override_settings_get"
+"GET /repositories/{workspace}/{repo_slug}/patch/{spec}" = "repo_patch_download"
+"GET /repositories/{workspace}/{repo_slug}/permissions-config/groups" = "repo_group_permission_list"
+"GET /repositories/{workspace}/{repo_slug}/permissions-config/groups/{group_slug}" = "repo_group_permission_get"
+"GET /repositories/{workspace}/{repo_slug}/permissions-config/users" = "repo_user_permission_list"
+"GET /repositories/{workspace}/{repo_slug}/permissions-config/users/{selected_user_id}" = "repo_user_permission_get"
+"GET /repositories/{workspace}/{repo_slug}/pipelines" = "repo_pipeline_list"
+"GET /repositories/{workspace}/{repo_slug}/pipelines-config/caches" = "repo_pipelines_cache_list"
+"GET /repositories/{workspace}/{repo_slug}/pipelines/{pipeline_uuid}" = "repo_pipeline_get"
+"GET /repositories/{workspace}/{repo_slug}/pipelines/{pipeline_uuid}/steps" = "repo_pipeline_step_list"
+"GET /repositories/{workspace}/{repo_slug}/pipelines/{pipeline_uuid}/steps/{step_uuid}" = "repo_pipeline_step_get"
+"GET /repositories/{workspace}/{repo_slug}/pipelines/{pipeline_uuid}/steps/{step_uuid}/test_reports" = "repo_pipeline_step_test_report_get"
+"GET /repositories/{workspace}/{repo_slug}/pipelines/{pipeline_uuid}/steps/{step_uuid}/test_reports/test_cases" = "repo_pipeline_step_test_case_list"
+"GET /repositories/{workspace}/{repo_slug}/pipelines/{pipeline_uuid}/steps/{step_uuid}/test_reports/test_cases/{test_case_uuid}/test_case_reasons" = "repo_pipeline_step_test_case_reason_list"
+"GET /repositories/{workspace}/{repo_slug}/pipelines_config" = "repo_pipelines_config_get"
+"GET /repositories/{workspace}/{repo_slug}/pipelines_config/schedules" = "repo_pipelines_schedule_list"
+"GET /repositories/{workspace}/{repo_slug}/pipelines_config/schedules/{schedule_uuid}" = "repo_pipelines_schedule_get"
+"GET /repositories/{workspace}/{repo_slug}/pipelines_config/schedules/{schedule_uuid}/executions" = "repo_pipelines_schedule_execution_list"
+"GET /repositories/{workspace}/{repo_slug}/pullrequests" = "pull_request_list"
+"GET /repositories/{workspace}/{repo_slug}/pullrequests/activity" = "repo_pull_request_activity_list"
+"GET /repositories/{workspace}/{repo_slug}/pullrequests/{pull_request_id}" = "pull_request_get"
+"GET /repositories/{workspace}/{repo_slug}/pullrequests/{pull_request_id}/activity" = "pull_request_activity_list"
+"GET /repositories/{workspace}/{repo_slug}/pullrequests/{pull_request_id}/comments" = "pull_request_comment_list"
+"GET /repositories/{workspace}/{repo_slug}/pullrequests/{pull_request_id}/comments/{comment_id}" = "pull_request_comment_get"
+"GET /repositories/{workspace}/{repo_slug}/pullrequests/{pull_request_id}/commits" = "pull_request_commit_list"
+"GET /repositories/{workspace}/{repo_slug}/pullrequests/{pull_request_id}/merge/task-status/{task_id}" = "pull_request_merge_task_get"
+"GET /repositories/{workspace}/{repo_slug}/pullrequests/{pull_request_id}/mergeability/checks" = "pull_request_merge_check_list"
+"GET /repositories/{workspace}/{repo_slug}/pullrequests/{pull_request_id}/statuses" = "pull_request_status_list"
+"GET /repositories/{workspace}/{repo_slug}/pullrequests/{pull_request_id}/tasks" = "pull_request_task_list"
+"GET /repositories/{workspace}/{repo_slug}/pullrequests/{pull_request_id}/tasks/{task_id}" = "pull_request_task_get"
+"GET /repositories/{workspace}/{repo_slug}/refs" = "repo_ref_list"
+"GET /repositories/{workspace}/{repo_slug}/refs/branches" = "repo_branch_list"
+"GET /repositories/{workspace}/{repo_slug}/refs/branches/{name}" = "repo_branch_get"
+"GET /repositories/{workspace}/{repo_slug}/refs/tags" = "repo_tag_list"
+"GET /repositories/{workspace}/{repo_slug}/refs/tags/{name}" = "repo_tag_get"
+"GET /repositories/{workspace}/{repo_slug}/src/{commit}/{path}" = "repo_src_list"
+"GET /repositories/{workspace}/{repo_slug}/watchers" = "repo_watcher_list"
+"GET /snippets/{workspace}" = "snippet_list"
+"GET /snippets/{workspace}/{encoded_id}" = "snippet_get"
+"GET /snippets/{workspace}/{encoded_id}/comments" = "snippet_comment_list"
+"GET /snippets/{workspace}/{encoded_id}/comments/{comment_id}" = "snippet_comment_get"
+"GET /snippets/{workspace}/{encoded_id}/commits" = "snippet_commit_list"
+"GET /snippets/{workspace}/{encoded_id}/commits/{revision}" = "snippet_commit_get"
+"GET /snippets/{workspace}/{encoded_id}/watch" = "snippet_watch_get"
+"GET /snippets/{workspace}/{encoded_id}/{node_id}" = "snippet_revision_get"
+"GET /snippets/{workspace}/{encoded_id}/{node_id}/files/{path}" = "snippet_file_download"
+"GET /snippets/{workspace}/{encoded_id}/{revision}/diff" = "snippet_diff_download"
+"GET /snippets/{workspace}/{encoded_id}/{revision}/patch" = "snippet_patch_download"
+"GET /user/emails" = "user_email_list"
+"GET /user/emails/{email}" = "user_email_get"
+"GET /user/workspaces" = "user_workspace_list"
+"GET /user/workspaces/{workspace}/permission" = "user_workspace_permission_get"
+"GET /user/workspaces/{workspace}/permissions/repositories" = "user_workspace_repo_permission_list"
+"GET /users/{selected_user}" = "user_public_get"
+"GET /workspaces/{workspace}" = "workspace_get"
+"GET /workspaces/{workspace}/members" = "workspace_member_list"
+"GET /workspaces/{workspace}/members/{member}" = "workspace_member_get"
+"GET /workspaces/{workspace}/permissions" = "workspace_permission_list"
+"GET /workspaces/{workspace}/permissions/repositories" = "workspace_repo_permission_list"
+"GET /workspaces/{workspace}/permissions/repositories/{repo_slug}" = "workspace_repo_permission_get"
+"GET /workspaces/{workspace}/projects" = "project_list"
+"GET /workspaces/{workspace}/projects/{project_key}" = "project_get"
+"GET /workspaces/{workspace}/projects/{project_key}/branching-model" = "project_branching_model_get"
+"GET /workspaces/{workspace}/projects/{project_key}/branching-model/settings" = "project_branching_model_settings_get"
+"GET /workspaces/{workspace}/projects/{project_key}/default-reviewers" = "project_default_reviewer_list"
+"GET /workspaces/{workspace}/projects/{project_key}/default-reviewers/{selected_user}" = "project_default_reviewer_get"
+"GET /workspaces/{workspace}/projects/{project_key}/permissions-config/groups" = "project_group_permission_list"
+"GET /workspaces/{workspace}/projects/{project_key}/permissions-config/groups/{group_slug}" = "project_group_permission_get"
+"GET /workspaces/{workspace}/projects/{project_key}/permissions-config/users" = "project_user_permission_list"
+"GET /workspaces/{workspace}/projects/{project_key}/permissions-config/users/{selected_user_id}" = "project_user_permission_get"
+"GET /workspaces/{workspace}/pullrequests/{selected_user}" = "workspace_pull_request_list"
+"POST /repositories/{workspace}/{repo_slug}" = "repo_create"
+"POST /repositories/{workspace}/{repo_slug}/branch-restrictions" = "repo_branch_restriction_create"
+"POST /repositories/{workspace}/{repo_slug}/commit/{commit}/approve" = "repo_commit_approve"
+"POST /repositories/{workspace}/{repo_slug}/commit/{commit}/comments" = "repo_commit_comment_create"
+"POST /repositories/{workspace}/{repo_slug}/commit/{commit}/reports/{reportId}/annotations" = "repo_commit_report_annotation_set"
+"POST /repositories/{workspace}/{repo_slug}/commit/{commit}/statuses/build" = "repo_commit_build_status_create"
+"POST /repositories/{workspace}/{repo_slug}/environments" = "repo_environment_create"
+"POST /repositories/{workspace}/{repo_slug}/forks" = "repo_fork_create"
+"POST /repositories/{workspace}/{repo_slug}/pipelines" = "repo_pipeline_run"
+"POST /repositories/{workspace}/{repo_slug}/pipelines/{pipeline_uuid}/steps/{step_uuid}/start" = "repo_pipeline_step_start"
+"POST /repositories/{workspace}/{repo_slug}/pipelines/{pipeline_uuid}/stopPipeline" = "repo_pipeline_stop"
+"POST /repositories/{workspace}/{repo_slug}/pipelines_config/schedules" = "repo_pipelines_schedule_create"
+"POST /repositories/{workspace}/{repo_slug}/pullrequests" = "pull_request_create"
+"POST /repositories/{workspace}/{repo_slug}/pullrequests/{pull_request_id}/approve" = "pull_request_approve"
+"POST /repositories/{workspace}/{repo_slug}/pullrequests/{pull_request_id}/comments" = "pull_request_comment_create"
+"POST /repositories/{workspace}/{repo_slug}/pullrequests/{pull_request_id}/comments/{comment_id}/resolve" = "pull_request_comment_resolve"
+"POST /repositories/{workspace}/{repo_slug}/pullrequests/{pull_request_id}/decline" = "pull_request_decline"
+"POST /repositories/{workspace}/{repo_slug}/pullrequests/{pull_request_id}/merge" = "pull_request_merge"
+"POST /repositories/{workspace}/{repo_slug}/pullrequests/{pull_request_id}/request-changes" = "pull_request_change_request_add"
+"POST /repositories/{workspace}/{repo_slug}/pullrequests/{pull_request_id}/tasks" = "pull_request_task_create"
+"POST /repositories/{workspace}/{repo_slug}/refs/tags" = "repo_tag_create"
+"POST /snippets/{workspace}/{encoded_id}/comments" = "snippet_comment_create"
+"POST /workspaces/{workspace}/projects" = "project_create"
+"PUT /repositories/{workspace}/{repo_slug}" = "repo_update"
+"PUT /repositories/{workspace}/{repo_slug}/branch-restrictions/{id}" = "repo_branch_restriction_update"
+"PUT /repositories/{workspace}/{repo_slug}/commit/{commit}/comments/{comment_id}" = "repo_commit_comment_update"
+"PUT /repositories/{workspace}/{repo_slug}/commit/{commit}/reports/{reportId}" = "repo_commit_report_set"
+"PUT /repositories/{workspace}/{repo_slug}/commit/{commit}/reports/{reportId}/annotations/{annotationId}" = "repo_commit_report_annotation_update"
+"PUT /repositories/{workspace}/{repo_slug}/commit/{commit}/statuses/build/{key}" = "repo_commit_build_status_update"
+"PUT /repositories/{workspace}/{repo_slug}/default-reviewers/{target_username}" = "repo_default_reviewer_add"
+"PUT /repositories/{workspace}/{repo_slug}/permissions-config/groups/{group_slug}" = "repo_group_permission_set"
+"PUT /repositories/{workspace}/{repo_slug}/permissions-config/users/{selected_user_id}" = "repo_user_permission_set"
+"PUT /repositories/{workspace}/{repo_slug}/pipelines_config" = "repo_pipelines_config_update"
+"PUT /repositories/{workspace}/{repo_slug}/pipelines_config/build_number" = "repo_pipelines_build_number_set"
+"PUT /repositories/{workspace}/{repo_slug}/pipelines_config/schedules/{schedule_uuid}" = "repo_pipelines_schedule_update"
+"PUT /repositories/{workspace}/{repo_slug}/pullrequests/{pull_request_id}" = "pull_request_update"
+"PUT /repositories/{workspace}/{repo_slug}/pullrequests/{pull_request_id}/comments/{comment_id}" = "pull_request_comment_update"
+"PUT /repositories/{workspace}/{repo_slug}/pullrequests/{pull_request_id}/tasks/{task_id}" = "pull_request_task_update"
+"PUT /snippets/{workspace}/{encoded_id}/comments/{comment_id}" = "snippet_comment_update"
+"PUT /snippets/{workspace}/{encoded_id}/watch" = "snippet_watch"
+"PUT /workspaces/{workspace}/projects/{project_key}" = "project_update"
+"PUT /workspaces/{workspace}/projects/{project_key}/default-reviewers/{selected_user}" = "project_default_reviewer_add"
+"PUT /workspaces/{workspace}/projects/{project_key}/permissions-config/groups/{group_slug}" = "project_group_permission_set"
+"PUT /workspaces/{workspace}/projects/{project_key}/permissions-config/users/{selected_user_id}" = "project_user_permission_set"

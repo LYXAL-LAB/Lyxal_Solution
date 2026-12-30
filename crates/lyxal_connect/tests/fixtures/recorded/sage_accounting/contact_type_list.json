@@ -1,0 +1,59 @@
+{
+  "connection": "oauth",
+  "scopes": [],
+  "input": {
+    "items_per_page": 1
+  },
+  "request": {
+    "method": "GET",
+    "path": "/v3.1/contact_types",
+    "query": {
+      "items_per_page": "1"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "$total": 1000,
+      "$page": 1,
+      "$next": null,
+      "$back": null,
+      "$itemsPerPage": 20,
+      "$items": [
+        {
+          "id": "CUSTOMER",
+          "displayed_as": "Customer",
+          "$path": "/contact_types/CUSTOMER"
+        },
+        {
+          "id": "VENDOR",
+          "displayed_as": "Supplier",
+          "$path": "/contact_types/VENDOR"
+        }
+      ]
+    }
+  },
+  "output": {
+    "items": [
+      {
+        "id": "CUSTOMER",
+        "displayed_as": "Customer",
+        "$path": "/contact_types/CUSTOMER"
+      },
+      {
+        "id": "VENDOR",
+        "displayed_as": "Supplier",
+        "$path": "/contact_types/VENDOR"
+      }
+    ]
+  },
+  "next": {
+    "page": 2
+  }
+}

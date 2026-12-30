@@ -1,0 +1,497 @@
+{
+  "connection": "oauth",
+  "scopes": [
+    "accounting.reports.aged.read"
+  ],
+  "input": {
+    "xero_tenant_id": "YOUR_XERO_TENANT_ID",
+    "contact_id": "00000000-0000-0000-0000-000000000000",
+    "date": "2019-10-31",
+    "from_date": "2019-10-31",
+    "to_date": "2019-10-31"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/api.xro/2.0/Reports/AgedPayablesByContact",
+    "query": {
+      "contactId": "00000000-0000-0000-0000-000000000000",
+      "date": "2019-10-31",
+      "fromDate": "2019-10-31",
+      "toDate": "2019-10-31"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "xero-tenant-id": "YOUR_XERO_TENANT_ID"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "Id": "5a33f9d4-44a6-4467-a812-4f025506ee35",
+      "Status": "OK",
+      "ProviderName": "Java Public Example",
+      "DateTimeUTC": "/Date(1555971088085)/",
+      "Reports": [
+        {
+          "ReportName": "Aged Payables By Contact",
+          "ReportType": "AgedPayablesByContact",
+          "ReportTitles": [
+            "Invoices",
+            "ABC",
+            "From 10 October 2017 to 22 April 2019",
+            "Showing payments to 22 April 2019"
+          ],
+          "ReportDate": "22 April 2019",
+          "UpdatedDateUTC": "/Date(1555971088085)/",
+          "Fields": [],
+          "Rows": [
+            {
+              "RowType": "Header",
+              "Cells": [
+                {
+                  "Value": "Date"
+                },
+                {
+                  "Value": "Reference"
+                },
+                {
+                  "Value": "Due Date"
+                },
+                {
+                  "Value": ""
+                },
+                {
+                  "Value": "Total"
+                },
+                {
+                  "Value": "Paid"
+                },
+                {
+                  "Value": "Credited"
+                },
+                {
+                  "Value": "Due"
+                }
+              ]
+            },
+            {
+              "RowType": "Section",
+              "Title": "",
+              "Rows": [
+                {
+                  "RowType": "Row",
+                  "Cells": [
+                    {
+                      "Value": "2017-10-10T00:00:00"
+                    },
+                    {
+                      "Value": "Opening Balance"
+                    },
+                    {
+                      "Value": ""
+                    },
+                    {
+                      "Value": ""
+                    },
+                    {
+                      "Value": ""
+                    },
+                    {
+                      "Value": ""
+                    },
+                    {
+                      "Value": ""
+                    },
+                    {
+                      "Value": "0.00"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "RowType": "Section",
+              "Title": "",
+              "Rows": [
+                {
+                  "RowType": "Row",
+                  "Cells": [
+                    {
+                      "Value": "2018-10-09T00:00:00",
+                      "Attributes": [
+                        {
+                          "Value": "1f3960ae-0537-4438-a4dd-76d785e6d7d8",
+                          "Id": "invoiceID"
+                        }
+                      ]
+                    },
+                    {
+                      "Value": "",
+                      "Attributes": [
+                        {
+                          "Value": "1f3960ae-0537-4438-a4dd-76d785e6d7d8",
+                          "Id": "invoiceID"
+                        }
+                      ]
+                    },
+                    {
+                      "Value": "2018-10-23T00:00:00",
+                      "Attributes": [
+                        {
+                          "Value": "1f3960ae-0537-4438-a4dd-76d785e6d7d8",
+                          "Id": "invoiceID"
+                        }
+                      ]
+                    },
+                    {
+                      "Value": "181 days overdue",
+                      "Attributes": [
+                        {
+                          "Value": "1f3960ae-0537-4438-a4dd-76d785e6d7d8",
+                          "Id": "invoiceID"
+                        }
+                      ]
+                    },
+                    {
+                      "Value": "250.00",
+                      "Attributes": [
+                        {
+                          "Value": "1f3960ae-0537-4438-a4dd-76d785e6d7d8",
+                          "Id": "invoiceID"
+                        }
+                      ]
+                    },
+                    {
+                      "Value": "0.00",
+                      "Attributes": [
+                        {
+                          "Value": "1f3960ae-0537-4438-a4dd-76d785e6d7d8",
+                          "Id": "invoiceID"
+                        }
+                      ]
+                    },
+                    {
+                      "Value": "0.00",
+                      "Attributes": [
+                        {
+                          "Value": "1f3960ae-0537-4438-a4dd-76d785e6d7d8",
+                          "Id": "invoiceID"
+                        }
+                      ]
+                    },
+                    {
+                      "Value": "250.00",
+                      "Attributes": [
+                        {
+                          "Value": "1f3960ae-0537-4438-a4dd-76d785e6d7d8",
+                          "Id": "invoiceID"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "RowType": "SummaryRow",
+                  "Cells": [
+                    {
+                      "Value": "Total"
+                    },
+                    {
+                      "Value": ""
+                    },
+                    {
+                      "Value": ""
+                    },
+                    {
+                      "Value": ""
+                    },
+                    {
+                      "Value": "250.00"
+                    },
+                    {
+                      "Value": "0.00"
+                    },
+                    {
+                      "Value": "0.00"
+                    },
+                    {
+                      "Value": "250.00"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "RowType": "Section",
+              "Title": "",
+              "Rows": [
+                {
+                  "RowType": "SummaryRow",
+                  "Cells": [
+                    {
+                      "Value": "Closing Balance"
+                    },
+                    {
+                      "Value": ""
+                    },
+                    {
+                      "Value": ""
+                    },
+                    {
+                      "Value": ""
+                    },
+                    {
+                      "Value": "250.00"
+                    },
+                    {
+                      "Value": "0.00"
+                    },
+                    {
+                      "Value": "0.00"
+                    },
+                    {
+                      "Value": "250.00"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "output": {
+    "reports": [
+      {
+        "ReportName": "Aged Payables By Contact",
+        "ReportType": "AgedPayablesByContact",
+        "ReportTitles": [
+          "Invoices",
+          "ABC",
+          "From 10 October 2017 to 22 April 2019",
+          "Showing payments to 22 April 2019"
+        ],
+        "ReportDate": "22 April 2019",
+        "UpdatedDateUTC": "/Date(1555971088085)/",
+        "Fields": [],
+        "Rows": [
+          {
+            "RowType": "Header",
+            "Cells": [
+              {
+                "Value": "Date"
+              },
+              {
+                "Value": "Reference"
+              },
+              {
+                "Value": "Due Date"
+              },
+              {
+                "Value": ""
+              },
+              {
+                "Value": "Total"
+              },
+              {
+                "Value": "Paid"
+              },
+              {
+                "Value": "Credited"
+              },
+              {
+                "Value": "Due"
+              }
+            ]
+          },
+          {
+            "RowType": "Section",
+            "Title": "",
+            "Rows": [
+              {
+                "RowType": "Row",
+                "Cells": [
+                  {
+                    "Value": "2017-10-10T00:00:00"
+                  },
+                  {
+                    "Value": "Opening Balance"
+                  },
+                  {
+                    "Value": ""
+                  },
+                  {
+                    "Value": ""
+                  },
+                  {
+                    "Value": ""
+                  },
+                  {
+                    "Value": ""
+                  },
+                  {
+                    "Value": ""
+                  },
+                  {
+                    "Value": "0.00"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "RowType": "Section",
+            "Title": "",
+            "Rows": [
+              {
+                "RowType": "Row",
+                "Cells": [
+                  {
+                    "Value": "2018-10-09T00:00:00",
+                    "Attributes": [
+                      {
+                        "Value": "1f3960ae-0537-4438-a4dd-76d785e6d7d8",
+                        "Id": "invoiceID"
+                      }
+                    ]
+                  },
+                  {
+                    "Value": "",
+                    "Attributes": [
+                      {
+                        "Value": "1f3960ae-0537-4438-a4dd-76d785e6d7d8",
+                        "Id": "invoiceID"
+                      }
+                    ]
+                  },
+                  {
+                    "Value": "2018-10-23T00:00:00",
+                    "Attributes": [
+                      {
+                        "Value": "1f3960ae-0537-4438-a4dd-76d785e6d7d8",
+                        "Id": "invoiceID"
+                      }
+                    ]
+                  },
+                  {
+                    "Value": "181 days overdue",
+                    "Attributes": [
+                      {
+                        "Value": "1f3960ae-0537-4438-a4dd-76d785e6d7d8",
+                        "Id": "invoiceID"
+                      }
+                    ]
+                  },
+                  {
+                    "Value": "250.00",
+                    "Attributes": [
+                      {
+                        "Value": "1f3960ae-0537-4438-a4dd-76d785e6d7d8",
+                        "Id": "invoiceID"
+                      }
+                    ]
+                  },
+                  {
+                    "Value": "0.00",
+                    "Attributes": [
+                      {
+                        "Value": "1f3960ae-0537-4438-a4dd-76d785e6d7d8",
+                        "Id": "invoiceID"
+                      }
+                    ]
+                  },
+                  {
+                    "Value": "0.00",
+                    "Attributes": [
+                      {
+                        "Value": "1f3960ae-0537-4438-a4dd-76d785e6d7d8",
+                        "Id": "invoiceID"
+                      }
+                    ]
+                  },
+                  {
+                    "Value": "250.00",
+                    "Attributes": [
+                      {
+                        "Value": "1f3960ae-0537-4438-a4dd-76d785e6d7d8",
+                        "Id": "invoiceID"
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "RowType": "SummaryRow",
+                "Cells": [
+                  {
+                    "Value": "Total"
+                  },
+                  {
+                    "Value": ""
+                  },
+                  {
+                    "Value": ""
+                  },
+                  {
+                    "Value": ""
+                  },
+                  {
+                    "Value": "250.00"
+                  },
+                  {
+                    "Value": "0.00"
+                  },
+                  {
+                    "Value": "0.00"
+                  },
+                  {
+                    "Value": "250.00"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "RowType": "Section",
+            "Title": "",
+            "Rows": [
+              {
+                "RowType": "SummaryRow",
+                "Cells": [
+                  {
+                    "Value": "Closing Balance"
+                  },
+                  {
+                    "Value": ""
+                  },
+                  {
+                    "Value": ""
+                  },
+                  {
+                    "Value": ""
+                  },
+                  {
+                    "Value": "250.00"
+                  },
+                  {
+                    "Value": "0.00"
+                  },
+                  {
+                    "Value": "0.00"
+                  },
+                  {
+                    "Value": "250.00"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,77 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "config": {
+    "region": "eu"
+  },
+  "input": {
+    "start_time": "exemple",
+    "configuration_ids": [
+      "exemple"
+    ]
+  },
+  "request": {
+    "method": "GET",
+    "path": "/alerts/incidents/stream",
+    "query": {
+      "startTime": "exemple",
+      "configurationIds": [
+        "exemple"
+      ]
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": [
+        {
+          "conditions": [
+            {
+              "description": "Alert Type Description",
+              "details": {},
+              "triggerId": 1000
+            }
+          ],
+          "configurationId": "9814a1fa-f0c6-408b-bf85-51dc3bc71ac7",
+          "happenedAtTime": "2019-06-13T19:08:25Z",
+          "incidentUrl": "https://cloud.samsara.com/o/1/fleet/workflows/123",
+          "isResolved": true,
+          "resolvedAtTime": "2019-06-13T19:08:25Z",
+          "updatedAtTime": "2019-06-13T19:08:25Z"
+        }
+      ],
+      "pagination": {
+        "endCursor": "MjkY",
+        "hasNextPage": true
+      }
+    }
+  },
+  "output": {
+    "stream": [
+      {
+        "conditions": [
+          {
+            "description": "Alert Type Description",
+            "details": {},
+            "triggerId": 1000
+          }
+        ],
+        "configurationId": "9814a1fa-f0c6-408b-bf85-51dc3bc71ac7",
+        "happenedAtTime": "2019-06-13T19:08:25Z",
+        "incidentUrl": "https://cloud.samsara.com/o/1/fleet/workflows/123",
+        "isResolved": true,
+        "resolvedAtTime": "2019-06-13T19:08:25Z",
+        "updatedAtTime": "2019-06-13T19:08:25Z"
+      }
+    ]
+  },
+  "next": {
+    "after": "MjkY"
+  }
+}

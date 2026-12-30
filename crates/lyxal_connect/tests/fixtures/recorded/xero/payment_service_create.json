@@ -1,0 +1,80 @@
+{
+  "connection": "oauth",
+  "scopes": [
+    "paymentservices"
+  ],
+  "input": {
+    "xero_tenant_id": "YOUR_XERO_TENANT_ID",
+    "payment_services": [
+      {
+        "PaymentServiceName": "PayUpNow",
+        "PaymentServiceUrl": "https://www.payupnow.com/",
+        "PayNowText": "Time To Pay"
+      }
+    ]
+  },
+  "request": {
+    "method": "PUT",
+    "path": "/api.xro/2.0/PaymentServices",
+    "query": {},
+    "body_json": {
+      "PaymentServices": [
+        {
+          "PaymentServiceName": "PayUpNow",
+          "PaymentServiceUrl": "https://www.payupnow.com/",
+          "PayNowText": "Time To Pay"
+        }
+      ]
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "xero-tenant-id": "YOUR_XERO_TENANT_ID",
+      "content-type": "application/json"
+    },
+    "headers_present": [
+      "idempotency-key"
+    ]
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "Id": "7ed8b3c0-2155-49ee-a583-f2dce6607dfb",
+      "Status": "OK",
+      "ProviderName": "Provider Name Example",
+      "DateTimeUTC": "/Date(1552488712813)/",
+      "PaymentServices": [
+        {
+          "PaymentServiceID": "54b3b4f6-0443-4fba-bcd1-61ec0c35ca55",
+          "PaymentServiceName": "PayUpNow",
+          "PaymentServiceUrl": "https://www.payupnow.com/",
+          "PaymentServiceType": "Custom",
+          "PayNowText": "Time To Pay",
+          "ValidationErrors": [
+            {
+              "Message": "Payment service could not be found"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "output": {
+    "payment_services": [
+      {
+        "PaymentServiceID": "54b3b4f6-0443-4fba-bcd1-61ec0c35ca55",
+        "PaymentServiceName": "PayUpNow",
+        "PaymentServiceUrl": "https://www.payupnow.com/",
+        "PaymentServiceType": "Custom",
+        "PayNowText": "Time To Pay",
+        "ValidationErrors": [
+          {
+            "Message": "Payment service could not be found"
+          }
+        ]
+      }
+    ]
+  }
+}

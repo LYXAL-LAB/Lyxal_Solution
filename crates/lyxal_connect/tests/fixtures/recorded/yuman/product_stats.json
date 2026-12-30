@@ -1,0 +1,71 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "aggregate": "sum",
+    "field": "total_cents",
+    "group_by": [
+      "created_at:month"
+    ],
+    "search": "Brussels, Belgium"
+  },
+  "request": {
+    "method": "POST",
+    "path": "/v1/products/stats",
+    "query": {},
+    "body_json": {
+      "aggregate": "sum",
+      "field": "total_cents",
+      "group_by": [
+        "created_at:month"
+      ],
+      "search": "Brussels, Belgium"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "aggregate": "sum",
+      "field": "total_cents",
+      "group_by": [
+        "status"
+      ],
+      "data": {
+        "Confirmed": 21081798,
+        "In progress": 318796,
+        "Paid": 47006647
+      },
+      "labels": {
+        "technician_id": {
+          "147": "Walter White",
+          "203": "Jesse Pinkman"
+        }
+      }
+    }
+  },
+  "output": {
+    "aggregate": "sum",
+    "field": "total_cents",
+    "group_by": [
+      "status"
+    ],
+    "data": {
+      "Confirmed": 21081798,
+      "In progress": 318796,
+      "Paid": 47006647
+    },
+    "labels": {
+      "technician_id": {
+        "147": "Walter White",
+        "203": "Jesse Pinkman"
+      }
+    }
+  }
+}

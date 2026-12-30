@@ -1,0 +1,69 @@
+{
+  "connection": "oauth",
+  "scopes": [],
+  "credentials": {
+    "parts": {
+      "subscription_key": "cle-abonnement-essai"
+    }
+  },
+  "config": {
+    "region": "fr"
+  },
+  "input": {
+    "organization_id": "11111111-2222-4333-8444-555555555555"
+  },
+  "request": {
+    "method": "POST",
+    "path": "/graphql",
+    "query": {},
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "x-api-key": "cle-abonnement-essai",
+      "content-type": "application/json",
+      "x-organizationid": "11111111-2222-4333-8444-555555555555"
+    },
+    "body_json": {
+      "query": "query LyxalOrganizationDetailGet {\n  organizationDetail {\n    edges {\n      node {\n        documentId\n        documentTypeId\n        vatNumber\n        nafApeCode\n        vatCriterion\n        currencyId\n        emailSubject\n        emailMessage\n        sendEmailCopy\n      }\n    }\n  }\n}",
+      "variables": {},
+      "operationName": "LyxalOrganizationDetailGet"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": {
+        "organizationDetail": {
+          "edges": [
+            {
+              "node": {
+                "documentId": "99999999-8888-4777-8666-555555555555",
+                "documentTypeId": "99999999-8888-4777-8666-555555555555",
+                "vatNumber": "EXEMPLE",
+                "nafApeCode": "EXEMPLE",
+                "vatCriterion": "EXEMPLE",
+                "currencyId": "99999999-8888-4777-8666-555555555555",
+                "emailSubject": "client@exemple.test",
+                "emailMessage": "client@exemple.test",
+                "sendEmailCopy": "client@exemple.test"
+              }
+            }
+          ]
+        }
+      }
+    }
+  },
+  "output": {
+    "documentId": "99999999-8888-4777-8666-555555555555",
+    "documentTypeId": "99999999-8888-4777-8666-555555555555",
+    "vatNumber": "EXEMPLE",
+    "nafApeCode": "EXEMPLE",
+    "vatCriterion": "EXEMPLE",
+    "currencyId": "99999999-8888-4777-8666-555555555555",
+    "emailSubject": "client@exemple.test",
+    "emailMessage": "client@exemple.test",
+    "sendEmailCopy": "client@exemple.test"
+  }
+}

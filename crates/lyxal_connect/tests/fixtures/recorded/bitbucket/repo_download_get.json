@@ -1,0 +1,48 @@
+{
+  "connection": "oauth",
+  "scopes": [
+    "repository"
+  ],
+  "input": {
+    "filename": "exemple",
+    "repo_slug": "exemple",
+    "workspace": "exemple"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/2.0/repositories/exemple/exemple/downloads/exemple",
+    "query": {},
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 302,
+    "headers": {
+      "location": "https://essai.bbuseruploads.s3.amazonaws.com/contenu/repo_download_get?cle=exemple"
+    },
+    "body": {}
+  },
+  "output": {
+    "size": 11,
+    "content_type": "application/octet-stream",
+    "content_base64": "IkJvbmpvdXIgISI="
+  },
+  "redirect": {
+    "request": {
+      "method": "GET",
+      "path": "/contenu/repo_download_get",
+      "query": {
+        "cle": "exemple"
+      },
+      "host": "essai.bbuseruploads.s3.amazonaws.com"
+    },
+    "response": {
+      "status": 200,
+      "headers": {
+        "content-type": "application/octet-stream"
+      },
+      "body": "Bonjour !"
+    }
+  }
+}

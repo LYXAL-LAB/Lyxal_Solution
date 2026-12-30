@@ -1029,28 +1029,6 @@
               }
             ],
             "required": true
-          },
-          "override_callback_uri": {
-            "pipeline": [
-              {
-                "rule": "required_string",
-                "options": {
-                  "min_length": 1,
-                  "max_length": 4096
-                }
-              }
-            ]
-          },
-          "verify_token": {
-            "pipeline": [
-              {
-                "rule": "required_string",
-                "options": {
-                  "min_length": 1,
-                  "max_length": 4096
-                }
-              }
-            ]
           }
         },
         "unknown_keys": "reject"
@@ -1064,12 +1042,6 @@
         ],
         "headers": {
           "user-agent": "input.user_agent"
-        },
-        "body": {
-          "json": {
-            "override_callback_uri": "input.override_callback_uri",
-            "verify_token": "input.verify_token"
-          }
         }
       },
       "errors": {

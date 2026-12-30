@@ -1,0 +1,100 @@
+{
+  "connection": "oauth",
+  "scopes": [
+    "account"
+  ],
+  "input": {
+    "workspace": "exemple"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/2.0/workspaces/exemple/permissions",
+    "query": {},
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "pagelen": 10,
+      "values": [
+        {
+          "permission": "owner",
+          "type": "workspace_membership",
+          "user": {
+            "type": "user",
+            "uuid": "{470c176d-3574-44ea-bb41-89e8638bcca4}",
+            "display_name": "Jane Doe"
+          },
+          "workspace": {
+            "type": "workspace",
+            "uuid": "{a15fb181-db1f-48f7-b41f-e1eff06929d6}",
+            "slug": "bbworkspace1",
+            "name": "Atlassian Bitbucket"
+          }
+        },
+        {
+          "permission": "member",
+          "type": "workspace_membership",
+          "user": {
+            "type": "user",
+            "nickname": "seanaty",
+            "display_name": "Sean Conaty",
+            "uuid": "{504c3b62-8120-4f0c-a7bc-87800b9d6f70}"
+          },
+          "workspace": {
+            "type": "workspace",
+            "uuid": "{a15fb181-db1f-48f7-b41f-e1eff06929d6}",
+            "slug": "bbworkspace1",
+            "name": "Atlassian Bitbucket"
+          }
+        }
+      ],
+      "page": 1,
+      "size": 2,
+      "next": "https://api.bitbucket.org/2.0/page-2"
+    }
+  },
+  "output": {
+    "permissions": [
+      {
+        "permission": "owner",
+        "type": "workspace_membership",
+        "user": {
+          "type": "user",
+          "uuid": "{470c176d-3574-44ea-bb41-89e8638bcca4}",
+          "display_name": "Jane Doe"
+        },
+        "workspace": {
+          "type": "workspace",
+          "uuid": "{a15fb181-db1f-48f7-b41f-e1eff06929d6}",
+          "slug": "bbworkspace1",
+          "name": "Atlassian Bitbucket"
+        }
+      },
+      {
+        "permission": "member",
+        "type": "workspace_membership",
+        "user": {
+          "type": "user",
+          "nickname": "seanaty",
+          "display_name": "Sean Conaty",
+          "uuid": "{504c3b62-8120-4f0c-a7bc-87800b9d6f70}"
+        },
+        "workspace": {
+          "type": "workspace",
+          "uuid": "{a15fb181-db1f-48f7-b41f-e1eff06929d6}",
+          "slug": "bbworkspace1",
+          "name": "Atlassian Bitbucket"
+        }
+      }
+    ]
+  },
+  "next": {
+    "url": "https://api.bitbucket.org/2.0/page-2"
+  }
+}

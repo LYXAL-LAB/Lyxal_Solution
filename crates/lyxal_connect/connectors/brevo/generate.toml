@@ -227,6 +227,7 @@ en = "Transactional WhatsApp"
 "POST /corporate/subAccount/key" = "rend une clé d'API de sous-compte en clair : un secret ne passe jamais par la sortie d'une opération (lyxal_secrets)"
 "POST /corporate/ssoToken" = "rend un jeton de connexion unique (SSO) à l'interface de Brevo : secret de session, jamais par la sortie d'une opération"
 "POST /corporate/subAccount/ssoToken" = "rend un jeton de connexion unique (SSO) à l'interface d'un sous-compte : secret de session, jamais par la sortie d'une opération"
+"PUT /senders/{senderId}/validate" = "demande un code à usage unique, preuve d'identité de la personne : à saisir chez le fournisseur, jamais par une opération"
 
 # Moyen écrit à la main (plan §7.4) : clé d'API dans l'en-tête api-key. La clé de partenaire
 # (partner-key, facultative, revendeurs Brevo) n'est pas offerte.
@@ -543,7 +544,6 @@ sender_ip_list = "Lister les adresses IP dédiées du compte"
 sender_update = "Modifier un expéditeur"
 sender_delete = "Supprimer un expéditeur"
 sender_ip_list_for_sender = "Lister les adresses IP dédiées d'un expéditeur"
-sender_validate = "Valider un expéditeur par code à usage unique"
 sms_campaign_list = "Lister les campagnes SMS"
 sms_campaign_create = "Créer une campagne SMS"
 sms_campaign_get = "Lire une campagne SMS"
@@ -619,6 +619,13 @@ whatsapp_campaign_get = "Lire une campagne WhatsApp"
 whatsapp_campaign_update = "Modifier une campagne WhatsApp"
 whatsapp_campaign_delete = "Supprimer une campagne WhatsApp"
 
+# Un secret ne passe jamais par une opération déclarée (lot P5, CONNECTORS.md §11.2)
+[inputs.body_omitted]
+"POST /feeds" = ["authType", "username", "password", "token", "headers"]
+"PUT /feeds/{uuid}" = ["authType", "username", "password", "token", "headers"]
+"POST /webhooks" = ["auth", "headers"]
+"PUT /webhooks/{webhookId}" = ["auth", "headers"]
+
 # Secrets rendus par les réponses (lot F4, CONNECTORS.md §11.2) : retirés par Rust avant toute
 # fonction, ou acceptés avec leur raison
 [secrets]
@@ -630,6 +637,9 @@ webhook_list = ["token", "password", "/webhooks/*/headers/*/value"]
 
 [secrets.exceptions]
 api_keys = "nom d'une permission (accès aux clés d'API), jamais une clé"
+
+[secrets.inputs]
+"inbound_attachment_download:download_token" = "référence d'une pièce jointe reçue, rendue par la lecture de l'événement : sans effet sans la clé du compte"
 
 # --- Noms stables : table tenue par generate.py (dernière table du fichier) ---
 [names]
@@ -933,7 +943,6 @@ api_keys = "nom d'une permission (accès aux clés d'API), jamais une clé"
 "PUT /organization/user/invitation/{action}/{email}" = "organization_user_invitation_update"
 "PUT /senders/domains/{domainName}/authenticate" = "sender_domain_authenticate"
 "PUT /senders/{senderId}" = "sender_update"
-"PUT /senders/{senderId}/validate" = "sender_validate"
 "PUT /smsCampaigns/{campaignId}" = "sms_campaign_update"
 "PUT /smsCampaigns/{campaignId}/status" = "sms_campaign_status_update"
 "PUT /smtp/template/user-templates/{templateId}" = "smtp_template_user_template_update"

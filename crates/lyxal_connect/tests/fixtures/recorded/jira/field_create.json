@@ -1,0 +1,38 @@
+{
+  "connection": "oauth",
+  "scopes": [
+    "manage:jira-configuration"
+  ],
+  "config": {
+    "cloud_id": "0b2a4c1e-0000-4000-8000-000000000001"
+  },
+  "input": {
+    "description": "Custom field for picking groups",
+    "name": "New custom field",
+    "searcher_key": "com.atlassian.jira.plugin.system.customfieldtypes:grouppickersearcher",
+    "type": "com.atlassian.jira.plugin.system.customfieldtypes:grouppicker"
+  },
+  "request": {
+    "method": "POST",
+    "path": "/ex/jira/0b2a4c1e-0000-4000-8000-000000000001/rest/api/3/field",
+    "query": {},
+    "body_json": {
+      "description": "Custom field for picking groups",
+      "name": "New custom field",
+      "searcherKey": "com.atlassian.jira.plugin.system.customfieldtypes:grouppickersearcher",
+      "type": "com.atlassian.jira.plugin.system.customfieldtypes:grouppicker"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 201,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": "{\"clauseNames\":[\"cf[10101]\",\"New custom field\"],\"custom\":true,\"id\":\"customfield_10101\",\"key\":\"customfield_10101\",\"name\":\"New custom field\",\"navigable\":true,\"orderable\":true,\"schema\":{\"custom\":\"com.atlassian.jira.plugin.system.customfieldtypes:project\",\"customId\":10101,\"type\":\"project\"},\"searchable\":true,\"untranslatedName\":\"New custom field\"}"
+  },
+  "output": "{\"clauseNames\":[\"cf[10101]\",\"New custom field\"],\"custom\":true,\"id\":\"customfield_10101\",\"key\":\"customfield_10101\",\"name\":\"New custom field\",\"navigable\":true,\"orderable\":true,\"schema\":{\"custom\":\"com.atlassian.jira.plugin.system.customfieldtypes:project\",\"customId\":10101,\"type\":\"project\"},\"searchable\":true,\"untranslatedName\":\"New custom field\"}"
+}

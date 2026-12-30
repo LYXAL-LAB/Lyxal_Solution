@@ -1,0 +1,82 @@
+{
+  "connection": "oauth",
+  "scopes": [
+    "repository:admin"
+  ],
+  "input": {
+    "repo_slug": "exemple",
+    "workspace": "exemple"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/2.0/repositories/exemple/exemple/branch-restrictions",
+    "query": {},
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "size": 1,
+      "page": 1,
+      "pagelen": 1,
+      "next": "https://exemple.test/a",
+      "previous": "https://exemple.test/a",
+      "values": [
+        {
+          "type": "exemple",
+          "links": {
+            "self": {}
+          },
+          "id": 1,
+          "kind": "push",
+          "branch_match_kind": "branching_model",
+          "branch_type": "feature",
+          "pattern": "exemple",
+          "pipelines_source_branches": [
+            "exemple"
+          ],
+          "value": 1,
+          "users": [
+            {}
+          ],
+          "groups": [
+            {}
+          ]
+        }
+      ]
+    }
+  },
+  "output": {
+    "branch_restrictions": [
+      {
+        "type": "exemple",
+        "links": {
+          "self": {}
+        },
+        "id": 1,
+        "kind": "push",
+        "branch_match_kind": "branching_model",
+        "branch_type": "feature",
+        "pattern": "exemple",
+        "pipelines_source_branches": [
+          "exemple"
+        ],
+        "value": 1,
+        "users": [
+          {}
+        ],
+        "groups": [
+          {}
+        ]
+      }
+    ]
+  },
+  "next": {
+    "url": "https://exemple.test/a"
+  }
+}

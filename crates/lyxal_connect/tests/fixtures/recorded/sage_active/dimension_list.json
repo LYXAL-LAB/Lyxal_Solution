@@ -1,0 +1,93 @@
+{
+  "connection": "oauth",
+  "scopes": [],
+  "credentials": {
+    "parts": {
+      "subscription_key": "cle-abonnement-essai"
+    }
+  },
+  "config": {
+    "region": "fr"
+  },
+  "input": {
+    "organization_id": "11111111-2222-4333-8444-555555555555"
+  },
+  "request": {
+    "method": "POST",
+    "path": "/graphql",
+    "query": {},
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "x-api-key": "cle-abonnement-essai",
+      "content-type": "application/json",
+      "x-organizationid": "11111111-2222-4333-8444-555555555555"
+    },
+    "body_json": {
+      "query": "query LyxalDimensionList($first: Int, $after: String) {\n  dimensions(first: $first, after: $after) {\n    edges {\n      node {\n        id\n        code\n        name\n        description\n        isActive\n        creationDate\n        modificationDate\n        dimensionTags {\n          id\n          tagCode\n          name\n          isActive\n        }\n      }\n    }\n    pageInfo {\n      hasNextPage\n      endCursor\n    }\n  }\n}",
+      "variables": {
+        "first": 100
+      },
+      "operationName": "LyxalDimensionList"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": {
+        "dimensions": {
+          "edges": [
+            {
+              "node": {
+                "id": "99999999-8888-4777-8666-555555555555",
+                "code": "EXEMPLE",
+                "name": "EXEMPLE",
+                "description": "EXEMPLE",
+                "isActive": false,
+                "creationDate": "2026-01-31T00:00:00.000Z",
+                "modificationDate": "2026-01-31T00:00:00.000Z",
+                "dimensionTags": [
+                  {
+                    "id": "99999999-8888-4777-8666-555555555555",
+                    "tagCode": "EXEMPLE",
+                    "name": "EXEMPLE",
+                    "isActive": false
+                  }
+                ]
+              }
+            }
+          ],
+          "pageInfo": {
+            "hasNextPage": false,
+            "endCursor": "curseur-exemple"
+          }
+        }
+      }
+    }
+  },
+  "output": {
+    "dimensions": [
+      {
+        "node": {
+          "id": "99999999-8888-4777-8666-555555555555",
+          "code": "EXEMPLE",
+          "name": "EXEMPLE",
+          "description": "EXEMPLE",
+          "isActive": false,
+          "creationDate": "2026-01-31T00:00:00.000Z",
+          "modificationDate": "2026-01-31T00:00:00.000Z",
+          "dimensionTags": [
+            {
+              "id": "99999999-8888-4777-8666-555555555555",
+              "tagCode": "EXEMPLE",
+              "name": "EXEMPLE",
+              "isActive": false
+            }
+          ]
+        }
+      }
+    ]
+  }
+}

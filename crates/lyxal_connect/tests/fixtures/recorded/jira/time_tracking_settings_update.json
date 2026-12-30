@@ -1,0 +1,38 @@
+{
+  "connection": "oauth",
+  "scopes": [
+    "manage:jira-configuration"
+  ],
+  "config": {
+    "cloud_id": "0b2a4c1e-0000-4000-8000-000000000001"
+  },
+  "input": {
+    "default_unit": "hour",
+    "time_format": "pretty",
+    "working_days_per_week": 5.5,
+    "working_hours_per_day": 7.6
+  },
+  "request": {
+    "method": "PUT",
+    "path": "/ex/jira/0b2a4c1e-0000-4000-8000-000000000001/rest/api/3/configuration/timetracking/options",
+    "query": {},
+    "body_json": {
+      "defaultUnit": "hour",
+      "timeFormat": "pretty",
+      "workingDaysPerWeek": 5.5,
+      "workingHoursPerDay": 7.6
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": "{\"defaultUnit\":\"hour\",\"timeFormat\":\"pretty\",\"workingDaysPerWeek\":5.5,\"workingHoursPerDay\":7.6}"
+  },
+  "output": "{\"defaultUnit\":\"hour\",\"timeFormat\":\"pretty\",\"workingDaysPerWeek\":5.5,\"workingHoursPerDay\":7.6}"
+}

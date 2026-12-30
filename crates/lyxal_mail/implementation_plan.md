@@ -1187,7 +1187,7 @@ SurrealDB : `REFERENCE` et conflit de transaction utilisés ; compteurs de place
 
 # Sous-lot 12f — identités et envoi JMAP
 
-> **À valider par le CTO.** Aucun code avant la validation. Écarts au plan général (§8, §10, §11) en F7.
+> **Validé par le CTO le 2026-12-30 (délégation)**, décisions F-1 à F-9 comprises. Écarts au plan général (§8, §10, §11) en F7.
 
 ## F1. Objet
 

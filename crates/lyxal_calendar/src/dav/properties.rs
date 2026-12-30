@@ -6,7 +6,7 @@ use super::CONTENT_TYPE;
 use crate::models::{
     Calendar, CalendarCreateParams, CalendarUpdateParams, ExpectedEntry, StoredProperty,
 };
-use crate::object::MAX_ATTENDEES;
+use crate::object::{zone_name, MAX_ATTENDEES};
 use jiff::Timestamp;
 use lyxal_dav::{
     ical::{write_calendar, ComponentDraft},
@@ -445,15 +445,6 @@ impl Asked {
             })
         });
         refused.collect()
-    }
-}
-
-/// Nom de la base IANA.
-fn zone_name(zone: &Zone) -> Option<String> {
-    match zone {
-        Zone::Utc => Some("UTC".to_string()),
-        Zone::Iana(zone) => zone.iana_name().map(str::to_string),
-        _ => None,
     }
 }
 

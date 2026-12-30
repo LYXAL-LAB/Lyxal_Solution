@@ -5,7 +5,9 @@
 
 mod access;
 mod collection;
+mod import;
 mod object;
+mod reminder;
 mod schedule;
 mod settings;
 mod types;
@@ -19,11 +21,26 @@ pub use collection::{
     CalendarHomeParams, CalendarListParams, CalendarPage, CalendarSummary, CalendarTransferParams,
     CalendarTransferred, CalendarUpdateParams, ExpectedEntry, StoredProperty,
 };
+pub use import::{
+    Elsewhere, Import, ImportCounts, ImportGetParams, ImportIssue, ImportOpenParams, ImportOpened,
+    ImportOptions, ImportState, OnDuplicate,
+};
+pub(crate) use import::{
+    ImportAction, ImportItem, ImportPlan, ImportPlanItem, ImportPlanParams, ImportPlanned,
+    ImportProgressParams, ImportPutParams, ImportWritten,
+};
 pub use object::{
     CalendarChange, CalendarChanges, CalendarObject, ChangesParams, ObjectDeleted, ObjectGetParams,
     ObjectListParams, ObjectMoveParams, ObjectPage, ObjectWritten, PersonRef,
 };
-pub(crate) use object::{FoundObject, FoundObjects, ObjectDeleteParams, ObjectPutParams};
+pub(crate) use object::{
+    FoundObject, FoundObjects, ObjectDeleteParams, ObjectPutParams, SettledProposals,
+};
+pub(crate) use reminder::{
+    AlarmClaimParams, AlarmCommitParams, AlarmCommitted, AlarmFailParams, AlarmFailed, AlarmPage,
+    AlarmPageParams, ClaimedAlarm, ClaimedAlarms, FiredAlarm, RemindedPerson,
+};
+pub use reminder::{RemindersSet, RemindersSetParams};
 pub(crate) use schedule::{
     BusyAvailability, BusyAvailabilityParams, BusyPeople, BusyPeopleParams, BusyTexts,
     BusyTextsParams, ClaimedMessage, Colleague, FailedMeeting, FailedMessage, InboxGetParams,

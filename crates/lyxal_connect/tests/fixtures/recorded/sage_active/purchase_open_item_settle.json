@@ -1,0 +1,82 @@
+{
+  "connection": "oauth",
+  "scopes": [],
+  "credentials": {
+    "parts": {
+      "subscription_key": "cle-abonnement-essai"
+    }
+  },
+  "config": {
+    "region": "fr"
+  },
+  "input": {
+    "organization_id": "11111111-2222-4333-8444-555555555555",
+    "entry_date": "2026-01-31",
+    "payment_method_id": "99999999-8888-4777-8666-555555555555",
+    "description": "Exemple",
+    "document_number": "Exemple",
+    "third_party_id": "99999999-8888-4777-8666-555555555555",
+    "purchase_open_item_linkage_paid_amounts": [
+      {
+        "openItemId": "99999999-8888-4777-8666-555555555555",
+        "paidAmount": 500
+      },
+      {
+        "openItemId": "99999999-8888-4777-8666-555555555555",
+        "paidAmount": 792
+      }
+    ]
+  },
+  "request": {
+    "method": "POST",
+    "path": "/graphql",
+    "query": {},
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "x-api-key": "cle-abonnement-essai",
+      "content-type": "application/json",
+      "x-organizationid": "11111111-2222-4333-8444-555555555555"
+    },
+    "body_json": {
+      "query": "mutation LyxalPurchaseOpenItemSettle($input: PurchaseOpenItemSettlementGLDtoInput!) {\n  purchaseOpenItemSettlement(input: $input) {\n    accountingEntryId\n    accountingEntryNumber\n  }\n}",
+      "variables": {
+        "input": {
+          "entryDate": "2026-01-31",
+          "paymentMethodId": "99999999-8888-4777-8666-555555555555",
+          "description": "Exemple",
+          "documentNumber": "Exemple",
+          "thirdPartyId": "99999999-8888-4777-8666-555555555555",
+          "purchaseOpenItemLinkagePaidAmounts": [
+            {
+              "openItemId": "99999999-8888-4777-8666-555555555555",
+              "paidAmount": 500
+            },
+            {
+              "openItemId": "99999999-8888-4777-8666-555555555555",
+              "paidAmount": 792
+            }
+          ]
+        }
+      },
+      "operationName": "LyxalPurchaseOpenItemSettle"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": {
+        "purchaseOpenItemSettlement": {
+          "accountingEntryId": "99999999-8888-4777-8666-555555555555",
+          "accountingEntryNumber": "EXEMPLE"
+        }
+      }
+    }
+  },
+  "output": {
+    "accountingEntryId": "99999999-8888-4777-8666-555555555555",
+    "accountingEntryNumber": "EXEMPLE"
+  }
+}

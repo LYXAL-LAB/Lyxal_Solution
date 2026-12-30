@@ -1,0 +1,50 @@
+{
+  "connection": "oauth",
+  "scopes": [
+    "read:jira-work"
+  ],
+  "config": {
+    "cloud_id": "0b2a4c1e-0000-4000-8000-000000000001"
+  },
+  "input": {
+    "permissions": [
+      "exemple"
+    ]
+  },
+  "request": {
+    "method": "POST",
+    "path": "/ex/jira/0b2a4c1e-0000-4000-8000-000000000001/rest/api/3/permissions/project",
+    "query": {},
+    "body_json": {
+      "permissions": [
+        "exemple"
+      ]
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "projects": [
+        {
+          "id": 1,
+          "key": "exemple"
+        }
+      ]
+    }
+  },
+  "output": {
+    "projects": [
+      {
+        "id": 1,
+        "key": "exemple"
+      }
+    ]
+  }
+}

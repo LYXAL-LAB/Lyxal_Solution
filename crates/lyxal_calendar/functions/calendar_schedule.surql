@@ -169,10 +169,11 @@ DEFINE FUNCTION OVERWRITE fn::calendar_write_check($v: any) -> object {
         starts_at: { checks: [|$x: any| fn::validation_datetime($x, NONE, NONE)], required: true },
         ends_at: { checks: [|$x: any| fn::validation_datetime($x, NONE, NONE)], required: true },
         recurring: { checks: [|$x: any| fn::validation_boolean($x)], required: true },
+        alarm: { checks: [|$x: any| fn::validation_boolean($x)], default: false },
         content: { checks: [|$x: any| fn::validation_bytes($x, 1, 1114112)], required: true },
         sealed_key: { checks: [|$x: any| fn::validation_required_string($x, 8, 1024), |$x: any| fn::validation_starts_with($x, ["enc:v2:"], true, false)], required: true }
     }, "reject");
-} COMMENT "Interne : contrôle d'un objet écrit par le worker ({ collection, seq (numéro lu ; absent : objet nouveau), answers, object, uid, component, size, starts_at, ends_at, recurring, content, sealed_key })";
+} COMMENT "Interne : contrôle d'un objet écrit par le worker ({ collection, seq (numéro lu ; absent : objet nouveau), answers, object, uid, component, size, starts_at, ends_at, recurring, alarm, content, sealed_key })";
 
 DEFINE FUNCTION OVERWRITE fn::calendar_proposal_check($v: any) -> object {
     RETURN fn::validation_fields_execute($v, {
@@ -215,11 +216,11 @@ DEFINE FUNCTION OVERWRITE fn::calendar_schedule_apply($params: object) {
         LET $meeting = (SELECT seq, collection.owner AS owner FROM ONLY $proposal.object);
         IF $meeting == NONE OR $meeting.seq != $proposal.seq OR $meeting.owner != $message.recipient { RETURN fn::error_result("CALENDAR_CHANGED", $p.language, {}); };
         -- La dernière proposition d'un invité remplace la précédente
-        fn::calendar_proposals_close($proposal.object, [$message.sender], { at: $proposal.instance });
+        fn::calendar_proposals_close($proposal.object, [$message.sender], [$proposal.instance]);
     };
     UPDATE $message.id SET state = "delivered", lease = NONE, reason = NONE, object = $proposal.object, instance = $proposal.instance;
     RETURN fn::result_ok({ stored: $write IS NOT NONE });
-} COMMENT "Conclut un message réservé ({ message, lease, write, proposal }) : l'objet du destinataire et la remise dans la même transaction. write : { collection, seq (numéro lu ; absent : objet nouveau), answers (rien que des réponses d'invités : le Schedule-Tag reste), object, uid, component, size, starts_at, ends_at, recurring, content, sealed_key }, absent si le message ne change rien. proposal (fn::calendar_proposal_check) : réunion que vise une contre-proposition ; elle remplace la précédente du même invité pour la même occurrence. CALENDAR_CHANGED : relire et recommencer ; CALENDAR_MESSAGE_NOT_FOUND : bail perdu. Droit : calendar.worker";
+} COMMENT "Conclut un message réservé ({ message, lease, write, proposal }) : l'objet du destinataire et la remise dans la même transaction. write : { collection, seq (numéro lu ; absent : objet nouveau), answers (rien que des réponses d'invités : le Schedule-Tag reste), object, uid, component, size, starts_at, ends_at, recurring, alarm, content, sealed_key }, absent si le message ne change rien. proposal (fn::calendar_proposal_check) : réunion que vise une contre-proposition ; elle remplace la précédente du même invité pour la même occurrence. CALENDAR_CHANGED : relire et recommencer ; CALENDAR_MESSAGE_NOT_FOUND : bail perdu. Droit : calendar.worker";
 
 DEFINE FUNCTION OVERWRITE fn::calendar_retry_delay($attempts: int) -> duration {
     RETURN duration::from_secs(math::min([3600, 10 * math::pow(2, math::max([0, math::min([$attempts, 12]) - 1]))]));

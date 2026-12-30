@@ -351,8 +351,38 @@ def rewrite_refs(node, old: str, new: str):
     return node
 
 
-def swagger_to_openapi(spec: dict) -> dict:
-    """Conversion d'une description Swagger 2.0 en OpenAPI 3.0 (ce que le générateur lit)."""
+def bracket_schema(form: dict, required: list) -> dict:
+    """Schéma JSON d'un formulaire aux noms à crochets (écriture de Grape, Mapotempo, lot P6) :
+    `ids[]` liste, `planning[ref]` objet, `quantities[][quantity]` liste d'objets. Le champ d'un
+    élément de liste est décrit comme une liste de ses valeurs (`quantities[][quantity]`, type
+    `array`) : son type est celui de `items`. Un fichier (type `file`) n'a pas de forme JSON : non
+    repris."""
+    root: dict = {"type": "object", "properties": {}, "required": []}
+    for name, schema in form.items():
+        if schema.get("type") == "file":
+            continue
+        tokens = [name.split("[", 1)[0], *re.findall(r"\[([^\]]*)\]", name)]
+        if tokens[-1] == "":
+            tokens.pop()
+        elif "" in tokens and schema.get("type") == "array":
+            schema = {**schema["items"], **({"description": schema["description"]} if "description" in schema else {})}
+        node = root
+        for index, token in enumerate(tokens[:-1]):
+            if token == "":
+                continue
+            repeated = tokens[index + 1] == ""
+            child = node["properties"].setdefault(token, {"type": "array", "items": {"type": "object", "properties": {}, "required": []}} if repeated else {"type": "object", "properties": {}, "required": []})
+            node = child["items"] if repeated else child
+        node["properties"][tokens[-1]] = schema
+        if name in required:
+            node["required"].append(tokens[-1])
+    return root
+
+
+def swagger_to_openapi(spec: dict, form_json: bool = False) -> dict:
+    """Conversion d'une description Swagger 2.0 en OpenAPI 3.0 (ce que le générateur lit). Avec
+    `form_json` ([source] form_json : service qui accepte aussi du JSON), les champs de formulaire
+    deviennent un corps JSON (`bracket_schema`) ; ceux d'un `GET`, des paramètres de requête."""
     spec = rewrite_refs(copy.deepcopy(spec), "#/definitions/", "#/components/schemas/")
     spec = rewrite_refs(spec, "#/parameters/", "#/components/parameters/")
     spec = rewrite_refs(spec, "#/responses/", "#/components/responses/")
@@ -408,10 +438,12 @@ def swagger_to_openapi(spec: dict) -> dict:
         if parameter.get("in") == "query" and parameter.get("type") == "array" and parameter.get("collectionFormat", "csv") in ("csv", "multi"):
             # Liste en paramètre de requête : « a,b » dans un seul paramètre (csv, défaut de
             # Swagger 2.0 ; lu en texte à virgules avec [inputs] comma_lists) ou répétée (multi)
-            converted["style"], converted["explode"] = "form", parameter.get("collectionFormat") == "multi"
+            # ; un nom qui finit par « [] » (Grape) est toujours répété
+            repeated = parameter.get("collectionFormat", "multi" if parameter["name"].endswith("[]") else "csv") == "multi"
+            converted["style"], converted["explode"] = "form", repeated
         return converted
 
-    def operation(item: dict, shared: list) -> dict:
+    def operation(item: dict, shared: list, method: str) -> dict:
         out = {k: v for k, v in item.items() if k not in ("parameters", "responses", "consumes", "produces")}
         parameters, form, body = [], {}, None
         types = item.get("consumes") or consumes
@@ -419,6 +451,8 @@ def swagger_to_openapi(spec: dict) -> dict:
             where = parameter.get("in")
             if where == "body":
                 body = {"content": {types[0]: {"schema": parameter.get("schema", {})}}, "required": bool(parameter.get("required"))}
+            elif where == "formData" and form_json and method == "get":
+                parameters.append(plain({**parameter, "in": "query"}))
             elif where == "formData":
                 form[parameter["name"]] = {k: v for k, v in parameter.items() if k not in ("in", "name", "required")}
                 if parameter.get("required"):
@@ -427,8 +461,14 @@ def swagger_to_openapi(spec: dict) -> dict:
                 parameters.append(plain(parameter))
         if form:
             required = form.pop("__required", [])
-            media = "multipart/form-data" if "multipart/form-data" in types or any(v.get("type") == "file" for v in form.values()) else "application/x-www-form-urlencoded"
-            body = {"content": {media: {"schema": {"type": "object", "properties": form, "required": required}}}}
+            if form_json:
+                if not any(t.split(";")[0].strip() == "application/json" for t in types):
+                    raise GenerateError("[source] form_json : opération qui n'accepte pas de JSON")
+                schema = bracket_schema(form, required)
+                body = {"content": {"application/json": {"schema": schema}}} if schema["properties"] else None
+            else:
+                media = "multipart/form-data" if "multipart/form-data" in types or any(v.get("type") == "file" for v in form.values()) else "application/x-www-form-urlencoded"
+                body = {"content": {media: {"schema": {"type": "object", "properties": form, "required": required}}}}
         if parameters:
             out["parameters"] = parameters
         if body:
@@ -439,7 +479,7 @@ def swagger_to_openapi(spec: dict) -> dict:
     paths = {}
     for path, item in (spec.get("paths") or {}).items():
         shared = item.get("parameters", [])
-        paths[path] = {m: operation(item[m], shared) for m in METHODS + OTHER_METHODS if m in item}
+        paths[path] = {m: operation(item[m], shared, m) for m in METHODS + OTHER_METHODS if m in item}
     components = {
         "schemas": spec.get("definitions", {}),
         "securitySchemes": schemes,
@@ -458,6 +498,56 @@ def swagger_to_openapi(spec: dict) -> dict:
         # Absent, il reste absent : une liste vide voudrait dire « sans authentification ».
         converted["security"] = spec["security"]
     return converted
+
+
+def hybrid_to_swagger(document: dict) -> dict:
+    """Description qui s'annonce OpenAPI 3.x mais garde la forme de Swagger 2.0 (Yuman, lot P6 :
+    `host`, `basePath`, corps en paramètre `in: body`, réponses en `schema`, objets communs rangés
+    sous `components`) : ramenée à Swagger 2.0. Six écritures fausses sont corrigées : `items` en
+    liste d'un seul schéma ; type `float`, lu `number` ; paramètre de chemin de type `object`, dont
+    le type est celui de son exemple (`12` : entier) ; nom d'un paramètre de chemin qui ne diffère
+    du chemin que par la casse (`ID` pour `{id}`) ; paramètre de chemin oublié par une méthode et
+    déclaré par une autre du même chemin (sinon ajouté sans type, donc lu comme un texte) ;
+    corps déclaré par un `GET`, jamais envoyé."""
+    out = {k: v for k, v in copy.deepcopy(document).items() if k not in ("openapi", "components")}
+    common = copy.deepcopy(document.get("components") or {})
+    out["swagger"] = "2.0"
+    for source, target in (("schemas", "definitions"), ("parameters", "parameters"), ("responses", "responses")):
+        out[target] = common.get(source) or {}
+
+    def repair(value):
+        if isinstance(value, list):
+            return [repair(v) for v in value]
+        if not isinstance(value, dict):
+            return value
+        if isinstance(value.get("items"), list) and len(value["items"]) == 1 and value.get("type") == "array":
+            value = {**value, "items": value["items"][0]}
+        if value.get("in") == "path" and value.get("type") == "object" and isinstance(value.get("example"), (int, str)):
+            value = {**value, "type": "string" if isinstance(value["example"], str) else "integer"}
+        if value.get("type") == "float":
+            value = {**value, "type": "number"}
+        return {k: repair(v) for k, v in value.items()}
+
+    out = repair(out)
+    for path, item in out["paths"].items():
+        names = {n.lower(): n for n in re.findall(r"\{([^}]+)\}", path)}
+        operations = [operation for method, operation in item.items() if method in METHODS]
+        known: dict[str, dict] = {}
+        for operation in operations:
+            listed = []
+            for parameter in operation.get("parameters") or []:
+                if parameter.get("in") == "body" and operation is item.get("get"):
+                    continue
+                shared = out["parameters"].get(parameter.get("$ref", "").rsplit("/", 1)[-1], parameter)
+                if shared.get("in") == "path":
+                    parameter = {**shared, "name": names.get(shared["name"].lower(), shared["name"])}
+                    known.setdefault(parameter["name"], parameter)
+                listed.append(parameter)
+            operation["parameters"] = listed
+        for operation in operations:
+            declared = {p.get("name") for p in operation["parameters"] if p.get("in") == "path"}
+            operation["parameters"] += [known.get(n, {"name": n, "in": "path", "required": True}) for n in names.values() if n not in declared]
+    return out
 
 
 def read_spec(path: Path, settings: dict | None = None) -> tuple[dict, str]:
@@ -483,8 +573,10 @@ def read_spec(path: Path, settings: dict | None = None) -> tuple[dict, str]:
     if document.get("kind") == "discovery#restDescription":
         return discovery_to_openapi(document), f"Google Discovery {document.get('id', '?')}"
     if str(document.get("swagger", "")).startswith("2."):
-        return swagger_to_openapi(document), "Swagger 2.0 (converti)"
+        return swagger_to_openapi(document, bool((settings.get("source") or {}).get("form_json"))), "Swagger 2.0 (converti)"
     version = openapi_version(document)
+    if version and "host" in document and "servers" not in document:
+        return swagger_to_openapi(hybrid_to_swagger(document)), f"OpenAPI {version} à la forme de Swagger 2.0 (converti)"
     if version is None:
         raise GenerateError("description : OpenAPI 3.0 à 3.2, Swagger 2.0, GraphQL, Google Discovery ou Dropbox Stone attendu")
     return document, f"OpenAPI {version}"
@@ -3708,7 +3800,7 @@ class Generator:
         # champs retirés d'une opération (noms ou pointeurs), champs que la description ne dit pas
         # (retirés partout où la réponse porte le champ témoin donné), exceptions avec leur raison
         secrets = settings.get("secrets") or {}
-        unknown = sorted(set(secrets) - {"redact", "operations", "undeclared", "exceptions"})
+        unknown = sorted(set(secrets) - {"redact", "operations", "undeclared", "exceptions", "inputs"})
         if unknown:
             raise GenerateError(f"[secrets] : clés inconnues : {', '.join(unknown)}")
         self.secret_redact: list[str] = secrets.get("redact", [])
@@ -3719,6 +3811,8 @@ class Generator:
                 raise GenerateError("[secrets] redact et [secrets.operations] : listes non vides de noms de propriétés (ou de pointeurs, par opération)")
         try:
             self.secret_exceptions: dict[str, str] = secret_names.exceptions_of(settings)
+            # Entrées au nom secret acceptées avec leur raison (lot P5)
+            self.secret_inputs: dict[str, str] = secret_names.exceptions_of(settings, "inputs")
         except ValueError as error:
             raise GenerateError(str(error)) from error
         self.secret_used: set[str] = set()
@@ -4610,6 +4704,10 @@ class Generator:
         replaced = set((((self.settings.get("inputs") or {}).get("added") or {}).get(operation.key)) or {})
         operation.body_schema = self.omit_properties(operation.body_schema, [n.split("/") for n in omitted], where, replaced)
         operation.body_example = omit_example(operation.body_example, [n.split("/") for n in omitted])
+        fixed = ((self.settings.get("inputs") or {}).get("fixed") or {}).get(operation.key)
+        if not operation.body_schema["properties"] and not replaced and not fixed:
+            # Tout le corps est écarté : requête sans corps, jamais une entrée `body` libre
+            operation.body_media, operation.body_schema, operation.body_example = None, {}, None
         self.body_omitted_used.add(operation.key)
         self.ctx.note("inputs", f"{operation.key} : propriétés du corps non reprises (réglages [inputs.body_omitted]) : {', '.join(sorted(omitted))}")
 
@@ -4623,7 +4721,9 @@ class Generator:
         if missing:
             raise GenerateError(f"{where} : propriétés absentes du corps : {', '.join(missing)}")
         whole = {path[0] for path in paths if len(path) == 1}
-        required = sorted((whole - replaced) & set(schema.get("required") or []))
+        # Un secret n'est jamais une entrée, même exigé par la description (HubSpot : mot de passe
+        # d'une page, comme toutes ses propriétés) ; une opération qui ne sert à rien sans lui est exclue
+        required = sorted(n for n in (whole - replaced) & set(schema.get("required") or []) if not secret_names.secret_name(n))
         if required:
             raise GenerateError(f"{where} : propriétés exigées par la spécification : {', '.join(required)}")
         for name in names - whole:
@@ -5275,8 +5375,12 @@ class Generator:
             if original in self.input_patterns:
                 if resolved.get("type") != "string":
                     raise GenerateError(f"[inputs.patterns] {original} : paramètre {where_label} qui n'est pas un texte")
-                # Motif des réglages ([inputs.patterns]) à la place de celui de la spécification
+                # Motif des réglages ([inputs.patterns]) à la place de celui de la spécification, son
+                # format compris (`uid_or_remote_id` : `anyOf` d'un UUID et d'un texte libre, Dashdoc),
+                # sauf une date, que seul [inputs] plain lit comme un texte
                 flat, flat_nullable, _ = self.spec.flatten(schema)
+                if flat.get("format") not in ("date", "date-time"):
+                    flat = {key: value for key, value in flat.items() if key != "format"}
                 schema = resolved = {**flat, "pattern": self.input_patterns[original], **({"nullable": True} if flat_nullable else {})}
                 self.patterns_used.add(original)
                 self.ctx.note("inputs", f"{where_label}.{original} : motif remplacé par les réglages ([inputs.patterns])")
@@ -5671,6 +5775,20 @@ class Generator:
         useless += sorted(set(self.secret_operations) - self.secret_operations_used)
         if useless:
             raise GenerateError(f"[secrets] : champs ou opérations jamais rencontrés : {', '.join(useless)}")
+
+    def check_secret_inputs(self, operations: list[dict]) -> None:
+        """Choix fait pour chaque entrée au nom secret (lot P5), opérations écrites à la main
+        comprises : un secret ne passe jamais par une opération déclarée."""
+        left, used = secret_names.undecided_inputs(operations, self.secret_inputs)
+        if left:
+            lines = [f"  {path} : {len(ids)} opération(s), {', '.join(sorted(ids)[:5])}{'…' if len(ids) > 5 else ''}" for path, ids in sorted(left.items())]
+            raise GenerateError("entrées au nom secret, sans choix :\n" + "\n".join(lines)
+                                + "\nPour chacune : la retirer ([inputs] query_omitted ou headers_omitted, [inputs.body_omitted]),"
+                                  " exclure l'opération qui ne sert à rien sans elle ([exclude]), ou l'accepter avec sa raison"
+                                  " ([secrets.inputs] \"<entrée>\" ou \"<opération>:<entrée>\" = \"raison\")")
+        useless = sorted(set(self.secret_inputs) - used)
+        if useless:
+            raise GenerateError(f"[secrets.inputs] : entrées jamais rencontrées : {', '.join(useless)}")
 
     # -- cas enregistrés ----------------------------------------------------
 
@@ -6433,6 +6551,7 @@ class Generator:
             files[f"services/{service}.json"] = dump(service_files[service])
         cases = self.cases(names, models, operations, auth_entries)
         self.check_secrets(cases, models, {op["id"] for ops in kept_ops.values() for op in ops})
+        self.check_secret_inputs([op for ops in services.values() for op in ops])
         cases = {name: dump(case) for name, case in cases.items()}
         self.review(operations, names, models, header, auth_entries)
         declared = {d["id"]: d for ops in services.values() for d in ops}
@@ -6466,6 +6585,8 @@ class Generator:
             self.ctx.note("secrets", "champs secrets retirés des réponses (output.redact) : " + ", ".join(f"{f} ({n})" for f, n in sorted(redacted.items())))
         if self.secret_exceptions:
             self.ctx.note("secrets", "champs au nom secret acceptés avec leur raison ([secrets.exceptions]) : " + ", ".join(sorted(self.secret_exceptions)))
+        if self.secret_inputs:
+            self.ctx.note("secrets", "entrées au nom secret acceptées avec leur raison ([secrets.inputs]) : " + ", ".join(sorted(self.secret_inputs)))
         self.ctx.note("i18n", f"clés lyxal_i18n connect.{self.id}.name, connect.{self.id}.description et des catégories dans seeds/connect_i18n.surql (connecteur publié)")
         sensitive = sorted(names[o.key] for o in operations if o.effect == "write" and
                            (o.method == "delete" or re.search(r"pay|refund|transfer|charge|virement|paiement|remboursement|payout",

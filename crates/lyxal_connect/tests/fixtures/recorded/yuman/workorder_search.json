@@ -1,0 +1,103 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "per_page": 1,
+    "search": "Brussels, Belgium"
+  },
+  "request": {
+    "method": "POST",
+    "path": "/v1/workorders/filter",
+    "query": {
+      "per_page": "1"
+    },
+    "body_json": {
+      "search": "Brussels, Belgium"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "page": 1,
+      "total_pages": 5,
+      "total_entries": 232,
+      "items": [
+        {
+          "id": 27351,
+          "name": "03812",
+          "workorder_type": "Reactive",
+          "title": "Fixing heater",
+          "description": "Client called because the heater seems broken. Under maintenance contract.",
+          "address": "12, Cantersteen, 1000 Brussels",
+          "latitude": 50.84543,
+          "longitude": 4.357389,
+          "client_id": 2847,
+          "site_id": 7234,
+          "manager_id": 3824,
+          "technician_id": 3724,
+          "contact_id": 834,
+          "quote_id": 2446,
+          "date_planned": "2026-01-15T10:00:00Z",
+          "date_started": "2026-01-15T10:00:00Z",
+          "date_done": "2026-01-15T10:00:00Z",
+          "report": "Everything is fine. Need the clean up the pipes next time.",
+          "signer": "Jean-Jacques Orperson",
+          "creator": "API Yuman - Camille Exemple",
+          "predicted_duration": 60.0,
+          "status": "Scheduled",
+          "time_taken": 45,
+          "signature_url": "https://images.exemple.test/signatureg33.png",
+          "external_reference": "ChIJgUbEo8cfqokR5lP9_Wh_DaM",
+          "external_reference_vendor": "Google maps",
+          "category_id": 1234,
+          "created_at": "2026-01-15T10:00:00Z",
+          "updated_at": "2026-01-15T10:00:00Z"
+        }
+      ]
+    }
+  },
+  "output": {
+    "workorders": [
+      {
+        "id": 27351,
+        "name": "03812",
+        "workorder_type": "Reactive",
+        "title": "Fixing heater",
+        "description": "Client called because the heater seems broken. Under maintenance contract.",
+        "address": "12, Cantersteen, 1000 Brussels",
+        "latitude": 50.84543,
+        "longitude": 4.357389,
+        "client_id": 2847,
+        "site_id": 7234,
+        "manager_id": 3824,
+        "technician_id": 3724,
+        "contact_id": 834,
+        "quote_id": 2446,
+        "date_planned": "2026-01-15T10:00:00Z",
+        "date_started": "2026-01-15T10:00:00Z",
+        "date_done": "2026-01-15T10:00:00Z",
+        "report": "Everything is fine. Need the clean up the pipes next time.",
+        "signer": "Jean-Jacques Orperson",
+        "creator": "API Yuman - Camille Exemple",
+        "predicted_duration": 60.0,
+        "status": "Scheduled",
+        "time_taken": 45,
+        "external_reference": "ChIJgUbEo8cfqokR5lP9_Wh_DaM",
+        "external_reference_vendor": "Google maps",
+        "category_id": 1234,
+        "created_at": "2026-01-15T10:00:00Z",
+        "updated_at": "2026-01-15T10:00:00Z"
+      }
+    ]
+  },
+  "next": {
+    "page": 2
+  }
+}

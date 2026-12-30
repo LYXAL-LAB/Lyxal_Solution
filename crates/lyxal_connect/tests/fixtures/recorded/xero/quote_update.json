@@ -1,0 +1,130 @@
+{
+  "connection": "oauth",
+  "scopes": [
+    "accounting.invoices"
+  ],
+  "input": {
+    "xero_tenant_id": "YOUR_XERO_TENANT_ID",
+    "quote_id": "00000000-0000-0000-0000-000000000000",
+    "quotes": [
+      {
+        "Reference": "I am an update",
+        "Contact": {
+          "ContactID": "00000000-0000-0000-0000-000000000000"
+        },
+        "Date": "2020-02-01"
+      }
+    ]
+  },
+  "request": {
+    "method": "POST",
+    "path": "/api.xro/2.0/Quotes/00000000-0000-0000-0000-000000000000",
+    "query": {},
+    "body_json": {
+      "Quotes": [
+        {
+          "Reference": "I am an update",
+          "Contact": {
+            "ContactID": "00000000-0000-0000-0000-000000000000"
+          },
+          "Date": "2020-02-01"
+        }
+      ]
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "xero-tenant-id": "YOUR_XERO_TENANT_ID",
+      "content-type": "application/json"
+    },
+    "headers_present": [
+      "idempotency-key"
+    ]
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "SummarizeErrors": true,
+      "Id": "be4f43a7-ef02-497a-96c2-fc0bc047a82a",
+      "Status": "OK",
+      "ProviderName": "provider-name",
+      "DateTimeUTC": "/Date(1580605644385)/",
+      "Quotes": [
+        {
+          "QuoteID": "8ce6b14c-ef87-4f45-93f0-853137c6d0e1",
+          "QuoteNumber": "QU-0008",
+          "Reference": "I am an update",
+          "Terms": "",
+          "Contact": {
+            "ContactID": "8ed7dd03-4e6a-4078-a807-c5309abfec52",
+            "Name": "Orlena Greenville 35",
+            "EmailAddress": ""
+          },
+          "LineItems": [
+            {
+              "LineItemID": "be69f44e-9c72-4fcd-9152-0174867cce49",
+              "AccountCode": "12775",
+              "Description": "Foobar",
+              "UnitAmount": 20.0,
+              "LineAmount": 20.0,
+              "ItemCode": "",
+              "Quantity": 1.0,
+              "TaxAmount": 0.0,
+              "Tracking": []
+            }
+          ],
+          "Date": "/Date(1580515200000)/",
+          "DateString": "2020-02-01T00:00:00",
+          "Status": "DRAFT",
+          "CurrencyRate": 1.0,
+          "CurrencyCode": "USD",
+          "SubTotal": 20.0,
+          "TotalTax": 0.0,
+          "Total": 20.0,
+          "UpdatedDateUTC": "/Date(1580605644360)/",
+          "LineAmountTypes": "EXCLUSIVE"
+        }
+      ]
+    }
+  },
+  "output": {
+    "quotes": [
+      {
+        "QuoteID": "8ce6b14c-ef87-4f45-93f0-853137c6d0e1",
+        "QuoteNumber": "QU-0008",
+        "Reference": "I am an update",
+        "Terms": "",
+        "Contact": {
+          "ContactID": "8ed7dd03-4e6a-4078-a807-c5309abfec52",
+          "Name": "Orlena Greenville 35",
+          "EmailAddress": ""
+        },
+        "LineItems": [
+          {
+            "LineItemID": "be69f44e-9c72-4fcd-9152-0174867cce49",
+            "AccountCode": "12775",
+            "Description": "Foobar",
+            "UnitAmount": 20.0,
+            "LineAmount": 20.0,
+            "ItemCode": "",
+            "Quantity": 1.0,
+            "TaxAmount": 0.0,
+            "Tracking": []
+          }
+        ],
+        "Date": "/Date(1580515200000)/",
+        "DateString": "2020-02-01T00:00:00",
+        "Status": "DRAFT",
+        "CurrencyRate": 1.0,
+        "CurrencyCode": "USD",
+        "SubTotal": 20.0,
+        "TotalTax": 0.0,
+        "Total": 20.0,
+        "UpdatedDateUTC": "/Date(1580605644360)/",
+        "LineAmountTypes": "EXCLUSIVE"
+      }
+    ]
+  }
+}

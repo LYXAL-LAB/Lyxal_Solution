@@ -1,0 +1,91 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "config": {
+    "region": "eu"
+  },
+  "input": {
+    "sheet_id": 2,
+    "row_id": 2,
+    "page_size": 1
+  },
+  "request": {
+    "method": "GET",
+    "path": "/2.0/sheets/2/rows/2/discussions",
+    "query": {
+      "pageSize": "1"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "pageNumber": 1,
+      "pageSize": 50,
+      "totalPages": 25,
+      "totalCount": 1000,
+      "data": [
+        {
+          "accessLevel": "ADMIN",
+          "id": 2,
+          "comments": [
+            {}
+          ],
+          "commentAttachments": [
+            {}
+          ],
+          "commentCount": 2,
+          "createdBy": {
+            "email": "jane.doe@smartsheet.com",
+            "name": "Jane Doe"
+          },
+          "lastCommentedAt": "exemple",
+          "lastCommentedUser": {
+            "email": "jane.doe@smartsheet.com",
+            "name": "Jane Doe"
+          },
+          "parentId": 2,
+          "parentType": "ROW",
+          "readOnly": false,
+          "title": "exemple"
+        }
+      ]
+    }
+  },
+  "output": {
+    "discussions": [
+      {
+        "accessLevel": "ADMIN",
+        "id": 2,
+        "comments": [
+          {}
+        ],
+        "commentAttachments": [
+          {}
+        ],
+        "commentCount": 2,
+        "createdBy": {
+          "email": "jane.doe@smartsheet.com",
+          "name": "Jane Doe"
+        },
+        "lastCommentedAt": "exemple",
+        "lastCommentedUser": {
+          "email": "jane.doe@smartsheet.com",
+          "name": "Jane Doe"
+        },
+        "parentId": 2,
+        "parentType": "ROW",
+        "readOnly": false,
+        "title": "exemple"
+      }
+    ]
+  },
+  "next": {
+    "page": 2
+  }
+}

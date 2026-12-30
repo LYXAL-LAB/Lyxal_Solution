@@ -1,0 +1,107 @@
+{
+  "id": "yuman",
+  "version": "0.1.0",
+  "labels": {
+    "name": "connect.yuman.name",
+    "description": "connect.yuman.description"
+  },
+  "categories": [
+    "productivity"
+  ],
+  "stability": "beta",
+  "documentation": "https://api.yuman.io/v1",
+  "hosts": {
+    "exact": [
+      "api.yuman.io"
+    ],
+    "suffixes": []
+  },
+  "base_url": "https://api.yuman.io/v1",
+  "auth": [
+    {
+      "kind": "bearer",
+      "apply": "bearer"
+    }
+  ],
+  "rate_limit": {
+    "level": "connection",
+    "per_second": 2
+  },
+  "test": {
+    "operation": "user_list"
+  },
+  "services": [
+    {
+      "id": "absences",
+      "labels": {
+        "fr": "Absences et utilisateurs",
+        "en": "Absences and users"
+      }
+    },
+    {
+      "id": "clients",
+      "labels": {
+        "fr": "Clients, contacts et sites",
+        "en": "Clients, contacts and sites"
+      }
+    },
+    {
+      "id": "contracts",
+      "labels": {
+        "fr": "Contrats",
+        "en": "Contracts"
+      }
+    },
+    {
+      "id": "sales",
+      "labels": {
+        "fr": "Devis, factures et paiements",
+        "en": "Quotes, invoices and payments"
+      }
+    },
+    {
+      "id": "equipment",
+      "labels": {
+        "fr": "Équipements et compteurs",
+        "en": "Equipment and meters"
+      }
+    },
+    {
+      "id": "products",
+      "labels": {
+        "fr": "Articles et stock",
+        "en": "Products and stock"
+      }
+    },
+    {
+      "id": "purchases",
+      "labels": {
+        "fr": "Fournisseurs et achats",
+        "en": "Suppliers and purchases"
+      }
+    },
+    {
+      "id": "workorders",
+      "labels": {
+        "fr": "Interventions et demandes",
+        "en": "Work orders and requests"
+      }
+    }
+  ],
+  "triggers": [
+    {
+      "id": "workorders_polled",
+      "kind": "polling",
+      "operation": "workorder_changes",
+      "dedup": "timestamp",
+      "interval_seconds": 300,
+      "config": {
+        "fields": {},
+        "unknown_keys": "reject"
+      },
+      "labels": {
+        "name": "connect.yuman.workorders_polled"
+      }
+    }
+  ]
+}

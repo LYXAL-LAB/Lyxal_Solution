@@ -1,0 +1,108 @@
+{
+  "connection": "oauth",
+  "scopes": [
+    "repository:admin"
+  ],
+  "input": {
+    "repo_slug": "exemple",
+    "workspace": "exemple"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/2.0/repositories/exemple/exemple/branching-model/settings",
+    "query": {},
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "development": {
+        "is_valid": true,
+        "name": "null",
+        "use_mainbranch": true
+      },
+      "production": {
+        "is_valid": true,
+        "name": "production",
+        "use_mainbranch": false,
+        "enabled": false
+      },
+      "branch_types": [
+        {
+          "kind": "release",
+          "enabled": true,
+          "prefix": "release/"
+        },
+        {
+          "kind": "hotfix",
+          "enabled": true,
+          "prefix": "hotfix/"
+        },
+        {
+          "kind": "feature",
+          "enabled": true,
+          "prefix": "feature/"
+        },
+        {
+          "kind": "bugfix",
+          "enabled": false,
+          "prefix": "bugfix/"
+        }
+      ],
+      "type": "branching_model_settings",
+      "links": {
+        "self": {
+          "href": "https://api.bitbucket.org/.../branching-model/settings"
+        }
+      },
+      "default_branch_deletion": "false"
+    }
+  },
+  "output": {
+    "development": {
+      "is_valid": true,
+      "name": "null",
+      "use_mainbranch": true
+    },
+    "production": {
+      "is_valid": true,
+      "name": "production",
+      "use_mainbranch": false,
+      "enabled": false
+    },
+    "branch_types": [
+      {
+        "kind": "release",
+        "enabled": true,
+        "prefix": "release/"
+      },
+      {
+        "kind": "hotfix",
+        "enabled": true,
+        "prefix": "hotfix/"
+      },
+      {
+        "kind": "feature",
+        "enabled": true,
+        "prefix": "feature/"
+      },
+      {
+        "kind": "bugfix",
+        "enabled": false,
+        "prefix": "bugfix/"
+      }
+    ],
+    "type": "branching_model_settings",
+    "links": {
+      "self": {
+        "href": "https://api.bitbucket.org/.../branching-model/settings"
+      }
+    },
+    "default_branch_deletion": "false"
+  }
+}

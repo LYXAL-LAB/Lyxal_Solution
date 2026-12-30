@@ -4,12 +4,14 @@
 
 mod clients;
 mod dav;
+mod import;
 mod invitations;
 mod mailing;
 mod maintenance;
 mod measures;
 mod planning;
 mod proposals;
+mod reminders;
 mod sharing;
 mod support;
 mod tasks;

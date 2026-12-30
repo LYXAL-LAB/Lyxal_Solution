@@ -1,0 +1,223 @@
+{
+  "connection": "oauth",
+  "scopes": [
+    "accounting.payments"
+  ],
+  "input": {
+    "xero_tenant_id": "YOUR_XERO_TENANT_ID",
+    "summarize_errors": true,
+    "batch_payments": [
+      {
+        "Account": {
+          "AccountID": "00000000-0000-0000-0000-000000000000"
+        },
+        "Reference": "ref",
+        "Date": "2018-08-01",
+        "Payments": [
+          {
+            "Account": {
+              "Code": "001"
+            },
+            "Date": "2019-12-31",
+            "Amount": 500,
+            "Invoice": {
+              "InvoiceID": "00000000-0000-0000-0000-000000000000",
+              "LineItems": [],
+              "Contact": {},
+              "Type": "ACCPAY"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "request": {
+    "method": "PUT",
+    "path": "/api.xro/2.0/BatchPayments",
+    "query": {
+      "summarizeErrors": "true"
+    },
+    "body_json": {
+      "BatchPayments": [
+        {
+          "Account": {
+            "AccountID": "00000000-0000-0000-0000-000000000000"
+          },
+          "Reference": "ref",
+          "Date": "2018-08-01",
+          "Payments": [
+            {
+              "Account": {
+                "Code": "001"
+              },
+              "Date": "2019-12-31",
+              "Amount": 500,
+              "Invoice": {
+                "InvoiceID": "00000000-0000-0000-0000-000000000000",
+                "LineItems": [],
+                "Contact": {},
+                "Type": "ACCPAY"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "xero-tenant-id": "YOUR_XERO_TENANT_ID",
+      "content-type": "application/json"
+    },
+    "headers_present": [
+      "idempotency-key"
+    ]
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "Id": "424745ed-6356-46ad-87d4-3585f9062fb4",
+      "Status": "OK",
+      "ProviderName": "Xero API Partner",
+      "DateTimeUTC": "/Date(1550865988111)/",
+      "BatchPayments": [
+        {
+          "Account": {
+            "AccountID": "5ec2f302-cd60-4f8b-a915-9229dd45e6fa",
+            "CurrencyCode": "NZD"
+          },
+          "Reference": "Foobar123",
+          "BatchPaymentID": "d318c343-208e-49fe-b04a-45642349bcf1",
+          "DateString": "2019-02-22T00:00:00",
+          "Date": "/Date(1550793600000+0000)/",
+          "Payments": [
+            {
+              "Invoice": {
+                "InvoiceID": "3323652c-155e-433b-8a73-4dde7cfbf410",
+                "CurrencyCode": "NZD",
+                "Payments": [],
+                "CreditNotes": [],
+                "Prepayments": [],
+                "Overpayments": [],
+                "HasErrors": false,
+                "IsDiscounted": false,
+                "LineItems": []
+              },
+              "PaymentID": "c05098fa-ae3c-4f00-80ec-0a9df07dedff",
+              "Amount": 1.0,
+              "BankAmount": 1.0
+            },
+            {
+              "Invoice": {
+                "InvoiceID": "e4abafb4-1f5b-4d9f-80b3-9a7b815bc302",
+                "CurrencyCode": "NZD",
+                "Payments": [],
+                "CreditNotes": [],
+                "Prepayments": [],
+                "Overpayments": [],
+                "HasErrors": false,
+                "IsDiscounted": false,
+                "LineItems": []
+              },
+              "PaymentID": "96409489-2f7d-4804-9a6d-6b939b0e038a",
+              "Amount": 1.0,
+              "BankAmount": 1.0
+            },
+            {
+              "Invoice": {
+                "InvoiceID": "e6039672-b161-40cd-b07b-a0178e7186ad",
+                "CurrencyCode": "NZD",
+                "Payments": [],
+                "CreditNotes": [],
+                "Prepayments": [],
+                "Overpayments": [],
+                "HasErrors": false,
+                "IsDiscounted": false,
+                "LineItems": []
+              },
+              "PaymentID": "d2796067-bf71-4f06-b386-81f1454fa866",
+              "Amount": 1.0,
+              "BankAmount": 1.0
+            }
+          ],
+          "Type": "RECBATCH",
+          "Status": "AUTHORISED",
+          "TotalAmount": 3.0,
+          "UpdatedDateUTC": "/Date(1550865987783+0000)/",
+          "IsReconciled": false
+        }
+      ]
+    }
+  },
+  "output": {
+    "batch_payments": [
+      {
+        "Account": {
+          "AccountID": "5ec2f302-cd60-4f8b-a915-9229dd45e6fa",
+          "CurrencyCode": "NZD"
+        },
+        "Reference": "Foobar123",
+        "BatchPaymentID": "d318c343-208e-49fe-b04a-45642349bcf1",
+        "DateString": "2019-02-22T00:00:00",
+        "Date": "/Date(1550793600000+0000)/",
+        "Payments": [
+          {
+            "Invoice": {
+              "InvoiceID": "3323652c-155e-433b-8a73-4dde7cfbf410",
+              "CurrencyCode": "NZD",
+              "Payments": [],
+              "CreditNotes": [],
+              "Prepayments": [],
+              "Overpayments": [],
+              "HasErrors": false,
+              "IsDiscounted": false,
+              "LineItems": []
+            },
+            "PaymentID": "c05098fa-ae3c-4f00-80ec-0a9df07dedff",
+            "Amount": 1.0,
+            "BankAmount": 1.0
+          },
+          {
+            "Invoice": {
+              "InvoiceID": "e4abafb4-1f5b-4d9f-80b3-9a7b815bc302",
+              "CurrencyCode": "NZD",
+              "Payments": [],
+              "CreditNotes": [],
+              "Prepayments": [],
+              "Overpayments": [],
+              "HasErrors": false,
+              "IsDiscounted": false,
+              "LineItems": []
+            },
+            "PaymentID": "96409489-2f7d-4804-9a6d-6b939b0e038a",
+            "Amount": 1.0,
+            "BankAmount": 1.0
+          },
+          {
+            "Invoice": {
+              "InvoiceID": "e6039672-b161-40cd-b07b-a0178e7186ad",
+              "CurrencyCode": "NZD",
+              "Payments": [],
+              "CreditNotes": [],
+              "Prepayments": [],
+              "Overpayments": [],
+              "HasErrors": false,
+              "IsDiscounted": false,
+              "LineItems": []
+            },
+            "PaymentID": "d2796067-bf71-4f06-b386-81f1454fa866",
+            "Amount": 1.0,
+            "BankAmount": 1.0
+          }
+        ],
+        "Type": "RECBATCH",
+        "Status": "AUTHORISED",
+        "TotalAmount": 3.0,
+        "UpdatedDateUTC": "/Date(1550865987783+0000)/",
+        "IsReconciled": false
+      }
+    ]
+  }
+}

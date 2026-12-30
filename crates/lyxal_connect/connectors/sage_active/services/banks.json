@@ -1,0 +1,1177 @@
+{
+  "operations": [
+    {
+      "id": "bank_account_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les comptes bancaires",
+        "en": "List bank accounts"
+      },
+      "input": {
+        "fields": {
+          "organization_id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql"
+        ],
+        "body": {
+          "graphql": {
+            "query": "query LyxalBankAccountList {\n  bankAccounts {\n    id\n    paymentMethodId\n    disabled\n    isAccountForSepaPayments\n    isDefaultSepaPaymentsOut\n    isDefaultSepaCollection\n    referenceName\n    type\n    bankAccountStatus\n    iban\n    bic\n    bankName\n    bankingBankLogo\n    balanceAmount\n    bankingHasTransactions\n    bankingLastTransactionsReceived\n  }\n}",
+            "variables": {},
+            "operation_name": "LyxalBankAccountList"
+          }
+        },
+        "headers": {
+          "x-organizationid": "input.organization_id"
+        }
+      },
+      "output": {
+        "pointer": "/data/bankAccounts"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      }
+    },
+    {
+      "id": "bank_movement_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les mouvements bancaires",
+        "en": "List bank movements"
+      },
+      "input": {
+        "fields": {
+          "organization_id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "first": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 500
+                }
+              }
+            ],
+            "default": 100
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql"
+        ],
+        "body": {
+          "graphql": {
+            "query": "query LyxalBankMovementList($first: Int, $after: String) {\n  bankMovements(first: $first, after: $after) {\n    edges {\n      node {\n        bankAccountId\n        id\n        linkStatus\n        linkStatusDate\n        dateFundsAvailable\n        datePosted\n        narrative1\n        referenceNumber\n        transactionAmount\n        transactionNarrative\n        transactionStatus\n        transactionType\n        linkedAccountingEntries {\n          accountingEntryId\n          bankJournalTypeId\n          date\n          description\n          documentNumber\n          id\n          isClosed\n          number\n          status\n        }\n        proposalItems {\n          bankAccountingEntryId\n          bankBillOfExchangeId\n          bankingRuleId\n          id\n          itemAmount\n          ponderationScore\n        }\n        reconciledItems {\n          bankAccountingEntryId\n          bankBillOfExchangeId\n          bankingRuleId\n          bankingRuleRejected\n          id\n          linked\n          originProposalItemId\n          reconciledBy\n          suggestedBy\n        }\n      }\n    }\n    pageInfo {\n      hasNextPage\n      endCursor\n    }\n  }\n}",
+            "variables": {
+              "first": "input.first"
+            },
+            "operation_name": "LyxalBankMovementList"
+          }
+        },
+        "headers": {
+          "x-organizationid": "input.organization_id"
+        }
+      },
+      "pagination": {
+        "style": "graphql_cursor",
+        "field": "after",
+        "next": "/data/bankMovements/pageInfo/endCursor",
+        "has_more": "/data/bankMovements/pageInfo/hasNextPage"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/data/bankMovements/edges",
+        "key": "bank_movements"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      }
+    },
+    {
+      "id": "bank_movement_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire un mouvement bancaire",
+        "en": "Get a bank movement"
+      },
+      "input": {
+        "fields": {
+          "organization_id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql"
+        ],
+        "body": {
+          "graphql": {
+            "query": "query LyxalBankMovementGet($id: UUID!) {\n  bankMovements(where: { id: { eq: $id } }) {\n    edges {\n      node {\n        bankAccountId\n        id\n        linkStatus\n        linkStatusDate\n        dateFundsAvailable\n        datePosted\n        narrative1\n        referenceNumber\n        transactionAmount\n        transactionNarrative\n        transactionStatus\n        transactionType\n        linkedAccountingEntries {\n          accountingEntryId\n          bankJournalTypeId\n          date\n          description\n          documentNumber\n          id\n          isClosed\n          number\n          status\n        }\n        proposalItems {\n          bankAccountingEntryId\n          bankBillOfExchangeId\n          bankingRuleId\n          id\n          itemAmount\n          ponderationScore\n        }\n        reconciledItems {\n          bankAccountingEntryId\n          bankBillOfExchangeId\n          bankingRuleId\n          bankingRuleRejected\n          id\n          linked\n          originProposalItemId\n          reconciledBy\n          suggestedBy\n        }\n      }\n    }\n  }\n}",
+            "variables": {
+              "id": "input.id"
+            },
+            "operation_name": "LyxalBankMovementGet"
+          }
+        },
+        "headers": {
+          "x-organizationid": "input.organization_id"
+        }
+      },
+      "output": {
+        "pointer": "/data/bankMovements/edges/0/node"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      }
+    },
+    {
+      "id": "banking_rule_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les règles d'affectation bancaire",
+        "en": "List banking rules"
+      },
+      "input": {
+        "fields": {
+          "organization_id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "first": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 500
+                }
+              }
+            ],
+            "default": 100
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql"
+        ],
+        "body": {
+          "graphql": {
+            "query": "query LyxalBankingRuleList($first: Int, $after: String) {\n  bankingRules(first: $first, after: $after) {\n    edges {\n      node {\n        id\n        accountingAccountId\n        bankAccountId\n        thirdPartyId\n        categoryId\n        action\n        kind\n        name\n        status\n        defaultProposalRule\n        ponderationScore\n        ruleApplied\n        sourceType\n        suggestionsProvided\n        createdByDefault\n        disabled\n        disabledDate\n        description\n        rationale\n        createdBy\n        updatedBy\n        creationDate\n        modificationDate\n      }\n    }\n    pageInfo {\n      hasNextPage\n      endCursor\n    }\n  }\n}",
+            "variables": {
+              "first": "input.first"
+            },
+            "operation_name": "LyxalBankingRuleList"
+          }
+        },
+        "headers": {
+          "x-organizationid": "input.organization_id"
+        }
+      },
+      "pagination": {
+        "style": "graphql_cursor",
+        "field": "after",
+        "next": "/data/bankingRules/pageInfo/endCursor",
+        "has_more": "/data/bankingRules/pageInfo/hasNextPage"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/data/bankingRules/edges",
+        "key": "banking_rules"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      }
+    },
+    {
+      "id": "banking_rule_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire une règle d'affectation bancaire",
+        "en": "Get a banking rule"
+      },
+      "input": {
+        "fields": {
+          "organization_id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql"
+        ],
+        "body": {
+          "graphql": {
+            "query": "query LyxalBankingRuleGet($id: UUID!) {\n  bankingRules(where: { id: { eq: $id } }) {\n    edges {\n      node {\n        id\n        accountingAccountId\n        bankAccountId\n        thirdPartyId\n        categoryId\n        action\n        kind\n        name\n        status\n        defaultProposalRule\n        ponderationScore\n        ruleApplied\n        sourceType\n        suggestionsProvided\n        createdByDefault\n        disabled\n        disabledDate\n        description\n        rationale\n        createdBy\n        updatedBy\n        creationDate\n        modificationDate\n      }\n    }\n  }\n}",
+            "variables": {
+              "id": "input.id"
+            },
+            "operation_name": "LyxalBankingRuleGet"
+          }
+        },
+        "headers": {
+          "x-organizationid": "input.organization_id"
+        }
+      },
+      "output": {
+        "pointer": "/data/bankingRules/edges/0/node"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      }
+    },
+    {
+      "id": "payment_method_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les modes de règlement",
+        "en": "List payment methods"
+      },
+      "input": {
+        "fields": {
+          "organization_id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "first": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 500
+                }
+              }
+            ],
+            "default": 100
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql"
+        ],
+        "body": {
+          "graphql": {
+            "query": "query LyxalPaymentMethodList($first: Int, $after: String) {\n  paymentMethods(first: $first, after: $after) {\n    edges {\n      node {\n        id\n        creationDate\n        referenceName\n        type\n        journalType {\n          code\n        }\n        subAccount {\n          code\n        }\n        modificationDate\n        disabled\n        isAccountForSepaPayments\n        isDefaultSepaPaymentsOut\n        isDefaultSepaCollection\n        journalTypeId\n        subAccountId\n      }\n    }\n    pageInfo {\n      hasNextPage\n      endCursor\n    }\n  }\n}",
+            "variables": {
+              "first": "input.first"
+            },
+            "operation_name": "LyxalPaymentMethodList"
+          }
+        },
+        "headers": {
+          "x-organizationid": "input.organization_id"
+        }
+      },
+      "pagination": {
+        "style": "graphql_cursor",
+        "field": "after",
+        "next": "/data/paymentMethods/pageInfo/endCursor",
+        "has_more": "/data/paymentMethods/pageInfo/hasNextPage"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/data/paymentMethods/edges",
+        "key": "payment_methods"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      }
+    },
+    {
+      "id": "payment_method_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire un mode de règlement",
+        "en": "Get a payment method"
+      },
+      "input": {
+        "fields": {
+          "organization_id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql"
+        ],
+        "body": {
+          "graphql": {
+            "query": "query LyxalPaymentMethodGet($id: UUID!) {\n  paymentMethods(where: { id: { eq: $id } }) {\n    edges {\n      node {\n        id\n        creationDate\n        referenceName\n        type\n        journalType {\n          code\n        }\n        subAccount {\n          code\n        }\n        modificationDate\n        disabled\n        isAccountForSepaPayments\n        isDefaultSepaPaymentsOut\n        isDefaultSepaCollection\n        journalTypeId\n        subAccountId\n      }\n    }\n  }\n}",
+            "variables": {
+              "id": "input.id"
+            },
+            "operation_name": "LyxalPaymentMethodGet"
+          }
+        },
+        "headers": {
+          "x-organizationid": "input.organization_id"
+        }
+      },
+      "output": {
+        "pointer": "/data/paymentMethods/edges/0/node"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      }
+    },
+    {
+      "id": "remittance_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les remises SEPA",
+        "en": "List remittances"
+      },
+      "input": {
+        "fields": {
+          "organization_id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "first": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 500
+                }
+              }
+            ],
+            "default": 100
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql"
+        ],
+        "body": {
+          "graphql": {
+            "query": "query LyxalRemittanceList($first: Int, $after: String) {\n  remittances(first: $first, after: $after) {\n    edges {\n      node {\n        id\n        name\n        paymentMethodId\n        remittanceType\n        executionDate\n        status\n        fileStatus\n        details {\n          id\n          openItemId\n          supplierId\n          invoiceNumber\n          amountToPay\n          outstanding\n        }\n        creationDate\n        modificationDate\n        bankAccountIban\n        generationDate\n        generationError\n      }\n    }\n    pageInfo {\n      hasNextPage\n      endCursor\n    }\n  }\n}",
+            "variables": {
+              "first": "input.first"
+            },
+            "operation_name": "LyxalRemittanceList"
+          }
+        },
+        "headers": {
+          "x-organizationid": "input.organization_id"
+        }
+      },
+      "pagination": {
+        "style": "graphql_cursor",
+        "field": "after",
+        "next": "/data/remittances/pageInfo/endCursor",
+        "has_more": "/data/remittances/pageInfo/hasNextPage"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/data/remittances/edges",
+        "key": "remittances"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      }
+    },
+    {
+      "id": "remittance_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire une remise SEPA",
+        "en": "Get a remittance"
+      },
+      "input": {
+        "fields": {
+          "organization_id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql"
+        ],
+        "body": {
+          "graphql": {
+            "query": "query LyxalRemittanceGet($id: UUID!) {\n  remittances(where: { id: { eq: $id } }) {\n    edges {\n      node {\n        id\n        name\n        paymentMethodId\n        remittanceType\n        executionDate\n        status\n        fileStatus\n        details {\n          id\n          openItemId\n          supplierId\n          invoiceNumber\n          amountToPay\n          outstanding\n        }\n        creationDate\n        modificationDate\n        bankAccountIban\n        generationDate\n        generationError\n      }\n    }\n  }\n}",
+            "variables": {
+              "id": "input.id"
+            },
+            "operation_name": "LyxalRemittanceGet"
+          }
+        },
+        "headers": {
+          "x-organizationid": "input.organization_id"
+        }
+      },
+      "output": {
+        "pointer": "/data/remittances/edges/0/node"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      }
+    },
+    {
+      "id": "bank_movement_reconcile",
+      "effect": "write",
+      "labels": {
+        "fr": "Rapprocher un mouvement bancaire",
+        "en": "Reconcile a bank movement"
+      },
+      "input": {
+        "fields": {
+          "organization_id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "bank_transaction_id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "banking_rule_id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ]
+          },
+          "accounting_entries": {
+            "pipeline": [
+              {
+                "rule": "array_objects",
+                "options": {
+                  "allow_empty_objects": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 500
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "is_object"
+                    },
+                    {
+                      "rule": "max_serialized_length",
+                      "options": {
+                        "max_length": 65536
+                      }
+                    }
+                  ]
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql"
+        ],
+        "body": {
+          "graphql": {
+            "query": "mutation LyxalBankMovementReconcile($input: ReconcileBankMovementGLDtoInput!) {\n  reconcileBankMovement(input: $input) {\n    id\n  }\n}",
+            "variables": {
+              "input": {
+                "bankTransactionId": "input.bank_transaction_id",
+                "bankingRuleId": "input.banking_rule_id",
+                "accountingEntries": "input.accounting_entries"
+              }
+            },
+            "operation_name": "LyxalBankMovementReconcile"
+          }
+        },
+        "headers": {
+          "x-organizationid": "input.organization_id"
+        }
+      },
+      "output": {
+        "pointer": "/data/reconcileBankMovement"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      }
+    },
+    {
+      "id": "bank_movement_unreconcile",
+      "effect": "write",
+      "labels": {
+        "fr": "Annuler un rapprochement bancaire",
+        "en": "Unreconcile a bank movement"
+      },
+      "input": {
+        "fields": {
+          "organization_id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "bank_transaction_id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql"
+        ],
+        "body": {
+          "graphql": {
+            "query": "mutation LyxalBankMovementUnreconcile($input: UnReconcileBankMovementGLDtoInput!) {\n  unReconcileBankMovement(input: $input) {\n    id\n  }\n}",
+            "variables": {
+              "input": {
+                "bankTransactionId": "input.bank_transaction_id"
+              }
+            },
+            "operation_name": "LyxalBankMovementUnreconcile"
+          }
+        },
+        "headers": {
+          "x-organizationid": "input.organization_id"
+        }
+      },
+      "output": {
+        "pointer": "/data/unReconcileBankMovement"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      }
+    },
+    {
+      "id": "sepa_payment_batch_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Créer une remise de virements SEPA",
+        "en": "Create a SEPA payment batch"
+      },
+      "input": {
+        "fields": {
+          "organization_id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "payment_method_id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "details": {
+            "pipeline": [
+              {
+                "rule": "array_objects",
+                "options": {
+                  "allow_empty_objects": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 500
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "is_object"
+                    },
+                    {
+                      "rule": "object",
+                      "options": {
+                        "schema": {
+                          "fields": {
+                            "openItemId": {
+                              "pipeline": [
+                                {
+                                  "rule": "regex",
+                                  "options": {
+                                    "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                                  }
+                                }
+                              ],
+                              "required": true
+                            },
+                            "amountToPay": {
+                              "pipeline": [
+                                {
+                                  "rule": "number"
+                                }
+                              ],
+                              "required": true
+                            }
+                          },
+                          "unknown_keys": "reject"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql"
+        ],
+        "body": {
+          "graphql": {
+            "query": "mutation LyxalSepaPaymentBatchCreate($input: SepaPaymentBatchCreateGLDtoInput!) {\n  createSepaPaymentBatch(input: $input) {\n    id\n  }\n}",
+            "variables": {
+              "input": {
+                "paymentMethodId": "input.payment_method_id",
+                "details": "input.details"
+              }
+            },
+            "operation_name": "LyxalSepaPaymentBatchCreate"
+          }
+        },
+        "headers": {
+          "x-organizationid": "input.organization_id"
+        }
+      },
+      "output": {
+        "pointer": "/data/createSepaPaymentBatch"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      }
+    },
+    {
+      "id": "sepa_collection_batch_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Créer une remise de prélèvements SEPA",
+        "en": "Create a SEPA collection batch"
+      },
+      "input": {
+        "fields": {
+          "organization_id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "payment_method_id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "execution_date": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}(T[0-9]{2}:[0-9]{2}:[0-9]{2}([.][0-9]{1,7})?(Z|[+-][0-9]{2}:[0-9]{2})?)?$"
+                }
+              }
+            ]
+          },
+          "details": {
+            "pipeline": [
+              {
+                "rule": "array_objects",
+                "options": {
+                  "allow_empty_objects": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 500
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "is_object"
+                    },
+                    {
+                      "rule": "object",
+                      "options": {
+                        "schema": {
+                          "fields": {
+                            "openItemId": {
+                              "pipeline": [
+                                {
+                                  "rule": "regex",
+                                  "options": {
+                                    "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                                  }
+                                }
+                              ],
+                              "required": true
+                            },
+                            "amountToPay": {
+                              "pipeline": [
+                                {
+                                  "rule": "number"
+                                }
+                              ],
+                              "required": true
+                            }
+                          },
+                          "unknown_keys": "reject"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql"
+        ],
+        "body": {
+          "graphql": {
+            "query": "mutation LyxalSepaCollectionBatchCreate($input: SepaCollectionBatchCreateGLDtoInput!) {\n  createSepaCollectionBatch(input: $input) {\n    id\n  }\n}",
+            "variables": {
+              "input": {
+                "paymentMethodId": "input.payment_method_id",
+                "executionDate": "input.execution_date",
+                "details": "input.details"
+              }
+            },
+            "operation_name": "LyxalSepaCollectionBatchCreate"
+          }
+        },
+        "headers": {
+          "x-organizationid": "input.organization_id"
+        }
+      },
+      "output": {
+        "pointer": "/data/createSepaCollectionBatch"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      }
+    },
+    {
+      "id": "remittance_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier une remise SEPA",
+        "en": "Update a remittance"
+      },
+      "input": {
+        "fields": {
+          "organization_id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "payment_method_id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ]
+          },
+          "execution_date": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}(T[0-9]{2}:[0-9]{2}:[0-9]{2}([.][0-9]{1,7})?(Z|[+-][0-9]{2}:[0-9]{2})?)?$"
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql"
+        ],
+        "body": {
+          "graphql": {
+            "query": "mutation LyxalRemittanceUpdate($input: RemittanceUpdateGLDtoInput!) {\n  updateRemittance(input: $input) {\n    id\n  }\n}",
+            "variables": {
+              "input": {
+                "id": "input.id",
+                "paymentMethodId": "input.payment_method_id",
+                "executionDate": "input.execution_date"
+              }
+            },
+            "operation_name": "LyxalRemittanceUpdate"
+          }
+        },
+        "headers": {
+          "x-organizationid": "input.organization_id"
+        }
+      },
+      "output": {
+        "pointer": "/data/updateRemittance"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      }
+    },
+    {
+      "id": "remittance_delete",
+      "effect": "write",
+      "labels": {
+        "fr": "Supprimer une remise SEPA",
+        "en": "Delete a remittance"
+      },
+      "input": {
+        "fields": {
+          "organization_id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql"
+        ],
+        "body": {
+          "graphql": {
+            "query": "mutation LyxalRemittanceDelete($input: RemittanceDeleteGLDtoInput!) {\n  deleteRemittance(input: $input) {\n    id\n  }\n}",
+            "variables": {
+              "input": {
+                "id": "input.id"
+              }
+            },
+            "operation_name": "LyxalRemittanceDelete"
+          }
+        },
+        "headers": {
+          "x-organizationid": "input.organization_id"
+        }
+      },
+      "output": {
+        "pointer": "/data/deleteRemittance"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      }
+    },
+    {
+      "id": "sepa_file_generate",
+      "effect": "write",
+      "labels": {
+        "fr": "Générer le fichier SEPA d'une remise",
+        "en": "Generate a SEPA file"
+      },
+      "input": {
+        "fields": {
+          "organization_id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "remittance_id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql"
+        ],
+        "body": {
+          "graphql": {
+            "query": "mutation LyxalSepaFileGenerate($input: GenerateSepaPaymentFileGLDtoInput!) {\n  generateSepaPaymentFile(input: $input) {\n    id\n  }\n}",
+            "variables": {
+              "input": {
+                "remittanceId": "input.remittance_id"
+              }
+            },
+            "operation_name": "LyxalSepaFileGenerate"
+          }
+        },
+        "headers": {
+          "x-organizationid": "input.organization_id"
+        }
+      },
+      "output": {
+        "pointer": "/data/generateSepaPaymentFile"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      }
+    }
+  ]
+}

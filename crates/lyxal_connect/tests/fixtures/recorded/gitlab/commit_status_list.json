@@ -1,0 +1,103 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "config": {
+    "base_url": "https://gitlab.example"
+  },
+  "input": {
+    "id": "exemple",
+    "sha": "18f3e63d05582537db6d183d9d557be09e1f90c8",
+    "ref": "develop",
+    "stage": "test",
+    "name": "bundler:audit",
+    "pipeline_id": 1234,
+    "page": 1,
+    "per_page": 1
+  },
+  "request": {
+    "method": "GET",
+    "path": "/api/v4/projects/exemple/repository/commits/18f3e63d05582537db6d183d9d557be09e1f90c8/statuses",
+    "query": {
+      "ref": "develop",
+      "stage": "test",
+      "name": "bundler:audit",
+      "pipeline_id": "1234",
+      "page": "1",
+      "per_page": "1"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": [
+      {
+        "id": 93,
+        "sha": "18f3e63d05582537db6d183d9d557be09e1f90c8",
+        "ref": "develop",
+        "status": "success",
+        "name": "default",
+        "target_url": "https://gitlab.example.com/janedoe/gitlab-foss/builds/91",
+        "description": "exemple",
+        "created_at": "2016-01-19T09:05:50.355Z",
+        "started_at": "2016-01-20T08:40:25.832Z",
+        "finished_at": "2016-01-21T08:40:25.832Z",
+        "allow_failure": false,
+        "coverage": 98.29,
+        "pipeline_id": 101,
+        "author": {
+          "id": 1,
+          "username": "admin",
+          "public_email": "john@example.com",
+          "name": "Administrator",
+          "state": "active",
+          "locked": false,
+          "avatar_url": "https://gravatar.com/avatar/1",
+          "avatar_path": "/user/avatar/28/The-Big-Lebowski-400-400.png",
+          "custom_attributes": [
+            {}
+          ],
+          "web_url": "https://gitlab.example.com/root"
+        }
+      }
+    ]
+  },
+  "output": [
+    {
+      "id": 93,
+      "sha": "18f3e63d05582537db6d183d9d557be09e1f90c8",
+      "ref": "develop",
+      "status": "success",
+      "name": "default",
+      "target_url": "https://gitlab.example.com/janedoe/gitlab-foss/builds/91",
+      "description": "exemple",
+      "created_at": "2016-01-19T09:05:50.355Z",
+      "started_at": "2016-01-20T08:40:25.832Z",
+      "finished_at": "2016-01-21T08:40:25.832Z",
+      "allow_failure": false,
+      "coverage": 98.29,
+      "pipeline_id": 101,
+      "author": {
+        "id": 1,
+        "username": "admin",
+        "public_email": "john@example.com",
+        "name": "Administrator",
+        "state": "active",
+        "locked": false,
+        "avatar_url": "https://gravatar.com/avatar/1",
+        "avatar_path": "/user/avatar/28/The-Big-Lebowski-400-400.png",
+        "custom_attributes": [
+          {}
+        ],
+        "web_url": "https://gitlab.example.com/root"
+      }
+    }
+  ],
+  "next": {
+    "page": 2
+  }
+}

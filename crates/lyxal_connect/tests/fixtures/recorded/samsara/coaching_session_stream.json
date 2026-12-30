@@ -1,0 +1,91 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "config": {
+    "region": "eu"
+  },
+  "input": {
+    "start_time": "2026-01-15T10:00:00Z"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/coaching/sessions/stream",
+    "query": {
+      "startTime": "2026-01-15T10:00:00Z"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": [
+        {
+          "assignedCoachId": "45646",
+          "behaviors": [
+            {
+              "coachableBehaviorType": "forwardCollisionWarning",
+              "id": "f5271458-21f9-4a9f-a290-780c6d8840ff",
+              "lastCoachedTime": "2019-06-13T19:08:25Z",
+              "updatedAtTime": "2019-06-13T19:08:25Z"
+            }
+          ],
+          "coachingType": "unshared",
+          "completedAtTime": "2019-06-13T19:08:25Z",
+          "completedCoachId": "45646",
+          "driver": {
+            "driverActivationStatus": "active",
+            "driverId": "0987",
+            "externalIds": {}
+          },
+          "dueAtTime": "2019-06-13T19:08:25Z",
+          "id": "f5271458-21f9-4a9f-a290-780c6d8840ff",
+          "sessionNote": "Need to wear seatbelt even for short trips.",
+          "sessionStatus": "completed",
+          "sessionType": "session",
+          "updatedAtTime": "2019-06-13T19:08:25Z"
+        }
+      ],
+      "pagination": {
+        "endCursor": "MjkY",
+        "hasNextPage": true
+      }
+    }
+  },
+  "output": {
+    "stream": [
+      {
+        "assignedCoachId": "45646",
+        "behaviors": [
+          {
+            "coachableBehaviorType": "forwardCollisionWarning",
+            "id": "f5271458-21f9-4a9f-a290-780c6d8840ff",
+            "lastCoachedTime": "2019-06-13T19:08:25Z",
+            "updatedAtTime": "2019-06-13T19:08:25Z"
+          }
+        ],
+        "coachingType": "unshared",
+        "completedAtTime": "2019-06-13T19:08:25Z",
+        "completedCoachId": "45646",
+        "driver": {
+          "driverActivationStatus": "active",
+          "driverId": "0987",
+          "externalIds": {}
+        },
+        "dueAtTime": "2019-06-13T19:08:25Z",
+        "id": "f5271458-21f9-4a9f-a290-780c6d8840ff",
+        "sessionNote": "Need to wear seatbelt even for short trips.",
+        "sessionStatus": "completed",
+        "sessionType": "session",
+        "updatedAtTime": "2019-06-13T19:08:25Z"
+      }
+    ]
+  },
+  "next": {
+    "after": "MjkY"
+  }
+}

@@ -1,0 +1,211 @@
+{
+  "id": "sage_accounting",
+  "version": "0.1.0",
+  "labels": {
+    "name": "connect.sage_accounting.name",
+    "description": "connect.sage_accounting.description"
+  },
+  "categories": [
+    "accounting"
+  ],
+  "stability": "beta",
+  "documentation": "https://developer.sage.com/accounting/apis/sagebusinesscloudaccounting/3.1.0/accounting",
+  "hosts": {
+    "exact": [
+      "api.accounting.sage.com",
+      "oauth.accounting.sage.com",
+      "www.sageone.com"
+    ],
+    "suffixes": []
+  },
+  "base_url": "https://api.accounting.sage.com/v3.1",
+  "auth": [
+    {
+      "kind": "oauth2_code",
+      "apply": "bearer",
+      "authorize_url": "https://www.sageone.com/oauth2/auth/central",
+      "token_url": "https://oauth.accounting.sage.com/token",
+      "revoke_url": "https://oauth.accounting.sage.com/revoke",
+      "pkce": "S256",
+      "client_auth": "client_secret_post",
+      "default_scopes": [
+        "full_access"
+      ],
+      "offered_scopes": [
+        "readonly"
+      ],
+      "authorize_params": {
+        "filter": "apiv3.1"
+      }
+    }
+  ],
+  "rate_limit": {
+    "level": "connection",
+    "per_second": 5
+  },
+  "test": {
+    "operation": "user_whoami"
+  },
+  "whoami": {
+    "operation": "user_whoami"
+  },
+  "services": [
+    {
+      "id": "attachments",
+      "labels": {
+        "fr": "Pièces jointes",
+        "en": "Attachments"
+      }
+    },
+    {
+      "id": "banking",
+      "labels": {
+        "fr": "Banque",
+        "en": "Banking"
+      }
+    },
+    {
+      "id": "contacts",
+      "labels": {
+        "fr": "Contacts",
+        "en": "Contacts"
+      }
+    },
+    {
+      "id": "currencies",
+      "labels": {
+        "fr": "Devises",
+        "en": "Currencies"
+      }
+    },
+    {
+      "id": "ledger_accounts",
+      "labels": {
+        "fr": "Plan de comptes",
+        "en": "Chart of accounts"
+      }
+    },
+    {
+      "id": "opening_balances",
+      "labels": {
+        "fr": "Soldes d'ouverture",
+        "en": "Opening balances"
+      }
+    },
+    {
+      "id": "payments_and_receipts",
+      "labels": {
+        "fr": "Paiements et encaissements",
+        "en": "Payments and receipts"
+      }
+    },
+    {
+      "id": "products_and_services",
+      "labels": {
+        "fr": "Produits, services et stock",
+        "en": "Products, services and stock"
+      }
+    },
+    {
+      "id": "purchase_transactions",
+      "labels": {
+        "fr": "Achats",
+        "en": "Purchases"
+      }
+    },
+    {
+      "id": "reporting",
+      "labels": {
+        "fr": "Rapports",
+        "en": "Reporting"
+      }
+    },
+    {
+      "id": "sales_transactions",
+      "labels": {
+        "fr": "Ventes",
+        "en": "Sales"
+      }
+    },
+    {
+      "id": "settings",
+      "labels": {
+        "fr": "Réglages",
+        "en": "Settings"
+      }
+    },
+    {
+      "id": "statuses",
+      "labels": {
+        "fr": "États et types",
+        "en": "Statuses and types"
+      }
+    },
+    {
+      "id": "taxes",
+      "labels": {
+        "fr": "Taxes",
+        "en": "Taxes"
+      }
+    },
+    {
+      "id": "transactions",
+      "labels": {
+        "fr": "Écritures et transactions",
+        "en": "Journals and transactions"
+      }
+    }
+  ],
+  "triggers": [
+    {
+      "id": "documents_polled",
+      "kind": "polling",
+      "config": {
+        "fields": {
+          "resource": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "sales_invoices",
+                    "sales_credit_notes",
+                    "sales_quotes",
+                    "sales_quick_entries",
+                    "purchase_invoices",
+                    "purchase_credit_notes",
+                    "purchase_quick_entries",
+                    "contact_payments",
+                    "contact_allocations",
+                    "other_payments",
+                    "bank_transfers",
+                    "bank_deposits"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          },
+          "x_business": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F-]{32,36}$"
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "operation": "document_changes",
+      "dedup": "timestamp",
+      "interval_seconds": 300,
+      "labels": {
+        "name": "connect.sage_accounting.documents_polled"
+      }
+    }
+  ]
+}

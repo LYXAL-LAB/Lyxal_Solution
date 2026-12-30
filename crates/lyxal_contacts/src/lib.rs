@@ -10,6 +10,7 @@
 
 mod dav;
 mod error;
+mod import;
 mod maintenance;
 pub mod models;
 mod module;
@@ -20,6 +21,7 @@ use lyxal_secrets::{FileKeys, SealedTexts};
 
 pub use dav::{ContactsDav, ContactsPerson};
 pub use error::ContactsError;
+pub use import::{ContactsImports, ImportJob, ImportReport, MAX_IMPORT_BYTES};
 pub use maintenance::{ContactsMaintenance, MaintenanceReport};
 pub use module::ContactsModule;
 pub use store::ContactsStore;

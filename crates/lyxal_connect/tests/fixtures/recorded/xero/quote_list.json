@@ -1,0 +1,153 @@
+{
+  "connection": "oauth",
+  "scopes": [
+    "accounting.invoices.read"
+  ],
+  "input": {
+    "xero_tenant_id": "YOUR_XERO_TENANT_ID",
+    "if_modified_since": "2020-02-06T12:17:43.202-08:00",
+    "date_from": "2019-10-31",
+    "date_to": "2019-10-31",
+    "expiry_date_from": "2019-10-31",
+    "expiry_date_to": "2019-10-31",
+    "contact_id": "00000000-0000-0000-0000-000000000000",
+    "status": "DRAFT",
+    "page": 1,
+    "order": "Status ASC",
+    "quote_number": "QU-0001"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/api.xro/2.0/Quotes",
+    "query": {
+      "DateFrom": "2019-10-31",
+      "DateTo": "2019-10-31",
+      "ExpiryDateFrom": "2019-10-31",
+      "ExpiryDateTo": "2019-10-31",
+      "ContactID": "00000000-0000-0000-0000-000000000000",
+      "Status": "DRAFT",
+      "page": "1",
+      "order": "Status ASC",
+      "QuoteNumber": "QU-0001"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "xero-tenant-id": "YOUR_XERO_TENANT_ID",
+      "if-modified-since": "2020-02-06T12:17:43.202-08:00"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "Id": "bb583e7e-9b6b-471e-88da-4cbfcfad7a57",
+      "Status": "OK",
+      "ProviderName": "Adams OAuth2 App",
+      "DateTimeUTC": "/Date(1571876635477)/",
+      "Quotes": [
+        {
+          "QuoteID": "be59294f-2a9c-4cee-8c64-0f0ddbc1883a",
+          "QuoteNumber": "QU-0001",
+          "Reference": "REF-123",
+          "Terms": "Not valid after the expiry date",
+          "Contact": {
+            "ContactID": "060816db-0ed7-44de-ab58-8fee9316fcd5",
+            "Name": "Adam"
+          },
+          "LineItems": [
+            {
+              "LineItemID": "ccf5e45c-73b6-4659-83e8-520f4c6126fd",
+              "AccountCode": "200",
+              "Description": "Fish out of Water",
+              "UnitAmount": 19.95,
+              "DiscountRate": 10.0,
+              "LineAmount": 17.96,
+              "ItemCode": "BOOK",
+              "Quantity": 1.0,
+              "TaxAmount": 2.69,
+              "TaxType": "OUTPUT2",
+              "Tracking": [
+                {
+                  "TrackingCategoryID": "351953c4-8127-4009-88c3-f9cd8c9cbe9f",
+                  "TrackingOptionID": "ce205173-7387-4651-9726-2cf4c5405ba2",
+                  "Name": "Region",
+                  "Option": "Eastside"
+                }
+              ]
+            }
+          ],
+          "Date": "/Date(1571875200000)/",
+          "DateString": "2019-10-24T00:00:00",
+          "ExpiryDate": "/Date(1571961600000)/",
+          "ExpiryDateString": "2019-10-25T00:00:00",
+          "Status": "ACCEPTED",
+          "CurrencyRate": 0.937053,
+          "CurrencyCode": "AUD",
+          "SubTotal": 17.96,
+          "TotalTax": 2.69,
+          "Total": 20.65,
+          "TotalDiscount": 1.99,
+          "Title": "Your Quote",
+          "Summary": "Please buy this",
+          "BrandingThemeID": "4c82c365-35cb-467f-bb11-dce1f2f2f67c",
+          "UpdatedDateUTC": "/Date(1571869373890)/",
+          "LineAmountTypes": "EXCLUSIVE"
+        }
+      ]
+    }
+  },
+  "output": {
+    "quotes": [
+      {
+        "QuoteID": "be59294f-2a9c-4cee-8c64-0f0ddbc1883a",
+        "QuoteNumber": "QU-0001",
+        "Reference": "REF-123",
+        "Terms": "Not valid after the expiry date",
+        "Contact": {
+          "ContactID": "060816db-0ed7-44de-ab58-8fee9316fcd5",
+          "Name": "Adam"
+        },
+        "LineItems": [
+          {
+            "LineItemID": "ccf5e45c-73b6-4659-83e8-520f4c6126fd",
+            "AccountCode": "200",
+            "Description": "Fish out of Water",
+            "UnitAmount": 19.95,
+            "DiscountRate": 10.0,
+            "LineAmount": 17.96,
+            "ItemCode": "BOOK",
+            "Quantity": 1.0,
+            "TaxAmount": 2.69,
+            "TaxType": "OUTPUT2",
+            "Tracking": [
+              {
+                "TrackingCategoryID": "351953c4-8127-4009-88c3-f9cd8c9cbe9f",
+                "TrackingOptionID": "ce205173-7387-4651-9726-2cf4c5405ba2",
+                "Name": "Region",
+                "Option": "Eastside"
+              }
+            ]
+          }
+        ],
+        "Date": "/Date(1571875200000)/",
+        "DateString": "2019-10-24T00:00:00",
+        "ExpiryDate": "/Date(1571961600000)/",
+        "ExpiryDateString": "2019-10-25T00:00:00",
+        "Status": "ACCEPTED",
+        "CurrencyRate": 0.937053,
+        "CurrencyCode": "AUD",
+        "SubTotal": 17.96,
+        "TotalTax": 2.69,
+        "Total": 20.65,
+        "TotalDiscount": 1.99,
+        "Title": "Your Quote",
+        "Summary": "Please buy this",
+        "BrandingThemeID": "4c82c365-35cb-467f-bb11-dce1f2f2f67c",
+        "UpdatedDateUTC": "/Date(1571869373890)/",
+        "LineAmountTypes": "EXCLUSIVE"
+      }
+    ]
+  }
+}

@@ -1,0 +1,74 @@
+{
+  "connection": "oauth",
+  "scopes": [],
+  "credentials": {
+    "parts": {
+      "subscription_key": "cle-abonnement-essai"
+    }
+  },
+  "config": {
+    "region": "fr"
+  },
+  "input": {
+    "organization_id": "11111111-2222-4333-8444-555555555555",
+    "name": "Exemple",
+    "short_name": "LEDU",
+    "comments": "Exemple",
+    "addresses": [
+      {
+        "firstLine": "Exemple",
+        "city": "PARIS",
+        "zipCode": "75000",
+        "countryIsoCodeAlpha2": "FR"
+      }
+    ]
+  },
+  "request": {
+    "method": "POST",
+    "path": "/graphql",
+    "query": {},
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "x-api-key": "cle-abonnement-essai",
+      "content-type": "application/json",
+      "x-organizationid": "11111111-2222-4333-8444-555555555555"
+    },
+    "body_json": {
+      "query": "mutation LyxalEmployeeCreate($input: EmployeeCreateGLDtoInput!) {\n  createEmployee(input: $input) {\n    id\n    code\n  }\n}",
+      "variables": {
+        "input": {
+          "name": "Exemple",
+          "shortName": "LEDU",
+          "comments": "Exemple",
+          "addresses": [
+            {
+              "firstLine": "Exemple",
+              "city": "PARIS",
+              "zipCode": "75000",
+              "countryIsoCodeAlpha2": "FR"
+            }
+          ]
+        }
+      },
+      "operationName": "LyxalEmployeeCreate"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": {
+        "createEmployee": {
+          "id": "99999999-8888-4777-8666-555555555555",
+          "code": "EXEMPLE"
+        }
+      }
+    }
+  },
+  "output": {
+    "id": "99999999-8888-4777-8666-555555555555",
+    "code": "EXEMPLE"
+  }
+}

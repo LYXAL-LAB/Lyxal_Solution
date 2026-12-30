@@ -7,7 +7,7 @@ use super::{
     mail::{heading, Kind},
     parsed,
 };
-use crate::{models::*, CalendarError, CalendarStore};
+use crate::{models::*, object::datetime, CalendarError, CalendarStore};
 use jiff::Timestamp;
 use lyxal_dav::{
     ical::{Calendar, Property},
@@ -23,8 +23,8 @@ use uuid::Uuid;
 
 /// Adresses cherchées par appel, et messages rangés avec une écriture.
 const MAX_MESSAGES: usize = 200;
-/// Contre-propositions retirées par une écriture.
-const MAX_SETTLED: usize = 1_000;
+/// Occurrences changées par une écriture ; au-delà, elle vaut pour toute la réunion.
+const MAX_SETTLED_DATES: usize = 100;
 /// Remis à l'agenda du destinataire (RFC 5546 §3.6).
 const DELIVERED: &str = "1.2";
 /// Confié au courrier, remise inconnue (RFC 6638 §3.2.9 : le cas d'iMIP).
@@ -57,9 +57,8 @@ pub(crate) struct Planned {
     /// Texte à ranger à la place de celui reçu.
     pub(crate) text: Option<String>,
     pub(crate) messages: Vec<OutgoingMessage>,
-    /// Invités prévenus d'une autre date ou d'une annulation : leurs contre-propositions n'ont plus
-    /// lieu d'être.
-    pub(crate) settles: Vec<String>,
+    /// Contre-propositions sur des dates qui ont changé : elles n'ont plus lieu d'être.
+    pub(crate) settles: Vec<SettledProposals>,
 }
 
 /// Ce que donne la comparaison de deux versions.
@@ -201,16 +200,22 @@ impl Invitations {
     }
 }
 
-fn settled(changes: &Changes) -> Vec<String> {
-    let mut found = BTreeSet::new();
-    for one in &changes.messages {
-        let moved = one.method == Method::Request && one.significant && !one.first;
-        if moved || one.method == Method::Cancel {
-            found.extend(one.recipients.iter().map(Address::as_str));
+fn settled(changes: &Changes) -> Vec<SettledProposals> {
+    let rescheduled = changes.rescheduled.iter().map(|one| {
+        let dates = one.instances.as_ref();
+        let dates = dates.filter(|dates| dates.len() <= MAX_SETTLED_DATES);
+        let instances = dates.map(|dates| {
+            let dates = dates.iter();
+            let dates = dates.filter_map(|&at| datetime(Timestamp::from_second(at).ok()?));
+            dates.collect()
+        });
+        let senders = one.guests.iter().map(|one| one.as_str().to_string());
+        SettledProposals {
+            senders: senders.collect(),
+            instances,
         }
-    }
-    let found = found.into_iter().take(MAX_SETTLED);
-    found.map(str::to_string).collect()
+    });
+    rescheduled.collect()
 }
 
 fn organized(calendar: &Calendar) -> bool {

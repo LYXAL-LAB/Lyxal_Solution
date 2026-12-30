@@ -1,0 +1,108 @@
+{
+  "connection": "oauth",
+  "scopes": [
+    "accounting.invoices"
+  ],
+  "input": {
+    "xero_tenant_id": "YOUR_XERO_TENANT_ID",
+    "credit_note_id": "00000000-0000-0000-0000-000000000000",
+    "summarize_errors": true,
+    "allocations": [
+      {
+        "Invoice": {
+          "LineItems": [],
+          "InvoiceID": "c45720a1-ade3-4a38-a064-d15489be6841"
+        },
+        "Amount": 1,
+        "Date": "2019-03-05"
+      }
+    ]
+  },
+  "request": {
+    "method": "PUT",
+    "path": "/api.xro/2.0/CreditNotes/00000000-0000-0000-0000-000000000000/Allocations",
+    "query": {
+      "summarizeErrors": "true"
+    },
+    "body_json": {
+      "Allocations": [
+        {
+          "Invoice": {
+            "LineItems": [],
+            "InvoiceID": "c45720a1-ade3-4a38-a064-d15489be6841"
+          },
+          "Amount": 1,
+          "Date": "2019-03-05"
+        }
+      ]
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "xero-tenant-id": "YOUR_XERO_TENANT_ID",
+      "content-type": "application/json"
+    },
+    "headers_present": [
+      "idempotency-key"
+    ]
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "Id": "73452751-6eaa-4bcb-86f5-4c013316f4cf",
+      "Status": "OK",
+      "ProviderName": "Provider Name Example",
+      "DateTimeUTC": "/Date(1551828543255)/",
+      "Allocations": [
+        {
+          "Amount": 1.0,
+          "Date": "/Date(1551744000000+0000)/",
+          "Invoice": {
+            "InvoiceID": "c45720a1-ade3-4a38-a064-d15489be6841",
+            "Payments": [],
+            "CreditNotes": [],
+            "Prepayments": [],
+            "Overpayments": [],
+            "HasErrors": false,
+            "IsDiscounted": false,
+            "LineItems": [],
+            "ValidationErrors": []
+          },
+          "CreditNote": {
+            "CreditNoteID": "7be578f5-63af-45c8-9b00-dcc4732baf0b",
+            "ID": "7be578f5-63af-45c8-9b00-dcc4732baf0b",
+            "LineItems": []
+          },
+          "ValidationErrors": []
+        }
+      ]
+    }
+  },
+  "output": {
+    "allocations": [
+      {
+        "Amount": 1.0,
+        "Date": "/Date(1551744000000+0000)/",
+        "Invoice": {
+          "InvoiceID": "c45720a1-ade3-4a38-a064-d15489be6841",
+          "Payments": [],
+          "CreditNotes": [],
+          "Prepayments": [],
+          "Overpayments": [],
+          "HasErrors": false,
+          "IsDiscounted": false,
+          "LineItems": [],
+          "ValidationErrors": []
+        },
+        "CreditNote": {
+          "CreditNoteID": "7be578f5-63af-45c8-9b00-dcc4732baf0b",
+          "ID": "7be578f5-63af-45c8-9b00-dcc4732baf0b",
+          "LineItems": []
+        },
+        "ValidationErrors": []
+      }
+    ]
+  }
+}

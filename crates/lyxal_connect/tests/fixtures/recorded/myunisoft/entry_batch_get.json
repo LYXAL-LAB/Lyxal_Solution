@@ -1,0 +1,60 @@
+{
+  "connection": "static",
+  "auth_mode": "composite_key",
+  "credentials": {
+    "parts": {
+      "api_token": "api-token-essai",
+      "third_party_secret": "third-party-secret-essai"
+    }
+  },
+  "input": {
+    "batch_id": "exemple"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/api/v1/entry/batch/exemple",
+    "query": {},
+    "headers": {
+      "authorization": "Bearer api-token-essai",
+      "x-third-party-secret": "third-party-secret-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "batchId": "5b0c7f0e-3d1e-4f4b-9f3a-7c1f0b8e2a91",
+      "action": "create",
+      "state": "DONE",
+      "entryCount": 1,
+      "results": [
+        {
+          "index": 0,
+          "status": "succeeded",
+          "statusCode": 201,
+          "response": {
+            "entry_id": 45
+          }
+        }
+      ]
+    }
+  },
+  "output": {
+    "batchId": "5b0c7f0e-3d1e-4f4b-9f3a-7c1f0b8e2a91",
+    "action": "create",
+    "state": "DONE",
+    "entryCount": 1,
+    "results": [
+      {
+        "index": 0,
+        "status": "succeeded",
+        "statusCode": 201,
+        "response": {
+          "entry_id": 45
+        }
+      }
+    ]
+  }
+}

@@ -1,0 +1,37 @@
+{
+  "connection": "oauth",
+  "scopes": [
+    "repository:write"
+  ],
+  "input": {
+    "workspace": "atelier-exemple",
+    "repo_slug": "site",
+    "content_type": "text/plain",
+    "content_base64": "Qm9uam91ciAhCg==",
+    "path": "docs/message",
+    "message": "Ajoute le message",
+    "branch": "main"
+  },
+  "request": {
+    "method": "POST",
+    "path": "/2.0/repositories/atelier-exemple/site/src",
+    "query": {},
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    },
+    "body_contains": [
+      "Content-Disposition: form-data; name=\"message\"\r\n\r\nAjoute le message\r\n",
+      "Content-Disposition: form-data; name=\"branch\"\r\n\r\nmain\r\n",
+      "Content-Disposition: form-data; name=\"/docs/message\"; filename=\"message\"",
+      "Content-Type: text/plain\r\n\r\nBonjour !\n\r\n--lyxal_"
+    ]
+  },
+  "response": {
+    "status": 201,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {}
+  },
+  "output": {}
+}

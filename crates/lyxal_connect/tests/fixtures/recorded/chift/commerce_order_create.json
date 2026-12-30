@@ -1,0 +1,636 @@
+{
+  "connection": "static",
+  "auth_mode": "session",
+  "credentials": {
+    "parts": {
+      "account_id": "account-id-essai",
+      "client_id": "client-id-essai",
+      "client_secret": "client-secret-essai"
+    }
+  },
+  "login": {
+    "request": {
+      "method": "POST",
+      "path": "/token",
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body_json": {
+        "accountId": "account-id-essai",
+        "clientId": "client-id-essai",
+        "clientSecret": "client-secret-essai"
+      }
+    },
+    "response": {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "access_token": "jeton-session-essai",
+        "expires_in": 1800
+      }
+    }
+  },
+  "input": {
+    "consumer_id": "0190a2b4-7c1e-7d3a-9f00-1234567890ab",
+    "customer": {
+      "first_name": "Camille",
+      "last_name": "Exemple",
+      "phone": "+32 2 000 00 00",
+      "internal_notes": "Preferred contact: accounts payable team.",
+      "email": "client@exemple.test"
+    },
+    "billing_address": {
+      "first_name": "Camille",
+      "last_name": "Exemple",
+      "street": "Example Street",
+      "number": "123",
+      "box": "A",
+      "city": "Brussels",
+      "postal_code": "1000",
+      "country": "BE",
+      "phone": "+32 2 000 00 00",
+      "email": "client@exemple.test"
+    },
+    "shipping_address": {
+      "first_name": "Camille",
+      "last_name": "Exemple",
+      "street": "Example Street",
+      "number": "123",
+      "box": "A",
+      "city": "Brussels",
+      "postal_code": "1000",
+      "country": "BE",
+      "phone": "+32 2 000 00 00",
+      "email": "client@exemple.test"
+    },
+    "currency": "EUR",
+    "note": "Please leave at the front door.",
+    "lines": [
+      {
+        "variant_id": "<commerce-variant-id>",
+        "quantity": 2,
+        "tax_rate": 21.0,
+        "unit_price": 100.0
+      }
+    ],
+    "payment_method": "Credit card"
+  },
+  "request": {
+    "method": "POST",
+    "path": "/consumers/0190a2b4-7c1e-7d3a-9f00-1234567890ab/commerce/orders",
+    "query": {},
+    "body_json": {
+      "customer": {
+        "first_name": "Camille",
+        "last_name": "Exemple",
+        "phone": "+32 2 000 00 00",
+        "internal_notes": "Preferred contact: accounts payable team.",
+        "email": "client@exemple.test"
+      },
+      "billing_address": {
+        "first_name": "Camille",
+        "last_name": "Exemple",
+        "street": "Example Street",
+        "number": "123",
+        "box": "A",
+        "city": "Brussels",
+        "postal_code": "1000",
+        "country": "BE",
+        "phone": "+32 2 000 00 00",
+        "email": "client@exemple.test"
+      },
+      "shipping_address": {
+        "first_name": "Camille",
+        "last_name": "Exemple",
+        "street": "Example Street",
+        "number": "123",
+        "box": "A",
+        "city": "Brussels",
+        "postal_code": "1000",
+        "country": "BE",
+        "phone": "+32 2 000 00 00",
+        "email": "client@exemple.test"
+      },
+      "currency": "EUR",
+      "note": "Please leave at the front door.",
+      "lines": [
+        {
+          "variant_id": "<commerce-variant-id>",
+          "quantity": 2,
+          "tax_rate": 21.0,
+          "unit_price": 100.0
+        }
+      ],
+      "payment_method": "Credit card"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-session-essai",
+      "content-type": "application/json"
+    },
+    "headers_present": [
+      "x-chift-client-requestid"
+    ]
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "id": "<this-id>",
+      "source_ref": {
+        "id": "<target-software-id>",
+        "model": "invoice"
+      },
+      "order_number": "1001",
+      "channel": "Online store",
+      "customer": {
+        "first_name": "Camille",
+        "last_name": "Exemple",
+        "phone": "+32 2 000 00 00",
+        "internal_notes": "Preferred contact: accounts payable team.",
+        "email": "client@exemple.test",
+        "id": "<this-customer-id>"
+      },
+      "billing_address": {
+        "address_type": "main",
+        "company_name": "Example Company S.A.",
+        "first_name": "Camille",
+        "last_name": "Exemple",
+        "street": "Example Street",
+        "number": "123",
+        "box": "A",
+        "city": "Brussels",
+        "postal_code": "1000",
+        "country": "BE",
+        "phone": "+32 2 000 00 00",
+        "email": "client@exemple.test",
+        "vat": "BE0000000000"
+      },
+      "shipping_address": {
+        "address_type": "main",
+        "company_name": "Example Company S.A.",
+        "first_name": "Camille",
+        "last_name": "Exemple",
+        "street": "Example Street",
+        "number": "123",
+        "box": "A",
+        "city": "Brussels",
+        "postal_code": "1000",
+        "country": "BE",
+        "phone": "+32 2 000 00 00",
+        "email": "client@exemple.test",
+        "vat": "BE0000000000"
+      },
+      "created_on": "2026-01-15T10:30:00Z",
+      "last_updated_on": "2026-01-15T10:30:00Z",
+      "confirmed_on": "2026-01-15T10:30:00Z",
+      "delivery_date": "2026-02-14T10:30:00Z",
+      "cancelled_on": "2026-01-20T10:30:00Z",
+      "status": "cancelled_unpaid",
+      "fulfillment": {
+        "fulfillment_type": "FBA",
+        "shipping_from_address": {
+          "address_type": "main",
+          "name": "exemple",
+          "number": "exemple",
+          "box": "exemple",
+          "phone": "exemple",
+          "mobile": "exemple",
+          "email": "exemple",
+          "street": "exemple",
+          "city": "exemple",
+          "postal_code": "exemple",
+          "country": "FR"
+        }
+      },
+      "discount_amount": 0.0,
+      "untaxed_amount_without_fees": 200.0,
+      "tax_amount_without_fees": 42.0,
+      "total_without_fees": 242.0,
+      "current_untaxed_amount": 200.0,
+      "current_tax_amount": 42.0,
+      "current_total": 242.0,
+      "untaxed_amount": 200.0,
+      "tax_amount": 42.0,
+      "total": 242.0,
+      "refunded_amount": 0.0,
+      "currency": "EUR",
+      "note": "Please leave at the front door.",
+      "tags": [
+        "vip"
+      ],
+      "lines": [
+        {
+          "id": "<this-id>",
+          "source_ref": {
+            "id": "<target-software-id>",
+            "model": "invoice"
+          },
+          "created_on": "2026-01-15T10:30:00Z",
+          "variant": {
+            "id": "<commerce-variant-id>",
+            "sku": "TSHIRT-M",
+            "name": "T-Shirt - M",
+            "categories": []
+          },
+          "quantity": 2,
+          "current_quantity": 2,
+          "unit_price": 100.0,
+          "description": "T-Shirt - M",
+          "tax_id": "<commerce-tax-id>",
+          "tax_rate": 21.0,
+          "untaxed_amount": 200.0,
+          "tax_amount": 42.0,
+          "total": 242.0,
+          "discounts": [
+            {
+              "name": "Promo code",
+              "description": "10% discount",
+              "amount": 10.0
+            }
+          ],
+          "gift_card": false,
+          "is_gift": false
+        }
+      ],
+      "other_fees": [
+        {
+          "id": "<this-id>",
+          "source_ref": {
+            "id": "<target-software-id>",
+            "model": "invoice"
+          },
+          "created_on": "2026-01-15T10:30:00Z",
+          "type": "shipping",
+          "removed": false,
+          "tax_rate": 21.0,
+          "tax_id": "<commerce-tax-id>",
+          "discounts": [
+            {
+              "name": "Promo code",
+              "description": "10% discount",
+              "amount": 10.0
+            }
+          ],
+          "untaxed_amount": 10.0,
+          "tax_amount": 2.1,
+          "total": 12.1
+        }
+      ],
+      "payment_method_id": "<commerce-payment-method-id>",
+      "transactions": [
+        {
+          "id": "<commerce-transaction-id>",
+          "created_on": "2026-01-15T10:30:00Z",
+          "payment_method_id": "<commerce-payment-method-id>",
+          "payment_method_name": "Credit card",
+          "amount": 242.0,
+          "status": "failed"
+        }
+      ],
+      "payment_methods": [
+        {
+          "id": "<commerce-payment-method-id>",
+          "name": "Credit card"
+        }
+      ],
+      "detailed_refunds": [
+        {
+          "id": "<this-id>",
+          "source_ref": {
+            "id": "<target-software-id>",
+            "model": "invoice"
+          },
+          "created_on": "2026-01-15T10:30:00Z",
+          "total": 121.0,
+          "reason": "Damaged item",
+          "order_lines": [
+            {
+              "id": "<commerce-order-line-id>",
+              "quantity": 1,
+              "untaxed_amount": 100.0,
+              "tax_amount": 21.0,
+              "total": 121.0
+            }
+          ],
+          "other": 2,
+          "shipping_refunds": [
+            {
+              "id": "<this-id>",
+              "source_ref": {},
+              "untaxed_amount": 10.0,
+              "tax_amount": 2.1,
+              "total": 12.1
+            }
+          ],
+          "other_fees": [
+            {
+              "id": "<commerce-fee-id>",
+              "source_ref": {},
+              "type": "shipping",
+              "untaxed_amount": 5.0,
+              "tax_amount": 1.05,
+              "total": 6.05
+            }
+          ],
+          "transactions": [
+            {
+              "id": "<commerce-transaction-id>",
+              "amount": 242.0,
+              "status": "failed"
+            }
+          ],
+          "return_id": "<commerce-return-id>"
+        }
+      ],
+      "returns": [
+        {
+          "id": "<this-return-id>",
+          "source_ref": {
+            "id": "<target-software-id>",
+            "model": "invoice"
+          },
+          "created_on": "2026-01-15T10:30:00Z",
+          "order_lines": [
+            {
+              "id": "<commerce-order-line-id>",
+              "quantity": 1,
+              "untaxed_amount": 100.0,
+              "tax_amount": 21.0,
+              "total": 121.0
+            }
+          ],
+          "new_lines": [
+            {
+              "id": "<commerce-order-line-id>",
+              "quantity": 1,
+              "untaxed_amount": 100.0,
+              "tax_amount": 21.0,
+              "total": 121.0
+            }
+          ],
+          "linked_fees": [
+            {
+              "id": "<commerce-fee-id>",
+              "source_ref": {},
+              "type": "shipping",
+              "untaxed_amount": 5.0,
+              "tax_amount": 1.05,
+              "total": 6.05
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "output": {
+    "id": "<this-id>",
+    "source_ref": {
+      "id": "<target-software-id>",
+      "model": "invoice"
+    },
+    "order_number": "1001",
+    "channel": "Online store",
+    "customer": {
+      "first_name": "Camille",
+      "last_name": "Exemple",
+      "phone": "+32 2 000 00 00",
+      "internal_notes": "Preferred contact: accounts payable team.",
+      "email": "client@exemple.test",
+      "id": "<this-customer-id>"
+    },
+    "billing_address": {
+      "address_type": "main",
+      "company_name": "Example Company S.A.",
+      "first_name": "Camille",
+      "last_name": "Exemple",
+      "street": "Example Street",
+      "number": "123",
+      "box": "A",
+      "city": "Brussels",
+      "postal_code": "1000",
+      "country": "BE",
+      "phone": "+32 2 000 00 00",
+      "email": "client@exemple.test",
+      "vat": "BE0000000000"
+    },
+    "shipping_address": {
+      "address_type": "main",
+      "company_name": "Example Company S.A.",
+      "first_name": "Camille",
+      "last_name": "Exemple",
+      "street": "Example Street",
+      "number": "123",
+      "box": "A",
+      "city": "Brussels",
+      "postal_code": "1000",
+      "country": "BE",
+      "phone": "+32 2 000 00 00",
+      "email": "client@exemple.test",
+      "vat": "BE0000000000"
+    },
+    "created_on": "2026-01-15T10:30:00Z",
+    "last_updated_on": "2026-01-15T10:30:00Z",
+    "confirmed_on": "2026-01-15T10:30:00Z",
+    "delivery_date": "2026-02-14T10:30:00Z",
+    "cancelled_on": "2026-01-20T10:30:00Z",
+    "status": "cancelled_unpaid",
+    "fulfillment": {
+      "fulfillment_type": "FBA",
+      "shipping_from_address": {
+        "address_type": "main",
+        "name": "exemple",
+        "number": "exemple",
+        "box": "exemple",
+        "phone": "exemple",
+        "mobile": "exemple",
+        "email": "exemple",
+        "street": "exemple",
+        "city": "exemple",
+        "postal_code": "exemple",
+        "country": "FR"
+      }
+    },
+    "discount_amount": 0.0,
+    "untaxed_amount_without_fees": 200.0,
+    "tax_amount_without_fees": 42.0,
+    "total_without_fees": 242.0,
+    "current_untaxed_amount": 200.0,
+    "current_tax_amount": 42.0,
+    "current_total": 242.0,
+    "untaxed_amount": 200.0,
+    "tax_amount": 42.0,
+    "total": 242.0,
+    "refunded_amount": 0.0,
+    "currency": "EUR",
+    "note": "Please leave at the front door.",
+    "tags": [
+      "vip"
+    ],
+    "lines": [
+      {
+        "id": "<this-id>",
+        "source_ref": {
+          "id": "<target-software-id>",
+          "model": "invoice"
+        },
+        "created_on": "2026-01-15T10:30:00Z",
+        "variant": {
+          "id": "<commerce-variant-id>",
+          "sku": "TSHIRT-M",
+          "name": "T-Shirt - M",
+          "categories": []
+        },
+        "quantity": 2,
+        "current_quantity": 2,
+        "unit_price": 100.0,
+        "description": "T-Shirt - M",
+        "tax_id": "<commerce-tax-id>",
+        "tax_rate": 21.0,
+        "untaxed_amount": 200.0,
+        "tax_amount": 42.0,
+        "total": 242.0,
+        "discounts": [
+          {
+            "name": "Promo code",
+            "description": "10% discount",
+            "amount": 10.0
+          }
+        ],
+        "gift_card": false,
+        "is_gift": false
+      }
+    ],
+    "other_fees": [
+      {
+        "id": "<this-id>",
+        "source_ref": {
+          "id": "<target-software-id>",
+          "model": "invoice"
+        },
+        "created_on": "2026-01-15T10:30:00Z",
+        "type": "shipping",
+        "removed": false,
+        "tax_rate": 21.0,
+        "tax_id": "<commerce-tax-id>",
+        "discounts": [
+          {
+            "name": "Promo code",
+            "description": "10% discount",
+            "amount": 10.0
+          }
+        ],
+        "untaxed_amount": 10.0,
+        "tax_amount": 2.1,
+        "total": 12.1
+      }
+    ],
+    "payment_method_id": "<commerce-payment-method-id>",
+    "transactions": [
+      {
+        "id": "<commerce-transaction-id>",
+        "created_on": "2026-01-15T10:30:00Z",
+        "payment_method_id": "<commerce-payment-method-id>",
+        "payment_method_name": "Credit card",
+        "amount": 242.0,
+        "status": "failed"
+      }
+    ],
+    "payment_methods": [
+      {
+        "id": "<commerce-payment-method-id>",
+        "name": "Credit card"
+      }
+    ],
+    "detailed_refunds": [
+      {
+        "id": "<this-id>",
+        "source_ref": {
+          "id": "<target-software-id>",
+          "model": "invoice"
+        },
+        "created_on": "2026-01-15T10:30:00Z",
+        "total": 121.0,
+        "reason": "Damaged item",
+        "order_lines": [
+          {
+            "id": "<commerce-order-line-id>",
+            "quantity": 1,
+            "untaxed_amount": 100.0,
+            "tax_amount": 21.0,
+            "total": 121.0
+          }
+        ],
+        "other": 2,
+        "shipping_refunds": [
+          {
+            "id": "<this-id>",
+            "source_ref": {},
+            "untaxed_amount": 10.0,
+            "tax_amount": 2.1,
+            "total": 12.1
+          }
+        ],
+        "other_fees": [
+          {
+            "id": "<commerce-fee-id>",
+            "source_ref": {},
+            "type": "shipping",
+            "untaxed_amount": 5.0,
+            "tax_amount": 1.05,
+            "total": 6.05
+          }
+        ],
+        "transactions": [
+          {
+            "id": "<commerce-transaction-id>",
+            "amount": 242.0,
+            "status": "failed"
+          }
+        ],
+        "return_id": "<commerce-return-id>"
+      }
+    ],
+    "returns": [
+      {
+        "id": "<this-return-id>",
+        "source_ref": {
+          "id": "<target-software-id>",
+          "model": "invoice"
+        },
+        "created_on": "2026-01-15T10:30:00Z",
+        "order_lines": [
+          {
+            "id": "<commerce-order-line-id>",
+            "quantity": 1,
+            "untaxed_amount": 100.0,
+            "tax_amount": 21.0,
+            "total": 121.0
+          }
+        ],
+        "new_lines": [
+          {
+            "id": "<commerce-order-line-id>",
+            "quantity": 1,
+            "untaxed_amount": 100.0,
+            "tax_amount": 21.0,
+            "total": 121.0
+          }
+        ],
+        "linked_fees": [
+          {
+            "id": "<commerce-fee-id>",
+            "source_ref": {},
+            "type": "shipping",
+            "untaxed_amount": 5.0,
+            "tax_amount": 1.05,
+            "total": 6.05
+          }
+        ]
+      }
+    ]
+  }
+}

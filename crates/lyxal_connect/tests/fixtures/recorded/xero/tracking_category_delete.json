@@ -1,0 +1,52 @@
+{
+  "connection": "oauth",
+  "scopes": [
+    "accounting.settings"
+  ],
+  "input": {
+    "xero_tenant_id": "YOUR_XERO_TENANT_ID",
+    "tracking_category_id": "00000000-0000-0000-0000-000000000000"
+  },
+  "request": {
+    "method": "DELETE",
+    "path": "/api.xro/2.0/TrackingCategories/00000000-0000-0000-0000-000000000000",
+    "query": {},
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "xero-tenant-id": "YOUR_XERO_TENANT_ID"
+    },
+    "headers_present": [
+      "idempotency-key"
+    ]
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "Id": "ca7f8145-c8a5-4366-a2fb-784edc0cfbb7",
+      "Status": "OK",
+      "ProviderName": "Provider Name Example",
+      "DateTimeUTC": "/Date(1555086457922)/",
+      "TrackingCategories": [
+        {
+          "Name": "Foo46189",
+          "Status": "DELETED",
+          "TrackingCategoryID": "0390bdfd-94f2-49d6-b7a0-4a38c46ebf03",
+          "Options": []
+        }
+      ]
+    }
+  },
+  "output": {
+    "tracking_categories": [
+      {
+        "Name": "Foo46189",
+        "Status": "DELETED",
+        "TrackingCategoryID": "0390bdfd-94f2-49d6-b7a0-4a38c46ebf03",
+        "Options": []
+      }
+    ]
+  }
+}

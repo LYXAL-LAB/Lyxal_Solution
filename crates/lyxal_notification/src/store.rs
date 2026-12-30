@@ -15,14 +15,15 @@ use crate::models::{
     BroadcastStep, BroadcastStepParams, CancelParams, CancelResult, Category, CategoryRefParams,
     CategorySaveParams, ClaimedJob, Deleted, JobClaimParams, JobCompleteParams, JobCompleted,
     JobFailParams, JobFailed, JobReleaseParams, JobReleased, JobRenewParams, JobRenewed,
-    MyPreferenceGetParams, MyPreferenceSetParams, Preference, PreferenceGetParams,
-    PreferenceOverview, PreferenceSetParams, PurgeParams, PurgeResult, ScopeParams, Settings,
-    SettingsGetParams, StepPreviewParams, StepPreviewResult, Subscriber, SubscriberImportParams,
-    SubscriberImportResult, SubscriberListParams, SubscriberRefParams, SubscriberUpsertParams,
-    SubscriberUpsertResult, TestSendParams, Topic, TopicListParams, TopicMember,
-    TopicMembersParams, TopicRefParams, TopicSaveParams, TopicSubscribeParams, TopicSubscribed,
-    TopicUnsubscribeParams, TopicUnsubscribed, TriggerBulkParams, TriggerBulkResult, TriggerParams,
-    TriggerResult, UnsubscribeParams, Unsubscribed, WaitScheduleParams, WaitScheduleResult,
+    MemberContactParams, MemberContactResult, MyPreferenceGetParams, MyPreferenceSetParams,
+    Preference, PreferenceGetParams, PreferenceOverview, PreferenceSetParams, PurgeParams,
+    PurgeResult, ScopeParams, Settings, SettingsGetParams, StepPreviewParams, StepPreviewResult,
+    Subscriber, SubscriberImportParams, SubscriberImportResult, SubscriberListParams,
+    SubscriberRefParams, SubscriberUpsertParams, SubscriberUpsertResult, TestSendParams, Topic,
+    TopicListParams, TopicMember, TopicMembersParams, TopicRefParams, TopicSaveParams,
+    TopicSubscribeParams, TopicSubscribed, TopicUnsubscribeParams, TopicUnsubscribed,
+    TriggerBulkParams, TriggerBulkResult, TriggerParams, TriggerResult, UnsubscribeParams,
+    Unsubscribed, WaitScheduleParams, WaitScheduleResult,
 };
 use crate::models::{
     ClaimedEndpoint, Device, DeviceListParams, DeviceRegisterParams, DeviceRegistered,
@@ -149,6 +150,14 @@ impl NotificationStore {
         params: SubscriberRefParams,
     ) -> Result<Subscriber, LyxalSurrealError> {
         self.call_fn("notification_subscriber_get", params).await
+    }
+
+    /// `fn::notification_member_contact` : à qui écrire pour une identité d'une organisation.
+    pub async fn member_contact(
+        &self,
+        params: MemberContactParams,
+    ) -> Result<MemberContactResult, LyxalSurrealError> {
+        self.call_fn("notification_member_contact", params).await
     }
 
     /// `fn::notification_subscriber_list` : abonnés d'une portée, avec recherche.

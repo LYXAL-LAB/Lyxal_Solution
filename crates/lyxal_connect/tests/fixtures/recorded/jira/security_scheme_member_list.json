@@ -1,0 +1,63 @@
+{
+  "connection": "oauth",
+  "scopes": [
+    "manage:jira-configuration"
+  ],
+  "config": {
+    "cloud_id": "0b2a4c1e-0000-4000-8000-000000000001"
+  },
+  "input": {
+    "issue_security_scheme_id": 1
+  },
+  "request": {
+    "method": "GET",
+    "path": "/ex/jira/0b2a4c1e-0000-4000-8000-000000000001/rest/api/3/issuesecurityschemes/1/members",
+    "query": {},
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "isLast": false,
+      "maxResults": 1,
+      "nextPage": "https://exemple.test/a",
+      "self": "https://exemple.test/a",
+      "startAt": 1,
+      "total": 1,
+      "values": [
+        {
+          "holder": {
+            "expand": "exemple",
+            "parameter": "exemple",
+            "type": "exemple",
+            "value": "exemple"
+          },
+          "id": 1,
+          "issueSecurityLevelId": 1
+        }
+      ]
+    }
+  },
+  "output": {
+    "members": [
+      {
+        "holder": {
+          "expand": "exemple",
+          "parameter": "exemple",
+          "type": "exemple",
+          "value": "exemple"
+        },
+        "id": 1,
+        "issueSecurityLevelId": 1
+      }
+    ]
+  },
+  "next": {
+    "startAt": 1
+  }
+}

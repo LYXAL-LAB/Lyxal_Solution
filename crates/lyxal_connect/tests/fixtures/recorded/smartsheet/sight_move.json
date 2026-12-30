@@ -1,0 +1,73 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "config": {
+    "region": "eu"
+  },
+  "input": {
+    "sight_id": "exemple",
+    "destination_id": 2,
+    "destination_type": "folder"
+  },
+  "request": {
+    "method": "POST",
+    "path": "/2.0/sights/exemple/move",
+    "query": {},
+    "body_json": {
+      "destinationId": 2,
+      "destinationType": "folder"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "failedItems": [
+        {
+          "rowId": 2,
+          "error": {
+            "refId": "exemple",
+            "errorCode": 2,
+            "message": "exemple"
+          },
+          "index": 2
+        }
+      ],
+      "message": "SUCCESS",
+      "resultCode": 0,
+      "result": {
+        "id": 2,
+        "accessLevel": "ADMIN",
+        "permalink": "exemple",
+        "name": "exemple"
+      }
+    }
+  },
+  "output": {
+    "failedItems": [
+      {
+        "rowId": 2,
+        "error": {
+          "refId": "exemple",
+          "errorCode": 2,
+          "message": "exemple"
+        },
+        "index": 2
+      }
+    ],
+    "message": "SUCCESS",
+    "resultCode": 0,
+    "result": {
+      "id": 2,
+      "accessLevel": "ADMIN",
+      "permalink": "exemple",
+      "name": "exemple"
+    }
+  }
+}

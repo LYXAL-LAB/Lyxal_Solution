@@ -1,0 +1,3424 @@
+{
+ "openapi": "3.1.0",
+ "info": {
+  "title": "Kizeo Forms",
+  "version": "2026-12-30",
+  "description": "Description écrite pour Lyxal d'après la documentation publique de Kizeo Forms (faits seulement)."
+ },
+ "servers": [
+  {
+   "url": "https://forms.kizeo.com/rest"
+  }
+ ],
+ "paths": {
+  "/v3/forms": {
+   "get": {
+    "operationId": "form_list",
+    "tags": [
+     "forms"
+    ],
+    "summary": "form list",
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "status": {
+           "type": "string"
+          },
+          "forms": {
+           "type": "array",
+           "items": {
+            "type": "object",
+            "properties": {
+             "id": {
+              "type": "string"
+             },
+             "name": {
+              "type": "string"
+             }
+            }
+           }
+          }
+         }
+        },
+        "example": {
+         "status": "ok",
+         "forms": [
+          {
+           "id": "100",
+           "name": "Rapport d'intervention"
+          }
+         ]
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/v3/forms/{form_id}": {
+   "get": {
+    "operationId": "form_get",
+    "tags": [
+     "forms"
+    ],
+    "summary": "form get",
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "status": {
+           "type": "string"
+          },
+          "form": {
+           "type": "object",
+           "properties": {
+            "id": {
+             "type": "string"
+            },
+            "name": {
+             "type": "string"
+            },
+            "fields": {
+             "type": "object",
+             "properties": {
+              "client": {
+               "type": "object",
+               "properties": {
+                "caption": {
+                 "type": "string"
+                },
+                "type": {
+                 "type": "string"
+                },
+                "required": {
+                 "type": "boolean"
+                }
+               }
+              }
+             }
+            }
+           }
+          }
+         }
+        },
+        "example": {
+         "status": "ok",
+         "form": {
+          "id": "100",
+          "name": "Rapport d'intervention",
+          "fields": {
+           "client": {
+            "caption": "Client",
+            "type": "text",
+            "required": true
+           }
+          }
+         }
+        }
+       }
+      }
+     }
+    },
+    "parameters": [
+     {
+      "name": "form_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "minimum": 1
+      }
+     }
+    ]
+   }
+  },
+  "/v3/forms/{form_id}/data/advanced": {
+   "post": {
+    "operationId": "form_data_search",
+    "tags": [
+     "data"
+    ],
+    "summary": "form data search",
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "status": {
+           "type": "string"
+          },
+          "data": {
+           "type": "array",
+           "items": {
+            "type": "object",
+            "properties": {
+             "_id": {
+              "type": "string"
+             },
+             "_record_number": {
+              "type": "string"
+             },
+             "_form_id": {
+              "type": "string"
+             },
+             "_user_id": {
+              "type": "string"
+             },
+             "_create_time": {
+              "type": "string"
+             },
+             "_update_time": {
+              "type": "string"
+             },
+             "_user_name": {
+              "type": "string"
+             },
+             "client": {
+              "type": "string"
+             }
+            }
+           }
+          }
+         }
+        },
+        "example": {
+         "status": "ok",
+         "data": [
+          {
+           "_id": "9001",
+           "_record_number": "12",
+           "_form_id": "100",
+           "_user_id": "7",
+           "_create_time": "2026-12-01 08:00:00",
+           "_update_time": "2026-12-01 09:00:00",
+           "_user_name": "Camille Martin",
+           "client": "Atelier Exemple"
+          }
+         ]
+        }
+       }
+      }
+     }
+    },
+    "parameters": [
+     {
+      "name": "form_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "minimum": 1
+      }
+     },
+     {
+      "name": "format",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "enum": [
+        "simple",
+        "basic"
+       ]
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "global_filters": {
+          "type": "string"
+         },
+         "filters": {
+          "type": "array",
+          "items": {
+           "type": "object",
+           "properties": {
+            "field": {
+             "type": "string"
+            },
+            "operator": {
+             "type": "string",
+             "enum": [
+              "=",
+              ">",
+              ">=",
+              "<",
+              "<=",
+              "!=",
+              "like",
+              "notlike"
+             ]
+            },
+            "type": {
+             "type": "string",
+             "enum": [
+              "simple",
+              "global",
+              "AND",
+              "OR"
+             ]
+            },
+            "val": {
+             "type": "string"
+            },
+            "components": {
+             "type": "array",
+             "items": {
+              "type": "object",
+              "properties": {
+               "field": {
+                "type": "string"
+               },
+               "operator": {
+                "type": "string",
+                "enum": [
+                 "=",
+                 ">",
+                 ">=",
+                 "<",
+                 "<=",
+                 "!=",
+                 "like",
+                 "notlike"
+                ]
+               },
+               "type": {
+                "type": "string",
+                "enum": [
+                 "simple",
+                 "global"
+                ]
+               },
+               "val": {
+                "type": "string"
+               }
+              },
+              "required": [
+               "field",
+               "operator",
+               "type",
+               "val"
+              ]
+             }
+            }
+           },
+           "required": [
+            "type"
+           ]
+          }
+         },
+         "order": {
+          "type": "array",
+          "items": {
+           "type": "object",
+           "properties": {
+            "col": {
+             "type": "string"
+            },
+            "type": {
+             "type": "string"
+            }
+           },
+           "required": [
+            "col",
+            "type"
+           ]
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/v3/forms/{form_id}/data/unread/{action}/{limit}": {
+   "get": {
+    "operationId": "form_data_unread_list",
+    "tags": [
+     "data"
+    ],
+    "summary": "form data unread list",
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "status": {
+           "type": "string"
+          },
+          "data": {
+           "type": "array",
+           "items": {
+            "type": "object",
+            "properties": {
+             "_id": {
+              "type": "string"
+             },
+             "_record_number": {
+              "type": "string"
+             },
+             "_form_id": {
+              "type": "string"
+             },
+             "_user_id": {
+              "type": "string"
+             },
+             "_create_time": {
+              "type": "string"
+             },
+             "_update_time": {
+              "type": "string"
+             },
+             "_user_name": {
+              "type": "string"
+             },
+             "client": {
+              "type": "string"
+             }
+            }
+           }
+          }
+         }
+        },
+        "example": {
+         "status": "ok",
+         "data": [
+          {
+           "_id": "9001",
+           "_record_number": "12",
+           "_form_id": "100",
+           "_user_id": "7",
+           "_create_time": "2026-12-01 08:00:00",
+           "_update_time": "2026-12-01 09:00:00",
+           "_user_name": "Camille Martin",
+           "client": "Atelier Exemple"
+          }
+         ]
+        }
+       }
+      }
+     }
+    },
+    "parameters": [
+     {
+      "name": "form_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "minimum": 1
+      }
+     },
+     {
+      "name": "action",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "limit",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "includeupdated",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "format",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "enum": [
+        "simple",
+        "basic"
+       ]
+      }
+     }
+    ]
+   }
+  },
+  "/v3/forms/{form_id}/markasreadbyaction/{action}": {
+   "post": {
+    "operationId": "form_data_mark_read",
+    "tags": [
+     "data"
+    ],
+    "summary": "form data mark read",
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "status": {
+           "type": "string"
+          },
+          "message": {
+           "type": "string"
+          }
+         }
+        },
+        "example": {
+         "status": "ok",
+         "message": "exemple"
+        }
+       }
+      }
+     }
+    },
+    "parameters": [
+     {
+      "name": "form_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "minimum": 1
+      }
+     },
+     {
+      "name": "action",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "data_ids": {
+          "type": "array",
+          "items": {
+           "type": "string"
+          }
+         }
+        },
+        "required": [
+         "data_ids"
+        ]
+       }
+      }
+     }
+    }
+   }
+  },
+  "/v3/forms/{form_id}/markasunreadbyaction/{action}": {
+   "post": {
+    "operationId": "form_data_mark_unread",
+    "tags": [
+     "data"
+    ],
+    "summary": "form data mark unread",
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "status": {
+           "type": "string"
+          },
+          "message": {
+           "type": "string"
+          }
+         }
+        },
+        "example": {
+         "status": "ok",
+         "message": "exemple"
+        }
+       }
+      }
+     }
+    },
+    "parameters": [
+     {
+      "name": "form_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "minimum": 1
+      }
+     },
+     {
+      "name": "action",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "data_ids": {
+          "type": "array",
+          "items": {
+           "type": "string"
+          }
+         }
+        },
+        "required": [
+         "data_ids"
+        ]
+       }
+      }
+     }
+    }
+   }
+  },
+  "/v3/forms/{form_id}/data/{data_id}": {
+   "get": {
+    "operationId": "form_data_get",
+    "tags": [
+     "data"
+    ],
+    "summary": "form data get",
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "status": {
+           "type": "string"
+          },
+          "data": {
+           "type": "object",
+           "properties": {
+            "id": {
+             "type": "string"
+            },
+            "form_id": {
+             "type": "string"
+            },
+            "user_id": {
+             "type": "string"
+            },
+            "create_time": {
+             "type": "string"
+            },
+            "answer_time": {
+             "type": "string"
+            },
+            "fields": {
+             "type": "object",
+             "properties": {
+              "client": {
+               "type": "object",
+               "properties": {
+                "value": {
+                 "type": "string"
+                },
+                "type": {
+                 "type": "string"
+                },
+                "subtype": {},
+                "hidden": {
+                 "type": "string"
+                }
+               }
+              }
+             }
+            }
+           }
+          }
+         }
+        },
+        "example": {
+         "status": "ok",
+         "data": {
+          "id": "9001",
+          "form_id": "100",
+          "user_id": "7",
+          "create_time": "2026-12-01 08:00:00",
+          "answer_time": "2026-12-01 09:00:00",
+          "fields": {
+           "client": {
+            "value": "Atelier Exemple",
+            "type": "text",
+            "subtype": null,
+            "hidden": "false"
+           }
+          }
+         }
+        }
+       }
+      }
+     }
+    },
+    "parameters": [
+     {
+      "name": "form_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "minimum": 1
+      }
+     },
+     {
+      "name": "data_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ]
+   }
+  },
+  "/v3/forms/{form_id}/push": {
+   "post": {
+    "operationId": "form_data_push",
+    "tags": [
+     "data"
+    ],
+    "summary": "form data push",
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "status": {
+           "type": "string"
+          },
+          "message": {
+           "type": "string"
+          },
+          "data": {
+           "type": "object",
+           "properties": {
+            "id": {
+             "type": "integer"
+            },
+            "form_id": {
+             "type": "integer"
+            }
+           }
+          }
+         }
+        },
+        "example": {
+         "status": "ok",
+         "message": "exemple",
+         "data": {
+          "id": 9002,
+          "form_id": 100
+         }
+        }
+       }
+      }
+     }
+    },
+    "parameters": [
+     {
+      "name": "form_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "minimum": 1
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "recipient_user_id": {
+          "type": "integer",
+          "minimum": 1
+         },
+         "planningStart": {
+          "type": "string"
+         },
+         "planningEnd": {
+          "type": "string"
+         },
+         "fields": {
+          "type": "object",
+          "additionalProperties": true
+         }
+        },
+        "required": [
+         "recipient_user_id",
+         "fields"
+        ]
+       }
+      }
+     }
+    }
+   }
+  },
+  "/v3/forms/push/inbox": {
+   "get": {
+    "operationId": "pushed_data_list",
+    "tags": [
+     "data"
+    ],
+    "summary": "pushed data list",
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "status": {
+           "type": "string"
+          },
+          "data": {
+           "type": "array",
+           "items": {
+            "type": "object",
+            "properties": {
+             "id": {
+              "type": "string"
+             },
+             "form_id": {
+              "type": "string"
+             },
+             "name": {
+              "type": "string"
+             }
+            }
+           }
+          }
+         }
+        },
+        "example": {
+         "status": "ok",
+         "data": [
+          {
+           "id": "9002",
+           "form_id": "100",
+           "name": "Rapport d'intervention"
+          }
+         ]
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/v3/forms/{form_id}/exports": {
+   "get": {
+    "operationId": "export_list",
+    "tags": [
+     "exports"
+    ],
+    "summary": "export list",
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "status": {
+           "type": "string"
+          },
+          "exports": {
+           "type": "array",
+           "items": {
+            "type": "object",
+            "properties": {
+             "id": {
+              "type": "string"
+             },
+             "form_id": {
+              "type": "string"
+             },
+             "name": {
+              "type": "string"
+             },
+             "type": {
+              "type": "string"
+             },
+             "is_default": {
+              "type": "boolean"
+             }
+            }
+           }
+          }
+         }
+        },
+        "example": {
+         "status": "ok",
+         "exports": [
+          {
+           "id": "55",
+           "form_id": "100",
+           "name": "Bon signé",
+           "type": "word",
+           "is_default": false
+          }
+         ]
+        }
+       }
+      }
+     }
+    },
+    "parameters": [
+     {
+      "name": "form_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "minimum": 1
+      }
+     }
+    ]
+   }
+  },
+  "/v3/forms/{form_id}/data/{data_id}/pdf": {
+   "get": {
+    "operationId": "form_data_pdf_download",
+    "tags": [
+     "exports"
+    ],
+    "summary": "form data pdf download",
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/pdf": {
+        "schema": {
+         "type": "string",
+         "format": "binary"
+        }
+       }
+      }
+     }
+    },
+    "parameters": [
+     {
+      "name": "form_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "minimum": 1
+      }
+     },
+     {
+      "name": "data_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ]
+   }
+  },
+  "/v3/forms/{form_id}/data/{data_id}/exports/{export_id}": {
+   "get": {
+    "operationId": "form_data_export_download",
+    "tags": [
+     "exports"
+    ],
+    "summary": "form data export download",
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/octet-stream": {
+        "schema": {
+         "type": "string",
+         "format": "binary"
+        }
+       }
+      }
+     }
+    },
+    "parameters": [
+     {
+      "name": "form_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "minimum": 1
+      }
+     },
+     {
+      "name": "data_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "export_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ]
+   }
+  },
+  "/v3/forms/{form_id}/data/{data_id}/exports/{export_id}/pdf": {
+   "get": {
+    "operationId": "form_data_export_pdf_download",
+    "tags": [
+     "exports"
+    ],
+    "summary": "form data export pdf download",
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/pdf": {
+        "schema": {
+         "type": "string",
+         "format": "binary"
+        }
+       }
+      }
+     }
+    },
+    "parameters": [
+     {
+      "name": "form_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "minimum": 1
+      }
+     },
+     {
+      "name": "data_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "export_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ]
+   }
+  },
+  "/v3/forms/{form_id}/data/{data_id}/medias/{media_name}": {
+   "get": {
+    "operationId": "form_data_media_download",
+    "tags": [
+     "exports"
+    ],
+    "summary": "form data media download",
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/octet-stream": {
+        "schema": {
+         "type": "string",
+         "format": "binary"
+        }
+       }
+      }
+     }
+    },
+    "parameters": [
+     {
+      "name": "form_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "minimum": 1
+      }
+     },
+     {
+      "name": "data_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "media_name",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ]
+   }
+  },
+  "/v3/forms/{form_id}/data/{data_id}/form_pictures/{media_name}": {
+   "get": {
+    "operationId": "form_data_picture_download",
+    "tags": [
+     "exports"
+    ],
+    "summary": "form data picture download",
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/octet-stream": {
+        "schema": {
+         "type": "string",
+         "format": "binary"
+        }
+       }
+      }
+     }
+    },
+    "parameters": [
+     {
+      "name": "form_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "minimum": 1
+      }
+     },
+     {
+      "name": "data_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "media_name",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ]
+   }
+  },
+  "/v3/forms/{form_id}/multiple_data/exports/{export_id}/pdf": {
+   "post": {
+    "operationId": "multiple_data_export_pdf_download",
+    "tags": [
+     "exports"
+    ],
+    "summary": "multiple data export pdf download",
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/pdf": {
+        "schema": {
+         "type": "string",
+         "format": "binary"
+        }
+       }
+      }
+     }
+    },
+    "parameters": [
+     {
+      "name": "form_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "minimum": 1
+      }
+     },
+     {
+      "name": "export_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "data_ids": {
+          "type": "array",
+          "items": {
+           "type": "string"
+          }
+         }
+        },
+        "required": [
+         "data_ids"
+        ]
+       }
+      }
+     }
+    }
+   }
+  },
+  "/v3/forms/{form_id}/data/multiple/csv": {
+   "post": {
+    "operationId": "multiple_data_csv_download",
+    "tags": [
+     "exports"
+    ],
+    "summary": "multiple data csv download",
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/octet-stream": {
+        "schema": {
+         "type": "string",
+         "format": "binary"
+        }
+       }
+      }
+     }
+    },
+    "parameters": [
+     {
+      "name": "form_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "minimum": 1
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "data_ids": {
+          "type": "array",
+          "items": {
+           "type": "string"
+          }
+         }
+        },
+        "required": [
+         "data_ids"
+        ]
+       }
+      }
+     }
+    }
+   }
+  },
+  "/v3/forms/{form_id}/data/multiple/csv_custom": {
+   "post": {
+    "operationId": "multiple_data_csv_custom_download",
+    "tags": [
+     "exports"
+    ],
+    "summary": "multiple data csv custom download",
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/octet-stream": {
+        "schema": {
+         "type": "string",
+         "format": "binary"
+        }
+       }
+      }
+     }
+    },
+    "parameters": [
+     {
+      "name": "form_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "minimum": 1
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "data_ids": {
+          "type": "array",
+          "items": {
+           "type": "string"
+          }
+         }
+        },
+        "required": [
+         "data_ids"
+        ]
+       }
+      }
+     }
+    }
+   }
+  },
+  "/v3/forms/{form_id}/data/multiple/excel": {
+   "post": {
+    "operationId": "multiple_data_excel_download",
+    "tags": [
+     "exports"
+    ],
+    "summary": "multiple data excel download",
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/octet-stream": {
+        "schema": {
+         "type": "string",
+         "format": "binary"
+        }
+       }
+      }
+     }
+    },
+    "parameters": [
+     {
+      "name": "form_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "minimum": 1
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "data_ids": {
+          "type": "array",
+          "items": {
+           "type": "string"
+          }
+         }
+        },
+        "required": [
+         "data_ids"
+        ]
+       }
+      }
+     }
+    }
+   }
+  },
+  "/v3/forms/{form_id}/data/multiple/excel_custom": {
+   "post": {
+    "operationId": "multiple_data_excel_custom_download",
+    "tags": [
+     "exports"
+    ],
+    "summary": "multiple data excel custom download",
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/octet-stream": {
+        "schema": {
+         "type": "string",
+         "format": "binary"
+        }
+       }
+      }
+     }
+    },
+    "parameters": [
+     {
+      "name": "form_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "minimum": 1
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "data_ids": {
+          "type": "array",
+          "items": {
+           "type": "string"
+          }
+         }
+        },
+        "required": [
+         "data_ids"
+        ]
+       }
+      }
+     }
+    }
+   }
+  },
+  "/v3/lists": {
+   "get": {
+    "operationId": "list_list",
+    "tags": [
+     "lists"
+    ],
+    "summary": "list list",
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "status": {
+           "type": "string"
+          },
+          "lists": {
+           "type": "array",
+           "items": {
+            "type": "object",
+            "properties": {
+             "id": {
+              "type": "string"
+             },
+             "name": {
+              "type": "string"
+             }
+            }
+           }
+          }
+         }
+        },
+        "example": {
+         "status": "ok",
+         "lists": [
+          {
+           "id": "20",
+           "name": "Clients"
+          }
+         ]
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/v3/lists/{list_id}": {
+   "get": {
+    "operationId": "list_get",
+    "tags": [
+     "lists"
+    ],
+    "summary": "list get",
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "status": {
+           "type": "string"
+          },
+          "list": {
+           "type": "object",
+           "properties": {
+            "id": {
+             "type": "string"
+            },
+            "name": {
+             "type": "string"
+            },
+            "items": {
+             "type": "array",
+             "items": {
+              "type": "string"
+             }
+            }
+           }
+          }
+         }
+        },
+        "example": {
+         "status": "ok",
+         "list": {
+          "id": "20",
+          "name": "Clients",
+          "items": [
+           "Atelier Exemple:Atelier Exemple|C-1:C-1"
+          ]
+         }
+        }
+       }
+      }
+     }
+    },
+    "parameters": [
+     {
+      "name": "list_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "minimum": 1
+      }
+     }
+    ]
+   },
+   "put": {
+    "operationId": "list_items_replace",
+    "tags": [
+     "lists"
+    ],
+    "summary": "list items replace",
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "status": {
+           "type": "string"
+          },
+          "message": {
+           "type": "string"
+          }
+         }
+        },
+        "example": {
+         "status": "ok",
+         "message": "exemple"
+        }
+       }
+      }
+     }
+    },
+    "parameters": [
+     {
+      "name": "list_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "minimum": 1
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "items": {
+          "type": "array",
+          "items": {
+           "type": "string"
+          }
+         }
+        },
+        "required": [
+         "items"
+        ]
+       }
+      }
+     }
+    }
+   }
+  },
+  "/v3/lists/{list_id}/complete": {
+   "get": {
+    "operationId": "list_complete_get",
+    "tags": [
+     "lists"
+    ],
+    "summary": "list complete get",
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "status": {
+           "type": "string"
+          },
+          "list": {
+           "type": "object",
+           "properties": {
+            "id": {
+             "type": "string"
+            },
+            "name": {
+             "type": "string"
+            },
+            "items": {
+             "type": "array",
+             "items": {
+              "type": "string"
+             }
+            }
+           }
+          }
+         }
+        },
+        "example": {
+         "status": "ok",
+         "list": {
+          "id": "20",
+          "name": "Clients",
+          "items": [
+           "Atelier Exemple:Atelier Exemple|C-1:C-1"
+          ]
+         }
+        }
+       }
+      }
+     }
+    },
+    "parameters": [
+     {
+      "name": "list_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "minimum": 1
+      }
+     }
+    ]
+   }
+  },
+  "/public/v4/lists/{list_id}/definition": {
+   "get": {
+    "operationId": "list_definition_get",
+    "tags": [
+     "lists"
+    ],
+    "summary": "list definition get",
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "list_name": {
+           "type": "string"
+          },
+          "properties_definition": {
+           "type": "object",
+           "properties": {
+            "ville": {
+             "type": "object",
+             "properties": {
+              "id": {
+               "type": "string"
+              },
+              "display_name": {
+               "type": "string"
+              },
+              "type": {
+               "type": "string"
+              }
+             }
+            }
+           }
+          },
+          "order_by": {
+           "type": "array",
+           "items": {
+            "type": "object",
+            "properties": {
+             "id": {
+              "type": "string"
+             },
+             "type": {
+              "type": "string"
+             }
+            }
+           }
+          },
+          "group_by": {
+           "type": "array",
+           "items": {}
+          }
+         }
+        },
+        "example": {
+         "list_name": "Clients",
+         "properties_definition": {
+          "ville": {
+           "id": "ville",
+           "display_name": "Ville",
+           "type": "string"
+          }
+         },
+         "order_by": [
+          {
+           "id": "label",
+           "type": "asc"
+          }
+         ],
+         "group_by": []
+        }
+       }
+      }
+     }
+    },
+    "parameters": [
+     {
+      "name": "list_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "minimum": 1
+      }
+     }
+    ]
+   }
+  },
+  "/public/v4/lists/{list_id}/items": {
+   "get": {
+    "operationId": "list_item_list",
+    "tags": [
+     "lists"
+    ],
+    "summary": "list item list",
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "array",
+         "items": {
+          "type": "object",
+          "properties": {
+           "id": {
+            "type": "string"
+           },
+           "label": {
+            "type": "string"
+           },
+           "properties": {
+            "type": "object",
+            "properties": {
+             "ville": {
+              "type": "string"
+             }
+            }
+           },
+           "created_at": {
+            "type": "string"
+           },
+           "updated_at": {
+            "type": "string"
+           }
+          }
+         }
+        },
+        "example": [
+         {
+          "id": "item-1",
+          "label": "Atelier Exemple",
+          "properties": {
+           "ville": "Bordeaux"
+          },
+          "created_at": "2026-12-01T08:00:00Z",
+          "updated_at": "2026-12-01T08:00:00Z"
+         }
+        ]
+       }
+      }
+     }
+    },
+    "parameters": [
+     {
+      "name": "list_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "minimum": 1
+      }
+     },
+     {
+      "name": "search",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "offset",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer",
+       "minimum": 0
+      }
+     },
+     {
+      "name": "limit",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 500
+      }
+     },
+     {
+      "name": "sort",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "direction",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "enum": [
+        "asc",
+        "desc"
+       ]
+      }
+     }
+    ]
+   },
+   "post": {
+    "operationId": "list_item_create",
+    "tags": [
+     "lists"
+    ],
+    "summary": "list item create",
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "array",
+         "items": {
+          "type": "string"
+         }
+        },
+        "example": [
+         "item-1"
+        ]
+       }
+      }
+     }
+    },
+    "parameters": [
+     {
+      "name": "list_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "minimum": 1
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "items": {
+          "type": "array",
+          "items": {
+           "type": "object",
+           "properties": {
+            "label": {
+             "type": "string"
+            },
+            "properties": {
+             "type": "object",
+             "additionalProperties": true
+            }
+           },
+           "required": [
+            "label"
+           ]
+          }
+         }
+        },
+        "required": [
+         "items"
+        ]
+       }
+      }
+     }
+    }
+   },
+   "patch": {
+    "operationId": "list_item_update_many",
+    "tags": [
+     "lists"
+    ],
+    "summary": "list item update many",
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "array",
+         "items": {
+          "type": "object",
+          "properties": {
+           "id": {
+            "type": "string"
+           },
+           "label": {
+            "type": "string"
+           },
+           "properties": {
+            "type": "object",
+            "properties": {
+             "ville": {
+              "type": "string"
+             }
+            }
+           },
+           "created_at": {
+            "type": "string"
+           },
+           "updated_at": {
+            "type": "string"
+           }
+          }
+         }
+        },
+        "example": [
+         {
+          "id": "item-1",
+          "label": "Atelier Exemple",
+          "properties": {
+           "ville": "Bordeaux"
+          },
+          "created_at": "2026-12-01T08:00:00Z",
+          "updated_at": "2026-12-01T08:00:00Z"
+         }
+        ]
+       }
+      }
+     }
+    },
+    "parameters": [
+     {
+      "name": "list_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "minimum": 1
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "items": {
+          "type": "array",
+          "items": {
+           "type": "object",
+           "properties": {
+            "item_id": {
+             "type": "string"
+            },
+            "label": {
+             "type": "string"
+            },
+            "properties": {
+             "type": "object",
+             "additionalProperties": true
+            }
+           },
+           "required": [
+            "item_id"
+           ]
+          }
+         }
+        },
+        "required": [
+         "items"
+        ]
+       }
+      }
+     }
+    }
+   }
+  },
+  "/public/v4/lists/{list_id}/items/{item_id}": {
+   "get": {
+    "operationId": "list_item_get",
+    "tags": [
+     "lists"
+    ],
+    "summary": "list item get",
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "id": {
+           "type": "string"
+          },
+          "label": {
+           "type": "string"
+          },
+          "properties": {
+           "type": "object",
+           "properties": {
+            "ville": {
+             "type": "string"
+            }
+           }
+          },
+          "created_at": {
+           "type": "string"
+          },
+          "updated_at": {
+           "type": "string"
+          }
+         }
+        },
+        "example": {
+         "id": "item-1",
+         "label": "Atelier Exemple",
+         "properties": {
+          "ville": "Bordeaux"
+         },
+         "created_at": "2026-12-01T08:00:00Z",
+         "updated_at": "2026-12-01T08:00:00Z"
+        }
+       }
+      }
+     }
+    },
+    "parameters": [
+     {
+      "name": "list_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "minimum": 1
+      }
+     },
+     {
+      "name": "item_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ]
+   },
+   "patch": {
+    "operationId": "list_item_update",
+    "tags": [
+     "lists"
+    ],
+    "summary": "list item update",
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "id": {
+           "type": "string"
+          },
+          "label": {
+           "type": "string"
+          },
+          "properties": {
+           "type": "object",
+           "properties": {
+            "ville": {
+             "type": "string"
+            }
+           }
+          },
+          "created_at": {
+           "type": "string"
+          },
+          "updated_at": {
+           "type": "string"
+          }
+         }
+        },
+        "example": {
+         "id": "item-1",
+         "label": "Atelier Exemple",
+         "properties": {
+          "ville": "Bordeaux"
+         },
+         "created_at": "2026-12-01T08:00:00Z",
+         "updated_at": "2026-12-01T08:00:00Z"
+        }
+       }
+      }
+     }
+    },
+    "parameters": [
+     {
+      "name": "list_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "minimum": 1
+      }
+     },
+     {
+      "name": "item_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "label": {
+          "type": "string"
+         },
+         "properties": {
+          "type": "object",
+          "additionalProperties": true
+         }
+        }
+       }
+      }
+     }
+    }
+   },
+   "delete": {
+    "operationId": "list_item_delete",
+    "tags": [
+     "lists"
+    ],
+    "summary": "list item delete",
+    "responses": {
+     "204": {
+      "description": "OK"
+     }
+    },
+    "parameters": [
+     {
+      "name": "list_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "minimum": 1
+      }
+     },
+     {
+      "name": "item_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ]
+   }
+  },
+  "/v3/users": {
+   "get": {
+    "operationId": "user_list",
+    "tags": [
+     "users"
+    ],
+    "summary": "user list",
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "status": {
+           "type": "string"
+          },
+          "data": {
+           "type": "object",
+           "properties": {
+            "users": {
+             "type": "array",
+             "items": {
+              "type": "object",
+              "properties": {
+               "id": {
+                "type": "string"
+               },
+               "login": {
+                "type": "string"
+               },
+               "first_name": {
+                "type": "string"
+               },
+               "last_name": {
+                "type": "string"
+               },
+               "email": {
+                "type": "string"
+               },
+               "is_admin": {
+                "type": "boolean"
+               },
+               "is_current_user": {
+                "type": "boolean"
+               }
+              }
+             }
+            }
+           }
+          }
+         }
+        },
+        "example": {
+         "status": "ok",
+         "data": {
+          "users": [
+           {
+            "id": "7",
+            "login": "camille",
+            "first_name": "Camille",
+            "last_name": "Martin",
+            "email": "camille.martin@exemple.test",
+            "is_admin": false,
+            "is_current_user": true
+           }
+          ]
+         }
+        }
+       }
+      }
+     }
+    }
+   },
+   "post": {
+    "operationId": "user_create",
+    "tags": [
+     "users"
+    ],
+    "summary": "user create",
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "status": {
+           "type": "string"
+          },
+          "message": {
+           "type": "string"
+          },
+          "data": {
+           "type": "object",
+           "properties": {
+            "id": {
+             "type": "string"
+            }
+           }
+          }
+         }
+        },
+        "example": {
+         "status": "ok",
+         "message": "exemple",
+         "data": {
+          "id": "8"
+         }
+        }
+       }
+      }
+     }
+    },
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "login": {
+          "type": "string"
+         },
+         "password": {
+          "type": "string"
+         },
+         "first_name": {
+          "type": "string"
+         },
+         "last_name": {
+          "type": "string"
+         },
+         "phone": {
+          "type": "string"
+         },
+         "email": {
+          "type": "string"
+         },
+         "admin": {
+          "type": "boolean"
+         },
+         "form_user": {
+          "type": "boolean"
+         },
+         "allow_form_menu": {
+          "type": "boolean"
+         },
+         "allow_externallist_menu": {
+          "type": "boolean"
+         },
+         "allow_user_menu": {
+          "type": "boolean"
+         },
+         "allow_application_menu": {
+          "type": "boolean"
+         },
+         "allow_export_menu": {
+          "type": "boolean"
+         },
+         "allow_data_menu": {
+          "type": "boolean"
+         },
+         "allow_account_menu": {
+          "type": "boolean"
+         }
+        },
+        "required": [
+         "login",
+         "password",
+         "first_name",
+         "last_name"
+        ]
+       }
+      }
+     }
+    }
+   }
+  },
+  "/v3/users/{user_id}": {
+   "put": {
+    "operationId": "user_update",
+    "tags": [
+     "users"
+    ],
+    "summary": "user update",
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "status": {
+           "type": "string"
+          },
+          "message": {
+           "type": "string"
+          }
+         }
+        },
+        "example": {
+         "status": "ok",
+         "message": "exemple"
+        }
+       }
+      }
+     }
+    },
+    "parameters": [
+     {
+      "name": "user_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "minimum": 1
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "login": {
+          "type": "string"
+         },
+         "password": {
+          "type": "string"
+         },
+         "first_name": {
+          "type": "string"
+         },
+         "last_name": {
+          "type": "string"
+         },
+         "phone": {
+          "type": "string"
+         },
+         "email": {
+          "type": "string"
+         },
+         "admin": {
+          "type": "boolean"
+         },
+         "form_user": {
+          "type": "boolean"
+         },
+         "allow_form_menu": {
+          "type": "boolean"
+         },
+         "allow_externallist_menu": {
+          "type": "boolean"
+         },
+         "allow_user_menu": {
+          "type": "boolean"
+         },
+         "allow_application_menu": {
+          "type": "boolean"
+         },
+         "allow_export_menu": {
+          "type": "boolean"
+         },
+         "allow_data_menu": {
+          "type": "boolean"
+         },
+         "allow_account_menu": {
+          "type": "boolean"
+         }
+        },
+        "required": [
+         "login"
+        ]
+       }
+      }
+     }
+    }
+   },
+   "delete": {
+    "operationId": "user_delete",
+    "tags": [
+     "users"
+    ],
+    "summary": "user delete",
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "status": {
+           "type": "string"
+          },
+          "message": {
+           "type": "string"
+          }
+         }
+        },
+        "example": {
+         "status": "ok",
+         "message": "exemple"
+        }
+       }
+      }
+     }
+    },
+    "parameters": [
+     {
+      "name": "user_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "minimum": 1
+      }
+     }
+    ]
+   }
+  },
+  "/v3/groups": {
+   "get": {
+    "operationId": "group_list",
+    "tags": [
+     "groups"
+    ],
+    "summary": "group list",
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "status": {
+           "type": "string"
+          },
+          "groups": {
+           "type": "array",
+           "items": {
+            "type": "object",
+            "properties": {
+             "id": {
+              "type": "string"
+             },
+             "name": {
+              "type": "string"
+             },
+             "parent_group_id": {
+              "type": "string"
+             }
+            }
+           }
+          }
+         }
+        },
+        "example": {
+         "status": "ok",
+         "groups": [
+          {
+           "id": "3",
+           "name": "Équipe Bordeaux",
+           "parent_group_id": "1"
+          }
+         ]
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/v3/groups/ordered": {
+   "get": {
+    "operationId": "group_ordered_list",
+    "tags": [
+     "groups"
+    ],
+    "summary": "group ordered list",
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "status": {
+           "type": "string"
+          },
+          "groups": {
+           "type": "array",
+           "items": {
+            "type": "object",
+            "properties": {
+             "id": {
+              "type": "string"
+             },
+             "name": {
+              "type": "string"
+             },
+             "parent_group_id": {
+              "type": "string"
+             }
+            }
+           }
+          }
+         }
+        },
+        "example": {
+         "status": "ok",
+         "groups": [
+          {
+           "id": "3",
+           "name": "Équipe Bordeaux",
+           "parent_group_id": "1"
+          }
+         ]
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/v3/group": {
+   "post": {
+    "operationId": "group_create",
+    "tags": [
+     "groups"
+    ],
+    "summary": "group create",
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "status": {
+           "type": "string"
+          },
+          "message": {
+           "type": "string"
+          }
+         }
+        },
+        "example": {
+         "status": "ok",
+         "message": "exemple"
+        }
+       }
+      }
+     }
+    },
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "name": {
+          "type": "string"
+         },
+         "parent_group_id": {
+          "type": "integer",
+          "minimum": 1
+         }
+        },
+        "required": [
+         "name"
+        ]
+       }
+      }
+     }
+    }
+   }
+  },
+  "/v3/group/{group_id}": {
+   "get": {
+    "operationId": "group_get",
+    "tags": [
+     "groups"
+    ],
+    "summary": "group get",
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "id": {
+           "type": "string"
+          },
+          "name": {
+           "type": "string"
+          },
+          "parent_group_id": {
+           "type": "string"
+          },
+          "users": {
+           "type": "array",
+           "items": {}
+          },
+          "leaders": {
+           "type": "array",
+           "items": {}
+          },
+          "children": {
+           "type": "array",
+           "items": {}
+          }
+         }
+        },
+        "example": {
+         "id": "3",
+         "name": "Équipe Bordeaux",
+         "parent_group_id": "1",
+         "users": [],
+         "leaders": [],
+         "children": []
+        }
+       }
+      }
+     }
+    },
+    "parameters": [
+     {
+      "name": "group_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "minimum": 1
+      }
+     }
+    ]
+   },
+   "put": {
+    "operationId": "group_update",
+    "tags": [
+     "groups"
+    ],
+    "summary": "group update",
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "status": {
+           "type": "string"
+          },
+          "message": {
+           "type": "string"
+          }
+         }
+        },
+        "example": {
+         "status": "ok",
+         "message": "exemple"
+        }
+       }
+      }
+     }
+    },
+    "parameters": [
+     {
+      "name": "group_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "minimum": 1
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "name": {
+          "type": "string"
+         },
+         "parent_group_id": {
+          "type": "integer",
+          "minimum": 1
+         }
+        }
+       }
+      }
+     }
+    }
+   },
+   "delete": {
+    "operationId": "group_delete",
+    "tags": [
+     "groups"
+    ],
+    "summary": "group delete",
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "status": {
+           "type": "string"
+          },
+          "message": {
+           "type": "string"
+          }
+         }
+        },
+        "example": {
+         "status": "ok",
+         "message": "exemple"
+        }
+       }
+      }
+     }
+    },
+    "parameters": [
+     {
+      "name": "group_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "minimum": 1
+      }
+     }
+    ]
+   }
+  },
+  "/v3/group/{group_id}/users": {
+   "get": {
+    "operationId": "group_user_list",
+    "tags": [
+     "groups"
+    ],
+    "summary": "group user list",
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "status": {
+           "type": "string"
+          },
+          "users": {
+           "type": "array",
+           "items": {
+            "type": "object",
+            "properties": {
+             "id": {
+              "type": "string"
+             },
+             "login": {
+              "type": "string"
+             },
+             "first_name": {
+              "type": "string"
+             },
+             "last_name": {
+              "type": "string"
+             },
+             "email": {
+              "type": "string"
+             },
+             "is_admin": {
+              "type": "boolean"
+             },
+             "is_current_user": {
+              "type": "boolean"
+             }
+            }
+           }
+          }
+         }
+        },
+        "example": {
+         "status": "ok",
+         "users": [
+          {
+           "id": "7",
+           "login": "camille",
+           "first_name": "Camille",
+           "last_name": "Martin",
+           "email": "camille.martin@exemple.test",
+           "is_admin": false,
+           "is_current_user": true
+          }
+         ]
+        }
+       }
+      }
+     }
+    },
+    "parameters": [
+     {
+      "name": "group_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "minimum": 1
+      }
+     }
+    ]
+   },
+   "post": {
+    "operationId": "group_user_add_many",
+    "tags": [
+     "groups"
+    ],
+    "summary": "group user add many",
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "status": {
+           "type": "string"
+          },
+          "message": {
+           "type": "string"
+          }
+         }
+        },
+        "example": {
+         "status": "ok",
+         "message": "exemple"
+        }
+       }
+      }
+     }
+    },
+    "parameters": [
+     {
+      "name": "group_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "minimum": 1
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "users": {
+          "type": "array",
+          "items": {
+           "type": "object",
+           "properties": {
+            "id": {
+             "type": "integer",
+             "minimum": 1
+            }
+           },
+           "required": [
+            "id"
+           ]
+          }
+         }
+        },
+        "required": [
+         "users"
+        ]
+       }
+      }
+     }
+    }
+   }
+  },
+  "/v3/group/{group_id}/user/{user_id}": {
+   "post": {
+    "operationId": "group_user_add",
+    "tags": [
+     "groups"
+    ],
+    "summary": "group user add",
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "status": {
+           "type": "string"
+          },
+          "message": {
+           "type": "string"
+          }
+         }
+        },
+        "example": {
+         "status": "ok",
+         "message": "exemple"
+        }
+       }
+      }
+     }
+    },
+    "parameters": [
+     {
+      "name": "group_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "minimum": 1
+      }
+     },
+     {
+      "name": "user_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "minimum": 1
+      }
+     }
+    ]
+   },
+   "delete": {
+    "operationId": "group_user_remove",
+    "tags": [
+     "groups"
+    ],
+    "summary": "group user remove",
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "status": {
+           "type": "string"
+          },
+          "message": {
+           "type": "string"
+          }
+         }
+        },
+        "example": {
+         "status": "ok",
+         "message": "exemple"
+        }
+       }
+      }
+     }
+    },
+    "parameters": [
+     {
+      "name": "group_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "minimum": 1
+      }
+     },
+     {
+      "name": "user_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "minimum": 1
+      }
+     }
+    ]
+   }
+  },
+  "/v3/group/{group_id}/leaders": {
+   "get": {
+    "operationId": "group_leader_list",
+    "tags": [
+     "groups"
+    ],
+    "summary": "group leader list",
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "status": {
+           "type": "string"
+          },
+          "leaders": {
+           "type": "array",
+           "items": {
+            "type": "object",
+            "properties": {
+             "id": {
+              "type": "string"
+             },
+             "login": {
+              "type": "string"
+             },
+             "first_name": {
+              "type": "string"
+             },
+             "last_name": {
+              "type": "string"
+             },
+             "email": {
+              "type": "string"
+             },
+             "is_admin": {
+              "type": "boolean"
+             },
+             "is_current_user": {
+              "type": "boolean"
+             }
+            }
+           }
+          }
+         }
+        },
+        "example": {
+         "status": "ok",
+         "leaders": [
+          {
+           "id": "7",
+           "login": "camille",
+           "first_name": "Camille",
+           "last_name": "Martin",
+           "email": "camille.martin@exemple.test",
+           "is_admin": false,
+           "is_current_user": true
+          }
+         ]
+        }
+       }
+      }
+     }
+    },
+    "parameters": [
+     {
+      "name": "group_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "minimum": 1
+      }
+     }
+    ]
+   },
+   "post": {
+    "operationId": "group_leader_add_many",
+    "tags": [
+     "groups"
+    ],
+    "summary": "group leader add many",
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "status": {
+           "type": "string"
+          },
+          "message": {
+           "type": "string"
+          }
+         }
+        },
+        "example": {
+         "status": "ok",
+         "message": "exemple"
+        }
+       }
+      }
+     }
+    },
+    "parameters": [
+     {
+      "name": "group_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "minimum": 1
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "users": {
+          "type": "array",
+          "items": {
+           "type": "object",
+           "properties": {
+            "id": {
+             "type": "integer",
+             "minimum": 1
+            }
+           },
+           "required": [
+            "id"
+           ]
+          }
+         }
+        },
+        "required": [
+         "users"
+        ]
+       }
+      }
+     }
+    }
+   }
+  },
+  "/v3/group/{group_id}/leader/{leader_id}": {
+   "post": {
+    "operationId": "group_leader_add",
+    "tags": [
+     "groups"
+    ],
+    "summary": "group leader add",
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "status": {
+           "type": "string"
+          },
+          "message": {
+           "type": "string"
+          }
+         }
+        },
+        "example": {
+         "status": "ok",
+         "message": "exemple"
+        }
+       }
+      }
+     }
+    },
+    "parameters": [
+     {
+      "name": "group_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "minimum": 1
+      }
+     },
+     {
+      "name": "leader_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "minimum": 1
+      }
+     }
+    ]
+   },
+   "delete": {
+    "operationId": "group_leader_remove",
+    "tags": [
+     "groups"
+    ],
+    "summary": "group leader remove",
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "status": {
+           "type": "string"
+          },
+          "message": {
+           "type": "string"
+          }
+         }
+        },
+        "example": {
+         "status": "ok",
+         "message": "exemple"
+        }
+       }
+      }
+     }
+    },
+    "parameters": [
+     {
+      "name": "group_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "minimum": 1
+      }
+     },
+     {
+      "name": "leader_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "minimum": 1
+      }
+     }
+    ]
+   }
+  }
+ }
+}
