@@ -46,8 +46,8 @@ pub use dkim::{
     DkimRecord, DkimSignerKey, DkimSigners, DkimSignersParams,
 };
 pub use dns::{
-    DnsDavConfig, DnsDeclareParams, DnsDeclared, DnsMtaStsConfig, DnsMxHost, DnsPublishConfig,
-    DnsRecordState, DnsSyncParams, DnsSynced, DomainDns, DomainDnsState,
+    DnsDavConfig, DnsDeclareParams, DnsDeclared, DnsJmapConfig, DnsMtaStsConfig, DnsMxHost,
+    DnsPublishConfig, DnsRecordState, DnsSyncParams, DnsSynced, DomainDns, DomainDnsState,
 };
 pub use domain::{
     Deleted, Domain, DomainCreateParams, DomainList, DomainListParams, DomainMtaSts,
@@ -66,7 +66,7 @@ pub use message::{
     MessageSearchPage, MessageSearchParams, MessageSizePage, MessageSizeRow, MessageSortPage,
     MessageSortRow, MessageTarget, MessageThreadPage, MessageThreadRow, MessageUidPage,
     MessageVersion, MoveResult, MovedMessage, RemovedEntry, SearchHeader, SearchNode,
-    SortKeyFields, SystemFlag, ThreadGetParams, ThreadMessages, TransferParams, UidRange,
+    SortKeyFields, SystemFlag, Thread, ThreadGetParams, Threads, TransferParams, UidRange,
 };
 pub use quarantine::{
     QuarantineCount, QuarantineDeleteParams, QuarantineDeleted, QuarantineEnvelope, QuarantineItem,
@@ -148,7 +148,7 @@ pub use subscription::{
     SubscriptionState,
 };
 pub use sync::{
-    AccountScope, AccountScopeParams, JmapChanges, JmapChangesParams, JmapStates, MailboxChanges,
-    SyncPoint,
+    AccountScope, AccountScopeParams, EmailGetParams, EmailPart, EmailRow, EmailRows, JmapChanges,
+    JmapChangesParams, JmapMailbox, JmapMailboxes, JmapStates, MailboxChanges, SyncPoint,
 };
 pub use types::{MailBytes, MailDatetime, MailRecordId, MailValue};

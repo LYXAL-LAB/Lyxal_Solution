@@ -32,6 +32,15 @@ pub struct DnsPublishConfig {
     pub mta_sts: Option<DnsMtaStsConfig>,
     /// Agendas et contacts servis par l'hôte (absents : aucune découverte publiée).
     pub dav: Option<DnsDavConfig>,
+    /// Service JMAP de l'hôte (absent : aucune découverte publiée).
+    pub jmap: Option<DnsJmapConfig>,
+}
+
+/// Découverte du service JMAP à partir de l'adresse électronique (RFC 8620 §2.2).
+#[derive(Debug, Clone, PartialEq, Eq, SurrealValue)]
+pub struct DnsJmapConfig {
+    /// Nom public de l'hôte (`[jmap] host`), joint sur le port 443.
+    pub host: String,
 }
 
 /// Découverte des agendas et des contacts à partir de l'adresse électronique (RFC 6764).

@@ -57,6 +57,16 @@ impl MailContent {
                 message: message.to_string(),
             })
             .await?;
+        self.open_located(location, range).await
+    }
+
+    /// Ouvre le fichier `location`, déjà rendu par une lecture dont les droits sont contrôlés
+    /// (`fn::mail_email_get` après [`AccountGrant::check`](crate::AccountGrant::check)).
+    pub async fn open_located(
+        &self,
+        location: ContentLocation,
+        range: Option<ByteRange>,
+    ) -> MailResult<OpenedContent> {
         if !self.storage.encryption_available() {
             return Err(MailError::Unavailable(
                 "service de clés des fichiers absent (clé maîtresse du coffre-fort)".to_string(),

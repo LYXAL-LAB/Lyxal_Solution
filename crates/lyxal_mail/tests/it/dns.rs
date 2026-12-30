@@ -55,6 +55,7 @@ fn config() -> DnsPublishConfig {
         ttl: None,
         mta_sts: None,
         dav: None,
+        jmap: None,
     }
 }
 
