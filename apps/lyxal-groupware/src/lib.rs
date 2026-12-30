@@ -18,11 +18,13 @@ pub mod contacts;
 pub mod dav;
 pub mod error;
 pub mod http;
+mod jmap;
 pub mod login;
 pub mod modules;
 pub mod net;
 pub mod runtime;
 pub mod services;
 pub mod submission;
+mod web;
 
 pub use bootstrap::run;

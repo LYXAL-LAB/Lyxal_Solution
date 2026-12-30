@@ -5,7 +5,6 @@
 //!
 //! Les adresses fixes ne contiennent aucune donnée et ne se modifient pas.
 
-use super::metrics::Route;
 use super::{DavOwner, DavService};
 use crate::login::UserSession;
 use async_trait::async_trait;
@@ -95,16 +94,16 @@ impl Site {
     }
 
     /// Modèle de l'adresse, pour les mesures.
-    pub(super) fn route(&self, path: &ResourcePath) -> Route {
+    pub(super) fn route(&self, path: &ResourcePath) -> &'static str {
         match self.place(path) {
-            Place::Fixed(fixed) if fixed.is_same(&self.root) => Route::Root,
-            Place::Fixed(_) => Route::Principal,
+            Place::Fixed(fixed) if fixed.is_same(&self.root) => "root",
+            Place::Fixed(_) => "principal",
             Place::Service(..) => match path.segments().len() {
-                4 => Route::Home,
-                5 => Route::Collection,
-                _ => Route::Object,
+                4 => "home",
+                5 => "collection",
+                _ => "object",
             },
-            Place::Nothing => Route::Other,
+            Place::Nothing => "other",
         }
     }
 

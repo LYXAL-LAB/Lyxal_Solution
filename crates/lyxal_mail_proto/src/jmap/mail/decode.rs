@@ -92,6 +92,7 @@ fn cut(line: &[u8]) -> usize {
 }
 
 #[cfg(test)]
+#[allow(clippy::unwrap_used)]
 mod tests {
     use super::*;
     use crate::mime::{parse, MimeLimits};

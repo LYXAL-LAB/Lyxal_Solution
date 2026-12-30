@@ -38,7 +38,7 @@ pub(crate) const HOST: &str = "dav.example.test";
 pub(crate) const DAV: &str = "[dav]\nenabled = true\nbind = [\"127.0.0.1:0\"]\nredirect_bind = [\"127.0.0.2:0\"]\nhost = \"dav.example.test\"\n";
 const PROPFIND: &str = "<propfind xmlns=\"DAV:\"><prop><current-user-principal/><resourcetype/><inconnue/></prop></propfind>";
 
-fn configured(name: &str, extra: &str) -> GroupwareConfig {
+pub(crate) fn configured(name: &str, extra: &str) -> GroupwareConfig {
     let key = test_master_key();
     std::env::set_var(APPLICATION_KEY_VAR, &key);
     std::env::set_var(MASTER_KEY_VAR, &key);
@@ -185,7 +185,7 @@ async fn tls(address: SocketAddr, sni: &str, alpn: &[&[u8]]) -> impl Stream + 's
 pub(crate) struct Reply {
     pub(crate) status: u16,
     /// En-têtes en minuscules, sans `date`.
-    head: String,
+    pub(crate) head: String,
     pub(crate) body: String,
 }
 
@@ -198,7 +198,7 @@ impl Reply {
 }
 
 /// Connexion HTTP/1.1.
-pub(crate) struct Connection(Box<dyn Stream>);
+pub(crate) struct Connection(pub(crate) Box<dyn Stream>);
 
 impl Connection {
     pub(crate) async fn open(address: SocketAddr, sni: &str) -> Self {
@@ -259,7 +259,7 @@ impl Connection {
     }
 
     /// Vrai si le serveur a fermé la connexion.
-    async fn closed(&mut self) -> bool {
+    pub(crate) async fn closed(&mut self) -> bool {
         let read = tokio::time::timeout(Duration::from_secs(5), self.0.read_u8()).await;
         read.is_ok_and(|read| read.is_err())
     }
@@ -696,7 +696,7 @@ fn fill(host: &Host, count: usize) {
 
 /// Client HTTP/2 dont la fenêtre de réception est de 64 Kio : la réponse s'arrête dès qu'il ne
 /// lit plus, sans dépendre des tampons du système.
-async fn h2_client(
+pub(crate) async fn h2_client(
     address: SocketAddr,
     sni: &str,
 ) -> (
@@ -1197,7 +1197,7 @@ async fn alpha_mta_sts(host: &Host) {
 }
 
 /// Centiles 50 et 95 de `n` requêtes de `send`, en millisecondes.
-async fn measure<F: std::future::Future<Output = u16>>(
+pub(crate) async fn measure<F: std::future::Future<Output = u16>>(
     n: usize,
     status: u16,
     mut send: impl FnMut(usize) -> F,

@@ -11,11 +11,12 @@ use std::time::Duration;
 
 use async_trait::async_trait;
 use futures::future::try_join_all;
-use lyxal_mail_proto::jmap::core::error::{MethodError, MethodErrorKind, RequestError};
+pub use lyxal_mail_proto::jmap::core::error::{MethodError, MethodErrorKind, RequestError};
 use lyxal_mail_proto::jmap::core::fields::Fields;
 use lyxal_mail_proto::jmap::core::method::{account_id, CoreMethod};
 use lyxal_mail_proto::jmap::core::pointer::resolve_references;
-use lyxal_mail_proto::jmap::core::request::{CoreLimits, Invocation, Request, Response};
+pub use lyxal_mail_proto::jmap::core::request::{CoreLimits, Request};
+use lyxal_mail_proto::jmap::core::request::{Invocation, Response};
 use lyxal_mail_proto::jmap::core::session::{Account, CoreCapability, Session, CORE};
 use lyxal_mail_proto::jmap::core::types::Id;
 use lyxal_surreal::SurrealPool;
@@ -27,6 +28,8 @@ use crate::net::MemoryReservation;
 pub const METHOD_TIMEOUT: Duration = Duration::from_secs(30);
 /// Mémoire comptée pour une valeur JSON, texte non compris : sa place et celle de son nom.
 const VALUE_BYTES: u64 = 80;
+/// Mémoire comptée pour un objet JSON : son premier nœud a la place de onze membres.
+const OBJECT_BYTES: u64 = 640;
 /// Pas d'écriture d'une réponse.
 const WRITE_STEP: usize = 64 * 1024;
 
@@ -78,12 +81,17 @@ pub struct Meter {
 }
 
 impl Meter {
-    /// Compteur dans la borne et le budget de `reservation`.
+    /// Compteur dans la borne et le budget de `reservation`, dont ce qui est déjà pris.
     pub fn new(reservation: MemoryReservation) -> Self {
         Self {
-            used: 0,
+            used: reservation.reserved(),
             reservation,
         }
+    }
+
+    /// Octets permis.
+    pub fn limit(&self) -> u64 {
+        self.reservation.limit()
     }
 
     /// Octets comptés.
@@ -140,6 +148,7 @@ fn weight(value: &Value) -> u64 {
             Value::String(text) => bytes += text.len() as u64,
             Value::Array(items) => pending.extend(items),
             Value::Object(members) => {
+                bytes += OBJECT_BYTES;
                 bytes += members.keys().map(|name| name.len() as u64).sum::<u64>();
                 pending.extend(members.values());
             }
@@ -147,6 +156,19 @@ fn weight(value: &Value) -> u64 {
         }
     }
     bytes
+}
+
+/// Place, par excès, de la requête lue dans `body` : texte recopié et valeurs, comptées par leurs
+/// séparateurs.
+pub fn request_weight(body: &[u8]) -> u64 {
+    body.iter()
+        .fold(body.len() as u64 + VALUE_BYTES, |sum, byte| {
+            sum + match byte {
+                b',' | b'[' => VALUE_BYTES,
+                b'{' => VALUE_BYTES + OBJECT_BYTES,
+                _ => 0,
+            }
+        })
 }
 
 /// Adresses de l'objet session.
@@ -218,23 +240,18 @@ impl JmapServer {
         served
     }
 
-    /// Ouvre les comptes de la personne. `username` : nom de connexion, remplacé par celui de son
-    /// compte s'il en a un.
+    /// Ouvre les comptes de la personne.
     ///
     /// # Errors
     ///
     /// `serverUnavailable` ou `serverFail` si un service n'a pas pu répondre.
-    pub async fn open(
-        &self,
-        user: SurrealPool,
-        username: String,
-    ) -> Result<JmapSession, MethodError> {
+    pub async fn open(&self, user: SurrealPool) -> Result<JmapSession, MethodError> {
         let opened = try_join_all(self.services.iter().map(|s| s.open(user.clone()))).await?;
         let mut session = Session {
             capabilities: self.capabilities(),
             accounts: BTreeMap::new(),
             primary_accounts: BTreeMap::new(),
-            username,
+            username: String::new(),
             api_url: self.urls.api.clone(),
             download_url: self.urls.download.clone(),
             upload_url: self.urls.upload.clone(),
@@ -320,7 +337,11 @@ impl JmapServer {
             created_ids: request.created_ids,
             session_state: session.session.state.clone(),
         };
-        write_json(&response, meter)
+        let text = write_json(&response, meter)?;
+        drop(response);
+        // Il ne reste que le texte
+        meter.release_to(text.capacity() as u64);
+        Ok(text)
     }
 
     async fn call(
@@ -468,7 +489,7 @@ mod tests {
         };
         let server = JmapServer::new(vec![Arc::new(Notes)], CoreLimits::default(), urls);
         let user = SurrealPool::from(surrealdb::Surreal::<surrealdb::engine::any::Any>::init());
-        let session = server.open(user, "marie".into()).await?;
+        let session = server.open(user).await?;
         assert_eq!(session.session().username, "compte");
         assert_eq!(session.session().state.len(), 32);
         let body = json!({ "using": [CORE, NOTES], "methodCalls": calls }).to_string();
@@ -519,6 +540,19 @@ mod tests {
                 "invalidArguments"
             ]
         );
+    }
+
+    #[test]
+    fn a_request_never_weighs_more_than_announced() {
+        for text in [
+            r#"[{},{"a":[0,0,{"b":"c"}]},["x"],1]"#,
+            r#"{"a":{"b":{"c":{"d":0}}}}"#,
+            "[0,0,0,0,0,0]",
+            "0",
+        ] {
+            let value: Value = serde_json::from_str(text).unwrap();
+            assert!(weight(&value) <= request_weight(text.as_bytes()), "{text}");
+        }
     }
 
     #[tokio::test]
