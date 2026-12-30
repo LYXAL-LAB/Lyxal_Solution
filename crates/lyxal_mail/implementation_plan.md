@@ -721,7 +721,7 @@ Un logiciel se connecte, lit et tient à jour une boîte : session, `Core/echo`,
 
 | Fonction | Paramètres → données |
 | :--- | :--- |
-| **N** `fn::mail_jmap_session` (`mail_jmap.surql`) | `{ language? }` → `{ account, tenant, name, max_message_bytes }` : compte de la session et contrôle du titulaire. **Seul appel au nom de la personne** par requête HTTP : il construit `AccountGrant` ; compte absent, interdit ou désactivé : session sans compte |
+| **M** `fn::mail_account_scope` (`mail_jmap.surql`) | mêmes paramètres → `{ account, tenant, name, max_message_bytes }` : elle tient lieu de `fn::mail_jmap_session` du §10.2. **Seul appel au nom de la personne** par requête HTTP : il construit `AccountGrant` ; compte absent, interdit ou désactivé : session sans compte |
 | **N** `fn::mail_jmap_mailboxes` (`mail_jmap.surql`) | `{ account, language? }` → `{ mailboxes: [{ id, name, parent, role, sort_order, total, unread, total_threads, unread_threads, subscribed }], state }` |
 | **N** `fn::mail_email_get` (`mail_jmap.surql`) | `{ account, ids? (500 au plus ; absent : tous), parts? (envelope, structure, content), language? }` → `{ emails, missing, more, state }` ; un message `\Deleted` est absent ; `content` : place et protection du fichier chiffré, pour lire les octets sans second appel par message |
 | **M** `fn::mail_thread_get` (`mail_message.surql`) | `{ account?, threads? (500 au plus ; absent : tous), language? }` → `{ threads: [{ id, emails }], missing, more, state }` : messages visibles, par date. L'ancienne forme (un fil, identifiants de fiches) n'avait aucun appelant |
@@ -787,8 +787,9 @@ Table de `lyxal_mail::jmap::error` : `MAIL_CHANGES_UNAVAILABLE`, `MAIL_CHANGES_T
 | **C-3** | `ids: null` : tous les objets s'ils sont 500 au plus, sinon `requestTooLarge` |
 | **C-4** | `uploadUrl` et `eventSourceUrl`, obligatoires dans une session, annoncent leur adresse future, qui répond `404` jusqu'aux 12f et 12h |
 | **C-5** | La partie commune de DAV sort dans `hôte/src/web` : aucune copie, aucun changement de comportement de DAV |
-| **C-6** | `name` du compte et `username` : adresse principale du compte (identifiant saisi si le compte n'existe pas) ; aucune n'est journalisée |
+| **C-6** | `fn::mail_account_scope` complétée plutôt qu'une `fn::mail_jmap_session` de plus : un seul contrôle, une seule fonction |
+| **C-7** | `name` du compte et `username` : adresse principale du compte (identifiant saisi si le compte n'existe pas) ; aucune n'est journalisée |
 
 ## C8. Essais et mesures
 
-`tests/jmap_lecture.test.surql` ; tests unitaires de `lyxal_mail::jmap` ; `apps/lyxal-groupware/tests/it/jmap.rs` en HTTPS réel : lecture et synchronisation complètes, chaque méthode sous autre personne, autre organisation, administrateur, autre protocole et mot de passe révoqué, limites, mémoire, segment altéré, arrêt. Mesures du §14 qui portent sur ces méthodes.
+`tests/jmap_synchronisation.test.surql` complété (mêmes messages d'essai) ; tests unitaires de `lyxal_mail::jmap` ; `apps/lyxal-groupware/tests/it/jmap.rs` en HTTPS réel : lecture et synchronisation complètes, chaque méthode sous autre personne, autre organisation, administrateur, autre protocole et mot de passe révoqué, limites, mémoire, segment altéré, arrêt. Mesures du §14 qui portent sur ces méthodes.
