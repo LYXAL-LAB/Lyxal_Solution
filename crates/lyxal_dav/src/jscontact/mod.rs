@@ -66,6 +66,9 @@ impl std::fmt::Debug for CardView<'_> {
 /// Propriétés qui décrivent le texte vCard plutôt que le contact.
 const VCARD_PROPERTIES: [&str; 3] = ["vCardProps", "vCardParams", "vCardName"];
 
+/// Conversions d'une carte avant de pouvoir l'éditer ligne à ligne.
+const REWRITES: usize = 3;
+
 /// Bornes d'un texte à modifier ou produit.
 fn text_limits() -> Limits {
     Limits::default()
@@ -76,11 +79,15 @@ impl<'a> CardView<'a> {
     pub fn read(card: &Vcard, options: &ReadOptions<'a>) -> Result<Parsed<Self>, ConvertError> {
         let mut diagnostics = Vec::new();
         let options = *options;
-        let card = if card.needs_rewriting() {
-            single(&card.rewritten())?
-        } else {
-            card.clone()
-        };
+        let mut card = card.clone();
+        // La conversion retire les caractères de contrôle : une ligne qu'ils cachaient peut à son
+        // tour demander une conversion.
+        for _ in 0..REWRITES {
+            if !card.needs_rewriting() && !card.has_hidden_names() {
+                break;
+            }
+            card = single(&card.rewritten())?;
+        }
         let reading = read::read(&card, &options, &mut diagnostics)?;
         Ok(Parsed {
             value: Self {
@@ -93,7 +100,8 @@ impl<'a> CardView<'a> {
     }
 
     /// Carte sur laquelle portent les éditions : celle lue, ou sa conversion en 4.0 si elle est en
-    /// 2.1 ou contient une valeur que des lignes non repliées continuent.
+    /// 2.1, si une valeur y continue sur des lignes non repliées, ou si un nom y contient un
+    /// caractère de contrôle.
     pub fn card(&self) -> &Vcard {
         &self.card
     }

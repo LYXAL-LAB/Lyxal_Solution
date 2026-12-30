@@ -105,6 +105,18 @@ impl Vcard {
         self.dialect == Dialect::Legacy || !self.entries.iter().all(plain)
     }
 
+    /// Un nom ou un paramètre contient un caractère de contrôle : sans lui, il peut prendre un sens
+    /// (`ENC<NUL>ODING`) qui change la lecture des lignes suivantes.
+    pub(crate) fn has_hidden_names(&self) -> bool {
+        let hidden = |text: &str| text.contains(|c: char| c.is_ascii_control() && c != '\t');
+        self.entries.iter().any(|entry| {
+            let mut params = entry.params.iter();
+            hidden(entry.name.as_str())
+                || entry.group.as_deref().is_some_and(hidden)
+                || params.any(|one| hidden(one.name()) || one.values().iter().any(|v| hidden(v)))
+        })
+    }
+
     /// Texte reçu, à l'octet près. Dans un fichier de plusieurs cartes, chacune a le sien, de son
     /// `BEGIN` à son `END`.
     pub fn source(&self) -> &Source {

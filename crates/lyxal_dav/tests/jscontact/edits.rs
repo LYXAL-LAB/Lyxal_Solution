@@ -349,6 +349,17 @@ fn a_nested_card_survives_an_edit() {
     assert!(lines.contains("Adjoint"), "{lines}");
 }
 
+/// Trouvé par le fuzz : sans son caractère de contrôle, `ENCODING` ferait avaler la ligne suivante.
+#[test]
+fn a_control_character_in_a_parameter_does_not_block_an_edit() {
+    let card = v3("N:x;;;;\nFN:x\nUID:u\nE;ENC\0ODING=QUOTED-PRINTABLE:=");
+    let view = view(&card);
+    let mut wanted = view.object().clone();
+    wanted.insert("name".into(), json!({ "full": "Zoé Neuve" }));
+    let card = edited(&view, &wanted).unwrap();
+    assert!(card.source().as_str().contains("\r\nFN:Zoé Neuve\r\n"));
+}
+
 struct Store;
 
 impl Blobs for Store {
