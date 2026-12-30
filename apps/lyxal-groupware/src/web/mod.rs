@@ -108,16 +108,22 @@ impl Door {
         let Some(identity) = session.session().identity.as_ref().map(ToSql::to_sql) else {
             return Err(Refused::NoIdentity);
         };
-        let guard = self.limits.acquire(&identity).ok_or_else(|| {
+        let guard = self.limit(&identity)?;
+        Ok((session, guard))
+    }
+
+    /// Place d'une requête de la personne connectée `identity`, dans ses limites.
+    pub(crate) fn limit(&self, identity: &str) -> Result<AccountGuard, Refused> {
+        let guard = self.limits.acquire(identity).ok_or_else(|| {
             self.metrics.count("limited.concurrent", 1);
             Refused::Concurrent(RETRY_CONCURRENT)
         })?;
-        if let Some(delay) = self.limits.command(&identity) {
+        if let Some(delay) = self.limits.command(identity) {
             self.metrics.count("limited.requests", 1);
             return Err(Refused::Requests(delay));
         }
         self.metrics.count("logins.accepted", 1);
-        Ok((session, guard))
+        Ok(guard)
     }
 
     /// Compte un refus de connexion ; la connexion est fermée, sauf en cas de panne.

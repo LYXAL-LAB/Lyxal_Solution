@@ -336,6 +336,44 @@ impl CalendarStore {
         self.call_fn("calendar_import_get", params).await
     }
 
+    /// `fn::calendar_feed_create`.
+    pub(crate) async fn feed_create(&self, params: FeedCreateParams) -> Call<FeedCreated> {
+        self.call_fn_replayed(REPLAY, "calendar_feed_create", params)
+            .await
+    }
+
+    /// `fn::calendar_feed_list`.
+    pub async fn feed_list(&self, params: FeedListParams) -> Call<Feeds> {
+        self.call_fn("calendar_feed_list", params).await
+    }
+
+    /// `fn::calendar_feed_revoke`.
+    pub async fn feed_revoke(&self, params: FeedRevokeParams) -> Call<FeedRevoked> {
+        self.call_fn_replayed(REPLAY, "calendar_feed_revoke", params)
+            .await
+    }
+
+    /// `fn::calendar_feed_audit` (administrateur).
+    pub async fn feed_audit(&self, params: FeedAuditParams) -> Call<FeedPage> {
+        self.call_fn("calendar_feed_audit", params).await
+    }
+
+    /// `fn::calendar_feed_open`.
+    pub(crate) async fn feed_open(&self, params: FeedOpenParams) -> Call<FeedOpened> {
+        self.call_fn_replayed(REPLAY, "calendar_feed_open", params)
+            .await
+    }
+
+    /// `fn::calendar_feed_window`.
+    pub(crate) async fn feed_window(&self, params: FeedWindowParams) -> Call<FeedWindow> {
+        self.call_fn("calendar_feed_window", params).await
+    }
+
+    /// `fn::calendar_feed_texts`.
+    pub(crate) async fn feed_texts(&self, params: FeedTextsParams) -> Call<FeedTexts> {
+        self.call_fn("calendar_feed_texts", params).await
+    }
+
     /// `fn::calendar_purge`.
     pub async fn purge(&self, params: PurgeParams) -> Call<PurgeStep> {
         self.call_fn_replayed(REPLAY, "calendar_purge", params)

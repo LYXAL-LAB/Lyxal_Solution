@@ -11,9 +11,9 @@ use lyxal_calendar::models::{
     OnDuplicate, PersonRef,
 };
 use lyxal_calendar::{
-    CalendarDav, CalendarImports, CalendarMaintenance, CalendarPerson, CalendarStore, ImportJob,
-    MailOutcomeConsumer, ReceivedMailConsumer, ScheduleSignal, MAIL_OUTCOME_HANDLER,
-    MAIL_RECEIVED_HANDLER, MAIL_RECEIVED_SUBSCRIPTION, MAIL_SUBSCRIPTIONS,
+    CalendarDav, CalendarFeeds, CalendarImports, CalendarMaintenance, CalendarPerson,
+    CalendarStore, ImportJob, MailOutcomeConsumer, ReceivedMailConsumer, ScheduleSignal,
+    MAIL_OUTCOME_HANDLER, MAIL_RECEIVED_HANDLER, MAIL_RECEIVED_SUBSCRIPTION, MAIL_SUBSCRIPTIONS,
 };
 use lyxal_dav::xml::{XmlName, XmlNamespace};
 use lyxal_event::EventSubscription;
@@ -48,9 +48,11 @@ pub(crate) fn service(
         host: host.clone(),
         service: CalendarImports::new(host.clone(), bodies.clone()),
     }));
+    let feeds = CalendarFeeds::new(host.clone(), bodies.clone());
     let (bodies, signal) = (bodies.clone(), signal.clone());
     DavService {
         import: Some(Arc::new(importer)),
+        feeds: Some(feeds),
         segment: "calendars",
         permission: "calendar.access",
         capabilities: &[
@@ -263,6 +265,7 @@ impl TaskHandler for CalendarMaintenanceHandler {
             ("messages", report.messages),
             ("imports", report.imports),
             ("reminders", report.reminders),
+            ("feeds", report.feeds),
             ("departed", report.departed),
             ("settings", report.settings),
             ("keys_resealed", report.keys_resealed),

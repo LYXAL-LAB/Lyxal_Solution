@@ -9,6 +9,7 @@
 
 mod body;
 mod error;
+mod feeds;
 mod import;
 mod site;
 
@@ -29,10 +30,12 @@ use axum::http::{header, HeaderMap, HeaderValue, Method, StatusCode};
 use axum::response::{IntoResponse, Response};
 use body::RequestMemory;
 use error::DavError;
+use feeds::FeedLimits;
 use import::ImportQueue;
 pub(crate) use import::ImportWorker;
 pub use import::{ImportEnd, ImportOwner, Importer, PendingImport};
 use lyxal_auth::services::AppProtocol;
+use lyxal_calendar::CalendarFeeds;
 use lyxal_dav::webdav::{
     DavBody, DavCall, DavContext, DavEngine, DavFailure, DavHeaders, DavLimits, DavMethod,
     DavReply, DavStore, ResourcePath, METHODS,
@@ -60,6 +63,8 @@ pub struct DavService {
     pub store: OpenStore,
     /// Import de fichiers.
     pub import: Option<Arc<dyn Importer>>,
+    /// Adresses `.ics` secrètes.
+    pub feeds: Option<CalendarFeeds>,
 }
 
 impl DavService {
@@ -102,6 +107,7 @@ pub(crate) struct DavSite {
     capabilities: HeaderValue,
     metrics: Arc<WebMetrics>,
     imports: ImportQueue,
+    feeds: FeedLimits,
 }
 
 impl DavSite {
@@ -143,6 +149,7 @@ impl DavSite {
             capabilities: HeaderValue::from_str(&capabilities).ok()?,
             metrics,
             imports: ImportQueue::default(),
+            feeds: FeedLimits::default(),
         })
     }
 
@@ -168,12 +175,20 @@ impl DavSite {
             record.route = "well_known";
             return finish(moved(&format!("/{ROOT}/")), record);
         }
+        if request.uri().path().starts_with(feeds::PUBLIC) {
+            return self.feed(request, link, record).await;
+        }
         if request.method() == Method::OPTIONS {
             let mut response = StatusCode::OK.into_response();
             let headers = response.headers_mut();
             headers.insert("dav", self.capabilities.clone());
             headers.insert(header::ALLOW, HeaderValue::from_static(METHODS));
             return finish(response, record);
+        }
+        if let Some(calendar) = feeds::requested(&request) {
+            return self
+                .create_feed(request, &calendar, authority, link, record)
+                .await;
         }
         if request.uri().path().starts_with(import::API) {
             return self.import(request, link, record).await;

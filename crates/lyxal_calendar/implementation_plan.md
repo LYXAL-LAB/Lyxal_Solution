@@ -895,7 +895,7 @@ n'est gardé que le nom des fuseaux, compté aussi.
 | `CHANGEFEED`, `LIVE SELECT` | non retenus : `epoch` et `seq` de l'agenda disent déjà s'il a changé |
 | Séquences, vues, plein texte, vecteurs, `FLEXIBLE` | sans objet ici |
 
-### 13.7 Décisions hors plan — à valider par le CTO
+### 13.7 Décisions hors plan — validées par le CTO le 2026-12-30 (délégation)
 
 | Décision | Raison |
 | :--- | :--- |

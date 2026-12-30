@@ -11,8 +11,8 @@ use lyxal_dav::{
 
 /// Au-delà, la lecture quitte la boucle asynchrone (règle de `lyxal_dav`).
 const INLINE_BYTES: usize = 64 * 1024;
-const PRODID: &str = "-//Lyxal//Lyxal OS//FR";
-const BUSY: &str = "Occupé";
+pub(crate) const PRODID: &str = "-//Lyxal//Lyxal OS//FR";
+pub(crate) const BUSY: &str = "Occupé";
 /// Ce qui reste d'un fuseau.
 const ZONE: [&str; 8] = [
     "TZID",
@@ -25,7 +25,7 @@ const ZONE: [&str; 8] = [
     "EXDATE",
 ];
 /// Ce qui reste d'un événement, d'une tâche ou d'une note.
-const DATES: [&str; 12] = [
+pub(crate) const DATES: [&str; 12] = [
     "UID",
     "DTSTAMP",
     "DTSTART",
@@ -80,7 +80,7 @@ pub(crate) fn private(component: &Component) -> bool {
     })
 }
 
-fn zone(calendar: &Calendar, id: ComponentId, component: &Component) -> ComponentDraft {
+pub(crate) fn zone(calendar: &Calendar, id: ComponentId, component: &Component) -> ComponentDraft {
     let mut draft = ComponentDraft::new(component.kind().clone());
     draft.entries = kept(component, &ZONE);
     draft.children = calendar
@@ -90,7 +90,7 @@ fn zone(calendar: &Calendar, id: ComponentId, component: &Component) -> Componen
     draft
 }
 
-fn busy(component: &Component) -> ComponentDraft {
+pub(crate) fn busy(component: &Component) -> ComponentDraft {
     let mut draft = ComponentDraft::new(component.kind().clone());
     draft.entries = kept(component, &DATES);
     // Un événement annulé n'occupe personne ; l'état d'une tâche, lui, est privé
@@ -105,7 +105,7 @@ fn busy(component: &Component) -> ComponentDraft {
 }
 
 /// Propriétés nommées, sans leurs paramètres libres ; une valeur illisible peut dire n'importe quoi.
-fn kept(component: &Component, names: &[&str]) -> Vec<Entry> {
+pub(crate) fn kept(component: &Component, names: &[&str]) -> Vec<Entry> {
     let named = |entry: &&Entry| {
         let name = entry.name().as_str();
         names.iter().any(|kept| name.eq_ignore_ascii_case(kept))

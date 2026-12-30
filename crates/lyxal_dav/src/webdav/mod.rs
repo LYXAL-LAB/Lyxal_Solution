@@ -34,8 +34,8 @@ mod stored;
 
 pub use addressbook::{AddressbookQuery, CardData, CardFilter};
 pub use calendar::{
-    valid_availability, CalendarData, CalendarFilter, CalendarQuery, CalendarScope, TimeRange,
-    MAX_AVAILABILITY,
+    occupies, valid_availability, CalendarData, CalendarFilter, CalendarQuery, CalendarScope,
+    TimeRange, MAX_AVAILABILITY,
 };
 pub use condition::{IfHeader, IfState};
 pub use engine::{

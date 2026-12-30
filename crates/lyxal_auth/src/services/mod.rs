@@ -8,6 +8,7 @@ pub mod invitation;
 pub mod keys;
 pub mod mfa;
 pub mod password;
+pub mod session;
 pub mod tokens;
 
 pub use access::{
@@ -28,6 +29,7 @@ pub use mfa::{
     MfaActor, MfaService, PasskeyChallenge, PasskeyConfig, PasskeyLogin, TotpEnrollment,
 };
 pub use password::{PasswordCheck, PasswordPolicy, PasswordService};
+pub use session::SessionVerifier;
 pub use tokens::{
     opaque_token, token_hash, verify_access_token, IssuedTokens, OpaqueToken, VerifiedClaims,
 };
