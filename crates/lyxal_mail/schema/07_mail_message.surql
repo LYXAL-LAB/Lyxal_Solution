@@ -115,7 +115,7 @@ DEFINE FIELD OVERWRITE email_id ON TABLE mail_message
     DEFAULT <string> rand::uuid::v7()
     READONLY
     ASSERT string::len($value) >= 1 AND string::len($value) <= 64
-    COMMENT "Identifiant du message pour JMAP (Email.id, UUID v7) : nouveau à l'inscription et à la copie, gardé par un déplacement";
+    COMMENT "Identifiant du message pour JMAP (Email.id, UUID v7) : nouveau à l'inscription et à la copie, gardé par un déplacement ; un seul message par identifiant dans le compte (index unique : un Email a un seul dossier, décision J1), y compris pour une remise dans plusieurs dossiers";
 
 DEFINE FIELD OVERWRITE modseq ON TABLE mail_message
     TYPE int
@@ -127,6 +127,11 @@ DEFINE FIELD OVERWRITE create_modseq ON TABLE mail_message
     READONLY
     ASSERT $value >= 1
     COMMENT "Numéro de modification de l'inscription";
+
+DEFINE FIELD OVERWRITE visible_modseq ON TABLE mail_message
+    TYPE option<int>
+    VALUE IF deleted { NONE } ELSE { $value ?? modseq }
+    COMMENT "Numéro de modification depuis lequel l'Email JMAP est visible sans interruption (sous-lot 12a) : inscription, copie, ou retrait de \\Deleted ; recopié par un déplacement ; NONE pour un message \\Deleted, qui n'existe pas pour JMAP (RFC 8621 §4.1.1)";
 
 DEFINE FIELD OVERWRITE thread ON TABLE mail_message
     TYPE string
@@ -304,6 +309,7 @@ DEFINE INDEX OVERWRITE mail_message_deleted ON TABLE mail_message FIELDS mailbox
 DEFINE INDEX OVERWRITE mail_message_mailbox_modseq ON TABLE mail_message FIELDS mailbox, modseq;
 DEFINE INDEX OVERWRITE mail_message_seen ON TABLE mail_message FIELDS mailbox, seen;
 DEFINE INDEX OVERWRITE mail_message_account_modseq ON TABLE mail_message FIELDS account, modseq;
+DEFINE INDEX OVERWRITE mail_message_email ON TABLE mail_message FIELDS account, email_id UNIQUE;
 DEFINE INDEX OVERWRITE mail_message_thread ON TABLE mail_message FIELDS account, thread;
 DEFINE INDEX OVERWRITE mail_message_message_id ON TABLE mail_message FIELDS account, message_id;
 DEFINE INDEX OVERWRITE mail_message_content ON TABLE mail_message FIELDS content;

@@ -149,6 +149,8 @@ pub struct Message {
     pub modseq: i64,
     /// Numéro de modification de l'inscription.
     pub create_modseq: i64,
+    /// Numéro de modification depuis lequel JMAP voit le message ; absent s'il est `\Deleted`.
+    pub visible_modseq: Option<i64>,
     /// Fil (UUID v7), immuable.
     pub thread: String,
     /// Réponse inscrite sans ancêtre trouvé.

@@ -24,6 +24,7 @@ DEFINE FUNCTION OVERWRITE fn::mail_write_refusal($table: string, $previous: any,
             -- Compteurs à zéro, compte actif, sans adresse principale : posés par les événements
             RETURN IF $next.state != "active" OR $next.message_count != 0 OR $next.used_bytes != 0 OR $next.modseq != 0
                 OR $next.quarantine_count != 0 OR $next.quarantine_oldest IS NOT NONE OR $next.uid_validity_next != 1 OR $next.changes_floor != 0 OR $next.mailbox_count != 0 OR $next.address_count != 0
+                OR $next.states != { mailbox: 0, email: 0, thread: 0, delivery: 0 }
                 OR $next.primary_address IS NOT NONE OR $next.quota_exceeded_at IS NOT NONE OR $next.search_key IS NOT NONE { "MAIL_WRITE_FORBIDDEN" } ELSE { NONE };
         };
         IF $next IS NONE { RETURN NONE; };
@@ -125,7 +126,8 @@ DEFINE FUNCTION OVERWRITE fn::mail_write_refusal($table: string, $previous: any,
             IF $owner.state = "deleting" { RETURN "MAIL_ACCOUNT_DELETING"; };
             -- Titulaire recopié du compte : clé du contrôle de lecture par fiche (décision P1)
             RETURN IF $layout OR $owner.identity IS NONE OR $next.owner != $owner.identity OR $next.total != 0 OR $next.unseen != 0 OR $next.deleted_count != 0 OR $next.size != 0 OR $next.uid_next != 1
-                OR array::len($next.keywords) > 0 OR $next.uid_validity < $owner.uid_validity_next OR $next.modseq <= $owner.modseq OR $next.highest_modseq != $next.modseq { "MAIL_WRITE_FORBIDDEN" } ELSE { NONE };
+                OR array::len($next.keywords) > 0 OR $next.uid_validity < $owner.uid_validity_next OR $next.modseq <= $owner.modseq OR $next.highest_modseq != $next.modseq
+                OR $next.create_modseq != $next.modseq OR $next.counters_modseq != $next.modseq OR $next.visible_total != 0 OR $next.unread != 0 OR $next.total_threads != 0 OR $next.unread_threads != 0 { "MAIL_WRITE_FORBIDDEN" } ELSE { NONE };
         };
         IF $next.uid_next < $previous.uid_next { RETURN "MAIL_WRITE_FORBIDDEN"; };
         LET $changed = array::any(["name", "path", "parent", "role", "sort_order"], |$f| $previous[$f] != $next[$f]);
@@ -209,6 +211,8 @@ DEFINE FUNCTION OVERWRITE fn::mail_write_refusal($table: string, $previous: any,
             -- d'un déplacement (fn::mail_message_move)
             IF $content.state NOTINSIDE ["stored", "released"] { RETURN "MAIL_CONTENT_STATE_INVALID"; };
             IF $next.uid < $box.uid_next OR $next.modseq < $owner.modseq OR $next.modseq < 1 OR $next.create_modseq != $next.modseq { RETURN "MAIL_WRITE_FORBIDDEN"; };
+            -- Visible depuis l'inscription ; un déplacement recopie le numéro d'origine (JMAP)
+            IF $next.visible_modseq IS NOT NONE AND $next.visible_modseq != $next.modseq AND !($next.origin = "move" AND $next.visible_modseq < $next.modseq) { RETURN "MAIL_WRITE_FORBIDDEN"; };
             -- La place d'un message libéré est déjà comptée par sa quarantaine
             LET $quota = IF $released { NONE } ELSE { $owner.quota_bytes ?? fn::mail_settings_effective({ tenant: $next.tenant }).default_quota_bytes };
             RETURN IF $quota IS NOT NONE AND $owner.used_bytes + $next.size > $quota { "MAIL_QUOTA_EXCEEDED" } ELSE { NONE };
@@ -217,11 +221,13 @@ DEFINE FUNCTION OVERWRITE fn::mail_write_refusal($table: string, $previous: any,
         -- de modification plus grand, au moins égal au dernier du compte
         LET $changed = array::any(["mailbox", "uid", "seen", "answered", "flagged", "deleted", "draft", "keywords"], |$f| $previous[$f] != $next[$f]);
         IF $next.modseq < $previous.modseq OR ($changed AND ($next.modseq <= $previous.modseq OR $next.modseq < $owner.modseq)) { RETURN "MAIL_WRITE_FORBIDDEN"; };
+        -- Visible par JMAP depuis le même numéro, ou depuis ce changement s'il retire \Deleted
+        IF $next.visible_modseq != (IF $next.deleted { NONE } ELSE IF $previous.deleted { $next.modseq } ELSE { $previous.visible_modseq }) { RETURN "MAIL_WRITE_FORBIDDEN"; };
         -- Dossier et UID font partie de l'identifiant : un déplacement inscrit une nouvelle fiche
         RETURN IF $next.mailbox != $previous.mailbox OR $next.uid != $previous.uid { "MAIL_WRITE_FORBIDDEN" } ELSE { NONE };
     };
     RETURN NONE;
-} COMMENT "Interne : garde d'une écriture dans une table de lyxal_mail ($table ; $previous, $next : NONE à la création, à la suppression), appelée par les événements de garde ; NONE, ou le code MAIL_* du refus. Compteurs à zéro à la création ; identité jamais remplacée ; adresse principale gardée tant que le compte vit ; domaine vérifié de la même organisation, non vide seulement avec elle, attrape-tout et postmaster posés sur un compte actif de l'organisation ; alias vers 1 à 50 comptes vivants de l'organisation ; dossier : titulaire recopié du compte, chemin, parent et rôle cohérents, UIDVALIDITY tirée du compte, pas de boucle, boîte de réception, dossier non vide ou parent protégés ; abonnement : titulaire recopié du compte, clé tirée du compte et du chemin ; contenu : états pending → stored → released ; message : même compte que son dossier et son contenu, contenu stocké, mots-clés en usage dans le dossier sous max_keywords_per_mailbox (MAIL_KEYWORD_LIMIT), compte actif (inscription et changement ; effacement refusé sur un compte désactivé ; changement et effacement permis à l'exploitation : session système, compte de service), origine delivery réservée au service de remise et seule à porter les résultats de la réception, UID au moins égal au prochain du dossier, numéro de modification qui avance, quota (filet de sécurité de fn::mail_message_create) ; clé de recherche du compte (lot 9) jamais retirée ni remplacée par une autre (MAIL_SEARCH_KEY_EXISTS : seul un rescellement, même création, la change) ; document de l'index (lot 9) créé vide par l'événement du contenu (même compte, protection recopiée, identifiant tiré du contenu, titulaire recopié), version qui ne recule jamais (MAIL_SEARCH_VERSION_STALE), skipped si et seulement si le contenu n'est pas platform, indexed avec une version, retiré seulement avec son contenu ou son compte ; domaine : adresses de rapport (sous-lot 7a) ni adresse inscrite ni expéditeur des modules ; rapport reçu (sous-lot 7a) : ouvert à zéro dans l'organisation de son domaine, jamais modifié une fois clos ; ligne de rapport : écrite dans un rapport ouvert, mêmes organisation, domaine, sorte et jour, rang annoncé, jamais modifiée";
+} COMMENT "Interne : garde d'une écriture dans une table de lyxal_mail ($table ; $previous, $next : NONE à la création, à la suppression), appelée par les événements de garde ; NONE, ou le code MAIL_* du refus. Compteurs à zéro à la création ; identité jamais remplacée ; adresse principale gardée tant que le compte vit ; domaine vérifié de la même organisation, non vide seulement avec elle, attrape-tout et postmaster posés sur un compte actif de l'organisation ; alias vers 1 à 50 comptes vivants de l'organisation ; dossier : titulaire recopié du compte, chemin, parent et rôle cohérents, UIDVALIDITY tirée du compte, pas de boucle, boîte de réception, dossier non vide ou parent protégés ; abonnement : titulaire recopié du compte, clé tirée du compte et du chemin ; contenu : états pending → stored → released ; message : même compte que son dossier et son contenu, contenu stocké, mots-clés en usage dans le dossier sous max_keywords_per_mailbox (MAIL_KEYWORD_LIMIT), compte actif (inscription et changement ; effacement refusé sur un compte désactivé ; changement et effacement permis à l'exploitation : session système, compte de service), origine delivery réservée au service de remise et seule à porter les résultats de la réception, UID au moins égal au prochain du dossier, numéro de modification qui avance, numéro de visibilité JMAP tenu (visible_modseq : inscription, retrait de \\Deleted, ou recopié par un déplacement), quota (filet de sécurité de fn::mail_message_create) ; clé de recherche du compte (lot 9) jamais retirée ni remplacée par une autre (MAIL_SEARCH_KEY_EXISTS : seul un rescellement, même création, la change) ; document de l'index (lot 9) créé vide par l'événement du contenu (même compte, protection recopiée, identifiant tiré du contenu, titulaire recopié), version qui ne recule jamais (MAIL_SEARCH_VERSION_STALE), skipped si et seulement si le contenu n'est pas platform, indexed avec une version, retiré seulement avec son contenu ou son compte ; domaine : adresses de rapport (sous-lot 7a) ni adresse inscrite ni expéditeur des modules ; rapport reçu (sous-lot 7a) : ouvert à zéro dans l'organisation de son domaine, jamais modifié une fois clos ; ligne de rapport : écrite dans un rapport ouvert, mêmes organisation, domaine, sorte et jour, rang annoncé, jamais modifiée";
 
 -- ----------------------------------------------------------------------------
 -- fn::mail_counters_apply (interne)
@@ -276,7 +282,7 @@ DEFINE FUNCTION OVERWRITE fn::mail_counters_apply($table: string, $previous: any
     IF $table = "mail_mailbox" {
         IF $previous IS NONE {
             UPDATE $next.account SET uid_validity_next = math::max([uid_validity_next, $next.uid_validity + 1]),
-                modseq = math::max([modseq, $next.modseq]), mailbox_count += 1;
+                modseq = math::max([modseq, $next.modseq]), states.mailbox = $next.modseq, mailbox_count += 1;
             -- Dossier créé, par IMAP ou avec le compte : abonné (décision I10, modèle de Mox), sauf
             -- s'il l'est déjà (abonnement gardé depuis un dossier supprimé ou visant un nom inexistant)
             LET $subscription = fn::mail_subscription_key($next.account, $next.path);
@@ -286,7 +292,9 @@ DEFINE FUNCTION OVERWRITE fn::mail_counters_apply($table: string, $previous: any
             RETURN NONE;
         };
         IF $next IS NOT NONE {
-            IF $next.modseq != $previous.modseq { UPDATE $next.account SET modseq = math::max([modseq, $next.modseq]); };
+            IF $next.modseq != $previous.modseq { UPDATE $next.account SET modseq = math::max([modseq, $next.modseq]), states.mailbox = $next.modseq; };
+            -- Corbeille changée : les fils partagés avec d'autres dossiers y comptent autrement (JMAP)
+            IF ($next.role = "trash") != ($previous.role = "trash") { fn::mail_threads_trash_apply($next, $next.role = "trash"); };
             RETURN NONE;
         };
         LET $owner = (SELECT identity, state, modseq FROM ONLY $previous.account);
@@ -297,7 +305,7 @@ DEFINE FUNCTION OVERWRITE fn::mail_counters_apply($table: string, $previous: any
         };
         LET $modseq = $owner.modseq + 1;
         CREATE mail_tombstone CONTENT { tenant: $previous.tenant, account: $previous.account, owner: $owner.identity, kind: "mailbox", mailbox: <string> $previous.id, object: <string> $previous.id, modseq: $modseq };
-        UPDATE $previous.account SET modseq = $modseq, mailbox_count -= 1;
+        UPDATE $previous.account SET modseq = $modseq, states.mailbox = $modseq, mailbox_count -= 1;
         RETURN NONE;
     };
     IF $table = "mail_content" {
@@ -316,54 +324,9 @@ DEFINE FUNCTION OVERWRITE fn::mail_counters_apply($table: string, $previous: any
         };
         RETURN NONE;
     };
-    IF $table = "mail_message" {
-        IF $previous IS NONE {
-            -- Lecteurs du document de l'index du contenu (lot 9) : un jeton trouvé devient un UID par eux
-            UPDATE type::record("mail_search_doc", record::id($next.content)) SET messages += $next.id RETURN NONE;
-            UPDATE $next.mailbox SET total += 1, unseen += IF $next.seen { 0 } ELSE { 1 }, deleted_count += IF $next.deleted { 1 } ELSE { 0 }, size += $next.size,
-                keywords = fn::mail_keywords_merge(keywords, $next.keywords),
-                uid_next = math::max([uid_next, $next.uid + 1]), highest_modseq = math::max([highest_modseq, $next.modseq]);
-            UPDATE $next.account SET message_count += 1, used_bytes += $next.size, modseq = math::max([modseq, $next.modseq]);
-            UPDATE $next.content SET refs += 1, expires_at = NONE, state = "stored";
-            -- Vue par date (pages par date, décision P1) et bornes de dates du dossier
-            CREATE type::record("mail_message_date", fn::mail_message_date_key_text($next.mailbox, time::micros($next.received_at), $next.uid)) CONTENT {
-                tenant: $next.tenant, account: $next.account, owner: $next.owner, mailbox: $next.mailbox, message: $next.id, received_at: $next.received_at, uid: $next.uid
-            };
-            UPDATE $next.mailbox SET received_min = IF received_min IS NONE OR $next.received_at < received_min { $next.received_at } ELSE { received_min },
-                received_max = IF received_max IS NONE OR $next.received_at > received_max { $next.received_at } ELSE { received_max };
-            RETURN NONE;
-        };
-        IF $next IS NONE {
-            DELETE type::record("mail_message_date", fn::mail_message_date_key_text($previous.mailbox, time::micros($previous.received_at), $previous.uid));
-            UPDATE type::record("mail_search_doc", record::id($previous.content)) SET messages -= $previous.id RETURN NONE;
-            LET $owner = (SELECT state, modseq FROM ONLY $previous.account);
-            IF $owner == NONE { RETURN NONE; };
-            -- Compte en purge : ni pierre tombale ni numéro de modification
-            LET $modseq = IF $owner.state = "deleting" { $owner.modseq } ELSE { $owner.modseq + 1 };
-            IF $owner.state != "deleting" {
-                CREATE mail_tombstone CONTENT { tenant: $previous.tenant, account: $previous.account, owner: $previous.owner, kind: "message", mailbox: <string> $previous.mailbox, uid: $previous.uid, object: <string> $previous.id, modseq: $modseq };
-            };
-            -- Mots-clés gardés tant que le dossier a des messages, oubliés quand il se vide (avant le décompte)
-            UPDATE $previous.mailbox SET keywords = IF total <= 1 { [] } ELSE { keywords }, total -= 1, unseen -= IF $previous.seen { 0 } ELSE { 1 },
-                deleted_count -= IF $previous.deleted { 1 } ELSE { 0 }, size -= $previous.size,
-                highest_modseq = math::max([highest_modseq, $modseq]);
-            -- De la place se libère : un nouveau dépassement pourra publier mail.quota.exceeded
-            UPDATE $previous.account SET message_count -= 1, used_bytes -= $previous.size, modseq = $modseq,
-                quota_exceeded_at = IF $previous.size > 0 { NONE } ELSE { quota_exceeded_at };
-            fn::mail_content_release($previous.content);
-            RETURN NONE;
-        };
-        IF $next.seen != $previous.seen OR $next.deleted != $previous.deleted OR $next.keywords != $previous.keywords OR $next.modseq != $previous.modseq {
-            UPDATE $next.mailbox SET unseen += IF $previous.seen = $next.seen { 0 } ELSE IF $next.seen { -1 } ELSE { 1 },
-                deleted_count += IF $previous.deleted = $next.deleted { 0 } ELSE IF $next.deleted { 1 } ELSE { -1 },
-                keywords = fn::mail_keywords_merge(keywords, $next.keywords),
-                highest_modseq = math::max([highest_modseq, $next.modseq]);
-        };
-        IF $next.modseq != $previous.modseq { UPDATE $next.account SET modseq = math::max([modseq, $next.modseq]); };
-        RETURN NONE;
-    };
+    IF $table = "mail_message" { fn::mail_message_apply($previous, $next); };
     RETURN NONE;
-} COMMENT "Interne : effets d'une écriture admise par fn::mail_write_refusal ($table ; $previous, $next), appelée par les événements de compteurs. Compte créé : six dossiers (INBOX, Drafts, Sent, Junk, Trash, Archive, rôles posés, décision M18) ; identité supprimée : compte en suppression ; compte en suppression : adresses retirées, alias ne le visant plus (vides : retirés), attrape-tout et postmaster des domaines effacés ; volume sous le quota : date du dépassement effacée. Adresse : compteurs du domaine et du compte. Dossier : UIDVALIDITY suivante, numéro de modification et nombre de dossiers du compte, abonnement à la création (s'il n'existe pas), pierre tombale à la suppression. Message : compteurs du dossier (total, non lus, \\Deleted, volume, mots-clés en usage, oubliés quand il se vide, prochain UID, HIGHESTMODSEQ) et du compte (messages, volume, numéro de modification), lecteurs du contenu et messages de son document de l'index, pierres tombales (effacement, déplacement) ; rien pour un compte en purge. Contenu créé : son document de l'index plein texte (lot 9 : pending, ou skipped pour un contenu non platform).";
+} COMMENT "Interne : effets d'une écriture admise par fn::mail_write_refusal ($table ; $previous, $next), appelée par les événements de compteurs. Compte créé : six dossiers (INBOX, Drafts, Sent, Junk, Trash, Archive, rôles posés, décision M18) ; identité supprimée : compte en suppression ; compte en suppression : adresses retirées, alias ne le visant plus (vides : retirés), attrape-tout et postmaster des domaines effacés ; volume sous le quota : date du dépassement effacée. Adresse : compteurs du domaine et du compte. Dossier : UIDVALIDITY suivante, numéro de modification, état JMAP des dossiers et nombre de dossiers du compte, abonnement à la création (s'il n'existe pas), pierre tombale à la suppression, fils non lus recomptés quand la corbeille change (fn::mail_threads_trash_apply). Message : fn::mail_message_apply. Contenu créé : son document de l'index plein texte (lot 9 : pending, ou skipped pour un contenu non platform).";
 
 -- ----------------------------------------------------------------------------
 -- fn::mail_keywords_merge (interne)

@@ -420,7 +420,7 @@ DEFINE FUNCTION OVERWRITE fn::mail_message_move($params: object) {
         LET $uid = $target.uid_next + $i;
         LET $created = (CREATE ONLY fn::mail_message_key($target.id, $uid) CONTENT {
             tenant: $source.tenant, account: $source.account, owner: $source.owner, mailbox: $target.id, content: $source.content, protection: $source.protection, origin: "move", email_id: $source.email_id,
-            uid: $uid, modseq: $modseq, create_modseq: $modseq, thread: $source.thread, thread_orphan: $source.thread_orphan,
+            uid: $uid, modseq: $modseq, create_modseq: $modseq, visible_modseq: $source.visible_modseq, thread: $source.thread, thread_orphan: $source.thread_orphan,
             received_at: $source.received_at, sent_at: $source.sent_at, sent_offset: $source.sent_offset, size: $source.size,
             seen: $source.seen, answered: $source.answered, flagged: $source.flagged, deleted: $source.deleted, draft: $source.draft, keywords: $source.keywords,
             message_id: $source.message_id, base_subject: $source.base_subject, subject_reply: $source.subject_reply, has_attachment: $source.has_attachment, envelope: $source.envelope, structure: $source.structure,
@@ -580,20 +580,20 @@ DEFINE FUNCTION OVERWRITE fn::mail_keywords_rule() -> object {
     RETURN { pipeline: [
         { rule: "array_length", options: { max_length: 1000 } },
         { rule: "each", options: { pipeline: [
-            { rule: "required_string", options: { min_length: 1, max_length: 128 } },
+            { rule: "required_string", options: { min_length: 1, max_length: 255 } },
             { rule: "regex", options: { pattern: fn::mail_keyword_pattern() } }
         ] } }
     ] };
-} COMMENT "Interne : règle d'entrée d'une liste de drapeaux et mots-clés (1 000 au plus, atomes IMAP de 128 caractères au plus) pour fn::validation_object_execute (inscription d'un message) ; la casse est ramenée aux minuscules par fn::mail_flags_apply";
+} COMMENT "Interne : règle d'entrée d'une liste de drapeaux et mots-clés (1 000 au plus, atomes IMAP de 255 caractères au plus) pour fn::validation_object_execute (inscription d'un message) ; la casse est ramenée aux minuscules par fn::mail_flags_apply";
 
 DEFINE FUNCTION OVERWRITE fn::mail_keywords_check($keywords: any) -> any {
     LET $size = fn::validation_array_length($keywords, 0, 1000);
     IF !$size.valid { RETURN $size; };
     RETURN array::map($keywords, |$keyword: any| {
-        LET $text = fn::validation_required_string($keyword, 1, 128);
+        LET $text = fn::validation_required_string($keyword, 1, 255);
         RETURN IF $text.valid { fn::validation_regex($text.value, fn::mail_keyword_pattern()) } ELSE { $text };
     });
-} COMMENT "Interne : contrôle d'une liste de drapeaux et mots-clés pour fn::validation_fields_execute (même règle que fn::mail_keywords_rule : 1 000 au plus, atomes IMAP de 128 caractères au plus), par les primitives de lyxal_core : résultat de la liste, ou un résultat par mot-clé";
+} COMMENT "Interne : contrôle d'une liste de drapeaux et mots-clés pour fn::validation_fields_execute (même règle que fn::mail_keywords_rule : 1 000 au plus, atomes IMAP de 255 caractères au plus), par les primitives de lyxal_core : résultat de la liste, ou un résultat par mot-clé";
 
 DEFINE FUNCTION OVERWRITE fn::mail_message_target_fields() -> object {
     RETURN {

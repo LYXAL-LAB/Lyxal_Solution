@@ -1,0 +1,184 @@
+-- SPDX-License-Identifier: AGPL-3.0-only
+-- ============================================================================
+-- FONCTIONS : synchronisation JMAP d'un compte (états et changements)
+-- MODULE    : lyxal_mail
+-- ============================================================================
+-- Sous-lot 12a (RFC 8620 §5.2, RFC 8621 §2.2, §3.2, §4.3). Un état est un numéro de modification du
+-- compte. Un appel /changes dont la réponse est coupée rend un point intermédiaire de deux
+-- nombres : state (tout est rendu jusqu'à lui) et base (l'état que le client avait vraiment en
+-- commençant). « Créé » et « modifié » se jugent toujours sur base : un objet apparu avant la
+-- coupure mais modifié après n'a pas été rendu dans la première page, il doit l'être comme créé
+-- dans la suivante. Un objet peut donc être rendu deux fois comme créé pendant une même
+-- synchronisation, jamais manquer. En cas de doute : MAIL_CHANGES_UNAVAILABLE ou
+-- MAIL_CHANGES_TOO_OLD (cannotCalculateChanges).
+-- Appelées au nom du titulaire, ou par la session système de l'hôte après un seul contrôle du
+-- titulaire (fn::mail_account_scope, preuve AccountGrant en Rust) : la session système contourne
+-- les permissions, chaque lecture filtre donc elle-même par compte.
+
+-- ----------------------------------------------------------------------------
+-- fn::mail_account_scope
+-- ----------------------------------------------------------------------------
+
+DEFINE FUNCTION OVERWRITE fn::mail_account_scope($params: object) {
+    LET $report = fn::validation_fields_execute($params, {
+        account: { checks: [|$v: any| fn::validation_record($v, "mail_account")] },
+        language: { checks: [|$v: any| fn::validation_language_code($v, false, NONE)], default: "fr" }
+    }, "reject");
+    IF !$report.valid {
+        RETURN fn::error_result("MAIL_INVALID_PARAMETERS", IF type::is_string($params.language) { $params.language } ELSE { NONE }, { fields: $report.by_field });
+    };
+    LET $p = $report.value;
+    LET $loaded = fn::mail_changes_account($p.account);
+    IF $loaded.code IS NOT NONE { RETURN fn::error_result($loaded.code, $p.language, {}); };
+    RETURN fn::result_ok({ account: $loaded.account.id, tenant: $loaded.account.tenant });
+} COMMENT "Contrôle des droits du titulaire sur un compte avant des lectures sous la session système de l'hôte ({ account (absent : celui de la session) }) : le seul contrôle fn::mail_can d'une requête JMAP, fait au nom de l'utilisateur (modèle de fn::mail_mailbox_scope) ; { account, tenant } ; compte invisible : MAIL_ACCOUNT_NOT_FOUND ; autre identité, administrateur compris (décision M11) : MAIL_PERMISSION_DENIED. Droit : titulaire du compte, compte de service";
+
+-- ----------------------------------------------------------------------------
+-- fn::mail_jmap_states
+-- ----------------------------------------------------------------------------
+
+DEFINE FUNCTION OVERWRITE fn::mail_jmap_states($params: object) {
+    LET $report = fn::validation_fields_execute($params, {
+        account: { checks: [|$v: any| fn::validation_record($v, "mail_account")] },
+        language: { checks: [|$v: any| fn::validation_language_code($v, false, NONE)], default: "fr" }
+    }, "reject");
+    IF !$report.valid {
+        RETURN fn::error_result("MAIL_INVALID_PARAMETERS", IF type::is_string($params.language) { $params.language } ELSE { NONE }, { fields: $report.by_field });
+    };
+    LET $p = $report.value;
+    LET $loaded = fn::mail_changes_account($p.account);
+    IF $loaded.code IS NOT NONE { RETURN fn::error_result($loaded.code, $p.language, {}); };
+    RETURN fn::result_ok($loaded.account.states);
+} COMMENT "États JMAP courants d'un compte ({ account (absent : celui de la session) }) : { mailbox, email, thread, delivery } (numéros de modification, champ states du compte). Droit : titulaire du compte, compte de service";
+
+-- ----------------------------------------------------------------------------
+-- fn::mail_email_changes
+-- ----------------------------------------------------------------------------
+
+DEFINE FUNCTION OVERWRITE fn::mail_email_changes($params: object) {
+    LET $opened = fn::mail_changes_open($params, "email");
+    IF $opened.error IS NOT NONE { RETURN $opened.error; };
+    LET $account = $opened.account;
+    LET $since = $opened.since;
+    LET $base = $opened.base;
+    LET $probe = $opened.limit + 1;
+    IF $since = $opened.top { RETURN fn::result_ok(fn::mail_changes_page([], $opened)); };
+    LET $rows = (SELECT email_id, modseq, visible_modseq FROM mail_message WHERE account = $account AND modseq > $since ORDER BY modseq LIMIT $probe);
+    LET $gone = (SELECT email_id, modseq FROM mail_tombstone WHERE account = $account AND modseq > $since AND kind = "message" ORDER BY modseq LIMIT $probe);
+    LET $present = $rows.email_id;
+    -- Une pierre tombale dont l'email_id a encore une fiche est un déplacement : la fiche, plus
+    -- récente ou du même numéro, porte le changement (dans cette page ou une suivante)
+    LET $left = array::filter($gone, |$t| !($t.email_id IN $present));
+    LET $dead = array::filter($left, |$t| {
+        LET $email_id = $t.email_id;
+        RETURN array::len(SELECT VALUE id FROM mail_message WHERE account = $account AND email_id = $email_id LIMIT 1) = 0;
+    });
+    LET $entries = array::concat(
+        array::map($rows, |$m| { id: $m.email_id, modseq: $m.modseq, kind: IF $m.visible_modseq IS NONE { "destroyed" } ELSE IF $m.visible_modseq > $base { "created" } ELSE { "updated" } }),
+        array::map($dead, |$t| { id: $t.email_id, modseq: $t.modseq, kind: "destroyed" })
+    );
+    LET $page = fn::mail_changes_page($entries, object::extend($opened, { bounds: [
+        IF array::len($rows) = $probe { array::last($rows).modseq } ELSE { NONE },
+        IF array::len($gone) = $probe { array::last($gone).modseq } ELSE { NONE }
+    ] }));
+    IF $page == NONE { RETURN fn::error_result("MAIL_CHANGES_UNAVAILABLE", $opened.language, { reason: "limit", limit: $opened.limit }); };
+    RETURN fn::result_ok($page);
+} COMMENT "Email/changes (RFC 8621 §4.3) : messages d'un compte changés depuis un état ({ account (absent : celui de la session), since, base (état de départ d'une synchronisation en plusieurs pages ; absent : since), limit (500, 5 000 au plus) }) : { created, updated, destroyed (email_id), state, base (à renvoyer comme since et base), more } ; créé : visible depuis un numéro plus grand que base (inscription, copie, \\Deleted retiré) ; détruit : effacé ou \\Deleted ; un déplacement est une modification ; un numéro n'est jamais coupé entre deux pages ; MAIL_CHANGES_TOO_OLD sous le plancher du compte ; MAIL_CHANGES_UNAVAILABLE : état inconnu, ou un seul numéro porte plus de limit changements. Droit : titulaire du compte, compte de service";
+
+-- ----------------------------------------------------------------------------
+-- fn::mail_thread_changes
+-- ----------------------------------------------------------------------------
+
+DEFINE FUNCTION OVERWRITE fn::mail_thread_changes($params: object) {
+    LET $opened = fn::mail_changes_open($params, "thread");
+    IF $opened.error IS NOT NONE { RETURN $opened.error; };
+    LET $account = $opened.account;
+    LET $since = $opened.since;
+    LET $base = $opened.base;
+    LET $probe = $opened.limit + 1;
+    LET $rows = (SELECT thread, modseq, create_modseq, array::len(boxes) AS boxes FROM mail_thread WHERE account = $account AND modseq > $since ORDER BY modseq LIMIT $probe);
+    LET $entries = array::map($rows, |$t| { id: $t.thread, modseq: $t.modseq, kind: IF $t.boxes = 0 { "destroyed" } ELSE IF $t.create_modseq > $base { "created" } ELSE { "updated" } });
+    LET $page = fn::mail_changes_page($entries, object::extend($opened, { bounds: [IF array::len($rows) = $probe { array::last($rows).modseq } ELSE { NONE }] }));
+    IF $page == NONE { RETURN fn::error_result("MAIL_CHANGES_UNAVAILABLE", $opened.language, { reason: "limit", limit: $opened.limit }); };
+    RETURN fn::result_ok($page);
+} COMMENT "Thread/changes (RFC 8621 §3.2) : fils d'un compte changés depuis un état (mêmes paramètres et même réponse que fn::mail_email_changes, identifiants de fils) : créé : le fil n'a de message visible sans interruption que depuis un numéro plus grand que base ; détruit : plus aucun message visible ; modifié : un message y est apparu ou en a disparu (jamais un drapeau ni un déplacement). Droit : titulaire du compte, compte de service";
+
+-- ----------------------------------------------------------------------------
+-- fn::mail_mailbox_changes
+-- ----------------------------------------------------------------------------
+
+DEFINE FUNCTION OVERWRITE fn::mail_mailbox_changes($params: object) {
+    LET $opened = fn::mail_changes_open($params, "mailbox");
+    IF $opened.error IS NOT NONE { RETURN $opened.error; };
+    LET $account = $opened.account;
+    LET $since = $opened.since;
+    LET $base = $opened.base;
+    LET $probe = $opened.limit + 1;
+    IF $since = $opened.top { RETURN fn::result_ok(object::extend(fn::mail_changes_page([], $opened), { counters_only: false })); };
+    LET $rows = (SELECT id, modseq, create_modseq, math::max([modseq, counters_modseq]) AS last FROM mail_mailbox WHERE account = $account AND (modseq > $since OR counters_modseq > $since));
+    LET $gone = (SELECT mailbox, modseq FROM mail_tombstone WHERE account = $account AND modseq > $since AND kind = "mailbox" ORDER BY modseq LIMIT $probe);
+    LET $entries = array::concat(
+        array::map($rows, |$b| { id: <string> record::id($b.id), modseq: $b.last, kind: IF $b.create_modseq > $base { "created" } ELSE { "updated" }, own: $b.modseq > $base }),
+        array::map($gone, |$t| { id: <string> record::id(type::record($t.mailbox)), modseq: $t.modseq, kind: "destroyed" })
+    );
+    LET $page = fn::mail_changes_page($entries, object::extend($opened, { bounds: [IF array::len($gone) = $probe { array::last($gone).modseq } ELSE { NONE }] }));
+    IF $page == NONE { RETURN fn::error_result("MAIL_CHANGES_UNAVAILABLE", $opened.language, { reason: "limit", limit: $opened.limit }); };
+    LET $updated = array::filter($entries, |$e| $e.kind = "updated" AND $e.modseq <= $page.state);
+    RETURN fn::result_ok(object::extend($page, { counters_only: array::len($updated) > 0 AND array::all($updated, |$e| !$e.own) }));
+} COMMENT "Mailbox/changes (RFC 8621 §2.2) : dossiers d'un compte changés depuis un état (mêmes paramètres et même réponse que fn::mail_email_changes, clés de mail_mailbox), et counters_only : vrai si seuls les compteurs (totalEmails, unreadEmails, totalThreads, unreadThreads) des dossiers modifiés ont changé depuis base (updatedProperties). Un dossier change par ses propriétés (création, nom, parent, rôle, ordre, abonnement) ou par ses compteurs. Droit : titulaire du compte, compte de service";
+
+-- ----------------------------------------------------------------------------
+-- Lecture d'un appel /changes (internes)
+-- ----------------------------------------------------------------------------
+
+DEFINE FUNCTION OVERWRITE fn::mail_changes_account($account: option<record<mail_account>>) -> object {
+    LET $target = fn::mail_session_account($account);
+    LET $found = IF $target IS NONE { NONE } ELSE { (SELECT id, tenant, states, changes_floor FROM ONLY $target) };
+    IF $found == NONE { RETURN { code: "MAIL_ACCOUNT_NOT_FOUND" }; };
+    -- Contrôle complet une fois par appel (min_aal compris) : les lectures ne passent ensuite que
+    -- la règle allégée, ou aucune sous la session système
+    IF !fn::mail_can({ action: "mailbox", tenant: $found.tenant, account: $found.id }) { RETURN { code: "MAIL_PERMISSION_DENIED" }; };
+    RETURN { code: NONE, account: $found };
+} COMMENT "Interne : compte visé par une lecture JMAP ($account, NONE : celui de la session), droits du titulaire contrôlés : { code: NONE, account: { id, tenant, states, changes_floor } }, ou { code } (MAIL_ACCOUNT_NOT_FOUND, MAIL_PERMISSION_DENIED)";
+
+DEFINE FUNCTION OVERWRITE fn::mail_changes_open($params: object, $type: string) -> object {
+    LET $report = fn::validation_fields_execute($params, {
+        account: { checks: [|$v: any| fn::validation_record($v, "mail_account")] },
+        since: { checks: [|$v: any| fn::validation_integer($v, 0, NONE)], required: true },
+        base: { checks: [|$v: any| fn::validation_integer($v, 0, NONE)] },
+        limit: { checks: [|$v: any| fn::validation_integer($v, 1, 5000)], default: 500 },
+        language: { checks: [|$v: any| fn::validation_language_code($v, false, NONE)], default: "fr" }
+    }, "reject");
+    IF !$report.valid OR $report.value.base > $report.value.since {
+        RETURN { error: fn::error_result("MAIL_INVALID_PARAMETERS", IF type::is_string($params.language) { $params.language } ELSE { NONE }, { fields: IF $report.valid { { base: ["base_after_since"] } } ELSE { $report.by_field } }) };
+    };
+    LET $p = $report.value;
+    LET $loaded = fn::mail_changes_account($p.account);
+    IF $loaded.code IS NOT NONE { RETURN { error: fn::error_result($loaded.code, $p.language, {}) }; };
+    LET $top = $loaded.account.states[$type];
+    -- État que ce compte n'a jamais rendu : aucun calcul possible
+    IF $p.since > $top { RETURN { error: fn::error_result("MAIL_CHANGES_UNAVAILABLE", $p.language, { reason: "unknown_state" }) }; };
+    -- Effacements plus anciens purgés
+    LET $floor = $loaded.account.changes_floor;
+    IF $p.since < $floor AND $p.since < $top { RETURN { error: fn::error_result("MAIL_CHANGES_TOO_OLD", $p.language, { since: $p.since, floor: $floor }) }; };
+    RETURN { account: $loaded.account.id, since: $p.since, base: $p.base ?? $p.since, limit: $p.limit, top: $top, bounds: [], language: $p.language };
+} COMMENT "Interne : paramètres d'un appel /changes ($params : { account, since, base, limit }) contrôlés par lyxal_core, droits du titulaire, état demandé comparé à l'état courant du type $type (mailbox, email, thread) et au plancher du compte : { account, since, base, limit, top (état courant), bounds: [], language }, ou { error } (réponse d'erreur complète)";
+
+DEFINE FUNCTION OVERWRITE fn::mail_changes_page($entries: array<object>, $opened: object) -> option<object> {
+    -- Première coupure : le dernier numéro de chaque lecture arrêtée par sa limite est peut-être incomplet
+    LET $bounds = array::filter($opened.bounds, |$b| $b IS NOT NONE);
+    LET $edge = IF array::len($bounds) = 0 { NONE } ELSE { math::min($bounds) };
+    LET $whole = IF $edge IS NONE { $entries } ELSE { array::filter($entries, |$e| $e.modseq < $edge) };
+    -- Seconde coupure : limit changements au plus, sans couper un numéro
+    LET $cut = IF array::len($whole) <= $opened.limit { $edge } ELSE { (array::sort::asc($whole.modseq))[$opened.limit] };
+    LET $state = IF $cut IS NONE { $opened.top } ELSE { $cut - 1 };
+    LET $kept = IF $cut IS NONE OR $cut = $edge { $whole } ELSE { array::filter($whole, |$e| $e.modseq < $cut) };
+    -- Le premier numéro dépasse déjà la limite : rien à rendre sans le couper. Une page vide qui
+    -- avance reste juste (déplacements seuls : leurs fiches viennent plus loin)
+    IF $cut IS NOT NONE AND array::len($kept) = 0 AND (array::len($whole) > 0 OR $state <= $opened.since) { RETURN NONE; };
+    LET $named = |$kind: string| array::distinct(array::filter($kept, |$e| $e.kind = $kind).id);
+    RETURN {
+        created: $named("created"), updated: $named("updated"), destroyed: $named("destroyed"),
+        state: $state, base: IF $cut IS NONE { $state } ELSE { $opened.base }, more: $cut IS NOT NONE
+    };
+} COMMENT "Interne : page d'un appel /changes ($entries : [{ id, modseq, kind (created, updated, destroyed) }], au plus une entrée par objet présent ; $opened : fn::mail_changes_open, bounds : dernier numéro de chaque lecture arrêtée par sa limite, NONE sinon) : { created, updated, destroyed, state (tout est rendu jusqu'à lui), base, more } ; coupée entre deux numéros de modification ; NONE si le premier numéro porte à lui seul plus de limit changements";

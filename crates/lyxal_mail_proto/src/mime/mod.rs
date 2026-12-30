@@ -23,6 +23,7 @@ mod sort;
 mod subject;
 
 pub(crate) use build::{identifiers, parse_addresses, to_offset_date_time};
+use mail_parser::Encoding;
 pub use sort::{SortKeys, MAX_SORT_KEY_BYTES};
 use time::OffsetDateTime;
 
@@ -225,6 +226,9 @@ pub struct BodyPart {
     pub position: Option<PartPosition>,
     /// Taille du corps de la partie tel qu'il est transmis (encodé), en octets.
     pub size: u64,
+    /// Taille du corps une fois décodé de son `Content-Transfer-Encoding`, en octets (`size` de
+    /// JMAP, RFC 8621 §4.1.4) ; égale à `size` sans encodage ou sous un encodage inconnu.
+    pub decoded_size: u64,
     /// Nombre de lignes du corps transmis, pour les types `text` et `message/rfc822` ou
     /// `message/global` (comme `BODYSTRUCTURE` d'IMAP).
     pub lines: Option<u64>,
@@ -238,6 +242,23 @@ pub struct BodyPart {
     pub malformed: bool,
     /// Contenu structuré de la partie.
     pub body: PartBody,
+}
+
+impl BodyPart {
+    /// Encodage de transfert, et vrai s'il est connu.
+    pub(crate) fn encoding(&self) -> (Encoding, bool) {
+        encoding(self.transfer_encoding.as_deref())
+    }
+}
+
+/// Encodage de transfert déclaré (en minuscules), et vrai s'il est connu.
+fn encoding(declared: Option<&str>) -> (Encoding, bool) {
+    match declared {
+        None | Some("7bit" | "8bit" | "binary") => (Encoding::None, true),
+        Some("base64") => (Encoding::Base64, true),
+        Some("quoted-printable") => (Encoding::QuotedPrintable, true),
+        Some(_) => (Encoding::None, false),
+    }
 }
 
 /// Contenu structuré d'une partie.

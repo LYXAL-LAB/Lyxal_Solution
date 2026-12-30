@@ -89,7 +89,7 @@ pub struct DeliveredMessage {
 /// Issue de la remise d'un message à un compte.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum DeliveryOutcome {
-    /// Message inscrit, une fois par dossier de remise (même `email_id`).
+    /// Message inscrit, une fois par dossier de remise (même fil, `email_id` propre).
     Delivered {
         /// Messages inscrits.
         messages: Vec<DeliveredMessage>,

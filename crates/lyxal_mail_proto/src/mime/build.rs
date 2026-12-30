@@ -11,8 +11,8 @@
 //! profondeur du message.
 
 use mail_parser::{
-    Address, AddressList, DateTime, HeaderForm, HeaderName, MessageParser, MessagePart, MessageRef,
-    PartFlags, PartId, PartKind, Source, TextList,
+    Address, AddressList, DateTime, Encoding, HeaderForm, HeaderName, MessageParser, MessagePart,
+    MessageRef, PartFlags, PartId, PartKind, Source, TextList,
 };
 use std::collections::HashSet;
 use std::convert::Infallible;
@@ -125,6 +125,7 @@ fn headerless(raw: &[u8], root: MessagePart<'_>) -> ParsedMessage {
                 end_offset: raw.len() as u64,
             }),
             size: body.len() as u64,
+            decoded_size: body.len() as u64,
             lines: Some(count_lines(body)),
             is_attachment: false,
             malformed: false,
@@ -305,6 +306,12 @@ impl Context {
         let lines = (media_type == "text"
             || media_type == "message" && matches!(media_subtype.as_str(), "rfc822" | "global"))
         .then(|| count_lines(source.get(body_start..end).unwrap_or_default()));
+        let transfer_encoding = part.content_transfer_encoding().and_then(first_word);
+        let size = end - body_start;
+        let decoded_size = match super::encoding(transfer_encoding.as_deref()).0 {
+            Encoding::None => size,
+            encoding => encoding.decoded_len(source.get(body_start..end).unwrap_or_default()),
+        };
 
         let work = match part.kind() {
             PartKind::Multipart => Work::Multipart {
@@ -339,9 +346,10 @@ impl Context {
                     .map(|list| list.iter().map(str::to_owned).collect())
                     .unwrap_or_default(),
                 location: part.content_location().map(str::to_owned),
-                transfer_encoding: part.content_transfer_encoding().and_then(first_word),
+                transfer_encoding,
                 position,
-                size: (end - body_start) as u64,
+                size: size as u64,
+                decoded_size: decoded_size as u64,
                 lines,
                 is_attachment: false,
                 malformed,

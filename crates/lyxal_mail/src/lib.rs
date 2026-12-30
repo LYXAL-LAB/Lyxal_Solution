@@ -78,7 +78,7 @@ pub use delivery::{
     MAX_BATCH,
 };
 pub use error::{MailError, MailResult};
-pub use grant::MailboxGrant;
+pub use grant::{AccountGrant, MailboxGrant};
 pub use ingest::{Delivery, MailIngest, ReceivedDelivery, MAIL_BUCKET};
 pub use maintenance::{MailMaintenance, MaintenanceReport};
 pub use mime::DeliveryFlags;
