@@ -182,6 +182,123 @@ async fn an_unreadable_text_is_retried_later() {
     assert!(published(&bench).await.is_empty());
 }
 
+/// Alarme retirée puis remise pendant qu'un nœud l'examine : son examen périmé ne dit plus rien.
+#[tokio::test(flavor = "multi_thread", worker_threads = 4)]
+async fn an_alarm_removed_and_set_again_makes_an_old_examination_stale() {
+    let bench = bench().await;
+    let jean = bench.colleague("jean").await;
+    jean.send("PROPFIND", "", &[("depth", "1")], "").await;
+    jean.calendars.reminders_set(on("agenda")).await.unwrap();
+    let ringing = event(&bench, "a", 60, "").await;
+    let (head, rest) = ringing.split_once("BEGIN:VALARM").unwrap();
+    let quiet = format!("{head}{}", rest.split_once("END:VALARM\r\n").unwrap().1);
+    let claim = "SELECT VALUE data.items[0].generation FROM [fn::calendar_alarm_claim({})];";
+    jean.put("agenda/a.ics", &ringing).await;
+    let old = bench.values::<i64>(claim).await[0];
+    jean.put("agenda/a.ics", &quiet).await;
+    jean.put("agenda/a.ics", &ringing).await;
+    let new = bench.values::<i64>(claim).await[0];
+    let conclude = format!(
+        "SELECT VALUE error.code ?? 'accepté' FROM [fn::calendar_alarm_commit({{ object: <string> (SELECT VALUE object FROM ONLY calendar_alarm LIMIT 1), generation: {old}, until: time::now() }})];"
+    );
+    assert_eq!(
+        bench.values::<String>(&conclude).await,
+        ["CALENDAR_ALARM_STALE"]
+    );
+    let rows = "SELECT VALUE generation FROM calendar_alarm;";
+    assert_eq!(bench.values::<i64>(rows).await, [new]);
+    assert!(new > old, "{new} après {old}");
+}
+
+/// `total` collègues abonnés à l'agenda de jean, partagé à toute l'organisation ; les premiers, dans
+/// l'ordre des identifiants, n'ont plus le droit d'avoir un agenda.
+async fn subscribers(bench: &Bench, total: usize, without: usize) {
+    bench
+        .run(&format!(
+            "LET $home = (SELECT VALUE id FROM ONLY calendar_collection WHERE owner = auth_identity:jean LIMIT 1);
+             RELATE auth_organization:alpha->calendar_access->$home SET tenant = auth_organization:alpha, level = 'read', name = 'A';
+             FOR $n IN 0..{total} {{
+                 LET $who = type::record('auth_identity', 'p' + <string> (10000 + $n));
+                 CREATE $who CONTENT {{ schema: auth_identity_schema:default_v1, traits: {{ email: 'p' + <string> $n + '@lyxal.test' }} }} RETURN NONE;
+                 LET $member = (RELATE ONLY $who->auth_member_of->auth_organization:alpha);
+                 IF $n >= {without} {{ LET $role = $member.id; RELATE $role->auth_has_role->auth_role:agenda RETURN NONE; }};
+                 CREATE calendar_view CONTENT {{ tenant: auth_organization:alpha, identity: $who, collection: $home, key: 'partage', name: 'A', reminders: 'on' }} RETURN NONE;
+             }};"
+        ))
+        .await;
+}
+
+/// Tout abonné est prévenu, une fois, même si la première page n'a que des personnes sans droit.
+#[tokio::test(flavor = "multi_thread", worker_threads = 4)]
+async fn every_subscriber_of_a_large_calendar_is_told() {
+    let bench = bench().await;
+    let jean = bench.colleague("jean").await;
+    jean.send("PROPFIND", "", &[("depth", "1")], "").await;
+    let text = event(&bench, "a", 10, "").await;
+    jean.put("agenda/a.ics", &text).await;
+    subscribers(&bench, 1_250, 500).await;
+    bench
+        .run("UPDATE calendar_alarm SET since = time::now() - 1h, due_at = time::now();")
+        .await;
+    bench.reminders().pass().await.unwrap();
+    let sent = published(&bench).await;
+    let people: std::collections::BTreeSet<_> = sent.iter().map(|due| &due.identity).collect();
+    assert_eq!((people.len(), sent.len()), (750, 750));
+    assert!(bench
+        .values::<String>("SELECT VALUE <string> id FROM calendar_alarm;")
+        .await
+        .is_empty());
+}
+
+/// Un nœud s'arrête après cinq cents personnes : le suivant reprend à la suivante, avec le même examen.
+#[tokio::test(flavor = "multi_thread", worker_threads = 4)]
+async fn an_outage_between_two_pages_tells_nobody_twice() {
+    let bench = bench().await;
+    let jean = bench.colleague("jean").await;
+    jean.send("PROPFIND", "", &[("depth", "1")], "").await;
+    let text = event(&bench, "a", 10, "").await;
+    jean.put("agenda/a.ics", &text).await;
+    subscribers(&bench, 620, 0).await;
+    bench
+        .run("UPDATE calendar_alarm SET since = time::now() - 1h, due_at = time::now();")
+        .await;
+    // Arrêt : ni la suite, ni l'échec ne sont écrits
+    let broken = ["publish($row: any, $one: any)", "fail($params: object)"].map(|name| {
+        format!("DEFINE FUNCTION OVERWRITE fn::calendar_alarm_{name} {{ THROW 'arrêt'; }};")
+    });
+    let files = [
+        include_str!("../../functions/calendar_reminder.surql"),
+        &format!(
+            "DEFINE FUNCTION OVERWRITE fn::essai_publish($row: any, $one: any) {{ {} }};",
+            "fn::event_publish({ event_id: $one.event_id, event_type: 'calendar.alarm.due', producer: 'lyxal_calendar', source: $row.object, payload: { alarm_id: $one.alarm_id, identity: <string> $one.identity, secret: $one.secret }, metadata: {} })"
+        ),
+    ];
+    bench.run(files[1]).await;
+    let stops = broken[0].replace(
+        "THROW 'arrêt';",
+        "IF count(SELECT id FROM event_outbox WHERE event_type = 'calendar.alarm.due') >= 500 { THROW 'arrêt'; }; fn::essai_publish($row, $one);",
+    );
+    bench.run(&stops).await;
+    bench.run(&broken[1]).await;
+    let node = bench.reminders();
+    node.pass().await.unwrap();
+    let first = published(&bench).await;
+    assert_eq!(first.len(), 500);
+
+    // Le bail est encore tenu, puis il expire
+    bench.run(files[0]).await;
+    node.pass().await.unwrap();
+    assert_eq!(published(&bench).await.len(), 500);
+    bench
+        .run("UPDATE calendar_alarm SET due_at = time::now();")
+        .await;
+    bench.reminders().pass().await.unwrap();
+    let sent = published(&bench).await;
+    let people: std::collections::BTreeSet<_> = sent.iter().map(|due| &due.identity).collect();
+    let alarms: std::collections::BTreeSet<_> = sent.iter().map(|due| &due.alarm_id).collect();
+    assert_eq!((people.len(), sent.len(), alarms.len()), (620, 620, 1));
+}
+
 /// Mille rappels à la même minute, et ce qu'une alarme coûte à l'enregistrement.
 #[tokio::test(flavor = "multi_thread", worker_threads = 4)]
 #[ignore = "mesure, en version optimisée"]

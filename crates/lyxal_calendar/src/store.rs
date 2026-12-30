@@ -313,6 +313,11 @@ impl CalendarStore {
             .await
     }
 
+    /// `fn::calendar_alarm_page`.
+    pub(crate) async fn alarm_page(&self, params: AlarmPageParams) -> Call<AlarmPage> {
+        self.call_fn("calendar_alarm_page", params).await
+    }
+
     /// `fn::calendar_alarm_commit`.
     pub(crate) async fn alarm_commit(&self, params: AlarmCommitParams) -> Call<AlarmCommitted> {
         self.call_fn_replayed(REPLAY, "calendar_alarm_commit", params)

@@ -2,8 +2,8 @@
 
 //! Worker `lyxal_calendar:calendar.reminders` : relit les objets dont une alarme sonne et publie
 //! `calendar.alarm.due`. Un par nœud ; le bail d'un objet laissé par un nœud arrêté expire, un autre
-//! le reprend. La publication et l'avance de la ligne sont écrites ensemble : un rappel part une
-//! fois.
+//! le reprend à la première personne qui n'est pas servie. La publication et l'avance de la ligne
+//! sont écrites ensemble : un rappel part une fois.
 
 mod choice;
 
@@ -33,7 +33,7 @@ const IDLE: Duration = Duration::from_secs(5);
 const BATCH: i64 = 40;
 /// Objets examinés à la fois.
 const PARALLEL: usize = 4;
-/// Bail : bien plus que l'examen de tout un lot.
+/// Bail, prolongé à chaque conclusion partielle.
 const LEASE_SECONDS: i64 = 120;
 /// Rappels d'une conclusion.
 const FIRED: usize = 100;
@@ -152,9 +152,11 @@ impl<R: KeyResolver + 'static> Examiner<R> {
         let zone = item.timezone.as_deref().and_then(Zone::iana);
         let owner = schedule::addresses(&item.addresses);
         let since = object::timestamp(&item.since);
+        // Un examen commencé par un nœud arrêté est refait au même instant : mêmes rappels, même suite
+        let begun = item.pass_at.as_ref().and_then(object::timestamp);
+        let now = begun.unwrap_or_else(Timestamp::now);
         let work = move || {
             let calendar = parse_calendar(&text, &Limits::default()).ok()?.value;
-            let now = Timestamp::now();
             let examination = Examination {
                 object: &object,
                 calendar: &calendar,
@@ -167,42 +169,80 @@ impl<R: KeyResolver + 'static> Examiner<R> {
         };
         let examined = tokio::task::spawn_blocking(work).await;
         let examined = examined.map_err(|_| CalendarError::Interrupted)?;
-        self.commit(&item, examined.ok_or(CalendarError::Unreadable)?)
-            .await
+        let examined = examined.ok_or(CalendarError::Unreadable)?;
+        self.commit(item, examined, now).await
     }
 
+    /// Publie les rappels, par personnes entières et dans leur ordre : après un arrêt, un autre nœud
+    /// reprend à la suivante. La ligne n'avance qu'avec la dernière.
     async fn commit(
         &self,
-        item: &ClaimedAlarm,
+        item: ClaimedAlarm,
         examined: Examined,
+        now: Timestamp,
     ) -> Result<AlarmCommitted, CalendarError> {
-        let told = |person: &&RemindedPerson| !examined.private || person.level.writes();
-        let mut fired = Vec::new();
-        for reminder in &examined.reminders {
-            for person in item.people.iter().filter(told) {
-                fired.push(self.fired(item, person, reminder, examined.private)?);
-            }
-        }
-        let mut total = AlarmCommitted::default();
-        loop {
-            let rest = fired.split_off(fired.len().min(FIRED));
-            let last = rest.is_empty();
-            let ends = |at: Option<Timestamp>| at.filter(|_| last).and_then(object::datetime);
-            let params = AlarmCommitParams {
+        let told = |person: &RemindedPerson| !examined.private || person.level.writes();
+        let conclude = |fired, served: Option<&CalendarRecordId>| {
+            let ends = |at: Option<Timestamp>| match served {
+                Some(_) => None,
+                None => at.and_then(object::datetime),
+            };
+            self.store.alarm_commit(AlarmCommitParams {
                 object: item.object.to_sql(),
                 generation: item.generation,
                 until: ends(Some(examined.until)),
                 next_at: ends(examined.next),
+                served: served.map(ToSql::to_sql),
+                pass_at: served.and_then(|_| object::datetime(now)),
                 fired,
-            };
-            let done = self.store.alarm_commit(params).await?;
+            })
+        };
+        let mut total = AlarmCommitted::default();
+        let mut add = |done: AlarmCommitted| {
             total.published += done.published;
             total.limited += done.limited;
             total.dropped += done.dropped;
-            if last {
-                return Ok(total);
+        };
+        if examined.reminders.is_empty() {
+            return Ok(conclude(Vec::new(), None).await?);
+        }
+        let together = (FIRED / examined.reminders.len()).max(1);
+        let mut page = AlarmPage {
+            people: item.people.clone(),
+            more: item.more.clone(),
+        };
+        loop {
+            page.people.retain(told);
+            let mut people = page.people.chunks(together).peekable();
+            loop {
+                let some = people.next().unwrap_or_default();
+                let mut fired = Vec::new();
+                for person in some {
+                    for reminder in &examined.reminders {
+                        fired.push(self.fired(&item, person, reminder, examined.private)?);
+                    }
+                }
+                let last = people.peek().is_none();
+                // Fin de page : les vues sans droit sont passées aussi
+                let served = if last {
+                    page.more.as_ref()
+                } else {
+                    some.last().map(|person| &person.identity)
+                };
+                add(conclude(fired, served).await?);
+                if last {
+                    break;
+                }
             }
-            fired = rest;
+            let Some(served) = page.more else {
+                return Ok(total);
+            };
+            let params = AlarmPageParams {
+                object: item.object.to_sql(),
+                generation: item.generation,
+                served: served.to_sql(),
+            };
+            page = self.store.alarm_page(params).await?;
         }
     }
 

@@ -705,7 +705,8 @@ Précise les §3.4, §3.7, §3.8 et §5.3. Les points qui s'en écartent ou les 
 worker lyxal_calendar:calendar.reminders (un par nœud) : fn::calendar_alarm_claim
    ├─ personne n'a allumé les rappels de l'agenda ─► la ligne s'endort, aucun texte n'est ouvert
    └─ sinon ─► texte déchiffré, alarmes choisies hors boucle, titre et lieu scellés par personne
-        ─► fn::calendar_alarm_commit : droits relus, calendar.alarm.due publié, prochain examen noté
+        ─► fn::calendar_alarm_commit, par personnes entières : droits relus, calendar.alarm.due publié, bail prolongé
+        ─► fn::calendar_alarm_page : 500 personnes suivantes, jusqu'à la dernière ; alors prochain examen noté
 lyxal_event ─► lyxal_notification (lyxal-server) ─► parcours calendar_reminder
 ```
 
@@ -717,13 +718,19 @@ lyxal_event ─► lyxal_notification (lyxal-server) ─► parcours calendar_re
 * **`due_at`** : prochain examen, et fin du bail pendant un examen. Il est fixé jusqu'à 29 s avant l'alarme, au
   hasard, pour étaler les envois d'une heure pile.
 * **`generation`** : change à chaque réservation et à chaque écriture de l'objet ; une conclusion périmée est
-  refusée (`CALENDAR_ALARM_STALE`) sans rien publier.
+  refusée (`CALENDAR_ALARM_STALE`) sans rien publier. Elle part de l'heure en microsecondes : une ligne effacée puis
+  recréée (alarme retirée et remise) ne reprend jamais une génération qu'un examen en cours détient.
+* **`served` et `pass_at`** : dernière personne servie, dans l'ordre des identifiants, et instant de l'examen, écrits
+  dans la transaction qui publie. Après un arrêt, un autre nœud refait l'examen à cet instant (mêmes alarmes, même
+  suite) et reprend à la personne suivante : personne n'est servi deux fois ni oublié. Une écriture de l'objet ou un
+  changement de fuseau reprend du début ; un rappel identique garde alors son `alarm_id`, par lequel
+  `lyxal_notification` ne le montre qu'une fois.
 
 ### 12.2 Tables et champs
 
 | Table ou champ | Contenu |
 | :--- | :--- |
-| `calendar_alarm` (même clé que l'objet) | `tenant`, `collection`, `object`, `since`, `due_at` (an 9999 : endormie), `generation`, `attempts` ; index `due_at` et `collection` ; aucune lecture ni écriture hors du worker |
+| `calendar_alarm` (même clé que l'objet) | `tenant`, `collection`, `object`, `since`, `due_at` (an 9999 : endormie), `generation`, `attempts`, `served`, `pass_at` ; index `due_at` et `collection` ; aucune lecture ni écriture hors du worker |
 | `calendar_reminder_count` (`[personne, "AAAA-MM-JJ", heure]`, UTC) | `identity`, `sent`, `created_at` : bornes de 60 par heure et 300 par jour |
 | `calendar_object.alarm` | l'objet a une alarme ; l'événement de garde de la table tient `calendar_alarm` à jour (écriture, déplacement, suppression) |
 | `calendar_view.reminders` (`none`, `on`) | choix de la personne, `none` par défaut |
@@ -734,10 +741,11 @@ lyxal_event ─► lyxal_notification (lyxal-server) ─► parcours calendar_re
 | Fonction | Paramètres → données | Droit |
 | :--- | :--- | :--- |
 | `fn::calendar_reminders_set` | `{ calendar, enabled }` → `{ calendar, enabled }` ; allumer réveille les lignes endormies de l'agenda, sans rien rattraper | lire les titres de l'agenda |
-| `fn::calendar_alarm_claim` | `{ limit (1 à 100), lease_seconds (10 à 600) }` → `{ items: [{ object, calendar, tenant, generation, since, content, sealed_key, timezone, addresses, people: [{ identity, level }] }], waiting, next_at }` ; `waiting` : lignes vues, endormies comprises | `calendar.worker` |
-| `fn::calendar_alarm_commit` | `{ object, generation, until, next_at, fired: [{ event_id, identity, private, alarm_id, occurrence, trigger_at, starts_at, all_day, timezone, expires_at, secret }] (0 à 100) }` → `{ published, limited, dropped }` ; sans `until`, la ligne n'avance pas (plus de 100 rappels : plusieurs appels) ; sans `next_at`, elle disparaît | `calendar.worker` |
+| `fn::calendar_alarm_claim` | `{ limit (1 à 100), lease_seconds (10 à 600) }` → `{ items: [{ object, calendar, tenant, generation, since, content, sealed_key, timezone, addresses, people: [{ identity, level }], more, pass_at }], waiting, next_at }` ; `people` : première page (500 vues) ; `more` : dernière vue lue, s'il peut en rester ; `pass_at` : examen à reprendre ; `waiting` : lignes vues, endormies comprises | `calendar.worker` |
+| `fn::calendar_alarm_page` | `{ object, generation, served, limit (1 à 500) }` → `{ people, more }` : la page suivante ; vide si personne n'y a le droit | `calendar.worker` |
+| `fn::calendar_alarm_commit` | `{ object, generation, until, next_at, served, pass_at, lease_seconds, fired: [{ event_id, identity, private, alarm_id, occurrence, trigger_at, starts_at, all_day, timezone, expires_at, secret }] (0 à 100) }` → `{ published, limited, dropped }` ; sans `until`, la ligne n'avance pas : bail prolongé à génération égale, `served` et `pass_at` gardés ; sans `next_at`, elle disparaît | `calendar.worker` |
 | `fn::calendar_alarm_fail` | `{ object, generation }` → `{ attempts, next_try }` ; 10 s, 20 s… une heure au plus ; le motif est au journal | `calendar.worker` |
-| internes | `fn::calendar_alarm_follow` (garde de l'objet), `fn::calendar_alarm_wake` (garde de la vue et de l'agenda : rappels allumés, fuseau changé), `fn::calendar_alarm_people` (qui reçoit, appelée à la réservation et à la conclusion), `fn::calendar_alarm_item`, `fn::calendar_alarm_fired_check`, `fn::calendar_alarm_publish`, `fn::calendar_reminder_take` (bornes par personne) | — |
+| internes | `fn::calendar_alarm_follow` (garde de l'objet), `fn::calendar_alarm_wake` (garde de la vue et de l'agenda : rappels allumés, fuseau changé), `fn::calendar_alarm_readers` (une page de personnes), `fn::calendar_alarm_among` (les personnes d'une conclusion, lues par l'index), `fn::calendar_alarm_people` (leurs droits), `fn::calendar_alarm_allowed`, `fn::calendar_alarm_item`, `fn::calendar_alarm_fired_check`, `fn::calendar_alarm_publish`, `fn::calendar_reminder_take` (bornes par personne) | — |
 
 `fn::calendar_object_put`, `fn::calendar_import_item_check` et `fn::calendar_write_check` reçoivent `alarm` (faux par
 défaut) à la place d'`alarm_at`. `fn::calendar_settings_set` règle `reminders_allowed`. `fn::calendar_collection_get`
@@ -754,6 +762,7 @@ identity, email, locale, timezone } }`, `contact` absent pour qui n'est pas memb
 | Borne | Valeur |
 | :--- | :--- |
 | Rappels par personne | 60 par heure, 300 par jour (UTC) ; au-delà, écartés et comptés |
+| Personnes d'un agenda | toutes, par pages de 500 vues ; 100 rappels scellés en mémoire au plus par examen |
 | Par examen d'un objet | un rappel par occurrence, 5 occurrences au plus, une fenêtre de 30 s au moins |
 | Répétitions d'une alarme | 5 après la première |
 | Alarmes d'une même occurrence | 5 minutes d'écart au moins ; plus proche de la précédente, une alarme est sautée |
@@ -796,6 +805,8 @@ identity, email, locale, timezone } }`, `contact` absent pour qui n'est pas memb
 | Un rappel expire à la fin de l'événement, une heure après l'alarme au plus tôt et 24 h au plus tard | retenu par des heures calmes, il ne part pas après coup |
 | Heure lue dans le fuseau de la personne, sinon dans celui de l'événement ; une journée entière garde sa date | aucune règle au plan |
 | Mille rappels à la même minute : 24 s mesurées en version d'essai, sur une machine partagée ; environ 3,5 s calculées d'après les durées de la base optimisée (10 ms par conclusion, 25 ms par lot de 40) | objectif de 5 s (§9.3) **non prouvé** : la mesure en version optimisée est reportée au lot 20j |
+| Examen repris au même instant après un arrêt, plutôt qu'un `event_id` dérivé | un examen refait plus tard choisirait d'autres alarmes : en double pour les uns, perdues pour les autres |
+| Personne qui allume ses rappels pendant un examen déjà passé au-delà d'elle : pas ce rappel-là | elle a les suivants ; sinon il faudrait relire tout l'agenda |
 | Invitation refusée : jugée sur les adresses du propriétaire de l'agenda, pour tous ses lecteurs | la réunion n'a plus lieu dans cet agenda |
 
 ## 13. Sous-lot 20a : contrats à la réalisation
