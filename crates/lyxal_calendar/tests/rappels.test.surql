@@ -66,7 +66,7 @@
 -- test: une seule ligne reste, invisible de la personne, à examiner tout de suite
 {
     LET $row = fn::essai_ligne("un.ics");
-    RETURN count(SELECT id FROM calendar_alarm) == 1 AND $row.since <= time::now() AND $row.due_at = $row.since AND $row.generation == 1 AND $row.collection.owner == auth_identity:jean;
+    RETURN count(SELECT id FROM calendar_alarm) == 1 AND $row.since <= time::now() AND $row.due_at = $row.since AND $row.generation > time::micros(time::now() - 1m) AND $row.collection.owner == auth_identity:jean;
 };
 
 -- test: personne n'a allumé les rappels : la ligne s'endort, rien n'est rendu
@@ -155,13 +155,53 @@
     RETURN $first.attempts == 1 AND $first.next_try < time::now() + 11s AND $second.attempts == 2 AND $second.next_try > time::now() + 15s;
 };
 
--- test: sans until, la ligne n'avance pas ; sans next_at, elle disparaît
+-- test: sans until, la ligne n'avance pas et son bail est prolongé ; sans next_at, elle disparaît
 {
     LET $row = fn::essai_ligne("un.ics");
     LET $first = fn::calendar_alarm_commit({ object: <string> $row.object, generation: $row.generation, fired: [fn::essai_rappel("jean", {})] }).data.published;
-    LET $kept = fn::essai_ligne("un.ics").due_at == $row.due_at;
+    LET $held = fn::essai_ligne("un.ics");
+    LET $kept = $held.since == $row.since AND $held.generation == $row.generation AND $held.due_at > time::now() + 110s AND $held.served IS NONE;
     LET $last = fn::calendar_alarm_commit({ object: <string> $row.object, generation: $row.generation, until: time::now() });
     RETURN $first == 1 AND $kept AND $last.ok AND fn::essai_ligne("un.ics") == NONE;
+};
+
+-- test: par pages, dans l'ordre des personnes ; une page sans droit n'arrête rien ; un arrêt reprend à la suivante
+{
+    fn::calendar_alarm_follow(NONE, (SELECT * FROM ONLY calendar_object WHERE name = "un.ics" LIMIT 1));
+    LET $a = fn::essai_ligne("un.ics").collection;
+    UPDATE calendar_view SET hidden = true WHERE collection = $a AND identity = auth_identity:jean;
+    LET $first = fn::calendar_alarm_readers($a, NONE, 1);
+    LET $claimed = fn::calendar_alarm_claim({}).data.items[0];
+    LET $of = { object: <string> $claimed.object, generation: $claimed.generation };
+    LET $two = fn::calendar_alarm_page(object::extend($of, { served: "auth_identity:jean", limit: 1 })).data;
+    LET $rest = fn::calendar_alarm_page(object::extend($of, { served: "auth_identity:marie" })).data;
+    LET $begun = time::now() - 1m;
+    LET $part = fn::calendar_alarm_commit(object::extend($of, { served: "auth_identity:marie", pass_at: $begun, lease_seconds: 60 }));
+    LET $held = fn::essai_ligne("un.ics");
+    UPDATE $held.id SET due_at = time::now();
+    LET $again = fn::calendar_alarm_claim({}).data.items[0];
+    LET $stale = [fn::calendar_alarm_page(object::extend($of, { served: "auth_identity:jean" })), fn::calendar_alarm_commit($of)].error.code;
+    LET $last = fn::calendar_alarm_commit({ object: $of.object, generation: $again.generation, until: time::now(), next_at: time::now() + 1h }).ok;
+    LET $moved = fn::essai_ligne("un.ics");
+    UPDATE calendar_view SET hidden = false WHERE collection = $a;
+    RETURN $first == { people: [], more: auth_identity:jean } AND $claimed.people.identity == [auth_identity:marie, auth_identity:paul] AND $claimed.more IS NONE AND $claimed.pass_at IS NONE
+        AND $two == { people: [{ identity: auth_identity:marie, level: "read" }], more: auth_identity:marie } AND $rest.people.identity == [auth_identity:paul] AND $rest.more IS NONE
+        AND $part.ok AND $held.served == auth_identity:marie AND $held.pass_at == $begun AND $held.generation == $of.generation AND $held.due_at < time::now() + 61s
+        AND $again.people == [] AND $again.more == auth_identity:marie AND $again.pass_at == $begun AND $again.generation == $of.generation + 1
+        AND $stale == ["CALENDAR_ALARM_STALE", "CALENDAR_ALARM_STALE"] AND $last AND $moved.served IS NONE AND $moved.pass_at IS NONE;
+};
+
+-- test: l'objet réécrit pendant un examen : tout est repris du début
+{
+    LET $row = fn::essai_ligne("un.ics");
+    UPDATE $row.id SET served = auth_identity:marie, pass_at = time::now();
+    fn::calendar_alarm_follow({ alarm: true }, (SELECT * FROM ONLY $row.object));
+    LET $written = fn::essai_ligne("un.ics");
+    DELETE $row.id;
+    fn::calendar_alarm_follow(NONE, (SELECT * FROM ONLY $row.object));
+    LET $new = fn::essai_ligne("un.ics");
+    DELETE $row.id;
+    RETURN fn::calendar_alarm_allowed($row.collection) AND fn::calendar_alarm_people($row.collection, [auth_identity:paul, auth_identity:absent]) == [{ identity: auth_identity:paul, level: "write" }] AND $written.served IS NONE AND $written.pass_at IS NONE AND $new.generation > $written.generation;
 };
 
 -- test: 60 rappels par heure et par personne, puis 300 par jour
@@ -189,12 +229,13 @@
     LET $a = fn::essai_ligne("un.ics").collection;
     DELETE calendar_access WHERE in = auth_identity:marie;
     UPDATE calendar_view SET hidden = true WHERE identity = auth_identity:paul;
-    LET $owner = fn::calendar_alarm_people($a, NONE).identity;
-    LET $among = fn::calendar_alarm_people($a, [auth_identity:marie]);
+    LET $owner = fn::calendar_alarm_readers($a, NONE, 500);
+    LET $among = fn::calendar_alarm_among($a, [auth_identity:marie, auth_identity:paul, auth_identity:absent]);
+    LET $one = fn::calendar_alarm_among($a, [auth_identity:marie, auth_identity:jean]).identity;
     UPDATE calendar_view SET reminders = "none" WHERE identity = auth_identity:jean;
-    LET $nobody = fn::calendar_alarm_people($a, NONE);
+    LET $nobody = fn::calendar_alarm_readers($a, NONE, 500);
     UPDATE calendar_view SET reminders = "none" WHERE collection = $a;
-    RETURN $owner == [auth_identity:jean] AND $among == [] AND $nobody == [] AND fn::calendar_alarm_people($a, NONE) IS NONE;
+    RETURN $owner.people.identity == [auth_identity:jean] AND $owner.more IS NONE AND $among == [] AND $one == [auth_identity:jean] AND $nobody == { people: [], more: NONE } AND fn::calendar_alarm_readers($a, NONE, 500) IS NONE;
 };
 
 -- préparation: jean rallume seul
@@ -254,14 +295,14 @@
 -- test: sans droit du worker
 -- en tant que: jean
 {
-    LET $codes = [fn::calendar_alarm_claim({}), fn::calendar_alarm_commit({ object: "calendar_object:x", generation: 1 }), fn::calendar_alarm_fail({ object: "calendar_object:x", generation: 1 })].map(|$one| $one.error.code);
+    LET $codes = [fn::calendar_alarm_claim({}), fn::calendar_alarm_commit({ object: "calendar_object:x", generation: 1 }), fn::calendar_alarm_fail({ object: "calendar_object:x", generation: 1 }), fn::calendar_alarm_page({ object: "calendar_object:x", generation: 1, served: "auth_identity:jean" })].map(|$one| $one.error.code);
     UPDATE calendar_alarm SET due_at = time::now();
     RETURN array::distinct($codes) == ["CALENDAR_PERMISSION_DENIED"] AND (SELECT id FROM calendar_reminder_count) == [];
 };
 
 -- test: bornes des paramètres
 {
-    LET $codes = [fn::calendar_alarm_claim({ limit: 101 }), fn::calendar_alarm_claim({ lease_seconds: 5 }), fn::calendar_alarm_commit({ object: "calendar_object:x", generation: 1, fired: array::repeat(fn::essai_rappel("jean", {}), 101) }), fn::calendar_alarm_fail({ object: "x:y", generation: 1 })].map(|$one| $one.error.code);
+    LET $codes = [fn::calendar_alarm_claim({ limit: 101 }), fn::calendar_alarm_claim({ lease_seconds: 5 }), fn::calendar_alarm_page({ object: "calendar_object:x", generation: 1 }), fn::calendar_alarm_commit({ object: "calendar_object:x", generation: 1, fired: array::repeat(fn::essai_rappel("jean", {}), 101) }), fn::calendar_alarm_fail({ object: "x:y", generation: 1 })].map(|$one| $one.error.code);
     RETURN array::distinct($codes) == ["CALENDAR_INVALID_PARAMETERS"];
 };
 

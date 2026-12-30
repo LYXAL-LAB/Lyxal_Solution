@@ -37,8 +37,8 @@ pub(crate) use object::{
     FoundObject, FoundObjects, ObjectDeleteParams, ObjectPutParams, SettledProposals,
 };
 pub(crate) use reminder::{
-    AlarmClaimParams, AlarmCommitParams, AlarmCommitted, AlarmFailParams, AlarmFailed,
-    ClaimedAlarm, ClaimedAlarms, FiredAlarm, RemindedPerson,
+    AlarmClaimParams, AlarmCommitParams, AlarmCommitted, AlarmFailParams, AlarmFailed, AlarmPage,
+    AlarmPageParams, ClaimedAlarm, ClaimedAlarms, FiredAlarm, RemindedPerson,
 };
 pub use reminder::{RemindersSet, RemindersSetParams};
 pub(crate) use schedule::{

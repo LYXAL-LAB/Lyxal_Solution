@@ -54,6 +54,25 @@ pub(crate) struct ClaimedAlarm {
     /// Celles du propriétaire de l'agenda.
     pub(crate) addresses: Vec<String>,
     pub(crate) people: Vec<RemindedPerson>,
+    /// Dernière personne lue, s'il peut en rester.
+    pub(crate) more: Option<CalendarRecordId>,
+    /// Examen commencé par un nœud arrêté : refait à cet instant.
+    pub(crate) pass_at: Option<CalendarDatetime>,
+}
+
+/// Paramètres de `fn::calendar_alarm_page`.
+#[derive(Clone, SurrealValue)]
+pub(crate) struct AlarmPageParams {
+    pub(crate) object: String,
+    pub(crate) generation: i64,
+    pub(crate) served: String,
+}
+
+/// Personnes suivantes.
+#[derive(Clone, SurrealValue)]
+pub(crate) struct AlarmPage {
+    pub(crate) people: Vec<RemindedPerson>,
+    pub(crate) more: Option<CalendarRecordId>,
 }
 
 /// Personne à prévenir.
@@ -85,8 +104,11 @@ pub(crate) struct FiredAlarm {
 pub(crate) struct AlarmCommitParams {
     pub(crate) object: String,
     pub(crate) generation: i64,
-    /// Absent : d'autres rappels suivent.
+    /// Absent : d'autres personnes suivent.
     pub(crate) until: Option<CalendarDatetime>,
+    /// Dernière personne servie, et instant de l'examen : pour qui le reprendrait.
+    pub(crate) served: Option<String>,
+    pub(crate) pass_at: Option<CalendarDatetime>,
     pub(crate) next_at: Option<CalendarDatetime>,
     pub(crate) fired: Vec<FiredAlarm>,
 }

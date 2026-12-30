@@ -41,9 +41,16 @@ DEFINE FIELD OVERWRITE due_at ON TABLE calendar_alarm
 
 DEFINE FIELD OVERWRITE generation ON TABLE calendar_alarm
     TYPE int
-    DEFAULT 1
     ASSERT $value >= 1
-    COMMENT "Change à chaque réservation et à chaque écriture de l'objet : une conclusion périmée est refusée";
+    COMMENT "Change à chaque réservation et à chaque écriture de l'objet : une conclusion périmée est refusée. Part de l'heure en microsecondes : jamais reprise après un effacement";
+
+DEFINE FIELD OVERWRITE served ON TABLE calendar_alarm
+    TYPE option<record<auth_identity>>
+    COMMENT "Examen en cours : dernière personne servie, dans l'ordre des identifiants";
+
+DEFINE FIELD OVERWRITE pass_at ON TABLE calendar_alarm
+    TYPE option<datetime>
+    COMMENT "Examen en cours : son instant ; repris par un autre nœud, il est refait à cet instant";
 
 DEFINE FIELD OVERWRITE attempts ON TABLE calendar_alarm
     TYPE int

@@ -251,7 +251,8 @@ logiciels d'agenda continuent de sonner de leur côté.
   `lyxal_calendar:calendar.reminders`, un par nœud, ouvre le texte à l'échéance, choisit les alarmes et
   publie `calendar.alarm.due`. Si personne n'a allumé les rappels de l'agenda, aucun texte n'est ouvert.
 * **Un rappel part une fois** : publication et avance de la ligne dans la même transaction, bail et
-  génération entre les nœuds. Après un arrêt, les alarmes des dernières 24 h sont rattrapées, une par
+  génération entre les nœuds. Tous les abonnés d'un agenda sont servis, par pages de 500 ; après un arrêt au milieu,
+  un autre nœud reprend à la personne suivante. Après un arrêt, les alarmes des dernières 24 h sont rattrapées, une par
   occurrence, si l'événement n'est pas fini.
 * **Ne sonnent pas** : occurrence annulée, invitation refusée, tâche faite, alarme acquittée
   (`ACKNOWLEDGED`), alarme de lieu (`PROXIMITY`). Une alarme répétée plus tard par un logiciel est une alarme
@@ -288,7 +289,7 @@ logiciels d'agenda continuent de sonner de leur côté.
 | `fn::calendar_object_put_many` | écriture d'un lot de 100 objets importés (session système, au nom d'une personne) |
 | `fn::calendar_import_get` | suivi, pour la personne qui a remis le fichier |
 | `fn::calendar_reminders_set` | allumer ou éteindre les rappels d'un agenda pour soi |
-| `fn::calendar_alarm_claim`, `_commit`, `_fail` | objets dont une alarme sonne : réservation, publication, échec (worker) |
+| `fn::calendar_alarm_claim`, `_page`, `_commit`, `_fail` | objets dont une alarme sonne : réservation, personnes suivantes, publication, échec (worker) |
 | `fn::calendar_purge`, `fn::calendar_sync_reset` | maintenance |
 | `fn::calendar_key_reseal_list`, `fn::calendar_key_reseal` | clés des textes après une rotation de la clé « fichiers » |
 
