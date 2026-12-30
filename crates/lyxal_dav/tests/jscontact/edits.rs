@@ -416,6 +416,67 @@ fn spaces_around_a_uid_do_not_block_an_edit() {
     check(&spaced);
 }
 
+/// Une traduction que la modification prive de son objet part avec lui ; écrite par le client, elle
+/// est refusée.
+#[test]
+fn an_orphan_translation_leaves_with_what_it_translates() {
+    let card = v4("FN:x\nUID:u\nN;ALTID=1;LANGUAGE=fr:Dupont;Zoé;;;\n\
+         N;ALTID=1;LANGUAGE=ja;PHONETIC=script;SCRIPT=Kana:du;zo;;;\n\
+         TITLE;PROP-ID=t;ALTID=2;LANGUAGE=fr:Chef\nTITLE;ALTID=2;LANGUAGE=en:Boss");
+    let view = view(&card);
+    let read = view.object();
+    assert_eq!(
+        read["localizations"]["en"],
+        json!({ "titles/t/name": "Boss" })
+    );
+    let spoken = read["localizations"]["ja"].as_object().unwrap();
+    assert!(
+        spoken.contains_key("name/components/0/phonetic"),
+        "{spoken:?}"
+    );
+    let after = |change: &dyn Fn(&mut Object)| {
+        let mut wanted = read.clone();
+        change(&mut wanted);
+        let edits = view.edits(&wanted)?;
+        let again = view.card().apply(edits, &Limits::default()).unwrap().value;
+        Ok::<_, ConvertError>(self::view(&again).object().clone())
+    };
+
+    let untitled = after(&|card| drop(card.remove("titles"))).unwrap();
+    assert!(untitled["localizations"].get("en").is_none());
+    assert_eq!(untitled["localizations"]["ja"], read["localizations"]["ja"]);
+
+    let renamed =
+        after(&|card| drop(card.insert("name".into(), json!({ "full": "Léa" })))).unwrap();
+    assert!(renamed["localizations"].get("ja").is_none(), "{renamed:?}");
+    assert_eq!(renamed["localizations"]["en"], read["localizations"]["en"]);
+
+    // Un autre nom de famille : sa prononciation part, celle du prénom reste.
+    let married = after(&|card| card["name"]["components"][0]["value"] = json!("Martin")).unwrap();
+    let spoken = married["localizations"]["ja"].as_object().unwrap();
+    assert!(
+        !spoken.contains_key("name/components/0/phonetic"),
+        "{spoken:?}"
+    );
+    assert_eq!(spoken["name/components/1/phonetic"], "zo");
+
+    for path in ["titles/absent/name", "titles/t/x/y"] {
+        let refused = after(&|card| card["localizations"]["en"][path] = json!("x"));
+        assert!(
+            matches!(refused, Err(ConvertError::Invalid(_))),
+            "{path} {refused:?}"
+        );
+    }
+    let refused = after(&|card| {
+        card.remove("titles");
+        card["localizations"]["en"]["titles/t/name"] = json!("Head");
+    });
+    assert!(
+        matches!(refused, Err(ConvertError::Invalid(_))),
+        "{refused:?}"
+    );
+}
+
 /// Un mot clé blanc ne se dirait pas une fois retiré.
 #[test]
 fn a_blank_keyword_is_not_one() {
@@ -659,4 +720,47 @@ fn nothing_personal_is_printed() {
     for text in [format!("{view:?}"), format!("{error:?}"), error.to_string()] {
         assert!(!text.to_lowercase().contains("secret"), "{text}");
     }
+}
+
+/// Une traduction que Lyxal ne saurait pas écrire se retire quand même.
+#[test]
+fn an_unwritable_translation_can_be_removed() {
+    let card = v4("KEY;ALTID=1:http://a\nKEY;ALTID=1;LANGUAGE=fr:\\");
+    let view = view(&card);
+    let mut wanted = view.object().clone();
+    assert!(wanted.remove("localizations").is_some());
+    let text = edited(&view, &wanted)
+        .unwrap()
+        .source()
+        .as_str()
+        .to_string();
+    assert!(!text.contains("LANGUAGE=fr"), "{text}");
+}
+
+/// Une ligne `FN` à deux langues ne cache pas la langue des autres.
+#[test]
+fn a_name_line_with_two_languages_is_created_again() {
+    check(&v4(
+        "FN;LANGUAGE=\"a b\";ALTID=1;PHONETIC=script;SCRIPT=Latn;LANGUAGE=fr:a\n\
+         FN;ALTID=1;PHONETIC=script;SCRIPT=Latn;LANGUAGE=fr:a\n\
+         FN;ALTID=1;LANGUAGE=fr:a",
+    ));
+}
+
+/// Un nom remplacé par un autre plus court emporte les prononciations des composants disparus.
+#[test]
+fn a_shorter_name_takes_its_pronunciations_away() {
+    check(&v4(
+        "N;ALTID=1:Doe;Jo;;;\nN;ALTID=1;PHONETIC=script;SCRIPT=Latn;LANGUAGE=fr:dou;;;;",
+    ));
+}
+
+/// Un nom vide n'a pas de traduction : la ligne de l'autre langue est gardée telle quelle.
+#[test]
+fn an_empty_name_has_no_translation() {
+    let card = v4("N;ALTID=1;LANGUAGE=fr:Doe;Jo;;;\nN;ALTID=1:;;;;\nTEL:1");
+    let object = view(&card).object().clone();
+    assert!(!object.contains_key("localizations"), "{object:#?}");
+    assert_eq!(object["vCardProps"][0][0], "n");
+    check(&card);
 }

@@ -595,16 +595,22 @@ proptest! {
             let Some(name) = names.get(index % names.len().max(1)) else { continue };
             let mut wanted = view.object().clone();
             wanted.remove(name.as_str());
-            // Une traduction de ce qui n'est plus là serait un objet invalide.
-            for patch in wanted.get_mut("localizations").and_then(Value::as_object_mut).into_iter().flatten() {
-                let patch = patch.1.as_object_mut().unwrap();
-                patch.retain(|path, _| path.split('/').next() != Some(name.as_str()));
-            }
             let edits = view.edits(&wanted).unwrap_or_else(|error| {
                 panic!("{name} : {error:?} {}\n{text}", property(&error))
             });
             let again = view.card().apply(edits, &Limits::default()).unwrap().value;
             let again = self::view(&again);
+            let languages = again.object().get("localizations").and_then(Value::as_object);
+            for patch in languages.into_iter().flat_map(Object::values) {
+                let of_name = |path: &String| path.split_once('/').is_some_and(|(top, _)| top == name.as_str());
+                prop_assert!(!patch.as_object().unwrap().keys().any(of_name), "{name}\n{text}");
+            }
+            // La même traduction écrite par le client est refusée.
+            if again.object().get(name.as_str()).is_none() {
+                let mut wanted = again.object().clone();
+                wanted.insert("localizations".into(), json!({ "zz": { format!("{name}/a/b"): "x" } }));
+                prop_assert!(again.edits(&wanted).is_err(), "{name}\n{text}");
+            }
             // Un nom affiché redevient celui que la vCard exige.
             prop_assert!(*name == "name" || !again.object().contains_key(*name), "{name}\n{text}");
         }

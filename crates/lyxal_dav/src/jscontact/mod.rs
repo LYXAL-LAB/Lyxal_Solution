@@ -10,6 +10,7 @@ mod derive;
 mod element;
 mod jcard;
 mod normal;
+mod orphans;
 mod read;
 mod render;
 mod spec;
@@ -75,7 +76,8 @@ fn text_limits() -> Limits {
 }
 
 impl<'a> CardView<'a> {
-    /// Lit une carte.
+    /// Lit une carte. Jusqu'à 0,1 s pour une très grosse : au-delà de 64 Kio, à appeler hors de la
+    /// boucle asynchrone.
     pub fn read(card: &Vcard, options: &ReadOptions<'a>) -> Result<Parsed<Self>, ConvertError> {
         let mut diagnostics = Vec::new();
         let options = *options;
@@ -123,10 +125,21 @@ impl<'a> CardView<'a> {
     /// Éditions de [`Self::card`] qui lui font dire `wanted`, l'objet complet modifié. Vide si rien
     /// ne change. L'objet doit se relire à l'identique dans le texte produit ; sinon la propriété
     /// en cause est refusée.
+    ///
+    /// Le texte produit peut dire moins que `wanted`, et l'appelant doit alors relire la carte : une
+    /// traduction que la modification prive de ce qu'elle traduit est retirée, comme les lignes qui
+    /// répètent une propriété retirée. Une traduction sans objet écrite par le client est refusée.
+    ///
+    /// Une très grosse carte demande jusqu'à 0,4 s : au-delà de 64 Kio, à appeler hors de la boucle
+    /// asynchrone.
     pub fn edits(&self, wanted: &Object) -> Result<Vec<Edit>, ConvertError> {
         check_received(wanted, &widened(self.options.limits, self.object()))?;
-        validate::validate(wanted, self.object(), self.options.limits)?;
         let mut wanted = wanted.clone();
+        let received = wanted.get("localizations").cloned();
+        orphans::remove(self.object(), &mut wanted, self.options.limits);
+        // Des traductions que le client n'a pas touchées ne sont pas rejugées.
+        let is_same = received.as_ref() == self.object().get("localizations");
+        validate::validate(&wanted, self.object(), is_same, self.options.limits)?;
         // Les paramètres d'un `N` disparaissent avec lui.
         if let Some(Value::Object(name)) = wanted.get_mut(NAME) {
             if name.get("components").is_none() {
@@ -398,7 +411,8 @@ fn public(value: &Value) -> Value {
     }
 }
 
-/// Texte d'une carte 4.0 neuve qui dit cet objet `Card`.
+/// Texte d'une carte 4.0 neuve qui dit cet objet `Card`. Même durée que [`CardView::edits`] : hors de
+/// la boucle asynchrone au-delà de 64 Kio.
 pub fn write_card(wanted: &Object, options: &WriteOptions) -> Result<String, ConvertError> {
     let empty = single("BEGIN:VCARD\r\nVERSION:4.0\r\nEND:VCARD\r\n")?;
     let options = ReadOptions {

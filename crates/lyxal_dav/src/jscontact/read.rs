@@ -43,6 +43,18 @@ pub(super) enum Role {
     PhoneticIn(String),
 }
 
+impl Role {
+    /// Langue d'une traduction.
+    pub fn language(&self) -> Option<&String> {
+        match self {
+            Self::DisplayNameIn(language) | Self::MainIn(language) | Self::PhoneticIn(language) => {
+                Some(language)
+            }
+            _ => None,
+        }
+    }
+}
+
 /// Lignes d'un élément : leur rang dans [`Reading::entries`].
 #[derive(Default)]
 pub(super) struct Lines {
@@ -539,7 +551,8 @@ impl Reader<'_> {
         for place in places.into_iter().filter(|place| *place != main) {
             let same_family = family.contains(&place);
             let related = (same_family && !repeated.contains(&place)).then(|| {
-                let components = built.components.as_ref()?;
+                // Un `N` vide n'a rien à traduire.
+                let components = built.components.as_ref().filter(|all| !all.is_empty())?;
                 if self.param(place, "PHONETIC").is_some() {
                     let spoken = self.spoken(place, language.as_deref(), components, lines)?;
                     let (role, language) = spoken.role;
@@ -1100,6 +1113,10 @@ impl Reading {
             .then(|| places.iter().map(read).collect())
             .flatten();
         let mut object = self.lines_object.clone();
+        let is_valid = |object: &Object| {
+            let same = object.get("localizations") == self.lines_object.get("localizations");
+            validate(object, &self.lines_object, same, options.limits).is_ok()
+        };
         let applied = found.filter(|found| {
             let patch: Object = found
                 .iter()
@@ -1107,7 +1124,7 @@ impl Reading {
                 .collect();
             patch.len() == found.len()
                 && json::apply_patch(&mut object, &patch, options.limits).is_ok()
-                && validate(&object, &self.lines_object, options.limits).is_ok()
+                && is_valid(&object)
         });
         if let Some(found) = applied {
             self.object = object;

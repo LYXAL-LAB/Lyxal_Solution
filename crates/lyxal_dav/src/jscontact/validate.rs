@@ -167,10 +167,12 @@ types! {
 }
 
 /// Contrôle ce qui change entre `read` et `card` : ce que le texte disait déjà n'est pas en cause.
-/// L'erreur nomme la propriété de premier niveau.
+/// L'erreur nomme la propriété de premier niveau. `same_localizations` : le client n'a pas touché
+/// aux traductions.
 pub(super) fn validate(
     card: &Object,
     read: &Object,
+    same_localizations: bool,
     limits: &JsonLimits,
 ) -> Result<(), ConvertError> {
     for name in CARD.mandatory {
@@ -192,7 +194,7 @@ pub(super) fn validate(
             return Err(ConvertError::invalid(name));
         }
     }
-    if card.get("localizations") == read.get("localizations") {
+    if same_localizations {
         return Ok(());
     }
     localizations(card, limits)

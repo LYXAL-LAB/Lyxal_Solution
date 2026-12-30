@@ -950,6 +950,9 @@ Création   objet voulu ─► carte 4.0 neuve ─► même relecture
   pas vu ne peut pas être effacé par mégarde.
 * **La relecture compare à l'objet lu, pas à un idéal** : une bizarrerie déjà présente (valeur illisible, `JSPROP`
   cassé, doublon) se relit comme avant et ne bloque pas l'écriture d'une autre propriété.
+* **Traduction orpheline** : quand la modification retire ou remplace ce qu'une traduction déjà présente
+  traduisait, cette traduction part avec lui (décision du 2026-12-30). Écrite par le client sans son objet, elle est
+  refusée.
 * Rien de changé : aucune édition, texte identique à l'octet.
 
 ### 14.2 Interface Rust
