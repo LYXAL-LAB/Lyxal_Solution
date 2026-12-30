@@ -40,6 +40,8 @@ DEFINE FUNCTION OVERWRITE fn::calendar_settings_effective($params: object) -> ob
     LET $own = IF $params.tenant IS NONE { {} } ELSE { (SELECT * FROM ONLY calendar_settings WHERE scope_key = <string> record::id($params.tenant) LIMIT 1) ?? {} };
     -- Limite de l'organisation, plafonnée par celle de l'installation, ou par défaut
     LET $limit = |$name: string, $default: int| math::min([$own[$name] ?? $base[$name] ?? $default, $base[$name] ?? $default]);
+    LET $exposed = ["none", "busy", "details"];
+    LET $rank = |$name: string| array::find_index($exposed, $name);
     RETURN {
         max_object_bytes: $limit("max_object_bytes", 1048576),
         max_objects: $limit("max_objects", 20000),
@@ -48,9 +50,10 @@ DEFINE FUNCTION OVERWRITE fn::calendar_settings_effective($params: object) -> ob
         tombstone_retention_days: $base.tombstone_retention_days ?? 90,
         departed_retention_days: $base.departed_retention_days ?? 30,
         freebusy_open: $own.freebusy_open ?? $base.freebusy_open ?? true,
-        reminders_allowed: $own.reminders_allowed ?? $base.reminders_allowed ?? true
+        reminders_allowed: $own.reminders_allowed ?? $base.reminders_allowed ?? true,
+        feed_level: $exposed[math::min([$rank($own.feed_level ?? $base.feed_level ?? "busy"), $rank($base.feed_level ?? "details")])]
     };
-} COMMENT "Interne : limites effectives ({ tenant }) : celle de l'organisation, plafonnée par celle de l'installation (1 Mio par objet, 20 000 objets par agenda, 100 agendas et 1 Gio par personne sans réglage) ; conservation des suppressions (90 jours) et des agendas d'une personne partie (30 jours), de l'installation seulement ; freebusy_open : temps occupé visible des collègues, reminders_allowed : rappels permis (oui sans réglage)";
+} COMMENT "Interne : limites effectives ({ tenant }) : celle de l'organisation, plafonnée par celle de l'installation (1 Mio par objet, 20 000 objets par agenda, 100 agendas et 1 Gio par personne sans réglage) ; conservation des suppressions (90 jours) et des agendas d'une personne partie (30 jours), de l'installation seulement ; freebusy_open : temps occupé visible des collègues, reminders_allowed : rappels permis (oui sans réglage) ; feed_level : ce que laissent sortir les adresses .ics (busy sans réglage, plafonné par l'installation)";
 
 DEFINE FUNCTION OVERWRITE fn::calendar_person_check($v: any) -> object {
     RETURN fn::validation_fields_execute($v, {

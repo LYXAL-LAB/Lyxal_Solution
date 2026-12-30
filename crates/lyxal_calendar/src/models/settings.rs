@@ -24,6 +24,8 @@ pub struct CalendarLimits {
     pub freebusy_open: bool,
     /// Les membres peuvent allumer les rappels.
     pub reminders_allowed: bool,
+    /// Ce que laissent sortir les adresses `.ics` : `none`, `busy` ou `details`.
+    pub feed_level: String,
 }
 
 /// Résultat des fonctions de réglage.
@@ -61,6 +63,8 @@ pub struct SettingsSetParams {
     pub freebusy_open: Option<bool>,
     /// Les membres peuvent allumer les rappels.
     pub reminders_allowed: Option<bool>,
+    /// Ce que laissent sortir les adresses `.ics` : `none`, `busy` ou `details`.
+    pub feed_level: Option<String>,
     /// Limites remises par défaut.
     pub clear: Vec<String>,
 }

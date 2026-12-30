@@ -38,6 +38,7 @@ pub(crate) fn service(database: &SurrealPool, bodies: &SealedTexts) -> DavServic
     let bodies = bodies.clone();
     DavService {
         import: Some(Arc::new(importer)),
+        feeds: None,
         segment: "contacts",
         permission: "contacts.access",
         capabilities: &["addressbook"],
