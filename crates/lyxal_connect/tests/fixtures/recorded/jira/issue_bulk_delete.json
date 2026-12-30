@@ -1,0 +1,40 @@
+{
+  "connection": "oauth",
+  "scopes": [
+    "write:jira-work"
+  ],
+  "config": {
+    "cloud_id": "0b2a4c1e-0000-4000-8000-000000000001"
+  },
+  "input": {
+    "selected_issue_ids_or_keys": [
+      "10001",
+      "10002"
+    ],
+    "send_bulk_notification": false
+  },
+  "request": {
+    "method": "POST",
+    "path": "/ex/jira/0b2a4c1e-0000-4000-8000-000000000001/rest/api/3/bulk/issues/delete",
+    "query": {},
+    "body_json": {
+      "selectedIssueIdsOrKeys": [
+        "10001",
+        "10002"
+      ],
+      "sendBulkNotification": false
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 201,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": "{\"taskId\":\"10641\"}"
+  },
+  "output": "{\"taskId\":\"10641\"}"
+}

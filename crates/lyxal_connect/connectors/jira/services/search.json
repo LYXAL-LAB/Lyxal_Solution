@@ -1,0 +1,2117 @@
+{
+  "operations": [
+    {
+      "id": "filter_create",
+      "effect": "write",
+      "scopes": [
+        "write:jira-work"
+      ],
+      "labels": {
+        "fr": "Créer un filtre",
+        "en": "Create filter"
+      },
+      "input": {
+        "fields": {
+          "expand": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "override_share_permissions": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "description": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "edit_permissions": {
+            "pipeline": [
+              {
+                "rule": "array_objects",
+                "options": {
+                  "allow_empty_objects": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "is_object"
+                    },
+                    {
+                      "rule": "max_serialized_length",
+                      "options": {
+                        "max_length": 65536
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "favourite": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "jql": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 20000
+                }
+              }
+            ]
+          },
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "share_permissions": {
+            "pipeline": [
+              {
+                "rule": "array_objects",
+                "options": {
+                  "allow_empty_objects": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "is_object"
+                    },
+                    {
+                      "rule": "max_serialized_length",
+                      "options": {
+                        "max_length": 65536
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "rest",
+          "api",
+          "3",
+          "filter"
+        ],
+        "query": {
+          "expand": "input.expand",
+          "overrideSharePermissions": "input.override_share_permissions"
+        },
+        "body": {
+          "json": {
+            "description": "input.description",
+            "editPermissions": "input.edit_permissions",
+            "favourite": "input.favourite",
+            "jql": "input.jql",
+            "name": "input.name",
+            "sharePermissions": "input.share_permissions"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "filter_default_share_scope_get",
+      "effect": "read",
+      "scopes": [
+        "read:jira-work"
+      ],
+      "labels": {
+        "fr": "Lire le partage par défaut des filtres",
+        "en": "Get default share scope"
+      },
+      "input": {
+        "fields": {},
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "rest",
+          "api",
+          "3",
+          "filter",
+          "defaultShareScope"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "filter_default_share_scope_set",
+      "effect": "write",
+      "scopes": [
+        "write:jira-work"
+      ],
+      "labels": {
+        "fr": "Définir le partage par défaut des filtres",
+        "en": "Set default share scope"
+      },
+      "input": {
+        "fields": {
+          "scope": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "GLOBAL",
+                    "AUTHENTICATED",
+                    "PRIVATE"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PUT",
+        "path": [
+          "rest",
+          "api",
+          "3",
+          "filter",
+          "defaultShareScope"
+        ],
+        "body": {
+          "json": {
+            "scope": "input.scope"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "filter_favourite_list",
+      "effect": "read",
+      "scopes": [
+        "read:jira-work"
+      ],
+      "labels": {
+        "fr": "Lister les filtres favoris",
+        "en": "Get favorite filters"
+      },
+      "input": {
+        "fields": {
+          "expand": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "rest",
+          "api",
+          "3",
+          "filter",
+          "favourite"
+        ],
+        "query": {
+          "expand": "input.expand"
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "filter_mine_list",
+      "effect": "read",
+      "scopes": [
+        "read:jira-work"
+      ],
+      "labels": {
+        "fr": "Lister ses propres filtres",
+        "en": "Get my filters"
+      },
+      "input": {
+        "fields": {
+          "expand": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "include_favourites": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "rest",
+          "api",
+          "3",
+          "filter",
+          "my"
+        ],
+        "query": {
+          "expand": "input.expand",
+          "includeFavourites": "input.include_favourites"
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "filter_search",
+      "effect": "read",
+      "scopes": [
+        "read:jira-work"
+      ],
+      "labels": {
+        "fr": "Rechercher des filtres",
+        "en": "Search for filters"
+      },
+      "input": {
+        "fields": {
+          "filter_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "account_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 128
+                }
+              }
+            ]
+          },
+          "owner": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "groupname": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "group_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "project_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "id": {
+            "pipeline": [
+              {
+                "rule": "array_integers"
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          },
+          "order_by": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "description",
+                    "-description",
+                    "+description",
+                    "favourite_count",
+                    "-favourite_count",
+                    "+favourite_count",
+                    "id",
+                    "-id",
+                    "+id",
+                    "is_favourite",
+                    "-is_favourite",
+                    "+is_favourite",
+                    "name",
+                    "-name",
+                    "+name",
+                    "owner",
+                    "-owner",
+                    "+owner",
+                    "is_shared",
+                    "-is_shared",
+                    "+is_shared"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "start_at": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "max_results": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "expand": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "override_share_permissions": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "is_substring_match": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "rest",
+          "api",
+          "3",
+          "filter",
+          "search"
+        ],
+        "query": {
+          "filterName": "input.filter_name",
+          "accountId": "input.account_id",
+          "owner": "input.owner",
+          "groupname": "input.groupname",
+          "groupId": "input.group_id",
+          "projectId": "input.project_id",
+          "id": "input.id",
+          "orderBy": "input.order_by",
+          "startAt": "input.start_at",
+          "maxResults": "input.max_results",
+          "expand": "input.expand",
+          "overrideSharePermissions": "input.override_share_permissions",
+          "isSubstringMatch": "input.is_substring_match"
+        }
+      },
+      "pagination": {
+        "style": "offset_limit",
+        "param": "startAt"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/values",
+        "key": "filters"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "filter_get",
+      "effect": "read",
+      "scopes": [
+        "read:jira-work"
+      ],
+      "labels": {
+        "fr": "Lire un filtre",
+        "en": "Get filter"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "expand": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "override_share_permissions": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "rest",
+          "api",
+          "3",
+          "filter",
+          "input.id"
+        ],
+        "query": {
+          "expand": "input.expand",
+          "overrideSharePermissions": "input.override_share_permissions"
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "filter_update",
+      "effect": "write",
+      "scopes": [
+        "write:jira-work"
+      ],
+      "labels": {
+        "fr": "Modifier un filtre",
+        "en": "Update filter"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "expand": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "override_share_permissions": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "description": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "edit_permissions": {
+            "pipeline": [
+              {
+                "rule": "array_objects",
+                "options": {
+                  "allow_empty_objects": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "is_object"
+                    },
+                    {
+                      "rule": "max_serialized_length",
+                      "options": {
+                        "max_length": 65536
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "favourite": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "jql": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 20000
+                }
+              }
+            ]
+          },
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "share_permissions": {
+            "pipeline": [
+              {
+                "rule": "array_objects",
+                "options": {
+                  "allow_empty_objects": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "is_object"
+                    },
+                    {
+                      "rule": "max_serialized_length",
+                      "options": {
+                        "max_length": 65536
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PUT",
+        "path": [
+          "rest",
+          "api",
+          "3",
+          "filter",
+          "input.id"
+        ],
+        "query": {
+          "expand": "input.expand",
+          "overrideSharePermissions": "input.override_share_permissions"
+        },
+        "body": {
+          "json": {
+            "description": "input.description",
+            "editPermissions": "input.edit_permissions",
+            "favourite": "input.favourite",
+            "jql": "input.jql",
+            "name": "input.name",
+            "sharePermissions": "input.share_permissions"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "filter_delete",
+      "effect": "write",
+      "scopes": [
+        "write:jira-work"
+      ],
+      "labels": {
+        "fr": "Supprimer un filtre",
+        "en": "Delete filter"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "rest",
+          "api",
+          "3",
+          "filter",
+          "input.id"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "filter_column_list",
+      "effect": "read",
+      "scopes": [
+        "read:jira-work"
+      ],
+      "labels": {
+        "fr": "Lister les colonnes d'un filtre",
+        "en": "Get columns"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "rest",
+          "api",
+          "3",
+          "filter",
+          "input.id",
+          "columns"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "filter_column_reset",
+      "effect": "write",
+      "scopes": [
+        "write:jira-work"
+      ],
+      "labels": {
+        "fr": "Rétablir les colonnes d'un filtre",
+        "en": "Reset columns"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "rest",
+          "api",
+          "3",
+          "filter",
+          "input.id",
+          "columns"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "filter_favourite_add",
+      "effect": "write",
+      "scopes": [
+        "write:jira-work"
+      ],
+      "labels": {
+        "fr": "Ajouter un filtre à ses favoris",
+        "en": "Add filter as favorite"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "expand": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PUT",
+        "path": [
+          "rest",
+          "api",
+          "3",
+          "filter",
+          "input.id",
+          "favourite"
+        ],
+        "query": {
+          "expand": "input.expand"
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "filter_favourite_remove",
+      "effect": "write",
+      "scopes": [
+        "write:jira-work"
+      ],
+      "labels": {
+        "fr": "Retirer un filtre de ses favoris",
+        "en": "Remove filter as favorite"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "expand": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "rest",
+          "api",
+          "3",
+          "filter",
+          "input.id",
+          "favourite"
+        ],
+        "query": {
+          "expand": "input.expand"
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "filter_permission_list",
+      "effect": "read",
+      "scopes": [
+        "read:jira-work"
+      ],
+      "labels": {
+        "fr": "Lister les partages d'un filtre",
+        "en": "Get share permissions"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "rest",
+          "api",
+          "3",
+          "filter",
+          "input.id",
+          "permission"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "filter_permission_create",
+      "effect": "write",
+      "scopes": [
+        "write:jira-work"
+      ],
+      "labels": {
+        "fr": "Partager un filtre",
+        "en": "Add share permission"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "account_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "group_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "groupname": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "project_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "project_role_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "rights": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "type": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "user",
+                    "project",
+                    "group",
+                    "projectRole",
+                    "global",
+                    "authenticated"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "rest",
+          "api",
+          "3",
+          "filter",
+          "input.id",
+          "permission"
+        ],
+        "body": {
+          "json": {
+            "accountId": "input.account_id",
+            "groupId": "input.group_id",
+            "groupname": "input.groupname",
+            "projectId": "input.project_id",
+            "projectRoleId": "input.project_role_id",
+            "rights": "input.rights",
+            "type": "input.type"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "filter_permission_get",
+      "effect": "read",
+      "scopes": [
+        "read:jira-work"
+      ],
+      "labels": {
+        "fr": "Lire un partage d'un filtre",
+        "en": "Get share permission"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "permission_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "rest",
+          "api",
+          "3",
+          "filter",
+          "input.id",
+          "permission",
+          "input.permission_id"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "filter_permission_delete",
+      "effect": "write",
+      "scopes": [
+        "write:jira-work"
+      ],
+      "labels": {
+        "fr": "Supprimer un partage d'un filtre",
+        "en": "Delete share permission"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "permission_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "rest",
+          "api",
+          "3",
+          "filter",
+          "input.id",
+          "permission",
+          "input.permission_id"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "issue_suggest",
+      "effect": "read",
+      "scopes": [
+        "read:jira-work"
+      ],
+      "labels": {
+        "fr": "Proposer des tickets à partir d'un texte",
+        "en": "Get issue picker suggestions"
+      },
+      "input": {
+        "fields": {
+          "query": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "current_jql": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "current_issue_key": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "current_project_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "show_sub_tasks": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "show_sub_task_parent": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "rest",
+          "api",
+          "3",
+          "issue",
+          "picker"
+        ],
+        "query": {
+          "query": "input.query",
+          "currentJQL": "input.current_jql",
+          "currentIssueKey": "input.current_issue_key",
+          "currentProjectId": "input.current_project_id",
+          "showSubTasks": "input.show_sub_tasks",
+          "showSubTaskParent": "input.show_sub_task_parent"
+        }
+      },
+      "output": {
+        "pointer": "/sections",
+        "key": "sections"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "jql_reference_get",
+      "effect": "read",
+      "scopes": [
+        "read:jira-work"
+      ],
+      "labels": {
+        "fr": "Lire les champs et fonctions utilisables en JQL",
+        "en": "Get field reference data (GET)"
+      },
+      "input": {
+        "fields": {},
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "rest",
+          "api",
+          "3",
+          "jql",
+          "autocompletedata"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "jql_reference_search",
+      "effect": "read",
+      "scopes": [
+        "read:jira-work"
+      ],
+      "labels": {
+        "fr": "Lire les champs et fonctions JQL de projets donnés",
+        "en": "Get field reference data (POST)"
+      },
+      "input": {
+        "fields": {
+          "include_collapsed_fields": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "project_ids": {
+            "pipeline": [
+              {
+                "rule": "array_integers"
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "rest",
+          "api",
+          "3",
+          "jql",
+          "autocompletedata"
+        ],
+        "body": {
+          "json": {
+            "includeCollapsedFields": "input.include_collapsed_fields",
+            "projectIds": "input.project_ids"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "jql_suggestion_list",
+      "effect": "read",
+      "scopes": [
+        "read:jira-work"
+      ],
+      "labels": {
+        "fr": "Lister les valeurs proposées pour un champ JQL",
+        "en": "Get field auto complete suggestions"
+      },
+      "input": {
+        "fields": {
+          "field_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "field_value": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "predicate_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "predicate_value": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "max_results": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "rest",
+          "api",
+          "3",
+          "jql",
+          "autocompletedata",
+          "suggestions"
+        ],
+        "query": {
+          "fieldName": "input.field_name",
+          "fieldValue": "input.field_value",
+          "predicateName": "input.predicate_name",
+          "predicateValue": "input.predicate_value",
+          "maxResults": "input.max_results"
+        }
+      },
+      "output": {
+        "pointer": "/results",
+        "key": "suggestions"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "jql_match",
+      "effect": "read",
+      "scopes": [
+        "read:jira-work"
+      ],
+      "labels": {
+        "fr": "Vérifier si des tickets répondent à des requêtes JQL",
+        "en": "Check issues against JQL"
+      },
+      "input": {
+        "fields": {
+          "issue_ids": {
+            "pipeline": [
+              {
+                "rule": "array_integers"
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ],
+            "required": true
+          },
+          "jqls": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "rest",
+          "api",
+          "3",
+          "jql",
+          "match"
+        ],
+        "body": {
+          "json": {
+            "issueIds": "input.issue_ids",
+            "jqls": "input.jqls"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/matches",
+        "key": "matches"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "jql_parse",
+      "effect": "read",
+      "scopes": [
+        "read:jira-work"
+      ],
+      "labels": {
+        "fr": "Analyser des requêtes JQL",
+        "en": "Parse JQL query"
+      },
+      "input": {
+        "fields": {
+          "validation": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "strict",
+                    "warn",
+                    "none"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          },
+          "queries": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "rest",
+          "api",
+          "3",
+          "jql",
+          "parse"
+        ],
+        "query": {
+          "validation": "input.validation"
+        },
+        "body": {
+          "json": {
+            "queries": "input.queries"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/queries",
+        "key": "queries"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "jql_user_convert",
+      "effect": "read",
+      "scopes": [
+        "read:jira-user"
+      ],
+      "labels": {
+        "fr": "Remplacer les noms de personnes par leurs identifiants dans des requêtes JQL",
+        "en": "Convert user identifiers to account IDs in JQL queries"
+      },
+      "input": {
+        "fields": {
+          "query_strings": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "rest",
+          "api",
+          "3",
+          "jql",
+          "pdcleaner"
+        ],
+        "body": {
+          "json": {
+            "queryStrings": "input.query_strings"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "issue_count",
+      "effect": "read",
+      "scopes": [
+        "read:jira-work"
+      ],
+      "labels": {
+        "fr": "Compter les tickets qui répondent à une requête JQL",
+        "en": "Count issues using JQL"
+      },
+      "input": {
+        "fields": {
+          "jql": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 20000
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "rest",
+          "api",
+          "3",
+          "search",
+          "approximate-count"
+        ],
+        "body": {
+          "json": {
+            "jql": "input.jql"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "issue_search_get",
+      "effect": "read",
+      "scopes": [
+        "read:jira-work"
+      ],
+      "labels": {
+        "fr": "Rechercher des tickets en JQL (requête courte)",
+        "en": "Search for issues using JQL enhanced search (GET)"
+      },
+      "input": {
+        "fields": {
+          "jql": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "next_page_token": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "max_results": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "fields": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          },
+          "expand": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "properties": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          },
+          "fields_by_keys": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "fail_fast": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "reconcile_issues": {
+            "pipeline": [
+              {
+                "rule": "array_integers"
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          },
+          "include_archived_projects": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "rest",
+          "api",
+          "3",
+          "search",
+          "jql"
+        ],
+        "query": {
+          "jql": "input.jql",
+          "nextPageToken": "input.next_page_token",
+          "maxResults": "input.max_results",
+          "fields": "input.fields",
+          "expand": "input.expand",
+          "properties": "input.properties",
+          "fieldsByKeys": "input.fields_by_keys",
+          "failFast": "input.fail_fast",
+          "reconcileIssues": "input.reconcile_issues",
+          "includeArchivedProjects": "input.include_archived_projects"
+        }
+      },
+      "pagination": {
+        "style": "page_token",
+        "param": "nextPageToken",
+        "next": "/nextPageToken"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/issues",
+        "key": "issues"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "issue_search",
+      "effect": "read",
+      "scopes": [
+        "read:jira-work"
+      ],
+      "labels": {
+        "fr": "Rechercher des tickets en JQL",
+        "en": "Search for issues using JQL enhanced search (POST)"
+      },
+      "input": {
+        "fields": {
+          "expand": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "fields": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          },
+          "fields_by_keys": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "include_archived_projects": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "jql": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 20000
+                }
+              }
+            ],
+            "required": true
+          },
+          "max_results": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "next_page_token": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "properties": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          },
+          "reconcile_issues": {
+            "pipeline": [
+              {
+                "rule": "array_integers"
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "rest",
+          "api",
+          "3",
+          "search",
+          "jql"
+        ],
+        "body": {
+          "json": {
+            "expand": "input.expand",
+            "fields": "input.fields",
+            "fieldsByKeys": "input.fields_by_keys",
+            "includeArchivedProjects": "input.include_archived_projects",
+            "jql": "input.jql",
+            "maxResults": "input.max_results",
+            "nextPageToken": "input.next_page_token",
+            "properties": "input.properties",
+            "reconcileIssues": "input.reconcile_issues"
+          }
+        }
+      },
+      "pagination": {
+        "style": "body_cursor",
+        "field": "nextPageToken",
+        "next": "/nextPageToken"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/issues",
+        "key": "issues"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "issue_changes",
+      "effect": "read",
+      "scopes": [
+        "read:jira-work"
+      ],
+      "labels": {
+        "fr": "Lister les tickets créés ou modifiés depuis une date",
+        "en": "List issues created or updated since a date"
+      },
+      "input": {
+        "fields": {
+          "jql": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4000
+                }
+              }
+            ]
+          },
+          "cursor": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "require_timezone": true
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "functions": {
+        "request": true,
+        "response": true
+      }
+    }
+  ]
+}

@@ -1,0 +1,87 @@
+{
+  "connection": "oauth",
+  "scopes": [
+    "read:jira-work"
+  ],
+  "config": {
+    "cloud_id": "0b2a4c1e-0000-4000-8000-000000000001"
+  },
+  "input": {
+    "validation": "strict",
+    "queries": [
+      "summary ~ test AND (labels in (urgent, blocker) OR lastCommentedBy = currentUser()) AND status CHANGED AFTER startOfMonth(-1M) ORDER BY updated DESC",
+      "issue.property[\"spaces here\"].value in (\"Service requests\", Incidents)",
+      "invalid query",
+      "summary = test",
+      "summary in test",
+      "project = INVALID",
+      "universe = 42"
+    ]
+  },
+  "request": {
+    "method": "POST",
+    "path": "/ex/jira/0b2a4c1e-0000-4000-8000-000000000001/rest/api/3/jql/parse",
+    "query": {
+      "validation": "strict"
+    },
+    "body_json": {
+      "queries": [
+        "summary ~ test AND (labels in (urgent, blocker) OR lastCommentedBy = currentUser()) AND status CHANGED AFTER startOfMonth(-1M) ORDER BY updated DESC",
+        "issue.property[\"spaces here\"].value in (\"Service requests\", Incidents)",
+        "invalid query",
+        "summary = test",
+        "summary in test",
+        "project = INVALID",
+        "universe = 42"
+      ]
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "queries": [
+        {
+          "errors": [
+            "exemple"
+          ],
+          "query": "exemple",
+          "structure": {
+            "orderBy": {
+              "fields": []
+            },
+            "where": {}
+          },
+          "warnings": [
+            "exemple"
+          ]
+        }
+      ]
+    }
+  },
+  "output": {
+    "queries": [
+      {
+        "errors": [
+          "exemple"
+        ],
+        "query": "exemple",
+        "structure": {
+          "orderBy": {
+            "fields": []
+          },
+          "where": {}
+        },
+        "warnings": [
+          "exemple"
+        ]
+      }
+    ]
+  }
+}

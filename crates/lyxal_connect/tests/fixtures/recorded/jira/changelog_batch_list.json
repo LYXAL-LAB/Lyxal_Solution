@@ -1,0 +1,58 @@
+{
+  "connection": "oauth",
+  "scopes": [
+    "read:jira-work"
+  ],
+  "config": {
+    "cloud_id": "0b2a4c1e-0000-4000-8000-000000000001"
+  },
+  "input": {
+    "issue_ids_or_keys": [
+      "exemple"
+    ]
+  },
+  "request": {
+    "method": "POST",
+    "path": "/ex/jira/0b2a4c1e-0000-4000-8000-000000000001/rest/api/3/changelog/bulkfetch",
+    "query": {},
+    "body_json": {
+      "issueIdsOrKeys": [
+        "exemple"
+      ]
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "issueChangeLogs": [
+        {
+          "changeHistories": [
+            {}
+          ],
+          "issueId": "exemple"
+        }
+      ],
+      "nextPageToken": "exemple"
+    }
+  },
+  "output": {
+    "changelogs": [
+      {
+        "changeHistories": [
+          {}
+        ],
+        "issueId": "exemple"
+      }
+    ]
+  },
+  "next": {
+    "nextPageToken": "exemple"
+  }
+}

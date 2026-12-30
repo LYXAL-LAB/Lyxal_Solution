@@ -1,0 +1,2845 @@
+{
+  "operations": [
+    {
+      "id": "project_create",
+      "effect": "write",
+      "scopes": [
+        "manage:jira-configuration"
+      ],
+      "labels": {
+        "fr": "Créer un projet",
+        "en": "Create project"
+      },
+      "input": {
+        "fields": {
+          "assignee_type": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "PROJECT_LEAD",
+                    "UNASSIGNED"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "avatar_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "category_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "description": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "field_configuration_scheme": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "field_scheme": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "issue_security_scheme": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "issue_type_scheme": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "issue_type_screen_scheme": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "key": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "lead": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "lead_account_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 128
+                }
+              }
+            ]
+          },
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "notification_scheme": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "permission_scheme": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "project_template_key": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "com.pyxis.greenhopper.jira:gh-simplified-agility-kanban",
+                    "com.pyxis.greenhopper.jira:gh-simplified-agility-scrum",
+                    "com.pyxis.greenhopper.jira:gh-simplified-basic",
+                    "com.pyxis.greenhopper.jira:gh-simplified-kanban-classic",
+                    "com.pyxis.greenhopper.jira:gh-simplified-scrum-classic",
+                    "com.pyxis.greenhopper.jira:gh-cross-team-template",
+                    "com.pyxis.greenhopper.jira:gh-cross-team-planning-template",
+                    "com.atlassian.servicedesk:simplified-it-service-management",
+                    "com.atlassian.servicedesk:simplified-it-service-management-basic",
+                    "com.atlassian.servicedesk:simplified-internal-service-desk",
+                    "com.atlassian.servicedesk:simplified-external-service-desk",
+                    "com.atlassian.servicedesk:simplified-hr-service-desk",
+                    "com.atlassian.servicedesk:simplified-facilities-service-desk",
+                    "com.atlassian.servicedesk:simplified-legal-service-desk",
+                    "com.atlassian.servicedesk:simplified-marketing-service-desk",
+                    "com.atlassian.servicedesk:simplified-finance-service-desk",
+                    "com.atlassian.servicedesk:simplified-analytics-service-desk",
+                    "com.atlassian.servicedesk:simplified-design-service-desk",
+                    "com.atlassian.servicedesk:simplified-sales-service-desk",
+                    "com.atlassian.servicedesk:simplified-halp-service-desk",
+                    "com.atlassian.servicedesk:next-gen-it-service-desk",
+                    "com.atlassian.servicedesk:next-gen-hr-service-desk",
+                    "com.atlassian.servicedesk:next-gen-legal-service-desk",
+                    "com.atlassian.servicedesk:next-gen-marketing-service-desk",
+                    "com.atlassian.servicedesk:next-gen-facilities-service-desk",
+                    "com.atlassian.servicedesk:next-gen-analytics-service-desk",
+                    "com.atlassian.servicedesk:next-gen-finance-service-desk",
+                    "com.atlassian.servicedesk:next-gen-design-service-desk",
+                    "com.atlassian.servicedesk:next-gen-sales-service-desk",
+                    "com.atlassian.servicedesk:company-managed-blank-service-project",
+                    "com.atlassian.servicedesk:company-managed-general-service-project",
+                    "com.atlassian.servicedesk:team-managed-general-service-project",
+                    "com.atlassian.jira-core-project-templates:jira-core-simplified-content-management",
+                    "com.atlassian.jira-core-project-templates:jira-core-simplified-document-approval",
+                    "com.atlassian.jira-core-project-templates:jira-core-simplified-lead-tracking",
+                    "com.atlassian.jira-core-project-templates:jira-core-simplified-process-control",
+                    "com.atlassian.jira-core-project-templates:jira-core-simplified-procurement",
+                    "com.atlassian.jira-core-project-templates:jira-core-simplified-project-management",
+                    "com.atlassian.jira-core-project-templates:jira-core-simplified-recruitment",
+                    "com.atlassian.jira-core-project-templates:jira-core-simplified-task-",
+                    "com.atlassian.jcs:customer-service-management"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "project_type_key": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "software",
+                    "service_desk",
+                    "business",
+                    "customer_service"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "url": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "workflow_scheme": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "rest",
+          "api",
+          "3",
+          "project"
+        ],
+        "body": {
+          "json": {
+            "assigneeType": "input.assignee_type",
+            "avatarId": "input.avatar_id",
+            "categoryId": "input.category_id",
+            "description": "input.description",
+            "fieldConfigurationScheme": "input.field_configuration_scheme",
+            "fieldScheme": "input.field_scheme",
+            "issueSecurityScheme": "input.issue_security_scheme",
+            "issueTypeScheme": "input.issue_type_scheme",
+            "issueTypeScreenScheme": "input.issue_type_screen_scheme",
+            "key": "input.key",
+            "lead": "input.lead",
+            "leadAccountId": "input.lead_account_id",
+            "name": "input.name",
+            "notificationScheme": "input.notification_scheme",
+            "permissionScheme": "input.permission_scheme",
+            "projectTemplateKey": "input.project_template_key",
+            "projectTypeKey": "input.project_type_key",
+            "url": "input.url",
+            "workflowScheme": "input.workflow_scheme"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "project_list",
+      "effect": "read",
+      "scopes": [
+        "read:jira-work"
+      ],
+      "labels": {
+        "fr": "Lister les projets",
+        "en": "Get projects paginated"
+      },
+      "input": {
+        "fields": {
+          "start_at": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "max_results": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "max_value": 100
+                }
+              }
+            ]
+          },
+          "order_by": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "category",
+                    "-category",
+                    "+category",
+                    "key",
+                    "-key",
+                    "+key",
+                    "name",
+                    "-name",
+                    "+name",
+                    "owner",
+                    "-owner",
+                    "+owner",
+                    "issueCount",
+                    "-issueCount",
+                    "+issueCount",
+                    "lastIssueUpdatedDate",
+                    "-lastIssueUpdatedDate",
+                    "+lastIssueUpdatedDate",
+                    "archivedDate",
+                    "+archivedDate",
+                    "-archivedDate",
+                    "deletedDate",
+                    "+deletedDate",
+                    "-deletedDate"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "id": {
+            "pipeline": [
+              {
+                "rule": "array_integers"
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          },
+          "keys": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          },
+          "query": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "type_key": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "category_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "action": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "view",
+                    "browse",
+                    "edit",
+                    "create"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "expand": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "status": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "enum",
+                      "options": {
+                        "allowed": [
+                          "live",
+                          "archived",
+                          "deleted"
+                        ],
+                        "case_sensitive": true
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "properties": {
+            "pipeline": [
+              {
+                "rule": "array_objects",
+                "options": {
+                  "allow_empty_objects": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "is_object"
+                    },
+                    {
+                      "rule": "max_serialized_length",
+                      "options": {
+                        "max_length": 65536
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "property_query": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "nulls_last": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "rest",
+          "api",
+          "3",
+          "project",
+          "search"
+        ],
+        "query": {
+          "startAt": "input.start_at",
+          "maxResults": "input.max_results",
+          "orderBy": "input.order_by",
+          "id": "input.id",
+          "keys": "input.keys",
+          "query": "input.query",
+          "typeKey": "input.type_key",
+          "categoryId": "input.category_id",
+          "action": "input.action",
+          "expand": "input.expand",
+          "status": "input.status",
+          "properties": "input.properties",
+          "propertyQuery": "input.property_query",
+          "nullsLast": "input.nulls_last"
+        }
+      },
+      "pagination": {
+        "style": "offset_limit",
+        "param": "startAt"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/values",
+        "key": "projects"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "project_type_list",
+      "effect": "read",
+      "scopes": [
+        "read:jira-work"
+      ],
+      "labels": {
+        "fr": "Lister les types de projet",
+        "en": "Get all project types"
+      },
+      "input": {
+        "fields": {},
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "rest",
+          "api",
+          "3",
+          "project",
+          "type"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "project_type_licensed_list",
+      "effect": "read",
+      "scopes": [
+        "read:jira-work"
+      ],
+      "labels": {
+        "fr": "Lister les types de projet compris dans la licence",
+        "en": "Get licensed project types"
+      },
+      "input": {
+        "fields": {},
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "rest",
+          "api",
+          "3",
+          "project",
+          "type",
+          "accessible"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "project_type_get",
+      "effect": "read",
+      "scopes": [
+        "read:jira-work"
+      ],
+      "labels": {
+        "fr": "Lire un type de projet",
+        "en": "Get project type by key"
+      },
+      "input": {
+        "fields": {
+          "project_type_key": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "software",
+                    "service_desk",
+                    "business",
+                    "product_discovery"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "rest",
+          "api",
+          "3",
+          "project",
+          "type",
+          "input.project_type_key"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "project_type_accessible_get",
+      "effect": "read",
+      "scopes": [
+        "read:jira-work"
+      ],
+      "labels": {
+        "fr": "Lire un type de projet accessible à la personne",
+        "en": "Get accessible project type by key"
+      },
+      "input": {
+        "fields": {
+          "project_type_key": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "software",
+                    "service_desk",
+                    "business",
+                    "product_discovery"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "rest",
+          "api",
+          "3",
+          "project",
+          "type",
+          "input.project_type_key",
+          "accessible"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "project_get",
+      "effect": "read",
+      "scopes": [
+        "read:jira-work"
+      ],
+      "labels": {
+        "fr": "Lire un projet",
+        "en": "Get project"
+      },
+      "input": {
+        "fields": {
+          "project_id_or_key": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "expand": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "properties": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "rest",
+          "api",
+          "3",
+          "project",
+          "input.project_id_or_key"
+        ],
+        "query": {
+          "expand": "input.expand",
+          "properties": "input.properties"
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "project_update",
+      "effect": "write",
+      "scopes": [
+        "manage:jira-project"
+      ],
+      "labels": {
+        "fr": "Modifier un projet",
+        "en": "Update project"
+      },
+      "input": {
+        "fields": {
+          "project_id_or_key": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "expand": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "assignee_type": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "PROJECT_LEAD",
+                    "UNASSIGNED"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "avatar_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "category_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "description": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "issue_security_scheme": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "key": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "lead": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "lead_account_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 128
+                }
+              }
+            ]
+          },
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "notification_scheme": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "permission_scheme": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "released_project_keys": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          },
+          "url": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PUT",
+        "path": [
+          "rest",
+          "api",
+          "3",
+          "project",
+          "input.project_id_or_key"
+        ],
+        "query": {
+          "expand": "input.expand"
+        },
+        "body": {
+          "json": {
+            "assigneeType": "input.assignee_type",
+            "avatarId": "input.avatar_id",
+            "categoryId": "input.category_id",
+            "description": "input.description",
+            "issueSecurityScheme": "input.issue_security_scheme",
+            "key": "input.key",
+            "lead": "input.lead",
+            "leadAccountId": "input.lead_account_id",
+            "name": "input.name",
+            "notificationScheme": "input.notification_scheme",
+            "permissionScheme": "input.permission_scheme",
+            "releasedProjectKeys": "input.released_project_keys",
+            "url": "input.url"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "project_delete",
+      "effect": "write",
+      "scopes": [
+        "manage:jira-configuration"
+      ],
+      "labels": {
+        "fr": "Supprimer un projet",
+        "en": "Delete project"
+      },
+      "input": {
+        "fields": {
+          "project_id_or_key": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "enable_undo": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "rest",
+          "api",
+          "3",
+          "project",
+          "input.project_id_or_key"
+        ],
+        "query": {
+          "enableUndo": "input.enable_undo"
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "project_archive",
+      "effect": "write",
+      "scopes": [
+        "manage:jira-project"
+      ],
+      "labels": {
+        "fr": "Archiver un projet",
+        "en": "Archive project"
+      },
+      "input": {
+        "fields": {
+          "project_id_or_key": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "rest",
+          "api",
+          "3",
+          "project",
+          "input.project_id_or_key",
+          "archive"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "project_feature_list",
+      "effect": "read",
+      "scopes": [
+        "read:jira-work"
+      ],
+      "labels": {
+        "fr": "Lister les fonctionnalités d'un projet",
+        "en": "Get project features"
+      },
+      "input": {
+        "fields": {
+          "project_id_or_key": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "rest",
+          "api",
+          "3",
+          "project",
+          "input.project_id_or_key",
+          "features"
+        ]
+      },
+      "output": {
+        "pointer": "/features",
+        "key": "features"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "project_feature_set",
+      "effect": "write",
+      "scopes": [
+        "manage:jira-project"
+      ],
+      "labels": {
+        "fr": "Activer ou désactiver une fonctionnalité d'un projet",
+        "en": "Set project feature state"
+      },
+      "input": {
+        "fields": {
+          "project_id_or_key": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "feature_key": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "state": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "ENABLED",
+                    "DISABLED",
+                    "COMING_SOON"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PUT",
+        "path": [
+          "rest",
+          "api",
+          "3",
+          "project",
+          "input.project_id_or_key",
+          "features",
+          "input.feature_key"
+        ],
+        "body": {
+          "json": {
+            "state": "input.state"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "project_property_key_list",
+      "effect": "read",
+      "scopes": [
+        "read:jira-work"
+      ],
+      "labels": {
+        "fr": "Lister les clés des propriétés d'un projet",
+        "en": "Get project property keys"
+      },
+      "input": {
+        "fields": {
+          "project_id_or_key": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "rest",
+          "api",
+          "3",
+          "project",
+          "input.project_id_or_key",
+          "properties"
+        ]
+      },
+      "output": {
+        "pointer": "/keys",
+        "key": "keys"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "project_property_get",
+      "effect": "read",
+      "scopes": [
+        "read:jira-work"
+      ],
+      "labels": {
+        "fr": "Lire une propriété d'un projet",
+        "en": "Get project property"
+      },
+      "input": {
+        "fields": {
+          "project_id_or_key": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "property_key": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "rest",
+          "api",
+          "3",
+          "project",
+          "input.project_id_or_key",
+          "properties",
+          "input.property_key"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "project_property_set",
+      "effect": "write",
+      "scopes": [
+        "manage:jira-project"
+      ],
+      "labels": {
+        "fr": "Définir une propriété d'un projet",
+        "en": "Set project property"
+      },
+      "input": {
+        "fields": {
+          "project_id_or_key": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "property_key": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "body": {
+            "pipeline": [
+              {
+                "rule": "max_serialized_length",
+                "options": {
+                  "max_length": 262144
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PUT",
+        "path": [
+          "rest",
+          "api",
+          "3",
+          "project",
+          "input.project_id_or_key",
+          "properties",
+          "input.property_key"
+        ],
+        "body": {
+          "json": "input.body"
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "project_property_delete",
+      "effect": "write",
+      "scopes": [
+        "manage:jira-project"
+      ],
+      "labels": {
+        "fr": "Supprimer une propriété d'un projet",
+        "en": "Delete project property"
+      },
+      "input": {
+        "fields": {
+          "project_id_or_key": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "property_key": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "rest",
+          "api",
+          "3",
+          "project",
+          "input.project_id_or_key",
+          "properties",
+          "input.property_key"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "project_role_list",
+      "effect": "read",
+      "scopes": [
+        "read:jira-work"
+      ],
+      "labels": {
+        "fr": "Lister les rôles d'un projet",
+        "en": "Get project roles for project"
+      },
+      "input": {
+        "fields": {
+          "project_id_or_key": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "rest",
+          "api",
+          "3",
+          "project",
+          "input.project_id_or_key",
+          "role"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "project_role_get",
+      "effect": "read",
+      "scopes": [
+        "read:jira-work"
+      ],
+      "labels": {
+        "fr": "Lire un rôle d'un projet et ses membres",
+        "en": "Get project role for project"
+      },
+      "input": {
+        "fields": {
+          "project_id_or_key": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "exclude_inactive_users": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "rest",
+          "api",
+          "3",
+          "project",
+          "input.project_id_or_key",
+          "role",
+          "input.id"
+        ],
+        "query": {
+          "excludeInactiveUsers": "input.exclude_inactive_users"
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "project_role_actor_add",
+      "effect": "write",
+      "scopes": [
+        "manage:jira-configuration"
+      ],
+      "labels": {
+        "fr": "Ajouter des membres à un rôle d'un projet",
+        "en": "Add actors to project role"
+      },
+      "input": {
+        "fields": {
+          "project_id_or_key": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "group": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          },
+          "group_id": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          },
+          "user": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "rest",
+          "api",
+          "3",
+          "project",
+          "input.project_id_or_key",
+          "role",
+          "input.id"
+        ],
+        "body": {
+          "json": {
+            "group": "input.group",
+            "groupId": "input.group_id",
+            "user": "input.user"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "project_role_actor_set",
+      "effect": "write",
+      "scopes": [
+        "manage:jira-project"
+      ],
+      "labels": {
+        "fr": "Remplacer les membres d'un rôle d'un projet",
+        "en": "Set actors for project role"
+      },
+      "input": {
+        "fields": {
+          "project_id_or_key": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "categorised_actors": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "max_serialized_length",
+                "options": {
+                  "max_length": 65536
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PUT",
+        "path": [
+          "rest",
+          "api",
+          "3",
+          "project",
+          "input.project_id_or_key",
+          "role",
+          "input.id"
+        ],
+        "body": {
+          "json": {
+            "categorisedActors": "input.categorised_actors"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "project_role_actor_remove",
+      "effect": "write",
+      "scopes": [
+        "manage:jira-project"
+      ],
+      "labels": {
+        "fr": "Retirer un membre d'un rôle d'un projet",
+        "en": "Delete actors from project role"
+      },
+      "input": {
+        "fields": {
+          "project_id_or_key": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "user": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "group": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "group_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "rest",
+          "api",
+          "3",
+          "project",
+          "input.project_id_or_key",
+          "role",
+          "input.id"
+        ],
+        "query": {
+          "user": "input.user",
+          "group": "input.group",
+          "groupId": "input.group_id"
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "project_role_detail_list",
+      "effect": "read",
+      "scopes": [
+        "read:jira-work"
+      ],
+      "labels": {
+        "fr": "Lister le détail des rôles d'un projet",
+        "en": "Get project role details"
+      },
+      "input": {
+        "fields": {
+          "project_id_or_key": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "current_member": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "exclude_connect_addons": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "exclude_other_service_roles": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "rest",
+          "api",
+          "3",
+          "project",
+          "input.project_id_or_key",
+          "roledetails"
+        ],
+        "query": {
+          "currentMember": "input.current_member",
+          "excludeConnectAddons": "input.exclude_connect_addons",
+          "excludeOtherServiceRoles": "input.exclude_other_service_roles"
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "project_status_list",
+      "effect": "read",
+      "scopes": [
+        "read:jira-work"
+      ],
+      "labels": {
+        "fr": "Lister les états des tickets d'un projet",
+        "en": "Get all statuses for project"
+      },
+      "input": {
+        "fields": {
+          "project_id_or_key": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "rest",
+          "api",
+          "3",
+          "project",
+          "input.project_id_or_key",
+          "statuses"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "project_hierarchy_get",
+      "effect": "read",
+      "scopes": [
+        "read:jira-work"
+      ],
+      "labels": {
+        "fr": "Lire la hiérarchie des types de ticket d'un projet",
+        "en": "Get project issue type hierarchy"
+      },
+      "input": {
+        "fields": {
+          "project_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "rest",
+          "api",
+          "3",
+          "project",
+          "input.project_id",
+          "hierarchy"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "project_notification_scheme_get",
+      "effect": "read",
+      "scopes": [
+        "read:jira-work"
+      ],
+      "labels": {
+        "fr": "Lire le schéma de notification d'un projet",
+        "en": "Get project notification scheme"
+      },
+      "input": {
+        "fields": {
+          "project_key_or_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "expand": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "rest",
+          "api",
+          "3",
+          "project",
+          "input.project_key_or_id",
+          "notificationscheme"
+        ],
+        "query": {
+          "expand": "input.expand"
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "project_category_list",
+      "effect": "read",
+      "scopes": [
+        "read:jira-work"
+      ],
+      "labels": {
+        "fr": "Lister les catégories de projet",
+        "en": "Get all project categories"
+      },
+      "input": {
+        "fields": {},
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "rest",
+          "api",
+          "3",
+          "projectCategory"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "project_category_create",
+      "effect": "write",
+      "scopes": [
+        "manage:jira-project"
+      ],
+      "labels": {
+        "fr": "Créer une catégorie de projet",
+        "en": "Create project category"
+      },
+      "input": {
+        "fields": {
+          "description": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "rest",
+          "api",
+          "3",
+          "projectCategory"
+        ],
+        "body": {
+          "json": {
+            "description": "input.description",
+            "name": "input.name"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "project_category_get",
+      "effect": "read",
+      "scopes": [
+        "read:jira-work"
+      ],
+      "labels": {
+        "fr": "Lire une catégorie de projet",
+        "en": "Get project category by ID"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "rest",
+          "api",
+          "3",
+          "projectCategory",
+          "input.id"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "project_category_update",
+      "effect": "write",
+      "scopes": [
+        "manage:jira-project"
+      ],
+      "labels": {
+        "fr": "Modifier une catégorie de projet",
+        "en": "Update project category"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "description": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PUT",
+        "path": [
+          "rest",
+          "api",
+          "3",
+          "projectCategory",
+          "input.id"
+        ],
+        "body": {
+          "json": {
+            "description": "input.description",
+            "name": "input.name"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "project_category_delete",
+      "effect": "write",
+      "scopes": [
+        "manage:jira-project"
+      ],
+      "labels": {
+        "fr": "Supprimer une catégorie de projet",
+        "en": "Delete project category"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "rest",
+          "api",
+          "3",
+          "projectCategory",
+          "input.id"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "project_key_check",
+      "effect": "read",
+      "scopes": [
+        "read:jira-work"
+      ],
+      "labels": {
+        "fr": "Vérifier une clé de projet",
+        "en": "Validate project key"
+      },
+      "input": {
+        "fields": {
+          "key": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "rest",
+          "api",
+          "3",
+          "projectvalidate",
+          "key"
+        ],
+        "query": {
+          "key": "input.key"
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "project_key_suggest",
+      "effect": "read",
+      "scopes": [
+        "read:jira-work"
+      ],
+      "labels": {
+        "fr": "Proposer une clé de projet libre",
+        "en": "Get valid project key"
+      },
+      "input": {
+        "fields": {
+          "key": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "rest",
+          "api",
+          "3",
+          "projectvalidate",
+          "validProjectKey"
+        ],
+        "query": {
+          "key": "input.key"
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "project_name_suggest",
+      "effect": "read",
+      "scopes": [
+        "read:jira-work"
+      ],
+      "labels": {
+        "fr": "Proposer un nom de projet libre",
+        "en": "Get valid project name"
+      },
+      "input": {
+        "fields": {
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "rest",
+          "api",
+          "3",
+          "projectvalidate",
+          "validProjectName"
+        ],
+        "query": {
+          "name": "input.name"
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "role_list",
+      "effect": "read",
+      "scopes": [
+        "manage:jira-configuration"
+      ],
+      "labels": {
+        "fr": "Lister les rôles de projet",
+        "en": "Get all project roles"
+      },
+      "input": {
+        "fields": {},
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "rest",
+          "api",
+          "3",
+          "role"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "role_create",
+      "effect": "write",
+      "scopes": [
+        "manage:jira-configuration"
+      ],
+      "labels": {
+        "fr": "Créer un rôle de projet",
+        "en": "Create project role"
+      },
+      "input": {
+        "fields": {
+          "description": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "rest",
+          "api",
+          "3",
+          "role"
+        ],
+        "body": {
+          "json": {
+            "description": "input.description",
+            "name": "input.name"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "role_get",
+      "effect": "read",
+      "scopes": [
+        "manage:jira-configuration"
+      ],
+      "labels": {
+        "fr": "Lire un rôle de projet",
+        "en": "Get project role by ID"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "rest",
+          "api",
+          "3",
+          "role",
+          "input.id"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "role_update",
+      "effect": "write",
+      "scopes": [
+        "manage:jira-configuration"
+      ],
+      "labels": {
+        "fr": "Modifier un rôle de projet",
+        "en": "Partial update project role"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "description": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "rest",
+          "api",
+          "3",
+          "role",
+          "input.id"
+        ],
+        "body": {
+          "json": {
+            "description": "input.description",
+            "name": "input.name"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "role_replace",
+      "effect": "write",
+      "scopes": [
+        "manage:jira-configuration"
+      ],
+      "labels": {
+        "fr": "Remplacer un rôle de projet",
+        "en": "Fully update project role"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "description": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PUT",
+        "path": [
+          "rest",
+          "api",
+          "3",
+          "role",
+          "input.id"
+        ],
+        "body": {
+          "json": {
+            "description": "input.description",
+            "name": "input.name"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "role_delete",
+      "effect": "write",
+      "scopes": [
+        "manage:jira-configuration"
+      ],
+      "labels": {
+        "fr": "Supprimer un rôle de projet",
+        "en": "Delete project role"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "swap": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "rest",
+          "api",
+          "3",
+          "role",
+          "input.id"
+        ],
+        "query": {
+          "swap": "input.swap"
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "role_actor_list",
+      "effect": "read",
+      "scopes": [
+        "manage:jira-configuration"
+      ],
+      "labels": {
+        "fr": "Lister les membres par défaut d'un rôle de projet",
+        "en": "Get default actors for project role"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "rest",
+          "api",
+          "3",
+          "role",
+          "input.id",
+          "actors"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "role_actor_add",
+      "effect": "write",
+      "scopes": [
+        "manage:jira-configuration"
+      ],
+      "labels": {
+        "fr": "Ajouter des membres par défaut à un rôle de projet",
+        "en": "Add default actors to project role"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "group": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          },
+          "group_id": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          },
+          "user": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "rest",
+          "api",
+          "3",
+          "role",
+          "input.id",
+          "actors"
+        ],
+        "body": {
+          "json": {
+            "group": "input.group",
+            "groupId": "input.group_id",
+            "user": "input.user"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "role_actor_remove",
+      "effect": "write",
+      "scopes": [
+        "manage:jira-configuration"
+      ],
+      "labels": {
+        "fr": "Retirer un membre par défaut d'un rôle de projet",
+        "en": "Delete default actors from project role"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "user": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "group_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "group": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "rest",
+          "api",
+          "3",
+          "role",
+          "input.id",
+          "actors"
+        ],
+        "query": {
+          "user": "input.user",
+          "groupId": "input.group_id",
+          "group": "input.group"
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    }
+  ]
+}
