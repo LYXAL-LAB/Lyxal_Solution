@@ -55,6 +55,11 @@ DEFINE FIELD OVERWRITE seq ON TABLE calendar_object
     ASSERT $value >= 1
     COMMENT "Numéro de la dernière modification dans l'agenda (ETag avec l'époque)";
 
+DEFINE FIELD OVERWRITE schedule_seq ON TABLE calendar_object
+    TYPE option<int>
+    ASSERT $value IS NONE OR ($value >= 1 AND $value <= $this.seq)
+    COMMENT "Réunion de son propriétaire : seq de la dernière modification autre qu'une réponse d'invité (Schedule-Tag avec l'époque) ; absent : pas une réunion";
+
 DEFINE FIELD OVERWRITE size ON TABLE calendar_object
     TYPE int
     ASSERT $value >= 1

@@ -6,8 +6,9 @@
 -- Seule l'enveloppe change : ni le texte chiffré, ni le numéro de l'objet, ni son ETag.
 
 DEFINE FUNCTION OVERWRITE fn::calendar_sealed_check($v: any) -> object {
-    RETURN fn::validation_record($v, IF string::starts_with(<string> $v, "calendar_message:") { "calendar_message" } ELSE { "calendar_object" });
-} COMMENT "Interne : contrôle de l'identifiant d'un texte scellé : objet ou message d'invitation";
+    LET $table = string::split(<string> $v, ":")[0];
+    RETURN fn::validation_record($v, IF $table IN ["calendar_inbox", "calendar_message"] { $table } ELSE { "calendar_object" });
+} COMMENT "Interne : contrôle de l'identifiant d'un texte scellé : objet, message d'invitation ou réglages d'une boîte d'arrivée";
 
 DEFINE FUNCTION OVERWRITE fn::calendar_key_reseal_list($params: object) {
     LET $report = fn::validation_fields_execute($params, {
@@ -23,19 +24,23 @@ DEFINE FUNCTION OVERWRITE fn::calendar_key_reseal_list($params: object) {
     IF !fn::calendar_can({ action: "worker" }) { RETURN fn::error_result("CALENDAR_PERMISSION_DENIED", $p.language, {}); };
     LET $tenant = $p.tenant;
     LET $key_id = $p.key_id;
-    -- Messages d'abord, puis objets : l'ordre des identifiants
-    LET $in_bodies = $p.after IS NOT NONE AND record::tb($p.after) = "calendar_object";
+    -- Boîtes d'arrivée, messages, puis objets : l'ordre des identifiants
+    LET $reached = IF $p.after IS NONE { "" } ELSE { record::tb($p.after) };
+    LET $in_bodies = $reached = "calendar_object";
     LET $last = IF $in_bodies { type::record("calendar_body", record::id($p.after)) } ELSE { NONE };
-    LET $last_message = $p.after;
-    LET $messages = IF $in_bodies { [] } ELSE { (SELECT id AS record, sealed_key FROM calendar_message WHERE tenant = $tenant AND key_id = $key_id AND ($last_message IS NONE OR id > $last_message) ORDER BY record LIMIT $p.limit) };
-    LET $left = $p.limit - array::len($messages);
+    LET $last_inbox = IF $reached = "calendar_inbox" { $p.after } ELSE { NONE };
+    LET $last_message = IF $reached = "calendar_message" { $p.after } ELSE { NONE };
+    LET $boxes = IF $reached NOT IN ["", "calendar_inbox"] { [] } ELSE { (SELECT id AS record, sealed_key FROM calendar_inbox WHERE tenant = $tenant AND key_id = $key_id AND ($last_inbox IS NONE OR id > $last_inbox) ORDER BY record LIMIT $p.limit) };
+    LET $room = $p.limit - array::len($boxes);
+    LET $messages = IF $in_bodies OR $room = 0 { [] } ELSE { (SELECT id AS record, sealed_key FROM calendar_message WHERE tenant = $tenant AND key_id = $key_id AND ($last_message IS NONE OR id > $last_message) ORDER BY record LIMIT $room) };
+    LET $left = $room - array::len($messages);
     LET $bodies = IF $left = 0 { [] } ELSE { (SELECT id, object, sealed_key FROM calendar_body WHERE tenant = $tenant AND key_id = $key_id AND ($last IS NONE OR id > $last) ORDER BY id LIMIT $left) };
     RETURN fn::result_ok({
-        items: array::concat($messages, $bodies.map(|$row| { record: $row.object, sealed_key: $row.sealed_key })),
+        items: array::concat($boxes, $messages, $bodies.map(|$row| { record: $row.object, sealed_key: $row.sealed_key })),
         -- Texte scellé juste avant la rotation et pas encore rangé : une heure de marge
         waiting: <datetime> $p.retired_at > time::now() - 1h
     });
-} COMMENT "Textes d'une organisation (objets et invitations) scellés par une clé « fichiers » retirée ({ tenant, key_id, retired_at, after (dernier record lu), limit }) : { items : { record, sealed_key }, waiting (retrait de moins d'une heure : un texte scellé juste avant peut encore arriver) }. Droit : calendar.worker";
+} COMMENT "Textes d'une organisation (heures de travail, invitations et objets) scellés par une clé « fichiers » retirée ({ tenant, key_id, retired_at, after (dernier record lu), limit }) : { items : { record, sealed_key }, waiting (retrait de moins d'une heure : un texte scellé juste avant peut encore arriver) }. Droit : calendar.worker";
 
 DEFINE FUNCTION OVERWRITE fn::calendar_key_reseal($params: object) {
     LET $report = fn::validation_fields_execute($params, {
@@ -47,7 +52,7 @@ DEFINE FUNCTION OVERWRITE fn::calendar_key_reseal($params: object) {
     IF !$report.valid { RETURN fn::error_result("CALENDAR_INVALID_PARAMETERS", IF type::is_string($params.language) { $params.language } ELSE { NONE }, { fields: $report.by_field }); };
     LET $p = $report.value;
     IF !fn::calendar_can({ action: "worker" }) { RETURN fn::error_result("CALENDAR_PERMISSION_DENIED", $p.language, {}); };
-    LET $body = IF record::tb($p.record) = "calendar_message" { $p.record } ELSE { type::record("calendar_body", record::id($p.record)) };
+    LET $body = IF record::tb($p.record) = "calendar_object" { type::record("calendar_body", record::id($p.record)) } ELSE { $p.record };
     LET $current = (SELECT VALUE sealed_key FROM ONLY $body);
     -- Objet réécrit ou supprimé entre-temps : rien à faire
     IF $current IS NONE OR $current != $p.expected { RETURN fn::result_ok({ resealed: false }); };

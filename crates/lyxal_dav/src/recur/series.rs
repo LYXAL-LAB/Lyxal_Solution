@@ -123,14 +123,21 @@ pub(super) struct Series<'c> {
 
 /// Séries d'un agenda, dans l'ordre du texte. Les exceptions sont lues avant toute règle.
 pub(super) fn read<'c>(context: &mut Context<'c, '_>) -> Vec<Series<'c>> {
-    let calendar = context.calendar;
+    let components = context.calendar.top_level();
+    let kind =
+        |(id, one): (ComponentId, &'c Component)| Some((id, one, ResourceKind::of(one.kind())?));
+    read_among(context, components.filter_map(kind))
+}
+
+/// Séries de ces composants.
+pub(super) fn read_among<'c>(
+    context: &mut Context<'c, '_>,
+    components: impl Iterator<Item = (ComponentId, &'c Component, ResourceKind)>,
+) -> Vec<Series<'c>> {
     let mut by_uid: HashMap<Option<&str>, usize> = HashMap::new();
     let mut series: Vec<Series<'c>> = Vec::new();
     let mut late = Vec::new();
-    for (id, component) in calendar.top_level() {
-        let Some(kind) = ResourceKind::of(component.kind()) else {
-            continue;
-        };
+    for (id, component, kind) in components {
         context.budget.spend(4);
         let uid = component.text(&Property::Uid);
         let index = *by_uid.entry(uid).or_insert(series.len());

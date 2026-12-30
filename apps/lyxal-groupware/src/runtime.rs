@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 //! Assemblage du runtime de l'hôte : `LyxalRuntime` de l'hôte `lyxal_groupware` sur la base
-//! partagée, socle sous bail, moteur d'événements de l'hôte (sans abonnement), services des
+//! partagée, socle sous bail, moteur d'événements de l'hôte (échecs d'envoi des invitations), services des
 //! modules hébergés (coffre-fort, stockage, planificateur, courrier) et leurs sondes, écoutes
 //! inscrites comme workers de `lyxal_mail`, modules installés depuis leurs manifestes embarqués,
 //! refus de démarrer sans clé maîtresse si un bucket chiffré existe, tâche de maintenance du
@@ -129,8 +129,8 @@ async fn start_inner(
     let client = database.fixed();
     let timeouts = &config.runtime;
     let host = modules::host_id()?;
-    // Chef des événements propre à cet hôte (bail `event_stream_lease:lyxal_groupware`), sans
-    // abonnement au lot 3 (décision G4). `lyxal_event` est installé depuis son manifeste.
+    // Chef des événements propre à cet hôte (bail `event_stream_lease:lyxal_groupware`) ; ses
+    // abonnements : `calendar::follow_mail`. `lyxal_event` est installé depuis son manifeste.
     let event_config = EventEngineConfig::new(&host).with_auto_init_schema(false);
     let runtime_config = RuntimeConfig::new(host)
         .with_install_timeout(Duration::from_secs(timeouts.module_install_timeout_seconds))

@@ -20,6 +20,8 @@ pub struct CalendarLimits {
     pub tombstone_retention_days: i64,
     /// Jours de conservation des agendas d'une personne partie.
     pub departed_retention_days: i64,
+    /// Temps occupé visible des collègues, sans partage.
+    pub freebusy_open: bool,
 }
 
 /// Résultat des fonctions de réglage.
@@ -53,6 +55,8 @@ pub struct SettingsSetParams {
     pub tombstone_retention_days: Option<i64>,
     /// Installation seulement.
     pub departed_retention_days: Option<i64>,
+    /// Temps occupé visible des collègues, sans partage.
+    pub freebusy_open: Option<bool>,
     /// Limites remises par défaut.
     pub clear: Vec<String>,
 }

@@ -28,7 +28,10 @@ pub use dav::{CalendarDav, CalendarPerson};
 pub use error::CalendarError;
 pub use maintenance::{CalendarMaintenance, MaintenanceReport};
 pub use module::CalendarModule;
-pub use schedule::{CalendarScheduleWorker, ScheduleSignal};
+pub use schedule::{
+    CalendarScheduleWorker, InvitationMail, MailOutcomeConsumer, ScheduleSignal,
+    MAIL_OUTCOME_HANDLER, MAIL_SUBSCRIPTIONS,
+};
 pub use store::CalendarStore;
 
 /// Identifiant du module.

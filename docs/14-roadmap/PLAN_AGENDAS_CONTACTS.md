@@ -75,8 +75,8 @@ Ce sont des estimations. Chaque sous-lot est une demande de fusion qui compile e
 | **17b** | partage (personne, rôle, organisation), vues, masquage des événements privés, délégation ; carnets compris | 16d, 19b | L |
 | **17c** | disponibilités : `free-busy-query` d'un agenda, transparence | 17b | S |
 | **18a** (réalisé) | moteur iTIP pur : différence de deux versions, messages, application d'un message | 16c | L |
-| **18b** (18b1 réalisé : boîtes, invitations internes) | boîtes d'arrivée et de départ, invitations internes, `Schedule-Tag`, disponibilités par `POST` (niveau `freebusy` compris), heures de travail (`VAVAILABILITY` : la RFC 7953 les range sur la boîte d'arrivée, qui naît ici) | 17c, 18a | L |
-| **18c** | invitations envoyées par courrier (iMIP) | 18b, lot 6 | M |
+| **18b** (18b1 réalisé : boîtes, invitations internes ; 18b2 réalisé : disponibilités ; 18b3 réalisé : `Schedule-Tag`, heures de travail, agenda par défaut) | boîtes d'arrivée et de départ, invitations internes, `Schedule-Tag`, disponibilités par `POST` (niveau `freebusy` compris), heures de travail (`VAVAILABILITY` : la RFC 7953 les range sur la boîte d'arrivée, qui naît ici) | 17c, 18a | L |
+| **18c** (réalisé) | invitations envoyées par courrier (iMIP) | 18b, lot 6 | M |
 | **18d** | invitations et réponses reçues par courrier | 18c, lot 5 | M |
 | **18e** | conformité RFC 6638, contre-propositions, logiciels réels simulés | 18d | M |
 
@@ -392,7 +392,7 @@ notes : chiffrés seulement.
 | `calendar.collection.created`, `.updated`, `.deleted` | identifiants, organisation |
 | `calendar.object.changed` | agenda, objet, `created` / `updated` / `deleted`, `seq` |
 | `calendar.access.changed` | agenda, bénéficiaire (identifiant), niveau |
-| `calendar.schedule.received`, `.sent` (18) | objet, méthode iTIP, voie (interne, courrier) |
+| `calendar.schedule.received`, `.failed` (18) | message, objet, méthode iTIP, raison de l'échec d'un courrier |
 | `contacts.book.*`, `contacts.card.changed`, `contacts.access.changed` | idem |
 
 **Jamais** : titre, lieu, adresse, `UID`, nom de ressource (il reprend souvent l'`UID`, parfois une
@@ -543,7 +543,7 @@ code : des classes, que chaque appelant traduit.
   par défaut, statut « à répondre ». Entre organisations de la même installation : par le courrier,
   comme pour un inconnu, pour ne pas révéler qui est hébergé ici.
 * **Courrier sortant** (18c) : `multipart/alternative` avec la partie `text/calendar; method=…`
-  (Stalwart a dû corriger une partie placée ailleurs), texte simple traduit par `lyxal_i18n`,
+  (Stalwart a dû corriger une partie placée ailleurs) et la pièce `invite.ics`, texte simple traduit par `lyxal_i18n`,
   expéditeur = l'adresse de l'organisateur, contrôlée par `lyxal_mail`.
 * **Courrier entrant** (18d) : une `REPLY` n'est appliquée que si l'expéditeur vérifié (DMARC
   réussi) est bien l'invité, si l'`UID` existe dans un agenda de l'organisateur et si `SEQUENCE`

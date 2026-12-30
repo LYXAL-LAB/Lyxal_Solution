@@ -61,7 +61,7 @@
     LET $made = fn::essai_put("a", "un.ics", { expected: [{ calendar: "a", name: "un.ics", absent: true }] });
     LET $read = fn::calendar_object_get_many({ calendar: "a", names: ["absent.ics", "un.ics"], content: true }).data;
     LET $c = fn::calendar_collection_get({ calendar: "a" }).data;
-    RETURN $made.ok AND $made.data == { created: true, epoch: $c.epoch, seq: 1 } AND $c.{ seq, object_count, total_size } == { seq: 1, object_count: 1, total_size: 100 }
+    RETURN $made.ok AND $made.data == { created: true, epoch: $c.epoch, seq: 1, schedule_seq: NONE } AND $c.{ seq, object_count, total_size } == { seq: 1, object_count: 1, total_size: 100 }
         AND $read.epoch == $c.epoch AND $read.items[0] == { name: "absent.ics", object: NONE, content: NONE, sealed_key: NONE } AND $read.items[1].object.{ uid, seq, size } == { uid: "un.ics", seq: 1, size: 100 }
         AND $read.items[1].content == <bytes> "chiffre" AND $read.items[1].sealed_key == "enc:v2:essai:QUJD" AND fn::essai_objet("a", "un.ics").content == NONE;
 };
@@ -141,7 +141,7 @@ RETURN fn::essai_put("a", "x.ics", {}).error.code == "CALENDAR_NOT_FOUND" AND ar
     LET $a2 = fn::calendar_collection_get({ calendar: "a" }).data;
     LET $b2 = fn::calendar_collection_get({ calendar: "b" }).data;
     RETURN $refused == "CALENDAR_NAME_EXISTS" AND $uid.{ code, details } == { code: "CALENDAR_UID_CONFLICT", details: { name: "un.ics" } }
-        AND $moved.data == { created: false, epoch: $b.epoch, seq: $b.seq + 2 }
+        AND $moved.data == { created: false, epoch: $b.epoch, seq: $b.seq + 2, schedule_seq: NONE }
         AND $a2.{ seq, object_count, total_size } == { seq: $a.seq + 1, object_count: $a.object_count - 1, total_size: $a.total_size - 40 }
         AND $b2.{ seq, object_count, total_size } == { seq: $b.seq + 2, object_count: 1, total_size: 40 }
         AND fn::calendar_changes({ calendar: "a", epoch: $a.epoch, since: $a.seq }).data.changes == [{ name: "un.ics", seq: $a.seq + 1 }]

@@ -2,7 +2,11 @@
 
 //! Messages que demande l'écriture d'un objet.
 
-use super::{addresses, parsed};
+use super::{
+    addresses, guest_mark,
+    mail::{heading, Kind},
+    parsed,
+};
 use crate::{models::*, CalendarError, CalendarStore};
 use jiff::Timestamp;
 use lyxal_dav::{
@@ -21,8 +25,8 @@ use uuid::Uuid;
 const MAX_MESSAGES: usize = 200;
 /// Remis à l'agenda du destinataire (RFC 5546 §3.6).
 const DELIVERED: &str = "1.2";
-/// Personne d'ici n'a cette adresse.
-const UNREACHABLE: &str = "5.2";
+/// Confié au courrier, remise inconnue (RFC 6638 §3.2.9 : le cas d'iMIP).
+const MAILED: &str = "1.1";
 
 /// Compose et chiffre les messages, par la session de l'hôte.
 pub(crate) struct Invitations {
@@ -30,6 +34,15 @@ pub(crate) struct Invitations {
     pub(crate) texts: SealedTexts,
     pub(crate) organization: CalendarRecordId,
     pub(crate) person: PersonRef,
+}
+
+/// À qui va un message.
+#[derive(PartialEq, Eq, PartialOrd, Ord)]
+enum Recipient<'a> {
+    /// Son identité.
+    Colleague(&'a String),
+    /// Une adresse d'ailleurs : par courrier.
+    Guest(&'a Address),
 }
 
 /// Suites d'une écriture.
@@ -44,16 +57,29 @@ pub(crate) struct Planned {
     pub(crate) messages: Vec<OutgoingMessage>,
 }
 
-type Compared = (Option<Calendar>, Result<(bool, Changes), ItipError>);
+/// Ce que donne la comparaison de deux versions.
+struct Compared {
+    /// Version à ranger, réponses reprises.
+    new: Option<Calendar>,
+    /// Des réponses ont été reprises dans `new`.
+    merged: bool,
+    /// Une réunion du propriétaire.
+    meeting: bool,
+    changes: Changes,
+}
 
 impl Invitations {
-    /// Compare `old` à `new` pour le propriétaire de `calendar`. Refus : l'objet ne peut pas être
-    /// écrit ainsi.
+    /// Compare `old` à `new` pour le propriétaire de `calendar` ; `object` : celui des deux.
+    /// `keep` : les réponses d'invités rangées passent dans `new`, dont l'auteur ne les a
+    /// peut-être pas lues (RFC 6638 §3.2.10.1).
+    /// Refus : l'objet ne peut pas être écrit ainsi.
     pub(crate) async fn plan(
         &self,
         calendar: &str,
+        object: &CalendarRecordId,
         old: Option<Vec<u8>>,
         new: Option<Calendar>,
+        keep: bool,
     ) -> Result<Result<Planned, DavCondition>, CalendarError> {
         let old = old.as_deref().and_then(parsed);
         if ![&old, &new].into_iter().flatten().any(organized) {
@@ -67,11 +93,16 @@ impl Invitations {
         let zone = context.timezone.as_deref().and_then(Zone::iana);
         let owner = addresses(&context.addresses);
         // Une longue série se compare en quelques millisecondes
-        let work = move || compare(&owner, &zone.unwrap_or(Zone::Utc), old, new);
-        let Ok((new, compared)) = tokio::task::spawn_blocking(work).await else {
+        let work = move || compare(&owner, &zone.unwrap_or(Zone::Utc), old, new, keep);
+        let Ok(compared) = tokio::task::spawn_blocking(work).await else {
             return Err(CalendarError::Interrupted);
         };
-        let (scheduling, changes) = match compared {
+        let Compared {
+            new,
+            merged,
+            meeting,
+            changes,
+        } = match compared {
             Ok(done) => done,
             Err(error) => return Ok(Err(refusal(error))),
         };
@@ -80,7 +111,13 @@ impl Invitations {
         let mut messages = Vec::new();
         for message in &changes.messages {
             let reached = message.recipients.iter();
-            let reached: BTreeSet<_> = reached.filter_map(|one| colleagues.get(one)).collect();
+            // Un collègue a parfois deux adresses dans la même réunion : un seul message
+            let reached: BTreeSet<_> = reached
+                .map(|one| match colleagues.get(one) {
+                    Some(colleague) => Recipient::Colleague(colleague),
+                    None => Recipient::Guest(one),
+                })
+                .collect();
             for recipient in reached {
                 if messages.len() == MAX_MESSAGES {
                     return Ok(Err(DavCondition::MaxAttendees));
@@ -88,14 +125,27 @@ impl Invitations {
                 // Une lettre d'abord : l'identifiant s'écrit sans guillemets
                 let key = format!("m{}", Uuid::now_v7().simple());
                 let id = CalendarRecordId::new("calendar_message", key);
-                let text = message.text.as_bytes();
-                let sealed = self.texts.seal(&self.organization, &id, text).await?;
+                let (colleague, guest, sealed) = match recipient {
+                    Recipient::Colleague(colleague) => {
+                        let text = message.text.as_bytes();
+                        let sealed = self.texts.seal(&self.organization, &id, text).await?;
+                        (Some(colleague.clone()), None, sealed)
+                    }
+                    Recipient::Guest(address) => {
+                        let mut text = heading(Kind::of(message), address);
+                        text.push_str(&message.text);
+                        let text = text.as_bytes();
+                        let sealed = self.texts.seal(&self.organization, &id, text).await?;
+                        (None, Some(guest_mark(object, address)), sealed)
+                    }
+                };
                 messages.push(OutgoingMessage {
                     message: id.to_sql(),
-                    recipient: recipient.clone(),
+                    recipient: colleague,
+                    guest,
                     method: message.method.as_str().to_string(),
                     sender: message.sender.as_str().to_string(),
-                    size: i64::try_from(text.len()).unwrap_or(i64::MAX),
+                    size: i64::try_from(message.text.len()).unwrap_or(i64::MAX),
                     content: sealed.content.into(),
                     sealed_key: sealed.sealed_key,
                 });
@@ -103,6 +153,7 @@ impl Invitations {
         }
         let text = match new {
             Some(new) => match noted(&new, &changes, &colleagues) {
+                Ok(None) if merged => Some(new.source().as_str().to_string()),
                 Ok(text) => text,
                 Err(error) => return Ok(Err(refusal(error))),
             },
@@ -110,7 +161,7 @@ impl Invitations {
         };
         Ok(Ok(Planned {
             judged: true,
-            scheduling,
+            scheduling: meeting,
             text,
             messages,
         }))
@@ -147,8 +198,9 @@ fn compare(
     owner: &[Address],
     zone: &Zone,
     old: Option<Calendar>,
-    new: Option<Calendar>,
-) -> Compared {
+    mut new: Option<Calendar>,
+    keep: bool,
+) -> Result<Compared, ItipError> {
     let scheduling = Scheduling {
         owner,
         zone,
@@ -160,7 +212,23 @@ fn compare(
     let meeting = concerns(&new);
     // La réunion d'un autre, gardée telle quelle : rien à en dire
     if !meeting && !concerns(&old) {
-        return (new, Ok((false, Changes::default())));
+        return Ok(Compared {
+            new,
+            merged: false,
+            meeting,
+            changes: Changes::default(),
+        });
+    }
+    let kept = match (&old, &new) {
+        (Some(old), Some(new)) if keep && meeting => match scheduling.keep_answers(old, new) {
+            Err(ItipError::UidMismatch) => None,
+            other => other?,
+        },
+        _ => None,
+    };
+    let merged = kept.is_some();
+    if let Some(text) = kept {
+        new = Some(parsed(text.as_bytes()).ok_or(ItipError::Unsupported)?);
     }
     let changes = scheduling.changes(old.as_ref(), new.as_ref());
     let changes = match changes {
@@ -168,7 +236,12 @@ fn compare(
         Err(ItipError::UidMismatch) if old.is_some() && new.is_some() => Ok(Changes::default()),
         other => other,
     };
-    (new, changes.map(|changes| (meeting, changes)))
+    Ok(Compared {
+        new,
+        merged,
+        meeting,
+        changes: changes?,
+    })
 }
 
 /// Texte à ranger : celui du moteur, et ce que sont devenus les messages.
@@ -185,7 +258,7 @@ fn noted(
     let status = |one: &Address| {
         let status = match colleagues.contains_key(one) {
             true => DELIVERED,
-            false => UNREACHABLE,
+            false => MAILED,
         };
         recipients.contains(one).then_some(status)
     };

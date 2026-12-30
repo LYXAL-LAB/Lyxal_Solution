@@ -10,12 +10,13 @@ use lyxal_dav::webdav::{
     ResourcePath,
 };
 
-const HEADERS: [&str; 7] = [
+const HEADERS: [&str; 8] = [
     "depth",
     "destination",
     "if",
     "if-match",
     "if-none-match",
+    "if-schedule-tag-match",
     "overwrite",
     "prefer",
 ];

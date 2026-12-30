@@ -25,6 +25,11 @@ pub(super) enum Check {
 
 /// La requête porte une condition.
 pub(super) fn has_conditions(headers: &DavHeaders) -> bool {
+    headers.if_schedule_tag_match.is_some() || names_version(headers)
+}
+
+/// Une condition porte sur la version de la ressource, et pas seulement sur son `Schedule-Tag`.
+fn names_version(headers: &DavHeaders) -> bool {
     headers.condition.is_some()
         || headers.if_match.is_some()
         || headers.if_none_match.is_some()
@@ -77,6 +82,12 @@ impl DavEngine {
                 return Ok(Check::Failed);
             }
         }
+        if let Some(wanted) = &headers.if_schedule_tag_match {
+            let tag = target.and_then(DavResource::schedule_tag);
+            if !tag.is_some_and(|tag| tag.strong_eq(wanted)) {
+                return Ok(Check::Failed);
+            }
+        }
         // Une date HTTP n'a que des secondes.
         let modified = target.and_then(|resource| resource.modified);
         let later = |limit: Option<Timestamp>| {
@@ -107,10 +118,17 @@ impl DavEngine {
             })
         };
         let dated = headers.if_match.is_none() && headers.if_unmodified_since.is_some();
+        // Le `Schedule-Tag` seul laisse passer les réponses arrivées depuis, qui changent l'`ETag`
+        let tagged = headers.if_schedule_tag_match.is_some();
+        let versioned = names_version(headers);
         let expected = |named: &ResourcePath, resource: Option<&DavResource>| ExpectedState {
             path: named.clone(),
             state: resource.map(|resource| ResourceState {
-                etag: resource.etag.clone(),
+                etag: resource.etag.clone().filter(|_| versioned),
+                schedule_tag: resource
+                    .schedule_tag()
+                    .filter(|_| tagged && named.is_same(path))
+                    .cloned(),
                 modified: resource.modified.filter(|_| dated && named.is_same(path)),
                 sync_token: resource
                     .sync_token()

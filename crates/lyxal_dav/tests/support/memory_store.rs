@@ -7,13 +7,14 @@ use async_trait::async_trait;
 use jiff::Timestamp;
 use lyxal_dav::{
     webdav::{
-        CalendarScope, Collection, Content, ContentRead, DavCondition, DavFailure, DavKind,
-        DavProperty, DavResource, DavStatus, DavStore, ETag, ExpectedState, MemberPage,
-        NewCollection, Object, PrincipalSearch, Privilege, PropertyChange, PropertyQuery,
-        PropertyRefusal, PropertyValue, Relocation, RelocationMode, ResourcePath, Rights, Stored,
-        SyncChange, SyncPage, WriteRefusal,
+        BusyCalendar, BusyPage, BusyPerson, CalendarScope, Collection, Content, ContentRead,
+        DavCondition, DavFailure, DavKind, DavProperty, DavResource, DavStatus, DavStore, ETag,
+        ExpectedState, MemberPage, NewCollection, Object, PrincipalSearch, Privilege,
+        PropertyChange, PropertyQuery, PropertyRefusal, PropertyValue, Relocation, RelocationMode,
+        ResourcePath, Rights, Stored, SyncChange, SyncPage, WriteRefusal,
     },
     xml::{XmlName, XmlNamespace, XmlNode, XmlStart, XmlValue},
+    Address,
 };
 use std::{
     collections::BTreeMap,
@@ -36,15 +37,32 @@ pub struct Node {
     pub read_only: bool,
     /// Dernier changement ; sert d'`ETag`, de date et de position dans la synchronisation.
     pub changed: u64,
+    /// `Schedule-Tag` d'un objet qui a un organisateur.
+    pub tagged: Option<u64>,
+}
+
+/// Personne dont on peut demander le temps.
+#[derive(Clone)]
+struct Person {
+    addresses: Vec<Address>,
+    calendars: Vec<String>,
+    /// Texte de ses heures de travail.
+    hours: Option<String>,
 }
 
 #[derive(Clone)]
 pub enum NodeKind {
     Principal,
     Folder,
-    Calendar { id: u64 },
+    /// Boîte de départ des invitations.
+    Outbox,
+    Calendar {
+        id: u64,
+    },
     AddressBook,
-    Object { content: Vec<u8> },
+    Object {
+        content: Vec<u8>,
+    },
 }
 
 #[derive(Default)]
@@ -65,6 +83,7 @@ pub struct MemoryStore {
     page: usize,
     /// Écrits par un autre juste avant la prochaine lecture de textes.
     late: Mutex<Vec<(String, String)>>,
+    people: Mutex<Vec<Person>>,
 }
 
 pub fn dav(local: &'static str) -> XmlName {
@@ -99,6 +118,7 @@ impl Node {
             hidden: false,
             read_only: false,
             changed: 0,
+            tagged: None,
         }
     }
 
@@ -110,12 +130,16 @@ impl Node {
     fn is_collection(&self) -> bool {
         matches!(
             self.kind,
-            NodeKind::Folder | NodeKind::Calendar { .. } | NodeKind::AddressBook
+            NodeKind::Folder | NodeKind::Outbox | NodeKind::Calendar { .. } | NodeKind::AddressBook
         )
     }
 
     fn etag(&self) -> ETag {
         ETag::strong(format!("e{}", self.changed)).unwrap()
+    }
+
+    fn schedule_tag(&self) -> Option<ETag> {
+        ETag::strong(format!("s{}", self.tagged?))
     }
 }
 
@@ -127,6 +151,10 @@ impl State {
 
     fn insert(&mut self, key: Key, mut node: Node) {
         node.changed = self.tick();
+        if let NodeKind::Object { content } = &node.kind {
+            let meeting = content.windows(9).any(|word| word == b"ORGANIZER");
+            node.tagged = meeting.then_some(node.changed);
+        }
         self.deleted.remove(&key);
         self.nodes.insert(key, node);
     }
@@ -187,6 +215,10 @@ impl State {
                 .to_vec(),
                 ..Collection::default()
             }),
+            NodeKind::Outbox => DavKind::Collection(Collection {
+                types: vec![XmlName::new(XmlNamespace::CalDav, "schedule-outbox")],
+                ..Collection::default()
+            }),
             NodeKind::Calendar { id } => DavKind::Collection(Collection {
                 types: vec![XmlName::new(XmlNamespace::CalDav, "calendar")],
                 reports: ["calendar-multiget", "calendar-query", "free-busy-query"]
@@ -211,6 +243,7 @@ impl State {
                 }
                 .to_string(),
                 length: content.len() as u64,
+                schedule_tag: node.schedule_tag(),
             }),
         };
         let mut properties: Vec<DavProperty> = Vec::new();
@@ -255,13 +288,15 @@ impl State {
             let same = match (state, self.describe(&key(path), &nothing)) {
                 (None, None) => true,
                 (Some(state), Some(now)) => {
-                    let token = match now.kind {
-                        DavKind::Collection(collection) => collection.sync_token,
-                        _ => None,
+                    let (token, tag) = match now.kind {
+                        DavKind::Collection(collection) => (collection.sync_token, None),
+                        DavKind::Object(object) => (None, object.schedule_tag),
+                        _ => (None, None),
                     };
                     (state.etag.is_none() || state.etag == now.etag)
                         && (state.modified.is_none() || state.modified == now.modified)
                         && (state.sync_token.is_none() || state.sync_token == token)
+                        && (state.schedule_tag.is_none() || state.schedule_tag == tag)
                 }
                 _ => false,
             };
@@ -344,6 +379,36 @@ impl MemoryStore {
         late.push((address.to_string(), content.to_string()));
     }
 
+    /// Personne qui se laisse interroger ; la première est celle qui demande.
+    pub fn add_person(&self, addresses: &[&str], calendars: &[&str]) {
+        let addresses = addresses.iter().map(|one| Address::new(one).unwrap());
+        let calendars = calendars.iter().map(|one| one.to_string());
+        let mut people = self.people.lock().unwrap_or_else(PoisonError::into_inner);
+        people.push(Person {
+            addresses: addresses.collect(),
+            calendars: calendars.collect(),
+            hours: None,
+        });
+    }
+
+    /// Heures de travail de la dernière personne ajoutée.
+    pub fn set_hours(&self, text: &str) {
+        let mut people = self.people.lock().unwrap_or_else(PoisonError::into_inner);
+        people.last_mut().unwrap().hours = Some(text.to_string());
+    }
+
+    /// Range `content` comme le fait la réponse d'un invité : l'`ETag` change, pas le
+    /// `Schedule-Tag`.
+    pub fn answer(&self, address: &str, content: &str) {
+        let mut state = self.lock();
+        let changed = state.tick();
+        let node = state.nodes.get_mut(&key(&path(address))).unwrap();
+        node.kind = NodeKind::Object {
+            content: content.as_bytes().to_vec(),
+        };
+        node.changed = changed;
+    }
+
     pub fn remove(&self, address: &str) {
         self.lock().remove(&key(&path(address)));
     }
@@ -424,6 +489,77 @@ impl DavStore for MemoryStore {
             found.push(one);
         }
         Ok(found)
+    }
+
+    async fn busy_people(
+        &self,
+        _outbox: &ResourcePath,
+        organizer: &Address,
+        guests: &[Address],
+    ) -> Result<Option<Vec<Option<BusyPerson>>>, DavFailure> {
+        let people = self.people.lock().unwrap_or_else(PoisonError::into_inner);
+        if !people
+            .first()
+            .is_some_and(|one| one.addresses.contains(organizer))
+        {
+            return Ok(None);
+        }
+        let person = |guest| {
+            let person = people
+                .iter()
+                .position(|one| one.addresses.contains(guest))?;
+            let Person {
+                addresses,
+                calendars,
+                hours,
+            } = people.get(person)?;
+            let calendar = |key: &String| BusyCalendar {
+                key: key.clone(),
+                zone: None,
+            };
+            Some(BusyPerson {
+                addresses: addresses.clone(),
+                calendars: calendars.iter().map(calendar).collect(),
+                availability: hours.as_ref().map(|_| person.to_string()),
+            })
+        };
+        Ok(Some(guests.iter().map(person).collect()))
+    }
+
+    async fn busy_availability(
+        &self,
+        _outbox: &ResourcePath,
+        availability: &str,
+    ) -> Result<Option<String>, DavFailure> {
+        let people = self.people.lock().unwrap_or_else(PoisonError::into_inner);
+        let person = people.get(availability.parse::<usize>().unwrap());
+        Ok(person.and_then(|one| one.hours.clone()))
+    }
+
+    /// Tous les textes : le magasin peut ignorer la période.
+    async fn busy_texts(
+        &self,
+        _outbox: &ResourcePath,
+        calendar: &str,
+        _: (Timestamp, Timestamp),
+        after: Option<&str>,
+        max_bytes: usize,
+    ) -> Result<BusyPage, DavFailure> {
+        let state = self.lock();
+        let parent = key(&path(calendar));
+        let mut texts = Vec::new();
+        for key in state.under(&parent) {
+            let name = key.last().cloned().unwrap_or_default();
+            if key.len() == parent.len() + 1 && after.is_none_or(|after| *name > *after) {
+                if let NodeKind::Object { content } = &state.nodes[&key].kind {
+                    texts.push((name, String::from_utf8_lossy(content).into_owned()));
+                }
+            }
+        }
+        let more = self.cut(&mut texts, max_bytes, |one| one.1.len());
+        let next = texts.last().filter(|_| more).map(|one| one.0.clone());
+        let texts = texts.into_iter().map(|one| one.1).collect();
+        Ok(BusyPage { texts, next })
     }
 
     async fn contents(
@@ -701,6 +837,7 @@ impl DavStore for MemoryStore {
             Ok(Stored {
                 created: existing.is_none(),
                 etag: same.then(|| state.nodes[&key].etag()),
+                schedule_tag: state.nodes[&key].schedule_tag(),
             })
         };
         Ok(write())
@@ -710,6 +847,7 @@ impl DavStore for MemoryStore {
         &self,
         path: &ResourcePath,
         expected: &[ExpectedState],
+        _reply: bool,
     ) -> Result<Result<(), WriteRefusal>, DavFailure> {
         let mut state = self.lock();
         let mut write = || {
@@ -773,6 +911,7 @@ impl DavStore for MemoryStore {
             Ok(Stored {
                 created,
                 etag: None,
+                schedule_tag: state.nodes[&to].schedule_tag(),
             })
         };
         Ok(write())

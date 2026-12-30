@@ -244,6 +244,7 @@ impl ContactsDav {
             kind: DavKind::Object(Object {
                 content_type: format!("{CONTENT_TYPE}; charset=utf-8"),
                 length: u64::try_from(card.size).unwrap_or(0),
+                schedule_tag: None,
             }),
             rights: rights(level),
             owner: self.owner(level),
@@ -492,6 +493,7 @@ fn stored(written: CardWritten, unchanged: bool) -> Stored {
     Stored {
         created: written.created,
         etag: etag.filter(|_| unchanged),
+        schedule_tag: None,
     }
 }
 
@@ -768,7 +770,12 @@ impl DavStore for ContactsDav {
         }
     }
 
-    async fn delete(&self, path: &ResourcePath, expected: &[ExpectedState]) -> Written<()> {
+    async fn delete(
+        &self,
+        path: &ResourcePath,
+        expected: &[ExpectedState],
+        _reply: bool,
+    ) -> Written<()> {
         let Some(expected) = self.expected(expected) else {
             return Ok(Err(WriteRefusal::Changed));
         };

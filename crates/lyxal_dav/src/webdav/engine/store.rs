@@ -9,6 +9,7 @@ use crate::{
         PropertyQuery, ResourcePath,
     },
     xml::{XmlName, XmlNamespace, XmlNode, XmlValue},
+    Address,
 };
 use async_trait::async_trait;
 use jiff::Timestamp;
@@ -85,6 +86,46 @@ pub trait DavStore: Send + Sync {
         Err(DavFailure::Store)
     }
 
+    /// Ce que la personne connectée peut savoir du temps de `guests` : une place pour chacun, `None`
+    /// s'il est inconnu ou ne se laisse pas interroger. `None` en tout : `organizer` n'est pas une
+    /// adresse de la personne connectée. `outbox` : la boîte de départ interrogée. Un magasin sans boîte de départ n'y répond pas.
+    async fn busy_people(
+        &self,
+        outbox: &ResourcePath,
+        organizer: &Address,
+        guests: &[Address],
+    ) -> Result<Option<Vec<Option<BusyPerson>>>, DavFailure> {
+        let _ = (outbox, organizer, guests);
+        Err(DavFailure::Store)
+    }
+
+    /// Textes d'un agenda de [`BusyPerson`] qui peuvent toucher `period`, après `after`, au plus
+    /// `max_bytes` en tout.
+    async fn busy_texts(
+        &self,
+        outbox: &ResourcePath,
+        calendar: &str,
+        period: (Timestamp, Timestamp),
+        after: Option<&str>,
+        max_bytes: usize,
+    ) -> Result<BusyPage, DavFailure> {
+        let _ = (outbox, calendar, period, after, max_bytes);
+        Err(DavFailure::Store)
+    }
+
+    /// Texte des heures de travail d'une [`BusyPerson`], de [`MAX_AVAILABILITY`] octets au plus ;
+    /// `None` : retirées depuis.
+    ///
+    /// [`MAX_AVAILABILITY`]: crate::webdav::MAX_AVAILABILITY
+    async fn busy_availability(
+        &self,
+        outbox: &ResourcePath,
+        availability: &str,
+    ) -> Result<Option<String>, DavFailure> {
+        let _ = (outbox, availability);
+        Err(DavFailure::Store)
+    }
+
     /// Exécute `work`, un calcul de quelques millisecondes ou plus, hors de la boucle asynchrone.
     async fn compute(&self, work: Box<dyn FnOnce() + Send>) -> Result<(), DavFailure>;
 
@@ -141,11 +182,13 @@ pub trait DavStore: Send + Sync {
         expected: &[ExpectedState],
     ) -> Result<Result<Stored, WriteRefusal>, DavFailure>;
 
-    /// Supprime une ressource et ce qu'elle contient.
+    /// Supprime une ressource et ce qu'elle contient. `reply` : faux si l'invité ne veut pas que
+    /// l'organisateur soit prévenu (`Schedule-Reply: F`).
     async fn delete(
         &self,
         path: &ResourcePath,
         expected: &[ExpectedState],
+        reply: bool,
     ) -> Result<Result<(), WriteRefusal>, DavFailure>;
 
     /// Copie ou déplace une ressource.
@@ -227,6 +270,8 @@ pub struct Object {
     pub content_type: String,
     /// `getcontentlength`.
     pub length: u64,
+    /// `Schedule-Tag`, pour une réunion du titulaire (RFC 6638 §3.2.10).
+    pub schedule_tag: Option<ETag>,
 }
 
 impl Object {
@@ -332,6 +377,11 @@ impl DavResource {
         }
     }
 
+    pub(super) fn is_outbox(&self) -> bool {
+        matches!(&self.kind, DavKind::Collection(one)
+            if one.types.iter().any(|name| name.is(&XmlNamespace::CalDav, "schedule-outbox")))
+    }
+
     pub(super) fn is_calendar(&self) -> bool {
         let calendar = |name: &XmlName| name.is(&XmlNamespace::CalDav, "calendar");
         matches!(&self.kind, DavKind::Collection(collection) if collection.types.iter().any(calendar))
@@ -351,6 +401,13 @@ impl DavResource {
             _ => return None,
         };
         (!name.is_empty()).then_some(name)
+    }
+
+    pub(super) fn schedule_tag(&self) -> Option<&ETag> {
+        match &self.kind {
+            DavKind::Object(object) => object.schedule_tag.as_ref(),
+            _ => None,
+        }
     }
 
     /// Jeton d'une collection synchronisée.
@@ -432,6 +489,9 @@ pub struct ResourceState {
     pub modified: Option<Timestamp>,
     /// Jeton de la collection, sans préfixe.
     pub sync_token: Option<String>,
+    /// `Schedule-Tag`, donné quand le client en dépend. Les réponses d'invités rangées
+    /// depuis sont alors à garder dans le texte écrit (RFC 6638 §3.2.10.1).
+    pub schedule_tag: Option<ETag>,
 }
 
 /// Objet écrit.
@@ -441,6 +501,8 @@ pub struct Stored {
     /// `ETag`, seulement si le texte rangé est celui qui a été reçu, à l'octet près
     /// (RFC 4791 §5.3.4).
     pub etag: Option<ETag>,
+    /// `Schedule-Tag` d'une réunion, même si l'`ETag` est tu.
+    pub schedule_tag: Option<ETag>,
 }
 
 /// Copie ou déplacement.
@@ -512,4 +574,33 @@ pub struct PropertyRefusal {
     pub status: DavStatus,
     /// Précondition.
     pub condition: Option<DavCondition>,
+}
+
+/// Personne dont on demande le temps occupé.
+#[derive(Clone)]
+pub struct BusyPerson {
+    /// Ses adresses : sa réponse à une invitation se lit sur leur ligne.
+    pub addresses: Vec<Address>,
+    /// Ses agendas qui comptent.
+    pub calendars: Vec<BusyCalendar>,
+    /// Nom de ses heures de travail pour le magasin, jamais montré ; `None` : elle n'en dit rien.
+    pub availability: Option<String>,
+}
+
+/// Agenda de cette personne.
+#[derive(Clone)]
+pub struct BusyCalendar {
+    /// Nom pour le magasin, jamais montré.
+    pub key: String,
+    /// Fuseau des heures flottantes.
+    pub zone: Option<Zone>,
+}
+
+/// Textes d'un agenda, sans rien d'autre.
+#[derive(Default)]
+pub struct BusyPage {
+    /// Textes.
+    pub texts: Vec<String>,
+    /// Où reprendre, plus grand à chaque page ; `None` : fin.
+    pub next: Option<String>,
 }

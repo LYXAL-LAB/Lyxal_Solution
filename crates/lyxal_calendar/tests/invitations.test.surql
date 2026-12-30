@@ -258,12 +258,12 @@ fn::calendar_inbox_list({ person: fn::essai_person("paul") }).error.code == "CAL
     LET $stored = fn::calendar_object_store($home, NONE, object::extend($draft, { object: type::record($draft.object), name: "interne.ics" }));
     LET $refused = fn::calendar_object_store($home, NONE, object::extend(fn::essai_object("autre"), { object: calendar_object:absent, name: "autre.ics" }));
     LET $checked = fn::calendar_message_check(fn::essai_message("paul", "REPLY"));
-    fn::calendar_messages_insert($paul, [$checked.value]);
+    fn::calendar_messages_insert($paul, [$checked.value], calendar_object:absent, NONE);
     RETURN $stored.seq == $home.seq + 1 AND $refused.code == "CALENDAR_CHANGED"
         AND $checked.valid AND !fn::calendar_message_check(object::extend(fn::essai_message("paul", "REPLY"), { method: "PUBLISH" })).valid
         AND (SELECT recipient, method FROM ONLY $checked.value.message) == { method: "REPLY", recipient: auth_identity:paul }
         AND fn::calendar_uid_elsewhere({ id: NONE, owner: $paul.identity, tenant: $paul.tenant }, "interne").name == "interne.ics" AND fn::calendar_uid_elsewhere($home, "interne") == NONE
-        AND fn::calendar_messages_refusal($paul, []) IS NONE AND fn::calendar_messages_refusal($paul, [1]) IS NONE
+        AND fn::calendar_messages_refusal($paul, []) IS NONE AND fn::calendar_messages_refusal($paul, [$checked.value]) IS NONE
         AND fn::calendar_addresses($paul) == ["paul@lyxal.test"] AND fn::calendar_addresses({ identity: auth_identity:autre, tenant: auth_organization:alpha }) == []
         AND fn::calendar_person_check(fn::essai_person("paul")).value == $paul AND !fn::calendar_person_check({ identity: "auth_identity:paul" }).valid
         AND fn::calendar_sealed_check("calendar_message:a").valid AND fn::calendar_sealed_check("calendar_object:a").valid AND !fn::calendar_sealed_check("calendar_body:a").valid

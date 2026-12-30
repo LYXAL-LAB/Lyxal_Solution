@@ -99,6 +99,24 @@ RETURN fn::auth_identity_create({ traits: { email: "hors@alpha.test" } }).error.
 -- en tant que: soi
 RETURN fn::auth_identity_get({ identity: test_ref:marie.rid }).data.{ e: identifiers[0].value, m: array::len(memberships), a: admin_metadata } == { e: "marie@alpha.test", m: 1, a: NONE };
 
+-- test: langues voulues : celle de la personne, puis celle de l'organisation, celles qui manquent omises
+{
+    LET $of = || fn::auth_locale_candidates({ identity: "auth_identity:orga", organization: "auth_organization:alpha" }).data;
+    LET $was = (SELECT VALUE locale FROM ONLY auth_organization:alpha);
+    UPDATE auth_organization:alpha SET locale = "en";
+    LET $one = $of();
+    UPDATE auth_identity:orga SET traits.locale = "de";
+    LET $two = $of();
+    UPDATE auth_identity:orga SET traits.locale = NONE;
+    UPDATE auth_organization:alpha SET locale = $was;
+    RETURN $one == ["en"] AND $two == ["de", "en"]
+        AND fn::auth_locale_candidates({ identity: "auth_identity:orga" }).error.code == "AUTH_INVALID_PARAMETERS";
+};
+
+-- test: langues voulues : rien d'une personne ni d'une organisation que l'appelant ne voit pas
+-- en tant que: soi
+RETURN fn::auth_locale_candidates({ identity: test_ref:jean.rid, organization: "auth_organization:beta" }).data == [];
+
 -- test: une identité ne lit pas celle d'une autre organisation
 -- en tant que: soi
 RETURN fn::auth_identity_get({ identity: test_ref:jean.rid }).error.code == "AUTH_IDENTITY_NOT_FOUND";

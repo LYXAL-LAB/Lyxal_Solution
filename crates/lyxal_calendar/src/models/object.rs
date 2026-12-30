@@ -30,6 +30,8 @@ pub struct CalendarObject {
     pub component: String,
     /// Numéro du dernier changement.
     pub seq: i64,
+    /// Numéro du `Schedule-Tag` ; absent : pas une réunion du propriétaire de l'agenda.
+    pub schedule_seq: Option<i64>,
     /// Octets avant chiffrement.
     pub size: i64,
     /// Rien ne commence avant.
@@ -197,6 +199,8 @@ pub struct ObjectWritten {
     pub epoch: String,
     /// Numéro.
     pub seq: i64,
+    /// Numéro du `Schedule-Tag`, d'une réunion.
+    pub schedule_seq: Option<i64>,
 }
 
 /// Paramètres de `fn::calendar_object_delete`.
