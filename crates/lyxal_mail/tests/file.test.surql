@@ -140,7 +140,7 @@ RETURN fn::mail_queue_claim({ node: "n1" }).data == { claim: NONE, items: [] }
 RETURN fn::essai_echeancier()
     AND (SELECT VALUE [state, claimed_by, due_second] FROM mail_queue_recipient WHERE submission = type::record(fn::essai_id("a")) ORDER BY rank) == [["running", "n1", NONE], ["running", "n2", NONE]]
     AND (SELECT VALUE locked_until FROM mail_queue_recipient WHERE submission = type::record(fn::essai_id("a"))).all(|$at| $at > time::now() + 9m)
-    AND fn::mail_queue_due_read(time::now(), 10, []).rows == [];
+    AND fn::mail_queue_due_read(time::now(), 10, []) == [];
 
 -- test: préparation : jeton exigé (expéditeur non vide), garde de la réservation, adresse de retour posée une fois
 -- en tant que: worker
@@ -495,20 +495,22 @@ RETURN array::len(fn::essai_evenements("mail.submission.failed")) == 3 AND array
         AND (SELECT VALUE return_token FROM ONLY type::record(fn::essai_id("j"))) IS NONE;
 };
 
--- test: maintenance et réservation : secondes passées de l'échéancier retirées quand elles n'ont plus de destinataire programmé, gardées sinon
+-- test: maintenance et réservation : 1 500 secondes vides en tête n'empêchent aucune réservation, la maintenance seule les retire ; une seconde qui a un destinataire est gardée
 {
     LET $s = type::record(fn::essai_module([{ address: "v1@vieux.test" }]));
     LET $r = fn::mail_queue_recipient_key($s, 0);
     UPDATE $r SET next_attempt_at = time::now() - 2m;
     LET $kept = fn::mail_queue_due_key(time::now() - 2m);
-    -- Douze secondes vides, très anciennes
-    FOR $i IN <array> (1..13) { CREATE type::record("mail_queue_due", <string> (10000000000 + $i)) CONTENT { at: time::from_secs($i) }; };
-    -- La réservation retire dix secondes vides au plus, la maintenance les autres
+    -- Secondes vides très anciennes, plus que les dix pages de 100 d'une réservation
+    FOR $i IN <array> (1..1501) { CREATE type::record("mail_queue_due", <string> (10000000000 + $i)) CONTENT { at: time::from_secs($i) }; };
     LET $claimed = fn::mail_queue_claim({ node: "n1", limit: 1, exclude_domains: ["vieux.test"] });
-    LET $after_claim = array::map(<array> (1..13), |$i| record::exists(type::record("mail_queue_due", <string> (10000000000 + $i))));
-    LET $purged = fn::mail_queue_purge({});
-    RETURN $after_claim == array::concat(array::repeat(false, 10), [true, true]) AND $purged.data.seconds >= 2
-        AND !record::exists(type::record("mail_queue_due", "10000000012"))
+    LET $empty = count(SELECT VALUE id FROM mail_queue_due WHERE at < d"1971-01-01T00:00:00Z");
+    LET $seen = fn::mail_queue_due_read(time::now(), 10, []).id CONTAINS $r;
+    LET $first = fn::mail_queue_purge({}).data.seconds;
+    LET $second = fn::mail_queue_purge({ limit: 1000 }).data.seconds;
+    LET $third = fn::mail_queue_purge({ limit: 1000 }).data.seconds;
+    RETURN $empty == 1500 AND $seen AND $first == 100 AND $second == 1000 AND $third >= 400
+        AND count(SELECT VALUE id FROM mail_queue_due WHERE at < d"1971-01-01T00:00:00Z") == 0
         AND record::exists($kept) AND fn::essai_echeancier() AND $claimed.ok
         AND fn::mail_queue_claim({ node: "n1", limit: 10 }).data.items.recipient CONTAINS $r;
 };
@@ -542,7 +544,7 @@ RETURN array::len(fn::essai_evenements("mail.submission.failed")) == 3 AND array
         AND fn::mail_absent().valid AND fn::mail_absent().value IS NONE
         AND fn::mail_queue_dsn_owe([]) == [] AND fn::mail_queue_dsn_owe([{ submission: 1, action: "delayed", recipient: "c" }]) == [{ submission: 1, action: "delayed", recipient: "c" }]
         AND fn::mail_queue_worker_writer()
-        AND fn::mail_queue_due_read($now, 3, []).rows.all(|$d| $d.domain != "bouchon.test") AND array::len(fn::mail_queue_due_read($now, 3, ["bouchon.test"]).rows) <= 3;
+        AND fn::mail_queue_due_read($now, 3, []).all(|$d| $d.domain != "bouchon.test") AND array::len(fn::mail_queue_due_read($now, 3, ["bouchon.test"])) <= 3;
 };
 
 -- test: règles internes : un titulaire n'écrit pas en compte de service

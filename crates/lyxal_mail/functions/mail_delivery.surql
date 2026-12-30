@@ -483,7 +483,7 @@ DEFINE FUNCTION OVERWRITE fn::mail_delivery_inscribe($account: record<mail_accou
     LET $modseq = fn::mail_modseq_next($account);
     LET $created = (CREATE ONLY fn::mail_message_key($target.mailbox, $box.uid_next) CONTENT {
         tenant: $owner.tenant, account: $account, owner: $owner.identity, mailbox: $target.mailbox, content: $content.id, protection: $content.protection,
-        origin: "delivery", reception: $item.reception,
+        origin: "delivery", reception: $item.reception, email_id: <string> rand::uuid::v7(),
         uid: $box.uid_next, modseq: $modseq, create_modseq: $modseq, thread: $thread.thread, thread_orphan: $thread.orphan,
         received_at: $item.received_at, sent_at: $item.envelope.date, sent_offset: IF $item.envelope.date IS NONE { NONE } ELSE { $item.sent_offset }, size: $content.size,
         seen: $target.seen, answered: $target.answered, flagged: $target.flagged, deleted: $target.deleted, draft: $target.draft, keywords: $target.keywords,

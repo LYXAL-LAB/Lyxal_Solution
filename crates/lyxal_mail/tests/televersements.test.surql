@@ -249,6 +249,8 @@
     LET $marie = fn::essai_id("marie");
     LET $object = fn::essai_fiche(fn::essai_televerse($marie, 5)).object;
     fn::mail_account_delete({ account: $marie });
+    LET $turn = type::record("mail_upload_account", record::id(type::record($marie)));
+    LET $before_purge = record::exists($turn);
     LET $steps = array::map(<array> (0..12), |$i| fn::mail_account_purge_step({}).data.done);
-    RETURN array::last($steps) AND (SELECT VALUE state FROM ONLY $object) == "deleted" AND (SELECT VALUE id FROM mail_upload WHERE account = type::record($marie)) == [];
+    RETURN array::last($steps) AND $before_purge AND !record::exists($turn) AND (SELECT VALUE state FROM ONLY $object) == "deleted" AND (SELECT VALUE id FROM mail_upload WHERE account = type::record($marie)) == [];
 };

@@ -1,9 +1,9 @@
 -- lyxal-test: assertions
--- Plages d'identifiants (décision P1) : identifiants ordonnés des messages et vue par date,
+-- Plages (décision P1) : identifiants ordonnés des messages, clés des lectures par date,
 -- pages par UID et par date lues par plages bornées (trous d'UID, dates éloignées, égalités),
 -- isolement par les permissions des tables (autre membre, autre organisation, administrateur,
 -- session issue d'une clé d'API ou d'un mot de passe d'application révoqué : décision P5),
--- vue par date fermée à l'écriture directe, gardes de l'identifiant.
+-- clés de date jamais choisies par l'appelant, gardes de l'identifiant.
 --
 -- identité admin: { "id": "auth_session:admin", "pv": 1, "permissions": ["mail.domain.manage", "mail.mailbox.access", "auth.member.read", "auth.organization.settings.manage"] }
 -- identité jean: { "id": "auth_session:jean", "pv": 1, "permissions": ["mail.mailbox.access"] }
@@ -102,15 +102,16 @@ UPDATE passe:ids SET m1 = <string> fn::essai_message(fn::essai_id("jean"), fn::e
     fn::mail_message_expunge({ mailbox: $inbox, messages: array::slice($more, 1, 7) });
 };
 
--- test: identifiants ordonnés : <clé du dossier>_<10^10 + UID> ; vue par date tenue (une fiche par message, retirée avec lui)
+-- test: identifiants ordonnés : <clé du dossier>_<10^10 + UID> ; clés de date calculées, seules à suivre \Deleted
 {
     LET $inbox = type::record(fn::essai_id("jean_inbox"));
     LET $ids = (SELECT VALUE id FROM mail_message WHERE mailbox = $inbox ORDER BY uid);
     LET $uids = (SELECT VALUE uid FROM mail_message WHERE mailbox = $inbox ORDER BY uid);
     RETURN $ids == $uids.map(|$u| fn::mail_message_key($inbox, $u))
         AND $uids == [1, 2, 9, 10, 11, 12, 13, 14]
-        AND (SELECT VALUE message FROM mail_message_date WHERE mailbox = $inbox).sort() == $ids.sort()
-        AND count(SELECT id FROM mail_message_date) == count(SELECT id FROM mail_message) + count(SELECT id FROM mail_message WHERE deleted = false);
+        AND (SELECT mailbox, account, received_at, uid, email_id, deleted, mailbox_order, account_order FROM mail_message).all(|$m|
+            $m.mailbox_order == fn::mail_message_date_key_text($m.mailbox, $m.received_at, $m.uid)
+            AND $m.account_order == IF $m.deleted { NONE } ELSE { fn::mail_account_date_key_text($m.account, $m.received_at, $m.email_id) });
 };
 
 -- test: pages par UID à travers le trou des effacements : sans doublon ni manque, curseur
@@ -139,15 +140,17 @@ UPDATE passe:ids SET m1 = <string> fn::essai_message(fn::essai_id("jean"), fn::e
         AND fn::mail_message_list({ mailbox: $inbox, limit: 50 }).data.items.id == $all;
 };
 
--- test: un autre membre ne lit rien de la boîte de jean par une plage d'identifiants, ni dans la vue par date, ni par les pages internes
+-- test: un autre membre ne lit rien de la boîte de jean par une plage d'identifiants, ni par date, ni par les pages internes
 -- en tant que: marie
 {
     LET $inbox = type::record(fn::essai_id("jean_inbox"));
     RETURN (SELECT * FROM type::record("mail_message", fn::mail_message_key_text($inbox, 0)..fn::mail_message_key_text($inbox, 4294967296))) == []
-        AND (SELECT * FROM type::record("mail_message_date", fn::mail_message_date_key_text($inbox, 0, 0)..fn::mail_message_date_key_text($inbox, 99999999999999999, 0))) == []
-        AND (SELECT * FROM mail_message_date).all(|$d| $d.account == type::record(fn::essai_id("marie")))
+        AND (SELECT * FROM mail_message WITH INDEX mail_message_mailbox_order WHERE mailbox_order > "" AND mailbox_order < "~").all(|$m| $m.account == type::record(fn::essai_id("marie")))
+        AND (SELECT * FROM mail_message WITH INDEX mail_message_account_order WHERE account_order > "" AND account_order < "~").all(|$m| $m.account == type::record(fn::essai_id("marie")))
+        AND fn::mail_query_page(type::record(fn::essai_id("jean")), NONE, NONE, 10, false).rows == []
+        AND fn::mail_query_page(type::record(fn::essai_id("jean")), $inbox, NONE, 10, true).rows == []
         AND fn::mail_message_uid_page($inbox, 1, 100, 10, "full") == []
-        AND fn::mail_message_date_page({ id: $inbox, total: 8, received_min: d"2020-01-01T00:00:00Z", received_max: d"2027-01-01T00:00:00Z" }, NONE, 10) == []
+        AND fn::mail_message_date_page($inbox, NONE, 10) == []
         AND (SELECT * FROM ONLY fn::mail_message_key($inbox, 1)) IS NONE
         AND fn::mail_message_list({ mailbox: fn::essai_id("jean_inbox") }).error.code == "MAIL_MAILBOX_NOT_FOUND";
 };
@@ -155,21 +158,94 @@ UPDATE passe:ids SET m1 = <string> fn::essai_message(fn::essai_id("jean"), fn::e
 -- test: un administrateur d'une autre organisation non plus, ni l'administrateur d'Alpha (décision M11)
 -- en tant que: autre
 RETURN (SELECT * FROM type::record("mail_message", fn::mail_message_key_text(type::record(fn::essai_id("jean_inbox")), 0)..fn::mail_message_key_text(type::record(fn::essai_id("jean_inbox")), 4294967296))) == []
-    AND count(SELECT id FROM mail_message_date) == 0;
+    AND fn::mail_message_date_page(type::record(fn::essai_id("jean_inbox")), NONE, 10) == [] AND fn::mail_query_page(type::record(fn::essai_id("jean")), NONE, NONE, 10, false).rows == [];
 
 -- test: … ni l'administrateur d'Alpha
 -- en tant que: admin
 RETURN (SELECT * FROM type::record("mail_message", fn::mail_message_key_text(type::record(fn::essai_id("jean_inbox")), 0)..fn::mail_message_key_text(type::record(fn::essai_id("jean_inbox")), 4294967296))) == []
-    AND count(SELECT id FROM mail_message_date) == 0;
+    AND fn::mail_message_date_page(type::record(fn::essai_id("jean_inbox")), NONE, 10) == [] AND fn::mail_query_page(type::record(fn::essai_id("jean")), NONE, NONE, 10, false).rows == [];
 
--- test: la vue par date ne s'écrit pas directement, même par le titulaire
+-- test: les clés de date ne se choisissent pas : une valeur donnée par le titulaire est remplacée
 -- en tant que: jean
 {
-    LET $inbox = type::record(fn::essai_id("jean_inbox"));
-    LET $row = (SELECT * FROM mail_message_date WHERE mailbox = $inbox LIMIT 1)[0];
-    RETURN array::len(UPDATE $row.id SET uid = 99) == 0 AND array::len(DELETE $row.id RETURN BEFORE) == 0
-        AND array::len(CREATE type::record("mail_message_date", fn::mail_message_date_key_text($inbox, 0, 1)) CONTENT { tenant: auth_organization:alpha, account: type::record(fn::essai_id("jean")), mailbox: $inbox, message: $row.message, received_at: d"1970-01-01T00:00:00Z", uid: 1 }) == 0
-        AND count(SELECT id FROM mail_message_date WHERE mailbox = $inbox) == 8;
+    LET $m1 = type::record(fn::essai_id("m1"));
+    LET $keys = (SELECT mailbox_order, account_order FROM ONLY $m1);
+    LET $other = string::concat(<string> record::id(type::record(fn::essai_id("marie"))), "_1_x");
+    UPDATE $m1 SET mailbox_order = $other, account_order = $other;
+    RETURN (SELECT mailbox_order, account_order FROM ONLY $m1) == $keys;
+};
+
+-- préparation: dates mêlées : 300 messages de marie inscrits dans un ordre sans rapport avec leur date, dont des dates égales et un très ancien
+{
+    LET $content = <string> (SELECT VALUE content FROM ONLY type::record(fn::essai_id("m2")));
+    LET $row = (SELECT * OMIT id, email_id FROM ONLY type::record(fn::essai_id("m2")));
+    LET $inbox = $row.mailbox;
+    FOR $n IN 0..300 {
+        LET $uid = (SELECT VALUE uid_next FROM ONLY $inbox);
+        LET $modseq = (SELECT VALUE modseq FROM ONLY $row.account) + 1;
+        CREATE fn::mail_message_key($inbox, $uid) CONTENT object::extend($row, {
+            email_id: <string> rand::uuid::v7(), uid: $uid, modseq: $modseq, create_modseq: $modseq, visible_modseq: $modseq, deleted: $n % 10 = 0,
+            received_at: IF $n = 7 { d"1970-01-01T00:00:00Z" } ELSE { d"2026-01-01T00:00:00Z" + duration::from_mins(($n * 7919) % 211) }
+        }) RETURN NONE;
+    };
+};
+
+-- test: dates mêlées : pages du dossier et du compte égales à un tri complet, à toute taille (LIMIT sans ORDER BY)
+{
+    LET $marie = type::record(fn::essai_id("marie"));
+    LET $inbox = type::record(fn::essai_id("marie_inbox"));
+    LET $box = (SELECT VALUE record::id(id) FROM mail_message WHERE mailbox = $inbox ORDER BY received_at DESC, uid DESC);
+    LET $all = (SELECT VALUE record::id(id) FROM mail_message WHERE account = $marie AND deleted = false ORDER BY received_at DESC, email_id ASC);
+    LET $walk = |$box: any, $size: int| array::fold(<array> (0..60), { uids: [], next: NONE, done: false }, |$acc, $i| {
+        IF $acc.done { RETURN $acc; };
+        LET $page = fn::mail_query_page($marie, $box, $acc.next, $size, $i % 2 = 0);
+        RETURN { uids: $acc.uids + $page.rows.uid, next: $page.next, done: $page.next IS NONE };
+    });
+    LET $by_date = array::fold(<array> (0..60), [], |$acc, $i| $acc + fn::mail_message_date_page($inbox, IF $i = 0 { NONE } ELSE { array::last($acc).{ received_at, id } }, 7));
+    RETURN array::len($box) == 301 AND array::len($all) == 271
+        AND array::all([7, 50, 1000], |$size| {
+            LET $in_box = $walk($inbox, $size);
+            LET $in_all = $walk(NONE, $size);
+            RETURN $in_box.uids == $box AND $in_all.uids == $all;
+        })
+        AND $by_date.map(|$m| <string> record::id($m.id)) == $box.map(|$k| <string> $k);
+};
+
+-- test: isolement sous la session système : comptes et dossiers aux clés voisines (préfixe commun, suite de l'autre), bornes comprises
+{
+    -- Clés rangées telles quelles, sans passer par les gardes : ni écriture d'un vrai message, ni clé tirée au hasard
+    LET $near = [mail_account:z, mail_account:z0, mail_account:z_1, mail_account:zz, mail_account:⟨z_499999999999999999⟩];
+    LET $boxes = [mail_mailbox:z, mail_mailbox:z0, mail_mailbox:z_1, mail_mailbox:zz, mail_mailbox:⟨z_499999999999999999⟩];
+    DEFINE TABLE voisin SCHEMALESS;
+    FOR $i IN 0..5 {
+        FOR $at IN [d"1970-01-01T00:00:00Z", d"2026-01-01T00:00:00Z", d"9999-12-31T23:59:59Z"] {
+            CREATE voisin CONTENT { account: $near[$i], mailbox: $boxes[$i], a: fn::mail_account_date_key_text($near[$i], $at, "e"), b: fn::mail_message_date_key_text($boxes[$i], $at, 1) };
+        };
+    };
+    -- Bornes de fn::mail_query_page et contrôle du propriétaire de fn::mail_query_rows
+    LET $seen = array::map(<array> (0..5), |$i| {
+        LET $a = $near[$i];
+        LET $b = $boxes[$i];
+        LET $pa = string::concat(<string> record::id($a), "_");
+        LET $pb = string::concat(<string> record::id($b), "_");
+        RETURN array::len(SELECT * FROM voisin WHERE a > $pa AND a < string::concat($pa, "~") AND account = $a) == 3
+            AND array::len(SELECT * FROM voisin WHERE b > $pb AND b < string::concat($pb, "~") AND mailbox = $b) == 3;
+    });
+    REMOVE TABLE voisin;
+    RETURN array::all($seen, |$ok| $ok);
+};
+
+-- test: isolement sous la session système : le dossier d'un autre compte, ou les bornes d'un autre, ne rendent rien
+{
+    LET $jean = type::record(fn::essai_id("jean"));
+    LET $marie = type::record(fn::essai_id("marie"));
+    LET $box = type::record(fn::essai_id("marie_inbox"));
+    LET $rank = array::last(fn::mail_query_page($marie, $box, NONE, 2, false).rows).rank;
+    RETURN fn::mail_query_page($jean, $box, NONE, 1000, false).rows == []
+        AND array::sort::asc(fn::mail_query_rows($jean, NONE, "", "~", 1000, false).email_id) == array::sort::asc(SELECT VALUE email_id FROM mail_message WHERE account = $jean AND deleted = false)
+        AND fn::mail_query_rows($jean, type::record(fn::essai_id("jean_inbox")), "", "~", 1000, true).all(|$m| $m.mailbox == type::record(fn::essai_id("jean_inbox")))
+        AND fn::mail_query_page($jean, NONE, $rank, 10, false).next == "invalid" AND fn::mail_query_page($jean, type::record(fn::essai_id("jean_inbox")), $rank, 10, false).next == "invalid"
+        AND fn::mail_query_ranks($jean, $box, [{ email_id: "x", uid: 1, received_at: d"1970-01-01T00:00:00Z" }]) == [{ id: "x", rank: 0 }];
 };
 
 -- test: écriture directe : un message s'inscrit sous son identifiant ordonné seulement
@@ -177,7 +253,7 @@ RETURN (SELECT * FROM type::record("mail_message", fn::mail_message_key_text(typ
 -- attendu-erreur: MAIL_WRITE_FORBIDDEN
 CREATE fn::mail_message_key(type::record(fn::essai_id("jean_inbox")), 500) CONTENT {
     tenant: auth_organization:alpha, account: type::record(fn::essai_id("jean")), mailbox: type::record(fn::essai_id("jean_inbox")),
-    content: (SELECT VALUE content FROM ONLY type::record(fn::essai_id("m1"))), origin: "append", uid: 501, modseq: 1000, create_modseq: 1000, thread: "t", received_at: time::now(), size: 100
+    content: (SELECT VALUE content FROM ONLY type::record(fn::essai_id("m1"))), origin: "append", uid: 501, modseq: 1000, create_modseq: 1000, email_id: <string> rand::uuid::v7(), thread: "t", received_at: time::now(), size: 100
 };
 
 -- test: écriture directe : l'UID d'un message ne change pas (partie de son identifiant)
@@ -185,17 +261,15 @@ CREATE fn::mail_message_key(type::record(fn::essai_id("jean_inbox")), 500) CONTE
 -- attendu-erreur: MAIL_WRITE_FORBIDDEN
 UPDATE type::record(fn::essai_id("m1")) SET uid = 600, modseq = 2000;
 
--- test: compteurs égaux au contenu réel après déplacements et effacements ; date bornes du dossier
+-- test: compteurs égaux au contenu réel après déplacements et effacements 
 {
-    LET $inbox = type::record(fn::essai_id("jean_inbox"));
-    LET $box = (SELECT received_min, received_max FROM ONLY $inbox);
-    RETURN fn::essai_coherent(fn::essai_id("jean")) AND $box.received_min <= d"2025-08-05T00:00:00Z" AND $box.received_max >= d"2026-01-01T00:00:00Z";
+    RETURN fn::essai_coherent(fn::essai_id("jean"));
 };
 
--- test: règle de lecture par fiche : même texte sur les cinq tables (messages, vue par date, pierres tombales, dossiers, abonnements)
+-- test: règle de lecture par fiche : même texte sur les quatre tables (messages, pierres tombales, dossiers, abonnements)
 {
     LET $rule = |$table| string::split(string::split((INFO FOR DB).tables[$table], "FOR select WHERE ")[1], ", FOR ")[0];
-    RETURN $rule("mail_message") == $rule("mail_message_date") AND $rule("mail_message") == $rule("mail_tombstone")
+    RETURN $rule("mail_message") == $rule("mail_tombstone")
         AND $rule("mail_message") == $rule("mail_mailbox") AND $rule("mail_message") == $rule("mail_subscription")
         AND string::contains($rule("mail_message"), "owner");
 };
@@ -203,24 +277,21 @@ UPDATE type::record(fn::essai_id("m1")) SET uid = 600, modseq = 2000;
 -- test: règle de lecture par fiche : le titulaire lit ses fiches, jamais celles d'une autre boîte ni d'une autre organisation
 -- en tant que: jean
 RETURN count(SELECT id FROM mail_message) == count(SELECT id FROM mail_message WHERE owner = auth_identity:jean) AND count(SELECT id FROM mail_message) > 0
-    AND count(SELECT id FROM mail_message_date) == count(SELECT id FROM mail_message) + count(SELECT id FROM mail_message WHERE deleted = false)
     AND count(SELECT id FROM mail_tombstone) == count(SELECT id FROM mail_tombstone WHERE owner = auth_identity:jean) AND count(SELECT id FROM mail_tombstone) > 0;
 
 -- test: contrôle par fiche : aucune permission du courrier n'exige de niveau d'assurance ; titulaire recopié sur chaque fiche
 RETURN (SELECT VALUE min_aal FROM auth_permission WHERE module = "lyxal_mail").all(|$a| $a IS NONE OR $a <= 1)
     AND count(SELECT id FROM mail_message WHERE owner IS NONE) == 0
     AND count(SELECT id FROM mail_tombstone WHERE owner IS NONE) == 0
-    AND count(SELECT id FROM mail_message_date WHERE owner IS NONE) == 0
     AND count(SELECT id FROM mail_message WHERE owner != account.identity) == 0;
 
 -- test: contrôle par fiche : le compte de service voit toute fiche
 -- en tant que: worker
-RETURN count(SELECT id FROM mail_message) + count(SELECT id FROM mail_message WHERE deleted = false) == count(SELECT id FROM mail_message_date)
-    AND count(SELECT id FROM mail_message WHERE owner = auth_identity:marie) > 0 AND count(SELECT id FROM mail_message WHERE owner = auth_identity:jean) > 0;
+RETURN count(SELECT id FROM mail_message WHERE owner = auth_identity:marie) > 0 AND count(SELECT id FROM mail_message WHERE owner = auth_identity:jean) > 0;
 
 -- test: contrôle par fiche : l'administrateur d'Alpha ne lit jamais le contenu d'une boîte (décision M11)
 -- en tant que: admin
-RETURN count(SELECT id FROM mail_message) == 0 AND count(SELECT id FROM mail_message_date) == 0 AND count(SELECT id FROM mail_tombstone) == 0;
+RETURN count(SELECT id FROM mail_message) == 0 AND count(SELECT id FROM mail_tombstone) == 0;
 
 -- préparation: compte de jean désactivé par l'administration
 -- en tant que: admin
@@ -241,7 +312,7 @@ UPDATE auth_session:marie SET state = "revoked", revoked_at = time::now(), revok
 
 -- test: session révoquée : plus aucune fiche lue, même directement
 -- en tant que: marie
-RETURN count(SELECT id FROM mail_message) == 0 AND count(SELECT id FROM mail_message_date) == 0 AND count(SELECT id FROM mail_tombstone) == 0;
+RETURN count(SELECT id FROM mail_message) == 0 AND count(SELECT id FROM mail_tombstone) == 0;
 
 -- préparation: jean retiré de l'organisation Alpha (la version de ses droits augmente : son jeton est périmé)
 DELETE auth_member_of WHERE in = auth_identity:jean AND out = auth_organization:alpha;
@@ -252,7 +323,7 @@ RETURN (SELECT VALUE permissions_version FROM ONLY auth_identity:jean) > 1
     AND fn::mail_message_list({ mailbox: fn::essai_id("jean_inbox") }).error.code == "MAIL_MAILBOX_NOT_FOUND"
     AND fn::mail_message_get({ message: fn::essai_id("m1") }).error.code == "MAIL_MESSAGE_NOT_FOUND"
     AND count(SELECT id FROM type::record("mail_message", fn::mail_message_key_text(type::record(fn::essai_id("jean_inbox")), 0)..fn::mail_message_key_text(type::record(fn::essai_id("jean_inbox")), 4294967296))) == 0
-    AND count(SELECT id FROM mail_message) == 0 AND count(SELECT id FROM mail_message_date) == 0 AND count(SELECT id FROM mail_tombstone) == 0;
+    AND count(SELECT id FROM mail_message) == 0 AND count(SELECT id FROM mail_tombstone) == 0;
 
 -- préparation: clé d'API et mot de passe d'application de marie, une session issue de chacun (décision P5)
 {
@@ -264,13 +335,11 @@ RETURN (SELECT VALUE permissions_version FROM ONLY auth_identity:jean) > 1
 
 -- test: session issue d'une clé d'API : la titulaire lit ses fiches directement
 -- en tant que: marie_cle
-RETURN count(SELECT id FROM mail_message) > 0 AND count(SELECT id FROM mail_message) == count(SELECT id FROM mail_message WHERE owner = auth_identity:marie)
-    AND count(SELECT id FROM mail_message_date) == count(SELECT id FROM mail_message) + count(SELECT id FROM mail_message WHERE deleted = false);
+RETURN count(SELECT id FROM mail_message) > 0 AND count(SELECT id FROM mail_message) == count(SELECT id FROM mail_message WHERE owner = auth_identity:marie);
 
 -- test: session issue d'un mot de passe d'application : la titulaire lit ses fiches directement
 -- en tant que: marie_app
-RETURN count(SELECT id FROM mail_message) > 0 AND count(SELECT id FROM mail_message) == count(SELECT id FROM mail_message WHERE owner = auth_identity:marie)
-    AND count(SELECT id FROM mail_message_date) == count(SELECT id FROM mail_message) + count(SELECT id FROM mail_message WHERE deleted = false);
+RETURN count(SELECT id FROM mail_message) > 0 AND count(SELECT id FROM mail_message) == count(SELECT id FROM mail_message WHERE owner = auth_identity:marie);
 
 -- préparation: clé d'API et mot de passe d'application de marie révoqués
 {
@@ -280,8 +349,8 @@ RETURN count(SELECT id FROM mail_message) > 0 AND count(SELECT id FROM mail_mess
 
 -- test: clé d'API révoquée : le même jeton ne lit plus aucune fiche, même directement
 -- en tant que: marie_cle
-RETURN count(SELECT id FROM mail_message) == 0 AND count(SELECT id FROM mail_message_date) == 0 AND count(SELECT id FROM mail_tombstone) == 0;
+RETURN count(SELECT id FROM mail_message) == 0 AND count(SELECT id FROM mail_tombstone) == 0;
 
 -- test: mot de passe d'application révoqué : le même jeton ne lit plus aucune fiche, même directement
 -- en tant que: marie_app
-RETURN count(SELECT id FROM mail_message) == 0 AND count(SELECT id FROM mail_message_date) == 0 AND count(SELECT id FROM mail_tombstone) == 0;
+RETURN count(SELECT id FROM mail_message) == 0 AND count(SELECT id FROM mail_tombstone) == 0;

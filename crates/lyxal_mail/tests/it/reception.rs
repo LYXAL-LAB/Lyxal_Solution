@@ -92,7 +92,7 @@ async fn coherent(bench: &Bench, account: &str) -> bool {
             "{{
                 LET $id = {account};
                 LET $boxes = (SELECT id, total, size, uid_next FROM mail_mailbox WHERE account = $id);
-                LET $messages = (SELECT mailbox, size, uid, modseq, deleted FROM mail_message WHERE account = $id);
+                LET $messages = (SELECT mailbox, size, uid, modseq, deleted, received_at, email_id, mailbox_order, account_order FROM mail_message WHERE account = $id);
                 LET $owner = (SELECT message_count, used_bytes, modseq FROM ONLY $id);
                 RETURN $boxes.all(|$b| {{
                     LET $mine = $messages.filter(|$m| $m.mailbox = $b.id);
@@ -101,8 +101,8 @@ async fn coherent(bench: &Bench, account: &str) -> bool {
                 }}) AND $owner.message_count == array::len($messages) AND $owner.used_bytes == math::sum($messages.map(|$m| $m.size))
                     AND array::len(array::distinct($messages.modseq)) == array::len($messages)
                     AND $messages.all(|$m| $m.modseq <= $owner.modseq)
-                    AND array::len(SELECT VALUE id FROM mail_message_date WHERE account = $id AND mailbox IS NOT NONE) == array::len($messages)
-                    AND array::len(SELECT VALUE id FROM mail_message_date WHERE account = $id AND mailbox IS NONE) == array::len($messages.filter(|$m| !$m.deleted));
+                    AND $messages.all(|$m| $m.mailbox_order == fn::mail_message_date_key_text($m.mailbox, $m.received_at, $m.uid)
+                        AND $m.account_order == IF $m.deleted {{ NONE }} ELSE {{ fn::mail_account_date_key_text($id, $m.received_at, $m.email_id) }});
             }}"
         ))
         .await

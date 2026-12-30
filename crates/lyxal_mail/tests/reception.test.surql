@@ -429,7 +429,7 @@ RETURN (SELECT VALUE [origin, reception] FROM ONLY passe:append) == ["append", N
     CREATE fn::mail_message_key($source.mailbox, 5000) CONTENT {
         tenant: $source.tenant, account: $source.account, owner: $source.owner, mailbox: $source.mailbox, content: $source.content, origin: "delivery",
         reception: { spf: "pass", dkim: "pass", dmarc: "pass", iprev: "pass", antivirus: "clean", spam: { verdict: "not_scanned" }, tls: true },
-        uid: 5000, modseq: 100000, create_modseq: 100000, thread: "t", received_at: time::now(), size: $source.size
+        uid: 5000, modseq: 100000, create_modseq: 100000, email_id: "e", thread: "t", received_at: time::now(), size: $source.size
     };
 };
 
@@ -440,7 +440,7 @@ RETURN (SELECT VALUE [origin, reception] FROM ONLY passe:append) == ["append", N
     CREATE fn::mail_message_key($source.mailbox, 5000) CONTENT {
         tenant: $source.tenant, account: $source.account, owner: $source.owner, mailbox: $source.mailbox, content: $source.content, origin: "append",
         reception: { spf: "pass", dkim: "pass", dmarc: "pass", iprev: "pass", antivirus: "clean", spam: { verdict: "not_scanned" }, tls: true },
-        uid: 5000, modseq: 100000, create_modseq: 100000, thread: "t", received_at: time::now(), size: $source.size
+        uid: 5000, modseq: 100000, create_modseq: 100000, email_id: "e", thread: "t", received_at: time::now(), size: $source.size
     };
 };
 
@@ -451,7 +451,7 @@ RETURN (SELECT VALUE [origin, reception] FROM ONLY passe:append) == ["append", N
     LET $source = (SELECT * FROM ONLY mail_message WHERE account = type::record(fn::essai_id("jean")) AND mailbox = type::record(fn::essai_id("jean_inbox")) LIMIT 1);
     CREATE fn::mail_message_key($source.mailbox, 5000) CONTENT {
         tenant: $source.tenant, account: $source.account, owner: $source.owner, mailbox: $source.mailbox, content: $source.content, origin: "delivery",
-        uid: 5000, modseq: 100000, create_modseq: 100000, thread: "t", received_at: time::now(), size: $source.size
+        uid: 5000, modseq: 100000, create_modseq: 100000, email_id: "e", thread: "t", received_at: time::now(), size: $source.size
     };
 };
 

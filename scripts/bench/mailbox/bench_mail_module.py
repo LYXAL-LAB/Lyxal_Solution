@@ -63,6 +63,12 @@ Le tri et le calcul des fils eux-mêmes sont faits en Rust : mesurés par les es
 `measure_sort_of_200_000_messages` (`lyxal_mail`) et `measure_threads_of_100_000_messages`
 (`lyxal_mail_proto`).
 
+Avec `--moves` : déplacement et effacement de 100 messages (`fn::mail_message_move`,
+`fn::mail_message_expunge` sans et avec `\\Deleted` posé), sous une session de membre, dans la base
+complète de l'hôte `lyxal-groupware` (tous les modules de son `build.rs`) puis dans celle du module
+seul : le coût d'un `DELETE` de SurrealDB croît avec le nombre de tables de la base et dépend du
+moteur de disque (`ROADMAP.md` du module, « Suppressions lentes de SurrealDB »).
+
 Seuils de la décision C5 (lot 0) : page et synchronisation en moins de 100 ms, changement de
 drapeau en moins de 20 ms, remise d'au moins 300 messages par seconde. Objectifs du lot 8 (§20) :
 `SELECT` de 100 000 messages ≤ 1,5 s, drapeaux de 100 000 messages ≤ 10 s, `UID STORE` ≤ 30 ms
@@ -76,7 +82,10 @@ Usage :
         --data-dir /chemin/vide --out resultats.json
     python3 -I scripts/bench/mailbox/bench_mail_module.py --messages 100000 --sort-thread --repeat 3 --out resultats.json
 
-Binaire : `${LYXAL_SURREAL_BIN:-surreal}` (3.3.4). Moteur en mémoire, ou RocksDB (`--engine`).
+    python3 -I scripts/bench/mailbox/bench_mail_module.py --messages 2000 --moves --engine rocksdb \\
+        --data-dir /chemin/vide --out resultats.json
+
+Binaire : `${LYXAL_SURREAL_BIN:-surreal}` (3.3.4). Moteur en mémoire, RocksDB ou SurrealKV (`--engine`).
 """
 
 import argparse
@@ -88,6 +97,7 @@ import json
 import os
 import platform
 import random
+import re
 import statistics
 import subprocess
 import sys
@@ -169,7 +179,7 @@ FAST_LOAD = """FOR $c IN {ids} {{
     LET $box = (SELECT uid_next FROM ONLY {inbox});
     LET $m = (SELECT VALUE modseq FROM ONLY {account}) + 1;
     CREATE fn::mail_message_key({inbox}, $box.uid_next) CONTENT {{ tenant: auth_organization:alpha, account: {account}, owner: auth_identity:jean, mailbox: {inbox},
-        content: type::record($c), origin: "import", uid: $box.uid_next, modseq: $m, create_modseq: $m, thread: <string> rand::uuid::v7(),
+        content: type::record($c), origin: "import", uid: $box.uid_next, modseq: $m, create_modseq: $m, email_id: <string> rand::uuid::v7(), thread: <string> rand::uuid::v7(),
         received_at: time::now(), size: 4096, keywords: [], message_id: string::concat($c, "@banc.test"), base_subject: "Sujet",
         envelope: {{ subject: "Sujet", from: [{{ name: "Expéditeur", address: "exp@ailleurs.test" }}], to: [{{ address: "jean@bench.test" }}] }},
         structure: {{ type: "text/plain", size: 4096, lines: 80 }} }};
@@ -354,7 +364,7 @@ SORT_LOAD = """FOR $c IN {ids} {{
     LET $reply = $n > 1 AND $n % 2 = 0;
     LET $parent = string::concat("m", <string> ($n - 1 - ($n % 7)), "@banc.test");
     CREATE fn::mail_message_key({inbox}, $n) CONTENT {{ tenant: auth_organization:alpha, account: {account}, owner: auth_identity:jean, mailbox: {inbox},
-        content: type::record($c), origin: "import", uid: $n, modseq: $m, create_modseq: $m, thread: <string> rand::uuid::v7(),
+        content: type::record($c), origin: "import", uid: $n, modseq: $m, create_modseq: $m, email_id: <string> rand::uuid::v7(), thread: <string> rand::uuid::v7(),
         received_at: time::now(), sent_at: d"2026-01-01T00:00:00Z" + <duration> string::concat(<string> (($n * 7919) % 31536000), "s"),
         sent_offset: (($n % 5) - 2) * 60, size: 4096, keywords: [],
         message_id: string::concat("m", <string> $n, "@banc.test"), base_subject: string::concat("Sujet ", <string> ($n % 997)), subject_reply: $reply,
@@ -482,7 +492,7 @@ FT_LOAD = """FOR $c IN {ids} {{
     LET $box = (SELECT uid_next FROM ONLY {inbox});
     LET $m = (SELECT VALUE modseq FROM ONLY {account}) + 1;
     CREATE fn::mail_message_key({inbox}, $box.uid_next) CONTENT {{ tenant: auth_organization:alpha, account: {account}, owner: {owner}, mailbox: {inbox},
-        content: type::record($c), origin: "import", uid: $box.uid_next, modseq: $m, create_modseq: $m, thread: <string> rand::uuid::v7(),
+        content: type::record($c), origin: "import", uid: $box.uid_next, modseq: $m, create_modseq: $m, email_id: <string> rand::uuid::v7(), thread: <string> rand::uuid::v7(),
         received_at: time::now(), size: 4096, keywords: [], seen: $box.uid_next % 3 = 0, message_id: string::concat($c, "@banc.test"), base_subject: "Sujet",
         envelope: {{ subject: "Sujet", from: [{{ name: "Expéditeur", address: "exp@ailleurs.test" }}] }}, structure: {{ type: "text/plain", size: 4096, lines: 80 }} }};
 }};"""
@@ -497,11 +507,12 @@ RETURN { account: <string> $account, inbox: <string> (SELECT VALUE id FROM ONLY 
 
 
 class DiskServer(modules.core.SurrealServer):
-    """Serveur SurrealDB jetable sur RocksDB (dossier `path`), arrêtable et redémarrable."""
+    """Serveur SurrealDB jetable sur disque (RocksDB ou SurrealKV, dossier `path`), arrêtable et
+    redémarrable."""
 
-    def __init__(self, path):
+    def __init__(self, engine, path):
         super().__init__()
-        self.path = path
+        self.engine, self.path = engine, path
 
     def __enter__(self):
         return self.start()
@@ -510,7 +521,7 @@ class DiskServer(modules.core.SurrealServer):
         log = tempfile.TemporaryFile()
         self.process = subprocess.Popen(
             [modules.core.SURREAL, "start", "--log", "error", "--user", self.user, "--pass", self.password,
-             "--bind", f"127.0.0.1:{self.port}", f"rocksdb:{self.path}"], stdout=subprocess.DEVNULL, stderr=log)
+             "--bind", f"127.0.0.1:{self.port}", f"{self.engine}:{self.path}"], stdout=subprocess.DEVNULL, stderr=log)
         # Une grande base RocksDB peut mettre plusieurs minutes à rouvrir : sonde patiente
         deadline = time.monotonic() + 900
         while time.monotonic() < deadline and self.process.poll() is None:
@@ -523,12 +534,71 @@ class DiskServer(modules.core.SurrealServer):
                 return self
             time.sleep(1)
         log.seek(0)
-        raise RuntimeError("Serveur RocksDB non démarré : " + log.read().decode(errors="replace")[-2000:])
+        raise RuntimeError("Serveur sur disque non démarré : " + log.read().decode(errors="replace")[-2000:])
 
     def stop(self):
         self.process.terminate()
         self.process.wait(timeout=300)
         self.process = None
+
+
+class HostDatabase(modules.ModuleDatabase):
+    """Base de l'hôte `lyxal-groupware` : tous les modules de son `build.rs`, comme en service."""
+
+    def install(self):
+        listed = re.findall(r'\("(lyxal_\w+)", None\)', (ROOT / "apps/lyxal-groupware/build.rs").read_text())
+        original = modules.install_order
+
+        def order(name):
+            if name != self.module:
+                return original(name)
+            return list(dict.fromkeys(dependency for module in listed for dependency in original(module)))
+
+        modules.install_order = order
+        try:
+            super().install()
+        finally:
+            modules.install_order = original
+
+
+def moves(server, total, repetitions):
+    """100 messages déplacés, effacés, puis marqués \\Deleted et effacés, une transaction par appel."""
+    measures = {}
+    for kind, name in ((HostDatabase, "hote"), (modules.ModuleDatabase, "module")):
+        print(f"Déplacements, base {name}…", file=sys.stderr)
+        database = kind(server, "lyxal_mail", name, [])
+        database.install()
+        # Jeton de 15 minutes : redemandé avant chaque série
+        root = Client(server, database)
+
+        def member():
+            return Client(server, database, database.token({"id": "auth_session:jean", "pv": 1, "permissions": ["mail.mailbox.access"]}))
+
+        setup = root.sql(SETUP)[-1]["result"]
+        account, boxes = setup["account"], dict(setup["boxes"])
+        inbox, target = boxes["INBOX"], boxes["B1"]
+        load(root, account, inbox, total, True)
+        uids = lambda first: json.dumps(list(range(first, first + 100)))
+        series = {
+            "move_100": lambda i: f'RETURN fn::mail_message_move({{ mailbox: "{inbox}", uids: {uids(1 + 100 * i)}, target: "{target}" }});',
+            "expunge_100": lambda i: f'RETURN fn::mail_message_expunge({{ mailbox: "{target}", messages: (SELECT VALUE <string> id FROM mail_message WHERE mailbox = {target} LIMIT 100) }});',
+            "flag_deleted_100": lambda i: f'RETURN fn::mail_message_flags_set({{ mailbox: "{inbox}", uids: {uids(1 + 100 * (repetitions + i))}, add: ["$deleted"] }});',
+            "expunge_deleted_100": lambda i: f'RETURN fn::mail_message_expunge({{ mailbox: "{inbox}", uids: {uids(1 + 100 * (repetitions + i))} }});',
+        }
+        if total < 200 * repetitions:
+            raise SystemExit("--moves demande au moins 200 × --repeat messages")
+        measures[name] = {"tables": root.one("RETURN array::len(object::keys((INFO FOR DB).tables));")[0]}
+        for label, body in series.items():
+            measures[name][label] = repeat_fn(member(), body, repetitions)
+        measures[name]["left"] = root.one(f"RETURN array::len(SELECT VALUE id FROM mail_message WHERE account = {account});")[0]
+        measures[name]["one_delete"] = one_delete(root)
+    return measures
+
+
+def one_delete(root):
+    """Coût d'un `DELETE` nu : 20 fiches d'une table d'essai sans champ ni événement, retirées d'un coup."""
+    root.sql("DEFINE TABLE banc_nu SCHEMALESS; FOR $i IN 0..20 { CREATE type::record('banc_nu', $i); };")
+    return round(root.one("DELETE banc_nu;")[1] / 20, 2)
 
 
 def disk_mib(path):
@@ -776,18 +846,26 @@ def main():
     parser.add_argument("--words", type=int, default=250, help="mots tirés par message (index plein texte)")
     parser.add_argument("--sort-thread", action="store_true", help="mesures du sous-lot 9d seulement (SORT, THREAD, côté base)")
     parser.add_argument("--pop3", action="store_true", help="mesures du sous-lot 9e seulement (photographie de POP3, côté base)")
-    parser.add_argument("--engine", choices=["memory", "rocksdb"], default="memory")
-    parser.add_argument("--data-dir", type=Path, help="dossier de données vide ou absent (rocksdb)")
+    parser.add_argument("--moves", action="store_true", help="mesures du déplacement et de l'effacement seulement, base complète de l'hôte puis module seul")
+    parser.add_argument("--engine", choices=["memory", "rocksdb", "surrealkv"], default="memory")
+    parser.add_argument("--data-dir", type=Path, help="dossier de données vide ou absent (rocksdb, surrealkv)")
     parser.add_argument("--settle", type=int, default=60, help="secondes de repos après le redémarrage (rocksdb)")
     parser.add_argument("--out", type=Path)
     args = parser.parse_args()
-    if args.engine == "rocksdb" and (args.data_dir is None or (args.data_dir.exists() and any(args.data_dir.iterdir()))):
-        parser.error("--engine rocksdb exige --data-dir vide ou absent")
+    if args.engine != "memory" and (args.data_dir is None or (args.data_dir.exists() and any(args.data_dir.iterdir()))):
+        parser.error("--engine rocksdb ou surrealkv exige --data-dir vide ou absent")
     results = {"machine": {"platform": platform.platform(), "python": platform.python_version(), "cpus": os.cpu_count()},
                "messages": args.messages, "engine": args.engine, "measures": {}}
     measures = results["measures"]
-    server_context = DiskServer(args.data_dir) if args.engine == "rocksdb" else modules.core.SurrealServer()
+    server_context = DiskServer(args.engine, args.data_dir) if args.engine != "memory" else modules.core.SurrealServer()
     with server_context as server:
+        if args.moves:
+            results["moves"] = moves(server, args.messages, args.repeat)
+            text = json.dumps(results, indent=2, ensure_ascii=False)
+            if args.out:
+                args.out.write_text(text + "\n")
+            print(text)
+            return
         database = modules.ModuleDatabase(server, "lyxal_mail", "banc", [])
         database.install()
         member = database.token({"id": "auth_session:jean", "pv": 1, "permissions": ["mail.mailbox.access"]})
@@ -814,7 +892,7 @@ def main():
             return
         if args.fulltext_body or args.fulltext_only:
             results["fulltext"] = fulltext(server, database, root, jean, service, account, inbox, args)
-            if args.engine == "rocksdb":
+            if args.engine != "memory":
                 results["fulltext"]["disk_after_measures_mib"] = disk_mib(args.data_dir)
                 # Mesures gardées avant le redémarrage (une réouverture en échec ne les perd pas)
                 if args.out:
@@ -874,7 +952,7 @@ def main():
         consistent = root.one(f"""RETURN {{
             account: (SELECT VALUE message_count FROM ONLY {account}) == array::len(SELECT VALUE id FROM mail_message WHERE account = {account}),
             uids: array::len(SELECT VALUE id FROM mail_message WHERE mailbox = {inbox}) == array::len(array::distinct(SELECT VALUE uid FROM mail_message WHERE mailbox = {inbox})),
-            dates: count(SELECT id FROM mail_message_date WHERE mailbox IS NOT NONE) == count(SELECT id FROM mail_message)
+            dates: count(SELECT id FROM mail_message WHERE mailbox_order != fn::mail_message_date_key_text(mailbox, received_at, uid)) == 0
         }};""")[0]
         results["consistent"] = consistent
     for name, threshold in (("flag_member", THRESHOLDS["flag"]), ("page_first_member", THRESHOLDS["page"]),
