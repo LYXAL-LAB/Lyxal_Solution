@@ -62,6 +62,7 @@ fn calendars(store: &Arc<MemoryStore>) -> DavService {
     let store = store.clone();
     DavService {
         import: None,
+        feeds: None,
         store: Arc::new(move |_, _| store.clone()),
         segment: "calendars",
         permission: "mail.mailbox.access",
@@ -1320,6 +1321,7 @@ fn discovery_is_published_for_the_services_served() {
     assert_eq!(dav(&on, &[]), None);
     let contacts = DavService {
         import: None,
+        feeds: None,
         segment: "contacts",
         capabilities: &["addressbook"],
         ..calendars(&store)

@@ -65,6 +65,11 @@ DEFINE FIELD OVERWRITE reminders_allowed ON TABLE calendar_settings
     TYPE option<bool>
     COMMENT "Chaque membre peut allumer les rappels d'un agenda";
 
+DEFINE FIELD OVERWRITE feed_level ON TABLE calendar_settings
+    TYPE option<string>
+    ASSERT $value IS NONE OR $value IN ["none", "busy", "details"]
+    COMMENT "Ce que les adresses .ics laissent sortir : rien, occupé ou libre, les détails";
+
 DEFINE FIELD OVERWRITE created_at ON TABLE calendar_settings
     TYPE datetime
     DEFAULT time::now()

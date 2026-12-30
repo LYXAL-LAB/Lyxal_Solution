@@ -30,10 +30,8 @@ use crate::services::app_password::AppPasswordService;
 use crate::services::keys::SigningKeyService;
 use crate::services::mfa::{MfaActor, MfaService, PasskeyChallenge, PasskeyConfig};
 use crate::services::password::{PasswordCheck, PasswordPolicy, PasswordService};
-use crate::services::tokens::{
-    access_token, opaque_token, token_hash, token_slot, verify_access_token, IssuedTokens,
-    OpaqueToken,
-};
+use crate::services::session::SessionVerifier;
+use crate::services::tokens::{access_token, opaque_token, token_hash, IssuedTokens, OpaqueToken};
 use crate::store::AuthStore;
 
 /// Configuration du service.
@@ -149,6 +147,7 @@ pub struct AccessService<R: KeyResolver> {
     passwords: PasswordService<R>,
     mfa: MfaService<R>,
     app_passwords: AppPasswordService<R>,
+    sessions: SessionVerifier<R>,
     config: AccessConfig,
 }
 
@@ -188,8 +187,15 @@ impl<R: KeyResolver + 'static> AccessService<R> {
             config.namespace.clone(),
             config.database.clone(),
         );
+        let sessions = SessionVerifier::new(
+            store.clone(),
+            keys.clone(),
+            config.namespace.clone(),
+            config.database.clone(),
+        );
         Ok(Self {
             passwords: PasswordService::new(crypto.clone()),
+            sessions,
             mfa,
             app_passwords,
             store,
@@ -258,24 +264,12 @@ impl<R: KeyResolver + 'static> AccessService<R> {
     // Connexion et sessions
     // ------------------------------------------------------------------------------------------
 
-    /// Identifie l'appelant d'un jeton d'accès : signature et validité vérifiées avec la clé de
-    /// son emplacement, puis session contrôlée par la base (`fn::auth_session_check` : révocation,
-    /// expiration, sujet, version des droits).
+    /// Identifie l'appelant d'un jeton d'accès ([`SessionVerifier`]).
     pub async fn authenticate(
         &self,
         token: &SecretString,
     ) -> AuthResult<crate::models::SessionCaller> {
-        let slot = token_slot(token)?;
-        let key = self.keys.verification_key(&slot).await?;
-        let claims =
-            verify_access_token(&key, token, &self.config.namespace, &self.config.database)?;
-        Ok(self
-            .store
-            .session_check(crate::models::SessionCheckParams {
-                session: claims.session,
-                pv: claims.pv,
-            })
-            .await?)
+        self.sessions.authenticate(token).await
     }
 
     /// Connexion par mot de passe : verrouillage contrôlé, échec compté (identifiant inconnu

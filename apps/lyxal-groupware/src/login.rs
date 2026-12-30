@@ -24,10 +24,10 @@
 use crate::config::{GroupwareConfig, ENV_PREFIX};
 use crate::error::GroupwareError;
 use async_trait::async_trait;
-use lyxal_auth::models::{ClientInfo, SessionIssued};
+use lyxal_auth::models::{ClientInfo, SessionCaller, SessionIssued};
 use lyxal_auth::{
     AppPasswordAttempt, AppPasswordLogin, AppPasswordService, AppProtocol, AuthError, AuthStore,
-    SigningKeyService,
+    SessionVerifier, SigningKeyService,
 };
 use lyxal_crypto::{SecretString, StaticKeyResolver};
 use lyxal_host::database::Database;
@@ -50,6 +50,7 @@ type Service = AppPasswordService<StaticKeyResolver>;
 #[derive(Clone)]
 pub struct AppLogins {
     service: Arc<Service>,
+    sessions: Arc<SessionVerifier<StaticKeyResolver>>,
     persons: PersonSessions,
 }
 
@@ -73,22 +74,44 @@ pub fn app_logins(
         .ok_or(GroupwareError::ApplicationKeyMissing)?;
     let store = AuthStore::new(database.clone());
     let keys = Arc::new(SigningKeyService::new(store.clone(), crypto));
-    let service = Arc::new(AppPasswordService::new(
-        store,
-        keys,
-        config.database.namespace.clone(),
-        config.database.database.clone(),
-    ));
+    let namespace = &config.database.namespace;
+    let name = &config.database.database;
+    let sessions =
+        SessionVerifier::new(store.clone(), keys.clone(), namespace.clone(), name.clone());
+    let service = AppPasswordService::new(store, keys, namespace.clone(), name.clone());
     tracing::info!(
         "mots de passe d'application vérifiés par lyxal_auth (dépôt, IMAP, POP3, ManageSieve, DAV, JMAP)"
     );
     Ok(Some(AppLogins {
-        service,
+        service: Arc::new(service),
+        sessions: Arc::new(sessions),
         persons: database.persons().clone(),
     }))
 }
 
 impl AppLogins {
+    /// Session SurrealDB de la personne d'un jeton d'accès de `lyxal-server`. Seule une session
+    /// ouverte par la personne elle-même, dans une organisation, est admise : un mot de passe
+    /// d'application n'y suffit pas.
+    pub(crate) async fn interactive(
+        &self,
+        token: &SecretString,
+    ) -> Result<(SessionCaller, SurrealPool), LoginRefusal> {
+        let failure = "vérification d'un jeton d'accès en échec";
+        let caller = self.sessions.authenticate(token).await;
+        let caller = caller.map_err(|error| refused(&error, failure))?;
+        let person = caller.identity.is_some() && caller.organization.is_some();
+        if caller.kind != "interactive" || !person {
+            return Err(LoginRefusal::Forbidden);
+        }
+        let client = self.persons.open(token.expose_secret()).await;
+        let client = client.map_err(|error| {
+            tracing::warn!(error = %error, "session SurrealDB de l'utilisateur refusée");
+            LoginRefusal::Unavailable
+        })?;
+        Ok((caller, SurrealPool::from(client)))
+    }
+
     /// Vérifie `attempt` ; la session doit porter **au moins une** des permissions
     /// `permissions`.
     ///

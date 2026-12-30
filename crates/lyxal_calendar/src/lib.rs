@@ -14,6 +14,7 @@
 
 mod dav;
 mod error;
+mod feed;
 mod import;
 mod maintenance;
 pub mod models;
@@ -28,6 +29,7 @@ use lyxal_secrets::{FileKeys, SealedTexts};
 
 pub use dav::{CalendarDav, CalendarPerson};
 pub use error::CalendarError;
+pub use feed::{CalendarFeeds, FeedRequest, FeedText, OpenFeed};
 pub use import::{CalendarImports, ImportJob, ImportReport, MAX_IMPORT_BYTES};
 pub use maintenance::{CalendarMaintenance, MaintenanceReport};
 pub use module::CalendarModule;

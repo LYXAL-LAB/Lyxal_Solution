@@ -191,6 +191,12 @@ impl BusyTimes {
     }
 }
 
+/// Vrai si cet événement prend du temps à `person` (ses adresses), même peut-être : ni annulé, ni
+/// transparent, ni refusé par elle. L'exception d'une série parle pour elle-même.
+pub fn occupies(event: &Component, person: &[Address]) -> bool {
+    certain(event, person).is_some()
+}
+
 /// Occupe sûrement (`true`) ou peut-être ; `None` : n'occupe pas. L'exception d'une série parle
 /// pour elle-même.
 fn certain(component: &Component, person: &[Address]) -> Option<bool> {
