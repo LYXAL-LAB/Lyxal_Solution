@@ -491,8 +491,9 @@ serveur SMTP d'essai, refus et échec compris (`tests/it/imip.rs`).
   écrit à lui » (`mail_spam_reputation`, sorte `sent_to`), empreinte sous une clé interne à l'anti-spam,
   absente si l'anti-spam est coupé ; expéditeurs approuvés, réglage de filtrage qui vise aussi des domaines
   entiers.
-* **Provisoire** (AG20) : à l'ajout, la réponse de la personne est mise à `NEEDS-ACTION`, quoi que dise le
-  courrier. Le créneau est donc `BUSY-TENTATIVE` pour ses collègues, et son logiciel lui demande de répondre.
+* **Provisoire** (AG20) : la réponse que le courrier prête à la personne est ignorée, à l'ajout comme à chaque
+  mise à jour. Une réunion nouvelle est donc `NEEDS-ACTION` ; ensuite sa propre réponse est gardée tant que les
+  dates ne changent pas, et redemandée sinon. Le créneau est `BUSY-TENTATIVE` pour ses collègues, et son logiciel lui demande de répondre.
   Rien n'est répondu à sa place.
 * Une personne ne reçoit pas d'elle-même une invitation ou une annulation : sa copie ne remplace pas
   l'original.
@@ -582,6 +583,6 @@ primitive nouvelle.
 
 ### Preuves
 
-`tests/recus.test.surql`, `tests/it/received.rs` ; `lyxal_contacts` : `tests/completion.test.surql` ;
+`tests/recus.test.surql`, essais de `src/schedule/incoming.rs` (courriers hostiles) ; `lyxal_contacts` : `tests/completion.test.surql` ;
 `lyxal-groupware`, du message reçu en SMTP jusqu'à l'agenda lu en CalDAV, avec un DNS d'essai qui publie SPF et DMARC (`tests/it/imip_received.rs`) : invitation, mise à jour, annulation,
-réponse, rejeu, puis chaque refus.
+réponse, rejeu, chaque refus, et deux organisations de l'installation.

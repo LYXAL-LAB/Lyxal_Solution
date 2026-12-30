@@ -3,8 +3,8 @@
 **État : modèle de données et règles (sous-lot 16a), magasin WebDAV et maintenance (16b), recherches et
 création CalDAV (16c), requêtes des logiciels rejouées (16d), export, restauration et conformité (16e), servis par `lyxal-groupware`, qui annonce
 `calendar-access`.** Aucun logiciel d'agenda réel n'a encore été essayé ; partage et temps occupé servis (17) ; invitations entre collègues (18b1), disponibilités (18b2), `Schedule-Tag`, heures de travail et agenda par
-défaut (18b3), invitations envoyées par courrier (18c) servis ; suite : invitations et réponses reçues par
-courrier (18d)
+défaut (18b3), invitations envoyées (18c) et reçues (18d) par courrier servis ; suite : conformité et
+contre-propositions (18e)
 ([`ROADMAP.md`](ROADMAP.md)).
 
 Le programme courrier, agendas et contacts (architecture, 23 lots, décisions F1 à F5 et P1 à P15
@@ -38,7 +38,7 @@ deux restent séparés. La couche de protocole (XML DAV, iCalendar) est dans
 | `calendar_object` | événement, tâche ou note : nom, UID, sorte, numéro, taille, bornes de temps |
 | `calendar_body` | texte iCalendar chiffré par `lyxal_crypto` et sa clé scellée ; la base ne lit ni titre ni lieu |
 | `calendar_tombstone` | objets supprimés, pour la synchronisation |
-| `calendar_message` | invitation, réponse ou annulation : destinataire (aucun pour un courrier, dont l'adresse est dans le texte chiffré), sorte, texte chiffré, état de la remise |
+| `calendar_message` | invitation, réponse ou annulation : destinataire (aucun pour un courrier à envoyer, dont l'adresse est dans le texte chiffré), reçu par courrier ou non, sorte, texte chiffré, état de la remise |
 | `calendar_inbox` | réglages de la boîte d'arrivée d'une personne : agenda par défaut, heures de travail chiffrées |
 | `calendar_message_day` | messages envoyés par une personne en un jour |
 | `calendar_settings` | limites de l'installation et des organisations, disponibilités ouvertes ou non |
@@ -146,6 +146,30 @@ l'organisation ; le meilleur niveau reçu l'emporte.
 
   Jamais `1.2` : un serveur accepte un message sans dire que l'invité l'a reçu.
 - Une nouvelle invitation au même invité remplace la précédente, échec compris.
+- Un échec qui ne peut pas être noté dans l'événement est repris plus tard, après les autres.
+
+### Reçues par courrier
+
+Le handler `calendar.mail_received` lit `mail.message.received` après la remise, qui n'attend rien. Il ne lit
+que la partie `text/calendar`, et la range chiffrée dans la même file que les messages des collègues.
+
+- **Agit** : un message dont l'unique adresse `From` a passé DMARC, ni indésirable, ni retenu en quarantaine
+  (même libéré ensuite).
+  - `REPLY` : de l'invité, à l'organisateur, pour une réunion de ses agendas ;
+  - `REQUEST`, `CANCEL` : de l'organisateur. Une réunion nouvelle n'entre que s'il est **connu** : son
+    adresse est dans un carnet que la personne voit, ou c'est un collègue ;
+  - `SEQUENCE` et `DTSTAMP` plus anciens que ceux de l'agenda : sans effet.
+- **Réponse de la personne** : jamais celle que le courrier lui prête. Une réunion nouvelle est `NEEDS-ACTION`,
+  créneau provisoire (`BUSY-TENTATIVE`) ; une mise à jour garde sa réponse, ou la redemande si les dates
+  changent.
+- **N'agit pas** : le message reste dans la boîte aux lettres, rien n'est répondu, la raison est au journal
+  avec l'identifiant du message seulement. `ADD`, `REFRESH` et `PUBLISH` sont ignorées, `COUNTER` et
+  `DECLINECOUNTER` attendent le 18e.
+- Une autre organisation de l'installation est contrôlée de même : son domaine doit signer (DKIM) et publier
+  DMARC.
+- **Bornes** : une seule partie à lire, 1 Mio, 200 participants, 1 000 messages par personne et par jour UTC.
+- **Limites** : un message déplacé avant sa lecture n'agit pas ; ni une invitation dont le `From` n'est pas
+  l'organisateur (service qui invite pour un autre).
 
 ### `Schedule-Tag`
 
@@ -181,6 +205,7 @@ l'organisation ; le meilleur niveau reçu l'emporte.
 | `fn::calendar_schedule_context`, `_people` | adresses et fuseau du propriétaire ; collègues parmi des adresses |
 | `fn::calendar_message_claim`, `_fail`, `fn::calendar_schedule_open`, `_apply` | remise des messages (worker) |
 | `fn::calendar_message_sent`, `_outcome` | courrier déposé ; son échec, rapporté par `lyxal_mail` (worker) |
+| `fn::calendar_mail_receive` | message d'agenda reçu par courrier, mis dans la file (session système) |
 | `fn::calendar_status_open`, `_apply` | événements où noter un échec ; son écriture (worker) |
 | `fn::calendar_inbox_list`, `_get`, `_delete` | boîte d'arrivée |
 | `fn::calendar_changes` | changements depuis un numéro |
@@ -219,10 +244,11 @@ fermeture par ligne coûte cinq fois plus.
 | `CalendarStore` | appels typés des fonctions `fn::calendar_*` |
 | `CalendarDav` | magasin du moteur de `lyxal_dav` pour une personne |
 | `sealed_texts` | chiffrement des textes par `lyxal_secrets::SealedTexts` |
-| `CalendarMaintenance` | suppressions, agendas des personnes parties, textes rescellés après une rotation puis ancienne clé libérée |
+| `CalendarMaintenance` | suppressions, agendas et réglages des personnes parties, textes rescellés après une rotation puis ancienne clé libérée |
 | `CalendarScheduleWorker`, `ScheduleSignal` | remise des invitations ; son réveil |
 | `InvitationMail` | compose un courrier et le dépose dans la file de `lyxal_mail` |
 | `MailOutcomeConsumer`, `MAIL_SUBSCRIPTIONS` | échecs d'envoi, par `lyxal_event` |
+| `ReceivedMailConsumer`, `MAIL_RECEIVED_SUBSCRIPTION` | invitations et réponses reçues par courrier, par `lyxal_event` |
 | `CalendarModule` | module pour `lyxal_runtime` |
 
 * **Deux sessions.** Chaque opération passe d'abord par la session de la personne, où la base juge son
@@ -323,7 +349,8 @@ le lot 18 exige le courrier (lots 5 et 6). Les lots 16 et 17 ne dépendent pas d
 | Vers | Usage |
 | :--- | :--- |
 | `lyxal_dav` | XML DAV, iCalendar, récurrences bornées, fuseaux |
-| `lyxal_mail` | Invitations par courrier : envoi par son contrat public de dépôt ; réception, plus tard, en s'abonnant à `mail.message.received` |
+| `lyxal_mail` | Invitations par courrier : envoi par son contrat public de dépôt ; réception par l'événement `mail.message.received`, puis `MailStore` et `MailContent` |
+| `lyxal_contacts` | Correspondants connus : `fn::contacts_known` (manifeste seulement, sans crate Rust) |
 | `lyxal_i18n` | Textes et dates des courriers |
 | `lyxal_core`, `lyxal_error`, `lyxal_surreal` | Entrées validées par le Core (§5.7.8), erreurs `CALENDAR_*`, wrappers `store.call_fn` |
 | `lyxal_crypto` | Chiffrement au repos (niveau A), empreintes |

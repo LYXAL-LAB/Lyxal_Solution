@@ -108,7 +108,7 @@ DEFINE FUNCTION OVERWRITE fn::calendar_status_apply($params: object) {
 } COMMENT "Note des échecs dans un événement et solde leurs messages, ensemble ({ messages (ceux de fn::calendar_status_open), write (fn::calendar_write_check) ; absent si l'événement n'a plus à changer }) : { stored }. Le Schedule-Tag reste. CALENDAR_CHANGED : l'événement ou un message a changé depuis la lecture. Droit : calendar.worker";
 
 DEFINE FUNCTION OVERWRITE fn::calendar_correspondent_known($person: object, $address: string) -> bool {
-    LET $card = fn::contacts_known({ person: $person, address: $address });
+    LET $card = fn::contacts_known({ person: { identity: <string> $person.identity, tenant: <string> $person.tenant }, address: $address });
     IF !$card.ok { THROW $card.error.code; };
     IF $card.data.known { RETURN true; };
     LET $colleague = fn::calendar_schedule_people({ tenant: <string> $person.tenant, addresses: [$address] });

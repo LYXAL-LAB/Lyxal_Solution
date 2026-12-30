@@ -361,3 +361,146 @@ impl EventConsumerModule for ReceivedMailConsumer {
         Ok(())
     }
 }
+
+#[cfg(test)]
+#[allow(clippy::unwrap_used)]
+mod tests {
+    use super::*;
+    use surrealdb::types::SurrealValue;
+
+    fn part(method: &str, extra: serde_json::Value) -> serde_json::Value {
+        let mut part = serde_json::json!({
+            "type": "text", "subtype": "calendar", "transfer_encoding": "base64",
+            "parameters": [{ "name": "charset", "value": "UTF-8" }, { "name": "method", "value": method }],
+            "position": { "header": 10, "body": 100, "end": 300 }, "size": 200, "attachment": false,
+        });
+        let object = part.as_object_mut().unwrap();
+        object.extend(extra.as_object().cloned().unwrap());
+        part
+    }
+
+    fn found(parts: &[serde_json::Value]) -> Result<Option<CalendarPart>, &'static str> {
+        let root = serde_json::json!({ "type": "multipart", "subtype": "mixed", "parts": parts });
+        calendar_part(&root.into_value())
+    }
+
+    #[test]
+    fn one_part_speaks_for_the_mail() {
+        let none = serde_json::json!({});
+        let attached = serde_json::json!({ "disposition": "attachment" });
+        let taken = found(&[
+            part("REQUEST", attached.clone()),
+            part("request", none.clone()),
+        ]);
+        let taken = taken.unwrap().unwrap();
+        assert_eq!(
+            (taken.method, taken.start, taken.end),
+            ("REQUEST", 100, 300)
+        );
+        assert!(found(&[part("REPLY", attached.clone())]).unwrap().is_some());
+        // Autres méthodes, partie sans méthode, agenda d'un message joint
+        for method in ["COUNTER", "DECLINECOUNTER", "ADD", "REFRESH", "PUBLISH", ""] {
+            assert_eq!(found(&[part(method, none.clone())]), Ok(None), "{method}");
+        }
+        let joined = serde_json::json!({ "type": "message", "subtype": "rfc822", "message": { "structure": part("REQUEST", none.clone()) } });
+        assert_eq!(found(&[joined]), Ok(None));
+        assert_eq!(found(&[]), Ok(None));
+        assert_eq!(
+            found(&[part("REQUEST", none.clone()), part("CANCEL", none)]),
+            Err("ambiguous")
+        );
+    }
+
+    #[test]
+    fn a_part_is_bounded_before_it_is_read() {
+        for (extra, reason) in [
+            (serde_json::json!({ "malformed": true }), "unreadable"),
+            (serde_json::json!({ "position": {} }), "unreadable"),
+            (
+                serde_json::json!({ "position": { "body": 300, "end": 100 } }),
+                "unreadable",
+            ),
+            (
+                serde_json::json!({ "position": { "body": 0, "end": MAX_ENCODED + 1 } }),
+                "too_large",
+            ),
+            (
+                serde_json::json!({ "parameters": [{ "name": "method", "value": "REQUEST" }, { "name": "charset", "value": "utf-16" }] }),
+                "charset",
+            ),
+        ] {
+            assert_eq!(found(&[part("REQUEST", extra)]), Err(reason));
+        }
+        // Mille parties, vingt niveaux : la structure est parcourue sans récursion
+        let many = vec![serde_json::json!({ "type": "text", "subtype": "plain" }); 1_000];
+        assert_eq!(found(&many), Ok(None));
+    }
+
+    fn invitation(body: &str) -> String {
+        format!("BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:x\r\nMETHOD:REQUEST\r\nBEGIN:VEVENT\r\nUID:a\r\nDTSTAMP:20270101T000000Z\r\nDTSTART:20270110T090000Z\r\n{body}END:VEVENT\r\nEND:VCALENDAR\r\n")
+    }
+
+    #[test]
+    fn a_hostile_text_is_refused_quickly() {
+        let started = std::time::Instant::now();
+        let read = |text: &str| checked(None, text.as_bytes(), "REQUEST").map(|(_, uid)| uid);
+        assert_eq!(read(&invitation("")), Ok("a".to_string()));
+        // Les occurrences d'une règle énorme ne sont pas calculées ici
+        assert!(read(&invitation(
+            "RRULE:FREQ=SECONDLY;COUNT=4000000000;BYSECOND=0,1,2,3\r\n"
+        ))
+        .is_ok());
+        let crowd: String = (0..1_000)
+            .map(|n| format!("ATTENDEE:mailto:{n}@x.test\r\n"))
+            .collect();
+        assert_eq!(read(&invitation(&crowd)), Err("too_large"));
+        let other = invitation("").replace("METHOD:REQUEST", "METHOD:CANCEL");
+        assert_eq!(read(&other), Err("method_mismatch"));
+        let twice = invitation("").replace("METHOD:REQUEST", "METHOD:REQUEST\r\nMETHOD:CANCEL");
+        assert_eq!(read(&twice), Err("method_mismatch"));
+        let none = invitation("").replace("METHOD:REQUEST\r\n", "");
+        assert_eq!(read(&none), Err("method_mismatch"));
+        let nested = "BEGIN:VALARM\r\n".repeat(50_000);
+        let long = format!("SUMMARY:{}\r\n", "x".repeat(2 << 20));
+        let doubled = invitation("").repeat(2);
+        for hostile in [
+            invitation(&nested),
+            invitation(&long),
+            doubled,
+            String::new(),
+            "x".to_string(),
+        ] {
+            assert_eq!(read(&hostile), Err("unreadable"));
+        }
+        assert_eq!(checked(Some("inconnu"), b"x", "REQUEST"), Err("unreadable"));
+        assert!(started.elapsed() < std::time::Duration::from_secs(5));
+    }
+
+    #[test]
+    fn only_a_verified_and_wanted_mail_acts() {
+        let event = |dmarc: &str, verdict: &str, protection: &str| {
+            let text = serde_json::json!({
+                "tenant": "t", "account": "a", "message": "m", "email_id": "e", "protection": protection,
+                "reception": { "dmarc": dmarc, "spf": "pass", "spam": { "verdict": verdict } }, "size": 3,
+            });
+            serde_json::from_value::<MailReceived>(text).unwrap()
+        };
+        assert!(event("pass", "ham", "platform").trusted());
+        assert!(event("pass", "not_scanned", "platform").trusted());
+        for (dmarc, verdict, protection) in [
+            ("none", "ham", "platform"),
+            ("fail", "ham", "platform"),
+            ("temperror", "ham", "platform"),
+            ("pass", "junk", "platform"),
+            ("pass", "quarantine", "platform"),
+            ("pass", "ham", "end_to_end"),
+        ] {
+            assert!(!event(dmarc, verdict, protection).trusted());
+        }
+        // Copie déposée par la personne : aucune réception
+        let own = serde_json::json!({ "tenant": "t", "account": "a", "message": "m", "email_id": "e", "protection": "platform", "reception": null });
+        assert!(!serde_json::from_value::<MailReceived>(own)
+            .unwrap()
+            .trusted());
+    }
+}

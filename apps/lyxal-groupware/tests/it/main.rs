@@ -16,6 +16,7 @@ mod http_port;
 mod imap;
 mod imaptest;
 mod imip;
+mod imip_received;
 mod limits;
 mod listeners;
 mod mail_service;

@@ -232,15 +232,16 @@ impl CalendarScheduleWorker {
         let owner = addresses(&target.addresses);
         let zone = target.timezone.as_deref().and_then(Zone::iana);
         let (text, sender) = (text.to_vec(), sender.clone());
-        // Ajouté sans que la personne l'ait demandé : elle n'a encore rien répondu
-        let provisional = message.by_mail && target.found.is_none();
+        // Un organisateur d'ailleurs ne répond pas à la place de la personne : sans sa réponse
+        // dans le message, `receive` garde celle qu'elle a donnée
+        let asked = message.by_mail && message.method == Method::Request.as_str();
         let work = move || {
             let zone = zone.unwrap_or(Zone::Utc);
-            let done = receive(&owner, &zone, stored.as_deref(), &text, &sender)?;
-            Ok(match done {
-                Some((text, answers)) if provisional => Some((unanswered(&text, &owner)?, answers)),
-                done => done,
-            })
+            let text = match asked {
+                true => unanswered(&text, &owner)?.into_bytes(),
+                false => text,
+            };
+            receive(&owner, &zone, stored.as_deref(), &text, &sender)
         };
         let done = tokio::task::spawn_blocking(work).await;
         let done = done.map_err(|_| CalendarError::Interrupted)?;
@@ -385,8 +386,8 @@ fn receive(
 }
 
 /// `text` où `owner` n'a pas répondu, quoi que dise l'organisateur.
-fn unanswered(text: &str, owner: &[Address]) -> Result<String, ItipError> {
-    let calendar = parsed(text.as_bytes()).ok_or(ItipError::Unsupported)?;
+fn unanswered(text: &[u8], owner: &[Address]) -> Result<String, ItipError> {
+    let calendar = parsed(text).ok_or(ItipError::Unsupported)?;
     let entries = calendar
         .top_level()
         .flat_map(|(_, component)| component.entries_named(&Property::Attendee));

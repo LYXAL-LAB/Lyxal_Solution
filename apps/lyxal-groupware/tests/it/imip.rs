@@ -21,11 +21,22 @@ use crate::dav::{basic, delivered, Connection, Reply, DAV, EVENT, HOST};
 use crate::submission::{run, value, Passwords, JEAN_LOGIN};
 use crate::support::{Captured, TestCertificates};
 
-const JEAN: &str = "jean@alpha.test";
-const CLIENT: &str = "client@ailleurs.test";
+pub(crate) const JEAN: &str = "jean@alpha.test";
+pub(crate) const CLIENT: &str = "client@ailleurs.test";
 
-/// DNS d'essai : tout nom sous `ailleurs.test` est à 127.0.0.1, sans `MX` ; les autres
-/// n'existent pas.
+/// Textes publiés : SPF de l'adresse d'essai, et DMARC, que `sansdmarc.test` n'a pas.
+const TEXTS: [(&str, &str); 7] = [
+    ("ailleurs.test", "v=spf1 ip4:127.0.0.1 -all"),
+    ("_dmarc.ailleurs.test", "v=DMARC1; p=none"),
+    ("sansdmarc.test", "v=spf1 ip4:127.0.0.1 -all"),
+    ("pirate.test", "v=spf1 ip4:127.0.0.1 -all"),
+    ("_dmarc.pirate.test", "v=DMARC1; p=none"),
+    ("_dmarc.alpha.test", "v=DMARC1; p=none"),
+    ("_dmarc.beta.test", "v=DMARC1; p=none"),
+];
+
+/// DNS d'essai : tout nom sous `ailleurs.test` est à 127.0.0.1, sans `MX` ; [`TEXTS`] ; les
+/// autres n'existent pas.
 async fn dns() -> String {
     let socket = UdpSocket::bind("127.0.0.1:0").await.unwrap();
     let address = socket.local_addr().unwrap();
@@ -36,14 +47,28 @@ async fn dns() -> String {
             while end < read && buffer[end] != 0 {
                 end += usize::from(buffer[end]) + 1;
             }
-            let name = String::from_utf8_lossy(&buffer[12..end]).to_lowercase();
-            let known = name.ends_with("ailleurs\u{4}test");
-            let asks_address = buffer[end + 2] == 1;
+            let (mut name, mut at) = (String::new(), 12);
+            while at < end {
+                let next = at + 1 + usize::from(buffer[at]);
+                name = format!("{name}.{}", String::from_utf8_lossy(&buffer[at + 1..next]));
+                at = next;
+            }
+            let name = name.trim_start_matches('.').to_lowercase();
+            let text = TEXTS.iter().find(|(one, _)| *one == name);
+            let elsewhere = name.ends_with("ailleurs.test");
+            let known = elsewhere || text.is_some();
+            let asks_address = elsewhere && buffer[end + 2] == 1;
+            let text = text.filter(|_| buffer[end + 2] == 16);
             let mut answer = buffer[..end + 5].to_vec();
             answer[2] = 0x80 | (buffer[2] & 0x79);
             answer[3] = if known { 0x80 } else { 0x83 };
             answer[6..12].fill(0);
-            if known && asks_address {
+            if let Some((_, text)) = text {
+                answer[7] = 1;
+                let size = u8::try_from(text.len()).unwrap();
+                answer.extend([0xc0, 12, 0, 16, 0, 1, 0, 0, 0, 60, 0, size + 1, size]);
+                answer.extend(text.as_bytes());
+            } else if asks_address {
                 answer[7] = 1;
                 // Même nom, type A, classe IN, 60 s, 4 octets
                 answer.extend([0xc0, 12, 0, 1, 0, 1, 0, 0, 0, 60, 0, 4, 127, 0, 0, 1]);
@@ -120,13 +145,13 @@ async fn session(stream: TcpStream, received: Received) -> std::io::Result<()> {
 }
 
 /// Hôte tel que livré, envoi actif vers le serveur d'essai.
-struct Site {
-    started: Started,
+pub(crate) struct Site {
+    pub(crate) started: Started,
     _database: Database,
-    client: Surreal<Any>,
+    pub(crate) client: Surreal<Any>,
     passwords: Passwords,
-    https: SocketAddr,
-    agenda: String,
+    pub(crate) https: SocketAddr,
+    pub(crate) agenda: String,
     received: Received,
     _certificates: TestCertificates,
     _files: tempfile::TempDir,
@@ -134,11 +159,15 @@ struct Site {
 
 impl Site {
     async fn start(name: &str) -> Self {
+        Self::start_with(name, "").await
+    }
+
+    pub(crate) async fn start_with(name: &str, more: &str) -> Self {
         let certificates = TestCertificates::new();
         let files = tempfile::tempdir().unwrap();
         let (port, received) = server().await;
         let extra = format!(
-            "{DAV}[storage.disk]\nroot = \"{}\"\n[outbound]\nenabled = true\nsmtp_port = {port}\nallow_private_networks = true\nmta_sts = false\n{}",
+            "{DAV}[storage.disk]\nroot = \"{}\"\n[outbound]\nenabled = true\nsmtp_port = {port}\nallow_private_networks = true\nmta_sts = false\n{}{more}",
             files.path().display(),
             dns().await,
         );
@@ -166,14 +195,14 @@ impl Site {
         site
     }
 
-    async fn ask(&self, method: &str, path: &str, headers: &str, body: &str) -> Reply {
+    pub(crate) async fn ask(&self, method: &str, path: &str, headers: &str, body: &str) -> Reply {
         let headers = format!("{}{headers}", basic(JEAN_LOGIN, &self.passwords.dav));
         let mut connection = Connection::open(self.https, HOST).await;
         connection.send(method, path, &headers, body).await;
         connection.reply().await
     }
 
-    async fn put(&self, name: &str, text: &str) {
+    pub(crate) async fn put(&self, name: &str, text: &str) {
         let path = format!("{}{name}.ics", self.agenda);
         let done = self
             .ask("PUT", &path, "Content-Type: text/calendar\r\n", text)
@@ -182,7 +211,7 @@ impl Site {
     }
 
     /// Texte déplié et `Schedule-Tag`.
-    async fn read(&self, name: &str) -> (String, String) {
+    pub(crate) async fn read(&self, name: &str) -> (String, String) {
         let path = format!("{}{name}.ics", self.agenda);
         let read = self.ask("GET", &path, "", "").await;
         assert_eq!(read.status, 200, "{}", read.body);
@@ -204,7 +233,7 @@ impl Site {
     }
 
     /// Texte de `name` quand il contient `expected`.
-    async fn shown(&self, name: &str, expected: &str) -> (String, String) {
+    pub(crate) async fn shown(&self, name: &str, expected: &str) -> (String, String) {
         let mut last = String::new();
         // Sans atteindre la limite de connexions d'une adresse
         for _ in 0..40 {
@@ -218,13 +247,13 @@ impl Site {
         panic!("{expected} attendu : {last}");
     }
 
-    async fn stop(self) {
+    pub(crate) async fn stop(self) {
         self.started.runtime.stop_all().await.unwrap();
         self.started.mail.close();
     }
 }
 
-fn meeting(uid: &str, organizer: &str, guests: &[(&str, &str)]) -> String {
+pub(crate) fn meeting(uid: &str, organizer: &str, guests: &[(&str, &str)]) -> String {
     let guests = guests
         .iter()
         .map(|(status, guest)| format!("ATTENDEE;PARTSTAT={status}:mailto:{guest}\r\n"));
