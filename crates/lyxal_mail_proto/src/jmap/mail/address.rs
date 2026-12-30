@@ -5,8 +5,9 @@
 use std::fmt;
 
 use serde::Serialize;
-use serde_json::Value;
+use serde_json::{json, Value};
 
+use super::header::clean_text;
 use crate::jmap::core::fields::{Fields, FromJson};
 use crate::mime::{AddressEntry, MailAddress};
 
@@ -20,7 +21,7 @@ pub struct EmailAddress {
 }
 
 /// Groupe d'adresses ; `name` nul pour les adresses hors d'un groupe.
-#[derive(Clone, PartialEq, Eq, Serialize)]
+#[derive(Clone, PartialEq, Eq)]
 pub struct EmailAddressGroup {
     /// Nom du groupe.
     pub name: Option<String>,
@@ -44,10 +45,23 @@ impl fmt::Debug for EmailAddressGroup {
 
 impl From<&MailAddress> for EmailAddress {
     fn from(address: &MailAddress) -> Self {
+        let name = address.name.as_deref().map(display_name);
         Self {
-            name: address.name.clone(),
+            name: name.filter(|name| !name.is_empty()),
             email: address.address.clone().unwrap_or_default(),
         }
+    }
+}
+
+impl From<EmailAddress> for Value {
+    fn from(EmailAddress { name, email }: EmailAddress) -> Self {
+        json!({ "name": name, "email": email })
+    }
+}
+
+impl From<EmailAddressGroup> for Value {
+    fn from(EmailAddressGroup { name, addresses }: EmailAddressGroup) -> Self {
+        json!({ "name": name, "addresses": Value::from(addresses) })
     }
 }
 
@@ -85,6 +99,10 @@ impl EmailAddress {
                 .email
                 .contains(|c: char| c.is_control() || matches!(c, '<' | '>'))
     }
+}
+
+fn display_name(name: &str) -> String {
+    clean_text(name.trim())
 }
 
 /// Vrai pour un texte sans caractère de commande.
@@ -127,7 +145,7 @@ pub fn grouped_addresses(entries: &[AddressEntry]) -> Vec<EmailAddressGroup> {
             }
             AddressEntry::Group { name, members } => {
                 groups.push(EmailAddressGroup {
-                    name: Some(name.clone()),
+                    name: Some(display_name(name)),
                     addresses: members.iter().map(EmailAddress::from).collect(),
                 });
                 loose = false;
@@ -141,7 +159,6 @@ pub fn grouped_addresses(entries: &[AddressEntry]) -> Vec<EmailAddressGroup> {
 #[allow(clippy::unwrap_used)]
 mod tests {
     use super::*;
-    use serde_json::json;
 
     #[test]
     fn refuse_ce_qui_casse_l_en_tete() {

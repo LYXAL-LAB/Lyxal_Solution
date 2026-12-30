@@ -5,11 +5,11 @@
 
 pub mod address;
 pub mod blob;
-//TODO pub mod body;
+pub mod body;
 //TODO pub mod build;
 //TODO pub mod draft;
-//TODO pub mod email;
-//TODO pub mod header;
+pub mod email;
+pub mod header;
 pub mod identity;
 pub mod mailbox;
 pub mod method;
