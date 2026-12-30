@@ -7,25 +7,40 @@ use std::net::SocketAddr;
 use std::sync::{Arc, Mutex};
 use std::time::Duration;
 
-use base64::{engine::general_purpose::STANDARD, Engine};
+use lyxal_auth::models::SessionCaller;
+use lyxal_auth::{
+    AppPasswordRequest, AppPasswordService, AppProtocol, AuthStore, SigningKeyService,
+};
 use lyxal_groupware::runtime::Started;
 use lyxal_host::database::Database;
 use lyxal_surreal::ToSql;
+use mail_parser::MessageParser;
 use surrealdb::engine::any::Any;
 use surrealdb::types::RecordId;
 use surrealdb::Surreal;
 use tokio::io::{AsyncBufReadExt, AsyncReadExt, AsyncWriteExt, BufReader};
 use tokio::net::{TcpListener, TcpStream, UdpSocket};
 
-use crate::dav::{basic, delivered, Connection, Reply, DAV, EVENT, HOST};
+use crate::dav::{basic, configured, delivered, Connection, Reply, DAV, EVENT, HOST};
 use crate::submission::{run, value, Passwords, JEAN_LOGIN};
 use crate::support::{Captured, TestCertificates};
 
-const JEAN: &str = "jean@alpha.test";
-const CLIENT: &str = "client@ailleurs.test";
+pub(crate) const JEAN: &str = "jean@alpha.test";
+pub(crate) const CLIENT: &str = "client@ailleurs.test";
 
-/// DNS d'essai : tout nom sous `ailleurs.test` est à 127.0.0.1, sans `MX` ; les autres
-/// n'existent pas.
+/// Textes publiés : SPF de l'adresse d'essai, et DMARC, que `sansdmarc.test` n'a pas.
+const TEXTS: [(&str, &str); 7] = [
+    ("ailleurs.test", "v=spf1 ip4:127.0.0.1 -all"),
+    ("_dmarc.ailleurs.test", "v=DMARC1; p=none"),
+    ("sansdmarc.test", "v=spf1 ip4:127.0.0.1 -all"),
+    ("pirate.test", "v=spf1 ip4:127.0.0.1 -all"),
+    ("_dmarc.pirate.test", "v=DMARC1; p=none"),
+    ("_dmarc.alpha.test", "v=DMARC1; p=none"),
+    ("_dmarc.beta.test", "v=DMARC1; p=none"),
+];
+
+/// DNS d'essai : tout nom sous `ailleurs.test` est à 127.0.0.1, sans `MX` ; [`TEXTS`] ; les
+/// autres n'existent pas.
 async fn dns() -> String {
     let socket = UdpSocket::bind("127.0.0.1:0").await.unwrap();
     let address = socket.local_addr().unwrap();
@@ -36,14 +51,28 @@ async fn dns() -> String {
             while end < read && buffer[end] != 0 {
                 end += usize::from(buffer[end]) + 1;
             }
-            let name = String::from_utf8_lossy(&buffer[12..end]).to_lowercase();
-            let known = name.ends_with("ailleurs\u{4}test");
-            let asks_address = buffer[end + 2] == 1;
+            let (mut name, mut at) = (String::new(), 12);
+            while at < end {
+                let next = at + 1 + usize::from(buffer[at]);
+                name = format!("{name}.{}", String::from_utf8_lossy(&buffer[at + 1..next]));
+                at = next;
+            }
+            let name = name.trim_start_matches('.').to_lowercase();
+            let text = TEXTS.iter().find(|(one, _)| *one == name);
+            let elsewhere = name.ends_with("ailleurs.test");
+            let known = elsewhere || text.is_some();
+            let asks_address = elsewhere && buffer[end + 2] == 1;
+            let text = text.filter(|_| buffer[end + 2] == 16);
             let mut answer = buffer[..end + 5].to_vec();
             answer[2] = 0x80 | (buffer[2] & 0x79);
             answer[3] = if known { 0x80 } else { 0x83 };
             answer[6..12].fill(0);
-            if known && asks_address {
+            if let Some((_, text)) = text {
+                answer[7] = 1;
+                let size = u8::try_from(text.len()).unwrap();
+                answer.extend([0xc0, 12, 0, 16, 0, 1, 0, 0, 0, 60, 0, size + 1, size]);
+                answer.extend(text.as_bytes());
+            } else if asks_address {
                 answer[7] = 1;
                 // Même nom, type A, classe IN, 60 s, 4 octets
                 answer.extend([0xc0, 12, 0, 1, 0, 1, 0, 0, 0, 60, 0, 4, 127, 0, 0, 1]);
@@ -120,25 +149,29 @@ async fn session(stream: TcpStream, received: Received) -> std::io::Result<()> {
 }
 
 /// Hôte tel que livré, envoi actif vers le serveur d'essai.
-struct Site {
-    started: Started,
+pub(crate) struct Site {
+    pub(crate) started: Started,
     _database: Database,
-    client: Surreal<Any>,
+    pub(crate) client: Surreal<Any>,
     passwords: Passwords,
-    https: SocketAddr,
-    agenda: String,
+    pub(crate) https: SocketAddr,
+    pub(crate) agenda: String,
     received: Received,
     _certificates: TestCertificates,
     _files: tempfile::TempDir,
 }
 
 impl Site {
-    async fn start(name: &str) -> Self {
+    pub(crate) async fn start(name: &str) -> Self {
+        Self::start_with(name, "").await
+    }
+
+    pub(crate) async fn start_with(name: &str, more: &str) -> Self {
         let certificates = TestCertificates::new();
         let files = tempfile::tempdir().unwrap();
         let (port, received) = server().await;
         let extra = format!(
-            "{DAV}[storage.disk]\nroot = \"{}\"\n[outbound]\nenabled = true\nsmtp_port = {port}\nallow_private_networks = true\nmta_sts = false\n{}",
+            "{DAV}[storage.disk]\nroot = \"{}\"\n[outbound]\nenabled = true\nsmtp_port = {port}\nallow_private_networks = true\nmta_sts = false\n{}{more}",
             files.path().display(),
             dns().await,
         );
@@ -166,14 +199,14 @@ impl Site {
         site
     }
 
-    async fn ask(&self, method: &str, path: &str, headers: &str, body: &str) -> Reply {
+    pub(crate) async fn ask(&self, method: &str, path: &str, headers: &str, body: &str) -> Reply {
         let headers = format!("{}{headers}", basic(JEAN_LOGIN, &self.passwords.dav));
         let mut connection = Connection::open(self.https, HOST).await;
         connection.send(method, path, &headers, body).await;
         connection.reply().await
     }
 
-    async fn put(&self, name: &str, text: &str) {
+    pub(crate) async fn put(&self, name: &str, text: &str) {
         let path = format!("{}{name}.ics", self.agenda);
         let done = self
             .ask("PUT", &path, "Content-Type: text/calendar\r\n", text)
@@ -182,7 +215,7 @@ impl Site {
     }
 
     /// Texte déplié et `Schedule-Tag`.
-    async fn read(&self, name: &str) -> (String, String) {
+    pub(crate) async fn read(&self, name: &str) -> (String, String) {
         let path = format!("{}{name}.ics", self.agenda);
         let read = self.ask("GET", &path, "", "").await;
         assert_eq!(read.status, 200, "{}", read.body);
@@ -191,7 +224,7 @@ impl Site {
     }
 
     /// Les messages reçus, quand il y en a `count`.
-    async fn messages(&self, count: usize) -> Vec<(String, String, String)> {
+    pub(crate) async fn messages(&self, count: usize) -> Vec<(String, String, String)> {
         for _ in 0..300 {
             let received = self.received.lock().unwrap().clone();
             assert!(received.len() <= count, "un message de trop");
@@ -204,7 +237,7 @@ impl Site {
     }
 
     /// Texte de `name` quand il contient `expected`.
-    async fn shown(&self, name: &str, expected: &str) -> (String, String) {
+    pub(crate) async fn shown(&self, name: &str, expected: &str) -> (String, String) {
         let mut last = String::new();
         // Sans atteindre la limite de connexions d'une adresse
         for _ in 0..40 {
@@ -218,13 +251,35 @@ impl Site {
         panic!("{expected} attendu : {last}");
     }
 
-    async fn stop(self) {
+    /// Jean et son logiciel d'agendas.
+    pub(crate) fn jean(&self) -> Person {
+        Person {
+            login: JEAN_LOGIN.to_string(),
+            password: self.passwords.dav.clone(),
+            https: self.https,
+            agenda: self.agenda.clone(),
+        }
+    }
+
+    /// Attend que tous les messages en file soient partis ou arrivés.
+    pub(crate) async fn quiet(&self) {
+        let left = "RETURN array::len(SELECT * FROM calendar_message WHERE state = 'pending')";
+        for _ in 0..300 {
+            if value::<i64>(&self.client, left).await == 0 {
+                return;
+            }
+            tokio::time::sleep(Duration::from_millis(100)).await;
+        }
+        panic!("messages non traités");
+    }
+
+    pub(crate) async fn stop(self) {
         self.started.runtime.stop_all().await.unwrap();
         self.started.mail.close();
     }
 }
 
-fn meeting(uid: &str, organizer: &str, guests: &[(&str, &str)]) -> String {
+pub(crate) fn meeting(uid: &str, organizer: &str, guests: &[(&str, &str)]) -> String {
     let guests = guests
         .iter()
         .map(|(status, guest)| format!("ATTENDEE;PARTSTAT={status}:mailto:{guest}\r\n"));
@@ -237,18 +292,142 @@ fn meeting(uid: &str, organizer: &str, guests: &[(&str, &str)]) -> String {
         .replace("END:VEVENT", &people)
 }
 
-/// iCalendar du message, déplié : la deuxième partie en Base64.
-fn calendar(message: &str) -> String {
-    let part = message.split("Content-Type: text/calendar").nth(1).unwrap();
-    let body = part.split("\r\n\r\n").nth(1).unwrap();
-    let body: String = body
-        .split("--")
-        .next()
-        .unwrap()
-        .split_whitespace()
-        .collect();
-    let text = String::from_utf8(STANDARD.decode(body).unwrap()).unwrap();
+/// iCalendar du message, déplié.
+pub(crate) fn calendar(message: &str) -> String {
+    let message = MessageParser::default().parse(message).unwrap();
+    let mut parts = message.parts().filter(|part| {
+        let kind = part.content_type();
+        kind.is_some_and(|kind| kind.subtype() == Some("calendar"))
+    });
+    let text = parts.next().unwrap().text().unwrap();
     text.replace("\r\n ", "")
+}
+
+/// Une personne de l'installation et son logiciel d'agendas.
+pub(crate) struct Person {
+    login: String,
+    password: String,
+    https: SocketAddr,
+    pub(crate) agenda: String,
+}
+
+impl Person {
+    /// Identité `who@exemple.fr`, déjà dans l'organisation d'essai `organization`.
+    pub(crate) async fn new(site: &Site, name: &str, who: &str, organization: &str) -> Self {
+        let login = format!("{who}@exemple.fr");
+        run(
+            &site.client,
+            &format!("LET $who = (SELECT VALUE identity FROM ONLY auth_credential_identifier WHERE value = '{login}' LIMIT 1);
+                      CREATE auth_session:{who} CONTENT {{ identity: $who, organization: auth_organization:{organization}, idle_expires_at: time::now() + 1h, expires_at: time::now() + 1d }};"),
+        )
+        .await;
+        let identity: RecordId = value(
+            &site.client,
+            &format!("SELECT VALUE identity FROM ONLY auth_session:{who}"),
+        )
+        .await;
+        let config = configured(name, "");
+        let crypto = lyxal_host::services::application_crypto(&config.crypto, "LYXAL_GROUPWARE")
+            .unwrap()
+            .unwrap();
+        let store = AuthStore::new(site.client.clone());
+        let keys = Arc::new(SigningKeyService::new(store.clone(), crypto));
+        let database = &config.database;
+        let service = AppPasswordService::new(
+            store,
+            keys,
+            database.namespace.clone(),
+            database.database.clone(),
+        );
+        let caller = SessionCaller {
+            session: RecordId::new("auth_session", who),
+            identity: Some(identity.clone()),
+            application: None,
+            organization: Some(RecordId::new("auth_organization", organization)),
+            kind: "interactive".into(),
+        };
+        let request = AppPasswordRequest {
+            name: "Agendas".to_string(),
+            permissions: ["calendar.access", "contacts.access"]
+                .map(str::to_string)
+                .to_vec(),
+            protocols: vec![AppProtocol::Dav.as_str().to_string()],
+            expires_at: None,
+        };
+        let issued = service.create(&caller, request).await.unwrap();
+        let key = identity.to_sql().replace("auth_identity:", "");
+        let key = key.trim_matches(['`', '⟨', '⟩']);
+        let person = Self {
+            login,
+            password: issued.password.expose_secret().to_string(),
+            https: site.https,
+            agenda: format!("/dav/{organization}/calendars/{key}/agenda/"),
+        };
+        person
+            .members(person.agenda.trim_end_matches("agenda/"))
+            .await;
+        person
+    }
+
+    pub(crate) async fn ask(&self, method: &str, path: &str, headers: &str, body: &str) -> Reply {
+        let headers = format!("{}{headers}", basic(&self.login, &self.password));
+        let mut connection = Connection::open(self.https, HOST).await;
+        connection.send(method, path, &headers, body).await;
+        connection.reply().await
+    }
+
+    pub(crate) async fn put(&self, path: &str, text: &str) -> Reply {
+        let headers = "Content-Type: text/calendar\r\n";
+        self.ask("PUT", path, headers, text).await
+    }
+
+    /// Texte déplié.
+    pub(crate) async fn read(&self, path: &str) -> String {
+        let read = self.ask("GET", path, "", "").await;
+        assert_eq!(read.status, 200, "{}", read.body);
+        read.body.replace("\r\n ", "")
+    }
+
+    /// Adresses des objets d'une collection.
+    pub(crate) async fn members(&self, path: &str) -> Vec<String> {
+        let listed = self.ask("PROPFIND", path, "Depth: 1\r\n", "").await;
+        assert_eq!(listed.status, 207, "{}", listed.body);
+        let paths = listed
+            .body
+            .split("href>")
+            .filter(|one| one.contains(".ics</"));
+        let paths = paths.map(|one| one.split("</").next().unwrap_or_default().to_string());
+        paths.collect()
+    }
+
+    /// La seule réunion de l'agenda.
+    pub(crate) async fn only(&self) -> String {
+        let mut found = self.members(&self.agenda).await;
+        assert_eq!(found.len(), 1, "{found:?}");
+        found.remove(0)
+    }
+
+    /// Messages de cette méthode dans la boîte d'arrivée, et leur adresse.
+    pub(crate) async fn arrived(&self, method: &str) -> Vec<(String, String)> {
+        let mut found = Vec::new();
+        for one in self
+            .members(&self.agenda.replace("agenda/", "inbox/"))
+            .await
+        {
+            let text = self.read(&one).await;
+            if text.contains(&format!("METHOD:{method}\r\n")) {
+                found.push((one, text));
+            }
+        }
+        found
+    }
+
+    /// Dépose un message dans la boîte de départ.
+    pub(crate) async fn post(&self, text: &str) -> Reply {
+        let path = self.agenda.replace("agenda/", "outbox/");
+        let headers = "Content-Type: text/calendar\r\n";
+        self.ask("POST", &path, headers, text).await
+    }
 }
 
 // Un seul fil : le journal capturé est celui de ce fil

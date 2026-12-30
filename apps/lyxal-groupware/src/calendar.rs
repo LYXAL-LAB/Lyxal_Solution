@@ -1,14 +1,14 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
-//! Agendas (`lyxal_calendar`) : service DAV, invitations, suites de leur envoi par
-//! courrier et tâche `calendar.maintenance`.
+//! Agendas (`lyxal_calendar`) : service DAV, invitations envoyées et reçues par courrier, et tâche `calendar.maintenance`.
 
 use crate::dav::DavService;
 use crate::error::GroupwareError;
 use async_trait::async_trait;
 use lyxal_calendar::{
     CalendarDav, CalendarMaintenance, CalendarPerson, CalendarStore, MailOutcomeConsumer,
-    ScheduleSignal, MAIL_OUTCOME_HANDLER, MAIL_SUBSCRIPTIONS,
+    ReceivedMailConsumer, ScheduleSignal, MAIL_OUTCOME_HANDLER, MAIL_RECEIVED_HANDLER,
+    MAIL_RECEIVED_SUBSCRIPTION, MAIL_SUBSCRIPTIONS,
 };
 use lyxal_dav::xml::{XmlName, XmlNamespace};
 use lyxal_event::EventSubscription;
@@ -26,8 +26,8 @@ pub const CALENDAR_MAINTENANCE_SCHEDULE: &str = "calendar-maintenance";
 /// Intervalle entre deux passages.
 pub(crate) const CALENDAR_MAINTENANCE_EVERY: Duration = Duration::from_secs(600);
 
-/// Essais d'un échec d'envoi avant sa mise de côté.
-const OUTCOME_ATTEMPTS: u32 = 10;
+/// Essais d'un événement du courrier avant sa mise de côté.
+const MAIL_ATTEMPTS: u32 = 10;
 
 /// Service DAV des agendas. `database` : session système de l'hôte ; `signal` : réveil
 /// du worker des invitations.
@@ -61,25 +61,38 @@ pub(crate) fn service(
     }
 }
 
-/// Après l'installation des modules : les échecs d'envoi des invitations nous parviennent.
+/// Ce que les agendas apprennent du courrier.
+#[derive(Clone)]
+pub(crate) struct MailFollowers {
+    /// Échecs d'envoi des invitations.
+    pub(crate) outcomes: MailOutcomeConsumer,
+    /// Invitations et réponses reçues.
+    pub(crate) received: ReceivedMailConsumer,
+}
+
+/// Après l'installation des modules : abonnements des agendas aux événements du courrier.
 pub(crate) async fn follow_mail(
     runtime: &LyxalRuntime,
-    outcomes: MailOutcomeConsumer,
+    followers: MailFollowers,
 ) -> Result<(), GroupwareError> {
+    let MailFollowers { outcomes, received } = followers;
     runtime.register_event_consumer(Arc::new(outcomes)).await;
+    runtime.register_event_consumer(Arc::new(received)).await;
     let store = runtime.event_store().ok_or(RuntimeError::StoreMissing {
         component: "event_store",
     })?;
-    for (name, event_type) in MAIL_SUBSCRIPTIONS {
+    let outcomes = MAIL_SUBSCRIPTIONS.map(|one| (one, MAIL_OUTCOME_HANDLER));
+    let received = (MAIL_RECEIVED_SUBSCRIPTION, MAIL_RECEIVED_HANDLER);
+    for ((name, event_type), handler) in outcomes.into_iter().chain([received]) {
         let subscription = EventSubscription {
             id: None,
             name: name.to_string(),
             target_module: lyxal_calendar::MODULE_ID.to_string(),
             host: crate::modules::HOST_ID.to_string(),
             event_pattern: event_type.to_string(),
-            handler_name: MAIL_OUTCOME_HANDLER.to_string(),
+            handler_name: handler.to_string(),
             is_active: true,
-            max_attempts: OUTCOME_ATTEMPTS,
+            max_attempts: MAIL_ATTEMPTS,
             created_at: None,
         };
         let done = store.register_subscription(&subscription).await;
@@ -113,6 +126,7 @@ impl TaskHandler for CalendarMaintenanceHandler {
             ("tombstones", report.tombstones),
             ("messages", report.messages),
             ("departed", report.departed),
+            ("settings", report.settings),
             ("keys_resealed", report.keys_resealed),
             ("keys_released", report.keys_released),
             ("keys_failed", report.keys_failed),

@@ -7,6 +7,10 @@ use crate::{
     invitations::{meeting, read, team, DEPTH},
     support::{event, Bench, Person},
 };
+use lyxal_mail_proto::spam::{
+    Analysis, Answer, DkimResult, DkimSignature, DmarcResult, IprevResult, MessageTexts, RuleSet,
+    SpamInput, SpfResult, TextLimits,
+};
 use mail_parser::MessageParser;
 use surrealdb::types::RecordId;
 
@@ -14,23 +18,24 @@ const MEETING: &str = "agenda/reunion.ics";
 const CLIENT: &str = "client@ailleurs.test";
 
 /// Anne et Bruno, avec un compte de courrier.
-async fn correspondents() -> (Bench, Person, Person) {
+pub async fn correspondents() -> (Bench, Person, Person) {
     let (bench, anne, bruno) = team().await;
     bench.mailbox("anne").await;
     bench.mailbox("bruno").await;
     (bench, anne, bruno)
 }
 
-struct Mail {
-    raw: String,
-    from: (Option<String>, String),
-    to: Vec<String>,
-    subject: String,
-    text: String,
+pub struct Mail {
+    pub raw: String,
+    pub from: (Option<String>, String),
+    pub to: Vec<String>,
+    pub subject: String,
+    pub text: String,
+    pub html: Option<String>,
     /// Méthode annoncée et iCalendar déplié.
-    method: String,
-    calendar: String,
-    attached: Option<String>,
+    pub method: String,
+    pub calendar: String,
+    pub attached: Option<String>,
 }
 
 fn opened(raw: Vec<u8>) -> Mail {
@@ -65,6 +70,7 @@ fn opened(raw: Vec<u8>) -> Mail {
         ),
         to: to.map(|one| one.address().unwrap().to_string()).collect(),
         subject: message.subject().unwrap().to_string(),
+        html: message.body_html(0).map(|html| html.to_string()),
         text: message.body_text(0).unwrap().replace("\r\n", "\n"),
         method: kind.attribute("method").unwrap().to_string(),
         calendar: content.replace("\r\n ", ""),
@@ -73,7 +79,7 @@ fn opened(raw: Vec<u8>) -> Mail {
     }
 }
 
-async fn mails(bench: &Bench) -> Vec<Mail> {
+pub async fn mails(bench: &Bench) -> Vec<Mail> {
     let queued = bench.queued().await.into_iter();
     queued
         .map(|(sender, raw)| {
@@ -85,7 +91,7 @@ async fn mails(bench: &Bench) -> Vec<Mail> {
 }
 
 /// Le dernier courrier mis en file.
-async fn last(bench: &Bench, count: usize) -> Mail {
+pub async fn last(bench: &Bench, count: usize) -> Mail {
     let mut mails = mails(bench).await;
     assert_eq!(mails.len(), count);
     mails.pop().unwrap()
@@ -153,7 +159,7 @@ async fn a_guest_from_elsewhere_gets_a_mail() {
     assert!(!mail.calendar.contains("SCHEDULE-STATUS"));
     assert!(mail.attached.is_some());
 
-    // Aucun texte d'utilisateur en clair, aucun en-tête de plus
+    // Rien d'un utilisateur ne devient un en-tête ; les autres invités ne sont que dans l'agenda
     let (head, _) = mail.raw.split_once("\r\n\r\n").unwrap();
     let names: Vec<_> = head
         .lines()
@@ -171,7 +177,8 @@ async fn a_guest_from_elsewhere_gets_a_mail() {
             "Content-Type"
         ]
     );
-    assert!(!mail.raw.contains("pirate") && !mail.raw.contains("autre@"));
+    assert!(!head.contains("pirate") && !mail.text.contains("autre@"));
+    assert!(!mail.raw.lines().any(|line| line.starts_with("Bcc")));
     assert!(mail.raw.is_ascii() && mail.raw.lines().all(|line| line.len() <= 78));
 }
 
@@ -213,6 +220,103 @@ async fn a_mail_says_what_changed() {
         ("Annulé : Toiture", "CANCEL")
     );
     assert!(mail.calendar.contains("STATUS:CANCELLED") && mail.attached.is_some());
+}
+
+/// Le HTML dit la même chose que le texte, et rien ne s'y exécute ; un titre et un nom ordinaires
+/// sont écrits en clair.
+#[tokio::test(flavor = "multi_thread")]
+async fn a_mail_has_a_page_and_plain_headers() {
+    let (bench, anne, _) = correspondents().await;
+    let long = "Point <b>gros oeuvre</b> & \"second\" lot avec toutes les entreprises du chantier de la rue Haute";
+    let sent = meeting(&[CLIENT])
+        .replace("SUMMARY:Chantier", &format!("SUMMARY:{long}"))
+        .replace("ORGANIZER:", "ORGANIZER;CN=\"Anne O'Brien, AMO\":");
+    put(&anne, &sent).await;
+    bench.deliver().await;
+    let mail = last(&bench, 1).await;
+    assert_eq!(mail.subject, format!("Invitation : {long}"));
+    assert_eq!(mail.from.0.as_deref(), Some("Anne O'Brien, AMO"));
+    assert!(!mail.raw.contains("=?UTF-8?"), "{}", mail.raw);
+    assert!(mail.raw.lines().all(|line| line.len() <= 78));
+    let html = mail.html.unwrap();
+    assert!(html.contains("<html lang=\"fr\">"), "{html}");
+    assert!(html.contains("Point &lt;b&gt;gros oeuvre&lt;/b&gt; &amp; &quot;second&quot;"));
+    assert!(html.contains("Anne O&#39;Brien, AMO vous invite.</p>\r\n<p>Point"));
+    assert!(!html.contains("<b>") && !html.contains("href"));
+}
+
+/// Serveur qui envoie nos courriers.
+const HOST: &str = "mx.exemple.fr";
+
+/// Étiquettes et score de `raw` reçu d'un autre serveur, avec les règles livrées ; DKIM et DMARC
+/// vérifiés.
+fn score(rules: &RuleSet, raw: &str) -> (f32, String) {
+    let raw =
+        format!("Date: Sun, 20 Dec 2026 10:00:00 +0000\r\nMessage-ID: <0190e8@{HOST}>\r\n{raw}");
+    let message = MessageParser::default().parse(&raw).unwrap();
+    let from = message.from().unwrap().first().unwrap().address().unwrap();
+    let to = message.to().unwrap().first().unwrap().address().unwrap();
+    let domain = from.split_once('@').unwrap().1;
+    let texts = MessageTexts::new(&message, TextLimits::default());
+    let input = SpamInput {
+        remote_ip: [192, 0, 2, 1].into(),
+        ehlo_domain: Some(HOST),
+        env_from: from,
+        env_rcpt_to: vec![to],
+        spf_mail_from: Some(SpfResult::Pass),
+        spf_ehlo: Some(SpfResult::Pass),
+        dkim: vec![DkimSignature {
+            result: DkimResult::Pass,
+            domain,
+        }],
+        dmarc: Some(DmarcResult::Pass),
+        iprev: Some(IprevResult::Pass),
+        iprev_ptr: Some(HOST),
+        received_at: 1_797_760_810,
+        ..SpamInput::default()
+    };
+    let analysis = Analysis::new(rules, &message, &texts, input);
+    let answers = vec![Answer::Exists(true); analysis.questions().len()];
+    let score = analysis.finish(&answers).score(rules.scores());
+    (score.total, score.result_list())
+}
+
+/// Les courriers que nous écrivons, jugés par notre anti-spam tel que livré. Les domaines `.test`
+/// des essais ne sont pas dans la liste des suffixes publics : l'expéditeur y est jugé invalide.
+#[tokio::test(flavor = "multi_thread")]
+async fn our_mails_are_not_junk() {
+    let (bench, anne, bruno) = correspondents().await;
+    let named = |text: String| text.replace("ORGANIZER:", "ORGANIZER;CN=Anne Martin:");
+    let sent = named(meeting(&[CLIENT]));
+    put(&anne, &sent).await;
+    bench.deliver().await;
+    put(&anne, &hostile()).await;
+    bench.deliver().await;
+    anne.send("DELETE", MEETING, &[], "").await;
+    let invited = meeting(&["bruno@lyxal.test"]).replace("anne@lyxal.test", CLIENT);
+    put(&bruno, &invited).await;
+    put(
+        &bruno,
+        &invited.replace("NEEDS-ACTION;RSVP=TRUE", "ACCEPTED"),
+    )
+    .await;
+    bench.deliver().await;
+    let mails = mails(&bench).await;
+    let methods: std::collections::BTreeSet<_> =
+        mails.iter().map(|one| one.method.as_str()).collect();
+    assert_eq!(
+        methods.into_iter().collect::<Vec<_>>(),
+        ["CANCEL", "REPLY", "REQUEST"]
+    );
+
+    let rules = RuleSet::embedded().unwrap();
+    for mail in &mails {
+        let (total, why) = score(&rules, &mail.raw.replace(".test", ".fr"));
+        assert!(total < 0.0, "{} : {total} {why}", mail.subject);
+        // Le même, d'un domaine qui n'existe pas : quatre points de plus, et rien d'autre
+        let (tested, _) = score(&rules, &mail.raw);
+        assert!((tested - total - 4.0).abs() < 0.01, "{tested} {total}");
+    }
 }
 
 /// En anglais ; journées entières et longue série.

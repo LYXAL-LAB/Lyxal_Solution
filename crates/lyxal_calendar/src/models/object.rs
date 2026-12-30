@@ -187,6 +187,8 @@ pub(crate) struct ObjectPutParams {
     pub(crate) expected: Vec<ExpectedEntry>,
     pub(crate) scheduling: bool,
     pub(crate) messages: Vec<OutgoingMessage>,
+    /// Invités dont les contre-propositions sont retirées.
+    pub(crate) settles: Vec<String>,
     pub(crate) person: Option<PersonRef>,
 }
 

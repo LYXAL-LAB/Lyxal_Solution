@@ -38,7 +38,7 @@ pub(crate) const HOST: &str = "dav.example.test";
 pub(crate) const DAV: &str = "[dav]\nenabled = true\nbind = [\"127.0.0.1:0\"]\nredirect_bind = [\"127.0.0.2:0\"]\nhost = \"dav.example.test\"\n";
 const PROPFIND: &str = "<propfind xmlns=\"DAV:\"><prop><current-user-principal/><resourcetype/><inconnue/></prop></propfind>";
 
-fn configured(name: &str, extra: &str) -> GroupwareConfig {
+pub(crate) fn configured(name: &str, extra: &str) -> GroupwareConfig {
     let key = test_master_key();
     std::env::set_var(APPLICATION_KEY_VAR, &key);
     std::env::set_var(MASTER_KEY_VAR, &key);
@@ -954,8 +954,9 @@ pub(crate) async fn delivered(
     let config = configured(name, &format!("{}{dav}", certificates.tls_section()));
     let sockets = HttpsSockets::bind(&config).unwrap();
     let https = sockets.dav_addrs()[0];
+    let listeners = lyxal_groupware::net::bind::bind_listeners(&config).unwrap();
     let loaded = Certificates::load(&config.tls).unwrap();
-    let started = lyxal_groupware::runtime::start(&config, &database, Vec::new(), sockets, loaded);
+    let started = lyxal_groupware::runtime::start(&config, &database, listeners, sockets, loaded);
     let started = started.await.unwrap();
     let passwords = people(database.fixed(), &started, &config).await;
     (started, database, passwords, https)

@@ -408,7 +408,11 @@ async fn the_host_runs_the_outbound_worker_and_the_dkim_task() {
 }
 
 /// Déclenche la planification d'une tâche de l'hôte et rend le résultat de son exécution.
-async fn triggered(scheduler: &SchedulerStore, task: &str, schedule: &str) -> serde_json::Value {
+pub(crate) async fn triggered(
+    scheduler: &SchedulerStore,
+    task: &str,
+    schedule: &str,
+) -> serde_json::Value {
     let page = scheduler
         .schedule_list(ScheduleListParams {
             task: Some(task.to_string()),

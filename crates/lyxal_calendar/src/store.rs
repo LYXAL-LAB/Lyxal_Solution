@@ -193,6 +193,17 @@ impl CalendarStore {
             .await
     }
 
+    /// `fn::calendar_proposal_open`.
+    pub(crate) async fn proposal_open(&self, params: ProposalOpenParams) -> Call<ProposalMeeting> {
+        self.call_fn("calendar_proposal_open", params).await
+    }
+
+    /// `fn::calendar_proposal_send`.
+    pub(crate) async fn proposal_send(&self, params: ProposalSendParams) -> Call<ProposalSent> {
+        self.call_fn_replayed(REPLAY, "calendar_proposal_send", params)
+            .await
+    }
+
     /// `fn::calendar_message_fail`.
     pub(crate) async fn message_fail(&self, params: MessageFailParams) -> Call<MessageFailed> {
         self.call_fn_replayed(REPLAY, "calendar_message_fail", params)
@@ -211,6 +222,12 @@ impl CalendarStore {
         params: MessageOutcomeParams,
     ) -> Call<MessageOutcome> {
         self.call_fn_replayed(REPLAY, "calendar_message_outcome", params)
+            .await
+    }
+
+    /// `fn::calendar_mail_receive`.
+    pub(crate) async fn mail_receive(&self, params: MailReceiveParams) -> Call<MailReceived> {
+        self.call_fn_replayed(REPLAY, "calendar_mail_receive", params)
             .await
     }
 

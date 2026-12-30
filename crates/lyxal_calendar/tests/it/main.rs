@@ -9,6 +9,7 @@ mod mailing;
 mod maintenance;
 mod measures;
 mod planning;
+mod proposals;
 mod sharing;
 mod support;
 mod tasks;

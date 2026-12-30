@@ -60,7 +60,10 @@ pub(super) fn read(text: &[u8], sender: &Address, now: Timestamp) -> Option<Noti
     let main = main.or_else(|| components().next())?;
     let line = |name| main.text(&name).and_then(|text| one_line(text, MAX_LINE));
     let (dates, more) = dates(&calendar, now);
-    let description = main.text(&Property::Description).map(str::trim);
+    // Sans description, le mot de qui répond ou propose une autre date
+    let description = main.text(&Property::Description);
+    let description = description.or_else(|| main.text(&Property::Comment));
+    let description = description.map(str::trim);
     Some(Notice {
         title: line(Property::Summary),
         place: line(Property::Location),

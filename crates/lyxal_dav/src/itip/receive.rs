@@ -3,10 +3,10 @@
 //! Application d'un message reçu à l'objet rangé (RFC 5546 §3.2, RFC 6638 §4).
 
 use super::{
-    answers::only_answers,
+    answers::{only_answers, STATUS},
     render::{self, Draft},
     view::{self, dated, Instance, Origin, Part, View, NEEDS_ACTION, REPLIED, REVOKED},
-    Applied, ItipError, Received, Scheduling,
+    Applied, ItipError, Method, Received, Scheduling,
 };
 use crate::{
     ical::{parse_calendar, Calendar, ComponentKind, DateTime, Entry, Property, Value},
@@ -18,15 +18,13 @@ use crate::{
 use jiff::Timestamp;
 use std::collections::{BTreeMap, BTreeSet, HashSet};
 
-/// Sortes de messages traitées.
-fn method(message: &Calendar) -> Option<Received> {
+/// Codes gardés d'une réponse.
+const MAX_CODES: usize = 8;
+
+/// Sorte d'un message.
+pub(super) fn method(message: &Calendar) -> Option<Method> {
     let root = message.component(*message.roots().first()?)?;
-    match root.text(&Property::Method)?.trim() {
-        name if name.eq_ignore_ascii_case("REQUEST") => Some(Received::Update),
-        name if name.eq_ignore_ascii_case("CANCEL") => Some(Received::Cancellation),
-        name if name.eq_ignore_ascii_case("REPLY") => Some(Received::Reply),
-        _ => None,
-    }
+    Method::parse(root.text(&Property::Method)?)
 }
 
 impl Scheduling<'_> {
@@ -37,30 +35,41 @@ impl Scheduling<'_> {
         sender: &Address,
     ) -> Result<Applied, ItipError> {
         let method = method(message).ok_or(ItipError::Unsupported)?;
+        let from_guest = matches!(method, Method::Reply | Method::Counter);
         let message = self.view(message)?.ok_or(ItipError::Unsupported)?;
         let stored = stored.map(|one| self.view(one)).transpose()?.flatten();
         if let Some(stored) = &stored {
             if stored.uid != message.uid {
                 return Err(ItipError::UidMismatch);
             }
-            if stored.organizer_address() != message.organizer_address() {
+            // Outlook ne nomme l'organisateur ni dans une réponse ni dans une contre-proposition
+            // ([MS-STANOICAL] §2.2.118 et 2.2.122)
+            let named = message.organizer.is_some() || !from_guest;
+            if named && stored.organizer_address() != message.organizer_address() {
                 return Err(ItipError::OrganizerMismatch);
             }
         }
-        if method == Received::Reply {
-            let organizer = message.organizer_address();
+        if from_guest {
+            let stored = stored.ok_or(ItipError::Unknown)?;
+            let organizer = stored.organizer_address();
             if !organizer.is_some_and(|organizer| self.owner.contains(&organizer)) {
                 return Err(ItipError::OrganizerMismatch);
             }
+            return match method {
+                Method::Counter => self.receive_counter(&stored, &message, sender),
+                _ => self.receive_reply(&stored, &message, sender),
+            };
+        }
+        if method == Method::DeclineCounter {
             let stored = stored.ok_or(ItipError::Unknown)?;
-            return self.receive_reply(&stored, &message, sender);
+            return self.receive_decline(&stored, &message, sender);
         }
         if message.organizer_address().as_ref() != Some(sender) {
             return Err(ItipError::OrganizerMismatch);
         }
         let mut parts = message.parts.values();
         let invited = parts.any(|part| part.guest(self.owner).is_some());
-        if method == Received::Cancellation {
+        if method == Method::Cancel {
             // Une annulation ne nomme pas toujours les personnes qu'elle vise
             let named = message.parts.values().any(|part| !part.guests.is_empty());
             if named && !invited {
@@ -95,7 +104,9 @@ impl Scheduling<'_> {
         let series = stored.parts.get(&None);
         let current = |instance: &Instance, part: &Part<'_>| {
             if let Some(known) = stored.parts.get(instance) {
-                return part.rank() >= known.rank();
+                // Annulée puis créée de nouveau : `SEQUENCE` repart de zéro, l'heure du message compte
+                let again = known.cancelled && !part.cancelled && part.stamp > known.stamp;
+                return again || part.rank() >= known.rank();
             }
             let revoked = instance.and_then(|origin| stored.revoked.get(&origin.at));
             if revoked.is_some_and(|(rank, _)| part.rank() < *rank) {
@@ -313,7 +324,7 @@ impl Scheduling<'_> {
         let sender = std::slice::from_ref(sender);
         let mut edits = Vec::new();
         let mut outdated = false;
-        let mut exceptions: BTreeMap<i64, (&'static str, String)> = BTreeMap::new();
+        let mut exceptions: BTreeMap<i64, Answer> = BTreeMap::new();
         // Réponse pour la série, lue avant celles de ses dates
         let mut series_answer = None;
         for (instance, part) in &message.parts {
@@ -337,7 +348,15 @@ impl Scheduling<'_> {
             ) = (described, instance)
             {
                 if status != series_answer.unwrap_or(target.status) {
-                    exceptions.insert(*at, (status, stamp));
+                    let received = received(part);
+                    exceptions.insert(
+                        *at,
+                        Answer {
+                            status,
+                            stamp,
+                            received,
+                        },
+                    );
                 }
                 continue;
             }
@@ -367,6 +386,7 @@ impl Scheduling<'_> {
             if !stamp.is_empty() {
                 edits.push(Edit::set_param(line, Param::new(REPLIED, stamp)));
             }
+            edits.push(Edit::set_param(line, Param::new(STATUS, received(part))));
         }
         if let (Some(series), false) = (stored.parts.get(&None), exceptions.is_empty()) {
             edits.extend(self.exceptions(stored, series, &exceptions, sender)?);
@@ -418,31 +438,55 @@ impl Scheduling<'_> {
         &self,
         stored: &View<'_>,
         series: &Part<'_>,
-        answers: &BTreeMap<i64, (&'static str, String)>,
+        answers: &BTreeMap<i64, Answer>,
         sender: &[Address],
     ) -> Result<Vec<Edit>, ItipError> {
         let calendar = stored.calendar;
         let zones = ZoneResolver::for_calendar(calendar, self.zone);
         let mut budget = Budget::default();
         let mut edits = Vec::new();
-        for (&at, (status, stamp)) in answers {
+        for (&at, answer) in answers {
             let found = self.occurrence(stored, series, at, &zones, &mut budget);
             let lines = exception(stored, series, &found.ok_or(ItipError::Unknown)?, |entry| {
                 let address = entry.address();
                 let answers = address.is_some_and(|address| sender.contains(&address));
                 answers.then(|| {
                     let entry = entry.clone().without_param("RSVP");
-                    let mut entry = entry.with_param(Param::new("PARTSTAT", *status));
-                    if !stamp.is_empty() {
-                        entry = entry.with_param(Param::new(REPLIED, stamp));
+                    let mut entry = entry.with_param(Param::new("PARTSTAT", answer.status));
+                    if !answer.stamp.is_empty() {
+                        entry = entry.with_param(Param::new(REPLIED, &answer.stamp));
                     }
-                    entry.detached()
+                    let status = Param::new(STATUS, &answer.received);
+                    entry.with_param(status).detached()
                 })
             })?;
             let last = series.component.end();
             edits.extend(lines.into_iter().map(|line| Edit::insert_after(last, line)));
         }
         Ok(edits)
+    }
+}
+
+/// Réponse à une occurrence.
+struct Answer {
+    status: &'static str,
+    stamp: String,
+    received: String,
+}
+
+/// `SCHEDULE-STATUS` d'une réponse reçue : les codes de ses `REQUEST-STATUS`, `2.0` sans eux (RFC
+/// 6638 §4.2).
+fn received(part: &Part<'_>) -> String {
+    let entries = part.component.entries_named(&Property::RequestStatus);
+    let codes = entries.filter_map(|entry| {
+        let code = entry.text()?.split(';').next()?.trim();
+        let digits = code.bytes().all(|one| one.is_ascii_digit() || one == b'.');
+        (digits && (3..=8).contains(&code.len())).then_some(code)
+    });
+    let codes: Vec<_> = codes.take(MAX_CODES).collect();
+    match codes[..] {
+        [] => "2.0".to_string(),
+        _ => codes.join(","),
     }
 }
 

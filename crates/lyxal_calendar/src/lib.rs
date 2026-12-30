@@ -29,8 +29,9 @@ pub use error::CalendarError;
 pub use maintenance::{CalendarMaintenance, MaintenanceReport};
 pub use module::CalendarModule;
 pub use schedule::{
-    CalendarScheduleWorker, InvitationMail, MailOutcomeConsumer, ScheduleSignal,
-    MAIL_OUTCOME_HANDLER, MAIL_SUBSCRIPTIONS,
+    CalendarScheduleWorker, InvitationMail, MailOutcomeConsumer, ReceivedMailConsumer,
+    ScheduleSignal, MAIL_OUTCOME_HANDLER, MAIL_RECEIVED_HANDLER, MAIL_RECEIVED_SUBSCRIPTION,
+    MAIL_SUBSCRIPTIONS,
 };
 pub use store::CalendarStore;
 
