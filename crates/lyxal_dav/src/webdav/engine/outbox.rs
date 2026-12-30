@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
-//! `POST` sur la boîte de départ : temps occupé de plusieurs personnes (RFC 6638 §5).
+//! `POST` sur la boîte de départ : temps occupé de plusieurs personnes (RFC 6638 §5) ; et, extension
+//! de Lyxal, contre-proposition d'un invité ou son refus (RFC 5546 §3.2.7 et §3.2.8).
 //!
 //! Le magasin dit quels agendas la personne connectée peut interroger. Une réponse incomplète n'est
 //! jamais donnée pour entière : ceux qu'il reste à lire quand une borne est atteinte sont « service
@@ -9,13 +10,13 @@
 use super::{
     hold,
     listing::{PAGE_MEMORY, READING},
-    store::{BusyPage, BusyPerson, DavFailure, DavResource},
+    store::{BusyPage, BusyPerson, DavFailure, DavResource, Proposed},
     DavBody, DavEngine, DavMemory, DavReply,
 };
 use crate::{
     tz::Zone,
     webdav::{
-        calendar::{BusyAnswer, BusyError, BusyQuestion, BusyTimes, MAX_AVAILABILITY},
+        calendar::{BusyAnswer, BusyError, BusyQuestion, BusyTimes, Posted, MAX_AVAILABILITY},
         response::text_element,
         DavCondition, ResourcePath,
     },
@@ -40,6 +41,45 @@ fn caldav(name: &'static str) -> XmlName {
     XmlName::new(XmlNamespace::CalDav, name)
 }
 
+fn response_document() -> Result<XmlWriter<String>, DavFailure> {
+    let mut xml = XmlWriter::document(String::new(), &[XmlNamespace::Dav, XmlNamespace::CalDav])?;
+    xml.start(&caldav("schedule-response"), &[])?;
+    Ok(xml)
+}
+
+/// Sort d'un destinataire, et son temps occupé.
+fn recipient_response(
+    xml: &mut XmlWriter<String>,
+    href: &str,
+    status: &str,
+    text: Option<&str>,
+) -> Result<(), DavFailure> {
+    xml.start(&caldav("response"), &[])?;
+    xml.start(&caldav("recipient"), &[])?;
+    text_element(xml, "href", href)?;
+    xml.end()?;
+    let mut element = |name, text: &str| {
+        xml.start(&caldav(name), &[])?;
+        xml.text(text)?;
+        xml.end()
+    };
+    element("request-status", status)?;
+    if let Some(text) = text {
+        element("calendar-data", text)?;
+    }
+    xml.end()?;
+    Ok(())
+}
+
+fn answered(mut xml: XmlWriter<String>) -> Result<DavReply, DavFailure> {
+    xml.end()?;
+    let reply = DavReply {
+        body: DavBody::Document(xml.finish()?),
+        ..DavReply::status(200)
+    };
+    Ok(reply.with("cache-control", "no-store"))
+}
+
 /// Ce qu'il reste à dépenser pour la question entière.
 struct Left {
     budget: Budget,
@@ -47,7 +87,7 @@ struct Left {
 }
 
 impl DavEngine {
-    pub(super) async fn ask_busy(
+    pub(super) async fn post(
         &self,
         path: &ResourcePath,
         content_type: Option<&str>,
@@ -65,14 +105,51 @@ impl DavEngine {
             return DavReply::forbidden(&DavCondition::SupportedCalendarData);
         }
         hold(memory, PAGE_MEMORY + READING * content.len())?;
-        let question = self.away(move || BusyQuestion::read(&content)).await?;
-        let question = match question {
-            Ok(question) => question,
+        let posted = self.away(move || Posted::read(content)).await?;
+        let question = match posted {
+            Ok(Posted::Busy(question)) => question,
+            Ok(Posted::Proposal(text)) => return self.propose(path, &text, memory).await,
             Err(condition @ DavCondition::ValidSchedulingMessage) => {
                 return DavReply::refused(400, &condition)
             }
             Err(condition) => return DavReply::forbidden(&condition),
         };
+        self.ask_busy(path, question, memory).await
+    }
+
+    /// Contre-proposition, ou son refus : le magasin la recompose et la met en file.
+    async fn propose(
+        &self,
+        path: &ResourcePath,
+        text: &str,
+        memory: &mut dyn DavMemory,
+    ) -> Result<DavReply, DavFailure> {
+        // La réunion rangée est lue aussi
+        hold(
+            memory,
+            PAGE_MEMORY + READING * text.len() + (2 + READING) * TEXTS,
+        )?;
+        match self.store.propose(path, text).await? {
+            Proposed::Sent { recipient, status } => {
+                let mut xml = response_document()?;
+                let href = format!("mailto:{}", recipient.as_str());
+                recipient_response(&mut xml, &href, status, None)?;
+                answered(xml)
+            }
+            Proposed::Unknown => Ok(DavReply::status(404)),
+            Proposed::Refused(condition @ DavCondition::ValidSchedulingMessage) => {
+                DavReply::refused(400, &condition)
+            }
+            Proposed::Refused(condition) => DavReply::forbidden(&condition),
+        }
+    }
+
+    async fn ask_busy(
+        &self,
+        path: &ResourcePath,
+        question: BusyQuestion,
+        memory: &mut dyn DavMemory,
+    ) -> Result<DavReply, DavFailure> {
         let guests = question.guests.iter();
         let asked: Vec<_> = guests.filter_map(|(address, _)| address.clone()).collect();
         let found = self
@@ -90,9 +167,7 @@ impl DavEngine {
             budget: Budget::default(),
             bytes: MAX_READ,
         });
-        let mut xml =
-            XmlWriter::document(String::new(), &[XmlNamespace::Dav, XmlNamespace::CalDav])?;
-        xml.start(&caldav("schedule-response"), &[])?;
+        let mut xml = response_document()?;
         for (address, href) in &question.guests {
             let person = match address {
                 Some(_) => found.next().ok_or(DavFailure::Store)?,
@@ -121,27 +196,9 @@ impl DavEngine {
                     }
                 }
             };
-            xml.start(&caldav("response"), &[])?;
-            xml.start(&caldav("recipient"), &[])?;
-            text_element(&mut xml, "href", href)?;
-            xml.end()?;
-            let mut element = |name, text: &str| {
-                xml.start(&caldav(name), &[])?;
-                xml.text(text)?;
-                xml.end()
-            };
-            element("request-status", status)?;
-            if let Some(text) = text {
-                element("calendar-data", &text)?;
-            }
-            xml.end()?;
+            recipient_response(&mut xml, href, status, text.as_deref())?;
         }
-        xml.end()?;
-        let reply = DavReply {
-            body: DavBody::Document(xml.finish()?),
-            ..DavReply::status(200)
-        };
-        Ok(reply.with("cache-control", "no-store"))
+        answered(xml)
     }
 
     /// Temps occupé d'une personne ; `None` si tout n'a pas pu être lu.

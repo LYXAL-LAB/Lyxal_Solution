@@ -186,6 +186,18 @@ fn r13_an_undated_task_is_in_every_period() {
     assert!(data(&query(&store, expand, filter)).contains("SUMMARY:Un jour"));
 }
 
+/// Boîte d'arrivée : une annulation ou une réponse sans date (RFC 6638 §2.3).
+#[test]
+fn an_undated_message_is_in_every_period() {
+    let message = "METHOD:REPLY\nBEGIN:VEVENT\nUID:u\nDTSTAMP:20270101T000000Z\nORGANIZER:mailto:a@x.fr\nATTENDEE;PARTSTAT=ACCEPTED:mailto:b@x.fr\nEND:VEVENT\n";
+    let store = store(None, &[("message", object(message))]);
+    let filter = |name: &str| {
+        format!("<C:comp-filter name=\"{name}\"><C:time-range start=\"20300101T000000Z\" end=\"20300201T000000Z\"/></C:comp-filter>")
+    };
+    assert_eq!(names(&query(&store, "", &filter("VEVENT"))).len(), 1);
+    assert!(names(&query(&store, "", &filter("VTODO"))).is_empty());
+}
+
 #[test]
 fn an_expansion_gives_each_occurrence_in_utc() {
     // §7.8.3

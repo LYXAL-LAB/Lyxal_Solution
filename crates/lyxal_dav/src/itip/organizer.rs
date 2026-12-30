@@ -4,6 +4,7 @@
 //! (RFC 6638 §3.2.1). Un invité ne reçoit que les occurrences où il est invité.
 
 use super::{
+    answers::{IGNORED, STATUS},
     render::{self, Draft},
     view::{dated, Instance, Part, View, DATED, NEEDS_ACTION, REPLIED},
     Changes, ItipError, Message, Method, Scheduling, MAX_ATTENDEES,
@@ -167,7 +168,7 @@ impl Scheduling<'_> {
                     let seat = found.entry(guest.address.clone()).or_default();
                     seat.seats.insert(*instance);
                     seat.served |= guest.served;
-                    seat.forced |= guest.forced;
+                    seat.forced |= guest.forced == Some(true);
                 }
             }
         }
@@ -225,8 +226,11 @@ impl Scheduling<'_> {
                 let Some(line) = guest.entry.line() else {
                     continue;
                 };
-                if guest.forced {
+                if let Some(understood) = guest.forced {
                     edits.push(Edit::remove_param(line, "SCHEDULE-FORCE-SEND"));
+                    if !understood {
+                        edits.push(Edit::set_param(line, Param::new(STATUS, IGNORED)));
+                    }
                 }
                 let answered = guest.status != NEEDS_ACTION;
                 if moved && answered && guest.served && !self.owner.contains(&guest.address) {

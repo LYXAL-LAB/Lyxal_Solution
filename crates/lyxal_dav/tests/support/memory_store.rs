@@ -10,8 +10,8 @@ use lyxal_dav::{
         BusyCalendar, BusyPage, BusyPerson, CalendarScope, Collection, Content, ContentRead,
         DavCondition, DavFailure, DavKind, DavProperty, DavResource, DavStatus, DavStore, ETag,
         ExpectedState, MemberPage, NewCollection, Object, PrincipalSearch, Privilege,
-        PropertyChange, PropertyQuery, PropertyRefusal, PropertyValue, Relocation, RelocationMode,
-        ResourcePath, Rights, Stored, SyncChange, SyncPage, WriteRefusal,
+        PropertyChange, PropertyQuery, PropertyRefusal, PropertyValue, Proposed, Relocation,
+        RelocationMode, ResourcePath, Rights, Stored, SyncChange, SyncPage, WriteRefusal,
     },
     xml::{XmlName, XmlNamespace, XmlNode, XmlStart, XmlValue},
     Address,
@@ -524,6 +524,21 @@ impl DavStore for MemoryStore {
             })
         };
         Ok(Some(guests.iter().map(person).collect()))
+    }
+
+    /// Répond d'après le titre de la demande : la planification a ses propres essais.
+    async fn propose(&self, _outbox: &ResourcePath, asked: &str) -> Result<Proposed, DavFailure> {
+        Ok(match asked {
+            _ if asked.contains("SUMMARY:inconnue") => Proposed::Unknown,
+            _ if asked.contains("SUMMARY:interdite") => {
+                Proposed::Refused(DavCondition::ValidSchedulingMessage)
+            }
+            _ if asked.contains("SUMMARY:autre") => Proposed::Refused(DavCondition::ValidOrganizer),
+            _ => Proposed::Sent {
+                recipient: Address::new("anne@lyxal.test").unwrap(),
+                status: "1.2;Delivered",
+            },
+        })
     }
 
     async fn busy_availability(
