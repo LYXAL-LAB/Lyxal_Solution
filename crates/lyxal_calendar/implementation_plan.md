@@ -281,9 +281,10 @@ dire n'est donc jamais réécrite, même si le client l'ignore.
 | :--- | :--- |
 | `X-…`, `VALARM` inhabituels, sous-composants inconnus | propriété `iCalendar` (`properties`, `components`, format jCal), rendue **seulement si demandée** (brouillon -36 §5.7) |
 | paramètres inconnus d'une ligne convertie | `iCalendar.convertedProperties` |
-| `VTIMEZONE` de nom non IANA (Outlook) | zone résolue par `ZoneResolver` ; bloc d'origine gardé dans le texte |
-| `RDATE` de type `PERIOD`, plusieurs `RRULE` | occurrences rendues dans `recurrenceOverrides` ; bornées ; `RRULE` multiples : lecture seule (à vérifier sur corpus) |
-| `RANGE=THISANDFUTURE` | développé à la lecture ; modification refusée proprement en V1 |
+| `VTIMEZONE` de nom non IANA (Outlook) | zone résolue par `ZoneResolver` ; bloc d'origine gardé dans le texte ; sans nom IANA trouvé : dates en `Etc/UTC`, figées si l'événement se répète (§15.3) |
+| `RDATE` de type `PERIOD` | occurrence rendue dans `recurrenceOverrides`, avec sa durée |
+| plusieurs `RRULE`, `EXRULE` | première règle dans `recurrenceRule`, les autres dans `iCalendar.properties` ; dates figées, le reste modifiable (§15.3) |
+| `RANGE=THISANDFUTURE` | exception rendue pour sa seule date ; dates figées, le reste modifiable (§15.3) |
 | `VTODO`, `VJOURNAL` | absents de `CalendarEvent`, comptés nulle part ; toujours servis par CalDAV |
 | texte illisible | l'événement est rendu avec ses seules dates connues de la base, en lecture seule |
 
@@ -921,9 +922,9 @@ n'est gardé que le nom des fuseaux, compté aussi.
 | Dix adresses : simple compte ; deux créations simultanées peuvent dépasser d'une | aucun effet sur la sécurité |
 | Aucune route HTTP pour lister et révoquer : fonctions SurrealQL sous la session de la personne | le plan n'en prévoit pas ; l'interface les appelle comme les autres fonctions |
 
-## 14. Sous-lot 20e : JSContact ↔ vCard, contrats à la réalisation
+## 14. Sous-lot 20e : JSContact ↔ vCard, validé par le CTO le 2026-12-30 (délégation)
 
-**À valider par le CTO avant tout code.** Précise le §4 pour les contacts, et pose les règles communes que le 20f
+Précise le §4 pour les contacts, et pose les règles communes que le 20f
 reprend. Normes : RFC 9553 (JSContact 1.0), 9554 (ajouts à vCard), 9555 (conversion). Tout est dans `lyxal_dav` :
 Rust pur, sans base, sans réseau, sans horloge. Aucun appelant avant le 20g ; `lyxal_contacts` ne change pas.
 
@@ -944,6 +945,8 @@ Création   objet voulu ─► carte 4.0 neuve ─► même relecture
   silence. Coût : une lecture de plus par écriture.
 * Le patch du client s'applique à l'objet **complet**, même si le client n'a reçu qu'une vue réduite : ce qu'il n'a
   pas vu ne peut pas être effacé par mégarde.
+* **La relecture compare à l'objet lu, pas à un idéal** : une bizarrerie déjà présente (valeur illisible, `JSPROP`
+  cassé, doublon) se relit comme avant et ne bloque pas l'écriture d'une autre propriété.
 * Rien de changé : aucune édition, texte identique à l'octet.
 
 ### 14.2 Interface Rust
@@ -1082,6 +1085,7 @@ de rangement et de recherche sont celles du 20g et du 20h.
 | Modèle aléatoire, texte | mêmes deux propriétés sur des cartes 2.1, 3.0 et 4.0 tirées au sort |
 | Modèle aléatoire, JSON | objets JSContact valides tirés au sort : JSON → texte → JSON égal ; patch au sort : seules les lignes des éléments visés changent |
 | Exemples de la RFC 9555, un par un | valeurs de la norme, dans les deux sens ; écarts voulus listés |
+| **Changer le seul nom** | sur tout le corpus et le modèle aléatoire, réussit toujours, quelles que soient les bizarreries du reste de la carte |
 | Refus | chaque borne, chaque cas « refusée » du §14.4, patchs invalides : rien d'appliqué |
 | Comparaison avec Stalwart `jscontact` | comportements relus ; écarts expliqués dans `SOURCES.md` |
 | Fuzz `jscontact_read` (texte) et `jscontact_write` (JSON et patch sur un texte) | aucun arrêt, relecture tenue, `-timeout=5` ; graines du corpus |
@@ -1094,9 +1098,9 @@ de rangement et de recherche sont celles du 20g et du 20h.
 ses clés d'UUID en SHA-1, et ne relit pas ce qu'il produit : trois choix contraires aux nôtres. Ses tableaux de
 correspondance servent de contrôle. Taille estimée : 700 lignes communes et 1 900 pour les contacts, hors essais.
 
-### 14.10 Décisions à valider
+### 14.10 Décisions validées par le CTO le 2026-12-30 (délégation)
 
-| Décision proposée | Raison |
+| Décision | Raison |
 | :--- | :--- |
 | Relecture obligatoire de tout texte produit, refus si l'objet diffère | aucune perte silencieuse, même par une erreur de notre code |
 | Clé tirée du seul nom pour une propriété unique ; `PROP-ID` écrit seulement sur un élément créé ou modifié | clés stables sans réécrire les cartes à la lecture |
@@ -1105,9 +1109,9 @@ correspondance servent de contrôle. Taille estimée : 700 lignes communes et 1 
 | `vCardProps` rendu par `object()`, absent de `public_object()` ; le 20g choisira ce que voit le client | une conversion ne décide pas d'une politique de JMAP |
 | Étiquettes d'Apple rendues sans leur habillage | un écran montre « Mobile », pas `_$!<Mobile>!$_` |
 
-## 15. Sous-lot 20f : JSCalendar 2.0 ↔ iCalendar, contrats à la réalisation
+## 15. Sous-lot 20f : JSCalendar 2.0 ↔ iCalendar, validé par le CTO le 2026-12-30 (délégation)
 
-**À valider par le CTO avant tout code.** Même déroulement, même relecture, mêmes erreurs, mêmes `Blobs` qu'au §14.
+Même déroulement, même relecture, mêmes erreurs, mêmes `Blobs` qu'au §14.
 Normes : `draft-ietf-calext-jscalendarbis-25` et `draft-ietf-calext-jscalendar-icalendar-33`, figées. Ce sont des
 brouillons : un écart de la version publiée sera un changement de ce module, pas des données, puisque le texte
 iCalendar reste seul rangé.
@@ -1187,13 +1191,21 @@ hors de la règle demande un `RDATE`, ce que `recur` vérifie dans son budget.
 | `CLASS`, `ORGANIZER`, adresse d'un participant qui diffèrent d'une exception à l'autre | interdits de patch par la norme : `privacy` de toute la série prend le plus restrictif, les autres viennent de la série ; textes gardés |
 | Plusieurs `RRULE`, `EXRULE` | la première règle dans `recurrenceRule`, les autres dans `iCalendar.properties` ; **dates figées** |
 | `RANGE=THISANDFUTURE` | exception rendue pour sa seule date, paramètre gardé ; **dates figées** |
-| Fuseau sans nom IANA ni équivalent trouvé | dates en `Etc/UTC`, `TZID` gardé dans `convertedProperties` ; **dates figées** |
+| Fuseau sans nom IANA ni équivalent trouvé | dates en `Etc/UTC`, `TZID` gardé dans `convertedProperties` ; **dates figées si l'événement se répète** |
 | `VTIMEZONE` | non converti ; gardé dans le texte |
 
 **Dates figées** : `fixed_dates()` le dit. Titre, lieu, participants et alarmes restent modifiables ; une écriture qui
-touche `start`, `duration`, un fuseau ou la répétition est refusée, car le JSON ne montre pas toute la série. Cela
-remplace deux lignes du §4.1 : dérouler ces séries dans `recurrenceOverrides` demanderait de couper une série
+touche `start`, `duration`, un fuseau ou la répétition est refusée, car le JSON ne montre pas toute la série. Dérouler ces séries dans `recurrenceOverrides` demanderait de couper une série
 sans fin, et une coupe non dite serait une erreur. Les occurrences exactes viendront des requêtes du 20h.
+
+**Fuseau inconnu, événement sans répétition** : ses instants sont exacts en `Etc/UTC`, donc rien n'est figé. Une
+écriture qui pose `start` avec un `timeZone` IANA ou `Etc/UTC` est acceptée et remplace le `TZID` ; le `VTIMEZONE` que
+plus rien ne nomme est retiré. C'est le cas courant des invitations d'Outlook à fuseau « personnalisé ».
+
+**Un fuseau est reconnu avant d'être dit inconnu**, dans l'ordre de `tz::ZoneResolver` : nom IANA ; nom IANA dans un
+préfixe (`/mozilla.org/…/Europe/Berlin`), `TZID-ALIAS-OF` ou `X-LIC-LOCATION` ; nom Windows (table CLDR), précédé ou
+non de son décalage ; numéro d'Exchange. Aucune comparaison des règles du `VTIMEZONE` à celles des fuseaux IANA
+n'existe dans `tz` : un bloc aux règles justes sous un nom privé reste sans nom IANA, et suit les règles ci-dessus.
 
 **JSCalendar → iCalendar.**
 
@@ -1228,22 +1240,24 @@ Ceux du §14.8, sur les agendas : `tests/fixtures/ical`, corpus de fuzz existant
 
 | Essai | Preuve |
 | :--- | :--- |
+| **Changer le seul titre** | sur tout le corpus et le modèle aléatoire, réussit toujours, quelles que soient les bizarreries du reste du texte |
 | Modifier un titre | seules `SUMMARY` et les lignes que l'appelant a voulues (`SEQUENCE`, `DTSTAMP`, `LAST-MODIFIED`) changent |
 | Séries | titre de la série avec exceptions qui en héritent ou non ; exception créée, modifiée, exclue, rendue ; `RDATE` et `EXDATE` à plusieurs valeurs ; heure d'été |
 | **Mêmes dates** | sur le corpus et le modèle aléatoire, `recur` donne les mêmes occurrences avant et après texte → JSON → événement neuf, hors dates figées |
 | Dates figées | chaque cause : titre accepté, date refusée |
+| Fuseau inconnu sans répétition | `start` déplacé en fuseau IANA et en `Etc/UTC` : `TZID` et `VTIMEZONE` inutile remplacés, instants justes |
 | Invitations | une ligne d'invitation glissée dans `iCalendar` ou `JSPROP` est refusée |
 | Fuzz `jscalendar_read` et `jscalendar_write` | mêmes exigences, `-timeout=5` ; budget réduit pour atteindre ses bords |
 | Mesures | événement ordinaire ≤ 100 µs, série de 500 exceptions ≤ 20 ms (§9.3), en version optimisée |
 
-### 15.6 Livraison et décisions à valider
+### 15.6 Livraison et décisions validées par le CTO le 2026-12-30 (délégation)
 
 Taille estimée : 3 200 lignes hors essais. **En deux étapes poussées et relisibles** : 20f-1, lecture (texte → JSON) ;
 20f-2, écriture (éditions, création, exceptions). `README.md`, `ROADMAP.md` et `SOURCES.md` de `lyxal_dav` suivent.
 
-| Décision proposée | Raison |
+| Décision | Raison |
 | :--- | :--- |
-| Séries à plusieurs règles, `THISANDFUTURE` et fuseaux sans nom IANA : « dates figées » plutôt que déroulées | §15.3 ; modifie le §4.1 |
+| Séries à plusieurs règles, `THISANDFUTURE` et fuseaux sans nom IANA : « dates figées » plutôt que déroulées ; un événement sans répétition n'est jamais figé | §15.3, reporté au §4.1 |
 | Exceptions comparées par occurrence entière, copie du `VEVENT` de la série pour en créer une | seule façon de garder les lignes inconnues et le sens d'un patch |
 | Lignes ayant un équivalent refusées dans `iCalendar.properties` | sécurité des invitations |
 | `Task` et `Group` hors du lot | `Task` n'est que réservé par le brouillon -25, et JMAP rend des événements ; les tâches restent servies par CalDAV |
