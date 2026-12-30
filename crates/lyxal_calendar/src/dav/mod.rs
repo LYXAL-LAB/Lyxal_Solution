@@ -964,6 +964,18 @@ impl DavStore for CalendarDav {
         self.list(calendar, after, params, max_bytes).await
     }
 
+    async fn calendar_owner(&self, calendar: &ResourcePath) -> Result<Vec<Address>, DavFailure> {
+        let Place::Calendar(calendar) = self.place(calendar) else {
+            return Err(DavFailure::Store);
+        };
+        let params = ScheduleContextParams {
+            person: self.reader(),
+            calendar: Some(calendar.to_string()),
+        };
+        let found = self.host.schedule_context(params).await.map_err(failure)?;
+        Ok(addresses(&found.addresses))
+    }
+
     async fn busy_people(
         &self,
         _outbox: &ResourcePath,

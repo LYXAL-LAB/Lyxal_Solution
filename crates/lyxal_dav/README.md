@@ -106,7 +106,10 @@ let text = view.card().apply(view.edits(&wanted)?, &Limits::default())?.value;
   n'a pas vu serait effacé.
 * `CardView::edits` porte sur `CardView::card()`, et non sur la carte donnée : une carte 2.1 y est déjà en 4.0.
 * Une ligne que JSContact ne sait pas dire est dans `vCardProps`, signalée (`UnconvertedProperty`). Un
-  paramètre ou un groupe contraire à la norme n'est pas dit ; il se perd si sa ligne est réécrite.
+  paramètre ou un groupe contraire à la norme n'est pas dit.
+* **Limite : trois pertes sans refus**, quand une modification réécrit la ligne qui les porte : un `PROP-ID`
+  invalide, un paramètre de `FN` que JSContact ne sait pas dire, un paramètre hors norme. Tant que la ligne
+  n'est pas touchée, la carte d'origine les garde à l'octet près ; seule la ligne réécrite les perd.
 * **Un `EventObject` dit les mêmes occurrences que `recur`, ou `fixed_dates()` dit pourquoi non** : plusieurs
   `RRULE`, `EXRULE`, règle ou date illisible, date qui ne désigne pas une seule occurrence (`ExtraRules`) ;
   `RANGE=THISANDFUTURE` ; série dont le fuseau n'a pas de nom IANA, alors dite en `Etc/UTC` (`UnknownZone`). Un

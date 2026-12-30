@@ -197,6 +197,48 @@ async fn a_date_the_owner_declined_is_free_for_a_reader() {
 }
 
 #[tokio::test]
+async fn busy_time_follows_the_answer_of_the_owner() {
+    let (_bench, jean, marie) = team().await;
+    let answers = [
+        ("refuse", "PUBLIC", "DECLINED", "03"),
+        ("masque", "PRIVATE", "DECLINED", "05"),
+        ("peut", "PUBLIC", "TENTATIVE", "11"),
+        ("secret", "PRIVATE", "TENTATIVE", "13"),
+        ("oui", "PUBLIC", "ACCEPTED", "15"),
+    ];
+    for (name, class, answer, hour) in answers {
+        let text = event(name, "x")
+            .replace(
+                "SUMMARY:x\r\n",
+                &format!(
+                    "SUMMARY:x\r\nCLASS:{class}\r\nORGANIZER:mailto:client@ailleurs.test\r\n\
+                     ATTENDEE;PARTSTAT={answer}:mailto:jean@lyxal.test\r\n"
+                ),
+            )
+            .replace("20270110T09", &format!("20270112T{hour}"))
+            .replace("20270110T10", &format!("20270112T{hour}"));
+        let text = text.replace("DTEND:20270112", "DURATION:PT30M\r\nX-FIN:20270112");
+        let made = jean.put(&format!("agenda/{name}.ics"), &text).await;
+        assert_eq!(made.status, 201, "{} {text}", made.body);
+    }
+    share(&jean, AccessLevel::Read).await;
+    let agenda = shared(&marie).await.unwrap();
+    let range = "<C:free-busy-query xmlns:C=\"urn:ietf:params:xml:ns:caldav\"><C:time-range start=\"20270112T000000Z\" end=\"20270113T000000Z\"/></C:free-busy-query>";
+    let xml = [("content-type", "application/xml")];
+    for busy in [
+        marie.send("REPORT", &agenda, &xml, range).await,
+        jean.send("REPORT", "agenda/", &xml, range).await,
+    ] {
+        assert_eq!(busy.status, 200, "{}", busy.body);
+        for (hour, kind) in [("11", "-TENTATIVE"), ("13", "-TENTATIVE"), ("15", "")] {
+            let period = format!("FBTYPE=BUSY{kind}:20270112T{hour}");
+            assert!(busy.body.contains(&period), "{period} {}", busy.body);
+        }
+        assert_eq!(busy.body.matches("FREEBUSY;").count(), 3, "{}", busy.body);
+    }
+}
+
+#[tokio::test]
 async fn a_reader_changes_nothing() {
     let (_bench, jean, marie) = team().await;
     share(&jean, AccessLevel::Read).await;

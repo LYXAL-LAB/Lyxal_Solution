@@ -344,7 +344,7 @@ impl Writer {
         // Une seule date privée masque toute la série, comme pour un collègue
         let hidden = self.busy || events().any(privacy::private);
         let master = |component: &Component| component.entry(&Property::RecurrenceId).is_none();
-        let occupies = |component: &Component| occupies(component, &self.owner);
+        let occupies = |component: &Component| occupies(component, &self.owner).is_some();
         // Les exceptions libres d'une série qui occupe restent : sans elles, leur date
         // réapparaîtrait occupée
         let whole = events().any(|one| master(one) && occupies(one));
@@ -378,7 +378,7 @@ impl Writer {
         draft
             .entries
             .retain(|entry| !matches!(entry.name(), Property::Uid | Property::Class));
-        privacy::show_free(&mut draft, component, &self.owner);
+        privacy::show_time(&mut draft, component, &self.owner);
         let uid = component.text(&Property::Uid).unwrap_or_default();
         let uid = short_digest(&[&self.digest, uid]);
         draft

@@ -6,7 +6,7 @@ use lyxal_dav::{
     ical::{parse_calendar, write_calendar, Component, ComponentDraft, ComponentKind},
     ical::{Calendar, ComponentId, Entry, Property, Value},
     text::Param,
-    webdav::occupies,
+    webdav::{occupies, Occupied},
     Address, DavFormatError, Limits,
 };
 
@@ -71,7 +71,7 @@ fn mask(text: Vec<u8>, owner: &[Address]) -> Result<Vec<u8>, DavFormatError> {
             ComponentKind::VTimeZone => zone(&calendar, id, component),
             _ => {
                 let mut draft = busy(component);
-                show_free(&mut draft, component, owner);
+                show_time(&mut draft, component, owner);
                 draft
             }
         })
@@ -113,18 +113,21 @@ pub(crate) fn busy(component: &Component) -> ComponentDraft {
     draft
 }
 
-/// Refusé par le propriétaire, annulé ou libre : écrit libre, puisque sa réponse n'est plus montrée.
-pub(crate) fn show_free(draft: &mut ComponentDraft, component: &Component, owner: &[Address]) {
-    if *component.kind() != ComponentKind::VEvent || occupies(component, owner) {
+/// Dit libre ce que le propriétaire a refusé, et provisoire ce qu'il n'a pas confirmé, puisque sa
+/// réponse n'est plus montrée.
+pub(crate) fn show_time(draft: &mut ComponentDraft, component: &Component, owner: &[Address]) {
+    if *component.kind() != ComponentKind::VEvent {
         return;
     }
-    let transparent = Value::Text("TRANSPARENT".into());
+    let (name, value) = match occupies(component, owner) {
+        Some(Occupied::Surely) => return,
+        Some(Occupied::Maybe) => (Property::Status, "TENTATIVE"),
+        None => (Property::Transp, "TRANSPARENT"),
+    };
+    draft.entries.retain(|entry| *entry.name() != name);
     draft
         .entries
-        .retain(|entry| *entry.name() != Property::Transp);
-    draft
-        .entries
-        .push(Entry::new(Property::Transp, transparent));
+        .push(Entry::new(name, Value::Text(value.into())));
 }
 
 /// Propriétés nommées, sans leurs paramètres libres ; une valeur illisible peut dire n'importe quoi.
@@ -222,6 +225,25 @@ mod tests {
             !date.contains("OPAQUE") && !text.contains("PARTSTAT"),
             "{text}"
         );
+    }
+
+    #[test]
+    fn an_answer_not_confirmed_shows_as_tentative() {
+        for (answer, status) in [
+            ("TENTATIVE", 1),
+            ("NEEDS-ACTION", 1),
+            ("ACCEPTED", 0),
+            ("DECLINED", 0),
+        ] {
+            let text = masked(&format!(
+                "BEGIN:VEVENT\nUID:a\nDTSTAMP:20270101T000000Z\nDTSTART:20270110T090000Z\n\
+                 STATUS:CONFIRMED\nCLASS:PRIVATE\nORGANIZER:mailto:a@b.fr\n\
+                 ATTENDEE;PARTSTAT={answer}:mailto:jean@essai.fr\nEND:VEVENT\n"
+            ));
+            assert_eq!(text.matches("STATUS:TENTATIVE").count(), status, "{text}");
+            assert_eq!(text.matches("STATUS:").count(), 1, "{text}");
+            assert!(!text.contains("ATTENDEE"), "{text}");
+        }
     }
 
     #[test]
