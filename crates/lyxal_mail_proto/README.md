@@ -5,7 +5,7 @@ conformité Pigeonhole ; lot 9 réalisé) ; lot 7a réalisé (lecture des rappor
 reçus) ; sous-lot 7b réalisé (syntaxe des politiques MTA-STS) ; sous-lot 7c réalisé (écriture des
 rapports émis, découverte TLS-RPT) ; sous-lot 7f réalisé (paramètre et annonce `REQUIRETLS`) ;
 lot 7 réalisé (conformité : cas de Mox transposés, § « Conformité du lot 7 ») ; lot 11 réalisé
-(moteur d'analyse anti-spam, classifieur, conformité sur corpus) ; sous-lot 12b réalisé (syntaxe
+(moteur d'analyse anti-spam, classifieur, conformité sur corpus) ; sous-lots 12b et 12c réalisés (syntaxe
 JMAP).** Crate Rust membre du workspace,
 sous licence `AGPL-3.0-only`. Il contient quatorze modules : `mime`, la lecture d'un
 message (lot 4) ; `smtp`, la syntaxe SMTP côté serveur (lot 5, `AUTH` au lot 6) et côté client
@@ -816,6 +816,8 @@ Règles à connaître pour s'en servir :
 * `BodyStructure::property` rend `ContentNeeded` quand il lui faut des octets que la structure
   rangée n'a pas : champs d'en-tête ou texte d'une partie. La taille décodée est lue avec le message
   (`BodyPart::decoded_size`). L'appelant lit alors le fichier ;
+* `mail::decode` décode une partie au fil de la lecture et `mail::preview` tire l'aperçu d'un début de
+  texte ou de HTML ;
 * le découpage `textBody` / `htmlBody` / `attachments` suit l'algorithme de la RFC 8621 §4.1.4 sans
   récursion. Les parties que ce code laisserait de côté vont dans `attachments` : aucune ne se perd ;
 * `SearchProgram` a la forme du programme de `fn::mail_message_search` de `lyxal_mail` (nœuds postfixes,

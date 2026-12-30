@@ -15,7 +15,7 @@ racine du dépôt ; chaque lot a son propre plan, validé par le CTO avant toute
 
 | Lot | Contenu pour ce crate | Sources principales | Prérequis |
 | :- | :--- | :--- | :--- |
-| 12 — JMAP courrier | Cœur JMAP, courrier, dépôt, identités, fils, push, WebSocket, blobs, quotas, Sieve | Stalwart `jmap` | lots 6, 8 |
+| 12 — JMAP courrier (lecture et synchronisation faites, sous-lots 12a à 12c) | Recherche, écriture, téléversement, dépôt, identités, push, WebSocket, Sieve | Stalwart `jmap` | lots 6, 8 |
 | 13 — Administration du courrier | Routes HTTP (domaines, clés DKIM et rotation, contrôle DNS, file, quarantaine), certificats automatiques, configuration automatique des logiciels | Stalwart `common/network/{acme,autoconfig}` ; Mox `autotls` | lot 6 |
 | 21 — Durcissement et conformité | Fuzzing, essais de charge, suites de conformité (décision P10), corrections | Bancs de Mox transposés | lots 12, 20 |
 | 22 — Essais réels et clôture | Essais ci-dessous, audit `lyxal-audit`, procédures d'exploitation, documents définitifs | — | lot 21, moyens P11 |
@@ -241,9 +241,15 @@ Mesures et essais détaillés dans [`RECHERCHE_SOURCES.md`](RECHERCHE_SOURCES.md
 Mesures : [`README.md`](README.md), section « Mesures ».
 
 * **Vue par date pour JMAP (lot 12).** `mail_message_date` sert les pages par date du lot 4 ;
-  la vue par date de tout le compte et `Email/changes` sont faites (sous-lot 12a, `README.md`,
-  « État actuel : synchronisation JMAP »). Restent au lot 12 : `Email/query` et ses filtres, puis les
-  méthodes et routes JMAP.
+  la vue par date de tout le compte est faite. Reste au lot 12 : `Email/query` et ses filtres.
+* **Ouverture de la session d'une personne à chaque requête JMAP (lot 12).** 47 ms par requête, dont
+  la moitié pour rejouer la connexion du compte système sur la session clonée : quatre objectifs du
+  lot sont manqués (`README.md`, « JMAP en lecture »). DAV et IMAP paient le même prix, IMAP une fois
+  par connexion. Piste, à décider car elle touche `lyxal_host` et tous les protocoles : une connexion
+  sans compte, réservée aux sessions des personnes.
+* **Aperçu à froid (lot 12).** 590 ms au 95ᵉ centile pour 50 messages (objectif 300 ms) : une
+  ouverture de fichier par message, huit à la fois. À revoir hôte optimisé, ou aperçu rangé à la
+  remise.
 * **Coût d'un déplacement et d'un effacement (lot 12).** Le socle JMAP ajoute 27 % à un déplacement
   par lot de 100 (13,4 à 17,1 ms par message) et environ un tiers à un effacement, `\Deleted` posé
   compris (10,3 à 13,8 ms) : fil, vue par date et compteurs y sont tenus fiche par fiche. Même

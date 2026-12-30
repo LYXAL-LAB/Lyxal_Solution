@@ -1207,7 +1207,8 @@ async fn jmap_measures() {
     let extra =
         "requests_per_minute_per_account = 100000\n[limits]\nexempt_networks = [\"127.0.0.0/8\"]\n";
     let name = format!("jmap{}", std::process::id());
-    let database = remote("lyxal_groupware_jmap", &name).await;
+    // Espace de noms de la configuration : il est dans le jeton des sessions
+    let database = remote("lyxal_test", &name).await;
     let host = Host::start_on(database, &name, extra).await;
     let store = host.store().await;
     let inbox = host.mailbox("inbox").await;

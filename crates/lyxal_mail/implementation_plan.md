@@ -735,13 +735,13 @@ Core : `fn::validation_fields_execute`, `_record`, `_array_length`, `_array_uniq
 
 | Place | Contenu |
 | :--- | :--- |
-| `lyxal_mail_proto::jmap::mail::preview` | aperçu de 256 caractères au plus d'un début de texte ou de HTML |
+| `lyxal_mail_proto::jmap::mail::{preview, decode}` | aperçu de 256 caractères au plus d'un début de texte ou de HTML ; partie décodée au fil de la lecture |
 | `lyxal_mail::jmap::service` | registre `JmapService` par capacité et exécution d'une requête (ordre, références, délai, mémoire) ; rien du courrier (lot 20) |
 | `lyxal_mail::jmap` | `MailJmap` : dossiers, fils, messages, quota, analyse, blobs, états, cache d'aperçus ; table unique des erreurs |
 | `hôte/src/web` | sorti de `hôte/src/dav` pour les deux : connexion Basic, limites du compte, corps lu en mémoire réservée, réponse longue suivie et abandonnée, mesures et journal |
-| `hôte/src/jmap` | routes, section `[jmap]`, erreurs, téléchargement |
+| `hôte/src/jmap` | routes, erreurs, téléchargement ; section `[jmap]` dans `config.rs` |
 
-**État** d'`Email`, `Thread` et `Mailbox` : `1.<state>.<base>`, ou `1.<state>` quand ils sont égaux. **État** de `Quota` : `1.<volume>.<limite>`, qui suffit à calculer les changements. État illisible : `cannotCalculateChanges`.
+**État** d'`Email`, `Thread` et `Mailbox` : `1.<state>.<base>`, ou `1.<state>` quand ils sont égaux. **État** de `Quota` : `1.<volume>`, suivi de `.<limite>` si elle existe, qui suffit à calculer les changements. État illisible : `cannotCalculateChanges`.
 
 **Isolation.** L'`accountId` est comparé au compte du contrôle ; tout autre répond `accountNotFound`, sans interroger la base. Un identifiant d'autrui est `notFound` ; un téléchargement refusé est un `404` sans détail, identique pour « absent » et « interdit ».
 
@@ -752,7 +752,9 @@ Section `[jmap]` : `enabled` (faux), `bind`, `host`, `proxy_networks`, `requests
 | Borne | Valeur |
 | :--- | :--- |
 | Requête | `CoreLimits` ; mémoire du corps et de son arbre réservée avant lecture, sinon `503` |
-| Réponse et octets tenus par une méthode | `max_response_bytes`, réservés sur le budget du nœud ; au-delà `requestTooLarge`, budget épuisé `serverUnavailable` |
+| Requête lue, réponses et octets tenus par une méthode | `max_response_bytes` (16 à 256 Mio) ensemble, réservés sur le budget du nœud ; au-delà `requestTooLarge`, budget épuisé `serverUnavailable` |
+| `/changes` sans `maxChanges` | 500 ; 5 000 si un seul numéro en porte davantage |
+| `Email/get` | base lue par 50 messages |
 | Durée d'une méthode | 30 s, puis `serverUnavailable` |
 | Lectures de fichiers en parallèle, par méthode | 8 |
 | Aperçu | 4 Kio lus (16 Kio pour du HTML), 256 caractères ; cache de 8 Mio par nœud, clé : identifiant du contenu |
@@ -760,7 +762,7 @@ Section `[jmap]` : `enabled` (faux), `bind`, `host`, `proxy_networks`, `requests
 
 ## C5. Erreurs
 
-Aucun code `MAIL_*` nouveau : un objet absent est rendu dans `notFound`, un état inutilisable par les codes du 12a. Le thème `error/jmap/` naîtra avec le premier code propre à JMAP (12e). Hôte : `JMAP_BAD_REQUEST`, `JMAP_UNAUTHORIZED`, `JMAP_RATE_LIMITED`, `JMAP_TOO_LARGE`, `JMAP_UNAVAILABLE`, comme `DAV_*`.
+Aucun code `MAIL_*` nouveau : un objet absent est rendu dans `notFound`, un état inutilisable par les codes du 12a. Le thème `error/jmap/` naîtra avec le premier code propre à JMAP (12e). Hôte : `GROUPWARE_JMAP_BAD_REQUEST`, `_UNAUTHORIZED`, `_RATE_LIMITED`, `_TOO_LARGE`, `_UNAVAILABLE`, comme `GROUPWARE_DAV_*`.
 
 Table de `lyxal_mail::jmap::error` : `MAIL_CHANGES_UNAVAILABLE`, `MAIL_CHANGES_TOO_OLD` → `cannotCalculateChanges` ; `MAIL_ACCOUNT_NOT_FOUND`, `MAIL_PERMISSION_DENIED` → `accountNotFound` ; `MAIL_INVALID_PARAMETERS` → `invalidArguments` ; panne passagère, `MAIL_CONTENT_UNAVAILABLE` → `serverUnavailable` ; le reste → `serverFail`, journalisé avec son seul code.
 
@@ -788,8 +790,14 @@ Table de `lyxal_mail::jmap::error` : `MAIL_CHANGES_UNAVAILABLE`, `MAIL_CHANGES_T
 | **C-4** | `uploadUrl` et `eventSourceUrl`, obligatoires dans une session, annoncent leur adresse future, qui répond `404` jusqu'aux 12f et 12h |
 | **C-5** | La partie commune de DAV sort dans `hôte/src/web` : aucune copie, aucun changement de comportement de DAV |
 | **C-6** | `fn::mail_account_scope` complétée plutôt qu'une `fn::mail_jmap_session` de plus : un seul contrôle, une seule fonction |
-| **C-7** | `name` du compte et `username` : adresse principale du compte (identifiant saisi si le compte n'existe pas) ; aucune n'est journalisée |
+| **C-7** | `name` du compte et `username` : adresse principale du compte ; `username` vide si la personne n'a pas de compte ; aucune n'est journalisée |
+| **C-8** | Aucun droit d'écriture dans `myRights` tant que rien ne s'écrit : le compte est `isReadOnly` |
+| **C-9** | Trop de requêtes à la fois : `429` et `Retry-After`, avec l'erreur `limit` `maxConcurrentRequests` de la RFC 8620 |
 
 ## C8. Essais et mesures
 
 `tests/jmap_synchronisation.test.surql` complété (mêmes messages d'essai) ; tests unitaires de `lyxal_mail::jmap` ; `apps/lyxal-groupware/tests/it/jmap.rs` en HTTPS réel : lecture et synchronisation complètes, chaque méthode sous autre personne, autre organisation, administrateur, autre protocole et mot de passe révoqué, limites, mémoire, segment altéré, arrêt. Mesures du §14 qui portent sur ces méthodes.
+
+**Résultat** (30 décembre 2026, tableau dans le `README.md`, « JMAP en lecture ») : deux objectifs sur six tenus (métadonnées, aperçu en cache), quatre manqués (session, aperçu à froid, `Email/changes`, `Mailbox/get`), sur 5 000 messages et non 100 000.
+
+**À décider** : une connexion sans compte dans `lyxal_host` pour ouvrir les sessions des personnes. Le SDK rejoue la connexion du compte système à chaque session clonée, environ 24 ms par requête JMAP ou DAV.
