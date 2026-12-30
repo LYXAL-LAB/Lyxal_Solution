@@ -1,0 +1,67 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "config": {
+    "region": "eu"
+  },
+  "input": {
+    "hos_date": "exemple",
+    "driver_id": "exemple",
+    "shipping_docs": "ShippingID1, ShippingID2"
+  },
+  "request": {
+    "method": "PATCH",
+    "path": "/hos/daily-logs/log-meta-data",
+    "query": {
+      "hosDate": "exemple",
+      "driverID": "exemple"
+    },
+    "body_json": {
+      "shippingDocs": "ShippingID1, ShippingID2"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": {
+        "adverseDrivingClaimed": true,
+        "bigDayClaimed": true,
+        "carrierFormattedAddress": "2 rue de l'Exemple, 33000 Bordeaux",
+        "carrierName": "Carrier Name",
+        "carrierUsDotNumber": 1234,
+        "homeTerminalFormattedAddress": "2 rue de l'Exemple, 33000 Bordeaux",
+        "homeTerminalName": "Home Terminal Name",
+        "isCertified": false,
+        "isUsShortHaulActive": true,
+        "trailerNames": [
+          "10293",
+          "Trailer ID 1"
+        ]
+      }
+    }
+  },
+  "output": {
+    "data": {
+      "adverseDrivingClaimed": true,
+      "bigDayClaimed": true,
+      "carrierFormattedAddress": "2 rue de l'Exemple, 33000 Bordeaux",
+      "carrierName": "Carrier Name",
+      "carrierUsDotNumber": 1234,
+      "homeTerminalFormattedAddress": "2 rue de l'Exemple, 33000 Bordeaux",
+      "homeTerminalName": "Home Terminal Name",
+      "isCertified": false,
+      "isUsShortHaulActive": true,
+      "trailerNames": [
+        "10293",
+        "Trailer ID 1"
+      ]
+    }
+  }
+}

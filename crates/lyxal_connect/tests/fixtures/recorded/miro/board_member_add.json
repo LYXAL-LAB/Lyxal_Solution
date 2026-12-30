@@ -1,0 +1,50 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "board_id": "exemple",
+    "emails": [
+      "member@email.com"
+    ],
+    "message": "Hey there! Join my board and let's collaborate on this project!"
+  },
+  "request": {
+    "method": "POST",
+    "path": "/v2/boards/exemple/members",
+    "query": {},
+    "body_json": {
+      "emails": [
+        "member@email.com"
+      ],
+      "message": "Hey there! Join my board and let's collaborate on this project!"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 201,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "failed": [
+        {
+          "email": "john.smith.demo@miro.com",
+          "reason": "INVITATION_FAILED"
+        }
+      ],
+      "successful": 3074457350804038700
+    }
+  },
+  "output": {
+    "failed": [
+      {
+        "email": "john.smith.demo@miro.com",
+        "reason": "INVITATION_FAILED"
+      }
+    ],
+    "successful": 3074457350804038700
+  }
+}

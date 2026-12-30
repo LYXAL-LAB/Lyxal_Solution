@@ -1,0 +1,81 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "config": {
+    "region": "eu"
+  },
+  "input": {
+    "filter_by": "drivers"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/fleet/driver-vehicle-assignments",
+    "query": {
+      "filterBy": "drivers"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": [
+        {
+          "assignedAtTime": "2019-06-13T19:08:25Z",
+          "assignmentType": "idCard",
+          "driver": {
+            "externalIds": {},
+            "id": "45646",
+            "name": "Driver Bob"
+          },
+          "endTime": "2019-06-13T19:08:25Z",
+          "isPassenger": false,
+          "metadata": {
+            "sourceName": "ExternalSourceName"
+          },
+          "startTime": "2019-06-13T19:08:25Z",
+          "vehicle": {
+            "externalIds": {},
+            "id": "494123",
+            "name": "Fleet Truck #1"
+          }
+        }
+      ],
+      "pagination": {
+        "endCursor": "MjkY",
+        "hasNextPage": true
+      }
+    }
+  },
+  "output": {
+    "driver_vehicle_assignments": [
+      {
+        "assignedAtTime": "2019-06-13T19:08:25Z",
+        "assignmentType": "idCard",
+        "driver": {
+          "externalIds": {},
+          "id": "45646",
+          "name": "Driver Bob"
+        },
+        "endTime": "2019-06-13T19:08:25Z",
+        "isPassenger": false,
+        "metadata": {
+          "sourceName": "ExternalSourceName"
+        },
+        "startTime": "2019-06-13T19:08:25Z",
+        "vehicle": {
+          "externalIds": {},
+          "id": "494123",
+          "name": "Fleet Truck #1"
+        }
+      }
+    ]
+  },
+  "next": {
+    "after": "MjkY"
+  }
+}

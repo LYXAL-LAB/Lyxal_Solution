@@ -1,0 +1,2137 @@
+{
+  "operations": [
+    {
+      "id": "repo_branch_restriction_list",
+      "effect": "read",
+      "scopes": [
+        "repository:admin"
+      ],
+      "labels": {
+        "fr": "Lister les règles de protection de branche",
+        "en": "List branch restrictions"
+      },
+      "input": {
+        "fields": {
+          "repo_slug": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "workspace": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "kind": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "pattern": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "pagelen": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 10,
+                  "max_value": 100
+                }
+              }
+            ]
+          },
+          "q": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "sort": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "repositories",
+          "input.workspace",
+          "input.repo_slug",
+          "branch-restrictions"
+        ],
+        "query": {
+          "kind": "input.kind",
+          "pattern": "input.pattern",
+          "pagelen": "input.pagelen",
+          "q": "input.q",
+          "sort": "input.sort"
+        }
+      },
+      "pagination": {
+        "style": "next_url",
+        "next": "/next"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/values",
+        "key": "branch_restrictions"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "repo_branch_restriction_create",
+      "effect": "write",
+      "scopes": [
+        "repository:admin"
+      ],
+      "labels": {
+        "fr": "Créer une règle de protection de branche",
+        "en": "Create a branch restriction rule"
+      },
+      "input": {
+        "fields": {
+          "repo_slug": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "workspace": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "type": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "kind": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "push",
+                    "delete",
+                    "force",
+                    "restrict_merges",
+                    "require_tasks_to_be_completed",
+                    "require_approvals_to_merge",
+                    "require_review_group_approvals_to_merge",
+                    "require_default_reviewer_approvals_to_merge",
+                    "require_no_changes_requested",
+                    "require_passing_builds_to_merge",
+                    "require_commits_behind",
+                    "reset_pullrequest_approvals_on_change",
+                    "smart_reset_pullrequest_approvals",
+                    "reset_pullrequest_changes_requested_on_change",
+                    "require_all_dependencies_merged",
+                    "enforce_merge_checks",
+                    "allow_auto_merge_when_builds_pass",
+                    "require_all_comments_resolved"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          },
+          "branch_match_kind": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "branching_model",
+                    "glob"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          },
+          "branch_type": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "feature",
+                    "bugfix",
+                    "release",
+                    "hotfix",
+                    "development",
+                    "production"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "pattern": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "pipelines_source_branches": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          },
+          "value": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "users": {
+            "pipeline": [
+              {
+                "rule": "array_objects",
+                "options": {
+                  "allow_empty_objects": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "is_object"
+                    },
+                    {
+                      "rule": "max_serialized_length",
+                      "options": {
+                        "max_length": 65536
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "groups": {
+            "pipeline": [
+              {
+                "rule": "array_objects",
+                "options": {
+                  "allow_empty_objects": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "is_object"
+                    },
+                    {
+                      "rule": "max_serialized_length",
+                      "options": {
+                        "max_length": 65536
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "repositories",
+          "input.workspace",
+          "input.repo_slug",
+          "branch-restrictions"
+        ],
+        "body": {
+          "json": {
+            "type": "input.type",
+            "kind": "input.kind",
+            "branch_match_kind": "input.branch_match_kind",
+            "branch_type": "input.branch_type",
+            "pattern": "input.pattern",
+            "pipelines_source_branches": "input.pipelines_source_branches",
+            "value": "input.value",
+            "users": "input.users",
+            "groups": "input.groups"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "repo_branch_restriction_get",
+      "effect": "read",
+      "scopes": [
+        "repository:admin"
+      ],
+      "labels": {
+        "fr": "Lire une règle de protection de branche",
+        "en": "Get a branch restriction rule"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "repo_slug": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "workspace": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "repositories",
+          "input.workspace",
+          "input.repo_slug",
+          "branch-restrictions",
+          "input.id"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "repo_branch_restriction_update",
+      "effect": "write",
+      "scopes": [
+        "repository:admin"
+      ],
+      "labels": {
+        "fr": "Modifier une règle de protection de branche",
+        "en": "Update a branch restriction rule"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "repo_slug": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "workspace": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "type": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "kind": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "push",
+                    "delete",
+                    "force",
+                    "restrict_merges",
+                    "require_tasks_to_be_completed",
+                    "require_approvals_to_merge",
+                    "require_review_group_approvals_to_merge",
+                    "require_default_reviewer_approvals_to_merge",
+                    "require_no_changes_requested",
+                    "require_passing_builds_to_merge",
+                    "require_commits_behind",
+                    "reset_pullrequest_approvals_on_change",
+                    "smart_reset_pullrequest_approvals",
+                    "reset_pullrequest_changes_requested_on_change",
+                    "require_all_dependencies_merged",
+                    "enforce_merge_checks",
+                    "allow_auto_merge_when_builds_pass",
+                    "require_all_comments_resolved"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          },
+          "branch_match_kind": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "branching_model",
+                    "glob"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          },
+          "branch_type": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "feature",
+                    "bugfix",
+                    "release",
+                    "hotfix",
+                    "development",
+                    "production"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "pattern": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "pipelines_source_branches": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          },
+          "value": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "users": {
+            "pipeline": [
+              {
+                "rule": "array_objects",
+                "options": {
+                  "allow_empty_objects": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "is_object"
+                    },
+                    {
+                      "rule": "max_serialized_length",
+                      "options": {
+                        "max_length": 65536
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "groups": {
+            "pipeline": [
+              {
+                "rule": "array_objects",
+                "options": {
+                  "allow_empty_objects": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "is_object"
+                    },
+                    {
+                      "rule": "max_serialized_length",
+                      "options": {
+                        "max_length": 65536
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PUT",
+        "path": [
+          "repositories",
+          "input.workspace",
+          "input.repo_slug",
+          "branch-restrictions",
+          "input.id"
+        ],
+        "body": {
+          "json": {
+            "type": "input.type",
+            "kind": "input.kind",
+            "branch_match_kind": "input.branch_match_kind",
+            "branch_type": "input.branch_type",
+            "pattern": "input.pattern",
+            "pipelines_source_branches": "input.pipelines_source_branches",
+            "value": "input.value",
+            "users": "input.users",
+            "groups": "input.groups"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "repo_branch_restriction_delete",
+      "effect": "write",
+      "scopes": [
+        "repository:admin"
+      ],
+      "labels": {
+        "fr": "Supprimer une règle de protection de branche",
+        "en": "Delete a branch restriction rule"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "repo_slug": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "workspace": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "repositories",
+          "input.workspace",
+          "input.repo_slug",
+          "branch-restrictions",
+          "input.id"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "repo_branching_model_get",
+      "effect": "read",
+      "scopes": [
+        "repository"
+      ],
+      "labels": {
+        "fr": "Lire le modèle de branches d'un dépôt",
+        "en": "Get the branching model for a repository"
+      },
+      "input": {
+        "fields": {
+          "repo_slug": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "workspace": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "pagelen": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 10,
+                  "max_value": 100
+                }
+              }
+            ]
+          },
+          "q": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "sort": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "repositories",
+          "input.workspace",
+          "input.repo_slug",
+          "branching-model"
+        ],
+        "query": {
+          "pagelen": "input.pagelen",
+          "q": "input.q",
+          "sort": "input.sort"
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "repo_branching_model_settings_get",
+      "effect": "read",
+      "scopes": [
+        "repository:admin"
+      ],
+      "labels": {
+        "fr": "Lire les réglages du modèle de branches d'un dépôt",
+        "en": "Get the branching model config for a repository"
+      },
+      "input": {
+        "fields": {
+          "repo_slug": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "workspace": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "pagelen": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 10,
+                  "max_value": 100
+                }
+              }
+            ]
+          },
+          "q": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "sort": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "repositories",
+          "input.workspace",
+          "input.repo_slug",
+          "branching-model",
+          "settings"
+        ],
+        "query": {
+          "pagelen": "input.pagelen",
+          "q": "input.q",
+          "sort": "input.sort"
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "repo_effective_branching_model_get",
+      "effect": "read",
+      "scopes": [
+        "repository"
+      ],
+      "labels": {
+        "fr": "Lire le modèle de branches appliqué à un dépôt",
+        "en": "Get the effective, or currently applied, branching model for a repository"
+      },
+      "input": {
+        "fields": {
+          "repo_slug": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "workspace": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "pagelen": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 10,
+                  "max_value": 100
+                }
+              }
+            ]
+          },
+          "q": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "sort": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "repositories",
+          "input.workspace",
+          "input.repo_slug",
+          "effective-branching-model"
+        ],
+        "query": {
+          "pagelen": "input.pagelen",
+          "q": "input.q",
+          "sort": "input.sort"
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "repo_ref_list",
+      "effect": "read",
+      "scopes": [
+        "repository"
+      ],
+      "labels": {
+        "fr": "Lister les branches et les étiquettes de version",
+        "en": "List branches and tags"
+      },
+      "input": {
+        "fields": {
+          "repo_slug": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "workspace": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "q": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "sort": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "pagelen": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 10,
+                  "max_value": 100
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "repositories",
+          "input.workspace",
+          "input.repo_slug",
+          "refs"
+        ],
+        "query": {
+          "q": "input.q",
+          "sort": "input.sort",
+          "pagelen": "input.pagelen"
+        }
+      },
+      "pagination": {
+        "style": "next_url",
+        "next": "/next"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/values",
+        "key": "refs"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "repo_branch_list",
+      "effect": "read",
+      "scopes": [
+        "repository"
+      ],
+      "labels": {
+        "fr": "Lister les branches",
+        "en": "List open branches"
+      },
+      "input": {
+        "fields": {
+          "repo_slug": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "workspace": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "q": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "sort": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "pagelen": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 10,
+                  "max_value": 100
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "repositories",
+          "input.workspace",
+          "input.repo_slug",
+          "refs",
+          "branches"
+        ],
+        "query": {
+          "q": "input.q",
+          "sort": "input.sort",
+          "pagelen": "input.pagelen"
+        }
+      },
+      "pagination": {
+        "style": "next_url",
+        "next": "/next"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/values",
+        "key": "branches"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "repo_branch_get",
+      "effect": "read",
+      "scopes": [
+        "repository"
+      ],
+      "labels": {
+        "fr": "Lire une branche",
+        "en": "Get a branch"
+      },
+      "input": {
+        "fields": {
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "repo_slug": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "workspace": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "repositories",
+          "input.workspace",
+          "input.repo_slug",
+          "refs",
+          "branches",
+          "input.name"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "repo_branch_delete",
+      "effect": "write",
+      "scopes": [
+        "repository:write"
+      ],
+      "labels": {
+        "fr": "Supprimer une branche",
+        "en": "Delete a branch"
+      },
+      "input": {
+        "fields": {
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "repo_slug": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "workspace": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "repositories",
+          "input.workspace",
+          "input.repo_slug",
+          "refs",
+          "branches",
+          "input.name"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "repo_tag_list",
+      "effect": "read",
+      "scopes": [
+        "repository"
+      ],
+      "labels": {
+        "fr": "Lister les étiquettes de version",
+        "en": "List tags"
+      },
+      "input": {
+        "fields": {
+          "repo_slug": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "workspace": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "q": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "sort": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "pagelen": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 10,
+                  "max_value": 100
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "repositories",
+          "input.workspace",
+          "input.repo_slug",
+          "refs",
+          "tags"
+        ],
+        "query": {
+          "q": "input.q",
+          "sort": "input.sort",
+          "pagelen": "input.pagelen"
+        }
+      },
+      "pagination": {
+        "style": "next_url",
+        "next": "/next"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/values",
+        "key": "tags"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "repo_tag_create",
+      "effect": "write",
+      "scopes": [
+        "repository:write"
+      ],
+      "labels": {
+        "fr": "Créer une étiquette de version",
+        "en": "Create a tag"
+      },
+      "input": {
+        "fields": {
+          "repo_slug": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "workspace": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "type": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "target": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "type": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ]
+                      },
+                      "hash": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          },
+                          {
+                            "rule": "regex",
+                            "options": {
+                              "pattern": "[0-9a-f]{7,}?"
+                            }
+                          }
+                        ]
+                      },
+                      "date": {
+                        "pipeline": [
+                          {
+                            "rule": "iso8601",
+                            "options": {
+                              "allow_fractional_seconds": true
+                            }
+                          }
+                        ]
+                      },
+                      "author": {
+                        "pipeline": [
+                          {
+                            "rule": "is_object"
+                          },
+                          {
+                            "rule": "max_serialized_length",
+                            "options": {
+                              "max_length": 65536
+                            }
+                          }
+                        ]
+                      },
+                      "committer": {
+                        "pipeline": [
+                          {
+                            "rule": "is_object"
+                          },
+                          {
+                            "rule": "max_serialized_length",
+                            "options": {
+                              "max_length": 65536
+                            }
+                          }
+                        ]
+                      },
+                      "message": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 100000
+                            }
+                          }
+                        ]
+                      },
+                      "summary": {
+                        "pipeline": [
+                          {
+                            "rule": "is_object"
+                          },
+                          {
+                            "rule": "max_serialized_length",
+                            "options": {
+                              "max_length": 65536
+                            }
+                          }
+                        ]
+                      },
+                      "parents": {
+                        "pipeline": [
+                          {
+                            "rule": "array_objects",
+                            "options": {
+                              "allow_empty_objects": true
+                            }
+                          },
+                          {
+                            "rule": "array_length",
+                            "options": {
+                              "max_length": 1000
+                            }
+                          },
+                          {
+                            "rule": "each",
+                            "options": {
+                              "pipeline": [
+                                {
+                                  "rule": "is_object"
+                                },
+                                {
+                                  "rule": "max_serialized_length",
+                                  "options": {
+                                    "max_length": 65536
+                                  }
+                                }
+                              ]
+                            }
+                          }
+                        ]
+                      },
+                      "repository": {
+                        "pipeline": [
+                          {
+                            "rule": "is_object"
+                          },
+                          {
+                            "rule": "max_serialized_length",
+                            "options": {
+                              "max_length": 65536
+                            }
+                          }
+                        ]
+                      },
+                      "participants": {
+                        "pipeline": [
+                          {
+                            "rule": "array_objects",
+                            "options": {
+                              "allow_empty_objects": true
+                            }
+                          },
+                          {
+                            "rule": "array_length",
+                            "options": {
+                              "max_length": 1000
+                            }
+                          },
+                          {
+                            "rule": "each",
+                            "options": {
+                              "pipeline": [
+                                {
+                                  "rule": "is_object"
+                                },
+                                {
+                                  "rule": "max_serialized_length",
+                                  "options": {
+                                    "max_length": 65536
+                                  }
+                                }
+                              ]
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "keep"
+                  }
+                }
+              }
+            ]
+          },
+          "message": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 100000
+                }
+              }
+            ]
+          },
+          "date": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "repositories",
+          "input.workspace",
+          "input.repo_slug",
+          "refs",
+          "tags"
+        ],
+        "body": {
+          "json": {
+            "type": "input.type",
+            "name": "input.name",
+            "target": "input.target",
+            "message": "input.message",
+            "date": "input.date"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "repo_tag_get",
+      "effect": "read",
+      "scopes": [
+        "repository"
+      ],
+      "labels": {
+        "fr": "Lire une étiquette de version",
+        "en": "Get a tag"
+      },
+      "input": {
+        "fields": {
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "repo_slug": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "workspace": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "repositories",
+          "input.workspace",
+          "input.repo_slug",
+          "refs",
+          "tags",
+          "input.name"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "repo_tag_delete",
+      "effect": "write",
+      "scopes": [
+        "repository:write"
+      ],
+      "labels": {
+        "fr": "Supprimer une étiquette de version",
+        "en": "Delete a tag"
+      },
+      "input": {
+        "fields": {
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "repo_slug": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "workspace": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "repositories",
+          "input.workspace",
+          "input.repo_slug",
+          "refs",
+          "tags",
+          "input.name"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "project_branching_model_get",
+      "effect": "read",
+      "scopes": [
+        "project:admin"
+      ],
+      "labels": {
+        "fr": "Lire le modèle de branches d'un projet",
+        "en": "Get the branching model for a project"
+      },
+      "input": {
+        "fields": {
+          "project_key": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "workspace": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "pagelen": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 10,
+                  "max_value": 100
+                }
+              }
+            ]
+          },
+          "q": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "sort": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "workspaces",
+          "input.workspace",
+          "projects",
+          "input.project_key",
+          "branching-model"
+        ],
+        "query": {
+          "pagelen": "input.pagelen",
+          "q": "input.q",
+          "sort": "input.sort"
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "project_branching_model_settings_get",
+      "effect": "read",
+      "scopes": [
+        "project:admin"
+      ],
+      "labels": {
+        "fr": "Lire les réglages du modèle de branches d'un projet",
+        "en": "Get the branching model config for a project"
+      },
+      "input": {
+        "fields": {
+          "project_key": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "workspace": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "pagelen": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 10,
+                  "max_value": 100
+                }
+              }
+            ]
+          },
+          "q": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "sort": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "workspaces",
+          "input.workspace",
+          "projects",
+          "input.project_key",
+          "branching-model",
+          "settings"
+        ],
+        "query": {
+          "pagelen": "input.pagelen",
+          "q": "input.q",
+          "sort": "input.sort"
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "repo_branch_create",
+      "effect": "write",
+      "scopes": [
+        "repository:write"
+      ],
+      "labels": {
+        "fr": "Créer une branche",
+        "en": "Create a branch"
+      },
+      "input": {
+        "fields": {
+          "workspace": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 255
+                }
+              }
+            ],
+            "required": true
+          },
+          "repo_slug": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 255
+                }
+              }
+            ],
+            "required": true
+          },
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 255
+                }
+              }
+            ],
+            "required": true
+          },
+          "hash": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 255
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "repositories",
+          "input.workspace",
+          "input.repo_slug",
+          "refs",
+          "branches"
+        ],
+        "body": {
+          "json": {
+            "name": "input.name",
+            "target": {
+              "hash": "input.hash"
+            }
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    }
+  ]
+}

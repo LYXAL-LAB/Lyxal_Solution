@@ -1,0 +1,1203 @@
+{
+  "operations": [
+    {
+      "id": "product_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les articles",
+        "en": "List products"
+      },
+      "input": {
+        "fields": {
+          "page": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "per_page": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 100
+                }
+              }
+            ]
+          },
+          "direction": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "asc",
+                    "desc"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "order": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "created_at",
+                    "updated_at",
+                    "name"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "embed": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "products"
+        ],
+        "query": {
+          "page": "input.page",
+          "per_page": "input.per_page",
+          "direction": "input.direction",
+          "order": "input.order",
+          "embed": "input.embed"
+        }
+      },
+      "pagination": {
+        "style": "page_number",
+        "param": "page",
+        "size": "input.per_page"
+      },
+      "max_pages": 100,
+      "output": {
+        "pointer": "/items",
+        "key": "products"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "product_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Créer un article",
+        "en": "Create a product"
+      },
+      "input": {
+        "fields": {
+          "reference": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "designation": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "product_type": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "product",
+                    "service",
+                    "serial_numbers"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "brand": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "unit": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "stock_low_level": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ]
+          },
+          "stock_recommended_level": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ]
+          },
+          "purchase_price": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ]
+          },
+          "sale_price": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ]
+          },
+          "billing_category_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "external_reference": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "external_reference_vendor": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "category_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "vat_rate_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "active": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "fields": {
+            "pipeline": [
+              {
+                "rule": "array_objects",
+                "options": {
+                  "allow_empty_objects": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "is_object"
+                    },
+                    {
+                      "rule": "object",
+                      "options": {
+                        "schema": {
+                          "fields": {
+                            "blueprint_id": {
+                              "pipeline": [
+                                {
+                                  "rule": "integer"
+                                }
+                              ]
+                            },
+                            "name": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ]
+                            },
+                            "value": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ]
+                            }
+                          },
+                          "unknown_keys": "reject"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "products"
+        ],
+        "body": {
+          "json": {
+            "reference": "input.reference",
+            "designation": "input.designation",
+            "product_type": "input.product_type",
+            "brand": "input.brand",
+            "unit": "input.unit",
+            "stock_low_level": "input.stock_low_level",
+            "stock_recommended_level": "input.stock_recommended_level",
+            "purchase_price": "input.purchase_price",
+            "sale_price": "input.sale_price",
+            "billing_category_id": "input.billing_category_id",
+            "external_reference": "input.external_reference",
+            "external_reference_vendor": "input.external_reference_vendor",
+            "category_id": "input.category_id",
+            "vat_rate_id": "input.vat_rate_id",
+            "active": "input.active",
+            "fields": "input.fields"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "product_category_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les catégories d'articles",
+        "en": "List product categories"
+      },
+      "input": {
+        "fields": {},
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "products",
+          "categories"
+        ]
+      },
+      "output": {
+        "pointer": "/items",
+        "key": "categories"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "product_field_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les champs personnalisés d'articles",
+        "en": "List custom fields of products"
+      },
+      "input": {
+        "fields": {},
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "products",
+          "fields"
+        ]
+      },
+      "output": {
+        "pointer": "/items",
+        "key": "fields"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "product_search",
+      "effect": "read",
+      "labels": {
+        "fr": "Chercher des articles",
+        "en": "Search products"
+      },
+      "input": {
+        "fields": {
+          "page": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "per_page": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 100
+                }
+              }
+            ]
+          },
+          "direction": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "asc",
+                    "desc"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "order": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "created_at",
+                    "updated_at",
+                    "name"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "search": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "filter": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "brand": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ]
+                      },
+                      "available": {
+                        "pipeline": [
+                          {
+                            "rule": "boolean"
+                          }
+                        ]
+                      },
+                      "product_type": {
+                        "pipeline": [
+                          {
+                            "rule": "enum",
+                            "options": {
+                              "allowed": [
+                                "product",
+                                "service",
+                                "serial_numbers"
+                              ],
+                              "case_sensitive": true
+                            }
+                          }
+                        ]
+                      },
+                      "stock_status": {
+                        "pipeline": [
+                          {
+                            "rule": "enum",
+                            "options": {
+                              "allowed": [
+                                "low_on_stock",
+                                "in_stock"
+                              ],
+                              "case_sensitive": true
+                            }
+                          }
+                        ]
+                      },
+                      "category": {
+                        "pipeline": [
+                          {
+                            "rule": "integer"
+                          }
+                        ]
+                      },
+                      "period": {
+                        "pipeline": [
+                          {
+                            "rule": "enum",
+                            "options": {
+                              "allowed": [
+                                "created_at",
+                                "updated_at"
+                              ],
+                              "case_sensitive": true
+                            }
+                          }
+                        ]
+                      },
+                      "from": {
+                        "pipeline": [
+                          {
+                            "rule": "date_string"
+                          }
+                        ]
+                      },
+                      "to": {
+                        "pipeline": [
+                          {
+                            "rule": "date_string"
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "products",
+          "filter"
+        ],
+        "query": {
+          "page": "input.page",
+          "per_page": "input.per_page",
+          "direction": "input.direction",
+          "order": "input.order"
+        },
+        "body": {
+          "json": {
+            "search": "input.search",
+            "filter": "input.filter"
+          }
+        }
+      },
+      "pagination": {
+        "style": "page_number",
+        "param": "page",
+        "size": "input.per_page"
+      },
+      "max_pages": 100,
+      "output": {
+        "pointer": "/items",
+        "key": "products"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "product_stats",
+      "effect": "read",
+      "labels": {
+        "fr": "Calculer des statistiques sur les articles",
+        "en": "Compute statistics on products"
+      },
+      "input": {
+        "fields": {
+          "aggregate": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "count",
+                    "sum",
+                    "average",
+                    "minimum",
+                    "maximum"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "field": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "group_by": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          },
+          "search": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "filter": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "brand": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ]
+                      },
+                      "available": {
+                        "pipeline": [
+                          {
+                            "rule": "boolean"
+                          }
+                        ]
+                      },
+                      "product_type": {
+                        "pipeline": [
+                          {
+                            "rule": "enum",
+                            "options": {
+                              "allowed": [
+                                "product",
+                                "service",
+                                "serial_numbers"
+                              ],
+                              "case_sensitive": true
+                            }
+                          }
+                        ]
+                      },
+                      "stock_status": {
+                        "pipeline": [
+                          {
+                            "rule": "enum",
+                            "options": {
+                              "allowed": [
+                                "low_on_stock",
+                                "in_stock"
+                              ],
+                              "case_sensitive": true
+                            }
+                          }
+                        ]
+                      },
+                      "category": {
+                        "pipeline": [
+                          {
+                            "rule": "integer"
+                          }
+                        ]
+                      },
+                      "period": {
+                        "pipeline": [
+                          {
+                            "rule": "enum",
+                            "options": {
+                              "allowed": [
+                                "created_at",
+                                "updated_at"
+                              ],
+                              "case_sensitive": true
+                            }
+                          }
+                        ]
+                      },
+                      "from": {
+                        "pipeline": [
+                          {
+                            "rule": "date_string"
+                          }
+                        ]
+                      },
+                      "to": {
+                        "pipeline": [
+                          {
+                            "rule": "date_string"
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "products",
+          "stats"
+        ],
+        "body": {
+          "json": {
+            "aggregate": "input.aggregate",
+            "field": "input.field",
+            "group_by": "input.group_by",
+            "search": "input.search",
+            "filter": "input.filter"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "product_storehouse_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les lieux de stockage",
+        "en": "List storehouses"
+      },
+      "input": {
+        "fields": {},
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "products",
+          "storehouses"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "product_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire un article",
+        "en": "Get a product"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "products",
+          "input.id"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "product_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier un article",
+        "en": "Update a product"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "designation": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "brand": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "unit": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "stock_low_level": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ]
+          },
+          "stock_recommended_level": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ]
+          },
+          "purchase_price": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ]
+          },
+          "sale_price": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ]
+          },
+          "billing_category_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "active": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "vat_rate_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "fields": {
+            "pipeline": [
+              {
+                "rule": "array_objects",
+                "options": {
+                  "allow_empty_objects": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "is_object"
+                    },
+                    {
+                      "rule": "object",
+                      "options": {
+                        "schema": {
+                          "fields": {
+                            "blueprint_id": {
+                              "pipeline": [
+                                {
+                                  "rule": "integer"
+                                }
+                              ]
+                            },
+                            "name": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ]
+                            },
+                            "value": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ]
+                            }
+                          },
+                          "unknown_keys": "reject"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PATCH",
+        "path": [
+          "products",
+          "input.id"
+        ],
+        "body": {
+          "json": {
+            "designation": "input.designation",
+            "brand": "input.brand",
+            "unit": "input.unit",
+            "stock_low_level": "input.stock_low_level",
+            "stock_recommended_level": "input.stock_recommended_level",
+            "purchase_price": "input.purchase_price",
+            "sale_price": "input.sale_price",
+            "billing_category_id": "input.billing_category_id",
+            "active": "input.active",
+            "vat_rate_id": "input.vat_rate_id",
+            "fields": "input.fields"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "product_delete",
+      "effect": "write",
+      "labels": {
+        "fr": "Supprimer un article",
+        "en": "Delete a product"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "products",
+          "input.id"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "product_stock_modify",
+      "effect": "write",
+      "labels": {
+        "fr": "Ajouter ou retirer du stock d'un article",
+        "en": "Add to or remove from the stock of a product"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "quantity": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ],
+            "required": true
+          },
+          "storehouse_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "author": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "products",
+          "input.id",
+          "stocks",
+          "modify"
+        ],
+        "body": {
+          "json": {
+            "quantity": "input.quantity",
+            "storehouse_name": "input.storehouse_name",
+            "author": "input.author"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "product_stock_set",
+      "effect": "write",
+      "labels": {
+        "fr": "Fixer le stock d'un article",
+        "en": "Set the stock of a product"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "quantity": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ],
+            "required": true
+          },
+          "storehouse_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "author": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "products",
+          "input.id",
+          "stocks",
+          "set"
+        ],
+        "body": {
+          "json": {
+            "quantity": "input.quantity",
+            "storehouse_name": "input.storehouse_name",
+            "author": "input.author"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    }
+  ]
+}

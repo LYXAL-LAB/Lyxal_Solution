@@ -1,0 +1,36 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "board_id": "exemple",
+    "data": {
+      "title": "Sample document title",
+      "url": "https://www.w3.org/WAI/ER/tests/xhtml/testfiles/resources/pdf/dummy.pdf"
+    }
+  },
+  "request": {
+    "method": "POST",
+    "path": "/v2/boards/exemple/documents",
+    "query": {},
+    "body_json": {
+      "data": {
+        "title": "Sample document title",
+        "url": "https://www.w3.org/WAI/ER/tests/xhtml/testfiles/resources/pdf/dummy.pdf"
+      }
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 404,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "code": "not_found"
+    }
+  },
+  "error": "CONNECT_REMOTE_REJECTED"
+}

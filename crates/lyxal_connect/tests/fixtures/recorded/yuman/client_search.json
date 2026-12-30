@@ -1,0 +1,94 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "per_page": 1,
+    "search": "Brussels, Belgium"
+  },
+  "request": {
+    "method": "POST",
+    "path": "/v1/clients/filter",
+    "query": {
+      "per_page": "1"
+    },
+    "body_json": {
+      "search": "Brussels, Belgium"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "page": 2,
+      "total_pages": 5,
+      "total_entries": 232,
+      "items": [
+        {
+          "id": 2847,
+          "code": "CL 9371",
+          "name": "Camille Martin",
+          "name_addition": "Jr.",
+          "name_addition2": "Jr.",
+          "partner_id": 1234,
+          "role": "Owner",
+          "vat": "BE123.4567",
+          "siret": "BE123.4567",
+          "phone": "02/386.12.34",
+          "mobile": "0498/12.23.45",
+          "email": "camille.martin@exemple.test",
+          "billing_email": "camille.martin@exemple.test",
+          "address": "Cantersteen 12, 1000 Brussels",
+          "observation": "Appartment on the right, 4th floor.",
+          "payment_delay": "30",
+          "end_of_month": "true",
+          "active": "true",
+          "prospect": "true",
+          "external_reference": "ChIJgUbEo8cfqokR5lP9_Wh_DaM",
+          "external_reference_vendor": "Google maps",
+          "category_id": 1234,
+          "created_at": "2026-01-15T10:00:00Z",
+          "updated_at": "2026-01-15T10:00:00Z"
+        }
+      ]
+    }
+  },
+  "output": {
+    "clients": [
+      {
+        "id": 2847,
+        "code": "CL 9371",
+        "name": "Camille Martin",
+        "name_addition": "Jr.",
+        "name_addition2": "Jr.",
+        "partner_id": 1234,
+        "role": "Owner",
+        "vat": "BE123.4567",
+        "siret": "BE123.4567",
+        "phone": "02/386.12.34",
+        "mobile": "0498/12.23.45",
+        "email": "camille.martin@exemple.test",
+        "billing_email": "camille.martin@exemple.test",
+        "address": "Cantersteen 12, 1000 Brussels",
+        "observation": "Appartment on the right, 4th floor.",
+        "payment_delay": "30",
+        "end_of_month": "true",
+        "active": "true",
+        "prospect": "true",
+        "external_reference": "ChIJgUbEo8cfqokR5lP9_Wh_DaM",
+        "external_reference_vendor": "Google maps",
+        "category_id": 1234,
+        "created_at": "2026-01-15T10:00:00Z",
+        "updated_at": "2026-01-15T10:00:00Z"
+      }
+    ]
+  },
+  "next": {
+    "page": 2
+  }
+}

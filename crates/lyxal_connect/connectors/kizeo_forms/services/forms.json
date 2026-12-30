@@ -1,0 +1,69 @@
+{
+  "operations": [
+    {
+      "id": "form_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les formulaires",
+        "en": "List forms"
+      },
+      "input": {
+        "fields": {},
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v3",
+          "forms"
+        ]
+      },
+      "output": {
+        "pointer": "/forms",
+        "key": "forms"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "form_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire un formulaire",
+        "en": "Get a form"
+      },
+      "input": {
+        "fields": {
+          "form_id": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v3",
+          "forms",
+          "input.form_id"
+        ]
+      },
+      "output": {
+        "pointer": "/form",
+        "key": "form"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    }
+  ]
+}

@@ -1,0 +1,1054 @@
+{
+  "operations": [
+    {
+      "id": "user_email_list",
+      "effect": "read",
+      "scopes": [
+        "email"
+      ],
+      "labels": {
+        "fr": "Lister les adresses électroniques de la personne connectée",
+        "en": "List email addresses for current user"
+      },
+      "input": {
+        "fields": {
+          "pagelen": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 10,
+                  "max_value": 100
+                }
+              }
+            ]
+          },
+          "q": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "sort": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "user",
+          "emails"
+        ],
+        "query": {
+          "pagelen": "input.pagelen",
+          "q": "input.q",
+          "sort": "input.sort"
+        }
+      },
+      "pagination": {
+        "style": "next_url",
+        "next": "/next"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/values",
+        "key": "emails",
+        "format": "any"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "user_email_get",
+      "effect": "read",
+      "scopes": [
+        "email"
+      ],
+      "labels": {
+        "fr": "Lire une adresse électronique de la personne connectée",
+        "en": "Get an email address for current user"
+      },
+      "input": {
+        "fields": {
+          "email": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "user",
+          "emails",
+          "input.email"
+        ]
+      },
+      "output": {
+        "format": "any"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "user_workspace_list",
+      "effect": "read",
+      "scopes": [
+        "account"
+      ],
+      "labels": {
+        "fr": "Lister les espaces de travail de la personne connectée",
+        "en": "List workspaces for the current user"
+      },
+      "input": {
+        "fields": {
+          "sort": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "administrator": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "pagelen": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 10,
+                  "max_value": 100
+                }
+              }
+            ]
+          },
+          "q": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "user",
+          "workspaces"
+        ],
+        "query": {
+          "sort": "input.sort",
+          "administrator": "input.administrator",
+          "pagelen": "input.pagelen",
+          "q": "input.q"
+        }
+      },
+      "pagination": {
+        "style": "next_url",
+        "next": "/next"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/values",
+        "key": "workspaces"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "user_workspace_permission_get",
+      "effect": "read",
+      "scopes": [
+        "account"
+      ],
+      "labels": {
+        "fr": "Lire les droits de la personne connectée sur un espace de travail",
+        "en": "Get user permission on a workspace"
+      },
+      "input": {
+        "fields": {
+          "workspace": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "pagelen": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 10,
+                  "max_value": 100
+                }
+              }
+            ]
+          },
+          "q": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "sort": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "user",
+          "workspaces",
+          "input.workspace",
+          "permission"
+        ],
+        "query": {
+          "pagelen": "input.pagelen",
+          "q": "input.q",
+          "sort": "input.sort"
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "user_public_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire la fiche publique d'une personne",
+        "en": "Get a user"
+      },
+      "input": {
+        "fields": {
+          "selected_user": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "users",
+          "input.selected_user"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "workspace_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire un espace de travail",
+        "en": "Get a workspace"
+      },
+      "input": {
+        "fields": {
+          "workspace": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "workspaces",
+          "input.workspace"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "workspace_member_list",
+      "effect": "read",
+      "scopes": [
+        "account"
+      ],
+      "labels": {
+        "fr": "Lister les membres d'un espace de travail",
+        "en": "List users in a workspace"
+      },
+      "input": {
+        "fields": {
+          "workspace": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "pagelen": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 10,
+                  "max_value": 100
+                }
+              }
+            ]
+          },
+          "q": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "sort": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "workspaces",
+          "input.workspace",
+          "members"
+        ],
+        "query": {
+          "pagelen": "input.pagelen",
+          "q": "input.q",
+          "sort": "input.sort"
+        }
+      },
+      "pagination": {
+        "style": "next_url",
+        "next": "/next"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/values",
+        "key": "members"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "workspace_member_get",
+      "effect": "read",
+      "scopes": [
+        "account"
+      ],
+      "labels": {
+        "fr": "Lire un membre d'un espace de travail",
+        "en": "Get user membership for a workspace"
+      },
+      "input": {
+        "fields": {
+          "member": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "workspace": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "workspaces",
+          "input.workspace",
+          "members",
+          "input.member"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "workspace_permission_list",
+      "effect": "read",
+      "scopes": [
+        "account"
+      ],
+      "labels": {
+        "fr": "Lister les droits des membres d'un espace de travail",
+        "en": "List user permissions in a workspace"
+      },
+      "input": {
+        "fields": {
+          "workspace": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "q": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "pagelen": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 10,
+                  "max_value": 100
+                }
+              }
+            ]
+          },
+          "sort": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "workspaces",
+          "input.workspace",
+          "permissions"
+        ],
+        "query": {
+          "q": "input.q",
+          "pagelen": "input.pagelen",
+          "sort": "input.sort"
+        }
+      },
+      "pagination": {
+        "style": "next_url",
+        "next": "/next"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/values",
+        "key": "permissions"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "workspace_repo_permission_list",
+      "effect": "read",
+      "scopes": [
+        "account"
+      ],
+      "labels": {
+        "fr": "Lister les droits sur les dépôts d'un espace de travail",
+        "en": "List all repository permissions for a workspace"
+      },
+      "input": {
+        "fields": {
+          "workspace": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "q": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "sort": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "pagelen": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 10,
+                  "max_value": 100
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "workspaces",
+          "input.workspace",
+          "permissions",
+          "repositories"
+        ],
+        "query": {
+          "q": "input.q",
+          "sort": "input.sort",
+          "pagelen": "input.pagelen"
+        }
+      },
+      "pagination": {
+        "style": "next_url",
+        "next": "/next"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/values",
+        "key": "repositories"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "workspace_repo_permission_get",
+      "effect": "read",
+      "scopes": [
+        "repository"
+      ],
+      "labels": {
+        "fr": "Lire les droits sur un dépôt d'un espace de travail",
+        "en": "List a repository permissions for a workspace"
+      },
+      "input": {
+        "fields": {
+          "repo_slug": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "workspace": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "q": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "sort": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "workspaces",
+          "input.workspace",
+          "permissions",
+          "repositories",
+          "input.repo_slug"
+        ],
+        "query": {
+          "q": "input.q",
+          "sort": "input.sort"
+        }
+      },
+      "pagination": {
+        "style": "next_url",
+        "next": "/next"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/values",
+        "key": "permissions"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "project_list",
+      "effect": "read",
+      "scopes": [
+        "project"
+      ],
+      "labels": {
+        "fr": "Lister les projets d'un espace de travail",
+        "en": "List projects in a workspace"
+      },
+      "input": {
+        "fields": {
+          "workspace": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "pagelen": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 10,
+                  "max_value": 100
+                }
+              }
+            ]
+          },
+          "q": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "sort": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "workspaces",
+          "input.workspace",
+          "projects"
+        ],
+        "query": {
+          "pagelen": "input.pagelen",
+          "q": "input.q",
+          "sort": "input.sort"
+        }
+      },
+      "pagination": {
+        "style": "next_url",
+        "next": "/next"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/values",
+        "key": "projects"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "workspace_pull_request_list",
+      "effect": "read",
+      "scopes": [
+        "pullrequest"
+      ],
+      "labels": {
+        "fr": "Lister les demandes de fusion d'une personne dans un espace de travail",
+        "en": "List workspace pull requests for a user"
+      },
+      "input": {
+        "fields": {
+          "selected_user": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "workspace": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "state": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "OPEN",
+                    "MERGED",
+                    "DECLINED",
+                    "SUPERSEDED"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "workspaces",
+          "input.workspace",
+          "pullrequests",
+          "input.selected_user"
+        ],
+        "query": {
+          "state": "input.state"
+        }
+      },
+      "pagination": {
+        "style": "next_url",
+        "next": "/next"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/values",
+        "key": "pull_requests"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "user_whoami",
+      "effect": "read",
+      "scopes": [
+        "account"
+      ],
+      "labels": {
+        "fr": "Lire la personne connectée (essai de la connexion)",
+        "en": "Get the current user (connection test)"
+      },
+      "input": {
+        "fields": {},
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "user"
+        ]
+      },
+      "functions": {
+        "response": true
+      }
+    },
+    {
+      "id": "workspace_code_search",
+      "effect": "read",
+      "scopes": [
+        "repository"
+      ],
+      "labels": {
+        "fr": "Rechercher dans le code d'un espace de travail",
+        "en": "Search code in a workspace"
+      },
+      "input": {
+        "fields": {
+          "workspace": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 255
+                }
+              }
+            ],
+            "required": true
+          },
+          "search_term": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 1024
+                }
+              }
+            ],
+            "required": true
+          },
+          "filters": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "max_serialized_length",
+                "options": {
+                  "max_length": 65536
+                }
+              }
+            ]
+          },
+          "max_results": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 100
+                }
+              }
+            ]
+          },
+          "request_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 128
+                }
+              }
+            ]
+          },
+          "next_cursor": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "workspaces",
+          "input.workspace",
+          "codesearch"
+        ],
+        "body": {
+          "json": {
+            "query": {
+              "search_term": "input.search_term",
+              "filters": "input.filters"
+            },
+            "config": {
+              "$optional": {
+                "max_results": "input.max_results"
+              }
+            },
+            "request_id": "input.request_id",
+            "pagination": {
+              "$optional": {
+                "next_cursor": "input.next_cursor"
+              }
+            }
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    }
+  ]
+}

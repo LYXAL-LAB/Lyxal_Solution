@@ -1,0 +1,234 @@
+{
+  "operations": [
+    {
+      "id": "custom_field_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les champs personnalisés",
+        "en": "List custom fields"
+      },
+      "input": {
+        "fields": {
+          "type": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "job",
+                    "customer",
+                    "site",
+                    "equipment",
+                    "user"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          },
+          "sort": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "label",
+                    "order"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "sort_order": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "ascending",
+                    "descending"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "page": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1
+                }
+              }
+            ]
+          },
+          "page_size": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 100
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "customfield",
+          "list"
+        ],
+        "query": {
+          "type": "input.type",
+          "sort": "input.sort",
+          "sortOrder": "input.sort_order",
+          "page": "input.page",
+          "pageSize": "input.page_size"
+        }
+      },
+      "pagination": {
+        "style": "page_number",
+        "param": "page",
+        "size": "input.page_size"
+      },
+      "max_pages": 100,
+      "output": {
+        "pointer": "/data",
+        "key": "list"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "tax_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les taxes",
+        "en": "List taxes"
+      },
+      "input": {
+        "fields": {
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "default": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "show": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "active",
+                    "deleted",
+                    "all"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "sort": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "name"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "sort_order": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "ascending",
+                    "descending"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "page": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1
+                }
+              }
+            ]
+          },
+          "page_size": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 100
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "tax",
+          "list"
+        ],
+        "query": {
+          "name": "input.name",
+          "default": "input.default",
+          "show": "input.show",
+          "sort": "input.sort",
+          "sortOrder": "input.sort_order",
+          "page": "input.page",
+          "pageSize": "input.page_size"
+        }
+      },
+      "pagination": {
+        "style": "page_number",
+        "param": "page",
+        "size": "input.page_size"
+      },
+      "max_pages": 100,
+      "output": {
+        "pointer": "/data",
+        "key": "list"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    }
+  ]
+}

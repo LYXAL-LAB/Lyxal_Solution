@@ -1,0 +1,89 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "config": {
+    "base_url": "https://gitlab.example"
+  },
+  "input": {
+    "id": "exemple",
+    "merge_request_iid": 1
+  },
+  "request": {
+    "method": "GET",
+    "path": "/api/v4/projects/exemple/merge_requests/1/approval_state",
+    "query": {},
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "approval_rules_overwritten": false,
+      "rules": [
+        {
+          "id": 1,
+          "name": "QA",
+          "rule_type": "regular",
+          "eligible_approvers": [
+            {}
+          ],
+          "approvals_required": 2,
+          "users": [
+            {}
+          ],
+          "groups": [
+            {}
+          ],
+          "contains_hidden_groups": false,
+          "report_type": "exemple",
+          "section": "Backend",
+          "source_rule": {
+            "approvals_required": 2
+          },
+          "overridden": false,
+          "code_owner": false,
+          "approved_by": [
+            {}
+          ],
+          "approved": false
+        }
+      ]
+    }
+  },
+  "output": {
+    "approval_rules_overwritten": false,
+    "rules": [
+      {
+        "id": 1,
+        "name": "QA",
+        "rule_type": "regular",
+        "eligible_approvers": [
+          {}
+        ],
+        "approvals_required": 2,
+        "users": [
+          {}
+        ],
+        "groups": [
+          {}
+        ],
+        "contains_hidden_groups": false,
+        "report_type": "exemple",
+        "section": "Backend",
+        "source_rule": {
+          "approvals_required": 2
+        },
+        "overridden": false,
+        "code_owner": false,
+        "approved_by": [
+          {}
+        ],
+        "approved": false
+      }
+    ]
+  }
+}

@@ -1,0 +1,224 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "config": {
+    "region": "eu"
+  },
+  "input": {
+    "name": "Report name",
+    "columns": [
+      {
+        "title": "Primary column",
+        "type": "TEXT_NUMBER",
+        "primary": true,
+        "index": 0
+      },
+      {
+        "title": "Sheet name",
+        "type": "TEXT_NUMBER",
+        "sheetNameColumn": true,
+        "index": 1
+      },
+      {
+        "title": "Created at",
+        "type": "DATETIME",
+        "systemColumnType": "CREATED_DATE",
+        "index": 2
+      },
+      {
+        "title": "Selected item",
+        "type": "PICKLIST",
+        "index": 3
+      }
+    ],
+    "scope": [
+      {
+        "assetType": "sheet",
+        "assetId": 1234
+      }
+    ],
+    "report_definition": {
+      "filters": {
+        "operator": "AND",
+        "criteria": [
+          {
+            "column": {
+              "type": "DATETIME",
+              "systemColumnType": "CREATED_DATE"
+            },
+            "operator": "GREATER_THAN",
+            "values": [
+              {
+                "objectType": "DATE",
+                "value": "2022-08-27"
+              }
+            ]
+          }
+        ]
+      },
+      "groupingCriteria": [
+        {
+          "column": {
+            "title": "Selected item",
+            "type": "PICKLIST"
+          },
+          "sortingDirection": "ASCENDING",
+          "isExpanded": true
+        }
+      ],
+      "summarizingCriteria": [
+        {
+          "column": {
+            "type": "TEXT_NUMBER",
+            "sheetNameColumn": true
+          },
+          "aggregationType": "COUNT"
+        }
+      ],
+      "sortingCriteria": [
+        {
+          "column": {
+            "type": "DATETIME",
+            "systemColumnType": "CREATED_DATE"
+          },
+          "sortingDirection": "ASCENDING"
+        }
+      ]
+    },
+    "is_summary_report": false,
+    "destination": {
+      "destinationId": 5678,
+      "destinationType": "folder"
+    }
+  },
+  "request": {
+    "method": "POST",
+    "path": "/2.0/reports",
+    "query": {},
+    "body_json": {
+      "name": "Report name",
+      "columns": [
+        {
+          "title": "Primary column",
+          "type": "TEXT_NUMBER",
+          "primary": true,
+          "index": 0
+        },
+        {
+          "title": "Sheet name",
+          "type": "TEXT_NUMBER",
+          "sheetNameColumn": true,
+          "index": 1
+        },
+        {
+          "title": "Created at",
+          "type": "DATETIME",
+          "systemColumnType": "CREATED_DATE",
+          "index": 2
+        },
+        {
+          "title": "Selected item",
+          "type": "PICKLIST",
+          "index": 3
+        }
+      ],
+      "scope": [
+        {
+          "assetType": "sheet",
+          "assetId": 1234
+        }
+      ],
+      "reportDefinition": {
+        "filters": {
+          "operator": "AND",
+          "criteria": [
+            {
+              "column": {
+                "type": "DATETIME",
+                "systemColumnType": "CREATED_DATE"
+              },
+              "operator": "GREATER_THAN",
+              "values": [
+                {
+                  "objectType": "DATE",
+                  "value": "2022-08-27"
+                }
+              ]
+            }
+          ]
+        },
+        "groupingCriteria": [
+          {
+            "column": {
+              "title": "Selected item",
+              "type": "PICKLIST"
+            },
+            "sortingDirection": "ASCENDING",
+            "isExpanded": true
+          }
+        ],
+        "summarizingCriteria": [
+          {
+            "column": {
+              "type": "TEXT_NUMBER",
+              "sheetNameColumn": true
+            },
+            "aggregationType": "COUNT"
+          }
+        ],
+        "sortingCriteria": [
+          {
+            "column": {
+              "type": "DATETIME",
+              "systemColumnType": "CREATED_DATE"
+            },
+            "sortingDirection": "ASCENDING"
+          }
+        ]
+      },
+      "isSummaryReport": false,
+      "destination": {
+        "destinationId": 5678,
+        "destinationType": "folder"
+      }
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "message": "SUCCESS",
+      "resultCode": 0,
+      "result": {
+        "id": 987654321,
+        "name": "Q2 Earnings",
+        "accessLevel": "ADMIN",
+        "permalink": "https://app.smartsheet.com/reports/c8gJxw87cXpRCvCC5PPw6jFhFRrf5r8PxCrxvW21",
+        "isSummaryReport": false,
+        "columns": [
+          {}
+        ]
+      }
+    }
+  },
+  "output": {
+    "message": "SUCCESS",
+    "resultCode": 0,
+    "result": {
+      "id": 987654321,
+      "name": "Q2 Earnings",
+      "accessLevel": "ADMIN",
+      "permalink": "https://app.smartsheet.com/reports/c8gJxw87cXpRCvCC5PPw6jFhFRrf5r8PxCrxvW21",
+      "isSummaryReport": false,
+      "columns": [
+        {}
+      ]
+    }
+  }
+}

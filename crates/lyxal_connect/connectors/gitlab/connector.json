@@ -1,0 +1,199 @@
+{
+  "id": "gitlab",
+  "version": "0.1.0",
+  "labels": {
+    "name": "connect.gitlab.name",
+    "description": "connect.gitlab.description"
+  },
+  "categories": [
+    "developer"
+  ],
+  "stability": "beta",
+  "documentation": "https://docs.gitlab.com/api/rest/",
+  "destination": "user_chosen",
+  "auth": [
+    {
+      "kind": "bearer",
+      "apply": "bearer"
+    },
+    {
+      "kind": "oauth2_code",
+      "apply": "bearer",
+      "client_auth": "client_secret_post",
+      "scope_separator": " "
+    }
+  ],
+  "rate_limit": {
+    "level": "connection",
+    "per_second": 10
+  },
+  "test": {
+    "operation": "user_whoami"
+  },
+  "whoami": {
+    "operation": "user_whoami"
+  },
+  "services": [
+    {
+      "id": "projects",
+      "labels": {
+        "fr": "Projets",
+        "en": "Projects"
+      }
+    },
+    {
+      "id": "groups",
+      "labels": {
+        "fr": "Groupes",
+        "en": "Groups"
+      }
+    },
+    {
+      "id": "issues",
+      "labels": {
+        "fr": "Tickets",
+        "en": "Issues"
+      }
+    },
+    {
+      "id": "merge_requests",
+      "labels": {
+        "fr": "Demandes de fusion",
+        "en": "Merge requests"
+      }
+    },
+    {
+      "id": "repository",
+      "labels": {
+        "fr": "Dépôt",
+        "en": "Repository"
+      }
+    },
+    {
+      "id": "pipelines",
+      "labels": {
+        "fr": "Chaînes d’intégration",
+        "en": "Pipelines"
+      }
+    },
+    {
+      "id": "releases",
+      "labels": {
+        "fr": "Versions et déploiements",
+        "en": "Releases and deployments"
+      }
+    },
+    {
+      "id": "users",
+      "labels": {
+        "fr": "Personnes et tâches",
+        "en": "People and to-dos"
+      }
+    },
+    {
+      "id": "search",
+      "labels": {
+        "fr": "Recherche",
+        "en": "Search"
+      }
+    }
+  ],
+  "triggers": [
+    {
+      "id": "events",
+      "kind": "webhook_manual",
+      "labels": {
+        "name": "connect.gitlab.events"
+      },
+      "verification": "hmac",
+      "signature": {
+        "header": "webhook-signature",
+        "id_header": "webhook-id",
+        "timestamp_header": "webhook-timestamp",
+        "content": "id.timestamp.body",
+        "encoding": "base64",
+        "secret_encoding": "base64",
+        "secret_prefix": "whsec_",
+        "list": {
+          "form": "versioned",
+          "signature": "v1"
+        }
+      },
+      "secret": "supplied",
+      "event_id_headers": [
+        "webhook-id"
+      ],
+      "event_type_header": "x-gitlab-event"
+    },
+    {
+      "id": "events_token",
+      "kind": "webhook_manual",
+      "labels": {
+        "name": "connect.gitlab.events_token"
+      },
+      "verification": "shared_token",
+      "signature": {
+        "header": "x-gitlab-token"
+      },
+      "secret": "supplied",
+      "event_id_headers": [
+        "idempotency-key"
+      ],
+      "event_type_header": "x-gitlab-event"
+    },
+    {
+      "id": "issues_polled",
+      "kind": "polling",
+      "labels": {
+        "name": "connect.gitlab.issues_polled"
+      },
+      "operation": "issue_changes",
+      "dedup": "timestamp",
+      "interval_seconds": 300,
+      "config": {
+        "fields": {
+          "project_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 1024
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      }
+    },
+    {
+      "id": "merge_requests_polled",
+      "kind": "polling",
+      "labels": {
+        "name": "connect.gitlab.merge_requests_polled"
+      },
+      "operation": "merge_request_changes",
+      "dedup": "timestamp",
+      "interval_seconds": 300,
+      "config": {
+        "fields": {
+          "project_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 1024
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      }
+    }
+  ]
+}

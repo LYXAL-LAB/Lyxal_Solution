@@ -1,0 +1,71 @@
+{
+  "connection": "oauth",
+  "scopes": [
+    "manage:jira-configuration"
+  ],
+  "config": {
+    "cloud_id": "0b2a4c1e-0000-4000-8000-000000000001"
+  },
+  "input": {},
+  "request": {
+    "method": "GET",
+    "path": "/ex/jira/0b2a4c1e-0000-4000-8000-000000000001/rest/api/3/priority/search",
+    "query": {},
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "isLast": false,
+      "maxResults": 1,
+      "nextPage": "https://exemple.test/a",
+      "self": "https://exemple.test/a",
+      "startAt": 1,
+      "total": 1,
+      "values": [
+        {
+          "avatarId": 1,
+          "description": "exemple",
+          "iconUrl": "exemple",
+          "id": "exemple",
+          "isDefault": false,
+          "name": "exemple",
+          "schemes": {
+            "maxResults": 1,
+            "startAt": 1,
+            "total": 1
+          },
+          "self": "exemple",
+          "statusColor": "exemple"
+        }
+      ]
+    }
+  },
+  "output": {
+    "priorities": [
+      {
+        "avatarId": 1,
+        "description": "exemple",
+        "iconUrl": "exemple",
+        "id": "exemple",
+        "isDefault": false,
+        "name": "exemple",
+        "schemes": {
+          "maxResults": 1,
+          "startAt": 1,
+          "total": 1
+        },
+        "self": "exemple",
+        "statusColor": "exemple"
+      }
+    ]
+  },
+  "next": {
+    "startAt": 1
+  }
+}

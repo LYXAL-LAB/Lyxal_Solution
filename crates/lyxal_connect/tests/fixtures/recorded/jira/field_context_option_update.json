@@ -1,0 +1,66 @@
+{
+  "connection": "oauth",
+  "scopes": [
+    "manage:jira-configuration"
+  ],
+  "config": {
+    "cloud_id": "0b2a4c1e-0000-4000-8000-000000000001"
+  },
+  "input": {
+    "field_id": "exemple",
+    "context_id": 1,
+    "options": [
+      {
+        "disabled": false,
+        "id": "10001",
+        "value": "Scranton"
+      },
+      {
+        "disabled": true,
+        "id": "10002",
+        "value": "Manhattan"
+      },
+      {
+        "disabled": false,
+        "id": "10003",
+        "value": "The Electric City"
+      }
+    ]
+  },
+  "request": {
+    "method": "PUT",
+    "path": "/ex/jira/0b2a4c1e-0000-4000-8000-000000000001/rest/api/3/field/exemple/context/1/option",
+    "query": {},
+    "body_json": {
+      "options": [
+        {
+          "disabled": false,
+          "id": "10001",
+          "value": "Scranton"
+        },
+        {
+          "disabled": true,
+          "id": "10002",
+          "value": "Manhattan"
+        },
+        {
+          "disabled": false,
+          "id": "10003",
+          "value": "The Electric City"
+        }
+      ]
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": "{\"options\":[{\"disabled\":false,\"id\":\"10001\",\"value\":\"Scranton\"},{\"disabled\":true,\"id\":\"10002\",\"value\":\"Manhattan\"},{\"disabled\":false,\"id\":\"10003\",\"value\":\"The Electric City\"}]}"
+  },
+  "output": "{\"options\":[{\"disabled\":false,\"id\":\"10001\",\"value\":\"Scranton\"},{\"disabled\":true,\"id\":\"10002\",\"value\":\"Manhattan\"},{\"disabled\":false,\"id\":\"10003\",\"value\":\"The Electric City\"}]}"
+}

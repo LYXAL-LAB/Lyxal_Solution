@@ -272,6 +272,8 @@ en = "Users"
 "GET /orgs/{org}/copilot/metrics/reports/users-28-day/latest" = "adresses signées des rapports (download_links), seul objet de l'opération : jamais par la sortie d'une opération"
 "POST /orgs/{org}/actions/runners/generate-jitconfig" = "configuration d'inscription d'un exécuteur (encoded_jit_config, un secret), seul objet de l'opération : jamais par la sortie d'une opération"
 "POST /repos/{owner}/{repo}/actions/runners/generate-jitconfig" = "configuration d'inscription d'un exécuteur (encoded_jit_config, un secret), seul objet de l'opération : jamais par la sortie d'une opération"
+"POST /credentials/revoke" = "demande un secret, sans quoi l'opération ne sert à rien : un secret ne passe jamais par une opération"
+"POST /repos/{owner}/{repo}/pages/deployments" = "exige le jeton OIDC d'un travail GitHub Actions, seul appelant prévu : un secret ne passe jamais par une opération"
 
 # Moyens écrits à la main (plan §7.6, §5.7) : application OAuth (PKCE S256, client authentifié
 # dans le corps, portées choisies à la connexion), installation d'une application GitHub (JWT
@@ -361,6 +363,10 @@ style = "github"
 [output.operations]
 repo_copilot_cloud_agent_configuration_get = { pointer = "/custom_allowlist", key = "configuration" }
 
+# Jeton d'un paquet à rétablir : un secret ne passe jamais par une opération déclarée
+[inputs]
+query_omitted = ["org_package_restore:token", "user_package_restore:token", "users_package_restore:token"]
+
 # Corps d'un ticket, d'une demande de tirage ou d'un commentaire, message d'un commit, contenu d'un
 # fichier, non bornés par la description :
 # 1 000 000 de caractères au plus pour un corps HTML ou un contenu de fichier, 200 000 pour un
@@ -417,7 +423,6 @@ agent_task_list = "Lister les tâches d'agent"
 app_get = "Lire une application GitHub"
 code_of_conduct_get = "Lire un code de conduite"
 code_of_conduct_list = "Lister les codes de conduite"
-credential_revoke = "Révoquer une liste d'identifiants exposés"
 emoji_list = "Lister les émojis"
 enterprise_action_cache_retention_limit_get = "Lire la durée de conservation du cache GitHub Actions d'une entreprise"
 enterprise_action_cache_retention_limit_update = "Fixer la durée de conservation du cache GitHub Actions d'une entreprise"
@@ -1275,7 +1280,6 @@ repo_page_build_list = "Lister les constructions GitHub Pages"
 repo_page_create = "Créer un site GitHub Pages"
 repo_page_delete = "Supprimer un site GitHub Pages"
 repo_page_deployment_cancel = "Annuler un déploiement GitHub Pages"
-repo_page_deployment_create = "Créer un déploiement GitHub Pages"
 repo_page_deployment_get = "Lire l'état d'un déploiement GitHub Pages"
 repo_page_get = "Lire le site GitHub Pages d'un dépôt"
 repo_page_health_get = "Lire la vérification DNS d'un site GitHub Pages"
@@ -1579,6 +1583,15 @@ users_subscription_list = "Lister les dépôts observés par un utilisateur"
 version_list = "Lister les versions de l'API"
 zen_get = "Lire une maxime du zen de GitHub"
 
+# Un secret ne passe jamais par une opération déclarée (lot P5, CONNECTORS.md §11.2)
+[inputs.body_omitted]
+"POST /orgs/{org}/hooks" = ["config/secret", "config/username", "config/password"]
+"PATCH /orgs/{org}/hooks/{hook_id}" = ["config/secret"]
+"POST /repos/{owner}/{repo}/hooks" = ["config/secret"]
+"PATCH /repos/{owner}/{repo}/hooks/{hook_id}" = ["config/secret"]
+"PATCH /orgs/{org}/hooks/{hook_id}/config" = ["secret"]
+"PATCH /repos/{owner}/{repo}/hooks/{hook_id}/config" = ["secret"]
+
 # Secrets rendus par les réponses (lot F4, CONNECTORS.md §11.2) : retirés par Rust avant toute
 # fonction, ou acceptés avec leur raison
 [secrets]
@@ -1596,6 +1609,12 @@ browser_download_url = "adresse du site, qui exige une session pour un dépôt p
 commit_signing_keys = "clés publiques de signature de GitHub"
 upload_url = "gabarit d'adresse de l'API, qui exige l'authentification"
 "secret_scanning*" = "état d'un réglage de l'analyse des secrets (enabled, disabled), jamais un secret"
+
+[secrets.inputs]
+secret_scanning_delegated_bypass_options = "réglage de l'analyse des secrets, jamais un secret"
+"security_and_analysis.secret_scanning*" = "réglage de l'analyse des secrets, jamais un secret"
+"org_update:secret_scanning_push_protection_custom_link" = "adresse d'une page d'aide affichée quand un envoi est bloqué"
+"triggers.secret_scanning_alert" = "déclencheur d'une automatisation, jamais un secret"
 
 # --- Noms stables : table tenue par generate.py (dernière table du fichier) ---
 [names]
@@ -2475,7 +2494,6 @@ upload_url = "gabarit d'adresse de l'API, qui exige l'authentification"
 "POST /agents/repos/{owner}/{repo}/automations" = "agent_repo_automation_create"
 "POST /agents/repos/{owner}/{repo}/automations/{automation_id}/tasks" = "agent_repo_automation_run"
 "POST /agents/repos/{owner}/{repo}/tasks" = "agent_repo_task_create"
-"POST /credentials/revoke" = "credential_revoke"
 "POST /enterprises/{enterprise}/actions/oidc/customization/properties/repo" = "enterprise_action_oidc_customization_property_repo_create"
 "POST /enterprises/{enterprise}/code-security/configurations" = "enterprise_code_security_configuration_create"
 "POST /enterprises/{enterprise}/code-security/configurations/{configuration_id}/attach" = "enterprise_code_security_configuration_attach"
@@ -2601,7 +2619,6 @@ upload_url = "gabarit d'adresse de l'API, qui exige l'authentification"
 "POST /repos/{owner}/{repo}/milestones" = "repo_milestone_create"
 "POST /repos/{owner}/{repo}/pages" = "repo_page_create"
 "POST /repos/{owner}/{repo}/pages/builds" = "repo_page_build_create"
-"POST /repos/{owner}/{repo}/pages/deployments" = "repo_page_deployment_create"
 "POST /repos/{owner}/{repo}/pages/deployments/{pages_deployment_id}/cancel" = "repo_page_deployment_cancel"
 "POST /repos/{owner}/{repo}/pulls" = "repo_pull_create"
 "POST /repos/{owner}/{repo}/pulls/comments/{comment_id}/reactions" = "repo_pull_comment_reaction_create"

@@ -150,7 +150,7 @@ les cases des points à relire (`[x]` une fois le point relu ; la CI refuse un p
 
 ## Écarts depuis la génération précédente
 
-Version `0.1.1` (spécification `3.0.0`) : ajouts ou modifications compatibles.
+Version `0.1.0` (spécification `3.0.0`) : ajouts ou modifications compatibles.
 * Modifiées : `parcel_document_bulk_get`, `parcel_document_get`, `shipping_rule_reorder`, `support_ticket_requested_data_submit`
 
 ## Points à relire
@@ -168,5 +168,5 @@ Version `0.1.1` (spécification `3.0.0`) : ajouts ou modifications compatibles.
 - [x] `polling` : déclencheurs polling proposés (opération de liste à réponse propre { items, cursor }, CONNECTORS.md §15) : support_ticket_list (created_after); invoice_item_list (created_after); shipment_list (updated_after)
 - [x] `rate_limit` : débit déclaré : {"level": "connection", "per_second": 1} (documentation du service) et limites des réponses (4 Mio)
 - [x] `scopes` : moyen oauth2_client_credentials : 29 portées offertes à l'autorisation (offered_scopes), exigées par aucune opération
-- [x] `secrets` : champs au nom secret acceptés avec leur raison ([secrets.exceptions]) : file_token, map_pin_url ; champs secrets retirés des réponses (output.redact) : extra_headers (2), preview_url (2)
+- [x] `secrets` : champs au nom secret acceptés avec leur raison ([secrets.exceptions]) : file_token, map_pin_url ; champs secrets retirés des réponses (output.redact) : extra_headers (2), preview_url (2) ; entrées au nom secret acceptées avec leur raison ([secrets.inputs]) : file_token
 - [x] `sensitive` : écritures sensibles (portées distinctes, désactivables, idempotence) : carrier_support_contact_delete, contract_delete, deutsche_post_order_finalize, event_connection_delete, event_subscription_delete, integration_delete, order_delete, order_label_create_async, order_label_create_sync, pickup_cancel, pickup_create, return_cancel, return_create, return_create_sync, saved_contact_delete, shipment_announce, shipment_announce_async, shipment_announce_with_rules, shipment_announce_with_rules_async, shipment_cancel, shipping_rule_delete

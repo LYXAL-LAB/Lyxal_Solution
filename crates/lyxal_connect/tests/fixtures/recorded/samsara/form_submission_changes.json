@@ -1,0 +1,80 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "config": {
+    "region": "eu"
+  },
+  "input": {
+    "cursor": "2026-12-01T10:00:00Z"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/form-submissions/stream",
+    "query": {
+      "startTime": "2026-12-01T10:00:00Z"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": [
+        {
+          "id": "form-1",
+          "status": "completed",
+          "title": "Bon de livraison",
+          "formTemplate": {
+            "id": "modele-1",
+            "revisionId": "r1"
+          },
+          "submittedBy": {
+            "type": "driver",
+            "id": "71"
+          },
+          "assignedTo": {
+            "type": "driver",
+            "id": "71"
+          },
+          "routeId": "5001",
+          "routeStopId": "9",
+          "submittedAtTime": "2026-12-02T09:35:00Z",
+          "createdAtTime": "2026-12-02T08:00:00Z",
+          "updatedAtTime": "2026-12-02T09:35:00Z",
+          "fields": []
+        }
+      ],
+      "pagination": {
+        "endCursor": "curseur-9",
+        "hasNextPage": false
+      }
+    }
+  },
+  "output": {
+    "items": [
+      {
+        "key": "form-1|2026-12-02T09:35:00Z",
+        "at": "2026-12-02T09:35:00Z",
+        "type": "form_submission.updated",
+        "data": {
+          "id": "form-1",
+          "status": "completed",
+          "title": "Bon de livraison",
+          "form_template_id": "modele-1",
+          "submitted_by": "71",
+          "assigned_to": "71",
+          "route_id": "5001",
+          "route_stop_id": "9",
+          "submitted_at": "2026-12-02T09:35:00Z",
+          "created_at": "2026-12-02T08:00:00Z",
+          "updated_at": "2026-12-02T09:35:00Z"
+        }
+      }
+    ],
+    "cursor": "2026-12-02T09:35:00Z"
+  }
+}

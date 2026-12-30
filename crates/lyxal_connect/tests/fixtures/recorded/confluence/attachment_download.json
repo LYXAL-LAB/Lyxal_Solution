@@ -1,0 +1,50 @@
+{
+  "connection": "oauth",
+  "scopes": [
+    "readonly:content.attachment:confluence"
+  ],
+  "config": {
+    "cloud_id": "0b2a4c1e-0000-4000-8000-000000000001"
+  },
+  "input": {
+    "id": "exemple",
+    "attachment_id": "exemple"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/ex/confluence/0b2a4c1e-0000-4000-8000-000000000001/wiki/rest/api/content/exemple/child/attachment/exemple/download",
+    "query": {},
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 302,
+    "headers": {
+      "location": "https://essai.api.media.atlassian.com/contenu/attachment_download?cle=exemple"
+    },
+    "body": {}
+  },
+  "output": {
+    "size": 11,
+    "content_type": "application/octet-stream",
+    "content_base64": "IkJvbmpvdXIgISI="
+  },
+  "redirect": {
+    "request": {
+      "method": "GET",
+      "path": "/contenu/attachment_download",
+      "query": {
+        "cle": "exemple"
+      },
+      "host": "essai.api.media.atlassian.com"
+    },
+    "response": {
+      "status": 200,
+      "headers": {
+        "content-type": "application/octet-stream"
+      },
+      "body": "Bonjour !"
+    }
+  }
+}

@@ -1,0 +1,49 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "config": {
+    "region": "eu"
+  },
+  "input": {
+    "report_id": 2,
+    "last_key": "abcDefGhIjKlMnOpQrStUvWxYz",
+    "max_items": 100
+  },
+  "request": {
+    "method": "GET",
+    "path": "/2.0/reports/2/scope",
+    "query": {
+      "lastKey": "abcDefGhIjKlMnOpQrStUvWxYz",
+      "maxItems": "100"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "lastKey": "48569348493401200",
+      "data": [
+        {
+          "assetType": "sheet",
+          "assetId": 1
+        }
+      ]
+    }
+  },
+  "output": {
+    "scopes": [
+      {
+        "assetType": "sheet",
+        "assetId": 1
+      }
+    ]
+  },
+  "next": {
+    "lastKey": "48569348493401200"
+  }
+}

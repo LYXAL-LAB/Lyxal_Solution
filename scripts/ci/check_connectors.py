@@ -56,6 +56,8 @@ import secret_names  # noqa: E402
 # Champs au nom secret acceptés, avec leur raison, pour les connecteurs sans réglages
 # (`generate.toml`) : { connecteur : { "<champ>" ou "<opération>:<champ>" : raison } }
 SECRET_EXCEPTIONS: dict[str, dict[str, str]] = {}
+# Entrées au nom secret acceptées, même règle : { "<connecteur>": { "<opération>:<entrée>": "raison" } }
+SECRET_INPUTS: dict[str, dict[str, str]] = {}
 
 DEF = re.compile(r"DEFINE\s+FUNCTION\s+OVERWRITE\s+fn::([a-z0-9_]+)\s*\(", re.I)
 NOISE = re.compile(r'"(?:\\.|[^"\\])*"|\'(?:\\.|[^\'\\])*\'|--[^\n]*|//[^\n]*|/\*.*?\*/', re.S)
@@ -187,6 +189,28 @@ def recorded_secrets(directory: Path, name: str | None = None, cases: Path | Non
     return failures
 
 
+def secret_inputs(directory: Path) -> list[str]:
+    """Entrées au nom secret sans choix (lot P5) : opérations, configuration d'une connexion et des
+    déclencheurs. Un secret se saisit avec les identifiants de la connexion, rangés dans
+    `lyxal_secrets`, jamais dans une opération."""
+    settings = directory / "generate.toml"
+    try:
+        exceptions = secret_names.exceptions_of(tomllib.loads(settings.read_text(encoding="utf-8")), "inputs") \
+            if settings.exists() else SECRET_INPUTS.get(directory.name, {})
+    except ValueError as error:
+        return [f"{directory.name} : {error}"]
+    header = json.loads((directory / "connector.json").read_text(encoding="utf-8"))
+    schemas = [operation for service in sorted((directory / "services").glob("*.json"))
+               for operation in json.loads(service.read_text(encoding="utf-8"))["operations"]]
+    schemas.append({"id": "connexion", "input": {"fields": header.get("address_labels") or {}}})
+    schemas += [{"id": f"déclencheur {trigger['id']}", "input": trigger.get("config") or {}} for trigger in header.get("triggers") or []]
+    left, used = secret_names.undecided_inputs(schemas, exceptions)
+    failures = [f"{directory.name} : entrée secrète sans choix, {path} ({', '.join(ids[:5])}{'…' if len(ids) > 5 else ''}) : la retirer, "
+                "exclure l'opération, ou l'accepter avec sa raison ([secrets.inputs] des réglages, SECRET_INPUTS de "
+                "check_connectors.py pour un connecteur sans réglages)" for path, ids in sorted(left.items())]
+    return failures + [f"{directory.name} : exception d'entrée jamais rencontrée ({key})" for key in sorted(set(exceptions) - used)]
+
+
 def contrary_filters(directory: Path) -> list[str]:
     """Opérations paginées qui offrent un paramètre contraire à leur curseur de page (lot C9 a)."""
     return [f"{directory.name} : opération {operation['id']} paginée par {operation['pagination'].get('param') or operation['pagination'].get('field')} "
@@ -220,6 +244,7 @@ def main() -> int:
         failures += generated_checks(directory)
     for directory in connectors:
         failures += recorded_secrets(directory)
+        failures += secret_inputs(directory)
         failures += contrary_filters(directory)
         failures += missing_max_pages(directory)
     refused = sorted((CONNECT / "tests" / "fixtures" / "connectors_refused").glob("*.surql"))

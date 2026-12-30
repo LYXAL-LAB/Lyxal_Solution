@@ -170,8 +170,8 @@ V1, PR V1-4 : Microsoft complet » ; plan §8.1 quinquies) ; restent pour Micros
 [`CONNECTEURS_A_VENIR.md`](CONNECTEURS_A_VENIR.md) : 24 lots de
 services dans l'ordre (P1 à P24), ajouts nécessaires au format (A1 à A9), accès à demander aux éditeurs et
 seuil au-delà duquel un connecteur ne s'écrit que sur demande. Cette liste fixe l'ordre ; les restes des
-lots C ci-dessous y sont repris. P1 à P4 sont réalisés (README,
-« Connecteurs du lot P1 » à « du lot P4 »).
+lots C ci-dessous y sont repris. P1 à P6 sont réalisés (README,
+« Connecteurs du lot P1 » à « du lot P6 »).
 
 Compléments du lot P1 :
 
@@ -223,6 +223,28 @@ Compléments du lot P4 :
 * **MyUnisoft** : création des alertes (bêta réservée aux partenaires, secret en entrée).
 * **VosFactures** : pièces jointes (dépôt en trois temps par une adresse signée).
 * **Chift** : sous-environnements, ouverts sur demande.
+
+Compléments du lot P5 :
+
+* **Jira et Confluence** : trouver l'identifiant du site (`cloud_id`) tout seul après l'accord OAuth, au lieu de le
+  saisir (à admettre dans le moteur) ; jeton d'API sans portées, servi par `<site>.atlassian.net` ; versions installées
+  chez le client (Data Center).
+* **Jira** : sprints et tableaux agiles (autre API) ; alertes créées par l'application OAuth (signature JWT).
+* **Confluence** : curseur lu dans l'adresse de la page suivante (`_links.next`), à admettre dans le format ; il
+  remplacerait 59 fonctions propres.
+* **GitLab** : registres de paquets, exécuteurs, variables et administration, si un client les demande.
+* **Bitbucket** : jetons d'accès d'un dépôt ou d'un projet (en `Bearer`) ; journaux des pipelines.
+* **Miro** : envoi de plusieurs fichiers à la fois ; administration de l'offre Enterprise.
+* **Smartsheet** : alertes (défi `Smartsheet-Hook-Challenge` à rendre en réponse, à admettre) ; envoi d'un fichier en
+  corps binaire brut (à admettre, comme pour Xero et MyUnisoft).
+
+Compléments du lot P6 :
+
+* **Samsara** : alertes (signature sur `v1:horodatage:corps`, clé en Base64 : contenu signé à admettre dans le format) ; versions d'essai, quand Samsara les fixera.
+* **Kizeo Forms** : API v4 et alertes, quand leur documentation sera complète.
+* **Yuman** : alertes, annoncées par le site mais non documentées.
+* **Dashdoc** : envoi d'un document en plusieurs parties ; comptes américains (autre adresse).
+* **Mapotempo** : administration de plateforme, si un revendeur la demande.
 
 ## Lots C
 

@@ -4032,3 +4032,403 @@ IF !record::exists(i18n_translation:["connect.sage_active.records_polled", "fr",
 IF !record::exists(i18n_translation:["connect.sage_active.records_polled", "en", "installation"]) THEN (
     CREATE i18n_translation:["connect.sage_active.records_polled", "en", "installation"] CONTENT { key: i18n_key:⟨connect.sage_active.records_polled⟩, locale: i18n_locale:⟨en⟩, text: "Record created or updated in Sage Active", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Fiche ou document créé ou modifié dans Sage Active"), created_at: time::now(), updated_at: time::now() }
 ) END;
+
+IF !record::exists(i18n_key:⟨connect.jira.name⟩) THEN (
+    CREATE i18n_key:⟨connect.jira.name⟩ CONTENT { namespace: i18n_namespace:connect, name: "jira.name", full_key: "connect.jira.name", description: "Nom du connecteur jira", params: [], created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.jira.name", "fr", "installation"]) THEN (
+    CREATE i18n_translation:["connect.jira.name", "fr", "installation"] CONTENT { key: i18n_key:⟨connect.jira.name⟩, locale: i18n_locale:⟨fr⟩, text: "Jira", syntax: "plain", scope_key: "installation", is_source: true, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Jira"), created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.jira.name", "en", "installation"]) THEN (
+    CREATE i18n_translation:["connect.jira.name", "en", "installation"] CONTENT { key: i18n_key:⟨connect.jira.name⟩, locale: i18n_locale:⟨en⟩, text: "Jira", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Jira"), created_at: time::now(), updated_at: time::now() }
+) END;
+
+IF !record::exists(i18n_key:⟨connect.jira.description⟩) THEN (
+    CREATE i18n_key:⟨connect.jira.description⟩ CONTENT { namespace: i18n_namespace:connect, name: "jira.description", full_key: "connect.jira.description", description: "Description du connecteur jira", params: [], created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.jira.description", "fr", "installation"]) THEN (
+    CREATE i18n_translation:["connect.jira.description", "fr", "installation"] CONTENT { key: i18n_key:⟨connect.jira.description⟩, locale: i18n_locale:⟨fr⟩, text: "Suivi de tickets Jira : tickets, commentaires, pièces jointes, temps passé, projets, versions, composants, filtres, tableaux de bord et recherche", syntax: "plain", scope_key: "installation", is_source: true, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Suivi de tickets Jira : tickets, commentaires, pièces jointes, temps passé, projets, versions, composants, filtres, tableaux de bord et recherche"), created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.jira.description", "en", "installation"]) THEN (
+    CREATE i18n_translation:["connect.jira.description", "en", "installation"] CONTENT { key: i18n_key:⟨connect.jira.description⟩, locale: i18n_locale:⟨en⟩, text: "Jira issue tracking: issues, comments, attachments, worklogs, projects, versions, components, filters, dashboards and search", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Suivi de tickets Jira : tickets, commentaires, pièces jointes, temps passé, projets, versions, composants, filtres, tableaux de bord et recherche"), created_at: time::now(), updated_at: time::now() }
+) END;
+
+IF !record::exists(i18n_key:⟨connect.jira.events⟩) THEN (
+    CREATE i18n_key:⟨connect.jira.events⟩ CONTENT { namespace: i18n_namespace:connect, name: "jira.events", full_key: "connect.jira.events", description: "Déclencheur d'un connecteur", params: [], created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.jira.events", "fr", "installation"]) THEN (
+    CREATE i18n_translation:["connect.jira.events", "fr", "installation"] CONTENT { key: i18n_key:⟨connect.jira.events⟩, locale: i18n_locale:⟨fr⟩, text: "Événement Jira (alerte signée)", syntax: "plain", scope_key: "installation", is_source: true, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Événement Jira (alerte signée)"), created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.jira.events", "en", "installation"]) THEN (
+    CREATE i18n_translation:["connect.jira.events", "en", "installation"] CONTENT { key: i18n_key:⟨connect.jira.events⟩, locale: i18n_locale:⟨en⟩, text: "Jira event (signed webhook)", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Événement Jira (alerte signée)"), created_at: time::now(), updated_at: time::now() }
+) END;
+
+IF !record::exists(i18n_key:⟨connect.jira.issues_polled⟩) THEN (
+    CREATE i18n_key:⟨connect.jira.issues_polled⟩ CONTENT { namespace: i18n_namespace:connect, name: "jira.issues_polled", full_key: "connect.jira.issues_polled", description: "Déclencheur d'un connecteur", params: [], created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.jira.issues_polled", "fr", "installation"]) THEN (
+    CREATE i18n_translation:["connect.jira.issues_polled", "fr", "installation"] CONTENT { key: i18n_key:⟨connect.jira.issues_polled⟩, locale: i18n_locale:⟨fr⟩, text: "Ticket Jira créé ou modifié", syntax: "plain", scope_key: "installation", is_source: true, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Ticket Jira créé ou modifié"), created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.jira.issues_polled", "en", "installation"]) THEN (
+    CREATE i18n_translation:["connect.jira.issues_polled", "en", "installation"] CONTENT { key: i18n_key:⟨connect.jira.issues_polled⟩, locale: i18n_locale:⟨en⟩, text: "Jira issue created or updated", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Ticket Jira créé ou modifié"), created_at: time::now(), updated_at: time::now() }
+) END;
+
+IF !record::exists(i18n_key:⟨connect.confluence.name⟩) THEN (
+    CREATE i18n_key:⟨connect.confluence.name⟩ CONTENT { namespace: i18n_namespace:connect, name: "confluence.name", full_key: "connect.confluence.name", description: "Nom du connecteur confluence", params: [], created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.confluence.name", "fr", "installation"]) THEN (
+    CREATE i18n_translation:["connect.confluence.name", "fr", "installation"] CONTENT { key: i18n_key:⟨connect.confluence.name⟩, locale: i18n_locale:⟨fr⟩, text: "Confluence", syntax: "plain", scope_key: "installation", is_source: true, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Confluence"), created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.confluence.name", "en", "installation"]) THEN (
+    CREATE i18n_translation:["connect.confluence.name", "en", "installation"] CONTENT { key: i18n_key:⟨connect.confluence.name⟩, locale: i18n_locale:⟨en⟩, text: "Confluence", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Confluence"), created_at: time::now(), updated_at: time::now() }
+) END;
+
+IF !record::exists(i18n_key:⟨connect.confluence.description⟩) THEN (
+    CREATE i18n_key:⟨connect.confluence.description⟩ CONTENT { namespace: i18n_namespace:connect, name: "confluence.description", full_key: "connect.confluence.description", description: "Description du connecteur confluence", params: [], created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.confluence.description", "fr", "installation"]) THEN (
+    CREATE i18n_translation:["connect.confluence.description", "fr", "installation"] CONTENT { key: i18n_key:⟨connect.confluence.description⟩, locale: i18n_locale:⟨fr⟩, text: "Documentation d'équipe Confluence : espaces, pages, articles de blog, commentaires, pièces jointes, étiquettes, tâches et recherche", syntax: "plain", scope_key: "installation", is_source: true, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Documentation d'équipe Confluence : espaces, pages, articles de blog, commentaires, pièces jointes, étiquettes, tâches et recherche"), created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.confluence.description", "en", "installation"]) THEN (
+    CREATE i18n_translation:["connect.confluence.description", "en", "installation"] CONTENT { key: i18n_key:⟨connect.confluence.description⟩, locale: i18n_locale:⟨en⟩, text: "Confluence team documentation: spaces, pages, blog posts, comments, attachments, labels, tasks and search", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Documentation d'équipe Confluence : espaces, pages, articles de blog, commentaires, pièces jointes, étiquettes, tâches et recherche"), created_at: time::now(), updated_at: time::now() }
+) END;
+
+IF !record::exists(i18n_key:⟨connect.confluence.pages_polled⟩) THEN (
+    CREATE i18n_key:⟨connect.confluence.pages_polled⟩ CONTENT { namespace: i18n_namespace:connect, name: "confluence.pages_polled", full_key: "connect.confluence.pages_polled", description: "Déclencheur d'un connecteur", params: [], created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.confluence.pages_polled", "fr", "installation"]) THEN (
+    CREATE i18n_translation:["connect.confluence.pages_polled", "fr", "installation"] CONTENT { key: i18n_key:⟨connect.confluence.pages_polled⟩, locale: i18n_locale:⟨fr⟩, text: "Page Confluence créée ou modifiée", syntax: "plain", scope_key: "installation", is_source: true, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Page Confluence créée ou modifiée"), created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.confluence.pages_polled", "en", "installation"]) THEN (
+    CREATE i18n_translation:["connect.confluence.pages_polled", "en", "installation"] CONTENT { key: i18n_key:⟨connect.confluence.pages_polled⟩, locale: i18n_locale:⟨en⟩, text: "Confluence page created or updated", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Page Confluence créée ou modifiée"), created_at: time::now(), updated_at: time::now() }
+) END;
+
+IF !record::exists(i18n_key:⟨connect.gitlab.name⟩) THEN (
+    CREATE i18n_key:⟨connect.gitlab.name⟩ CONTENT { namespace: i18n_namespace:connect, name: "gitlab.name", full_key: "connect.gitlab.name", description: "Nom du connecteur gitlab", params: [], created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.gitlab.name", "fr", "installation"]) THEN (
+    CREATE i18n_translation:["connect.gitlab.name", "fr", "installation"] CONTENT { key: i18n_key:⟨connect.gitlab.name⟩, locale: i18n_locale:⟨fr⟩, text: "GitLab", syntax: "plain", scope_key: "installation", is_source: true, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("GitLab"), created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.gitlab.name", "en", "installation"]) THEN (
+    CREATE i18n_translation:["connect.gitlab.name", "en", "installation"] CONTENT { key: i18n_key:⟨connect.gitlab.name⟩, locale: i18n_locale:⟨en⟩, text: "GitLab", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("GitLab"), created_at: time::now(), updated_at: time::now() }
+) END;
+
+IF !record::exists(i18n_key:⟨connect.gitlab.description⟩) THEN (
+    CREATE i18n_key:⟨connect.gitlab.description⟩ CONTENT { namespace: i18n_namespace:connect, name: "gitlab.description", full_key: "connect.gitlab.description", description: "Description du connecteur gitlab", params: [], created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.gitlab.description", "fr", "installation"]) THEN (
+    CREATE i18n_translation:["connect.gitlab.description", "fr", "installation"] CONTENT { key: i18n_key:⟨connect.gitlab.description⟩, locale: i18n_locale:⟨fr⟩, text: "Développement logiciel avec GitLab, en ligne ou installé chez vous : projets, tickets, demandes de fusion, dépôt, pipelines, versions et déploiements", syntax: "plain", scope_key: "installation", is_source: true, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Développement logiciel avec GitLab, en ligne ou installé chez vous : projets, tickets, demandes de fusion, dépôt, pipelines, versions et déploiements"), created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.gitlab.description", "en", "installation"]) THEN (
+    CREATE i18n_translation:["connect.gitlab.description", "en", "installation"] CONTENT { key: i18n_key:⟨connect.gitlab.description⟩, locale: i18n_locale:⟨en⟩, text: "Software development with GitLab, hosted or self-managed: projects, issues, merge requests, repository, pipelines, releases and deployments", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Développement logiciel avec GitLab, en ligne ou installé chez vous : projets, tickets, demandes de fusion, dépôt, pipelines, versions et déploiements"), created_at: time::now(), updated_at: time::now() }
+) END;
+
+IF !record::exists(i18n_key:⟨connect.gitlab.events⟩) THEN (
+    CREATE i18n_key:⟨connect.gitlab.events⟩ CONTENT { namespace: i18n_namespace:connect, name: "gitlab.events", full_key: "connect.gitlab.events", description: "Déclencheur d'un connecteur", params: [], created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.gitlab.events", "fr", "installation"]) THEN (
+    CREATE i18n_translation:["connect.gitlab.events", "fr", "installation"] CONTENT { key: i18n_key:⟨connect.gitlab.events⟩, locale: i18n_locale:⟨fr⟩, text: "Événement GitLab (alerte signée)", syntax: "plain", scope_key: "installation", is_source: true, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Événement GitLab (alerte signée)"), created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.gitlab.events", "en", "installation"]) THEN (
+    CREATE i18n_translation:["connect.gitlab.events", "en", "installation"] CONTENT { key: i18n_key:⟨connect.gitlab.events⟩, locale: i18n_locale:⟨en⟩, text: "GitLab event (signed webhook)", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Événement GitLab (alerte signée)"), created_at: time::now(), updated_at: time::now() }
+) END;
+
+IF !record::exists(i18n_key:⟨connect.gitlab.events_token⟩) THEN (
+    CREATE i18n_key:⟨connect.gitlab.events_token⟩ CONTENT { namespace: i18n_namespace:connect, name: "gitlab.events_token", full_key: "connect.gitlab.events_token", description: "Déclencheur d'un connecteur", params: [], created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.gitlab.events_token", "fr", "installation"]) THEN (
+    CREATE i18n_translation:["connect.gitlab.events_token", "fr", "installation"] CONTENT { key: i18n_key:⟨connect.gitlab.events_token⟩, locale: i18n_locale:⟨fr⟩, text: "Événement GitLab (jeton secret, anciennes installations)", syntax: "plain", scope_key: "installation", is_source: true, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Événement GitLab (jeton secret, anciennes installations)"), created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.gitlab.events_token", "en", "installation"]) THEN (
+    CREATE i18n_translation:["connect.gitlab.events_token", "en", "installation"] CONTENT { key: i18n_key:⟨connect.gitlab.events_token⟩, locale: i18n_locale:⟨en⟩, text: "GitLab event (secret token, older installations)", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Événement GitLab (jeton secret, anciennes installations)"), created_at: time::now(), updated_at: time::now() }
+) END;
+
+IF !record::exists(i18n_key:⟨connect.gitlab.issues_polled⟩) THEN (
+    CREATE i18n_key:⟨connect.gitlab.issues_polled⟩ CONTENT { namespace: i18n_namespace:connect, name: "gitlab.issues_polled", full_key: "connect.gitlab.issues_polled", description: "Déclencheur d'un connecteur", params: [], created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.gitlab.issues_polled", "fr", "installation"]) THEN (
+    CREATE i18n_translation:["connect.gitlab.issues_polled", "fr", "installation"] CONTENT { key: i18n_key:⟨connect.gitlab.issues_polled⟩, locale: i18n_locale:⟨fr⟩, text: "Ticket GitLab créé ou modifié", syntax: "plain", scope_key: "installation", is_source: true, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Ticket GitLab créé ou modifié"), created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.gitlab.issues_polled", "en", "installation"]) THEN (
+    CREATE i18n_translation:["connect.gitlab.issues_polled", "en", "installation"] CONTENT { key: i18n_key:⟨connect.gitlab.issues_polled⟩, locale: i18n_locale:⟨en⟩, text: "GitLab issue created or updated", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Ticket GitLab créé ou modifié"), created_at: time::now(), updated_at: time::now() }
+) END;
+
+IF !record::exists(i18n_key:⟨connect.gitlab.merge_requests_polled⟩) THEN (
+    CREATE i18n_key:⟨connect.gitlab.merge_requests_polled⟩ CONTENT { namespace: i18n_namespace:connect, name: "gitlab.merge_requests_polled", full_key: "connect.gitlab.merge_requests_polled", description: "Déclencheur d'un connecteur", params: [], created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.gitlab.merge_requests_polled", "fr", "installation"]) THEN (
+    CREATE i18n_translation:["connect.gitlab.merge_requests_polled", "fr", "installation"] CONTENT { key: i18n_key:⟨connect.gitlab.merge_requests_polled⟩, locale: i18n_locale:⟨fr⟩, text: "Demande de fusion GitLab créée ou modifiée", syntax: "plain", scope_key: "installation", is_source: true, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Demande de fusion GitLab créée ou modifiée"), created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.gitlab.merge_requests_polled", "en", "installation"]) THEN (
+    CREATE i18n_translation:["connect.gitlab.merge_requests_polled", "en", "installation"] CONTENT { key: i18n_key:⟨connect.gitlab.merge_requests_polled⟩, locale: i18n_locale:⟨en⟩, text: "GitLab merge request created or updated", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Demande de fusion GitLab créée ou modifiée"), created_at: time::now(), updated_at: time::now() }
+) END;
+
+IF !record::exists(i18n_key:⟨connect.bitbucket.name⟩) THEN (
+    CREATE i18n_key:⟨connect.bitbucket.name⟩ CONTENT { namespace: i18n_namespace:connect, name: "bitbucket.name", full_key: "connect.bitbucket.name", description: "Nom du connecteur bitbucket", params: [], created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.bitbucket.name", "fr", "installation"]) THEN (
+    CREATE i18n_translation:["connect.bitbucket.name", "fr", "installation"] CONTENT { key: i18n_key:⟨connect.bitbucket.name⟩, locale: i18n_locale:⟨fr⟩, text: "Bitbucket", syntax: "plain", scope_key: "installation", is_source: true, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Bitbucket"), created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.bitbucket.name", "en", "installation"]) THEN (
+    CREATE i18n_translation:["connect.bitbucket.name", "en", "installation"] CONTENT { key: i18n_key:⟨connect.bitbucket.name⟩, locale: i18n_locale:⟨en⟩, text: "Bitbucket", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Bitbucket"), created_at: time::now(), updated_at: time::now() }
+) END;
+
+IF !record::exists(i18n_key:⟨connect.bitbucket.description⟩) THEN (
+    CREATE i18n_key:⟨connect.bitbucket.description⟩ CONTENT { namespace: i18n_namespace:connect, name: "bitbucket.description", full_key: "connect.bitbucket.description", description: "Description du connecteur bitbucket", params: [], created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.bitbucket.description", "fr", "installation"]) THEN (
+    CREATE i18n_translation:["connect.bitbucket.description", "fr", "installation"] CONTENT { key: i18n_key:⟨connect.bitbucket.description⟩, locale: i18n_locale:⟨fr⟩, text: "Dépôts de code Bitbucket : dépôts, branches, commits, demandes de fusion, pipelines et extraits de code", syntax: "plain", scope_key: "installation", is_source: true, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Dépôts de code Bitbucket : dépôts, branches, commits, demandes de fusion, pipelines et extraits de code"), created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.bitbucket.description", "en", "installation"]) THEN (
+    CREATE i18n_translation:["connect.bitbucket.description", "en", "installation"] CONTENT { key: i18n_key:⟨connect.bitbucket.description⟩, locale: i18n_locale:⟨en⟩, text: "Bitbucket code repositories: repositories, branches, commits, pull requests, pipelines and snippets", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Dépôts de code Bitbucket : dépôts, branches, commits, demandes de fusion, pipelines et extraits de code"), created_at: time::now(), updated_at: time::now() }
+) END;
+
+IF !record::exists(i18n_key:⟨connect.bitbucket.events⟩) THEN (
+    CREATE i18n_key:⟨connect.bitbucket.events⟩ CONTENT { namespace: i18n_namespace:connect, name: "bitbucket.events", full_key: "connect.bitbucket.events", description: "Déclencheur d'un connecteur", params: [], created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.bitbucket.events", "fr", "installation"]) THEN (
+    CREATE i18n_translation:["connect.bitbucket.events", "fr", "installation"] CONTENT { key: i18n_key:⟨connect.bitbucket.events⟩, locale: i18n_locale:⟨fr⟩, text: "Événement Bitbucket (alerte signée)", syntax: "plain", scope_key: "installation", is_source: true, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Événement Bitbucket (alerte signée)"), created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.bitbucket.events", "en", "installation"]) THEN (
+    CREATE i18n_translation:["connect.bitbucket.events", "en", "installation"] CONTENT { key: i18n_key:⟨connect.bitbucket.events⟩, locale: i18n_locale:⟨en⟩, text: "Bitbucket event (signed webhook)", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Événement Bitbucket (alerte signée)"), created_at: time::now(), updated_at: time::now() }
+) END;
+
+IF !record::exists(i18n_key:⟨connect.miro.name⟩) THEN (
+    CREATE i18n_key:⟨connect.miro.name⟩ CONTENT { namespace: i18n_namespace:connect, name: "miro.name", full_key: "connect.miro.name", description: "Nom du connecteur miro", params: [], created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.miro.name", "fr", "installation"]) THEN (
+    CREATE i18n_translation:["connect.miro.name", "fr", "installation"] CONTENT { key: i18n_key:⟨connect.miro.name⟩, locale: i18n_locale:⟨fr⟩, text: "Miro", syntax: "plain", scope_key: "installation", is_source: true, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Miro"), created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.miro.name", "en", "installation"]) THEN (
+    CREATE i18n_translation:["connect.miro.name", "en", "installation"] CONTENT { key: i18n_key:⟨connect.miro.name⟩, locale: i18n_locale:⟨en⟩, text: "Miro", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Miro"), created_at: time::now(), updated_at: time::now() }
+) END;
+
+IF !record::exists(i18n_key:⟨connect.miro.description⟩) THEN (
+    CREATE i18n_key:⟨connect.miro.description⟩ CONTENT { namespace: i18n_namespace:connect, name: "miro.description", full_key: "connect.miro.description", description: "Description du connecteur miro", params: [], created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.miro.description", "fr", "installation"]) THEN (
+    CREATE i18n_translation:["connect.miro.description", "fr", "installation"] CONTENT { key: i18n_key:⟨connect.miro.description⟩, locale: i18n_locale:⟨fr⟩, text: "Tableaux blancs partagés Miro : tableaux, éléments, cadres, liens, groupes, étiquettes et membres", syntax: "plain", scope_key: "installation", is_source: true, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Tableaux blancs partagés Miro : tableaux, éléments, cadres, liens, groupes, étiquettes et membres"), created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.miro.description", "en", "installation"]) THEN (
+    CREATE i18n_translation:["connect.miro.description", "en", "installation"] CONTENT { key: i18n_key:⟨connect.miro.description⟩, locale: i18n_locale:⟨en⟩, text: "Miro shared whiteboards: boards, items, frames, connectors, groups, tags and members", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Tableaux blancs partagés Miro : tableaux, éléments, cadres, liens, groupes, étiquettes et membres"), created_at: time::now(), updated_at: time::now() }
+) END;
+
+IF !record::exists(i18n_key:⟨connect.miro.boards_polled⟩) THEN (
+    CREATE i18n_key:⟨connect.miro.boards_polled⟩ CONTENT { namespace: i18n_namespace:connect, name: "miro.boards_polled", full_key: "connect.miro.boards_polled", description: "Déclencheur d'un connecteur", params: [], created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.miro.boards_polled", "fr", "installation"]) THEN (
+    CREATE i18n_translation:["connect.miro.boards_polled", "fr", "installation"] CONTENT { key: i18n_key:⟨connect.miro.boards_polled⟩, locale: i18n_locale:⟨fr⟩, text: "Tableau Miro créé ou modifié", syntax: "plain", scope_key: "installation", is_source: true, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Tableau Miro créé ou modifié"), created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.miro.boards_polled", "en", "installation"]) THEN (
+    CREATE i18n_translation:["connect.miro.boards_polled", "en", "installation"] CONTENT { key: i18n_key:⟨connect.miro.boards_polled⟩, locale: i18n_locale:⟨en⟩, text: "Miro board created or updated", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Tableau Miro créé ou modifié"), created_at: time::now(), updated_at: time::now() }
+) END;
+
+IF !record::exists(i18n_key:⟨connect.smartsheet.name⟩) THEN (
+    CREATE i18n_key:⟨connect.smartsheet.name⟩ CONTENT { namespace: i18n_namespace:connect, name: "smartsheet.name", full_key: "connect.smartsheet.name", description: "Nom du connecteur smartsheet", params: [], created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.smartsheet.name", "fr", "installation"]) THEN (
+    CREATE i18n_translation:["connect.smartsheet.name", "fr", "installation"] CONTENT { key: i18n_key:⟨connect.smartsheet.name⟩, locale: i18n_locale:⟨fr⟩, text: "Smartsheet", syntax: "plain", scope_key: "installation", is_source: true, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Smartsheet"), created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.smartsheet.name", "en", "installation"]) THEN (
+    CREATE i18n_translation:["connect.smartsheet.name", "en", "installation"] CONTENT { key: i18n_key:⟨connect.smartsheet.name⟩, locale: i18n_locale:⟨en⟩, text: "Smartsheet", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Smartsheet"), created_at: time::now(), updated_at: time::now() }
+) END;
+
+IF !record::exists(i18n_key:⟨connect.smartsheet.description⟩) THEN (
+    CREATE i18n_key:⟨connect.smartsheet.description⟩ CONTENT { namespace: i18n_namespace:connect, name: "smartsheet.description", full_key: "connect.smartsheet.description", description: "Description du connecteur smartsheet", params: [], created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.smartsheet.description", "fr", "installation"]) THEN (
+    CREATE i18n_translation:["connect.smartsheet.description", "fr", "installation"] CONTENT { key: i18n_key:⟨connect.smartsheet.description⟩, locale: i18n_locale:⟨fr⟩, text: "Feuilles de suivi Smartsheet : feuilles, lignes, colonnes, commentaires, pièces jointes, rapports, tableaux de bord et espaces de travail", syntax: "plain", scope_key: "installation", is_source: true, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Feuilles de suivi Smartsheet : feuilles, lignes, colonnes, commentaires, pièces jointes, rapports, tableaux de bord et espaces de travail"), created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.smartsheet.description", "en", "installation"]) THEN (
+    CREATE i18n_translation:["connect.smartsheet.description", "en", "installation"] CONTENT { key: i18n_key:⟨connect.smartsheet.description⟩, locale: i18n_locale:⟨en⟩, text: "Smartsheet work management: sheets, rows, columns, comments, attachments, reports, dashboards and workspaces", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Feuilles de suivi Smartsheet : feuilles, lignes, colonnes, commentaires, pièces jointes, rapports, tableaux de bord et espaces de travail"), created_at: time::now(), updated_at: time::now() }
+) END;
+
+IF !record::exists(i18n_key:⟨connect.smartsheet.row_changes⟩) THEN (
+    CREATE i18n_key:⟨connect.smartsheet.row_changes⟩ CONTENT { namespace: i18n_namespace:connect, name: "smartsheet.row_changes", full_key: "connect.smartsheet.row_changes", description: "Déclencheur d'un connecteur", params: [], created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.smartsheet.row_changes", "fr", "installation"]) THEN (
+    CREATE i18n_translation:["connect.smartsheet.row_changes", "fr", "installation"] CONTENT { key: i18n_key:⟨connect.smartsheet.row_changes⟩, locale: i18n_locale:⟨fr⟩, text: "Ligne Smartsheet créée ou modifiée", syntax: "plain", scope_key: "installation", is_source: true, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Ligne Smartsheet créée ou modifiée"), created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.smartsheet.row_changes", "en", "installation"]) THEN (
+    CREATE i18n_translation:["connect.smartsheet.row_changes", "en", "installation"] CONTENT { key: i18n_key:⟨connect.smartsheet.row_changes⟩, locale: i18n_locale:⟨en⟩, text: "Smartsheet row created or updated", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Ligne Smartsheet créée ou modifiée"), created_at: time::now(), updated_at: time::now() }
+) END;
+
+IF !record::exists(i18n_key:⟨connect.kizeo_forms.name⟩) THEN (
+    CREATE i18n_key:⟨connect.kizeo_forms.name⟩ CONTENT { namespace: i18n_namespace:connect, name: "kizeo_forms.name", full_key: "connect.kizeo_forms.name", description: "Nom du connecteur kizeo_forms", params: [], created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.kizeo_forms.name", "fr", "installation"]) THEN (
+    CREATE i18n_translation:["connect.kizeo_forms.name", "fr", "installation"] CONTENT { key: i18n_key:⟨connect.kizeo_forms.name⟩, locale: i18n_locale:⟨fr⟩, text: "Kizeo Forms", syntax: "plain", scope_key: "installation", is_source: true, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Kizeo Forms"), created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.kizeo_forms.name", "en", "installation"]) THEN (
+    CREATE i18n_translation:["connect.kizeo_forms.name", "en", "installation"] CONTENT { key: i18n_key:⟨connect.kizeo_forms.name⟩, locale: i18n_locale:⟨en⟩, text: "Kizeo Forms", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Kizeo Forms"), created_at: time::now(), updated_at: time::now() }
+) END;
+
+IF !record::exists(i18n_key:⟨connect.kizeo_forms.description⟩) THEN (
+    CREATE i18n_key:⟨connect.kizeo_forms.description⟩ CONTENT { namespace: i18n_namespace:connect, name: "kizeo_forms.description", full_key: "connect.kizeo_forms.description", description: "Description du connecteur kizeo_forms", params: [], created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.kizeo_forms.description", "fr", "installation"]) THEN (
+    CREATE i18n_translation:["connect.kizeo_forms.description", "fr", "installation"] CONTENT { key: i18n_key:⟨connect.kizeo_forms.description⟩, locale: i18n_locale:⟨fr⟩, text: "Formulaires de terrain Kizeo Forms : formulaires, saisies, exports, listes externes, utilisateurs et groupes", syntax: "plain", scope_key: "installation", is_source: true, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Formulaires de terrain Kizeo Forms : formulaires, saisies, exports, listes externes, utilisateurs et groupes"), created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.kizeo_forms.description", "en", "installation"]) THEN (
+    CREATE i18n_translation:["connect.kizeo_forms.description", "en", "installation"] CONTENT { key: i18n_key:⟨connect.kizeo_forms.description⟩, locale: i18n_locale:⟨en⟩, text: "Kizeo Forms field forms: forms, entries, exports, external lists, users and groups", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Formulaires de terrain Kizeo Forms : formulaires, saisies, exports, listes externes, utilisateurs et groupes"), created_at: time::now(), updated_at: time::now() }
+) END;
+
+IF !record::exists(i18n_key:⟨connect.kizeo_forms.form_data_polled⟩) THEN (
+    CREATE i18n_key:⟨connect.kizeo_forms.form_data_polled⟩ CONTENT { namespace: i18n_namespace:connect, name: "kizeo_forms.form_data_polled", full_key: "connect.kizeo_forms.form_data_polled", description: "Déclencheur d'un connecteur", params: [], created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.kizeo_forms.form_data_polled", "fr", "installation"]) THEN (
+    CREATE i18n_translation:["connect.kizeo_forms.form_data_polled", "fr", "installation"] CONTENT { key: i18n_key:⟨connect.kizeo_forms.form_data_polled⟩, locale: i18n_locale:⟨fr⟩, text: "Saisie Kizeo Forms créée ou modifiée", syntax: "plain", scope_key: "installation", is_source: true, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Saisie Kizeo Forms créée ou modifiée"), created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.kizeo_forms.form_data_polled", "en", "installation"]) THEN (
+    CREATE i18n_translation:["connect.kizeo_forms.form_data_polled", "en", "installation"] CONTENT { key: i18n_key:⟨connect.kizeo_forms.form_data_polled⟩, locale: i18n_locale:⟨en⟩, text: "Kizeo Forms entry created or updated", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Saisie Kizeo Forms créée ou modifiée"), created_at: time::now(), updated_at: time::now() }
+) END;
+
+IF !record::exists(i18n_key:⟨connect.yuman.name⟩) THEN (
+    CREATE i18n_key:⟨connect.yuman.name⟩ CONTENT { namespace: i18n_namespace:connect, name: "yuman.name", full_key: "connect.yuman.name", description: "Nom du connecteur yuman", params: [], created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.yuman.name", "fr", "installation"]) THEN (
+    CREATE i18n_translation:["connect.yuman.name", "fr", "installation"] CONTENT { key: i18n_key:⟨connect.yuman.name⟩, locale: i18n_locale:⟨fr⟩, text: "Yuman", syntax: "plain", scope_key: "installation", is_source: true, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Yuman"), created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.yuman.name", "en", "installation"]) THEN (
+    CREATE i18n_translation:["connect.yuman.name", "en", "installation"] CONTENT { key: i18n_key:⟨connect.yuman.name⟩, locale: i18n_locale:⟨en⟩, text: "Yuman", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Yuman"), created_at: time::now(), updated_at: time::now() }
+) END;
+
+IF !record::exists(i18n_key:⟨connect.yuman.description⟩) THEN (
+    CREATE i18n_key:⟨connect.yuman.description⟩ CONTENT { namespace: i18n_namespace:connect, name: "yuman.description", full_key: "connect.yuman.description", description: "Description du connecteur yuman", params: [], created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.yuman.description", "fr", "installation"]) THEN (
+    CREATE i18n_translation:["connect.yuman.description", "fr", "installation"] CONTENT { key: i18n_key:⟨connect.yuman.description⟩, locale: i18n_locale:⟨fr⟩, text: "Gestion d'interventions Yuman : clients, sites, équipements, contrats, interventions, devis, factures, stock et achats", syntax: "plain", scope_key: "installation", is_source: true, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Gestion d'interventions Yuman : clients, sites, équipements, contrats, interventions, devis, factures, stock et achats"), created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.yuman.description", "en", "installation"]) THEN (
+    CREATE i18n_translation:["connect.yuman.description", "en", "installation"] CONTENT { key: i18n_key:⟨connect.yuman.description⟩, locale: i18n_locale:⟨en⟩, text: "Yuman field service management: clients, sites, equipment, contracts, work orders, quotes, invoices, stock and purchases", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Gestion d'interventions Yuman : clients, sites, équipements, contrats, interventions, devis, factures, stock et achats"), created_at: time::now(), updated_at: time::now() }
+) END;
+
+IF !record::exists(i18n_key:⟨connect.yuman.workorders_polled⟩) THEN (
+    CREATE i18n_key:⟨connect.yuman.workorders_polled⟩ CONTENT { namespace: i18n_namespace:connect, name: "yuman.workorders_polled", full_key: "connect.yuman.workorders_polled", description: "Déclencheur d'un connecteur", params: [], created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.yuman.workorders_polled", "fr", "installation"]) THEN (
+    CREATE i18n_translation:["connect.yuman.workorders_polled", "fr", "installation"] CONTENT { key: i18n_key:⟨connect.yuman.workorders_polled⟩, locale: i18n_locale:⟨fr⟩, text: "Intervention Yuman créée ou modifiée", syntax: "plain", scope_key: "installation", is_source: true, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Intervention Yuman créée ou modifiée"), created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.yuman.workorders_polled", "en", "installation"]) THEN (
+    CREATE i18n_translation:["connect.yuman.workorders_polled", "en", "installation"] CONTENT { key: i18n_key:⟨connect.yuman.workorders_polled⟩, locale: i18n_locale:⟨en⟩, text: "Yuman work order created or updated", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Intervention Yuman créée ou modifiée"), created_at: time::now(), updated_at: time::now() }
+) END;
+
+IF !record::exists(i18n_key:⟨connect.synchroteam.name⟩) THEN (
+    CREATE i18n_key:⟨connect.synchroteam.name⟩ CONTENT { namespace: i18n_namespace:connect, name: "synchroteam.name", full_key: "connect.synchroteam.name", description: "Nom du connecteur synchroteam", params: [], created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.synchroteam.name", "fr", "installation"]) THEN (
+    CREATE i18n_translation:["connect.synchroteam.name", "fr", "installation"] CONTENT { key: i18n_key:⟨connect.synchroteam.name⟩, locale: i18n_locale:⟨fr⟩, text: "Synchroteam", syntax: "plain", scope_key: "installation", is_source: true, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Synchroteam"), created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.synchroteam.name", "en", "installation"]) THEN (
+    CREATE i18n_translation:["connect.synchroteam.name", "en", "installation"] CONTENT { key: i18n_key:⟨connect.synchroteam.name⟩, locale: i18n_locale:⟨en⟩, text: "Synchroteam", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Synchroteam"), created_at: time::now(), updated_at: time::now() }
+) END;
+
+IF !record::exists(i18n_key:⟨connect.synchroteam.description⟩) THEN (
+    CREATE i18n_key:⟨connect.synchroteam.description⟩ CONTENT { namespace: i18n_namespace:connect, name: "synchroteam.description", full_key: "connect.synchroteam.description", description: "Description du connecteur synchroteam", params: [], created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.synchroteam.description", "fr", "installation"]) THEN (
+    CREATE i18n_translation:["connect.synchroteam.description", "fr", "installation"] CONTENT { key: i18n_key:⟨connect.synchroteam.description⟩, locale: i18n_locale:⟨fr⟩, text: "Gestion d'interventions Synchroteam : clients, sites, équipements, interventions, rapports, contrats, pièces, stock et factures", syntax: "plain", scope_key: "installation", is_source: true, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Gestion d'interventions Synchroteam : clients, sites, équipements, interventions, rapports, contrats, pièces, stock et factures"), created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.synchroteam.description", "en", "installation"]) THEN (
+    CREATE i18n_translation:["connect.synchroteam.description", "en", "installation"] CONTENT { key: i18n_key:⟨connect.synchroteam.description⟩, locale: i18n_locale:⟨en⟩, text: "Synchroteam field service management: customers, sites, equipment, jobs, reports, contracts, parts, stock and invoices", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Gestion d'interventions Synchroteam : clients, sites, équipements, interventions, rapports, contrats, pièces, stock et factures"), created_at: time::now(), updated_at: time::now() }
+) END;
+
+IF !record::exists(i18n_key:⟨connect.synchroteam.jobs_polled⟩) THEN (
+    CREATE i18n_key:⟨connect.synchroteam.jobs_polled⟩ CONTENT { namespace: i18n_namespace:connect, name: "synchroteam.jobs_polled", full_key: "connect.synchroteam.jobs_polled", description: "Déclencheur d'un connecteur", params: [], created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.synchroteam.jobs_polled", "fr", "installation"]) THEN (
+    CREATE i18n_translation:["connect.synchroteam.jobs_polled", "fr", "installation"] CONTENT { key: i18n_key:⟨connect.synchroteam.jobs_polled⟩, locale: i18n_locale:⟨fr⟩, text: "Intervention Synchroteam créée ou modifiée", syntax: "plain", scope_key: "installation", is_source: true, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Intervention Synchroteam créée ou modifiée"), created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.synchroteam.jobs_polled", "en", "installation"]) THEN (
+    CREATE i18n_translation:["connect.synchroteam.jobs_polled", "en", "installation"] CONTENT { key: i18n_key:⟨connect.synchroteam.jobs_polled⟩, locale: i18n_locale:⟨en⟩, text: "Synchroteam job created or updated", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Intervention Synchroteam créée ou modifiée"), created_at: time::now(), updated_at: time::now() }
+) END;
+
+IF !record::exists(i18n_key:⟨connect.dashdoc.name⟩) THEN (
+    CREATE i18n_key:⟨connect.dashdoc.name⟩ CONTENT { namespace: i18n_namespace:connect, name: "dashdoc.name", full_key: "connect.dashdoc.name", description: "Nom du connecteur dashdoc", params: [], created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.dashdoc.name", "fr", "installation"]) THEN (
+    CREATE i18n_translation:["connect.dashdoc.name", "fr", "installation"] CONTENT { key: i18n_key:⟨connect.dashdoc.name⟩, locale: i18n_locale:⟨fr⟩, text: "Dashdoc", syntax: "plain", scope_key: "installation", is_source: true, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Dashdoc"), created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.dashdoc.name", "en", "installation"]) THEN (
+    CREATE i18n_translation:["connect.dashdoc.name", "en", "installation"] CONTENT { key: i18n_key:⟨connect.dashdoc.name⟩, locale: i18n_locale:⟨en⟩, text: "Dashdoc", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Dashdoc"), created_at: time::now(), updated_at: time::now() }
+) END;
+
+IF !record::exists(i18n_key:⟨connect.dashdoc.description⟩) THEN (
+    CREATE i18n_key:⟨connect.dashdoc.description⟩ CONTENT { namespace: i18n_namespace:connect, name: "dashdoc.description", full_key: "connect.dashdoc.description", description: "Description du connecteur dashdoc", params: [], created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.dashdoc.description", "fr", "installation"]) THEN (
+    CREATE i18n_translation:["connect.dashdoc.description", "fr", "installation"] CONTENT { key: i18n_key:⟨connect.dashdoc.description⟩, locale: i18n_locale:⟨fr⟩, text: "Gestion du transport routier Dashdoc : transports, documents, partenaires, flotte, planning, factures, quais et déchets", syntax: "plain", scope_key: "installation", is_source: true, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Gestion du transport routier Dashdoc : transports, documents, partenaires, flotte, planning, factures, quais et déchets"), created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.dashdoc.description", "en", "installation"]) THEN (
+    CREATE i18n_translation:["connect.dashdoc.description", "en", "installation"] CONTENT { key: i18n_key:⟨connect.dashdoc.description⟩, locale: i18n_locale:⟨en⟩, text: "Dashdoc road transport management: transports, documents, partners, fleet, planning, invoices, docks and waste", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Gestion du transport routier Dashdoc : transports, documents, partenaires, flotte, planning, factures, quais et déchets"), created_at: time::now(), updated_at: time::now() }
+) END;
+
+IF !record::exists(i18n_key:⟨connect.dashdoc.events⟩) THEN (
+    CREATE i18n_key:⟨connect.dashdoc.events⟩ CONTENT { namespace: i18n_namespace:connect, name: "dashdoc.events", full_key: "connect.dashdoc.events", description: "Déclencheur d'un connecteur", params: [], created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.dashdoc.events", "fr", "installation"]) THEN (
+    CREATE i18n_translation:["connect.dashdoc.events", "fr", "installation"] CONTENT { key: i18n_key:⟨connect.dashdoc.events⟩, locale: i18n_locale:⟨fr⟩, text: "Événement Dashdoc (webhook)", syntax: "plain", scope_key: "installation", is_source: true, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Événement Dashdoc (webhook)"), created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.dashdoc.events", "en", "installation"]) THEN (
+    CREATE i18n_translation:["connect.dashdoc.events", "en", "installation"] CONTENT { key: i18n_key:⟨connect.dashdoc.events⟩, locale: i18n_locale:⟨en⟩, text: "Dashdoc event (webhook)", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Événement Dashdoc (webhook)"), created_at: time::now(), updated_at: time::now() }
+) END;
+
+IF !record::exists(i18n_key:⟨connect.mapotempo.name⟩) THEN (
+    CREATE i18n_key:⟨connect.mapotempo.name⟩ CONTENT { namespace: i18n_namespace:connect, name: "mapotempo.name", full_key: "connect.mapotempo.name", description: "Nom du connecteur mapotempo", params: [], created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.mapotempo.name", "fr", "installation"]) THEN (
+    CREATE i18n_translation:["connect.mapotempo.name", "fr", "installation"] CONTENT { key: i18n_key:⟨connect.mapotempo.name⟩, locale: i18n_locale:⟨fr⟩, text: "Mapotempo", syntax: "plain", scope_key: "installation", is_source: true, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Mapotempo"), created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.mapotempo.name", "en", "installation"]) THEN (
+    CREATE i18n_translation:["connect.mapotempo.name", "en", "installation"] CONTENT { key: i18n_key:⟨connect.mapotempo.name⟩, locale: i18n_locale:⟨en⟩, text: "Mapotempo", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Mapotempo"), created_at: time::now(), updated_at: time::now() }
+) END;
+
+IF !record::exists(i18n_key:⟨connect.mapotempo.description⟩) THEN (
+    CREATE i18n_key:⟨connect.mapotempo.description⟩ CONTENT { namespace: i18n_namespace:connect, name: "mapotempo.description", full_key: "connect.mapotempo.description", description: "Description du connecteur mapotempo", params: [], created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.mapotempo.description", "fr", "installation"]) THEN (
+    CREATE i18n_translation:["connect.mapotempo.description", "fr", "installation"] CONTENT { key: i18n_key:⟨connect.mapotempo.description⟩, locale: i18n_locale:⟨fr⟩, text: "Optimisation de tournées Mapotempo : destinations, visites, tournées, véhicules, dépôts, zonages et équipements embarqués", syntax: "plain", scope_key: "installation", is_source: true, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Optimisation de tournées Mapotempo : destinations, visites, tournées, véhicules, dépôts, zonages et équipements embarqués"), created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.mapotempo.description", "en", "installation"]) THEN (
+    CREATE i18n_translation:["connect.mapotempo.description", "en", "installation"] CONTENT { key: i18n_key:⟨connect.mapotempo.description⟩, locale: i18n_locale:⟨en⟩, text: "Mapotempo route optimisation: destinations, visits, routes, vehicles, stores, zonings and on-board devices", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Optimisation de tournées Mapotempo : destinations, visites, tournées, véhicules, dépôts, zonages et équipements embarqués"), created_at: time::now(), updated_at: time::now() }
+) END;
+
+IF !record::exists(i18n_key:⟨connect.samsara.name⟩) THEN (
+    CREATE i18n_key:⟨connect.samsara.name⟩ CONTENT { namespace: i18n_namespace:connect, name: "samsara.name", full_key: "connect.samsara.name", description: "Nom du connecteur samsara", params: [], created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.samsara.name", "fr", "installation"]) THEN (
+    CREATE i18n_translation:["connect.samsara.name", "fr", "installation"] CONTENT { key: i18n_key:⟨connect.samsara.name⟩, locale: i18n_locale:⟨fr⟩, text: "Samsara", syntax: "plain", scope_key: "installation", is_source: true, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Samsara"), created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.samsara.name", "en", "installation"]) THEN (
+    CREATE i18n_translation:["connect.samsara.name", "en", "installation"] CONTENT { key: i18n_key:⟨connect.samsara.name⟩, locale: i18n_locale:⟨en⟩, text: "Samsara", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Samsara"), created_at: time::now(), updated_at: time::now() }
+) END;
+
+IF !record::exists(i18n_key:⟨connect.samsara.description⟩) THEN (
+    CREATE i18n_key:⟨connect.samsara.description⟩ CONTENT { namespace: i18n_namespace:connect, name: "samsara.description", full_key: "connect.samsara.description", description: "Description du connecteur samsara", params: [], created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.samsara.description", "fr", "installation"]) THEN (
+    CREATE i18n_translation:["connect.samsara.description", "fr", "installation"] CONTENT { key: i18n_key:⟨connect.samsara.description⟩, locale: i18n_locale:⟨fr⟩, text: "Suivi de flotte Samsara : véhicules, conducteurs, itinéraires, documents, entretien, sécurité, carburant et capteurs", syntax: "plain", scope_key: "installation", is_source: true, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Suivi de flotte Samsara : véhicules, conducteurs, itinéraires, documents, entretien, sécurité, carburant et capteurs"), created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.samsara.description", "en", "installation"]) THEN (
+    CREATE i18n_translation:["connect.samsara.description", "en", "installation"] CONTENT { key: i18n_key:⟨connect.samsara.description⟩, locale: i18n_locale:⟨en⟩, text: "Samsara fleet tracking: vehicles, drivers, routes, documents, maintenance, safety, fuel and sensors", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Suivi de flotte Samsara : véhicules, conducteurs, itinéraires, documents, entretien, sécurité, carburant et capteurs"), created_at: time::now(), updated_at: time::now() }
+) END;
+
+IF !record::exists(i18n_key:⟨connect.samsara.routes_polled⟩) THEN (
+    CREATE i18n_key:⟨connect.samsara.routes_polled⟩ CONTENT { namespace: i18n_namespace:connect, name: "samsara.routes_polled", full_key: "connect.samsara.routes_polled", description: "Déclencheur d'un connecteur", params: [], created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.samsara.routes_polled", "fr", "installation"]) THEN (
+    CREATE i18n_translation:["connect.samsara.routes_polled", "fr", "installation"] CONTENT { key: i18n_key:⟨connect.samsara.routes_polled⟩, locale: i18n_locale:⟨fr⟩, text: "Étape ou itinéraire Samsara modifié", syntax: "plain", scope_key: "installation", is_source: true, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Étape ou itinéraire Samsara modifié"), created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.samsara.routes_polled", "en", "installation"]) THEN (
+    CREATE i18n_translation:["connect.samsara.routes_polled", "en", "installation"] CONTENT { key: i18n_key:⟨connect.samsara.routes_polled⟩, locale: i18n_locale:⟨en⟩, text: "Samsara route or stop updated", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Étape ou itinéraire Samsara modifié"), created_at: time::now(), updated_at: time::now() }
+) END;
+
+IF !record::exists(i18n_key:⟨connect.samsara.form_submissions_polled⟩) THEN (
+    CREATE i18n_key:⟨connect.samsara.form_submissions_polled⟩ CONTENT { namespace: i18n_namespace:connect, name: "samsara.form_submissions_polled", full_key: "connect.samsara.form_submissions_polled", description: "Déclencheur d'un connecteur", params: [], created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.samsara.form_submissions_polled", "fr", "installation"]) THEN (
+    CREATE i18n_translation:["connect.samsara.form_submissions_polled", "fr", "installation"] CONTENT { key: i18n_key:⟨connect.samsara.form_submissions_polled⟩, locale: i18n_locale:⟨fr⟩, text: "Formulaire Samsara envoyé ou modifié", syntax: "plain", scope_key: "installation", is_source: true, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Formulaire Samsara envoyé ou modifié"), created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.samsara.form_submissions_polled", "en", "installation"]) THEN (
+    CREATE i18n_translation:["connect.samsara.form_submissions_polled", "en", "installation"] CONTENT { key: i18n_key:⟨connect.samsara.form_submissions_polled⟩, locale: i18n_locale:⟨en⟩, text: "Samsara form submitted or updated", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Formulaire Samsara envoyé ou modifié"), created_at: time::now(), updated_at: time::now() }
+) END;

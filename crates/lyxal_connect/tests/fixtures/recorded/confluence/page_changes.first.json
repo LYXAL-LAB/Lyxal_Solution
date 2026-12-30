@@ -1,0 +1,50 @@
+{
+  "connection": "oauth",
+  "scopes": [
+    "read:page:confluence"
+  ],
+  "config": {
+    "cloud_id": "0b2a4c1e-0000-4000-8000-000000000001"
+  },
+  "input": {},
+  "request": {
+    "method": "GET",
+    "path": "/ex/confluence/0b2a4c1e-0000-4000-8000-000000000001/wiki/api/v2/pages",
+    "query": {
+      "sort": "-modified-date",
+      "status": "current",
+      "limit": "1"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "results": [
+        {
+          "id": "2",
+          "title": "Compte rendu de chantier",
+          "spaceId": "65",
+          "status": "current",
+          "createdAt": "2026-01-10T08:00:00.000Z",
+          "version": {
+            "number": 3,
+            "createdAt": "2026-01-15T11:00:00.000Z"
+          }
+        }
+      ],
+      "_links": {
+        "next": "/wiki/api/v2/pages?limit=1&cursor=suite"
+      }
+    }
+  },
+  "output": {
+    "items": [],
+    "cursor": "2026-01-15T11:00:00.000Z"
+  }
+}

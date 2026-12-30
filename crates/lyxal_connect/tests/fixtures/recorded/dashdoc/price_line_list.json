@@ -1,0 +1,54 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "config": {
+    "environment": "production"
+  },
+  "input": {
+    "uid": "exemple"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/api/v4/transports/exemple/effective-price-lines/",
+    "query": {},
+    "headers": {
+      "authorization": "Token jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": [
+      {
+        "description": "Forfait transport",
+        "quantity": 1.0,
+        "unit_price": 0.0,
+        "price": 10.0,
+        "currency": "EUR",
+        "invoice_item": {
+          "uid": "687cddac-dbd2-11ea-9024-0242ac130006",
+          "remote_id": "ITEM_123",
+          "description": "Gas transportation"
+        },
+        "metric": "FLAT"
+      }
+    ]
+  },
+  "output": [
+    {
+      "description": "Forfait transport",
+      "quantity": 1.0,
+      "unit_price": 0.0,
+      "price": 10.0,
+      "currency": "EUR",
+      "invoice_item": {
+        "uid": "687cddac-dbd2-11ea-9024-0242ac130006",
+        "remote_id": "ITEM_123",
+        "description": "Gas transportation"
+      },
+      "metric": "FLAT"
+    }
+  ]
+}

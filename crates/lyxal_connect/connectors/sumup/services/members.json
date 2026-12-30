@@ -350,17 +350,6 @@
             ],
             "required": true
           },
-          "password": {
-            "pipeline": [
-              {
-                "rule": "required_string",
-                "options": {
-                  "min_length": 8,
-                  "max_length": 4096
-                }
-              }
-            ]
-          },
           "nickname": {
             "pipeline": [
               {
@@ -445,7 +434,6 @@
           "json": {
             "is_managed_user": "input.is_managed_user",
             "email": "input.email",
-            "password": "input.password",
             "nickname": "input.nickname",
             "roles": "input.roles",
             "metadata": "input.metadata",
@@ -614,17 +602,6 @@
                             "options": {
                               "min_length": 1,
                               "max_length": 64
-                            }
-                          }
-                        ]
-                      },
-                      "password": {
-                        "pipeline": [
-                          {
-                            "rule": "required_string",
-                            "options": {
-                              "min_length": 8,
-                              "max_length": 4096
                             }
                           }
                         ]

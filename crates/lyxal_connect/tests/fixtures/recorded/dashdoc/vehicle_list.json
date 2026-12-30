@@ -1,0 +1,100 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "config": {
+    "environment": "production"
+  },
+  "input": {
+    "id_in": "123,456",
+    "tags_in": "10,20"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/api/v4/vehicles/",
+    "query": {
+      "id__in": "123,456",
+      "tags__in": "10,20"
+    },
+    "headers": {
+      "authorization": "Token jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "count": 1,
+      "next": "https://api.dashdoc.eu/api/v4/page-2",
+      "previous": "exemple",
+      "results": [
+        {
+          "pk": 928,
+          "carrier": 928,
+          "category": "tipper_cereal",
+          "license_plate": "WE749RM",
+          "fleet_number": "TRUCK120",
+          "remote_id": "tr123type1",
+          "created": "2020-07-30T21:10:06.44551Z",
+          "used_for_qualimat_transports": false,
+          "telematic_vehicle": 2,
+          "original": 40,
+          "tags": [
+            {
+              "pk": 1,
+              "name": "Urgent",
+              "color": "#E5291D"
+            }
+          ],
+          "technical_control_deadline": "2020-12-22T15:31:39.26167Z",
+          "tachograph_deadline": "2020-12-22T15:31:39.26167Z",
+          "speed_limiter_deadline": "2020-12-22T15:31:39.26167Z",
+          "country": "FR",
+          "unavailability": [
+            {}
+          ],
+          "events": [
+            {}
+          ]
+        }
+      ]
+    }
+  },
+  "output": {
+    "vehicles": [
+      {
+        "pk": 928,
+        "carrier": 928,
+        "category": "tipper_cereal",
+        "license_plate": "WE749RM",
+        "fleet_number": "TRUCK120",
+        "remote_id": "tr123type1",
+        "created": "2020-07-30T21:10:06.44551Z",
+        "used_for_qualimat_transports": false,
+        "telematic_vehicle": 2,
+        "original": 40,
+        "tags": [
+          {
+            "pk": 1,
+            "name": "Urgent",
+            "color": "#E5291D"
+          }
+        ],
+        "technical_control_deadline": "2020-12-22T15:31:39.26167Z",
+        "tachograph_deadline": "2020-12-22T15:31:39.26167Z",
+        "speed_limiter_deadline": "2020-12-22T15:31:39.26167Z",
+        "country": "FR",
+        "unavailability": [
+          {}
+        ],
+        "events": [
+          {}
+        ]
+      }
+    ]
+  },
+  "next": {
+    "url": "https://api.dashdoc.eu/api/v4/page-2"
+  }
+}

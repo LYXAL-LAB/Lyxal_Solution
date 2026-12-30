@@ -1,0 +1,70 @@
+{
+  "connection": "oauth",
+  "scopes": [],
+  "config": {
+    "cloud_id": "0b2a4c1e-0000-4000-8000-000000000001"
+  },
+  "input": {
+    "account_id": "5b10a2844c20165700ede21g",
+    "global_permissions": [
+      "ADMINISTER"
+    ],
+    "project_permissions": [
+      {
+        "issues": [
+          10010,
+          10011,
+          10012,
+          10013,
+          10014
+        ],
+        "permissions": [
+          "EDIT_ISSUES"
+        ],
+        "projects": [
+          10001
+        ]
+      }
+    ]
+  },
+  "request": {
+    "method": "POST",
+    "path": "/ex/jira/0b2a4c1e-0000-4000-8000-000000000001/rest/api/3/permissions/check",
+    "query": {},
+    "body_json": {
+      "accountId": "5b10a2844c20165700ede21g",
+      "globalPermissions": [
+        "ADMINISTER"
+      ],
+      "projectPermissions": [
+        {
+          "issues": [
+            10010,
+            10011,
+            10012,
+            10013,
+            10014
+          ],
+          "permissions": [
+            "EDIT_ISSUES"
+          ],
+          "projects": [
+            10001
+          ]
+        }
+      ]
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": "{\"globalPermissions\":[\"ADMINISTER\"],\"projectPermissions\":[{\"issues\":[10010,10013,10014],\"permission\":\"EDIT_ISSUES\",\"projects\":[10001]}]}"
+  },
+  "output": "{\"globalPermissions\":[\"ADMINISTER\"],\"projectPermissions\":[{\"issues\":[10010,10013,10014],\"permission\":\"EDIT_ISSUES\",\"projects\":[10001]}]}"
+}

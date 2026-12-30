@@ -1,0 +1,102 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "config": {
+    "environment": "production"
+  },
+  "input": {
+    "address_id_in": "12345,9876"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/api/v4/dock-activities/",
+    "query": {
+      "address_id__in": "12345,9876"
+    },
+    "headers": {
+      "authorization": "Token jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "count": 1,
+      "next": "https://api.dashdoc.eu/api/v4/page-2",
+      "previous": "exemple",
+      "results": [
+        {
+          "uid": "687cddac-dbd2-11ea-9024-0242ac130006",
+          "transport_uid": "687cddac-dbd2-11ea-9024-0242ac130006",
+          "transport_tags": [
+            "exemple"
+          ],
+          "dock_done_observations": "exemple",
+          "dock_done_date": "2026-01-15T10:00:00Z",
+          "trucker": {
+            "pk": 2,
+            "display_name": "Claude Exemple"
+          },
+          "carrier": {
+            "pk": 2,
+            "name": "Carrier SA"
+          },
+          "shipper": {
+            "pk": 2,
+            "name": "Shipper SAS"
+          },
+          "shipper_reference": "exemple",
+          "vehicle": {
+            "pk": 2,
+            "license_plate": "exemple"
+          },
+          "trailer": {},
+          "category": "loading",
+          "loads": [
+            {}
+          ]
+        }
+      ]
+    }
+  },
+  "output": {
+    "dock_activities": [
+      {
+        "uid": "687cddac-dbd2-11ea-9024-0242ac130006",
+        "transport_uid": "687cddac-dbd2-11ea-9024-0242ac130006",
+        "transport_tags": [
+          "exemple"
+        ],
+        "dock_done_observations": "exemple",
+        "dock_done_date": "2026-01-15T10:00:00Z",
+        "trucker": {
+          "pk": 2,
+          "display_name": "Claude Exemple"
+        },
+        "carrier": {
+          "pk": 2,
+          "name": "Carrier SA"
+        },
+        "shipper": {
+          "pk": 2,
+          "name": "Shipper SAS"
+        },
+        "shipper_reference": "exemple",
+        "vehicle": {
+          "pk": 2,
+          "license_plate": "exemple"
+        },
+        "trailer": {},
+        "category": "loading",
+        "loads": [
+          {}
+        ]
+      }
+    ]
+  },
+  "next": {
+    "url": "https://api.dashdoc.eu/api/v4/page-2"
+  }
+}

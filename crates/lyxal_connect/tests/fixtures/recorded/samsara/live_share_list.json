@@ -1,0 +1,84 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "config": {
+    "region": "eu"
+  },
+  "input": {},
+  "request": {
+    "method": "GET",
+    "path": "/live-shares",
+    "query": {},
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": [
+        {
+          "assetsLocationLinkConfig": {
+            "assetId": "1234",
+            "location": {
+              "formattedAddress": "2 rue de l'Exemple, 33000 Bordeaux",
+              "latitude": 37.456345,
+              "longitude": 34.5633749,
+              "name": "Suburbs"
+            },
+            "tags": []
+          },
+          "assetsNearLocationLinkConfig": {
+            "addressId": "1234"
+          },
+          "assetsOnRouteLinkConfig": {
+            "recurringRouteId": "1234"
+          },
+          "description": "Sample description",
+          "expiresAtTime": "2020-01-27T07:06:25Z",
+          "id": "leesdwqjx42dkvp86so",
+          "liveSharingUrl": "https://cloud.samsara.com/o/123456/fleet/viewer/address/7hf4lnu455wep22rtun",
+          "name": "Example Live Sharing Link name",
+          "type": "assetsLocation"
+        }
+      ],
+      "pagination": {
+        "endCursor": "MjkY",
+        "hasNextPage": true
+      }
+    }
+  },
+  "output": {
+    "live_shares": [
+      {
+        "assetsLocationLinkConfig": {
+          "assetId": "1234",
+          "location": {
+            "formattedAddress": "2 rue de l'Exemple, 33000 Bordeaux",
+            "latitude": 37.456345,
+            "longitude": 34.5633749,
+            "name": "Suburbs"
+          },
+          "tags": []
+        },
+        "assetsNearLocationLinkConfig": {
+          "addressId": "1234"
+        },
+        "assetsOnRouteLinkConfig": {
+          "recurringRouteId": "1234"
+        },
+        "description": "Sample description",
+        "expiresAtTime": "2020-01-27T07:06:25Z",
+        "id": "leesdwqjx42dkvp86so",
+        "name": "Example Live Sharing Link name",
+        "type": "assetsLocation"
+      }
+    ]
+  },
+  "next": {
+    "after": "MjkY"
+  }
+}

@@ -1,0 +1,66 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "config": {
+    "region": "eu"
+  },
+  "input": {
+    "camera_roles": [
+      "front",
+      "front",
+      "front"
+    ],
+    "end_time": "2019-06-13T19:08:55Z",
+    "inputs": [
+      "dashcamRoadFacing",
+      "dashcamRoadFacing",
+      "dashcamRoadFacing"
+    ],
+    "media_type": "videoHighRes",
+    "start_time": "2019-06-13T19:08:25Z",
+    "vehicle_id": "1234"
+  },
+  "request": {
+    "method": "POST",
+    "path": "/cameras/media/retrieval",
+    "query": {},
+    "body_json": {
+      "cameraRoles": [
+        "front",
+        "front",
+        "front"
+      ],
+      "endTime": "2019-06-13T19:08:55Z",
+      "inputs": [
+        "dashcamRoadFacing",
+        "dashcamRoadFacing",
+        "dashcamRoadFacing"
+      ],
+      "mediaType": "videoHighRes",
+      "startTime": "2019-06-13T19:08:25Z",
+      "vehicleId": "1234"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": {
+        "quotaStatus": "Current monthly usage is 80000.4 seconds of high-res video out of 900000.0 available.",
+        "retrievalId": "2308cec4-82e0-46f1-8b3c-a3592e5cc21e"
+      }
+    }
+  },
+  "output": {
+    "data": {
+      "quotaStatus": "Current monthly usage is 80000.4 seconds of high-res video out of 900000.0 available.",
+      "retrievalId": "2308cec4-82e0-46f1-8b3c-a3592e5cc21e"
+    }
+  }
+}

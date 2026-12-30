@@ -1,0 +1,144 @@
+{
+  "connection": "oauth",
+  "scopes": [
+    "pullrequest"
+  ],
+  "input": {
+    "workspace": "exemple",
+    "repo_slug": "exemple",
+    "merge_queue_uuid": "0190a2b4-7c1e-7d3a-9f00-1234567890ab"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/2.0/repositories/exemple/exemple/merge-queues/0190a2b4-7c1e-7d3a-9f00-1234567890ab/queue",
+    "query": {},
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "page": 1,
+      "size": 1,
+      "pagelen": 1,
+      "values": [
+        {
+          "type": "queued_pullrequest",
+          "status": "QUEUED",
+          "rank": 1,
+          "queued_on": "2026-01-15T10:00:00Z",
+          "last_activity_on": "2026-01-15T10:00:00Z",
+          "merge_queue": {
+            "type": "merge_queue",
+            "uuid": "0190a2b4-7c1e-7d3a-9f00-1234567890ab"
+          },
+          "pipeline": {
+            "type": "exemple",
+            "uuid": "exemple",
+            "build_number": 1,
+            "creator": {},
+            "repository": {},
+            "target": {},
+            "trigger": {},
+            "state": {},
+            "variables": [],
+            "created_on": "2026-01-15T10:00:00Z",
+            "completed_on": "2026-01-15T10:00:00Z",
+            "build_seconds_used": 1,
+            "configuration_sources": [],
+            "links": {}
+          },
+          "pullrequest": {
+            "type": "exemple",
+            "links": {},
+            "id": 1,
+            "title": "exemple",
+            "rendered": {},
+            "summary": {},
+            "state": "OPEN",
+            "author": {},
+            "source": {},
+            "destination": {},
+            "merge_commit": {},
+            "comment_count": 1,
+            "task_count": 1,
+            "close_source_branch": false,
+            "closed_by": {},
+            "reason": "exemple",
+            "created_on": "2026-01-15T10:00:00Z",
+            "updated_on": "2026-01-15T10:00:00Z",
+            "closed_on": "2026-01-15T10:00:00Z",
+            "reviewers": [],
+            "participants": [],
+            "draft": false,
+            "queued": false
+          }
+        }
+      ],
+      "next": "https://api.bitbucket.org/2.0/page-2"
+    }
+  },
+  "output": {
+    "entries": [
+      {
+        "type": "queued_pullrequest",
+        "status": "QUEUED",
+        "rank": 1,
+        "queued_on": "2026-01-15T10:00:00Z",
+        "last_activity_on": "2026-01-15T10:00:00Z",
+        "merge_queue": {
+          "type": "merge_queue",
+          "uuid": "0190a2b4-7c1e-7d3a-9f00-1234567890ab"
+        },
+        "pipeline": {
+          "type": "exemple",
+          "uuid": "exemple",
+          "build_number": 1,
+          "creator": {},
+          "repository": {},
+          "target": {},
+          "trigger": {},
+          "state": {},
+          "variables": [],
+          "created_on": "2026-01-15T10:00:00Z",
+          "completed_on": "2026-01-15T10:00:00Z",
+          "build_seconds_used": 1,
+          "configuration_sources": [],
+          "links": {}
+        },
+        "pullrequest": {
+          "type": "exemple",
+          "links": {},
+          "id": 1,
+          "title": "exemple",
+          "rendered": {},
+          "summary": {},
+          "state": "OPEN",
+          "author": {},
+          "source": {},
+          "destination": {},
+          "merge_commit": {},
+          "comment_count": 1,
+          "task_count": 1,
+          "close_source_branch": false,
+          "closed_by": {},
+          "reason": "exemple",
+          "created_on": "2026-01-15T10:00:00Z",
+          "updated_on": "2026-01-15T10:00:00Z",
+          "closed_on": "2026-01-15T10:00:00Z",
+          "reviewers": [],
+          "participants": [],
+          "draft": false,
+          "queued": false
+        }
+      }
+    ]
+  },
+  "next": {
+    "url": "https://api.bitbucket.org/2.0/page-2"
+  }
+}

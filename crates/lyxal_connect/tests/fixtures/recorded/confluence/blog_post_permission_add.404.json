@@ -1,0 +1,55 @@
+{
+  "connection": "oauth",
+  "scopes": [
+    "write:page:confluence"
+  ],
+  "config": {
+    "cloud_id": "0b2a4c1e-0000-4000-8000-000000000001"
+  },
+  "input": {
+    "id": 1,
+    "permissions": [
+      {
+        "operation": "read",
+        "principals": [
+          {
+            "principalId": "exemple",
+            "principalType": "user"
+          }
+        ]
+      }
+    ]
+  },
+  "request": {
+    "method": "POST",
+    "path": "/ex/confluence/0b2a4c1e-0000-4000-8000-000000000001/wiki/api/v2/blogposts/1/permissions",
+    "query": {},
+    "body_json": {
+      "permissions": [
+        {
+          "operation": "read",
+          "principals": [
+            {
+              "principalId": "exemple",
+              "principalType": "user"
+            }
+          ]
+        }
+      ]
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 404,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "message": "Erreur d'essai"
+    }
+  },
+  "error": "CONNECT_REMOTE_REJECTED"
+}

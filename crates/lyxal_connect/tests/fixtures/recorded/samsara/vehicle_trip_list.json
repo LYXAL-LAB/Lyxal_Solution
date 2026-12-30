@@ -1,0 +1,110 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "config": {
+    "region": "eu"
+  },
+  "input": {
+    "vehicle_id": 1,
+    "start_ms": 1,
+    "end_ms": 1
+  },
+  "request": {
+    "method": "GET",
+    "path": "/v1/fleet/trips",
+    "query": {
+      "vehicleId": "1",
+      "startMs": "1",
+      "endMs": "1"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "trips": [
+        {
+          "assetIds": [
+            122
+          ],
+          "codriverIds": [
+            122
+          ],
+          "distanceMeters": 2500,
+          "driverId": 719,
+          "endAddress": {
+            "address": "123 Main St, Sunnyvale, CA 94089",
+            "id": 581,
+            "name": "Client Exemple"
+          },
+          "endCoordinates": {
+            "latitude": 23.413702345,
+            "longitude": -91.502888123
+          },
+          "endLocation": "571 S Lake Ave, Pasadena, CA 91101",
+          "endMs": 1462881998034,
+          "endOdometer": 210430500,
+          "fuelConsumedMl": 75700,
+          "startAddress": {
+            "address": "123 Main St, Sunnyvale, CA 94089",
+            "id": 581,
+            "name": "Client Exemple"
+          },
+          "startCoordinates": {
+            "latitude": 29.443702345,
+            "longitude": -98.502888123
+          },
+          "startLocation": "16 N Fair Oaks Ave, Pasadena, CA 91103",
+          "startMs": 1462878398034,
+          "startOdometer": 210430450,
+          "tollMeters": 32000
+        }
+      ]
+    }
+  },
+  "output": {
+    "trips": [
+      {
+        "assetIds": [
+          122
+        ],
+        "codriverIds": [
+          122
+        ],
+        "distanceMeters": 2500,
+        "driverId": 719,
+        "endAddress": {
+          "address": "123 Main St, Sunnyvale, CA 94089",
+          "id": 581,
+          "name": "Client Exemple"
+        },
+        "endCoordinates": {
+          "latitude": 23.413702345,
+          "longitude": -91.502888123
+        },
+        "endLocation": "571 S Lake Ave, Pasadena, CA 91101",
+        "endMs": 1462881998034,
+        "endOdometer": 210430500,
+        "fuelConsumedMl": 75700,
+        "startAddress": {
+          "address": "123 Main St, Sunnyvale, CA 94089",
+          "id": 581,
+          "name": "Client Exemple"
+        },
+        "startCoordinates": {
+          "latitude": 29.443702345,
+          "longitude": -98.502888123
+        },
+        "startLocation": "16 N Fair Oaks Ave, Pasadena, CA 91103",
+        "startMs": 1462878398034,
+        "startOdometer": 210430450,
+        "tollMeters": 32000
+      }
+    ]
+  }
+}

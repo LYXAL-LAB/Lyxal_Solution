@@ -1,0 +1,74 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "config": {
+    "region": "eu"
+  },
+  "input": {
+    "camera_id": 1
+  },
+  "request": {
+    "method": "GET",
+    "path": "/v1/industrial/vision/run/camera/1",
+    "query": {},
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "cameraId": 1234512345123,
+      "endedAtMs": 0,
+      "inspectionResults": [
+        {
+          "captureAtMs": 1553811994730,
+          "result": "PASS",
+          "stepResults": [
+            {}
+          ]
+        }
+      ],
+      "isOngoing": true,
+      "program": {
+        "id": 1,
+        "name": "Barcode verification program"
+      },
+      "runSummary": {
+        "itemsPerMinute": 0.1,
+        "noReadCount": 0,
+        "rejectCount": 0,
+        "successCount": 181
+      },
+      "startedAtMs": 1553808606097
+    }
+  },
+  "output": {
+    "cameraId": 1234512345123,
+    "endedAtMs": 0,
+    "inspectionResults": [
+      {
+        "captureAtMs": 1553811994730,
+        "result": "PASS",
+        "stepResults": [
+          {}
+        ]
+      }
+    ],
+    "isOngoing": true,
+    "program": {
+      "id": 1,
+      "name": "Barcode verification program"
+    },
+    "runSummary": {
+      "itemsPerMinute": 0.1,
+      "noReadCount": 0,
+      "rejectCount": 0,
+      "successCount": 181
+    },
+    "startedAtMs": 1553808606097
+  }
+}

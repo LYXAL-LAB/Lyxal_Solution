@@ -15114,96 +15114,6 @@
       }
     },
     {
-      "id": "business_verification_location_verification_complete",
-      "effect": "write",
-      "scopes": [
-        "https://www.googleapis.com/auth/business.manage"
-      ],
-      "labels": {
-        "fr": "Terminer une validation en attente",
-        "en": "Completes a `PENDING` verification"
-      },
-      "input": {
-        "fields": {
-          "locations_id": {
-            "pipeline": [
-              {
-                "rule": "required_string",
-                "options": {
-                  "min_length": 1,
-                  "max_length": 4096
-                }
-              }
-            ],
-            "required": true
-          },
-          "verifications_id": {
-            "pipeline": [
-              {
-                "rule": "required_string",
-                "options": {
-                  "min_length": 1,
-                  "max_length": 4096
-                }
-              }
-            ],
-            "required": true
-          },
-          "fields": {
-            "pipeline": [
-              {
-                "rule": "required_string",
-                "options": {
-                  "min_length": 1,
-                  "max_length": 4096
-                }
-              }
-            ]
-          },
-          "pin": {
-            "pipeline": [
-              {
-                "rule": "required_string",
-                "options": {
-                  "min_length": 1,
-                  "max_length": 4096
-                }
-              }
-            ],
-            "required": true
-          }
-        },
-        "unknown_keys": "reject"
-      },
-      "http": {
-        "method": "POST",
-        "base_url": "https://mybusinessverifications.googleapis.com",
-        "path": [
-          "v1",
-          "locations",
-          "input.locations_id",
-          "verifications",
-          {
-            "join": [
-              "input.verifications_id",
-              ":complete"
-            ]
-          }
-        ],
-        "query": {
-          "fields": "input.fields"
-        },
-        "body": {
-          "json": {
-            "pin": "input.pin"
-          }
-        }
-      },
-      "errors": {
-        "style": "google"
-      }
-    },
-    {
       "id": "business_verification_location_fetch_verification_options",
       "effect": "read",
       "scopes": [
@@ -15706,45 +15616,6 @@
                 }
               }
             ]
-          },
-          "token": {
-            "pipeline": [
-              {
-                "rule": "is_object"
-              },
-              {
-                "rule": "object",
-                "options": {
-                  "schema": {
-                    "fields": {
-                      "tokenString": {
-                        "pipeline": [
-                          {
-                            "rule": "required_string",
-                            "options": {
-                              "min_length": 1,
-                              "max_length": 4096
-                            }
-                          }
-                        ]
-                      }
-                    },
-                    "unknown_keys": "reject"
-                  }
-                }
-              }
-            ]
-          },
-          "trusted_partner_token": {
-            "pipeline": [
-              {
-                "rule": "required_string",
-                "options": {
-                  "min_length": 1,
-                  "max_length": 4096
-                }
-              }
-            ]
           }
         },
         "unknown_keys": "reject"
@@ -15772,9 +15643,7 @@
             "languageCode": "input.language_code",
             "mailerContact": "input.mailer_contact",
             "method": "input.method",
-            "phoneNumber": "input.phone_number",
-            "token": "input.token",
-            "trustedPartnerToken": "input.trusted_partner_token"
+            "phoneNumber": "input.phone_number"
           }
         }
       },

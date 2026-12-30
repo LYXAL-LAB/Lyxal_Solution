@@ -1,0 +1,456 @@
+# Réglages du générateur (scripts/connect/generate.py) du connecteur synchroteam (lot P6 ; plan
+# §17.50). API v3 de Synchroteam : clients, sites, équipements, interventions, rapports, contrats,
+# projets, récurrences, techniciens, pièces et stock, factures et devis, pièces jointes.
+#
+# Synchroteam publie une documentation sans description lisible par machine :
+# specs/synchroteam/openapi.json en reprend les chemins, noms, types et valeurs admises ; aucun texte
+# recopié. Une réponse n'est décrite que par un exemple fictif.
+#
+# Une opération « send » crée la fiche, ou la modifie quand son identifiant existe. Aucun webhook
+# documenté : déclencheur par interrogation. Aucune clé d'idempotence : un envoi d'issue inconnue
+# n'est jamais rejoué.
+#
+# Annulation d'une facture ou d'un devis : la documentation écrit DELETE mais tous ses exemples
+# appellent en POST, forme retenue. Lecture en PDF d'une intervention : présente dans la page mais
+# retirée de l'affichage, non reprise.
+
+# Opération écrite à la main (functions/synchroteam.surql) : interventions modifiées (interrogation)
+keep = ["job_changes"]
+
+[connector]
+id = "synchroteam"
+version = "0.1.0"
+stability = "beta"
+categories = ["productivity"]
+documentation = "https://api.synchroteam.com/"
+base_url = "https://ws.synchroteam.com/api/v3"
+max_pages = 100
+names_from = "operation_id"
+
+[source]
+path = "../../specs/synchroteam/openapi.json"
+url = "https://api.synchroteam.com/ (documentation publique lue le 2026-12-30 : description écrite d'après elle)"
+license = "description écrite pour Lyxal d'après la documentation publique (faits seulement), sous la licence du crate"
+
+# Basic : domaine du compte en nom, clé d'API en mot de passe
+[auth]
+entries = [{ kind = "basic", apply = "basic" }]
+
+[test]
+operation = "team_list"
+
+# 1 000 requêtes par minute et par clé, 15 000 par jour dans l'exemple de la documentation
+[rate_limit]
+level = "connection"
+per_second = 10
+
+# { error, message } : textes, jamais recopiés
+[errors]
+style = "http_status"
+
+# Mot de passe d'un utilisateur : jamais saisi ; user_update ne crée donc pas d'utilisateur (la
+# création exige un mot de passe)
+[inputs.body_omitted]
+"POST /user/send" = ["password"]
+
+[inputs]
+# Numéros écrits librement
+plain = ["phone", "contactPhone", "contactMobile", "contactFax"]
+base64_content = ["fileData"]
+
+# Listes : { page, pageSize, records, recordsTotal, data }, 100 éléments au plus par page
+[pagination]
+size_max = 100
+
+[writes]
+sensitive = ["invoice_cancel", "quotation_cancel", "job_cancel", "message_send"]
+
+# Lien public d'un client, d'un site, d'un équipement ou d'une intervention : ouvert sans compte
+[secrets]
+redact = ["publicLink"]
+
+# >>> libellés
+[services.labels.activities]
+fr = "Activités"
+en = "Activities"
+
+[services.labels.settings]
+fr = "Champs personnalisés et taxes"
+en = "Custom fields and taxes"
+
+[services.labels.customers]
+fr = "Clients"
+en = "Customers"
+
+[services.labels.sites]
+fr = "Sites"
+en = "Sites"
+
+[services.labels.equipment]
+fr = "Équipements"
+en = "Equipment"
+
+[services.labels.jobs]
+fr = "Interventions"
+en = "Jobs"
+
+[services.labels.reports]
+fr = "Rapports"
+en = "Reports"
+
+[services.labels.contracts]
+fr = "Contrats"
+en = "Contracts"
+
+[services.labels.projects]
+fr = "Projets"
+en = "Projects"
+
+[services.labels.recurrences]
+fr = "Récurrences"
+en = "Recurrences"
+
+[services.labels.users]
+fr = "Utilisateurs, équipes et messages"
+en = "Users, teams and messages"
+
+[services.labels.attachments]
+fr = "Pièces jointes"
+en = "Attachments"
+
+[services.labels.parts]
+fr = "Pièces et stock"
+en = "Parts and stock"
+
+[services.labels.invoices]
+fr = "Factures, devis et avoirs"
+en = "Invoices, quotations and credit notes"
+
+[services.labels.timeline]
+fr = "Fil et tâches"
+en = "Timeline and tasks"
+
+[labels_fr]
+activity_delete = "Supprimer une activité"
+activity_get = "Lire une activité"
+activity_list = "Lister les activités"
+activity_type_list = "Lister les types d'activité"
+activity_upsert = "Créer ou modifier une activité"
+attachment_create = "Créer une pièce jointe"
+attachment_delete = "Supprimer une pièce jointe"
+attachment_get = "Lire une pièce jointe"
+attachment_list = "Lister les pièces jointes"
+contract_get = "Lire un contrat"
+contract_list = "Lister les contrats"
+contract_upsert = "Créer ou modifier un contrat"
+credit_note_get = "Lire un avoir"
+credit_note_list = "Lister les avoirs"
+custom_field_list = "Lister les champs personnalisés"
+customer_activate = "Activer un client"
+customer_deactivate = "Désactiver un client"
+customer_delete = "Supprimer un client"
+customer_get = "Lire un client"
+customer_list = "Lister les clients"
+customer_restore = "Restaurer un client"
+customer_upsert = "Créer ou modifier un client"
+depot_get = "Lire un dépôt de stock"
+depot_list = "Lister les dépôts de stock"
+depot_quantity_set = "Fixer les quantités de pièces des dépôts"
+equipment_activate = "Activer un équipement"
+equipment_deactivate = "Désactiver un équipement"
+equipment_delete = "Supprimer un équipement"
+equipment_get = "Lire un équipement"
+equipment_list = "Lister les équipements"
+equipment_restore = "Restaurer un équipement"
+equipment_transfer = "Transférer un équipement à un autre client ou site"
+equipment_upsert = "Créer ou modifier un équipement"
+invoice_cancel = "Annuler une facture"
+invoice_duplicate = "Dupliquer une facture"
+invoice_get = "Lire une facture"
+invoice_list = "Lister les factures"
+invoice_upsert = "Créer ou modifier une facture"
+job_cancel = "Annuler une intervention"
+job_complete = "Terminer une intervention"
+job_confirm = "Confirmer une intervention"
+job_custom_field_set = "Écrire les champs personnalisés d'une intervention"
+job_delete = "Supprimer une intervention"
+job_get = "Lire une intervention"
+job_list = "Lister les interventions"
+job_part_add = "Enregistrer les pièces d'une intervention"
+job_pause = "Suspendre une intervention"
+job_photo_list = "Lister les photos d'une intervention"
+job_report_get = "Lire le rapport d'une intervention"
+job_schedule = "Planifier une intervention"
+job_start = "Démarrer une intervention"
+job_type_get = "Lire un type d'intervention"
+job_type_list = "Lister les types d'intervention"
+job_type_upsert = "Créer ou modifier un type d'intervention"
+job_unschedule = "Déplanifier une intervention"
+job_upsert = "Créer ou modifier une intervention"
+job_validate = "Valider une intervention"
+message_send = "Envoyer un message à des techniciens"
+part_delete = "Supprimer une pièce"
+part_get = "Lire une pièce"
+part_list = "Lister les pièces"
+part_move = "Déplacer des pièces entre deux dépôts"
+part_price_set = "Fixer le prix de plusieurs pièces"
+part_request_fulfill = "Servir une demande de pièces"
+part_request_get = "Lire une demande de pièces"
+part_request_list = "Lister les demandes de pièces"
+part_request_upsert = "Créer ou modifier une demande de pièces"
+part_upsert = "Créer ou modifier une pièce"
+project_delete = "Supprimer un projet"
+project_get = "Lire un projet"
+project_job_link = "Rattacher des interventions à un projet"
+project_list = "Lister les projets"
+project_upsert = "Créer ou modifier un projet"
+quotation_cancel = "Annuler un devis"
+quotation_duplicate = "Dupliquer un devis"
+quotation_get = "Lire un devis"
+quotation_list = "Lister les devis"
+quotation_upsert = "Créer ou modifier un devis"
+recurrence_close = "Clore une récurrence"
+recurrence_delete = "Supprimer une récurrence"
+recurrence_get = "Lire une récurrence"
+recurrence_list = "Lister les récurrences"
+recurrence_upsert = "Créer ou modifier une récurrence"
+report_block_get = "Lire un bloc de rapport"
+report_block_list = "Lister les blocs de rapport"
+report_template_get = "Lire un modèle de rapport"
+report_template_list = "Lister les modèles de rapport"
+scheduling_window_list = "Lister les créneaux de planification"
+site_activate = "Activer un site"
+site_deactivate = "Désactiver un site"
+site_delete = "Supprimer un site"
+site_get = "Lire un site"
+site_list = "Lister les sites"
+site_restore = "Restaurer un site"
+site_transfer = "Transférer un site à un autre client"
+site_upsert = "Créer ou modifier un site"
+task_create = "Créer une tâche"
+task_list = "Lister les tâches"
+tax_list = "Lister les taxes"
+team_list = "Lister les équipes"
+timeline_create = "Ajouter un élément au fil d'une fiche"
+timeline_list = "Lister les éléments du fil d'une fiche"
+user_delete = "Supprimer un utilisateur"
+user_get = "Lire un utilisateur"
+user_list = "Lister les utilisateurs"
+user_update = "Modifier un utilisateur"
+
+[labels_en]
+activity_delete = "Delete an activity"
+activity_get = "Get an activity"
+activity_list = "List activities"
+activity_type_list = "List activity types"
+activity_upsert = "Create or update an activity"
+attachment_create = "Create an attachment"
+attachment_delete = "Delete an attachment"
+attachment_get = "Get an attachment"
+attachment_list = "List attachments"
+contract_get = "Get a contract"
+contract_list = "List contracts"
+contract_upsert = "Create or update a contract"
+credit_note_get = "Get a credit note"
+credit_note_list = "List credit notes"
+custom_field_list = "List custom fields"
+customer_activate = "Activate a customer"
+customer_deactivate = "Deactivate a customer"
+customer_delete = "Delete a customer"
+customer_get = "Get a customer"
+customer_list = "List customers"
+customer_restore = "Restore a customer"
+customer_upsert = "Create or update a customer"
+depot_get = "Get a stock depot"
+depot_list = "List stock depots"
+depot_quantity_set = "Set the part quantities of depots"
+equipment_activate = "Activate a piece of equipment"
+equipment_deactivate = "Deactivate a piece of equipment"
+equipment_delete = "Delete a piece of equipment"
+equipment_get = "Get a piece of equipment"
+equipment_list = "List equipment"
+equipment_restore = "Restore a piece of equipment"
+equipment_transfer = "Transfer a piece of equipment to another customer or site"
+equipment_upsert = "Create or update a piece of equipment"
+invoice_cancel = "Cancel an invoice"
+invoice_duplicate = "Duplicate an invoice"
+invoice_get = "Get an invoice"
+invoice_list = "List invoices"
+invoice_upsert = "Create or update an invoice"
+job_cancel = "Cancel a job"
+job_complete = "Complete a job"
+job_confirm = "Confirm a job"
+job_custom_field_set = "Set the custom fields of a job"
+job_delete = "Delete a job"
+job_get = "Get a job"
+job_list = "List jobs"
+job_part_add = "Send the parts of a job"
+job_pause = "Pause a job"
+job_photo_list = "List photos of a job"
+job_report_get = "Get the report of a job"
+job_schedule = "Schedule a job"
+job_start = "Start a job"
+job_type_get = "Get a job type"
+job_type_list = "List job types"
+job_type_upsert = "Create or update a job type"
+job_unschedule = "Unschedule a job"
+job_upsert = "Create or update a job"
+job_validate = "Validate a job"
+message_send = "Send a message to technicians"
+part_delete = "Delete a part"
+part_get = "Get a part"
+part_list = "List parts"
+part_move = "Move parts between two depots"
+part_price_set = "Set the price of several parts"
+part_request_fulfill = "Fulfill a part request"
+part_request_get = "Get a part request"
+part_request_list = "List part requests"
+part_request_upsert = "Create or update a part request"
+part_upsert = "Create or update a part"
+project_delete = "Delete a project"
+project_get = "Get a project"
+project_job_link = "Link jobs to a project"
+project_list = "List projects"
+project_upsert = "Create or update a project"
+quotation_cancel = "Cancel a quotation"
+quotation_duplicate = "Duplicate a quotation"
+quotation_get = "Get a quotation"
+quotation_list = "List quotations"
+quotation_upsert = "Create or update a quotation"
+recurrence_close = "Close a recurrence"
+recurrence_delete = "Delete a recurrence"
+recurrence_get = "Get a recurrence"
+recurrence_list = "List recurrences"
+recurrence_upsert = "Create or update a recurrence"
+report_block_get = "Get a report block"
+report_block_list = "List report blocks"
+report_template_get = "Get a report template"
+report_template_list = "List report templates"
+scheduling_window_list = "List scheduling windows"
+site_activate = "Activate a site"
+site_deactivate = "Deactivate a site"
+site_delete = "Delete a site"
+site_get = "Get a site"
+site_list = "List sites"
+site_restore = "Restore a site"
+site_transfer = "Transfer a site to another customer"
+site_upsert = "Create or update a site"
+task_create = "Create a task"
+task_list = "List tasks"
+tax_list = "List taxes"
+team_list = "List teams"
+timeline_create = "Add an item to the timeline of a record"
+timeline_list = "List timeline items of a record"
+user_delete = "Delete a user"
+user_get = "Get a user"
+user_list = "List users"
+user_update = "Update a user"
+
+# --- Noms stables : table tenue par generate.py (dernière table du fichier) ---
+[names]
+"DELETE /activity/delete" = "activity_delete"
+"DELETE /attachment/delete" = "attachment_delete"
+"DELETE /customer/delete" = "customer_delete"
+"DELETE /equipment/delete" = "equipment_delete"
+"DELETE /job/delete" = "job_delete"
+"DELETE /part/delete" = "part_delete"
+"DELETE /project/delete" = "project_delete"
+"DELETE /recurrence/delete" = "recurrence_delete"
+"DELETE /site/delete" = "site_delete"
+"DELETE /user/delete" = "user_delete"
+"GET /activity/details" = "activity_get"
+"GET /activity/list" = "activity_list"
+"GET /activityType/list" = "activity_type_list"
+"GET /attachment/details" = "attachment_get"
+"GET /attachment/list" = "attachment_list"
+"GET /block/details" = "report_block_get"
+"GET /block/list" = "report_block_list"
+"GET /contract/details" = "contract_get"
+"GET /contract/list" = "contract_list"
+"GET /creditnote/details" = "credit_note_get"
+"GET /creditnote/list" = "credit_note_list"
+"GET /customer/details" = "customer_get"
+"GET /customer/list" = "customer_list"
+"GET /customfield/list" = "custom_field_list"
+"GET /depot/details" = "depot_get"
+"GET /depot/list" = "depot_list"
+"GET /equipment/details" = "equipment_get"
+"GET /equipment/list" = "equipment_list"
+"GET /invoice/details" = "invoice_get"
+"GET /invoice/list" = "invoice_list"
+"GET /job/details" = "job_get"
+"GET /job/list" = "job_list"
+"GET /job/photos" = "job_photo_list"
+"GET /jobReport/details" = "job_report_get"
+"GET /jobReportTemplate/details" = "report_template_get"
+"GET /jobReportTemplate/list" = "report_template_list"
+"GET /jobschedulingwindow/list" = "scheduling_window_list"
+"GET /jobtype/details" = "job_type_get"
+"GET /jobtype/list" = "job_type_list"
+"GET /part/details" = "part_get"
+"GET /part/list" = "part_list"
+"GET /partrequest/details" = "part_request_get"
+"GET /partrequest/list" = "part_request_list"
+"GET /project/details" = "project_get"
+"GET /project/list" = "project_list"
+"GET /quotation/details" = "quotation_get"
+"GET /quotation/list" = "quotation_list"
+"GET /recurrence/details" = "recurrence_get"
+"GET /recurrence/list" = "recurrence_list"
+"GET /site/details" = "site_get"
+"GET /site/list" = "site_list"
+"GET /tasks/list" = "task_list"
+"GET /tax/list" = "tax_list"
+"GET /team/list" = "team_list"
+"GET /timeline/list" = "timeline_list"
+"GET /user/details" = "user_get"
+"GET /user/list" = "user_list"
+"POST /activity/send" = "activity_upsert"
+"POST /attachment/create" = "attachment_create"
+"POST /contract/send" = "contract_upsert"
+"POST /customer/activate" = "customer_activate"
+"POST /customer/desactivate" = "customer_deactivate"
+"POST /customer/send" = "customer_upsert"
+"POST /customer/undelete" = "customer_restore"
+"POST /customfield/send" = "job_custom_field_set"
+"POST /depot/quantities" = "depot_quantity_set"
+"POST /equipment/activate" = "equipment_activate"
+"POST /equipment/desactivate" = "equipment_deactivate"
+"POST /equipment/send" = "equipment_upsert"
+"POST /equipment/transfer" = "equipment_transfer"
+"POST /equipment/undelete" = "equipment_restore"
+"POST /invoice/cancel" = "invoice_cancel"
+"POST /invoice/duplicate" = "invoice_duplicate"
+"POST /invoice/send" = "invoice_upsert"
+"POST /job/cancel" = "job_cancel"
+"POST /job/complete" = "job_complete"
+"POST /job/confirm" = "job_confirm"
+"POST /job/parts/send" = "job_part_add"
+"POST /job/pause" = "job_pause"
+"POST /job/schedule" = "job_schedule"
+"POST /job/send" = "job_upsert"
+"POST /job/start" = "job_start"
+"POST /job/unschedule" = "job_unschedule"
+"POST /job/validate" = "job_validate"
+"POST /jobtype/send" = "job_type_upsert"
+"POST /message/send" = "message_send"
+"POST /part/prices" = "part_price_set"
+"POST /part/send" = "part_upsert"
+"POST /partmovement/do" = "part_move"
+"POST /partrequest/fulfill" = "part_request_fulfill"
+"POST /partrequest/send" = "part_request_upsert"
+"POST /project/linkjobs" = "project_job_link"
+"POST /project/send" = "project_upsert"
+"POST /quotation/cancel" = "quotation_cancel"
+"POST /quotation/duplicate" = "quotation_duplicate"
+"POST /quotation/send" = "quotation_upsert"
+"POST /recurrence/send" = "recurrence_upsert"
+"POST /site/activate" = "site_activate"
+"POST /site/desactivate" = "site_deactivate"
+"POST /site/send" = "site_upsert"
+"POST /site/transfer" = "site_transfer"
+"POST /site/undelete" = "site_restore"
+"POST /tasks/send" = "task_create"
+"POST /timeline/send" = "timeline_create"
+"POST /user/send" = "user_update"
+"PUT /recurrence/close" = "recurrence_close"

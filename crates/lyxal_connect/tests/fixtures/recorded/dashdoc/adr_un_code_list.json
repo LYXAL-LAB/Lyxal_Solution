@@ -1,0 +1,68 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "config": {
+    "environment": "production"
+  },
+  "input": {
+    "search": "gasoline",
+    "ordering": "code"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/api/v4/adr-un-codes/",
+    "query": {
+      "search": "gasoline",
+      "ordering": "code"
+    },
+    "headers": {
+      "authorization": "Token jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "count": 1,
+      "next": "https://api.dashdoc.eu/api/v4/page-2",
+      "previous": "exemple",
+      "results": [
+        {
+          "id": 1,
+          "code": 4,
+          "category": "1",
+          "description": {
+            "fr": "PICRATE D'AMMONIUM sec ou humidifié avec moins de 10% (masse) d'eau",
+            "en": "AMMONIUM PICRATE dry or wetted with less than 10% water, by mass",
+            "nl": "AMMONIUMPIKRAAT, droog of bevochtigd met minder dan 10 massa-% water",
+            "de": "AMMONIUMPIKRAT, trocken oder angefeuchtet mit weniger als 10 Masse-% Wasser"
+          },
+          "packaging_group": "III",
+          "tunnel_restriction": "(B1000C)"
+        }
+      ]
+    }
+  },
+  "output": {
+    "adr_un_codes": [
+      {
+        "id": 1,
+        "code": 4,
+        "category": "1",
+        "description": {
+          "fr": "PICRATE D'AMMONIUM sec ou humidifié avec moins de 10% (masse) d'eau",
+          "en": "AMMONIUM PICRATE dry or wetted with less than 10% water, by mass",
+          "nl": "AMMONIUMPIKRAAT, droog of bevochtigd met minder dan 10 massa-% water",
+          "de": "AMMONIUMPIKRAT, trocken oder angefeuchtet mit weniger als 10 Masse-% Wasser"
+        },
+        "packaging_group": "III",
+        "tunnel_restriction": "(B1000C)"
+      }
+    ]
+  },
+  "next": {
+    "url": "https://api.dashdoc.eu/api/v4/page-2"
+  }
+}

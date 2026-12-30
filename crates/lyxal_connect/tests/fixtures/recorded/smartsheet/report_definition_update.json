@@ -1,0 +1,129 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "config": {
+    "region": "eu"
+  },
+  "input": {
+    "report_id": 2,
+    "filters": {
+      "operator": "AND",
+      "criteria": [
+        {
+          "column": {
+            "title": "Primary Column",
+            "type": "TEXT_NUMBER",
+            "primary": true
+          },
+          "operator": "EQUAL",
+          "values": [
+            "Test"
+          ]
+        }
+      ]
+    },
+    "grouping_criteria": [
+      {
+        "column": {
+          "title": "Primary Column",
+          "type": "TEXT_NUMBER",
+          "primary": true
+        },
+        "sortingDirection": "ASCENDING",
+        "isExpanded": true
+      }
+    ],
+    "summarizing_criteria": [
+      {
+        "column": {
+          "title": "Primary Column",
+          "type": "TEXT_NUMBER",
+          "primary": true
+        },
+        "aggregationType": "COUNT"
+      }
+    ],
+    "sorting_criteria": [
+      {
+        "column": {
+          "title": "Primary Column",
+          "type": "TEXT_NUMBER",
+          "primary": true
+        },
+        "sortingDirection": "ASCENDING"
+      }
+    ]
+  },
+  "request": {
+    "method": "PUT",
+    "path": "/2.0/reports/2/definition",
+    "query": {},
+    "body_json": {
+      "filters": {
+        "operator": "AND",
+        "criteria": [
+          {
+            "column": {
+              "title": "Primary Column",
+              "type": "TEXT_NUMBER",
+              "primary": true
+            },
+            "operator": "EQUAL",
+            "values": [
+              "Test"
+            ]
+          }
+        ]
+      },
+      "groupingCriteria": [
+        {
+          "column": {
+            "title": "Primary Column",
+            "type": "TEXT_NUMBER",
+            "primary": true
+          },
+          "sortingDirection": "ASCENDING",
+          "isExpanded": true
+        }
+      ],
+      "summarizingCriteria": [
+        {
+          "column": {
+            "title": "Primary Column",
+            "type": "TEXT_NUMBER",
+            "primary": true
+          },
+          "aggregationType": "COUNT"
+        }
+      ],
+      "sortingCriteria": [
+        {
+          "column": {
+            "title": "Primary Column",
+            "type": "TEXT_NUMBER",
+            "primary": true
+          },
+          "sortingDirection": "ASCENDING"
+        }
+      ]
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "message": "SUCCESS",
+      "resultCode": 0
+    }
+  },
+  "output": {
+    "message": "SUCCESS",
+    "resultCode": 0
+  }
+}

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Essais des secrets rendus dans les réponses (lot F4 de lyxal_connect) : reconnaissance
+"""Essais des secrets rendus dans les réponses (lot F4 de lyxal_connect) ou demandés en entrée (lot P5) : reconnaissance
 (`secret_names.py`), choix exigé par le générateur (`[secrets]` de `generate.toml`) et contrôle
 des cas enregistrés par la CI (`check_connectors.recorded_secrets`).
 
@@ -183,6 +183,120 @@ class Generator(unittest.TestCase):
         code, errors, _, _ = self.generated('[secrets]\nretirer = ["token"]\n')
         self.assertNotEqual(code, 0)
         self.assertIn("clés inconnues", errors)
+
+
+class InputNames(unittest.TestCase):
+    """Entrées qui portent un secret (lot P5)."""
+
+    @staticmethod
+    def operation(name: str, rule: str = "string", body: dict | None = None) -> dict:
+        return {"id": "ecriture", "input": {"fields": {name: {"pipeline": [{"rule": rule}]}}},
+                "http": {"body": {"json": body or {name: f"input.{name}"}}}}
+
+    def test_names_rules_and_sent_names(self):
+        for name in ("approval_password", "job_token", "import_url", "mirrorUrl", "otp"):
+            self.assertEqual(names.in_inputs(self.operation(name)), [name])
+        for name in ("page_token", "token_type", "web_url", "import_status"):
+            self.assertEqual(names.in_inputs(self.operation(name)), [], name)
+        # Drapeau et choix : jamais un secret ; nombre : seulement s'il est un code
+        self.assertEqual(names.in_inputs(self.operation("secret", "boolean")), [])
+        self.assertEqual(names.in_inputs(self.operation("token", "integer")), [])
+        self.assertEqual(names.in_inputs(self.operation("pin", "integer")), ["pin"])
+        # Jeton de la page suivante, dit par la pagination de l'opération
+        paged = self.operation("token")
+        paged["pagination"] = {"style": "cursor_param", "param": "token", "next": "/token"}
+        self.assertEqual(names.in_inputs(paged), [])
+        # Nom anodin d'une entrée envoyée sous un nom secret
+        self.assertEqual(names.in_inputs(self.operation("valeur", body={"password": "input.valeur"})), ["valeur"])
+
+    def test_nested_objects_and_lists(self):
+        hook = {"schema": {"fields": {"secret": {"pipeline": [{"rule": "string"}]}, "name": {}}}}
+        operation = {"id": "ecriture", "input": {"fields": {"hooks": {"pipeline": [{"rule": "array", "options": {"items": hook}}]}}}}
+        self.assertEqual(names.in_inputs(operation), ["hooks.secret"])
+
+
+class GeneratorInputs(unittest.TestCase):
+    """Une entrée au nom secret arrête la génération tant qu'aucun choix n'est fait."""
+
+    def generated(self, settings: str = "", required: bool = False, only: bool = False):
+        spec = copy.deepcopy(base.MINIMAL)
+        schema = spec["paths"]["/v1/widgets"]["post"]["requestBody"]["content"]["application/json"]["schema"]
+        if only:
+            schema.update(properties={}, required=[])
+        schema["properties"]["password"] = {"type": "string", "maxLength": 80}
+        if required:
+            schema["required"] = [*schema["required"], "password"]
+        workspace = base.Workspace(spec, base.SETTINGS.replace("[test]", settings + "\n[test]", 1))
+        errors = io.StringIO()
+        try:
+            with contextlib.redirect_stderr(errors), contextlib.redirect_stdout(io.StringIO()):
+                code = workspace.run()
+            if code != 0:
+                return code, errors.getvalue(), None
+            return code, (workspace.directory / "coverage.md").read_text(encoding="utf-8"), workspace.operations().get("widget_create")
+        finally:
+            workspace.close()
+
+    def test_an_undecided_input_stops_the_generation(self):
+        code, errors, _ = self.generated()
+        self.assertNotEqual(code, 0)
+        self.assertIn("entrées au nom secret, sans choix", errors)
+        self.assertIn("password : 1 opération(s), widget_create", errors)
+
+    def test_a_secret_input_is_removed_even_when_required(self):
+        for required in (False, True):
+            code, report, operation = self.generated('[inputs.body_omitted]\n"POST /v1/widgets" = ["password"]\n', required)
+            self.assertEqual(code, 0, report)
+            self.assertNotIn("password", json.dumps(operation))
+
+    def test_a_reason_accepts_the_input(self):
+        for key in ("password", '"widget_create:password"'):
+            code, report, operation = self.generated(f'[secrets.inputs]\n{key} = "nom d\'un champ libre, jamais un accès"\n')
+            self.assertEqual(code, 0, report)
+            self.assertIn("password", operation["input"]["fields"])
+            self.assertIn("entrées au nom secret acceptées avec leur raison", report)
+
+    def test_short_or_useless_reasons_are_refused(self):
+        self.assertIn("raison de 10 caractères au moins", self.generated('[secrets.inputs]\npassword = "non"\n')[1])
+        self.assertIn("jamais rencontrées : otp", self.generated(
+            '[secrets.inputs]\npassword = "nom d\'un champ libre"\notp = "jamais rencontré ici"\n')[1])
+
+    def test_a_body_made_only_of_removed_properties_disappears(self):
+        code, report, operation = self.generated('[inputs.body_omitted]\n"POST /v1/widgets" = ["password"]\n', only=True)
+        self.assertEqual(code, 0, report)
+        self.assertEqual(operation["input"]["fields"], {})
+        self.assertNotIn("body", operation["http"])
+
+
+class DeliveredInputs(unittest.TestCase):
+    """La CI lit les entrées de tous les paquets, opérations écrites à la main comprises."""
+
+    def failures(self, field: str, settings: str | None = None, header: dict | None = None) -> list[str]:
+        with tempfile.TemporaryDirectory() as temp:
+            directory = Path(temp) / "essai"
+            (directory / "services").mkdir(parents=True)
+            (directory / "connector.json").write_text(json.dumps(header or {}), encoding="utf-8")
+            (directory / "services" / "s.json").write_text(json.dumps({"operations": [InputNames.operation(field)]}), encoding="utf-8")
+            if settings is not None:
+                (directory / "generate.toml").write_text(settings, encoding="utf-8")
+            return check.secret_inputs(directory)
+
+    def test_refused_then_accepted_with_a_reason(self):
+        [failure] = self.failures("access_token")
+        self.assertIn("essai : entrée secrète sans choix, access_token (ecriture)", failure)
+        self.assertEqual(self.failures("access_token", '[secrets.inputs]\naccess_token = "référence sans effet seule"\n'), [])
+        self.assertIn("raison", self.failures("access_token", '[secrets.inputs]\naccess_token = "non"\n')[0])
+        self.assertIn("jamais rencontrée (otp)", self.failures("name", '[secrets.inputs]\notp = "jamais rencontré ici"\n')[0])
+
+    def test_connection_and_trigger_settings_are_read(self):
+        field = {"api_key": {"pipeline": [{"rule": "string"}]}}
+        self.assertIn("(connexion)", self.failures("name", header={"address_labels": field})[0])
+        self.assertIn("(déclencheur a)", self.failures("name", header={"triggers": [{"id": "a", "config": {"fields": field}}]})[0])
+
+    def test_delivered_connectors_have_no_secret_input(self):
+        for directory in sorted((ROOT / "crates" / "lyxal_connect" / "connectors").iterdir()):
+            if directory.is_dir():
+                self.assertEqual(check.secret_inputs(directory), [], directory.name)
 
 
 class RecordedCases(unittest.TestCase):

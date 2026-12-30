@@ -1,0 +1,39 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "config": {
+    "region": "eu"
+  },
+  "input": {
+    "sheet_id": 2,
+    "data_classification": "Confidential",
+    "justification": "Contains customer PII."
+  },
+  "request": {
+    "method": "PUT",
+    "path": "/2.0/sheets/2/dataclassification",
+    "query": {},
+    "body_json": {
+      "dataClassification": "Confidential",
+      "justification": "Contains customer PII."
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "message": "SUCCESS",
+      "resultCode": 0
+    }
+  },
+  "output": {
+    "message": "SUCCESS",
+    "resultCode": 0
+  }
+}

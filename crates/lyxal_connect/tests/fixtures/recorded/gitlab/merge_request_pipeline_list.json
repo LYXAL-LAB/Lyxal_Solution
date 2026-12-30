@@ -1,0 +1,53 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "config": {
+    "base_url": "https://gitlab.example"
+  },
+  "input": {
+    "id": "exemple",
+    "merge_request_iid": 1
+  },
+  "request": {
+    "method": "GET",
+    "path": "/api/v4/projects/exemple/merge_requests/1/pipelines",
+    "query": {},
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": [
+      {
+        "id": 1,
+        "iid": 2,
+        "project_id": 3,
+        "sha": "0ec9e58fdfca6cdd6652c083c9edb53abc0bad52",
+        "ref": "feature-branch",
+        "status": "success",
+        "source": "push",
+        "created_at": "2022-10-21T16:49:48.000+02:00",
+        "updated_at": "2022-10-21T16:49:48.000+02:00",
+        "web_url": "https://gitlab.example.com/gitlab-org/gitlab-foss/-/pipelines/61"
+      }
+    ]
+  },
+  "output": [
+    {
+      "id": 1,
+      "iid": 2,
+      "project_id": 3,
+      "sha": "0ec9e58fdfca6cdd6652c083c9edb53abc0bad52",
+      "ref": "feature-branch",
+      "status": "success",
+      "source": "push",
+      "created_at": "2022-10-21T16:49:48.000+02:00",
+      "updated_at": "2022-10-21T16:49:48.000+02:00",
+      "web_url": "https://gitlab.example.com/gitlab-org/gitlab-foss/-/pipelines/61"
+    }
+  ]
+}

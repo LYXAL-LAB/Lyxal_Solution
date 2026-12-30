@@ -1,0 +1,260 @@
+# Réglages du générateur (scripts/connect/generate.py) du connecteur kizeo_forms (lot P6 ; plan
+# §17.50). API de Kizeo Forms : formulaires, données saisies, envoi de formulaires préremplis,
+# exports, listes externes, utilisateurs, groupes.
+#
+# Kizeo publie deux descriptions Swagger (version 3, et version 4 pour les listes seulement) dont
+# les réponses ne sont pas celles de sa documentation. specs/kizeo_forms/openapi.json les réunit sous
+# /rest : chemins, noms, types et valeurs admises ; aucun texte recopié. Une réponse n'est décrite
+# que par un exemple fictif.
+#
+# Webhooks (« Webhooks » d'un formulaire) : aucune signature documentée ; déclencheur par
+# interrogation à la place. Aucune clé d'idempotence : un envoi d'issue inconnue n'est jamais rejoué.
+# Listes sans pagination documentée (sauf les éléments des listes en version 4) : une seule réponse.
+
+# Opérations écrites à la main (functions/kizeo_forms.surql) : essai et « qui suis-je » (utilisateur
+# du jeton), saisies nouvelles ou modifiées (interrogation)
+keep = ["user_whoami", "form_data_changes"]
+
+[connector]
+id = "kizeo_forms"
+version = "0.1.0"
+stability = "beta"
+categories = ["forms"]
+documentation = "https://kizeo.github.io/kizeo-forms-documentations/docs/en/restv3"
+base_url = "https://forms.kizeo.com/rest"
+max_pages = 100
+names_from = "operation_id"
+
+[source]
+path = "../../specs/kizeo_forms/openapi.json"
+url = "https://kizeo.github.io/kizeo-forms-documentations/docs/en/restv3 et https://forms.kizeo.com/rest/v3/doc (documentation publique lue le 2026-12-30 : description écrite d'après elle)"
+license = "description écrite pour Lyxal d'après la documentation publique (faits seulement), sous la licence du crate"
+
+# Jeton tel quel dans Authorization
+[auth]
+entries = [{ kind = "bearer", apply = "bearer", token_template = "{token}" }]
+
+[test]
+operation = "user_whoami"
+
+[whoami]
+operation = "user_whoami"
+
+# Débit non publié : valeur prudente
+[rate_limit]
+level = "connection"
+per_second = 2
+
+[errors]
+style = "http_status"
+
+[exclude]
+"POST /v3/users" = "exige le mot de passe de l'utilisateur : création dans Kizeo Forms"
+
+[inputs.body_omitted]
+"PUT /v3/users/{user_id}" = ["password"]
+
+# Numéro écrit librement
+[inputs]
+plain = ["phone"]
+
+# Une écriture refusée répond { status: "error" } dans un 200
+[errors.operations]
+user_update = { style = "success_code", code = "/status", success = "ok" }
+user_delete = { style = "success_code", code = "/status", success = "ok" }
+form_data_mark_read = { style = "success_code", code = "/status", success = "ok" }
+form_data_mark_unread = { style = "success_code", code = "/status", success = "ok" }
+group_create = { style = "success_code", code = "/status", success = "ok" }
+group_user_add_many = { style = "success_code", code = "/status", success = "ok" }
+
+[output.operations]
+form_list = { pointer = "/forms", key = "forms" }
+form_get = { pointer = "/form", key = "form" }
+list_list = { pointer = "/lists", key = "lists" }
+list_get = { pointer = "/list", key = "list" }
+list_complete_get = { pointer = "/list", key = "list" }
+export_list = { pointer = "/exports", key = "exports" }
+user_list = { pointer = "/data/users", key = "users" }
+group_list = { pointer = "/groups", key = "groups" }
+group_ordered_list = { pointer = "/groups", key = "groups" }
+group_user_list = { pointer = "/users", key = "users" }
+group_leader_list = { pointer = "/leaders", key = "leaders" }
+
+[pagination.operations]
+list_item_list = { style = "offset_limit", param = "offset", size = "input.limit" }
+
+# >>> libellés
+[services.labels.forms]
+fr = "Formulaires"
+en = "Forms"
+
+[services.labels.data]
+fr = "Saisies"
+en = "Entries"
+
+[services.labels.exports]
+fr = "Exports"
+en = "Exports"
+
+[services.labels.lists]
+fr = "Listes externes"
+en = "External lists"
+
+[services.labels.users]
+fr = "Utilisateurs"
+en = "Users"
+
+[services.labels.groups]
+fr = "Groupes"
+en = "Groups"
+
+[labels_fr]
+export_list = "Lister les modèles d'export d'un formulaire"
+form_data_export_download = "Télécharger l'export d'une saisie"
+form_data_export_pdf_download = "Télécharger l'export d'une saisie en PDF"
+form_data_get = "Lire une saisie"
+form_data_mark_read = "Marquer des saisies comme lues"
+form_data_mark_unread = "Marquer des saisies comme non lues"
+form_data_media_download = "Télécharger une photo d'une saisie"
+form_data_pdf_download = "Télécharger le PDF d'une saisie"
+form_data_picture_download = "Télécharger une image fixe d'une saisie"
+form_data_push = "Envoyer un formulaire prérempli à un utilisateur"
+form_data_search = "Chercher des saisies"
+form_data_unread_list = "Lister les saisies non lues pour une action"
+form_get = "Lire un formulaire"
+form_list = "Lister les formulaires"
+group_create = "Créer un groupe"
+group_delete = "Supprimer un groupe"
+group_get = "Lire un groupe"
+group_leader_add = "Ajouter un responsable à un groupe"
+group_leader_add_many = "Ajouter plusieurs responsables à un groupe"
+group_leader_list = "Lister les responsables d'un groupe"
+group_leader_remove = "Retirer un responsable d'un groupe"
+group_list = "Lister les groupes"
+group_ordered_list = "Lister les groupes ordonnés"
+group_update = "Modifier un groupe"
+group_user_add = "Ajouter un utilisateur à un groupe"
+group_user_add_many = "Ajouter plusieurs utilisateurs à un groupe"
+group_user_list = "Lister les utilisateurs d'un groupe"
+group_user_remove = "Retirer un utilisateur d'un groupe"
+list_complete_get = "Lire une liste sans ses filtres"
+list_definition_get = "Lire la définition d'une liste"
+list_get = "Lire une liste"
+list_item_create = "Créer un élément d'une liste"
+list_item_delete = "Supprimer un élément d'une liste"
+list_item_get = "Lire un élément d'une liste"
+list_item_list = "Lister les éléments d'une liste"
+list_item_update = "Modifier un élément d'une liste"
+list_item_update_many = "Modifier plusieurs éléments d'une liste"
+list_items_replace = "Remplacer tous les éléments d'une liste"
+list_list = "Lister les listes"
+multiple_data_csv_custom_download = "Télécharger plusieurs saisies en CSV personnalisé"
+multiple_data_csv_download = "Télécharger plusieurs saisies en CSV"
+multiple_data_excel_custom_download = "Télécharger plusieurs saisies en Excel personnalisé"
+multiple_data_excel_download = "Télécharger plusieurs saisies en Excel"
+multiple_data_export_pdf_download = "Télécharger l'export de plusieurs saisies en PDF"
+pushed_data_list = "Lister les formulaires reçus"
+user_delete = "Supprimer un utilisateur"
+user_list = "Lister les utilisateurs"
+user_update = "Modifier un utilisateur"
+
+[labels_en]
+export_list = "List export templates of a form"
+form_data_export_download = "Download the export of an entry"
+form_data_export_pdf_download = "Download the export of an entry as PDF"
+form_data_get = "Get a form entry"
+form_data_mark_read = "Mark entries as read"
+form_data_mark_unread = "Mark entries as unread"
+form_data_media_download = "Download a picture of an entry"
+form_data_pdf_download = "Download the PDF of an entry"
+form_data_picture_download = "Download a fixed image of an entry"
+form_data_push = "Push a prefilled form to a user"
+form_data_search = "Search form entries"
+form_data_unread_list = "List entries unread for an action"
+form_get = "Get a form"
+form_list = "List forms"
+group_create = "Create a group"
+group_delete = "Delete a group"
+group_get = "Get a group"
+group_leader_add = "Add a leader to a group"
+group_leader_add_many = "Add several leaders to a group"
+group_leader_list = "List leaders of a group"
+group_leader_remove = "Remove a leader from a group"
+group_list = "List groups"
+group_ordered_list = "List ordered groups"
+group_update = "Update a group"
+group_user_add = "Add a user to a group"
+group_user_add_many = "Add several users to a group"
+group_user_list = "List users of a group"
+group_user_remove = "Remove a user from a group"
+list_complete_get = "Get a list without its filters"
+list_definition_get = "Get the definition of a list"
+list_get = "Get a list"
+list_item_create = "Create a list item"
+list_item_delete = "Delete a list item"
+list_item_get = "Get a list item"
+list_item_list = "List list items"
+list_item_update = "Update a list item"
+list_item_update_many = "Update several list items"
+list_items_replace = "Replace all the items of a list"
+list_list = "List lists"
+multiple_data_csv_custom_download = "Download several entries as custom CSV"
+multiple_data_csv_download = "Download several entries as CSV"
+multiple_data_excel_custom_download = "Download several entries as custom Excel"
+multiple_data_excel_download = "Download several entries as Excel"
+multiple_data_export_pdf_download = "Download the export of several entries as PDF"
+pushed_data_list = "List received forms"
+user_delete = "Delete a user"
+user_list = "List users"
+user_update = "Update a user"
+
+# --- Noms stables : table tenue par generate.py (dernière table du fichier) ---
+[names]
+"DELETE /public/v4/lists/{list_id}/items/{item_id}" = "list_item_delete"
+"DELETE /v3/group/{group_id}" = "group_delete"
+"DELETE /v3/group/{group_id}/leader/{leader_id}" = "group_leader_remove"
+"DELETE /v3/group/{group_id}/user/{user_id}" = "group_user_remove"
+"DELETE /v3/users/{user_id}" = "user_delete"
+"GET /public/v4/lists/{list_id}/definition" = "list_definition_get"
+"GET /public/v4/lists/{list_id}/items" = "list_item_list"
+"GET /public/v4/lists/{list_id}/items/{item_id}" = "list_item_get"
+"GET /v3/forms" = "form_list"
+"GET /v3/forms/push/inbox" = "pushed_data_list"
+"GET /v3/forms/{form_id}" = "form_get"
+"GET /v3/forms/{form_id}/data/unread/{action}/{limit}" = "form_data_unread_list"
+"GET /v3/forms/{form_id}/data/{data_id}" = "form_data_get"
+"GET /v3/forms/{form_id}/data/{data_id}/exports/{export_id}" = "form_data_export_download"
+"GET /v3/forms/{form_id}/data/{data_id}/exports/{export_id}/pdf" = "form_data_export_pdf_download"
+"GET /v3/forms/{form_id}/data/{data_id}/form_pictures/{media_name}" = "form_data_picture_download"
+"GET /v3/forms/{form_id}/data/{data_id}/medias/{media_name}" = "form_data_media_download"
+"GET /v3/forms/{form_id}/data/{data_id}/pdf" = "form_data_pdf_download"
+"GET /v3/forms/{form_id}/exports" = "export_list"
+"GET /v3/group/{group_id}" = "group_get"
+"GET /v3/group/{group_id}/leaders" = "group_leader_list"
+"GET /v3/group/{group_id}/users" = "group_user_list"
+"GET /v3/groups" = "group_list"
+"GET /v3/groups/ordered" = "group_ordered_list"
+"GET /v3/lists" = "list_list"
+"GET /v3/lists/{list_id}" = "list_get"
+"GET /v3/lists/{list_id}/complete" = "list_complete_get"
+"GET /v3/users" = "user_list"
+"PATCH /public/v4/lists/{list_id}/items" = "list_item_update_many"
+"PATCH /public/v4/lists/{list_id}/items/{item_id}" = "list_item_update"
+"POST /public/v4/lists/{list_id}/items" = "list_item_create"
+"POST /v3/forms/{form_id}/data/advanced" = "form_data_search"
+"POST /v3/forms/{form_id}/data/multiple/csv" = "multiple_data_csv_download"
+"POST /v3/forms/{form_id}/data/multiple/csv_custom" = "multiple_data_csv_custom_download"
+"POST /v3/forms/{form_id}/data/multiple/excel" = "multiple_data_excel_download"
+"POST /v3/forms/{form_id}/data/multiple/excel_custom" = "multiple_data_excel_custom_download"
+"POST /v3/forms/{form_id}/markasreadbyaction/{action}" = "form_data_mark_read"
+"POST /v3/forms/{form_id}/markasunreadbyaction/{action}" = "form_data_mark_unread"
+"POST /v3/forms/{form_id}/multiple_data/exports/{export_id}/pdf" = "multiple_data_export_pdf_download"
+"POST /v3/forms/{form_id}/push" = "form_data_push"
+"POST /v3/group" = "group_create"
+"POST /v3/group/{group_id}/leader/{leader_id}" = "group_leader_add"
+"POST /v3/group/{group_id}/leaders" = "group_leader_add_many"
+"POST /v3/group/{group_id}/user/{user_id}" = "group_user_add"
+"POST /v3/group/{group_id}/users" = "group_user_add_many"
+"PUT /v3/group/{group_id}" = "group_update"
+"PUT /v3/lists/{list_id}" = "list_items_replace"
+"PUT /v3/users/{user_id}" = "user_update"

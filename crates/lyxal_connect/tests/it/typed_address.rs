@@ -1,13 +1,13 @@
-//! Connecteurs à l'adresse saisie du lot P1 : portails et logiciels installés chez l'utilisateur
-//! (Opendatasoft, Data Fair, Odoo, PrestaShop, Dolibarr, WordPress, Magento). Un nom permis par
+//! Connecteurs à l'adresse saisie des lots P1 et P5 : portails et logiciels installés chez l'utilisateur
+//! (Opendatasoft, Data Fair, Odoo, PrestaShop, Dolibarr, WordPress, Magento, GitLab). Un nom permis par
 //! les réglages mais résolu vers un réseau interne est refusé sans rien envoyer ; la connexion
 //! d'application de PrestaShop demande son jeton à la boutique saisie. Le mauvais certificat est
 //! essayé dans `lyxal_outbound`, qui fait la poignée de main.
 
 use lyxal_connect::models::{AppCreateParams, ConnectionCreateParams, ConnectionState};
 use lyxal_connect::{
-    ConnectStore, StaticCredentials, DATA_FAIR, DOLIBARR, MAGENTO, ODOO, OPENDATASOFT, PRESTASHOP,
-    WORDPRESS,
+    ConnectStore, StaticCredentials, DATA_FAIR, DOLIBARR, GITLAB, MAGENTO, ODOO, OPENDATASOFT,
+    PRESTASHOP, WORDPRESS,
 };
 use lyxal_surreal::{SurrealValue, ToSql};
 use serde_json::json;
@@ -26,6 +26,7 @@ async fn an_internal_address_receives_nothing() {
         DOLIBARR,
         WORDPRESS,
         MAGENTO,
+        GITLAB,
     ])
     .await;
     run(
@@ -71,6 +72,7 @@ async fn an_internal_address_receives_nothing() {
             json!({ "resource": "invoices" }),
         ),
         ("wordpress", "basic", basic(), "current_user_get", json!({})),
+        ("gitlab", "bearer", bearer(), "user_whoami", json!({})),
         (
             "magento",
             "bearer",

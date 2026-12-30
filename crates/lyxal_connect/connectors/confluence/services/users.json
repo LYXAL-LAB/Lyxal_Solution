@@ -1,0 +1,1771 @@
+{
+  "operations": [
+    {
+      "id": "user_batch_get",
+      "effect": "read",
+      "scopes": [
+        "read:user:confluence"
+      ],
+      "labels": {
+        "fr": "Lire plusieurs personnes",
+        "en": "Create bulk user lookup using ids"
+      },
+      "input": {
+        "fields": {
+          "account_ids": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 250,
+                  "min_length": 1
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "wiki",
+          "api",
+          "v2",
+          "users-bulk"
+        ],
+        "body": {
+          "json": {
+            "accountIds": "input.account_ids"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/results",
+        "key": "users"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "page_watcher_list",
+      "effect": "read",
+      "scopes": [
+        "read:confluence-content.summary"
+      ],
+      "labels": {
+        "fr": "Lister les personnes qui suivent une page",
+        "en": "Get watches for page"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "start": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 0
+                }
+              }
+            ]
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 0
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "wiki",
+          "rest",
+          "api",
+          "content",
+          "input.id",
+          "notification",
+          "child-created"
+        ],
+        "query": {
+          "start": "input.start",
+          "limit": "input.limit"
+        }
+      },
+      "pagination": {
+        "style": "offset_limit",
+        "param": "start"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/results",
+        "key": "watchers"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "content_space_watcher_list",
+      "effect": "read",
+      "scopes": [
+        "read:confluence-content.summary"
+      ],
+      "labels": {
+        "fr": "Lister les personnes qui suivent l'espace d'un contenu",
+        "en": "Get watches for space"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "start": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 0
+                }
+              }
+            ]
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 0
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "wiki",
+          "rest",
+          "api",
+          "content",
+          "input.id",
+          "notification",
+          "created"
+        ],
+        "query": {
+          "start": "input.start",
+          "limit": "input.limit"
+        }
+      },
+      "pagination": {
+        "style": "offset_limit",
+        "param": "start"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/results",
+        "key": "watchers"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "group_list",
+      "effect": "read",
+      "scopes": [
+        "read:confluence-groups"
+      ],
+      "labels": {
+        "fr": "Lister les groupes",
+        "en": "Get groups"
+      },
+      "input": {
+        "fields": {
+          "start": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 0
+                }
+              }
+            ]
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 0
+                }
+              }
+            ]
+          },
+          "access_type": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "user",
+                    "admin",
+                    "site-admin"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "wiki",
+          "rest",
+          "api",
+          "group"
+        ],
+        "query": {
+          "start": "input.start",
+          "limit": "input.limit",
+          "accessType": "input.access_type"
+        }
+      },
+      "pagination": {
+        "style": "offset_limit",
+        "param": "start"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/results",
+        "key": "groups"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "group_create",
+      "effect": "write",
+      "scopes": [
+        "write:confluence-groups"
+      ],
+      "labels": {
+        "fr": "Créer un groupe",
+        "en": "Create new user group"
+      },
+      "input": {
+        "fields": {
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "wiki",
+          "rest",
+          "api",
+          "group"
+        ],
+        "body": {
+          "json": {
+            "name": "input.name"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "group_get",
+      "effect": "read",
+      "scopes": [
+        "read:confluence-groups"
+      ],
+      "labels": {
+        "fr": "Lire un groupe",
+        "en": "Get group"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "wiki",
+          "rest",
+          "api",
+          "group",
+          "by-id"
+        ],
+        "query": {
+          "id": "input.id"
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "group_delete",
+      "effect": "write",
+      "scopes": [
+        "write:confluence-groups"
+      ],
+      "labels": {
+        "fr": "Supprimer un groupe",
+        "en": "Delete user group"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "wiki",
+          "rest",
+          "api",
+          "group",
+          "by-id"
+        ],
+        "query": {
+          "id": "input.id"
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "group_search",
+      "effect": "read",
+      "scopes": [
+        "read:confluence-groups"
+      ],
+      "labels": {
+        "fr": "Rechercher des groupes par leur nom",
+        "en": "Search groups by partial query"
+      },
+      "input": {
+        "fields": {
+          "query": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "start": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 0
+                }
+              }
+            ]
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 0
+                }
+              }
+            ]
+          },
+          "should_return_total_size": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "wiki",
+          "rest",
+          "api",
+          "group",
+          "picker"
+        ],
+        "query": {
+          "query": "input.query",
+          "start": "input.start",
+          "limit": "input.limit",
+          "shouldReturnTotalSize": "input.should_return_total_size"
+        }
+      },
+      "pagination": {
+        "style": "offset_limit",
+        "param": "start"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/results",
+        "key": "groups"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "group_member_add",
+      "effect": "write",
+      "scopes": [
+        "write:confluence-groups"
+      ],
+      "labels": {
+        "fr": "Ajouter une personne à un groupe",
+        "en": "Add member to group by groupId"
+      },
+      "input": {
+        "fields": {
+          "group_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "account_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "wiki",
+          "rest",
+          "api",
+          "group",
+          "userByGroupId"
+        ],
+        "query": {
+          "groupId": "input.group_id"
+        },
+        "body": {
+          "json": {
+            "accountId": "input.account_id"
+          }
+        }
+      },
+      "output": {
+        "format": "any"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "group_member_remove",
+      "effect": "write",
+      "scopes": [
+        "write:confluence-groups"
+      ],
+      "labels": {
+        "fr": "Retirer une personne d'un groupe",
+        "en": "Remove member from group using group id"
+      },
+      "input": {
+        "fields": {
+          "group_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "account_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "key": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "username": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "wiki",
+          "rest",
+          "api",
+          "group",
+          "userByGroupId"
+        ],
+        "query": {
+          "groupId": "input.group_id",
+          "accountId": "input.account_id",
+          "key": "input.key",
+          "username": "input.username"
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "group_member_list",
+      "effect": "read",
+      "scopes": [
+        "read:confluence-groups"
+      ],
+      "labels": {
+        "fr": "Lister les membres d'un groupe",
+        "en": "Get group members"
+      },
+      "input": {
+        "fields": {
+          "group_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "start": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 0
+                }
+              }
+            ]
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 0
+                }
+              }
+            ]
+          },
+          "should_return_total_size": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "expand": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "wiki",
+          "rest",
+          "api",
+          "group",
+          "input.group_id",
+          "membersByGroupId"
+        ],
+        "query": {
+          "start": "input.start",
+          "limit": "input.limit",
+          "shouldReturnTotalSize": "input.should_return_total_size",
+          "expand": "input.expand"
+        }
+      },
+      "pagination": {
+        "style": "offset_limit",
+        "param": "start"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/results",
+        "key": "users",
+        "redact": [
+          "mediaToken",
+          "token"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "space_watcher_list",
+      "effect": "read",
+      "scopes": [
+        "read:watcher:confluence",
+        "read:user:confluence"
+      ],
+      "labels": {
+        "fr": "Lister les personnes qui suivent un espace",
+        "en": "Get space watchers"
+      },
+      "input": {
+        "fields": {
+          "space_key": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "start": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "wiki",
+          "rest",
+          "api",
+          "space",
+          "input.space_key",
+          "watch"
+        ],
+        "query": {
+          "start": "input.start",
+          "limit": "input.limit"
+        }
+      },
+      "pagination": {
+        "style": "offset_limit",
+        "param": "start"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/results",
+        "key": "watchers"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "user_get",
+      "effect": "read",
+      "scopes": [
+        "read:confluence-user"
+      ],
+      "labels": {
+        "fr": "Lire une personne",
+        "en": "Get user"
+      },
+      "input": {
+        "fields": {
+          "account_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "expand": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "wiki",
+          "rest",
+          "api",
+          "user"
+        ],
+        "query": {
+          "accountId": "input.account_id",
+          "expand": "input.expand"
+        }
+      },
+      "output": {
+        "redact": [
+          "mediaToken",
+          "token"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "user_anonymous_get",
+      "effect": "read",
+      "scopes": [
+        "read:confluence-user"
+      ],
+      "labels": {
+        "fr": "Lire la fiche du visiteur anonyme",
+        "en": "Get anonymous user"
+      },
+      "input": {
+        "fields": {
+          "expand": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "wiki",
+          "rest",
+          "api",
+          "user",
+          "anonymous"
+        ],
+        "query": {
+          "expand": "input.expand"
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "user_group_list",
+      "effect": "read",
+      "scopes": [
+        "read:confluence-user"
+      ],
+      "labels": {
+        "fr": "Lister les groupes d'une personne",
+        "en": "Get group memberships for user"
+      },
+      "input": {
+        "fields": {
+          "account_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "start": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 0
+                }
+              }
+            ]
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 0
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "wiki",
+          "rest",
+          "api",
+          "user",
+          "memberof"
+        ],
+        "query": {
+          "accountId": "input.account_id",
+          "start": "input.start",
+          "limit": "input.limit"
+        }
+      },
+      "pagination": {
+        "style": "offset_limit",
+        "param": "start"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/results",
+        "key": "groups"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "content_watch_get",
+      "effect": "read",
+      "scopes": [
+        "read:confluence-content.summary"
+      ],
+      "labels": {
+        "fr": "Savoir si une personne suit un contenu",
+        "en": "Get content watch status"
+      },
+      "input": {
+        "fields": {
+          "content_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "key": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "username": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "account_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "wiki",
+          "rest",
+          "api",
+          "user",
+          "watch",
+          "content",
+          "input.content_id"
+        ],
+        "query": {
+          "key": "input.key",
+          "username": "input.username",
+          "accountId": "input.account_id"
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "content_watch_add",
+      "effect": "write",
+      "scopes": [
+        "write:confluence-content"
+      ],
+      "labels": {
+        "fr": "Suivre un contenu",
+        "en": "Add content watcher"
+      },
+      "input": {
+        "fields": {
+          "content_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "key": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "username": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "account_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "wiki",
+          "rest",
+          "api",
+          "user",
+          "watch",
+          "content",
+          "input.content_id"
+        ],
+        "query": {
+          "key": "input.key",
+          "username": "input.username",
+          "accountId": "input.account_id"
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "content_watch_remove",
+      "effect": "write",
+      "scopes": [
+        "write:confluence-content"
+      ],
+      "labels": {
+        "fr": "Cesser de suivre un contenu",
+        "en": "Remove content watcher"
+      },
+      "input": {
+        "fields": {
+          "content_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "key": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "username": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "account_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "wiki",
+          "rest",
+          "api",
+          "user",
+          "watch",
+          "content",
+          "input.content_id"
+        ],
+        "query": {
+          "key": "input.key",
+          "username": "input.username",
+          "accountId": "input.account_id"
+        },
+        "headers": {
+          "x-atlassian-token": "no-check"
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "label_watch_get",
+      "effect": "read",
+      "scopes": [
+        "read:confluence-content.summary"
+      ],
+      "labels": {
+        "fr": "Savoir si une personne suit une étiquette",
+        "en": "Get label watch status"
+      },
+      "input": {
+        "fields": {
+          "label_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "key": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "username": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "account_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "wiki",
+          "rest",
+          "api",
+          "user",
+          "watch",
+          "label",
+          "input.label_name"
+        ],
+        "query": {
+          "key": "input.key",
+          "username": "input.username",
+          "accountId": "input.account_id"
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "label_watch_add",
+      "effect": "write",
+      "scopes": [
+        "write:confluence-content"
+      ],
+      "labels": {
+        "fr": "Suivre une étiquette",
+        "en": "Add label watcher"
+      },
+      "input": {
+        "fields": {
+          "label_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "key": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "username": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "account_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "wiki",
+          "rest",
+          "api",
+          "user",
+          "watch",
+          "label",
+          "input.label_name"
+        ],
+        "query": {
+          "key": "input.key",
+          "username": "input.username",
+          "accountId": "input.account_id"
+        },
+        "headers": {
+          "x-atlassian-token": "no-check"
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "label_watch_remove",
+      "effect": "write",
+      "scopes": [
+        "write:confluence-content"
+      ],
+      "labels": {
+        "fr": "Cesser de suivre une étiquette",
+        "en": "Remove label watcher"
+      },
+      "input": {
+        "fields": {
+          "label_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "key": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "username": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "account_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "wiki",
+          "rest",
+          "api",
+          "user",
+          "watch",
+          "label",
+          "input.label_name"
+        ],
+        "query": {
+          "key": "input.key",
+          "username": "input.username",
+          "accountId": "input.account_id"
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "space_watch_get",
+      "effect": "read",
+      "scopes": [
+        "read:confluence-content.summary"
+      ],
+      "labels": {
+        "fr": "Savoir si une personne suit un espace",
+        "en": "Get space watch status"
+      },
+      "input": {
+        "fields": {
+          "space_key": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "key": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "username": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "account_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "wiki",
+          "rest",
+          "api",
+          "user",
+          "watch",
+          "space",
+          "input.space_key"
+        ],
+        "query": {
+          "key": "input.key",
+          "username": "input.username",
+          "accountId": "input.account_id"
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "space_watch_add",
+      "effect": "write",
+      "scopes": [
+        "write:confluence-content"
+      ],
+      "labels": {
+        "fr": "Suivre un espace",
+        "en": "Add space watcher"
+      },
+      "input": {
+        "fields": {
+          "space_key": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "key": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "username": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "account_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "wiki",
+          "rest",
+          "api",
+          "user",
+          "watch",
+          "space",
+          "input.space_key"
+        ],
+        "query": {
+          "key": "input.key",
+          "username": "input.username",
+          "accountId": "input.account_id"
+        },
+        "headers": {
+          "x-atlassian-token": "no-check"
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "space_watch_remove",
+      "effect": "write",
+      "scopes": [
+        "write:confluence-content"
+      ],
+      "labels": {
+        "fr": "Cesser de suivre un espace",
+        "en": "Remove space watch"
+      },
+      "input": {
+        "fields": {
+          "space_key": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "key": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "username": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "account_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "wiki",
+          "rest",
+          "api",
+          "user",
+          "watch",
+          "space",
+          "input.space_key"
+        ],
+        "query": {
+          "key": "input.key",
+          "username": "input.username",
+          "accountId": "input.account_id"
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "user_whoami",
+      "effect": "read",
+      "scopes": [
+        "read:confluence-user"
+      ],
+      "labels": {
+        "fr": "Lire la personne connectée (essai de la connexion)",
+        "en": "Get the current user (connection test)"
+      },
+      "input": {
+        "fields": {},
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "wiki",
+          "rest",
+          "api",
+          "user",
+          "current"
+        ]
+      },
+      "functions": {
+        "response": true
+      }
+    }
+  ]
+}

@@ -1,0 +1,191 @@
+{
+  "id": "smartsheet",
+  "version": "0.1.0",
+  "labels": {
+    "name": "connect.smartsheet.name",
+    "description": "connect.smartsheet.description"
+  },
+  "categories": [
+    "productivity"
+  ],
+  "stability": "beta",
+  "documentation": "https://developers.smartsheet.com/api/smartsheet/introduction",
+  "hosts": {
+    "exact": [
+      "api.smartsheet.au",
+      "api.smartsheet.com",
+      "api.smartsheet.eu",
+      "app.smartsheet.au",
+      "app.smartsheet.com",
+      "app.smartsheet.eu"
+    ],
+    "suffixes": []
+  },
+  "base_url": "https://{region.api}/2.0",
+  "address_labels": {
+    "region": {
+      "source": "config",
+      "hosts": {
+        "us": {
+          "api": "api.smartsheet.com",
+          "app": "app.smartsheet.com"
+        },
+        "eu": {
+          "api": "api.smartsheet.eu",
+          "app": "app.smartsheet.eu"
+        },
+        "au": {
+          "api": "api.smartsheet.au",
+          "app": "app.smartsheet.au"
+        }
+      }
+    }
+  },
+  "auth": [
+    {
+      "kind": "bearer",
+      "apply": "bearer"
+    },
+    {
+      "kind": "oauth2_code",
+      "apply": "bearer",
+      "authorize_url": "https://{region.app}/b/authorize",
+      "token_url": "https://{region.api}/2.0/token",
+      "pkce": "none",
+      "client_auth": "client_secret_post",
+      "default_scopes": [
+        "READ_SHEETS"
+      ],
+      "offered_scopes": [
+        "SHARE_SIGHTS"
+      ]
+    }
+  ],
+  "rate_limit": {
+    "level": "connection",
+    "per_second": 5
+  },
+  "test": {
+    "operation": "user_whoami"
+  },
+  "whoami": {
+    "operation": "user_whoami"
+  },
+  "services": [
+    {
+      "id": "sheets",
+      "labels": {
+        "fr": "Feuilles",
+        "en": "Sheets"
+      }
+    },
+    {
+      "id": "rows",
+      "labels": {
+        "fr": "Lignes et cellules",
+        "en": "Rows and cells"
+      }
+    },
+    {
+      "id": "discussions",
+      "labels": {
+        "fr": "Discussions et commentaires",
+        "en": "Discussions and comments"
+      }
+    },
+    {
+      "id": "attachments",
+      "labels": {
+        "fr": "Pièces jointes",
+        "en": "Attachments"
+      }
+    },
+    {
+      "id": "proofs",
+      "labels": {
+        "fr": "Épreuves à valider",
+        "en": "Proofs"
+      }
+    },
+    {
+      "id": "update_requests",
+      "labels": {
+        "fr": "Demandes de mise à jour",
+        "en": "Update requests"
+      }
+    },
+    {
+      "id": "reports",
+      "labels": {
+        "fr": "Rapports",
+        "en": "Reports"
+      }
+    },
+    {
+      "id": "dashboards",
+      "labels": {
+        "fr": "Tableaux de bord",
+        "en": "Dashboards"
+      }
+    },
+    {
+      "id": "folders",
+      "labels": {
+        "fr": "Dossiers et espaces de travail",
+        "en": "Folders and workspaces"
+      }
+    },
+    {
+      "id": "sharing",
+      "labels": {
+        "fr": "Partages",
+        "en": "Sharing"
+      }
+    },
+    {
+      "id": "users",
+      "labels": {
+        "fr": "Personnes et groupes",
+        "en": "Users and groups"
+      }
+    },
+    {
+      "id": "account",
+      "labels": {
+        "fr": "Recherche, favoris et journal",
+        "en": "Search, favorites and events"
+      }
+    }
+  ],
+  "triggers": [
+    {
+      "id": "row_changes",
+      "kind": "polling",
+      "operation": "sheet_row_changes",
+      "dedup": "timestamp",
+      "interval_seconds": 300,
+      "scopes": [
+        "READ_SHEETS"
+      ],
+      "config": {
+        "fields": {
+          "sheet_id": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "labels": {
+        "name": "connect.smartsheet.row_changes"
+      }
+    }
+  ]
+}

@@ -1,0 +1,204 @@
+{
+  "id": "confluence",
+  "version": "0.1.0",
+  "labels": {
+    "name": "connect.confluence.name",
+    "description": "connect.confluence.description"
+  },
+  "categories": [
+    "productivity"
+  ],
+  "stability": "beta",
+  "documentation": "https://developer.atlassian.com/cloud/confluence/rest/v2/intro/",
+  "hosts": {
+    "exact": [
+      "api.atlassian.com",
+      "auth.atlassian.com"
+    ],
+    "suffixes": []
+  },
+  "base_url": "https://api.atlassian.com/ex/confluence/{cloud_id}",
+  "address_labels": {
+    "cloud_id": {
+      "source": "config",
+      "pipeline": [
+        {
+          "rule": "regex",
+          "options": {
+            "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+          }
+        }
+      ]
+    }
+  },
+  "auth": [
+    {
+      "kind": "basic",
+      "apply": "basic"
+    },
+    {
+      "kind": "oauth2_code",
+      "apply": "bearer",
+      "authorize_url": "https://auth.atlassian.com/authorize",
+      "token_url": "https://auth.atlassian.com/oauth/token",
+      "pkce": "none",
+      "client_auth": "client_secret_post",
+      "scope_separator": " ",
+      "default_scopes": [
+        "read:confluence-user",
+        "search:confluence",
+        "read:space:confluence",
+        "read:page:confluence",
+        "write:page:confluence",
+        "read:comment:confluence",
+        "write:comment:confluence",
+        "read:attachment:confluence",
+        "offline_access"
+      ],
+      "authorize_params": {
+        "audience": "api.atlassian.com",
+        "prompt": "consent"
+      }
+    }
+  ],
+  "rate_limit": {
+    "level": "connection",
+    "per_second": 10
+  },
+  "test": {
+    "operation": "user_whoami"
+  },
+  "whoami": {
+    "operation": "user_whoami"
+  },
+  "services": [
+    {
+      "id": "pages",
+      "labels": {
+        "fr": "Pages",
+        "en": "Pages"
+      }
+    },
+    {
+      "id": "blog_posts",
+      "labels": {
+        "fr": "Articles de blog",
+        "en": "Blog posts"
+      }
+    },
+    {
+      "id": "comments",
+      "labels": {
+        "fr": "Commentaires",
+        "en": "Comments"
+      }
+    },
+    {
+      "id": "attachments",
+      "labels": {
+        "fr": "Pièces jointes",
+        "en": "Attachments"
+      }
+    },
+    {
+      "id": "labels",
+      "labels": {
+        "fr": "Étiquettes",
+        "en": "Labels"
+      }
+    },
+    {
+      "id": "versions",
+      "labels": {
+        "fr": "Versions et mentions J’aime",
+        "en": "Versions and likes"
+      }
+    },
+    {
+      "id": "properties",
+      "labels": {
+        "fr": "Propriétés",
+        "en": "Properties"
+      }
+    },
+    {
+      "id": "contents",
+      "labels": {
+        "fr": "Dossiers, tableaux blancs et bases",
+        "en": "Folders, whiteboards and databases"
+      }
+    },
+    {
+      "id": "spaces",
+      "labels": {
+        "fr": "Espaces",
+        "en": "Spaces"
+      }
+    },
+    {
+      "id": "permissions",
+      "labels": {
+        "fr": "Droits sur les pages",
+        "en": "Page permissions"
+      }
+    },
+    {
+      "id": "tasks",
+      "labels": {
+        "fr": "Tâches",
+        "en": "Tasks"
+      }
+    },
+    {
+      "id": "search",
+      "labels": {
+        "fr": "Recherche",
+        "en": "Search"
+      }
+    },
+    {
+      "id": "templates",
+      "labels": {
+        "fr": "Modèles",
+        "en": "Templates"
+      }
+    },
+    {
+      "id": "users",
+      "labels": {
+        "fr": "Personnes et groupes",
+        "en": "People and groups"
+      }
+    }
+  ],
+  "triggers": [
+    {
+      "id": "pages_polled",
+      "kind": "polling",
+      "labels": {
+        "name": "connect.confluence.pages_polled"
+      },
+      "operation": "page_changes",
+      "dedup": "timestamp",
+      "interval_seconds": 300,
+      "scopes": [
+        "read:page:confluence"
+      ],
+      "config": {
+        "fields": {
+          "space_id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9]{1,32}$"
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      }
+    }
+  ]
+}

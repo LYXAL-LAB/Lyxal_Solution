@@ -1,0 +1,112 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "config": {
+    "region": "eu"
+  },
+  "input": {
+    "sheet_id": 2,
+    "page_size": 1
+  },
+  "request": {
+    "method": "GET",
+    "path": "/2.0/sheets/2/updaterequests",
+    "query": {
+      "pageSize": "1"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "pageNumber": 1,
+      "pageSize": 50,
+      "totalPages": 25,
+      "totalCount": 1000,
+      "data": [
+        {
+          "rowIds": [
+            2
+          ],
+          "columnIds": [
+            2
+          ],
+          "includeAttachments": false,
+          "includeDiscussions": false,
+          "layout": false,
+          "ccMe": false,
+          "message": "exemple",
+          "sendTo": [
+            {}
+          ],
+          "subject": "exemple",
+          "id": 2,
+          "createdAt": "exemple",
+          "modifiedAt": "exemple",
+          "schedule": {
+            "type": "ONCE",
+            "dayDescriptors": [],
+            "dayOfMonth": 1,
+            "dayOrdinal": "FIRST",
+            "repeatEvery": 1,
+            "endAt": "exemple",
+            "lastSentAt": "exemple",
+            "nextSendAt": "exemple",
+            "startAt": "exemple"
+          },
+          "sentBy": {
+            "email": "jane.doe@smartsheet.com",
+            "name": "Jane Doe"
+          }
+        }
+      ]
+    }
+  },
+  "output": {
+    "updaterequests": [
+      {
+        "rowIds": [
+          2
+        ],
+        "columnIds": [
+          2
+        ],
+        "includeAttachments": false,
+        "includeDiscussions": false,
+        "layout": false,
+        "ccMe": false,
+        "message": "exemple",
+        "sendTo": [
+          {}
+        ],
+        "subject": "exemple",
+        "id": 2,
+        "createdAt": "exemple",
+        "modifiedAt": "exemple",
+        "schedule": {
+          "type": "ONCE",
+          "dayDescriptors": [],
+          "dayOfMonth": 1,
+          "dayOrdinal": "FIRST",
+          "repeatEvery": 1,
+          "endAt": "exemple",
+          "lastSentAt": "exemple",
+          "nextSendAt": "exemple",
+          "startAt": "exemple"
+        },
+        "sentBy": {
+          "email": "jane.doe@smartsheet.com",
+          "name": "Jane Doe"
+        }
+      }
+    ]
+  },
+  "next": {
+    "page": 2
+  }
+}

@@ -1,0 +1,64 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "config": {
+    "environment": "production"
+  },
+  "input": {},
+  "request": {
+    "method": "GET",
+    "path": "/api/v4/quotes/",
+    "query": {},
+    "headers": {
+      "authorization": "Token jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "count": 1,
+      "next": "https://api.dashdoc.eu/api/v4/page-2",
+      "previous": "exemple",
+      "results": [
+        {
+          "uid": "687cddac-dbd2-11ea-9024-0242ac130006",
+          "document_number": "Q-2026-001",
+          "status": "created",
+          "currency": "BGN",
+          "created": "2026-04-01T12:00:00Z",
+          "expiration_date": "2026-05-01",
+          "customer": {
+            "pk": 928,
+            "name": "GLC",
+            "remote_id": "glc-customer-9"
+          },
+          "total_price_vat_excluded": "20.00"
+        }
+      ]
+    }
+  },
+  "output": {
+    "quotes": [
+      {
+        "uid": "687cddac-dbd2-11ea-9024-0242ac130006",
+        "document_number": "Q-2026-001",
+        "status": "created",
+        "currency": "BGN",
+        "created": "2026-04-01T12:00:00Z",
+        "expiration_date": "2026-05-01",
+        "customer": {
+          "pk": 928,
+          "name": "GLC",
+          "remote_id": "glc-customer-9"
+        },
+        "total_price_vat_excluded": "20.00"
+      }
+    ]
+  },
+  "next": {
+    "url": "https://api.dashdoc.eu/api/v4/page-2"
+  }
+}
