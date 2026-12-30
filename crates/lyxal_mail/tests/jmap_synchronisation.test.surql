@@ -194,14 +194,14 @@ RETURN fn::mail_account_scope({}).data == { account: type::record(fn::essai_id("
 {
     LET $p = (SELECT * FROM ONLY passe:ids);
     LET $counters = fn::mail_mailbox_changes({ since: $p.etats1.mailbox }).data;
-    LET $before = fn::mail_jmap_states({}).data;
+    LET $start = fn::mail_jmap_states({}).data;
     fn::mail_subscription_set({ path: "Archive", subscribed: false });
-    LET $after = fn::mail_jmap_states({}).data;
-    LET $changes = fn::mail_mailbox_changes({ since: $before.mailbox }).data;
+    LET $end = fn::mail_jmap_states({}).data;
+    LET $changes = fn::mail_mailbox_changes({ since: $start.mailbox }).data;
     RETURN $counters.counters_only AND $counters.created == [] AND array::len($counters.updated) == 2
         AND $changes.updated == [<string> record::id(type::record($p.jean_archive))] AND !$changes.counters_only
-        AND $after.mailbox > $before.mailbox AND $after.email == $before.email
-        AND fn::mail_subscription_set({ path: "Inexistant", subscribed: true }).ok AND fn::mail_jmap_states({}).data == $after;
+        AND $end.mailbox > $start.mailbox AND $end.email == $start.email
+        AND fn::mail_subscription_set({ path: "Inexistant", subscribed: true }).ok AND fn::mail_jmap_states({}).data == $end;
 };
 
 -- préparation: \Deleted retiré de m3
@@ -299,10 +299,10 @@ RETURN [{}, { since: -1 }, { since: 1, base: 2 }, { since: 1, limit: 0 }, { sinc
     LET $rows = (SELECT * FROM mail_tombstone);
     DELETE mail_tombstone;
     FOR $row IN $rows { CREATE mail_tombstone CONTENT object::extend($row, { created_at: time::now() - 400d }); };
-    LET $before = record::exists(fn::mail_thread_key(type::record($p.jean), $p.fil4));
+    LET $start = record::exists(fn::mail_thread_key(type::record($p.jean), $p.fil4));
     LET $purged = fn::mail_tombstone_purge({}).data.purged;
     LET $states = fn::essai_etats("jean");
-    RETURN $before AND $purged == array::len($rows) AND !record::exists(fn::mail_thread_key(type::record($p.jean), $p.fil4))
+    RETURN $start AND $purged == array::len($rows) AND !record::exists(fn::mail_thread_key(type::record($p.jean), $p.fil4))
         AND record::exists(fn::mail_thread_key(type::record($p.jean), $p.fil))
         AND fn::mail_email_changes({ account: $p.jean, since: 1 }).error.code == "MAIL_CHANGES_TOO_OLD"
         AND fn::mail_thread_changes({ account: $p.jean, since: 1 }).error.code == "MAIL_CHANGES_TOO_OLD"
