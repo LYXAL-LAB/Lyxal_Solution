@@ -10,7 +10,7 @@
 use crate::config::GroupwareConfig;
 use crate::dav::{DavService, DavSite, ImportWorker};
 use crate::error::GroupwareError;
-use crate::jmap::JmapSite;
+use crate::jmap::{JmapSite, MailParts};
 use crate::modules;
 use crate::net::bind::BoundListener;
 use crate::net::certificates::Certificates;
@@ -294,9 +294,12 @@ fn https_worker(
             name,
             logins,
             budget,
-            host.system.clone(),
-            host.content.clone(),
-            host.search.clone(),
+            MailParts {
+                store: host.system.clone(),
+                content: host.content.clone(),
+                ingest: host.ingest.clone(),
+                search: host.search.clone(),
+            },
         );
         Some(Arc::new(site))
     } else {

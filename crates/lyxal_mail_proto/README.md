@@ -5,7 +5,7 @@ conformité Pigeonhole ; lot 9 réalisé) ; lot 7a réalisé (lecture des rappor
 reçus) ; sous-lot 7b réalisé (syntaxe des politiques MTA-STS) ; sous-lot 7c réalisé (écriture des
 rapports émis, découverte TLS-RPT) ; sous-lot 7f réalisé (paramètre et annonce `REQUIRETLS`) ;
 lot 7 réalisé (conformité : cas de Mox transposés, § « Conformité du lot 7 ») ; lot 11 réalisé
-(moteur d'analyse anti-spam, classifieur, conformité sur corpus) ; sous-lots 12b à 12d réalisés (syntaxe
+(moteur d'analyse anti-spam, classifieur, conformité sur corpus) ; sous-lots 12b à 12e réalisés (syntaxe
 JMAP).** Crate Rust membre du workspace,
 sous licence `AGPL-3.0-only`. Il contient quatorze modules : `mime`, la lecture d'un
 message (lot 4) ; `smtp`, la syntaxe SMTP côté serveur (lot 5, `AUTH` au lot 6) et côté client

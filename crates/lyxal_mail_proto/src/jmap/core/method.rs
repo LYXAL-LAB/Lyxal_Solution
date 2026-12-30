@@ -331,9 +331,10 @@ pub struct SetResponse {
     /// Compte ; absent pour `PushSubscription`.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub account_id: Option<Id>,
-    /// État avant l'appel ; absent pour `PushSubscription`.
+    /// État avant l'appel : `Some(None)` (écrit `null`) s'il est inconnu ; absent pour
+    /// `PushSubscription`.
     #[serde(skip_serializing_if = "Option::is_none")]
-    pub old_state: Option<String>,
+    pub old_state: Option<Option<String>>,
     /// État après l'appel ; absent pour `PushSubscription`.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub new_state: Option<String>,
@@ -861,7 +862,7 @@ mod tests {
         // RFC 8620 §5.7
         let response = SetResponse {
             account_id: Some(id("x")),
-            old_state: Some("10324".into()),
+            old_state: Some(Some("10324".into())),
             new_state: Some("10329".into()),
             created: BTreeMap::from([(id("k15"), json!({"id": "a"}))]),
             updated: BTreeMap::from([(id("b"), Value::Null)]),
@@ -875,6 +876,13 @@ mod tests {
                 "notCreated": null, "notUpdated": null, "notDestroyed": null
             })
         );
+        let unknown = SetResponse {
+            old_state: Some(None),
+            ..SetResponse::default()
+        };
+        let written = serde_json::to_value(&unknown).unwrap();
+        assert_eq!(written.get("oldState"), Some(&Value::Null));
+        assert_eq!(written.get("newState"), None);
     }
 
     #[test]

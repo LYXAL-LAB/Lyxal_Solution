@@ -645,16 +645,17 @@ et [`lyxal_contacts`](../../crates/lyxal_contacts/README.md#import-dun-fichier-v
 Code : `src/net/https.rs`, `src/dav/`, `src/web/` (connexion, corps, réponses longues et mesures,
 communs avec JMAP), `src/login.rs` (connexion commune à tous les protocoles).
 
-## 4 terdecies. JMAP : courrier (sous-lots 12c et 12d de `lyxal_mail`)
+## 4 terdecies. JMAP : courrier (sous-lots 12c à 12e de `lyxal_mail`)
 
-Section `[jmap]`, désactivée par défaut. Lecture, synchronisation et recherche dans une boîte ;
-méthodes : [`lyxal_mail`](../../crates/lyxal_mail/README.md), « JMAP en lecture » et « recherche
-JMAP ». La recherche dans le texte demande l'index du nœud (`[search]`).
+Section `[jmap]`, désactivée par défaut. Lecture, synchronisation, recherche et écriture dans une
+boîte ; méthodes : [`lyxal_mail`](../../crates/lyxal_mail/README.md), « JMAP en lecture »,
+« recherche JMAP » et « JMAP en écriture ». La recherche dans le texte demande l'index du nœud (`[search]`).
 
 | Adresse | Réponse |
 | :--- | :--- |
 | `GET /.well-known/jmap` | objet session |
 | `POST /jmap/api` | réponse aux méthodes |
+| `POST /jmap/upload/<compte>/` | contenu téléversé : identifiant, type et taille |
 | `GET /jmap/download/<compte>/<contenu>/<nom>?type=<type>` | contenu |
 
 * **Écoute** : celle de DAV (§4 duodecies), même contrôle du nom à chaque requête. Le nom peut être
@@ -663,9 +664,14 @@ JMAP ». La recherche dans le texte demande l'index du nœud (`[search]`).
   courrier actif `_jmap._tcp.<domaine>` : `SRV 0 1 443 <host>`.
 * **Connexion** : HTTP Basic, mot de passe d'application au protocole `jmap` et permission
   `mail.mailbox.access`. Mêmes refus, tous identiques, et même contrôle à chaque requête que DAV.
-* **Session** : le compte de courrier de la personne dans l'organisation du mot de passe, en lecture
-  seule ; aucun compte si elle n'en a pas. Les adresses de téléversement et de notification,
-  obligatoires dans une session, répondent `404` jusqu'à leurs sous-lots (12f, 12h).
+* **Session** : le compte de courrier de la personne dans l'organisation du mot de passe ;
+  aucun compte si elle n'en a pas. L'adresse de notification, obligatoire dans une session, répond
+  `404` jusqu'au sous-lot 12h.
+* **Téléversement** : chiffré et rangé en flux, corps limité à 50 000 000 octets (et à la taille d'un
+  message), contrôlé sur la longueur annoncée puis pendant la lecture (`413`) ; 4 à la fois par
+  compte, à part des requêtes (`429`, `maxConcurrentUpload`) ; coupé après 30 s sans octet ou
+  10 minutes ; `507` sans place. Un envoi refusé ou coupé ne laisse ni fiche ni fichier. Le type
+  annoncé est gardé, jamais cru.
 * **Téléchargement** : déchiffré et décodé en flux, longueur annoncée. Un segment altéré coupe la
   réponse, jamais ne la finit ; dès le premier segment, `503`. Un contenu absent ou d'un autre compte
   répond le même `404`. Le contenu vient d'inconnus : toujours une pièce jointe

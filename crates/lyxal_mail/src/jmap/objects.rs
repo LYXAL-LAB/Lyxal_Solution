@@ -51,6 +51,8 @@ pub(super) fn count(value: i64) -> u64 {
 
 /// Dossier tel que JMAP le montre.
 pub(super) fn mailbox(row: JmapMailbox) -> Result<Mailbox, MethodError> {
+    // Un dossier à rôle garde son nom, sa place et son existence
+    let ordinary = row.role.is_none();
     let id = |record| key(record).ok_or_else(|| unreadable("clé d'un dossier"));
     Ok(Mailbox {
         id: id(&row.id)?,
@@ -62,16 +64,16 @@ pub(super) fn mailbox(row: JmapMailbox) -> Result<Mailbox, MethodError> {
         unread_emails: count(row.unread),
         total_threads: count(row.total_threads),
         unread_threads: count(row.unread_threads),
-        // Compte en lecture seule jusqu'au sous-lot 12e
         my_rights: MailboxRights {
             may_read_items: true,
-            may_add_items: false,
-            may_remove_items: false,
-            may_set_seen: false,
-            may_set_keywords: false,
-            may_create_child: false,
-            may_rename: false,
-            may_delete: false,
+            may_add_items: true,
+            may_remove_items: true,
+            may_set_seen: true,
+            may_set_keywords: true,
+            may_create_child: true,
+            may_rename: ordinary,
+            may_delete: ordinary,
+            // Envoi : sous-lot 12f
             may_submit: false,
         },
         is_subscribed: row.subscribed,

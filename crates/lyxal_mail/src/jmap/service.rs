@@ -16,7 +16,7 @@ use lyxal_mail_proto::jmap::core::fields::Fields;
 use lyxal_mail_proto::jmap::core::method::{account_id, CoreMethod};
 use lyxal_mail_proto::jmap::core::pointer::resolve_references;
 pub use lyxal_mail_proto::jmap::core::request::{CoreLimits, Request};
-use lyxal_mail_proto::jmap::core::request::{Invocation, Response};
+use lyxal_mail_proto::jmap::core::request::{CreatedIds, Invocation, Response};
 use lyxal_mail_proto::jmap::core::session::{Account, CoreCapability, Session, CORE};
 use lyxal_mail_proto::jmap::core::types::Id;
 use lyxal_surreal::SurrealPool;
@@ -69,8 +69,32 @@ pub trait JmapScope: Send + Sync {
         &self,
         method: &str,
         arguments: Fields,
-        meter: &mut Meter,
+        call: &mut Call<'_>,
     ) -> Result<Value, MethodError>;
+}
+
+/// Ce qu'une méthode partage avec sa requête.
+pub struct Call<'r> {
+    /// Mémoire de la requête.
+    pub meter: &'r mut Meter,
+    /// Objets créés par la requête, par identifiant de création (`#id`).
+    pub created: &'r mut CreatedIds,
+    /// Une écriture a pu avoir lieu : tout échec de la méthode est un `serverPartialFail`.
+    pub wrote: bool,
+    /// Appel implicite qui suit celui-ci, et sa réponse (`onSuccessDestroyOriginal`, RFC 8620
+    /// §5.4).
+    pub also: Option<(&'static str, Result<Value, MethodError>)>,
+}
+
+impl Call<'_> {
+    /// Échec tel que le client doit le voir après d'éventuelles écritures.
+    pub fn failure(&self, error: MethodError) -> MethodError {
+        if self.wrote {
+            MethodErrorKind::ServerPartialFail.into()
+        } else {
+            error
+        }
+    }
 }
 
 /// Mémoire d'une requête : octets lus, objets des réponses, texte final. Réservée sur le budget
@@ -328,43 +352,42 @@ impl JmapServer {
     ) -> Result<Vec<u8>, MethodError> {
         let using: BTreeSet<String> = request.using.into_iter().collect();
         let mut responses: Vec<Invocation> = Vec::with_capacity(request.method_calls.len());
-        for call in request.method_calls {
-            let Invocation {
-                name,
-                mut arguments,
-                call_id,
-            } = call;
+        let returns_created = request.created_ids.is_some();
+        let mut created = request.created_ids.unwrap_or_default();
+        for Invocation {
+            name,
+            mut arguments,
+            call_id,
+        } in request.method_calls
+        {
             let start = meter.used();
+            let mut call = Call {
+                meter: &mut *meter,
+                created: &mut created,
+                wrote: false,
+                also: None,
+            };
             let result = match resolve_references(&mut arguments, &responses) {
                 Ok(()) => {
-                    let call = self.call(session, &using, &name, arguments, meter);
-                    tokio::time::timeout(METHOD_TIMEOUT, call)
+                    let work = self.call(session, &using, &name, arguments, &mut call);
+                    tokio::time::timeout(METHOD_TIMEOUT, work)
                         .await
                         .unwrap_or_else(|_| Err(MethodErrorKind::ServerUnavailable.into()))
                 }
                 Err(error) => Err(error),
             };
+            let result = result.map_err(|error| call.failure(error));
+            let also = call.also.take().filter(|_| result.is_ok());
             // Il ne reste d'un appel que sa réponse
-            meter.release_to(start);
-            let result = result.and_then(|value| {
-                meter.hold(&value)?;
-                match value {
-                    Value::Object(arguments) => Ok(arguments),
-                    _ => Err(MethodErrorKind::ServerFail.into()),
-                }
-            });
-            responses.push(match result {
-                Ok(arguments) => Invocation {
-                    name,
-                    arguments,
-                    call_id,
-                },
-                Err(error) => Invocation::error(error, call_id),
-            });
+            call.meter.release_to(start);
+            responses.push(answer(&mut call, name, result, call_id.clone()));
+            if let Some((name, result)) = also {
+                responses.push(answer(&mut call, name.to_owned(), result, call_id));
+            }
         }
         let response = Response {
             method_responses: responses,
-            created_ids: request.created_ids,
+            created_ids: returns_created.then_some(created),
             session_state: session.session.state.clone(),
         };
         let text = write_json(&response, meter)?;
@@ -380,12 +403,23 @@ impl JmapServer {
         using: &BTreeSet<String>,
         name: &str,
         arguments: Map<String, Value>,
-        meter: &mut Meter,
+        call: &mut Call<'_>,
     ) -> Result<Value, MethodError> {
-        if CoreMethod::parse(name) == Some(CoreMethod::Echo) && using.contains(CORE) {
+        let core = CoreMethod::parse(name).filter(|_| using.contains(CORE));
+        if core == Some(CoreMethod::Echo) {
             return Ok(Value::Object(arguments));
         }
         let unknown = || MethodError::from(MethodErrorKind::UnknownMethod);
+        if core == Some(CoreMethod::BlobCopy) {
+            // Méthode du cœur : au service qui a ce compte
+            let mut fields = Fields::new(arguments);
+            let account = account_id(&mut fields)?;
+            let mut scopes = session.scopes.iter().map(|(_, scope)| scope);
+            let scope = scopes
+                .find(|scope| *scope.account_id() == account)
+                .ok_or(MethodErrorKind::AccountNotFound)?;
+            return scope.call(name, fields, call).await;
+        }
         // Une méthode dont la capacité n'est pas citée n'existe pas pour cette requête (§3.3)
         let service = self
             .services
@@ -404,7 +438,32 @@ impl JmapServer {
             .iter()
             .find(|(index, scope)| *index == service && *scope.account_id() == account)
             .ok_or(MethodErrorKind::AccountNotFound)?;
-        scope.1.call(name, fields, meter).await
+        scope.1.call(name, fields, call).await
+    }
+}
+
+/// Réponse d'un appel, comptée ; une réponse trop grande devient une erreur.
+fn answer(
+    call: &mut Call<'_>,
+    name: String,
+    result: Result<Value, MethodError>,
+    call_id: String,
+) -> Invocation {
+    let result = result.and_then(|value| {
+        let held = call.meter.hold(&value);
+        held.map_err(|error| call.failure(error))?;
+        match value {
+            Value::Object(arguments) => Ok(arguments),
+            _ => Err(call.failure(MethodErrorKind::ServerFail.into())),
+        }
+    });
+    match result {
+        Ok(arguments) => Invocation {
+            name,
+            arguments,
+            call_id,
+        },
+        Err(error) => Invocation::error(error, call_id),
     }
 }
 
@@ -480,7 +539,7 @@ mod tests {
             Account {
                 name: "compte".into(),
                 is_personal: true,
-                is_read_only: true,
+                is_read_only: false,
                 account_capabilities: BTreeMap::from([(NOTES, json!({}))]),
             }
         }
@@ -488,7 +547,7 @@ mod tests {
             &self,
             method: &str,
             mut arguments: Fields,
-            meter: &mut Meter,
+            call: &mut Call<'_>,
         ) -> Result<Value, MethodError> {
             match method {
                 "Note/list" => Ok(json!({ "ids": ["n1", "n2"] })),
@@ -502,8 +561,22 @@ mod tests {
                     Ok(Value::Null)
                 }
                 "Note/big" => {
-                    meter.take(1 << 20)?;
+                    call.meter.take(1 << 20)?;
                     Ok(json!({ "text": "x".repeat(600_000) }))
+                }
+                "Note/set" => {
+                    let creation = arguments.required("create");
+                    let creation: Id = arguments.arguments(creation)?;
+                    call.wrote = true;
+                    match creation.as_str() {
+                        "slow" => tokio::time::sleep(METHOD_TIMEOUT * 2).await,
+                        "lost" => return Err(MethodErrorKind::ServerUnavailable.into()),
+                        "big" => return Ok(json!("x".repeat(2 << 20))),
+                        _ => {}
+                    }
+                    call.created.insert(creation, self.0.clone());
+                    call.also = Some(("Note/destroy", Ok(json!({ "destroyed": ["o"] }))));
+                    Ok(json!({ "created": 1 }))
                 }
                 _ => Err(MethodErrorKind::ServerFail.into()),
             }
@@ -511,6 +584,11 @@ mod tests {
     }
 
     async fn run(calls: Value, limit: u64) -> Result<Value, MethodError> {
+        let request = json!({ "using": [CORE, NOTES], "methodCalls": calls });
+        Ok(run_request(request, limit).await?["methodResponses"].clone())
+    }
+
+    async fn run_request(request: Value, limit: u64) -> Result<Value, MethodError> {
         let urls = JmapUrls {
             api: "https://h/jmap/api".into(),
             download: String::new(),
@@ -522,8 +600,7 @@ mod tests {
         let session = server.open(user).await?;
         assert_eq!(session.session().username, "compte");
         assert_eq!(session.session().state.len(), 32);
-        let body = json!({ "using": [CORE, NOTES], "methodCalls": calls }).to_string();
-        let request = server.parse(body.as_bytes()).unwrap();
+        let request = server.parse(request.to_string().as_bytes()).unwrap();
         let budget = MemoryBudget::new(64 << 20);
         let mut meter = Meter::new(budget.reservation(MemoryClass::Read, limit));
         let text = server.run(&session, request, &mut meter).await?;
@@ -531,7 +608,39 @@ mod tests {
         assert_eq!(budget.used(), 0);
         let response: Value = serde_json::from_slice(&text).unwrap();
         assert_eq!(response["sessionState"], session.session().state);
-        Ok(response["methodResponses"].clone())
+        Ok(response)
+    }
+
+    #[tokio::test(start_paused = true)]
+    async fn a_failure_after_a_write_is_never_a_plain_failure() {
+        let set =
+            |creation: &str| json!(["Note/set", { "accountId": "a1", "create": creation }, "s"]);
+        let request = json!({
+            "using": [CORE, NOTES], "createdIds": { "k0": "x" },
+            "methodCalls": [set("k1"), set("slow"), set("lost"), set("big"), ["Note/list", { "accountId": "a1" }, "l"]]
+        });
+        let response = run_request(request.clone(), 8 << 20).await.unwrap();
+        let responses = &response["methodResponses"];
+        // La réponse implicite suit celle de son appel, sous le même identifiant
+        assert_eq!(responses[0], json!(["Note/set", { "created": 1 }, "s"]));
+        assert_eq!(
+            responses[1],
+            json!(["Note/destroy", { "destroyed": ["o"] }, "s"])
+        );
+        for index in 2..5 {
+            assert_eq!(
+                responses[index],
+                json!(["error", { "type": "serverPartialFail" }, "s"])
+            );
+        }
+        assert_eq!(responses[5][0], "Note/list");
+        assert_eq!(response["createdIds"], json!({ "k0": "x", "k1": "a1" }));
+        // Rendus seulement à qui les donne
+        let response = run_request(
+            json!({ "using": [NOTES], "methodCalls": [set("k1")] }),
+            1 << 20,
+        );
+        assert_eq!(response.await.unwrap().get("createdIds"), None);
     }
 
     #[tokio::test]
