@@ -1,0 +1,82 @@
+{
+  "connection": "oauth",
+  "scopes": [],
+  "input": {
+    "skip_approval": false,
+    "person": {
+      "id": "12345"
+    },
+    "starts_from": {
+      "date_time": "2022-01-01T00:00:00.000",
+      "type": "FIRST_HALF"
+    },
+    "ends_at": {
+      "date_time": "2022-01-03T00:00:00.000",
+      "type": "SECOND_HALF"
+    },
+    "comment": "A valid comment",
+    "absence_type": {
+      "id": "137a2048-41e9-4d49-9201-e6a032521495"
+    },
+    "substitute": {
+      "id": "54321"
+    }
+  },
+  "request": {
+    "method": "POST",
+    "path": "/v2/absence-periods",
+    "query": {
+      "skip_approval": "false"
+    },
+    "body_json": {
+      "person": {
+        "id": "12345"
+      },
+      "starts_from": {
+        "date_time": "2022-01-01T00:00:00.000",
+        "type": "FIRST_HALF"
+      },
+      "ends_at": {
+        "date_time": "2022-01-03T00:00:00.000",
+        "type": "SECOND_HALF"
+      },
+      "comment": "A valid comment",
+      "absence_type": {
+        "id": "137a2048-41e9-4d49-9201-e6a032521495"
+      },
+      "substitute": {
+        "id": "54321"
+      }
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 201,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "id": "fd19f19d-a272-4ea5-b46a-07ecdfc05be3",
+      "_meta": {
+        "links": {
+          "self": {
+            "href": "https://api.personio.de/v2/absence-periods/fd19f19d-a272-4ea5-b46a-07ecdfc05be3"
+          }
+        }
+      }
+    }
+  },
+  "output": {
+    "id": "fd19f19d-a272-4ea5-b46a-07ecdfc05be3",
+    "_meta": {
+      "links": {
+        "self": {
+          "href": "https://api.personio.de/v2/absence-periods/fd19f19d-a272-4ea5-b46a-07ecdfc05be3"
+        }
+      }
+    }
+  }
+}

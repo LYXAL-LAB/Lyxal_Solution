@@ -1,0 +1,2351 @@
+{
+  "operations": [
+    {
+      "id": "attendance_daily_breakdown_search",
+      "effect": "read",
+      "labels": {
+        "fr": "Rechercher le détail des journées de travail",
+        "en": "Search the daily attendance breakdown"
+      },
+      "input": {
+        "fields": {
+          "fields": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "enum",
+                      "options": {
+                        "allowed": [
+                          "/dailyBreakdown/employeeId",
+                          "/dailyBreakdown/date",
+                          "/dailyBreakdown/hoursWorked",
+                          "/dailyBreakdown/potentialHours",
+                          "/dailyBreakdown/payableHours",
+                          "/dailyBreakdown/regularHours",
+                          "/dailyBreakdown/overtimeHours",
+                          "/dailyBreakdown/doubleOvertimeHours",
+                          "/dailyBreakdown/unpaidBreaks",
+                          "/dailyBreakdown/premiumPayEligibleHours",
+                          "/dailyBreakdown/specialRateEligibleHours",
+                          "/dailyBreakdown/totalOvertimeHours",
+                          "/dailyBreakdown/workedRegularHours",
+                          "/dailyBreakdown/hourTypeHours",
+                          "/dailyBreakdown/penaltyHours",
+                          "/dailyBreakdown/isApproved"
+                        ],
+                        "case_sensitive": true
+                      }
+                    }
+                  ]
+                }
+              }
+            ],
+            "required": true
+          },
+          "filters": {
+            "pipeline": [
+              {
+                "rule": "array_objects",
+                "options": {
+                  "allow_empty_objects": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 3,
+                  "min_length": 3
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "is_object"
+                    },
+                    {
+                      "rule": "object",
+                      "options": {
+                        "schema": {
+                          "fields": {
+                            "fieldId": {
+                              "pipeline": [
+                                {
+                                  "rule": "enum",
+                                  "options": {
+                                    "allowed": [
+                                      "/dailyBreakdown/date",
+                                      "/dailyBreakdown/employeeId"
+                                    ],
+                                    "case_sensitive": true
+                                  }
+                                }
+                              ],
+                              "required": true
+                            },
+                            "operator": {
+                              "pipeline": [
+                                {
+                                  "rule": "enum",
+                                  "options": {
+                                    "allowed": [
+                                      "equals",
+                                      "from",
+                                      "to"
+                                    ],
+                                    "case_sensitive": true
+                                  }
+                                }
+                              ],
+                              "required": true
+                            },
+                            "values": {
+                              "pipeline": [
+                                {
+                                  "rule": "array_of_strings",
+                                  "options": {
+                                    "allow_empty": true
+                                  }
+                                },
+                                {
+                                  "rule": "array_length",
+                                  "options": {
+                                    "max_length": 1000
+                                  }
+                                }
+                              ],
+                              "required": true
+                            }
+                          },
+                          "unknown_keys": "reject"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            ],
+            "required": true
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 1000
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "include_human_readable": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ],
+            "nullable": true
+          },
+          "cursor": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "attendance",
+          "daily-breakdown",
+          "search"
+        ],
+        "body": {
+          "json": {
+            "fields": "input.fields",
+            "filters": "input.filters",
+            "limit": "input.limit",
+            "includeHumanReadable": "input.include_human_readable",
+            "cursor": "input.cursor"
+          }
+        }
+      },
+      "pagination": {
+        "style": "body_cursor",
+        "field": "cursor",
+        "next": "/response_metadata/next_cursor"
+      },
+      "max_pages": 100,
+      "output": {
+        "pointer": "/items",
+        "key": "days"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/key"
+      }
+    },
+    {
+      "id": "attendance_entry_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier les pointages d'un collaborateur",
+        "en": "Update an employee's attendance entries"
+      },
+      "input": {
+        "fields": {
+          "employee_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "items": {
+            "pipeline": [
+              {
+                "rule": "array"
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 100,
+                  "min_length": 1
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "max_serialized_length",
+                      "options": {
+                        "max_length": 65536
+                      }
+                    }
+                  ]
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PATCH",
+        "path": [
+          "attendance",
+          "employees",
+          "input.employee_id",
+          "entries"
+        ],
+        "body": {
+          "json": {
+            "items": "input.items"
+          }
+        }
+      },
+      "output": {
+        "format": "any"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/key"
+      }
+    },
+    {
+      "id": "attendance_clock_in",
+      "effect": "write",
+      "labels": {
+        "fr": "Pointer l'arrivée d'un collaborateur",
+        "en": "Clock in an employee"
+      },
+      "input": {
+        "fields": {
+          "employee_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "clock_in_time": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "entry_type": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "work",
+                    "break"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "project_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "nullable": true
+          },
+          "task_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "nullable": true
+          },
+          "comment": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "reason_code": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "attendance",
+          "employees",
+          "input.employee_id",
+          "entries",
+          "clock-in"
+        ],
+        "body": {
+          "json": {
+            "clockInTime": "input.clock_in_time",
+            "entryType": "input.entry_type",
+            "projectId": "input.project_id",
+            "taskId": "input.task_id",
+            "comment": "input.comment",
+            "reasonCode": "input.reason_code"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/key"
+      }
+    },
+    {
+      "id": "attendance_clock_out",
+      "effect": "write",
+      "labels": {
+        "fr": "Pointer le départ d'un collaborateur",
+        "en": "Clock out an employee"
+      },
+      "input": {
+        "fields": {
+          "employee_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "clock_out_time": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PATCH",
+        "path": [
+          "attendance",
+          "employees",
+          "input.employee_id",
+          "entries",
+          "clock-out"
+        ],
+        "body": {
+          "json": {
+            "clockOutTime": "input.clock_out_time"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/key"
+      }
+    },
+    {
+      "id": "attendance_entry_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Créer des pointages",
+        "en": "Create attendance entries"
+      },
+      "input": {
+        "fields": {
+          "items": {
+            "pipeline": [
+              {
+                "rule": "array"
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 100,
+                  "min_length": 1
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "max_serialized_length",
+                      "options": {
+                        "max_length": 65536
+                      }
+                    }
+                  ]
+                }
+              }
+            ],
+            "required": true
+          },
+          "request_metadata": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "max_serialized_length",
+                "options": {
+                  "max_length": 65536
+                }
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "attendance",
+          "entries"
+        ],
+        "body": {
+          "json": {
+            "items": "input.items",
+            "request_metadata": "input.request_metadata"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/key"
+      }
+    },
+    {
+      "id": "attendance_entry_search",
+      "effect": "read",
+      "labels": {
+        "fr": "Rechercher les pointages",
+        "en": "Search attendance entries"
+      },
+      "input": {
+        "fields": {
+          "fields": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "enum",
+                      "options": {
+                        "allowed": [
+                          "/attendanceEntry/id",
+                          "/attendanceEntry/employeeId",
+                          "/attendanceEntry/clockInDate",
+                          "/attendanceEntry/type",
+                          "/attendanceEntry/clockInTime",
+                          "/attendanceEntry/clockOutDate",
+                          "/attendanceEntry/clockOutTime",
+                          "/attendanceEntry/duration",
+                          "/attendanceEntry/reasonCode",
+                          "/attendanceEntry/notes",
+                          "/attendanceEntry/projectId",
+                          "/attendanceEntry/taskId",
+                          "/attendanceEntry/approvalStatus",
+                          "/attendanceEntry/declineReason"
+                        ],
+                        "case_sensitive": true
+                      }
+                    }
+                  ]
+                }
+              }
+            ],
+            "required": true
+          },
+          "filters": {
+            "pipeline": [
+              {
+                "rule": "array_objects",
+                "options": {
+                  "allow_empty_objects": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "is_object"
+                    },
+                    {
+                      "rule": "object",
+                      "options": {
+                        "schema": {
+                          "fields": {
+                            "fieldId": {
+                              "pipeline": [
+                                {
+                                  "rule": "enum",
+                                  "options": {
+                                    "allowed": [
+                                      "/attendanceEntry/employeeId",
+                                      "/attendanceEntry/clockInDate",
+                                      "/attendanceEntry/projectId",
+                                      "/attendanceEntry/taskId"
+                                    ],
+                                    "case_sensitive": true
+                                  }
+                                }
+                              ],
+                              "required": true
+                            },
+                            "operator": {
+                              "pipeline": [
+                                {
+                                  "rule": "enum",
+                                  "options": {
+                                    "allowed": [
+                                      "equals",
+                                      "from",
+                                      "to"
+                                    ],
+                                    "case_sensitive": true
+                                  }
+                                }
+                              ],
+                              "required": true
+                            },
+                            "values": {
+                              "pipeline": [
+                                {
+                                  "rule": "array_of_strings",
+                                  "options": {
+                                    "allow_empty": true
+                                  }
+                                },
+                                {
+                                  "rule": "array_length",
+                                  "options": {
+                                    "max_length": 1000
+                                  }
+                                }
+                              ],
+                              "required": true
+                            }
+                          },
+                          "unknown_keys": "reject"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            ],
+            "required": true
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 100
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "include_human_readable": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ],
+            "nullable": true
+          },
+          "cursor": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "attendance",
+          "entries",
+          "search"
+        ],
+        "body": {
+          "json": {
+            "fields": "input.fields",
+            "filters": "input.filters",
+            "limit": "input.limit",
+            "includeHumanReadable": "input.include_human_readable",
+            "cursor": "input.cursor"
+          }
+        }
+      },
+      "pagination": {
+        "style": "body_cursor",
+        "field": "cursor",
+        "next": "/response_metadata/next_cursor"
+      },
+      "max_pages": 100,
+      "output": {
+        "pointer": "/items",
+        "key": "entries"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/key"
+      }
+    },
+    {
+      "id": "attendance_entry_delete",
+      "effect": "write",
+      "labels": {
+        "fr": "Supprimer un pointage",
+        "en": "Delete an attendance entry"
+      },
+      "input": {
+        "fields": {
+          "entry_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "attendance",
+          "entries",
+          "input.entry_id"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/key"
+      }
+    },
+    {
+      "id": "attendance_import",
+      "effect": "write",
+      "labels": {
+        "fr": "Importer des temps de travail",
+        "en": "Import attendance data"
+      },
+      "input": {
+        "fields": {
+          "import_method": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "aggregate",
+                    "immediate"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          },
+          "id_type": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "requests": {
+            "pipeline": [
+              {
+                "rule": "array_objects",
+                "options": {
+                  "allow_empty_objects": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "is_object"
+                    },
+                    {
+                      "rule": "object",
+                      "options": {
+                        "schema": {
+                          "fields": {
+                            "id": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ],
+                              "required": true
+                            },
+                            "clockIn": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ],
+                              "nullable": true
+                            },
+                            "clockOut": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ],
+                              "nullable": true
+                            },
+                            "entryType": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ],
+                              "nullable": true
+                            }
+                          },
+                          "unknown_keys": "reject"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            ],
+            "required": true
+          },
+          "date_time_format": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "attendance",
+          "import",
+          "input.import_method"
+        ],
+        "body": {
+          "json": {
+            "idType": "input.id_type",
+            "requests": "input.requests",
+            "dateTimeFormat": "input.date_time_format"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/key"
+      }
+    },
+    {
+      "id": "project_client_metadata_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les champs des clients de projet",
+        "en": "List project client fields"
+      },
+      "input": {
+        "fields": {},
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "attendance",
+          "project-clients",
+          "metadata"
+        ]
+      },
+      "output": {
+        "pointer": "/items",
+        "key": "metadata"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/key"
+      }
+    },
+    {
+      "id": "project_client_search",
+      "effect": "read",
+      "labels": {
+        "fr": "Rechercher les clients de projet",
+        "en": "Search project clients"
+      },
+      "input": {
+        "fields": {
+          "fields": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "enum",
+                      "options": {
+                        "allowed": [
+                          "/projectClient/id",
+                          "/projectClient/name"
+                        ],
+                        "case_sensitive": true
+                      }
+                    }
+                  ]
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "filters": {
+            "pipeline": [
+              {
+                "rule": "array_objects",
+                "options": {
+                  "allow_empty_objects": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "is_object"
+                    },
+                    {
+                      "rule": "object",
+                      "options": {
+                        "schema": {
+                          "fields": {
+                            "fieldId": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ],
+                              "required": true
+                            },
+                            "operator": {
+                              "pipeline": [
+                                {
+                                  "rule": "enum",
+                                  "options": {
+                                    "allowed": [
+                                      "equals",
+                                      "notEqual"
+                                    ],
+                                    "case_sensitive": true
+                                  }
+                                }
+                              ],
+                              "required": true
+                            },
+                            "values": {
+                              "pipeline": [
+                                {
+                                  "rule": "array_of_strings",
+                                  "options": {
+                                    "allow_empty": true
+                                  }
+                                },
+                                {
+                                  "rule": "array_length",
+                                  "options": {
+                                    "max_length": 1000
+                                  }
+                                }
+                              ],
+                              "required": true
+                            }
+                          },
+                          "unknown_keys": "reject"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 0,
+                  "max_value": 1000
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "include_human_readable": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ],
+            "nullable": true
+          },
+          "cursor": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "attendance",
+          "project-clients",
+          "search"
+        ],
+        "body": {
+          "json": {
+            "fields": "input.fields",
+            "filters": "input.filters",
+            "limit": "input.limit",
+            "includeHumanReadable": "input.include_human_readable",
+            "cursor": "input.cursor"
+          }
+        }
+      },
+      "pagination": {
+        "style": "body_cursor",
+        "field": "cursor",
+        "next": "/response_metadata/next_cursor"
+      },
+      "max_pages": 100,
+      "output": {
+        "pointer": "/items",
+        "key": "project_clients"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/key"
+      }
+    },
+    {
+      "id": "project_task_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Créer des tâches de projet",
+        "en": "Create project tasks"
+      },
+      "input": {
+        "fields": {
+          "items": {
+            "pipeline": [
+              {
+                "rule": "array_objects",
+                "options": {
+                  "allow_empty_objects": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 100,
+                  "min_length": 1
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "is_object"
+                    },
+                    {
+                      "rule": "object",
+                      "options": {
+                        "schema": {
+                          "fields": {
+                            "objectType": {
+                              "pipeline": [
+                                {
+                                  "rule": "enum",
+                                  "options": {
+                                    "allowed": [
+                                      "projectTask"
+                                    ],
+                                    "case_sensitive": true
+                                  }
+                                }
+                              ],
+                              "required": true
+                            },
+                            "fields": {
+                              "pipeline": [
+                                {
+                                  "rule": "is_object"
+                                },
+                                {
+                                  "rule": "max_serialized_length",
+                                  "options": {
+                                    "max_length": 65536
+                                  }
+                                }
+                              ],
+                              "required": true
+                            }
+                          },
+                          "unknown_keys": "reject"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "attendance",
+          "project-tasks"
+        ],
+        "body": {
+          "json": {
+            "items": "input.items"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/key"
+      }
+    },
+    {
+      "id": "project_task_metadata_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les champs des tâches de projet",
+        "en": "List project task fields"
+      },
+      "input": {
+        "fields": {},
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "attendance",
+          "project-tasks",
+          "metadata"
+        ]
+      },
+      "output": {
+        "pointer": "/items",
+        "key": "metadata"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/key"
+      }
+    },
+    {
+      "id": "project_task_search",
+      "effect": "read",
+      "labels": {
+        "fr": "Rechercher les tâches de projet",
+        "en": "Search project tasks"
+      },
+      "input": {
+        "fields": {
+          "fields": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "enum",
+                      "options": {
+                        "allowed": [
+                          "/projectTask/id",
+                          "/projectTask/name",
+                          "/projectTask/billable",
+                          "/projectTask/status"
+                        ],
+                        "case_sensitive": true
+                      }
+                    }
+                  ]
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "filters": {
+            "pipeline": [
+              {
+                "rule": "array_objects",
+                "options": {
+                  "allow_empty_objects": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "is_object"
+                    },
+                    {
+                      "rule": "object",
+                      "options": {
+                        "schema": {
+                          "fields": {
+                            "fieldId": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ],
+                              "required": true
+                            },
+                            "operator": {
+                              "pipeline": [
+                                {
+                                  "rule": "enum",
+                                  "options": {
+                                    "allowed": [
+                                      "equals",
+                                      "notEqual"
+                                    ],
+                                    "case_sensitive": true
+                                  }
+                                }
+                              ],
+                              "required": true
+                            },
+                            "values": {
+                              "pipeline": [
+                                {
+                                  "rule": "array_of_strings",
+                                  "options": {
+                                    "allow_empty": true
+                                  }
+                                },
+                                {
+                                  "rule": "array_length",
+                                  "options": {
+                                    "max_length": 1000
+                                  }
+                                }
+                              ],
+                              "required": true
+                            }
+                          },
+                          "unknown_keys": "reject"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 0,
+                  "max_value": 1000
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "include_human_readable": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ],
+            "nullable": true
+          },
+          "cursor": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "attendance",
+          "project-tasks",
+          "search"
+        ],
+        "body": {
+          "json": {
+            "fields": "input.fields",
+            "filters": "input.filters",
+            "limit": "input.limit",
+            "includeHumanReadable": "input.include_human_readable",
+            "cursor": "input.cursor"
+          }
+        }
+      },
+      "pagination": {
+        "style": "body_cursor",
+        "field": "cursor",
+        "next": "/response_metadata/next_cursor"
+      },
+      "max_pages": 100,
+      "output": {
+        "pointer": "/items",
+        "key": "project_tasks"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/key"
+      }
+    },
+    {
+      "id": "project_task_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier une tâche de projet",
+        "en": "Update a project task"
+      },
+      "input": {
+        "fields": {
+          "task_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "items": {
+            "pipeline": [
+              {
+                "rule": "array_objects",
+                "options": {
+                  "allow_empty_objects": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1,
+                  "min_length": 1
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "is_object"
+                    },
+                    {
+                      "rule": "object",
+                      "options": {
+                        "schema": {
+                          "fields": {
+                            "objectType": {
+                              "pipeline": [
+                                {
+                                  "rule": "enum",
+                                  "options": {
+                                    "allowed": [
+                                      "projectTask"
+                                    ],
+                                    "case_sensitive": true
+                                  }
+                                }
+                              ],
+                              "required": true
+                            },
+                            "fields": {
+                              "pipeline": [
+                                {
+                                  "rule": "is_object"
+                                },
+                                {
+                                  "rule": "max_serialized_length",
+                                  "options": {
+                                    "max_length": 65536
+                                  }
+                                }
+                              ],
+                              "required": true
+                            }
+                          },
+                          "unknown_keys": "reject"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PUT",
+        "path": [
+          "attendance",
+          "project-tasks",
+          "input.task_id"
+        ],
+        "body": {
+          "json": {
+            "items": "input.items"
+          }
+        }
+      },
+      "output": {
+        "format": "any"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/key"
+      }
+    },
+    {
+      "id": "project_task_archive",
+      "effect": "write",
+      "labels": {
+        "fr": "Archiver une tâche de projet",
+        "en": "Archive a project task"
+      },
+      "input": {
+        "fields": {
+          "task_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PATCH",
+        "path": [
+          "attendance",
+          "project-tasks",
+          "input.task_id",
+          "archive"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/key"
+      }
+    },
+    {
+      "id": "project_task_restore",
+      "effect": "write",
+      "labels": {
+        "fr": "Restaurer une tâche de projet",
+        "en": "Restore a project task"
+      },
+      "input": {
+        "fields": {
+          "task_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PATCH",
+        "path": [
+          "attendance",
+          "project-tasks",
+          "input.task_id",
+          "restore"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/key"
+      }
+    },
+    {
+      "id": "project_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Créer des projets",
+        "en": "Create projects"
+      },
+      "input": {
+        "fields": {
+          "items": {
+            "pipeline": [
+              {
+                "rule": "array_objects",
+                "options": {
+                  "allow_empty_objects": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 100,
+                  "min_length": 1
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "is_object"
+                    },
+                    {
+                      "rule": "object",
+                      "options": {
+                        "schema": {
+                          "fields": {
+                            "objectType": {
+                              "pipeline": [
+                                {
+                                  "rule": "enum",
+                                  "options": {
+                                    "allowed": [
+                                      "project"
+                                    ],
+                                    "case_sensitive": true
+                                  }
+                                }
+                              ],
+                              "required": true
+                            },
+                            "fields": {
+                              "pipeline": [
+                                {
+                                  "rule": "is_object"
+                                },
+                                {
+                                  "rule": "max_serialized_length",
+                                  "options": {
+                                    "max_length": 65536
+                                  }
+                                }
+                              ],
+                              "required": true
+                            }
+                          },
+                          "unknown_keys": "reject"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "attendance",
+          "projects"
+        ],
+        "body": {
+          "json": {
+            "items": "input.items"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/key"
+      }
+    },
+    {
+      "id": "project_metadata_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les champs des projets",
+        "en": "List project fields"
+      },
+      "input": {
+        "fields": {},
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "attendance",
+          "projects",
+          "metadata"
+        ]
+      },
+      "output": {
+        "pointer": "/items",
+        "key": "metadata"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/key"
+      }
+    },
+    {
+      "id": "project_search",
+      "effect": "read",
+      "labels": {
+        "fr": "Rechercher les projets",
+        "en": "Search projects"
+      },
+      "input": {
+        "fields": {
+          "fields": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "enum",
+                      "options": {
+                        "allowed": [
+                          "/project/id",
+                          "/project/name",
+                          "/project/description",
+                          "/project/billable",
+                          "/project/status",
+                          "/project/clientReference",
+                          "/project/audienceSelector",
+                          "/project/taskIds",
+                          "/project/projectOwners",
+                          "/project/requiresProjectApproval"
+                        ],
+                        "case_sensitive": true
+                      }
+                    }
+                  ]
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "filters": {
+            "pipeline": [
+              {
+                "rule": "array_objects",
+                "options": {
+                  "allow_empty_objects": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "is_object"
+                    },
+                    {
+                      "rule": "object",
+                      "options": {
+                        "schema": {
+                          "fields": {
+                            "fieldId": {
+                              "pipeline": [
+                                {
+                                  "rule": "enum",
+                                  "options": {
+                                    "allowed": [
+                                      "/project/billable",
+                                      "/project/clientReference",
+                                      "/project/id",
+                                      "/project/name",
+                                      "/project/status",
+                                      "/project/requiresProjectApproval"
+                                    ],
+                                    "case_sensitive": true
+                                  }
+                                }
+                              ],
+                              "required": true
+                            },
+                            "operator": {
+                              "pipeline": [
+                                {
+                                  "rule": "enum",
+                                  "options": {
+                                    "allowed": [
+                                      "equals",
+                                      "notEqual"
+                                    ],
+                                    "case_sensitive": true
+                                  }
+                                }
+                              ],
+                              "required": true
+                            },
+                            "values": {
+                              "pipeline": [
+                                {
+                                  "rule": "array_of_strings",
+                                  "options": {
+                                    "allow_empty": true
+                                  }
+                                },
+                                {
+                                  "rule": "array_length",
+                                  "options": {
+                                    "max_length": 1000
+                                  }
+                                }
+                              ],
+                              "required": true
+                            }
+                          },
+                          "unknown_keys": "reject"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 0,
+                  "max_value": 1000
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "include_human_readable": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ],
+            "nullable": true
+          },
+          "cursor": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "attendance",
+          "projects",
+          "search"
+        ],
+        "body": {
+          "json": {
+            "fields": "input.fields",
+            "filters": "input.filters",
+            "limit": "input.limit",
+            "includeHumanReadable": "input.include_human_readable",
+            "cursor": "input.cursor"
+          }
+        }
+      },
+      "pagination": {
+        "style": "body_cursor",
+        "field": "cursor",
+        "next": "/response_metadata/next_cursor"
+      },
+      "max_pages": 100,
+      "output": {
+        "pointer": "/items",
+        "key": "projects"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/key"
+      }
+    },
+    {
+      "id": "project_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier un projet",
+        "en": "Update a project"
+      },
+      "input": {
+        "fields": {
+          "project_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "items": {
+            "pipeline": [
+              {
+                "rule": "array_objects",
+                "options": {
+                  "allow_empty_objects": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1,
+                  "min_length": 1
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "is_object"
+                    },
+                    {
+                      "rule": "object",
+                      "options": {
+                        "schema": {
+                          "fields": {
+                            "objectType": {
+                              "pipeline": [
+                                {
+                                  "rule": "enum",
+                                  "options": {
+                                    "allowed": [
+                                      "project"
+                                    ],
+                                    "case_sensitive": true
+                                  }
+                                }
+                              ],
+                              "required": true
+                            },
+                            "fields": {
+                              "pipeline": [
+                                {
+                                  "rule": "is_object"
+                                },
+                                {
+                                  "rule": "max_serialized_length",
+                                  "options": {
+                                    "max_length": 65536
+                                  }
+                                }
+                              ],
+                              "nullable": true
+                            }
+                          },
+                          "unknown_keys": "reject"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PATCH",
+        "path": [
+          "attendance",
+          "projects",
+          "input.project_id"
+        ],
+        "body": {
+          "json": {
+            "items": "input.items"
+          }
+        }
+      },
+      "output": {
+        "format": "any"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/key"
+      }
+    },
+    {
+      "id": "project_archive",
+      "effect": "write",
+      "labels": {
+        "fr": "Archiver un projet",
+        "en": "Archive a project"
+      },
+      "input": {
+        "fields": {
+          "project_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PATCH",
+        "path": [
+          "attendance",
+          "projects",
+          "input.project_id",
+          "archive"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/key"
+      }
+    },
+    {
+      "id": "project_restore",
+      "effect": "write",
+      "labels": {
+        "fr": "Restaurer un projet",
+        "en": "Restore a project"
+      },
+      "input": {
+        "fields": {
+          "project_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PATCH",
+        "path": [
+          "attendance",
+          "projects",
+          "input.project_id",
+          "restore"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/key"
+      }
+    },
+    {
+      "id": "attendance_summary_search",
+      "effect": "read",
+      "labels": {
+        "fr": "Rechercher les bilans de temps de travail",
+        "en": "Search attendance summaries"
+      },
+      "input": {
+        "fields": {
+          "fields": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "enum",
+                      "options": {
+                        "allowed": [
+                          "/attendanceSummary/employeeId",
+                          "/attendanceSummary/dateRange",
+                          "/attendanceSummary/hoursWorked",
+                          "/attendanceSummary/potentialHours",
+                          "/attendanceSummary/payableHours",
+                          "/attendanceSummary/regularHours",
+                          "/attendanceSummary/overtimeHours",
+                          "/attendanceSummary/doubleOvertimeHours",
+                          "/attendanceSummary/unpaidBreaks",
+                          "/attendanceSummary/premiumPayEligibleHours",
+                          "/attendanceSummary/specialRateEligibleHours",
+                          "/attendanceSummary/totalOvertimeHours",
+                          "/attendanceSummary/offset",
+                          "/attendanceSummary/workedRegularHours",
+                          "/attendanceSummary/hourTypeHours"
+                        ],
+                        "case_sensitive": true
+                      }
+                    }
+                  ]
+                }
+              }
+            ],
+            "required": true
+          },
+          "filters": {
+            "pipeline": [
+              {
+                "rule": "array_objects",
+                "options": {
+                  "allow_empty_objects": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 2,
+                  "min_length": 2
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "is_object"
+                    },
+                    {
+                      "rule": "object",
+                      "options": {
+                        "schema": {
+                          "fields": {
+                            "fieldId": {
+                              "pipeline": [
+                                {
+                                  "rule": "enum",
+                                  "options": {
+                                    "allowed": [
+                                      "/attendanceSummary/dateRange",
+                                      "/attendanceSummary/employeeId"
+                                    ],
+                                    "case_sensitive": true
+                                  }
+                                }
+                              ],
+                              "required": true
+                            },
+                            "operator": {
+                              "pipeline": [
+                                {
+                                  "rule": "enum",
+                                  "options": {
+                                    "allowed": [
+                                      "equals"
+                                    ],
+                                    "case_sensitive": true
+                                  }
+                                }
+                              ],
+                              "required": true
+                            },
+                            "values": {
+                              "pipeline": [
+                                {
+                                  "rule": "array_of_strings",
+                                  "options": {
+                                    "allow_empty": true
+                                  }
+                                },
+                                {
+                                  "rule": "array_length",
+                                  "options": {
+                                    "max_length": 1000
+                                  }
+                                }
+                              ],
+                              "required": true
+                            }
+                          },
+                          "unknown_keys": "reject"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            ],
+            "required": true
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 1000
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "include_human_readable": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ],
+            "nullable": true
+          },
+          "cursor": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "attendance",
+          "summaries",
+          "search"
+        ],
+        "body": {
+          "json": {
+            "fields": "input.fields",
+            "filters": "input.filters",
+            "limit": "input.limit",
+            "includeHumanReadable": "input.include_human_readable",
+            "cursor": "input.cursor"
+          }
+        }
+      },
+      "pagination": {
+        "style": "body_cursor",
+        "field": "cursor",
+        "next": "/response_metadata/next_cursor"
+      },
+      "max_pages": 100,
+      "output": {
+        "pointer": "/items",
+        "key": "summaries"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/key"
+      }
+    }
+  ]
+}

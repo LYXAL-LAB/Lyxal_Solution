@@ -1,0 +1,76 @@
+{
+  "connection": "static",
+  "auth_mode": "basic",
+  "input": {
+    "goal_id": 1,
+    "key_results": [
+      {
+        "keyResultId": 123,
+        "currentValue": 75,
+        "notes": "Completed milestone ahead of schedule"
+      },
+      {
+        "keyResultId": 124,
+        "currentValue": true
+      }
+    ],
+    "comment": "Weekly progress update - great momentum on both metrics"
+  },
+  "request": {
+    "method": "PATCH",
+    "path": "/v1/goals/goals/1/key-results/progress",
+    "query": {},
+    "body_json": {
+      "keyResults": [
+        {
+          "keyResultId": 123,
+          "currentValue": 75,
+          "notes": "Completed milestone ahead of schedule"
+        },
+        {
+          "keyResultId": 124,
+          "currentValue": true
+        }
+      ],
+      "comment": "Weekly progress update - great momentum on both metrics"
+    },
+    "headers": {
+      "authorization": "Basic aWRlbnRpZmlhbnQtZXNzYWk6bW90LWRlLXBhc3NlLWVzc2Fp",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "success": true,
+      "goalId": 456,
+      "updatedKeyResults": [
+        {
+          "keyResultId": 123,
+          "currentValue": 75
+        },
+        {
+          "keyResultId": 124,
+          "currentValue": true
+        }
+      ]
+    }
+  },
+  "output": {
+    "success": true,
+    "goalId": 456,
+    "updatedKeyResults": [
+      {
+        "keyResultId": 123,
+        "currentValue": 75
+      },
+      {
+        "keyResultId": 124,
+        "currentValue": true
+      }
+    ]
+  }
+}

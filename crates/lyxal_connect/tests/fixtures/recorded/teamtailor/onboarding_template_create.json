@@ -1,0 +1,522 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "config": {
+    "region": "eu"
+  },
+  "input": {
+    "name": "Store employee",
+    "items": [
+      {
+        "type": "todo",
+        "value": "Order the uniform",
+        "description": "<p>Ask the new employee for their size.</p>",
+        "assignee-type": "user",
+        "assignee-id": "1",
+        "time-reference": "before-start-date",
+        "number-of-days": 7,
+        "skip-weekend": true,
+        "scheduled-time": 9
+      },
+      {
+        "type": "message",
+        "subject": "Welcome to the team",
+        "body": "<p>We look forward to your first day.</p>",
+        "time-reference": "when-onboarding-starts",
+        "recipient-email-type": "personal-email"
+      },
+      {
+        "type": "form",
+        "name": "About you",
+        "intro-text": "Tell us a little about yourself before your first day.",
+        "time-reference": "after-created-at",
+        "number-of-days": 1,
+        "questions": [
+          {
+            "uuid": "lunch",
+            "type": "choice",
+            "text": "Do you want lunch on your first day?",
+            "is-required": true,
+            "schema": {
+              "multiple": false,
+              "alternatives": [
+                {
+                  "id": "yes",
+                  "title": "Yes"
+                },
+                {
+                  "id": "no",
+                  "title": "No"
+                }
+              ]
+            }
+          },
+          {
+            "uuid": "diet",
+            "type": "text",
+            "text": "Any food allergies?",
+            "is-required": false,
+            "schema": {
+              "show_if": {
+                "ref_uuid": "lunch",
+                "value": "yes"
+              }
+            }
+          }
+        ]
+      },
+      {
+        "type": "document",
+        "file-name": "employee-handbook.pdf",
+        "url": "https://example.com/files/employee-handbook.pdf",
+        "time-reference": "when-onboarding-starts"
+      }
+    ],
+    "videos": [
+      {
+        "video-type": "embed",
+        "video-url": "https://www.youtube.com/watch?v=aqz-KE-bpKQ",
+        "caption": "A day at the store"
+      }
+    ],
+    "division": {
+      "data": {
+        "type": "divisions",
+        "id": "1"
+      }
+    },
+    "accessing_users": {
+      "data": [
+        {
+          "type": "users",
+          "id": "1"
+        }
+      ]
+    },
+    "accessing_teams": {
+      "data": [
+        {
+          "type": "teams",
+          "id": "1"
+        }
+      ]
+    }
+  },
+  "request": {
+    "method": "POST",
+    "path": "/v1/onboarding-templates",
+    "query": {},
+    "body_json": {
+      "data": {
+        "type": "onboarding-templates",
+        "attributes": {
+          "name": "Store employee",
+          "items": [
+            {
+              "type": "todo",
+              "value": "Order the uniform",
+              "description": "<p>Ask the new employee for their size.</p>",
+              "assignee-type": "user",
+              "assignee-id": "1",
+              "time-reference": "before-start-date",
+              "number-of-days": 7,
+              "skip-weekend": true,
+              "scheduled-time": 9
+            },
+            {
+              "type": "message",
+              "subject": "Welcome to the team",
+              "body": "<p>We look forward to your first day.</p>",
+              "time-reference": "when-onboarding-starts",
+              "recipient-email-type": "personal-email"
+            },
+            {
+              "type": "form",
+              "name": "About you",
+              "intro-text": "Tell us a little about yourself before your first day.",
+              "time-reference": "after-created-at",
+              "number-of-days": 1,
+              "questions": [
+                {
+                  "uuid": "lunch",
+                  "type": "choice",
+                  "text": "Do you want lunch on your first day?",
+                  "is-required": true,
+                  "schema": {
+                    "multiple": false,
+                    "alternatives": [
+                      {
+                        "id": "yes",
+                        "title": "Yes"
+                      },
+                      {
+                        "id": "no",
+                        "title": "No"
+                      }
+                    ]
+                  }
+                },
+                {
+                  "uuid": "diet",
+                  "type": "text",
+                  "text": "Any food allergies?",
+                  "is-required": false,
+                  "schema": {
+                    "show_if": {
+                      "ref_uuid": "lunch",
+                      "value": "yes"
+                    }
+                  }
+                }
+              ]
+            },
+            {
+              "type": "document",
+              "file-name": "employee-handbook.pdf",
+              "url": "https://example.com/files/employee-handbook.pdf",
+              "time-reference": "when-onboarding-starts"
+            }
+          ],
+          "videos": [
+            {
+              "video-type": "embed",
+              "video-url": "https://www.youtube.com/watch?v=aqz-KE-bpKQ",
+              "caption": "A day at the store"
+            }
+          ]
+        },
+        "relationships": {
+          "division": {
+            "data": {
+              "type": "divisions",
+              "id": "1"
+            }
+          },
+          "accessing-users": {
+            "data": [
+              {
+                "type": "users",
+                "id": "1"
+              }
+            ]
+          },
+          "accessing-teams": {
+            "data": [
+              {
+                "type": "teams",
+                "id": "1"
+              }
+            ]
+          }
+        }
+      }
+    },
+    "headers": {
+      "authorization": "Token token=jeton-essai",
+      "accept": "application/vnd.api+json",
+      "x-api-version": "20240904",
+      "content-type": "application/vnd.api+json"
+    }
+  },
+  "response": {
+    "status": 201,
+    "headers": {
+      "content-type": "application/vnd.api+json"
+    },
+    "body": {
+      "data": {
+        "id": "2",
+        "type": "onboarding-templates",
+        "links": {
+          "self": "https://api.teamtailor.com/v1/onboarding-templates/2"
+        },
+        "attributes": {
+          "name": "Store employee",
+          "items": [
+            {
+              "id": "6",
+              "type": "todo",
+              "time-reference": "before-start-date",
+              "number-of-days": 7,
+              "skip-weekend": true,
+              "scheduled-time": 9,
+              "assignee-type": "user",
+              "assignee-id": "9",
+              "value": "Order the uniform",
+              "description": "<p>Ask the new employee for their size.</p>"
+            },
+            {
+              "id": "7",
+              "type": "message",
+              "time-reference": "when-onboarding-starts",
+              "number-of-days": null,
+              "skip-weekend": true,
+              "scheduled-time": null,
+              "assignee-type": null,
+              "assignee-id": null,
+              "recipient-email-type": "personal-email",
+              "subject": "Welcome to the team",
+              "body": "<p>We look forward to your first day.</p>"
+            },
+            {
+              "id": "8",
+              "type": "form",
+              "time-reference": "after-created-at",
+              "number-of-days": 1,
+              "skip-weekend": true,
+              "scheduled-time": null,
+              "assignee-type": null,
+              "assignee-id": null,
+              "recipient-email-type": "personal-email",
+              "name": "About you",
+              "intro-text": "Tell us a little about yourself before your first day.",
+              "questions": [
+                {
+                  "id": "3",
+                  "uuid": "lunch",
+                  "type": "choice",
+                  "text": "Do you want lunch on your first day?",
+                  "is-required": true,
+                  "schema": {
+                    "multiple": false,
+                    "alternatives": [
+                      {
+                        "id": "yes",
+                        "title": "Yes"
+                      },
+                      {
+                        "id": "no",
+                        "title": "No"
+                      }
+                    ]
+                  },
+                  "custom-field-id": null
+                },
+                {
+                  "id": "4",
+                  "uuid": "diet",
+                  "type": "text",
+                  "text": "Any food allergies?",
+                  "is-required": false,
+                  "schema": {
+                    "show_if": {
+                      "value": "yes",
+                      "ref_uuid": "lunch"
+                    }
+                  },
+                  "custom-field-id": null
+                }
+              ]
+            },
+            {
+              "id": "9",
+              "type": "document",
+              "time-reference": "when-onboarding-starts",
+              "number-of-days": null,
+              "skip-weekend": true,
+              "scheduled-time": null,
+              "assignee-type": null,
+              "assignee-id": null,
+              "file-name": "employee-handbook.pdf",
+              "url": "jeton-exemple"
+            }
+          ],
+          "videos": [
+            {
+              "id": "2",
+              "video-type": "embed",
+              "video-url": "https://www.youtube.com/watch?v=aqz-KE-bpKQ",
+              "caption": "A day at the store"
+            }
+          ],
+          "created-at": "2026-11-14T15:21:39.870+01:00",
+          "updated-at": "2026-11-14T15:21:39.870+01:00",
+          "main-company-only": false
+        },
+        "relationships": {
+          "division": {
+            "links": {
+              "self": "https://api.teamtailor.com/v1/onboarding-templates/2/relationships/division",
+              "related": "https://api.teamtailor.com/v1/onboarding-templates/2/division"
+            },
+            "data": {
+              "type": "divisions",
+              "id": "7"
+            }
+          },
+          "accessing-users": {
+            "links": {
+              "self": "https://api.teamtailor.com/v1/onboarding-templates/2/relationships/accessing-users",
+              "related": "https://api.teamtailor.com/v1/onboarding-templates/2/accessing-users"
+            },
+            "data": [
+              {
+                "type": "users",
+                "id": "9"
+              }
+            ]
+          },
+          "accessing-teams": {
+            "links": {
+              "self": "https://api.teamtailor.com/v1/onboarding-templates/2/relationships/accessing-teams",
+              "related": "https://api.teamtailor.com/v1/onboarding-templates/2/accessing-teams"
+            },
+            "data": [
+              {
+                "type": "teams",
+                "id": "2"
+              }
+            ]
+          }
+        }
+      }
+    }
+  },
+  "output": {
+    "data": {
+      "id": "2",
+      "type": "onboarding-templates",
+      "links": {
+        "self": "https://api.teamtailor.com/v1/onboarding-templates/2"
+      },
+      "attributes": {
+        "name": "Store employee",
+        "items": [
+          {
+            "id": "6",
+            "type": "todo",
+            "time-reference": "before-start-date",
+            "number-of-days": 7,
+            "skip-weekend": true,
+            "scheduled-time": 9,
+            "assignee-type": "user",
+            "assignee-id": "9",
+            "value": "Order the uniform",
+            "description": "<p>Ask the new employee for their size.</p>"
+          },
+          {
+            "id": "7",
+            "type": "message",
+            "time-reference": "when-onboarding-starts",
+            "number-of-days": null,
+            "skip-weekend": true,
+            "scheduled-time": null,
+            "assignee-type": null,
+            "assignee-id": null,
+            "recipient-email-type": "personal-email",
+            "subject": "Welcome to the team",
+            "body": "<p>We look forward to your first day.</p>"
+          },
+          {
+            "id": "8",
+            "type": "form",
+            "time-reference": "after-created-at",
+            "number-of-days": 1,
+            "skip-weekend": true,
+            "scheduled-time": null,
+            "assignee-type": null,
+            "assignee-id": null,
+            "recipient-email-type": "personal-email",
+            "name": "About you",
+            "intro-text": "Tell us a little about yourself before your first day.",
+            "questions": [
+              {
+                "id": "3",
+                "uuid": "lunch",
+                "type": "choice",
+                "text": "Do you want lunch on your first day?",
+                "is-required": true,
+                "schema": {
+                  "multiple": false,
+                  "alternatives": [
+                    {
+                      "id": "yes",
+                      "title": "Yes"
+                    },
+                    {
+                      "id": "no",
+                      "title": "No"
+                    }
+                  ]
+                },
+                "custom-field-id": null
+              },
+              {
+                "id": "4",
+                "uuid": "diet",
+                "type": "text",
+                "text": "Any food allergies?",
+                "is-required": false,
+                "schema": {
+                  "show_if": {
+                    "value": "yes",
+                    "ref_uuid": "lunch"
+                  }
+                },
+                "custom-field-id": null
+              }
+            ]
+          },
+          {
+            "id": "9",
+            "type": "document",
+            "time-reference": "when-onboarding-starts",
+            "number-of-days": null,
+            "skip-weekend": true,
+            "scheduled-time": null,
+            "assignee-type": null,
+            "assignee-id": null,
+            "file-name": "employee-handbook.pdf"
+          }
+        ],
+        "videos": [
+          {
+            "id": "2",
+            "video-type": "embed",
+            "video-url": "https://www.youtube.com/watch?v=aqz-KE-bpKQ",
+            "caption": "A day at the store"
+          }
+        ],
+        "created-at": "2026-11-14T15:21:39.870+01:00",
+        "updated-at": "2026-11-14T15:21:39.870+01:00",
+        "main-company-only": false
+      },
+      "relationships": {
+        "division": {
+          "links": {
+            "self": "https://api.teamtailor.com/v1/onboarding-templates/2/relationships/division",
+            "related": "https://api.teamtailor.com/v1/onboarding-templates/2/division"
+          },
+          "data": {
+            "type": "divisions",
+            "id": "7"
+          }
+        },
+        "accessing-users": {
+          "links": {
+            "self": "https://api.teamtailor.com/v1/onboarding-templates/2/relationships/accessing-users",
+            "related": "https://api.teamtailor.com/v1/onboarding-templates/2/accessing-users"
+          },
+          "data": [
+            {
+              "type": "users",
+              "id": "9"
+            }
+          ]
+        },
+        "accessing-teams": {
+          "links": {
+            "self": "https://api.teamtailor.com/v1/onboarding-templates/2/relationships/accessing-teams",
+            "related": "https://api.teamtailor.com/v1/onboarding-templates/2/accessing-teams"
+          },
+          "data": [
+            {
+              "type": "teams",
+              "id": "2"
+            }
+          ]
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,124 @@
+{
+  "connection": "static",
+  "auth_mode": "basic",
+  "input": {
+    "fields": [
+      "id",
+      "name",
+      "startDate",
+      "endDate"
+    ],
+    "filters": [],
+    "limit": 50
+  },
+  "request": {
+    "method": "POST",
+    "path": "/v1/goals/goal-cycles/search",
+    "query": {},
+    "body_json": {
+      "fields": [
+        "id",
+        "name",
+        "startDate",
+        "endDate"
+      ],
+      "filters": [],
+      "limit": 50
+    },
+    "headers": {
+      "authorization": "Basic aWRlbnRpZmlhbnQtZXNzYWk6bW90LWRlLXBhc3NlLWVzc2Fp",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "items": [
+        {
+          "objectType": "goalCycle",
+          "fields": {
+            "id": {
+              "value": 456
+            },
+            "name": {
+              "value": "Q1 2025"
+            },
+            "startDate": {
+              "value": "2025-01-01"
+            },
+            "endDate": {
+              "value": "2025-03-31"
+            }
+          }
+        },
+        {
+          "objectType": "goalCycle",
+          "fields": {
+            "id": {
+              "value": 789
+            },
+            "name": {
+              "value": "Q2 2025"
+            },
+            "startDate": {
+              "value": "2025-04-01"
+            },
+            "endDate": {
+              "value": "2025-06-30"
+            }
+          }
+        }
+      ],
+      "responseMetadata": {
+        "totalCount": 2,
+        "pageSize": 50
+      },
+      "nextCursor": "c2",
+      "errors": null
+    }
+  },
+  "output": {
+    "goal_cycles": [
+      {
+        "objectType": "goalCycle",
+        "fields": {
+          "id": {
+            "value": 456
+          },
+          "name": {
+            "value": "Q1 2025"
+          },
+          "startDate": {
+            "value": "2025-01-01"
+          },
+          "endDate": {
+            "value": "2025-03-31"
+          }
+        }
+      },
+      {
+        "objectType": "goalCycle",
+        "fields": {
+          "id": {
+            "value": 789
+          },
+          "name": {
+            "value": "Q2 2025"
+          },
+          "startDate": {
+            "value": "2025-04-01"
+          },
+          "endDate": {
+            "value": "2025-06-30"
+          }
+        }
+      }
+    ]
+  },
+  "next": {
+    "cursor": "c2"
+  }
+}

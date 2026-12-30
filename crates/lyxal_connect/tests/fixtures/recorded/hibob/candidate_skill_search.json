@@ -1,0 +1,61 @@
+{
+  "connection": "static",
+  "auth_mode": "basic",
+  "input": {
+    "fields": [
+      "/candidateSkills/id",
+      "/candidateSkills/skillName",
+      "/candidateSkills/candidateId"
+    ],
+    "filters": [],
+    "limit": 100
+  },
+  "request": {
+    "method": "POST",
+    "path": "/v1/hiring/candidate-skills/search",
+    "query": {},
+    "body_json": {
+      "fields": [
+        "/candidateSkills/id",
+        "/candidateSkills/skillName",
+        "/candidateSkills/candidateId"
+      ],
+      "filters": [],
+      "limit": 100
+    },
+    "headers": {
+      "authorization": "Basic aWRlbnRpZmlhbnQtZXNzYWk6bW90LWRlLXBhc3NlLWVzc2Fp",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "items": [
+        {
+          "/candidateSkills/id": 4001,
+          "/candidateSkills/skillName": "Python",
+          "/candidateSkills/candidateId": 7247347
+        }
+      ],
+      "response_metadata": {
+        "next_cursor": "jeton-exemple"
+      }
+    }
+  },
+  "output": {
+    "skills": [
+      {
+        "/candidateSkills/id": 4001,
+        "/candidateSkills/skillName": "Python",
+        "/candidateSkills/candidateId": 7247347
+      }
+    ]
+  },
+  "next": {
+    "cursor": "jeton-exemple"
+  }
+}

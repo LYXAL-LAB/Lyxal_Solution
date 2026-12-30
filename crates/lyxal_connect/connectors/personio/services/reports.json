@@ -1,0 +1,189 @@
+{
+  "operations": [
+    {
+      "id": "report_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les rapports",
+        "en": "List reports"
+      },
+      "input": {
+        "fields": {
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "cursor": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v2",
+          "reports"
+        ],
+        "query": {
+          "name": "input.name",
+          "cursor": "input.cursor",
+          "limit": "input.limit"
+        }
+      },
+      "pagination": {
+        "style": "next_url",
+        "next": "/_meta/links/next/href"
+      },
+      "max_pages": 100,
+      "output": {
+        "pointer": "/_data",
+        "key": "reports"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/title"
+      }
+    },
+    {
+      "id": "report_attribute_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les attributs de rapport",
+        "en": "List report attributes"
+      },
+      "input": {
+        "fields": {
+          "locale": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v2",
+          "reports",
+          "attributes"
+        ],
+        "query": {
+          "locale": "input.locale"
+        }
+      },
+      "pagination": {
+        "style": "next_url",
+        "next": "/_meta/links/next/href"
+      },
+      "max_pages": 100,
+      "output": {
+        "pointer": "/_data",
+        "key": "attributes"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/title"
+      }
+    },
+    {
+      "id": "report_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire un rapport",
+        "en": "Get a report"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "locale": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "cursor": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v2",
+          "reports",
+          "input.id"
+        ],
+        "query": {
+          "locale": "input.locale",
+          "cursor": "input.cursor",
+          "limit": "input.limit"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/title"
+      }
+    }
+  ]
+}

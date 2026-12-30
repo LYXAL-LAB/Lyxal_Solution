@@ -1,0 +1,62 @@
+{
+  "connection": "oauth",
+  "scopes": [],
+  "input": {
+    "id": "exemple",
+    "cursor": "cur_82sQwR2eZvKilo2duNh219Kw"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/v2/projects/exemple/members",
+    "query": {
+      "cursor": "cur_82sQwR2eZvKilo2duNh219Kw"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "_data": [
+        {
+          "person": {
+            "id": "14"
+          }
+        },
+        {
+          "person": {
+            "id": "15"
+          }
+        }
+      ],
+      "_meta": {
+        "links": {
+          "next": {
+            "href": "https://api.personio.de/page-2"
+          }
+        }
+      }
+    }
+  },
+  "output": {
+    "members": [
+      {
+        "person": {
+          "id": "14"
+        }
+      },
+      {
+        "person": {
+          "id": "15"
+        }
+      }
+    ]
+  },
+  "next": {
+    "url": "https://api.personio.de/page-2"
+  }
+}

@@ -1,0 +1,103 @@
+{
+  "connection": "static",
+  "auth_mode": "basic",
+  "input": {
+    "fields": [
+      "/skill/id",
+      "/skill/name",
+      "/skill/categoryName",
+      "/skill/status",
+      "/skill/source",
+      "/skill/externalId"
+    ],
+    "filters": [
+      {
+        "fieldId": "/skill/source",
+        "operator": "equals",
+        "values": [
+          "sharepoint"
+        ]
+      },
+      {
+        "fieldId": "/skill/status",
+        "operator": "equals",
+        "values": [
+          "active"
+        ]
+      }
+    ],
+    "limit": 100
+  },
+  "request": {
+    "method": "POST",
+    "path": "/v1/skills/search",
+    "query": {},
+    "body_json": {
+      "fields": [
+        "/skill/id",
+        "/skill/name",
+        "/skill/categoryName",
+        "/skill/status",
+        "/skill/source",
+        "/skill/externalId"
+      ],
+      "filters": [
+        {
+          "fieldId": "/skill/source",
+          "operator": "equals",
+          "values": [
+            "sharepoint"
+          ]
+        },
+        {
+          "fieldId": "/skill/status",
+          "operator": "equals",
+          "values": [
+            "active"
+          ]
+        }
+      ],
+      "limit": 100
+    },
+    "headers": {
+      "authorization": "Basic aWRlbnRpZmlhbnQtZXNzYWk6bW90LWRlLXBhc3NlLWVzc2Fp",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "items": [
+        {
+          "/skill/id": 12345,
+          "/skill/name": "Stakeholder Management",
+          "/skill/categoryName": "Leadership",
+          "/skill/status": "active",
+          "/skill/source": "sharepoint",
+          "/skill/externalId": "SP-SKILL-001"
+        }
+      ],
+      "response_metadata": {
+        "next_cursor": "jeton-exemple"
+      }
+    }
+  },
+  "output": {
+    "skills": [
+      {
+        "/skill/id": 12345,
+        "/skill/name": "Stakeholder Management",
+        "/skill/categoryName": "Leadership",
+        "/skill/status": "active",
+        "/skill/source": "sharepoint",
+        "/skill/externalId": "SP-SKILL-001"
+      }
+    ]
+  },
+  "next": {
+    "cursor": "jeton-exemple"
+  }
+}

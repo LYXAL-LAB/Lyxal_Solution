@@ -231,7 +231,7 @@ site de l'éditeur et par recherche ; les autres datent du 2026-12-01.
 | Eurecia | Paie, RH, temps, recrutement | — | https://www.eurecia.com/ | priv | — | — | SIRH |
 | OpenPaye | Paie, RH, temps, recrutement | — | https://www.openpaye.co/ | priv | — | — | paie |
 | HelloWork | Paie, RH, temps, recrutement | — | https://www.hellowork.com/ | priv | — | — | recrutement ; diffusion par partenariat |
-| Welcome to the Jungle (Welcome Kit) | Paie, RH, temps, recrutement | jeton | https://developers.welcomekit.co/ | doc | documentation en pages, jeton sur demande ; aucune description lisible par machine (2026-12-22) | webhooks | ATS |
+| Welcome to the Jungle (Welcome Kit) | Paie, RH, temps, recrutement | jeton | https://developers.welcomekit.co/ | doc | documentation en pages, jeton sur demande (2026-12-30) ; connecteur livré au lot P8 | webhooks | ATS |
 | Malt | Paie, RH, temps, recrutement | — | https://www.malt.fr/ | priv | — | — | pas d'API publique connue |
 | Pappers | Administration, données publiques, entreprises | clé | https://www.pappers.fr/api/documentation | nj | documentation refusée depuis l'environnement (403 le 2026-12-23), aucune description servie sans clé trouvée | — | données légales des entreprises ; reporté au lot C7 ter |
 | Societe.com | Administration, données publiques, entreprises | clé | https://api.societe.com/apisite/documentations/v1/documentation-api.html | doc | référence en une page HTML, aucune description lisible par machine | — | données des entreprises ; reporté au lot C7 ter |
@@ -444,7 +444,7 @@ Cosmos DB (API propres à chaque produit, autres hôtes et autres autorisations)
 | 115 | Libeo | Facturation, devis, facturation électronique | OAuth2 | à vérifier | à vérifier | 0 : — |  | très fort | C4 reporté (documentation injoignable) |
 | 116 | Silae | Paie, RH, temps, recrutement | OAuth2 | à confirmer | — | 0 : — |  | très fort | C5 reporté (documentation derrière une connexion) |
 | 117 | Factorial | Paie, RH, temps, recrutement | OAuth2 / clé/jeton | [OpenAPI 3.1](https://api.factorialhr.com/oas) ✓ (615 op.) | webhooks | 3 : MK NG ZP | 1937 | très fort | C5 (factorial) |
-| 118 | Welcome to the Jungle (Welcome Kit) | Paie, RH, temps, recrutement | jeton | à confirmer | webhooks | 0 : — |  | très fort | C5 reporté (aucune description lisible par machine) |
+| 118 | Welcome to the Jungle (Welcome Kit) | Paie, RH, temps, recrutement | jeton | à confirmer | webhooks | 0 : — |  | très fort | lot P8 livré (welcome_to_the_jungle : 33 opérations) |
 | 119 | Combo (ex-Snapshift) | Paie, RH, temps, recrutement | clé | à vérifier | à vérifier | 0 : — |  | très fort | C5 reporté (aucune description publique) |
 | 120 | Edenred (Ticket Restaurant) | Paie, RH, temps, recrutement | OAuth2 | à vérifier | à vérifier | 0 : — |  | très fort | C5 reporté (description servie à un compte) |
 | 121 | Expensya | Comptabilité, trésorerie, dépenses | OAuth2 | à vérifier | à vérifier | 0 : — |  | très fort | C5 reporté (aucune description publique) |
@@ -662,7 +662,7 @@ Cosmos DB (API propres à chaque produit, autres hôtes et autres autorisations)
 | 333 | Wistia | Messagerie, chat, visio | clé/jeton | — | décl. AP 2, PD 4 | 5 : AP MK NG PD ZP | 688 | fort | C15 |
 | 334 | Mollie | Paiement, encaissement | OAuth2 / clé/jeton | — | sans signature (relire l'objet) | 5 : AP MK NG PD ZP | 693 | fort | lot P3 livré (mollie : 155 opérations) |
 | 335 | Mautic | Marketing, e-mailing, SMS | OAuth2 / clé/jeton / personnalisée | — | décl. N8, AP 4, PD 3 | 5 : AP MK N8 PD ZP | 886 | fort | C16 |
-| 336 | Workable | Paie, RH, temps, recrutement | OAuth2 / clé/jeton | — | décl. N8, AP 2 | 5 : AP MK N8 NG ZP | 837 | fort | C16 |
+| 336 | Workable | Paie, RH, temps, recrutement | OAuth2 / clé/jeton | — | décl. N8, AP 2 | 5 : AP MK N8 NG ZP | 837 | fort | lot P8 livré (workable : 102 opérations) |
 | 337 | Canny | Support client | clé/jeton | — | décl. AP 4, PD 3 | 5 : AP MK NG PD ZP | 1001 | fort | C16 |
 | 338 | Tapfiliate | Commerce en ligne, caisse, places de marché | clé/jeton | — | décl. PD 3 | 5 : AP MK N8 PD ZP | 1082 | fort | C16 |
 | 339 | Readwise | Bureautique, notes, tableurs, bases | clé/jeton | — | décl. AP 1, PD 2 | 5 : AP MK NG PD ZP | 1076 | fort | C16 |
@@ -760,7 +760,7 @@ Cosmos DB (API propres à chaque produit, autres hôtes et autres autorisations)
 | 431 | HeyReach | Marketing, e-mailing, SMS | clé/jeton | — | — | 4 : MK NG PD ZP | 480 | fort | C20 |
 | 432 | 2Chat | Commerce en ligne, caisse, places de marché | clé/jeton | — | décl. PD 3 | 4 : MK NG PD ZP | 529 | fort | C20 |
 | 433 | Formstack Documents | Fichiers, documents, GED | Basic | — | décl. PD 1 | 4 : MK NG PD ZP | 535 | fort | C20 |
-| 434 | Personio | Paie, RH, temps, recrutement | OAuth2 client_credentials | [APIs.guru : personio.de:authentication](https://api.apis.guru/v2/specs/personio.de/authentication/1.0/openapi.json) | décl. PD 1 | 4 : MK NG PD ZP | 552 | fort | C20 |
+| 434 | Personio | Paie, RH, temps, recrutement | OAuth2 client_credentials | [APIs.guru : personio.de:authentication](https://api.apis.guru/v2/specs/personio.de/authentication/1.0/openapi.json) | décl. PD 1 | 4 : MK NG PD ZP | 552 | fort | lot P8 livré (personio : 69 opérations) |
 | 435 | Basin | Formulaires, sondages | clé/jeton | — | décl. PD 1 | 4 : MK NG PD ZP | 528 | fort | C21 |
 | 436 | Bluesky | Messagerie, chat, visio | personnalisée | — | décl. AP 6, PD 3 | 4 : AP MK PD ZP | 633 | fort | C21 |
 | 437 | Lemon Squeezy | Commerce en ligne, caisse, places de marché | clé/jeton | — | décl. AP 16, PD 3 | 4 : AP MK PD ZP | 569 | fort | C21 |
@@ -1040,7 +1040,7 @@ Cosmos DB (API propres à chaque produit, autres hôtes et autres autorisations)
 | 711 | Simpro | Projets, tâches, temps | OAuth2 | — | — | 3 : MK NG ZP | 372 | moyen | C39 |
 | 712 | Grain | Messagerie, chat, visio | OAuth2 / clé/jeton | — | décl. PD 9 | 3 : NG PD ZP | 454 | moyen | C39 |
 | 713 | Process Street | Bureautique, notes, tableurs, bases | — | — | décl. PD 3 | 3 : MK PD ZP | 403 | moyen | C39 |
-| 714 | Recruitee | Paie, RH, temps, recrutement | clé/jeton | — | décl. PD 1 | 3 : NG PD ZP | 426 | moyen | C39 |
+| 714 | Recruitee | Paie, RH, temps, recrutement | clé/jeton | — | décl. PD 1 | 3 : NG PD ZP | 426 | moyen | lot P8 livré (recruitee : 227 opérations) |
 | 715 | Loops | Marketing, e-mailing, SMS | clé/jeton | — | — | 3 : AP MK ZP | 395 | moyen | C39 |
 | 716 | Workiz | Agenda, rendez-vous, réservation | — | — | décl. PD 2 | 3 : MK PD ZP | 418 | moyen | C39 |
 | 717 | Bonjoro | Support client | personnalisée | — | — | 3 : AP MK ZP | 404 | moyen | C39 |
@@ -1060,7 +1060,7 @@ Cosmos DB (API propres à chaque produit, autres hôtes et autres autorisations)
 | 731 | Outgrow | CRM, ventes, prospection | — | — | décl. PD 1 | 3 : MK PD ZP | 494 | moyen | C40 |
 | 732 | Better Stack | Analytique, BI | clé/jeton | — | — | 3 : NG PD ZP | 517 | moyen | C40 |
 | 733 | thanks.io | Marketing, e-mailing, SMS | — | — | décl. PD 3 | 3 : MK PD ZP | 620 | moyen | C40 |
-| 734 | Hibob | Paie, RH, temps, recrutement | OAuth2 | — | — | 3 : MK NG ZP | 496 | moyen | C40 |
+| 734 | Hibob | Paie, RH, temps, recrutement | OAuth2 | — | — | 3 : MK NG ZP | 496 | moyen | lot P8 livré (hibob : 202 opérations) |
 | 735 | SMSAPI | Téléphonie, SMS, centre d'appels | — | — | — | 3 : MK PD ZP | 551 | moyen | C41 |
 | 736 | Vitally | CRM, ventes, prospection | — | — | décl. PD 1 | 3 : MK PD ZP | 533 | moyen | C41 |
 | 737 | OnePageCRM | CRM, ventes, prospection | — | — | décl. PD 2 | 3 : MK PD ZP | 604 | moyen | C41 |
@@ -1117,7 +1117,7 @@ Cosmos DB (API propres à chaque produit, autres hôtes et autres autorisations)
 | 788 | SurveySparrow | Formulaires, sondages | — | — | décl. PD 4 | 3 : MK PD ZP | 957 | moyen | C44 |
 | 789 | Wachete | Fichiers, documents, GED | — | — | décl. PD 1 | 3 : MK PD ZP | 917 | moyen | C44 |
 | 790 | BaseLinker | Commerce en ligne, caisse, places de marché | clé/jeton | — | décl. PD 2 | 3 : NG PD ZP | 977 | moyen | C44 |
-| 791 | Teamtailor | Paie, RH, temps, recrutement | clé/jeton | — | — | 3 : MK NG ZP | 895 | moyen | C44 |
+| 791 | Teamtailor | Paie, RH, temps, recrutement | clé/jeton | — | — | 3 : MK NG ZP | 895 | moyen | lot P8 livré (teamtailor : 197 opérations) |
 | 792 | Creatomate | Messagerie, chat, visio | clé/jeton | — | — | 3 : MK NG ZP | 907 | moyen | C44 |
 | 793 | Moonclerk | Paiement, encaissement | clé/jeton | — | décl. AP 5 | 3 : AP PD ZP | 909 | moyen | C44 |
 | 794 | Big Cartel | Commerce en ligne, caisse, places de marché | — | — | décl. PD 2 | 3 : MK PD ZP | 924 | moyen | C44 |

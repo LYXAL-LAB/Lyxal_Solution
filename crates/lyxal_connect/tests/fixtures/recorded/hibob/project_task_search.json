@@ -1,0 +1,119 @@
+{
+  "connection": "static",
+  "auth_mode": "basic",
+  "input": {
+    "fields": [
+      "/projectTask/id",
+      "/projectTask/name",
+      "/projectTask/billable"
+    ],
+    "filters": [],
+    "include_human_readable": true
+  },
+  "request": {
+    "method": "POST",
+    "path": "/v1/attendance/project-tasks/search",
+    "query": {},
+    "body_json": {
+      "fields": [
+        "/projectTask/id",
+        "/projectTask/name",
+        "/projectTask/billable"
+      ],
+      "filters": [],
+      "includeHumanReadable": true
+    },
+    "headers": {
+      "authorization": "Basic aWRlbnRpZmlhbnQtZXNzYWk6bW90LWRlLXBhc3NlLWVzc2Fp",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "items": [
+        {
+          "objectType": "projectTask",
+          "fields": {
+            "/projectTask/id": {
+              "value": 123,
+              "humanReadable": "123"
+            },
+            "/projectTask/name": {
+              "value": "Frontend Development",
+              "humanReadable": "Frontend Development"
+            },
+            "/projectTask/billable": {
+              "value": true,
+              "humanReadable": "Yes"
+            }
+          }
+        },
+        {
+          "objectType": "projectTask",
+          "fields": {
+            "/projectTask/id": {
+              "value": 456,
+              "humanReadable": "456"
+            },
+            "/projectTask/name": {
+              "value": "Backend API",
+              "humanReadable": "Backend API"
+            },
+            "/projectTask/billable": {
+              "value": true,
+              "humanReadable": "Yes"
+            }
+          }
+        }
+      ],
+      "response_metadata": {
+        "next_cursor": "c2"
+      }
+    }
+  },
+  "output": {
+    "project_tasks": [
+      {
+        "objectType": "projectTask",
+        "fields": {
+          "/projectTask/id": {
+            "value": 123,
+            "humanReadable": "123"
+          },
+          "/projectTask/name": {
+            "value": "Frontend Development",
+            "humanReadable": "Frontend Development"
+          },
+          "/projectTask/billable": {
+            "value": true,
+            "humanReadable": "Yes"
+          }
+        }
+      },
+      {
+        "objectType": "projectTask",
+        "fields": {
+          "/projectTask/id": {
+            "value": 456,
+            "humanReadable": "456"
+          },
+          "/projectTask/name": {
+            "value": "Backend API",
+            "humanReadable": "Backend API"
+          },
+          "/projectTask/billable": {
+            "value": true,
+            "humanReadable": "Yes"
+          }
+        }
+      }
+    ]
+  },
+  "next": {
+    "cursor": "c2"
+  }
+}

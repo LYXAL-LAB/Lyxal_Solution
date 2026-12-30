@@ -1,0 +1,97 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "config": {
+    "region": "eu"
+  },
+  "input": {
+    "id": "<insert your company uuid>",
+    "body": "<h2>Privacy policy</h2><p>Acme Corp processes your personal data when you apply for a job or join our talent community.</p>",
+    "privacy_contact": {
+      "data": {
+        "type": "users",
+        "id": "1"
+      }
+    }
+  },
+  "request": {
+    "method": "PATCH",
+    "path": "/v1/privacy-policy",
+    "query": {},
+    "body_json": {
+      "data": {
+        "type": "privacy-policies",
+        "attributes": {
+          "body": "<h2>Privacy policy</h2><p>Acme Corp processes your personal data when you apply for a job or join our talent community.</p>"
+        },
+        "relationships": {
+          "privacy-contact": {
+            "data": {
+              "type": "users",
+              "id": "1"
+            }
+          }
+        },
+        "id": "<insert your company uuid>"
+      }
+    },
+    "headers": {
+      "authorization": "Token token=jeton-essai",
+      "accept": "application/vnd.api+json",
+      "x-api-version": "20240904",
+      "content-type": "application/vnd.api+json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/vnd.api+json"
+    },
+    "body": {
+      "data": {
+        "id": "ZSotAEKuuBM",
+        "type": "privacy-policies",
+        "links": {
+          "self": "https://api.teamtailor.com/v1/privacy-policy"
+        },
+        "attributes": {
+          "body": "<h2>Privacy policy</h2><p>Acme Corp processes your personal data when you apply for a job or join our talent community.</p>",
+          "default-body": "<h1>Privacy policy for the Acme Corp employer branding and recruitment</h1> <p>Date of publication: 07-06-2024</p> …",
+          "custom": true,
+          "locale": "en"
+        },
+        "relationships": {
+          "privacy-contact": {
+            "data": {
+              "type": "users",
+              "id": "3"
+            }
+          }
+        }
+      }
+    }
+  },
+  "output": {
+    "data": {
+      "id": "ZSotAEKuuBM",
+      "type": "privacy-policies",
+      "links": {
+        "self": "https://api.teamtailor.com/v1/privacy-policy"
+      },
+      "attributes": {
+        "body": "<h2>Privacy policy</h2><p>Acme Corp processes your personal data when you apply for a job or join our talent community.</p>",
+        "default-body": "<h1>Privacy policy for the Acme Corp employer branding and recruitment</h1> <p>Date of publication: 07-06-2024</p> …",
+        "custom": true,
+        "locale": "en"
+      },
+      "relationships": {
+        "privacy-contact": {
+          "data": {
+            "type": "users",
+            "id": "3"
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,285 @@
+{
+  "operations": [
+    {
+      "id": "document_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les documents",
+        "en": "List documents"
+      },
+      "input": {
+        "fields": {
+          "owner_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "category_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "created_at_gte": {
+            "pipeline": [
+              {
+                "rule": "date_string"
+              }
+            ]
+          },
+          "created_at_lt": {
+            "pipeline": [
+              {
+                "rule": "date_string"
+              }
+            ]
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 200
+                }
+              }
+            ]
+          },
+          "cursor": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v2",
+          "document-management",
+          "documents"
+        ],
+        "query": {
+          "owner_id": "input.owner_id",
+          "category_id": "input.category_id",
+          "created_at.gte": "input.created_at_gte",
+          "created_at.lt": "input.created_at_lt",
+          "limit": "input.limit",
+          "cursor": "input.cursor"
+        }
+      },
+      "pagination": {
+        "style": "next_url",
+        "next": "/_meta/links/next/href"
+      },
+      "max_pages": 100,
+      "output": {
+        "pointer": "/_data",
+        "key": "documents"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/title"
+      }
+    },
+    {
+      "id": "document_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier les informations d'un document",
+        "en": "Update a document's metadata"
+      },
+      "input": {
+        "fields": {
+          "document_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "date": {
+            "pipeline": [
+              {
+                "rule": "date_string"
+              }
+            ]
+          },
+          "comment": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "category": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "id": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PATCH",
+        "path": [
+          "v2",
+          "document-management",
+          "documents",
+          "input.document_id"
+        ],
+        "body": {
+          "json": {
+            "name": "input.name",
+            "date": "input.date",
+            "comment": "input.comment",
+            "category": "input.category"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/title"
+      }
+    },
+    {
+      "id": "document_delete",
+      "effect": "write",
+      "labels": {
+        "fr": "Supprimer un document",
+        "en": "Delete a document"
+      },
+      "input": {
+        "fields": {
+          "document_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "v2",
+          "document-management",
+          "documents",
+          "input.document_id"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/title"
+      }
+    },
+    {
+      "id": "document_download",
+      "effect": "read",
+      "labels": {
+        "fr": "Télécharger un document",
+        "en": "Download a document"
+      },
+      "input": {
+        "fields": {
+          "document_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v2",
+          "document-management",
+          "documents",
+          "input.document_id",
+          "download"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/title"
+      }
+    }
+  ]
+}

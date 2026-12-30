@@ -522,6 +522,18 @@ pub const WEDOF: EmbeddedPackage = embedded!("wedof");
 pub const DENDREO: EmbeddedPackage = embedded!("dendreo");
 /// Connecteur Moodle (plateforme d'enseignement, adresse saisie, lot P7).
 pub const MOODLE: EmbeddedPackage = embedded!("moodle");
+/// Connecteur Welcome to the Jungle (recrutement, Welcome Kit, lot P8).
+pub const WELCOME_TO_THE_JUNGLE: EmbeddedPackage = embedded!("welcome_to_the_jungle");
+/// Connecteur Teamtailor (recrutement et marque employeur, lot P8).
+pub const TEAMTAILOR: EmbeddedPackage = embedded!("teamtailor");
+/// Connecteur Personio (dossiers du personnel, absences et recrutement, lot P8).
+pub const PERSONIO: EmbeddedPackage = embedded!("personio");
+/// Connecteur Hibob (dossiers du personnel et absences, lot P8).
+pub const HIBOB: EmbeddedPackage = embedded!("hibob");
+/// Connecteur Recruitee (recrutement, lot P8).
+pub const RECRUITEE: EmbeddedPackage = embedded!("recruitee");
+/// Connecteur Workable (recrutement et dossiers du personnel, lot P8).
+pub const WORKABLE: EmbeddedPackage = embedded!("workable");
 
 /// Paquets enregistrés par la release. Les connecteurs d'essai [`TEST_ECHO`], [`TEST_SHOP`],
 /// [`TEST_REGION`], [`TEST_AUTH`], [`TEST_OPENAPI`], [`TEST_GRAPHQL`], [`TEST_DISCOVERY`] et [`TEST_STONE`] n'en
@@ -690,6 +702,12 @@ pub const RELEASE_CONNECTORS: &[EmbeddedPackage] = &[
     WEDOF,
     DENDREO,
     MOODLE,
+    WELCOME_TO_THE_JUNGLE,
+    TEAMTAILOR,
+    PERSONIO,
+    HIBOB,
+    RECRUITEE,
+    WORKABLE,
 ];
 
 /// Paquets de la release désignés par `ids` (réglage `connect.packages` de l'hôte, réservé aux

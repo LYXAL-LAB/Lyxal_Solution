@@ -5573,7 +5573,7 @@ moyen d'authentification, aucune dépendance nouveaux ; ni le format de paquet, 
 `lyxal_core`, ni `lyxal_crypto` ne changent ; aucun compte créé, aucune API appelée avec des identifiants.
 
 **Pour reprendre.** Fait : les cinq connecteurs, leurs essais et les documents. Reste : la validation des décisions,
-Digiforma (un compte est nécessaire pour lire son schéma), les essais réels. La suite est le lot P8.
+Digiforma (un compte est nécessaire pour lire son schéma), les essais réels. La suite est le lot P8 (§17.53).
 
 Bilan : `learning360` (148 opérations), `edusign` (240), `wedof` (228), `dendreo` (85) et `moodle` (55), soit 756, un cas
 enregistré par opération au moins. Catalogue : 171 connecteurs dont 8 d'essai, 26 304 opérations déclarées.
@@ -5800,6 +5800,73 @@ le catalogue reste « en cours », la sonde passe à « dégradé », l'activati
 toujours ; annonce et tâche écrites dans la même transaction, pour ne jamais annoncer sans lancer.
 
 **Validation CTO.** Points 1 à 7 et conditions a à g : obtenue le 2026-12-30 (délégation).
+
+### 17.53. Lot P8 : Welcome to the Jungle, Teamtailor, Personio, Hibob, Recruitee et Workable (fait) — décisions hors plan à valider par le CTO
+
+Ce qui existe est décrit par le `README.md` (« Connecteurs du lot P8 », « Décisions prises au lot P8 »),
+`CONNECTORS.md` (§13, §14) et `ROADMAP.md` (« Compléments du lot P8 »). Aucune table, aucun code d'erreur, aucun
+moyen d'authentification, aucune dépendance nouveaux ; ni le format de paquet, ni le générateur, ni le Rust d'exécution, ni
+`lyxal_core`, ni `lyxal_crypto` ne changent ; aucun compte créé, aucune API appelée avec des identifiants.
+
+**Pour reprendre.** Fait : les six connecteurs, leurs essais et les documents. Reste : la validation des décisions et les
+essais réels. La suite est le lot P9 (hôtellerie et location saisonnière).
+
+Bilan : `welcome_to_the_jungle` (33 opérations), `teamtailor` (197), `personio` (69), `hibob` (202), `recruitee` (227) et
+`workable` (102), soit 830, un cas enregistré par opération au moins. Catalogue : 177 connecteurs dont 8 d'essai, 27 134
+opérations déclarées.
+
+Décisions hors plan, **à valider par le CTO** :
+
+1. **Descriptions converties** : Teamtailor (collection publique), Recruitee (une page) et Welcome to the Jungle (pages en texte)
+   n'ont pas d'OpenAPI. La description vient de leur documentation, sans ajout ; elle n'est pas recopiée dans le dépôt.
+2. **Personio** : API v2 seule. L'abonnement aux webhooks se crée hors du connecteur, car il reçoit un jeton et rend un
+   secret ; il est à confirmer aux essais réels.
+3. **Hibob** : webhooks signés en HMAC-SHA512, non offerts. Interrogation des demandes de congé à la place.
+   **À décider** : admettre HMAC-SHA512 en vérification dans `lyxal_crypto`.
+4. **Workable** : webhooks non signés selon la documentation, non offerts. Interrogation des candidats.
+5. **Recruitee** : groupes du recrutement seuls ; 48 opérations laissées de côté, chacune avec sa raison.
+6. **Welcome to the Jungle** : un abonnement suit une offre, l'API ne listant les candidats que par offre.
+7. **Données personnelles** : un événement d'interrogation ne porte ni nom, ni adresse, ni motif d'absence.
+
+**Fonctions du Core réutilisées** : règles des catalogues pour toutes les entrées ; `fn::validation_required_string` et
+`fn::validation_regex` dans les fonctions propres. Aucune manquante nouvelle.
+
+| Fonction nouvelle (`$p: object`, pure, interne au connecteur) | Rôle |
+| :--- | :--- |
+| `fn::connect_op_teamtailor_v0_company_whoami_*` | essai et « qui suis-je » : identifiant et nom de l'entreprise |
+| `fn::connect_op_teamtailor_v0_job_application_changes_*`, `_workable_v0_candidate_changes_*`, `_welcome_to_the_jungle_v0_candidate_changes_*`, `_hibob_v0_time_off_request_changes_*` | interrogation : requête depuis le curseur, éléments réduits, nouveau curseur |
+| `fn::connect_op_<id>_v0_error` (les quatre mêmes) | erreur du service en code `CONNECT_*`, sans son texte |
+
+**Comparaison avec des projets ouverts** : README, même section.
+
+**Signalé, rien d'écrit** :
+
+* **`lyxal_crypto`** : HMAC-SHA512 en vérification (Hibob) ;
+* **format** : plusieurs signatures dans un même en-tête (Personio pendant une rotation) ; curseur imbriqué dans le corps
+  (`pagination.cursor`, Hibob) ;
+* **cas déjà livrés** : 146 cas de `jira` (lot P5) ont pour corps de réponse un texte JSON au lieu d'un objet ; l'exemple de
+  l'éditeur est écrit ainsi. Ils passent, mais prouvent moins : à corriger dans le générateur ;
+* **`lyxal_core`** : aucun besoin.
+
+**Risques** : données très personnelles, à n'ouvrir qu'aux rôles RH du client ; une requête par seconde chez Workable et
+Hibob, donc de longues listes sont lentes ; Personio et Hibob rendent moins de champs quand un droit manque, sans erreur ; une
+date sans fuseau chez Hibob est lue en UTC, et la relecture d'un jour couvre l'écart.
+
+**Possibilités SurrealDB évaluées.**
+
+| Possibilité | Choix |
+| :--- | :--- |
+| Relations, vecteurs, séquences, vues, `LIVE`, `CHANGEFEED` | Non retenues : fonctions pures sur une requête ou une réponse, aucune donnée nouvelle |
+| Plein texte | Utilisé tel quel : les opérations nouvelles entrent dans l'index du catalogue |
+| Tables, index, événements, permissions, accès, transactions | Inchangés : paquets, curseurs et boîte d'arrivée passent par les tables existantes |
+| Objets imbriqués | Lus en entrée par les règles du Core ; sorties réduites par les fonctions d'interrogation |
+
+**Essais.** Un fichier SurrealQL par connecteur ; cas rejoués (`recorded_cases_lot_p8`).
+
+**Checklist.** Architecture : tout reste dans `lyxal_connect`. SurrealQL : fonctions pures à `COMMENT`, sous la
+liste blanche. Rust : constantes des paquets et listes d'essais. Erreurs : codes existants, aucun message du
+fournisseur recopié. Événements, cryptographie : inchangés. Zéro dette : versions neuves en `0.1.0`. Validation CTO :
+**à obtenir**.
 
 
 ## Annexe A — Décisions L1 à L32 en vigueur

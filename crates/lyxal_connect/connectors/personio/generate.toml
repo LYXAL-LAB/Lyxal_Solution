@@ -1,0 +1,361 @@
+# Réglages du générateur (scripts/connect/generate.py) du connecteur personio (lot P8 ; plan §17.53).
+# API publique de Personio, version 2 : collaborateurs, contrats, absences, temps de travail,
+# projets, rémunérations, documents, organisation, recrutement, rapports et webhooks.
+#
+# Personio ne publie pas de description complète de la version 2 : chaque page de la référence
+# (https://developer.personio.de/llms.txt, pages .md) porte le bloc OpenAPI de son opération. Blocs
+# réunis en un fichier (renvois entre pages résolus, composants de même nom et de contenu
+# différent renommés, offres du recrutement classées sous « Recruiting Jobs »), sans licence : non
+# recopiés dans le dépôt. La version 1 (jeton propre, /v1/auth) n'est pas reprise.
+#   python3 -I scripts/connect/generate.py crates/lyxal_connect/connectors/personio --spec <fichier>
+
+[connector]
+id = "personio"
+version = "0.1.0"
+stability = "beta"
+categories = ["hr"]
+documentation = "https://developer.personio.de/reference/introduction"
+base_url = "https://api.personio.de"
+max_pages = 100
+
+[source]
+url = "https://developer.personio.de/llms.txt"
+license = "aucune : non recopiée dans le dépôt (empreinte dans coverage.md, pages lues le 2026-12-30), lue pour les noms, chemins et schémas"
+
+# Intégration personnalisée (« Marketplace > Intégrations connectées ») : identifiant et secret
+# d'API, connexion d'application client_credentials ; jeton stable pendant 24 heures
+[auth]
+entries = [
+    { kind = "oauth2_client_credentials", apply = "bearer", token_url = "https://api.personio.de/v2/auth/token", client_auth = "client_secret_post" },
+]
+
+# Débit propre à chaque adresse (5 à 30 requêtes par seconde), partagé par les intégrations de
+# l'entreprise : le plus bas des débits écrits par la documentation
+[rate_limit]
+per_second = 5
+level = "connection"
+
+# Essai : entités juridiques de l'entreprise (droit de lecture à donner à l'intégration). L'API ne
+# dit pas à quelle entreprise appartient le jeton : pas de « qui suis-je »
+[test]
+operation = "legal_entity_list"
+
+[errors]
+style = "json_pointer"
+code = "/errors/0/title"
+
+# Listes { _data, _meta } : adresse complète de la page suivante dans _meta.links.next.href
+[pagination.default]
+style = "next_url"
+next = "/_meta/links/next/href"
+
+[writes]
+sensitive = ["compensation_create", "employment_update"]
+
+[inputs]
+comma_lists = true
+
+[cases.replace]
+"jen.doe@personio.de" = "personne@exemple.test"
+"john.smith@company.com" = "personne@exemple.test"
+"peter.lustig@future.de" = "personne@exemple.test"
+"test@future.de" = "personne@exemple.test"
+
+[cases.input.document_update]
+category = { id = "321" }
+
+[exclude]
+"POST /v2/auth/token" = "demande de jeton : faite par la connexion"
+"POST /v2/auth/revoke" = "reçoit un jeton : un secret ne passe jamais par une opération déclarée"
+"POST /v2/webhooks" = "reçoit le jeton et les en-têtes d'authentification de l'abonnement (token, custom_headers) et peut rendre son secret de signature : abonnement créé hors du connecteur"
+"PATCH /v2/webhooks/{id}" = "reçoit le jeton et les en-têtes d'authentification de l'abonnement (token, custom_headers) : abonnement modifié hors du connecteur"
+"POST /v2/webhooks/{id}/signing-secret" = "rend le secret de signature d'un webhook : un secret ne passe jamais par une opération déclarée"
+"POST /v2/recruiting/applications/documents" = "envoi multipart d'un fichier : non repris"
+
+# Abonnement aux webhooks : jeton, en-têtes d'authentification et adresse de rappel (elle peut
+# porter des identifiants)
+[secrets.operations]
+webhook_get = ["token", "custom_headers", "url"]
+webhook_list = ["token", "custom_headers", "url"]
+
+[services]
+default = "people"
+
+[services.map]
+"Absence Periods" = "absences"
+"Absence Periods Breakdowns" = "absences"
+"Absence Types" = "absences"
+"Holidays" = "absences"
+"Attendances" = "attendances"
+"Projects" = "projects"
+"Project Members" = "projects"
+"Compensations" = "compensations"
+"Salary Bands" = "compensations"
+"Document Management" = "documents"
+"Legal Entities" = "organization"
+"Workplaces" = "organization"
+"Org Units" = "organization"
+"Cost Centers" = "organization"
+"Jobs" = "organization"
+"Persons" = "people"
+"Employments" = "people"
+"Applications" = "recruiting"
+"Candidates" = "recruiting"
+"Categories" = "recruiting"
+"Recruiting Jobs" = "recruiting"
+"Reports" = "reports"
+"Webhooks" = "webhooks"
+
+[services.labels.absences]
+fr = "Absences et jours fériés"
+en = "Absences and holidays"
+
+[services.labels.attendances]
+fr = "Temps de travail"
+en = "Attendance"
+
+[services.labels.projects]
+fr = "Projets"
+en = "Projects"
+
+[services.labels.compensations]
+fr = "Rémunérations"
+en = "Compensations"
+
+[services.labels.documents]
+fr = "Documents"
+en = "Documents"
+
+[services.labels.organization]
+fr = "Entités, sites, équipes et métiers"
+en = "Entities, workplaces, teams and jobs"
+
+[services.labels.people]
+fr = "Collaborateurs et contrats"
+en = "People and employments"
+
+[services.labels.recruiting]
+fr = "Recrutement"
+en = "Recruiting"
+
+[services.labels.reports]
+fr = "Rapports"
+en = "Reports"
+
+[services.labels.webhooks]
+fr = "Webhooks"
+en = "Webhooks"
+
+[labels_fr]
+absence_period_breakdown_list = "Lister les jours d'une absence"
+absence_period_create = "Créer une absence"
+absence_period_delete = "Supprimer une absence"
+absence_period_get = "Lire une absence"
+absence_period_list = "Lister les absences"
+absence_period_update = "Modifier une absence"
+absence_type_get = "Lire un type d'absence"
+absence_type_list = "Lister les types d'absence"
+application_create = "Créer une candidature"
+application_get = "Lire une candidature"
+application_list = "Lister les candidatures"
+application_stage_transition_list = "Lister les changements d'étape d'une candidature"
+attendance_period_create = "Créer une période de travail"
+attendance_period_delete = "Supprimer une période de travail"
+attendance_period_get = "Lire une période de travail"
+attendance_period_list = "Lister les périodes de travail"
+attendance_period_update = "Modifier une période de travail"
+candidate_get = "Lire un candidat"
+candidate_list = "Lister les candidats"
+compensation_create = "Créer une rémunération"
+compensation_list = "Lister les rémunérations"
+compensation_type_create = "Créer un type de rémunération"
+compensation_type_list = "Lister les types de rémunération"
+cost_center_list = "Lister les centres de coûts"
+document_delete = "Supprimer un document"
+document_download = "Télécharger un document"
+document_list = "Lister les documents"
+document_update = "Modifier les informations d'un document"
+employment_get = "Lire un contrat de travail"
+employment_list = "Lister les contrats d'un collaborateur"
+employment_update = "Modifier un contrat de travail"
+holiday_list = "Lister les jours fériés des collaborateurs"
+job_get = "Lire un métier"
+job_list = "Lister les métiers"
+legal_entity_get = "Lire une entité juridique"
+legal_entity_list = "Lister les entités juridiques"
+org_unit_get = "Lire une unité d'organisation"
+org_unit_list = "Lister les services et équipes"
+person_create = "Créer un collaborateur"
+person_delete = "Supprimer un collaborateur"
+person_get = "Lire un collaborateur"
+person_list = "Lister les collaborateurs"
+person_update = "Modifier un collaborateur"
+project_create = "Créer un projet"
+project_delete = "Supprimer un projet"
+project_get = "Lire un projet"
+project_list = "Lister les projets"
+project_member_add = "Ajouter des membres à un projet"
+project_member_list = "Lister les membres d'un projet"
+project_member_remove = "Retirer des membres d'un projet"
+project_update = "Modifier un projet"
+recruiting_category_get = "Lire une catégorie d'offre"
+recruiting_category_list = "Lister les catégories d'offre"
+recruiting_job_get = "Lire une offre d'emploi"
+recruiting_job_list = "Lister les offres d'emploi"
+report_attribute_list = "Lister les attributs de rapport"
+report_get = "Lire un rapport"
+report_list = "Lister les rapports"
+salary_band_get = "Lire une fourchette de salaire"
+salary_band_list = "Lister les fourchettes de salaire"
+webhook_activity_list = "Lister les remises d'un webhook"
+webhook_delete = "Supprimer un webhook"
+webhook_event_list = "Lister les événements d'un webhook"
+webhook_get = "Lire un webhook"
+webhook_list = "Lister les webhooks"
+webhook_ping_send = "Envoyer un événement d'essai « ping »"
+webhook_redeliver = "Renvoyer les événements d'un webhook"
+webhook_test_event_send = "Envoyer un événement d'essai à contenu choisi"
+workplace_list = "Lister les lieux de travail"
+
+[labels_en]
+absence_period_breakdown_list = "List the days of an absence period"
+absence_period_create = "Create an absence period"
+absence_period_delete = "Delete an absence period"
+absence_period_get = "Get an absence period"
+absence_period_list = "List absence periods"
+absence_period_update = "Update an absence period"
+absence_type_get = "Get an absence type"
+absence_type_list = "List absence types"
+application_create = "Create an application"
+application_get = "Get an application"
+application_list = "List applications"
+application_stage_transition_list = "List the stage transitions of an application"
+attendance_period_create = "Create an attendance period"
+attendance_period_delete = "Delete an attendance period"
+attendance_period_get = "Get an attendance period"
+attendance_period_list = "List attendance periods"
+attendance_period_update = "Update an attendance period"
+candidate_get = "Get a candidate"
+candidate_list = "List candidates"
+compensation_create = "Create a compensation"
+compensation_list = "List compensations"
+compensation_type_create = "Create a compensation type"
+compensation_type_list = "List compensation types"
+cost_center_list = "List cost centers"
+document_delete = "Delete a document"
+document_download = "Download a document"
+document_list = "List documents"
+document_update = "Update a document's metadata"
+employment_get = "Get an employment"
+employment_list = "List the employments of a person"
+employment_update = "Update an employment"
+holiday_list = "List the holidays of persons"
+job_get = "Get a job"
+job_list = "List jobs"
+legal_entity_get = "Get a legal entity"
+legal_entity_list = "List legal entities"
+org_unit_get = "Get an org unit"
+org_unit_list = "List org units"
+person_create = "Create a person"
+person_delete = "Delete a person"
+person_get = "Get a person"
+person_list = "List persons"
+person_update = "Update a person"
+project_create = "Create a project"
+project_delete = "Delete a project"
+project_get = "Get a project"
+project_list = "List projects"
+project_member_add = "Add members to a project"
+project_member_list = "List the members of a project"
+project_member_remove = "Remove members from a project"
+project_update = "Update a project"
+recruiting_category_get = "Get a job category"
+recruiting_category_list = "List job categories"
+recruiting_job_get = "Get a recruiting job"
+recruiting_job_list = "List recruiting jobs"
+report_attribute_list = "List report attributes"
+report_get = "Get a report"
+report_list = "List reports"
+salary_band_get = "Get a salary band"
+salary_band_list = "List salary bands"
+webhook_activity_list = "List the delivery activity of a webhook"
+webhook_delete = "Delete a webhook"
+webhook_event_list = "List the events of a webhook"
+webhook_get = "Get a webhook"
+webhook_list = "List webhooks"
+webhook_ping_send = "Send a ping event"
+webhook_redeliver = "Redeliver the events of a webhook"
+webhook_test_event_send = "Send a test event with a custom payload"
+workplace_list = "List workplaces"
+
+# --- Noms stables : table tenue par generate.py (dernière table du fichier) ---
+[names]
+"DELETE /v2/absence-periods/{id}" = "absence_period_delete"
+"DELETE /v2/attendance-periods/{id}" = "attendance_period_delete"
+"DELETE /v2/document-management/documents/{document_id}" = "document_delete"
+"DELETE /v2/persons/{person_id}" = "person_delete"
+"DELETE /v2/projects/{id}" = "project_delete"
+"DELETE /v2/projects/{id}/members" = "project_member_remove"
+"DELETE /v2/webhooks/{id}" = "webhook_delete"
+"GET /v2/absence-periods" = "absence_period_list"
+"GET /v2/absence-periods/{id}" = "absence_period_get"
+"GET /v2/absence-periods/{id}/breakdowns" = "absence_period_breakdown_list"
+"GET /v2/absence-types" = "absence_type_list"
+"GET /v2/absence-types/{id}" = "absence_type_get"
+"GET /v2/attendance-periods" = "attendance_period_list"
+"GET /v2/attendance-periods/{id}" = "attendance_period_get"
+"GET /v2/compensations" = "compensation_list"
+"GET /v2/compensations/types" = "compensation_type_list"
+"GET /v2/cost-centers" = "cost_center_list"
+"GET /v2/document-management/documents" = "document_list"
+"GET /v2/document-management/documents/{document_id}/download" = "document_download"
+"GET /v2/holidays" = "holiday_list"
+"GET /v2/jobs" = "job_list"
+"GET /v2/jobs/{id}" = "job_get"
+"GET /v2/legal-entities" = "legal_entity_list"
+"GET /v2/legal-entities/{id}" = "legal_entity_get"
+"GET /v2/org-units" = "org_unit_list"
+"GET /v2/org-units/{id}" = "org_unit_get"
+"GET /v2/persons" = "person_list"
+"GET /v2/persons/{id}" = "person_get"
+"GET /v2/persons/{person_id}/employments" = "employment_list"
+"GET /v2/persons/{person_id}/employments/{id}" = "employment_get"
+"GET /v2/projects" = "project_list"
+"GET /v2/projects/{id}" = "project_get"
+"GET /v2/projects/{id}/members" = "project_member_list"
+"GET /v2/recruiting/applications" = "application_list"
+"GET /v2/recruiting/applications/{id}" = "application_get"
+"GET /v2/recruiting/applications/{id}/stage-transitions" = "application_stage_transition_list"
+"GET /v2/recruiting/candidates" = "candidate_list"
+"GET /v2/recruiting/candidates/{id}" = "candidate_get"
+"GET /v2/recruiting/categories" = "recruiting_category_list"
+"GET /v2/recruiting/categories/{id}" = "recruiting_category_get"
+"GET /v2/recruiting/jobs" = "recruiting_job_list"
+"GET /v2/recruiting/jobs/{id}" = "recruiting_job_get"
+"GET /v2/reports" = "report_list"
+"GET /v2/reports/attributes" = "report_attribute_list"
+"GET /v2/reports/{id}" = "report_get"
+"GET /v2/salary-bands" = "salary_band_list"
+"GET /v2/salary-bands/{id}" = "salary_band_get"
+"GET /v2/webhooks" = "webhook_list"
+"GET /v2/webhooks/{id}" = "webhook_get"
+"GET /v2/webhooks/{id}/activity" = "webhook_activity_list"
+"GET /v2/webhooks/{id}/events" = "webhook_event_list"
+"GET /v2/workplaces" = "workplace_list"
+"PATCH /v2/absence-periods/{id}" = "absence_period_update"
+"PATCH /v2/attendance-periods/{id}" = "attendance_period_update"
+"PATCH /v2/document-management/documents/{document_id}" = "document_update"
+"PATCH /v2/persons/{person_id}" = "person_update"
+"PATCH /v2/persons/{person_id}/employments/{employment_id}" = "employment_update"
+"PATCH /v2/projects/{id}" = "project_update"
+"POST /v2/absence-periods" = "absence_period_create"
+"POST /v2/attendance-periods" = "attendance_period_create"
+"POST /v2/compensations" = "compensation_create"
+"POST /v2/compensations/types" = "compensation_type_create"
+"POST /v2/persons" = "person_create"
+"POST /v2/projects" = "project_create"
+"POST /v2/projects/{id}/members" = "project_member_add"
+"POST /v2/recruiting/applications" = "application_create"
+"POST /v2/webhooks/{id}/ping" = "webhook_ping_send"
+"POST /v2/webhooks/{id}/redelivery" = "webhook_redeliver"
+"POST /v2/webhooks/{id}/test-event" = "webhook_test_event_send"

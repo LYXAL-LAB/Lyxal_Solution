@@ -1,0 +1,65 @@
+{
+  "connection": "static",
+  "auth_mode": "basic",
+  "input": {
+    "fields": [
+      "/candidateProfessionalAssociationsMemberships/id",
+      "/candidateProfessionalAssociationsMemberships/name",
+      "/candidateProfessionalAssociationsMemberships/startDate",
+      "/candidateProfessionalAssociationsMemberships/candidateId"
+    ],
+    "filters": [],
+    "limit": 100
+  },
+  "request": {
+    "method": "POST",
+    "path": "/v1/hiring/candidate-professional-associations-memberships/search",
+    "query": {},
+    "body_json": {
+      "fields": [
+        "/candidateProfessionalAssociationsMemberships/id",
+        "/candidateProfessionalAssociationsMemberships/name",
+        "/candidateProfessionalAssociationsMemberships/startDate",
+        "/candidateProfessionalAssociationsMemberships/candidateId"
+      ],
+      "filters": [],
+      "limit": 100
+    },
+    "headers": {
+      "authorization": "Basic aWRlbnRpZmlhbnQtZXNzYWk6bW90LWRlLXBhc3NlLWVzc2Fp",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "items": [
+        {
+          "/candidateProfessionalAssociationsMemberships/id": 6001,
+          "/candidateProfessionalAssociationsMemberships/name": "IEEE",
+          "/candidateProfessionalAssociationsMemberships/startDate": "2018-01-01",
+          "/candidateProfessionalAssociationsMemberships/candidateId": 7247347
+        }
+      ],
+      "response_metadata": {
+        "next_cursor": "jeton-exemple"
+      }
+    }
+  },
+  "output": {
+    "memberships": [
+      {
+        "/candidateProfessionalAssociationsMemberships/id": 6001,
+        "/candidateProfessionalAssociationsMemberships/name": "IEEE",
+        "/candidateProfessionalAssociationsMemberships/startDate": "2018-01-01",
+        "/candidateProfessionalAssociationsMemberships/candidateId": 7247347
+      }
+    ]
+  },
+  "next": {
+    "cursor": "jeton-exemple"
+  }
+}

@@ -1,0 +1,136 @@
+{
+  "connection": "oauth",
+  "scopes": [],
+  "input": {
+    "owner_id": "exemple",
+    "created_at_gte": "2024-03-25",
+    "created_at_lt": "2024-03-26",
+    "limit": 100,
+    "cursor": "cur_82sQwR2eZvKilo2duNh219Kw"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/v2/document-management/documents",
+    "query": {
+      "owner_id": "exemple",
+      "created_at.gte": "2024-03-25",
+      "created_at.lt": "2024-03-26",
+      "limit": "100",
+      "cursor": "cur_82sQwR2eZvKilo2duNh219Kw"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "_data": [
+        {
+          "id": 10003,
+          "name": "Fourth Document",
+          "date": "2024-02-16",
+          "comment": "This is the fourth document.",
+          "category": {
+            "id": 1
+          },
+          "owner": {
+            "id": 123
+          },
+          "document_type": "text/plain",
+          "size": 47360,
+          "created_at": "2024-02-16 16:54:18",
+          "virus_scan": {
+            "status": "safe"
+          },
+          "esignature": {
+            "status": "status_unspecified"
+          }
+        },
+        {
+          "id": 10002,
+          "name": "Third Document",
+          "date": "2024-03-18",
+          "comment": "",
+          "category": {
+            "id": 2
+          },
+          "owner": {
+            "id": 123
+          },
+          "document_type": "application/pdf",
+          "size": 3028,
+          "created_at": "2024-02-15 09:12:36",
+          "virus_scan": {
+            "status": "safe"
+          },
+          "esignature": {
+            "status": "pending"
+          }
+        }
+      ],
+      "_meta": {
+        "links": {
+          "self": {
+            "href": "https://api.personio.de/v2/document-management/documents?cursor=35yM9aE27fsB4Joth7iDGgyk"
+          },
+          "next": {
+            "href": "https://api.personio.de/v2/document-management/documents?cursor=15sdwf2eIvLilN2dKFh211Js"
+          }
+        }
+      }
+    }
+  },
+  "output": {
+    "documents": [
+      {
+        "id": 10003,
+        "name": "Fourth Document",
+        "date": "2024-02-16",
+        "comment": "This is the fourth document.",
+        "category": {
+          "id": 1
+        },
+        "owner": {
+          "id": 123
+        },
+        "document_type": "text/plain",
+        "size": 47360,
+        "created_at": "2024-02-16 16:54:18",
+        "virus_scan": {
+          "status": "safe"
+        },
+        "esignature": {
+          "status": "status_unspecified"
+        }
+      },
+      {
+        "id": 10002,
+        "name": "Third Document",
+        "date": "2024-03-18",
+        "comment": "",
+        "category": {
+          "id": 2
+        },
+        "owner": {
+          "id": 123
+        },
+        "document_type": "application/pdf",
+        "size": 3028,
+        "created_at": "2024-02-15 09:12:36",
+        "virus_scan": {
+          "status": "safe"
+        },
+        "esignature": {
+          "status": "pending"
+        }
+      }
+    ]
+  },
+  "next": {
+    "url": "https://api.personio.de/v2/document-management/documents?cursor=15sdwf2eIvLilN2dKFh211Js"
+  }
+}

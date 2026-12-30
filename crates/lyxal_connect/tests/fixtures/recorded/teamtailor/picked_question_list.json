@@ -1,0 +1,88 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "config": {
+    "region": "eu"
+  },
+  "input": {},
+  "request": {
+    "method": "GET",
+    "path": "/v1/picked-questions",
+    "query": {},
+    "headers": {
+      "authorization": "Token token=jeton-essai",
+      "accept": "application/vnd.api+json",
+      "x-api-version": "20240904"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/vnd.api+json"
+    },
+    "body": {
+      "data": [
+        {
+          "id": "13",
+          "type": "picked-questions",
+          "links": {
+            "self": "https://api.teamtailor.com/v1/picked-questions/13"
+          },
+          "attributes": {
+            "mandatory": true,
+            "is-qualifying": false,
+            "conditional": false,
+            "parent-question-id": null,
+            "conditional-value": null
+          },
+          "relationships": {
+            "question": {
+              "links": {
+                "self": "https://api.teamtailor.com/v1/picked-questions/13/relationships/question",
+                "related": "https://api.teamtailor.com/v1/picked-questions/13/question"
+              }
+            }
+          }
+        }
+      ],
+      "meta": {
+        "record-count": 1,
+        "page-count": 1
+      },
+      "links": {
+        "first": "https://api.teamtailor.com/v1/picked-questions?page%5Bnumber%5D=1&page%5Bsize%5D=10",
+        "last": "https://api.teamtailor.com/v1/picked-questions?page%5Bnumber%5D=1&page%5Bsize%5D=10",
+        "next": "https://api.teamtailor.com/v1/page-2"
+      }
+    }
+  },
+  "output": {
+    "picked_questions": [
+      {
+        "id": "13",
+        "type": "picked-questions",
+        "links": {
+          "self": "https://api.teamtailor.com/v1/picked-questions/13"
+        },
+        "attributes": {
+          "mandatory": true,
+          "is-qualifying": false,
+          "conditional": false,
+          "parent-question-id": null,
+          "conditional-value": null
+        },
+        "relationships": {
+          "question": {
+            "links": {
+              "self": "https://api.teamtailor.com/v1/picked-questions/13/relationships/question",
+              "related": "https://api.teamtailor.com/v1/picked-questions/13/question"
+            }
+          }
+        }
+      }
+    ]
+  },
+  "next": {
+    "url": "https://api.teamtailor.com/v1/page-2"
+  }
+}

@@ -1,0 +1,3762 @@
+{
+  "operations": [
+    {
+      "id": "applicant_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Transmettre un candidat embauché",
+        "en": "Submit a hired applicant"
+      },
+      "input": {
+        "fields": {
+          "fields": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "max_serialized_length",
+                "options": {
+                  "max_length": 65536
+                }
+              }
+            ],
+            "required": true
+          },
+          "documents": {
+            "pipeline": [
+              {
+                "rule": "array_objects",
+                "options": {
+                  "allow_empty_objects": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "is_object"
+                    },
+                    {
+                      "rule": "object",
+                      "options": {
+                        "schema": {
+                          "fields": {
+                            "name": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ],
+                              "required": true
+                            },
+                            "url": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ],
+                              "required": true
+                            },
+                            "folderId": {
+                              "pipeline": [
+                                {
+                                  "rule": "integer"
+                                }
+                              ],
+                              "required": true
+                            }
+                          },
+                          "unknown_keys": "reject"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "external-hires",
+          "applicants"
+        ],
+        "body": {
+          "json": {
+            "fields": "input.fields",
+            "documents": "input.documents"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/key"
+      }
+    },
+    {
+      "id": "application_form_answer_search",
+      "effect": "read",
+      "labels": {
+        "fr": "Rechercher les réponses aux formulaires de candidature",
+        "en": "Search application form answers"
+      },
+      "input": {
+        "fields": {
+          "fields": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "enum",
+                      "options": {
+                        "allowed": [
+                          "/applicationFormAnswer/id",
+                          "/applicationFormAnswer/applicationId",
+                          "/applicationFormAnswer/applicationFormId",
+                          "/applicationFormAnswer/applicationFormQuestionId",
+                          "/applicationFormAnswer/answer"
+                        ],
+                        "case_sensitive": true
+                      }
+                    }
+                  ]
+                }
+              }
+            ],
+            "required": true
+          },
+          "filters": {
+            "pipeline": [
+              {
+                "rule": "array_objects",
+                "options": {
+                  "allow_empty_objects": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "is_object"
+                    },
+                    {
+                      "rule": "object",
+                      "options": {
+                        "schema": {
+                          "fields": {
+                            "fieldId": {
+                              "pipeline": [
+                                {
+                                  "rule": "enum",
+                                  "options": {
+                                    "allowed": [
+                                      "/applicationFormAnswer/id",
+                                      "/applicationFormAnswer/applicationId"
+                                    ],
+                                    "case_sensitive": true
+                                  }
+                                }
+                              ],
+                              "required": true
+                            },
+                            "operator": {
+                              "pipeline": [
+                                {
+                                  "rule": "enum",
+                                  "options": {
+                                    "allowed": [
+                                      "equals",
+                                      "notEqual",
+                                      "greaterThan",
+                                      "lessThan"
+                                    ],
+                                    "case_sensitive": true
+                                  }
+                                }
+                              ],
+                              "required": true
+                            },
+                            "values": {
+                              "pipeline": [
+                                {
+                                  "rule": "array"
+                                },
+                                {
+                                  "rule": "array_length",
+                                  "options": {
+                                    "max_length": 1000
+                                  }
+                                },
+                                {
+                                  "rule": "each",
+                                  "options": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "allowed_types",
+                                        "options": {
+                                          "allowed_types": [
+                                            "decimal",
+                                            "float",
+                                            "int",
+                                            "string"
+                                          ]
+                                        }
+                                      }
+                                    ]
+                                  }
+                                }
+                              ],
+                              "required": true
+                            }
+                          },
+                          "unknown_keys": "reject"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 200
+                }
+              }
+            ]
+          },
+          "cursor": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "include_archived": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "hiring",
+          "application-form-answers",
+          "search"
+        ],
+        "body": {
+          "json": {
+            "fields": "input.fields",
+            "filters": "input.filters",
+            "limit": "input.limit",
+            "cursor": "input.cursor",
+            "includeArchived": "input.include_archived"
+          }
+        }
+      },
+      "pagination": {
+        "style": "body_cursor",
+        "field": "cursor",
+        "next": "/response_metadata/next_cursor"
+      },
+      "max_pages": 100,
+      "output": {
+        "pointer": "/items",
+        "key": "form_answers"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/key"
+      }
+    },
+    {
+      "id": "application_search",
+      "effect": "read",
+      "labels": {
+        "fr": "Rechercher les candidatures",
+        "en": "Search applications"
+      },
+      "input": {
+        "fields": {
+          "fields": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "enum",
+                      "options": {
+                        "allowed": [
+                          "/application/id",
+                          "/application/status",
+                          "/application/candidateId",
+                          "/application/jobOpeningId",
+                          "/application/stageId",
+                          "/application/sourcedBy",
+                          "/application/sourceInstanceId",
+                          "/application/sourceType",
+                          "/application/sourceInternalId",
+                          "/application/sourcedByNameResolved",
+                          "/application/dateApplied",
+                          "/application/createdAt",
+                          "/application/lastActivityTimestamp",
+                          "/application/initialConsentDueDate",
+                          "/application/timeToHire",
+                          "/application/referredBy",
+                          "/application/evaluationScore",
+                          "/application/evaluationRecommendation",
+                          "/application/evaluationCount",
+                          "/application/evaluations",
+                          "/application/jobAdId",
+                          "/application/agencyId",
+                          "/application/agencyReferenceId",
+                          "/application/agencyNote",
+                          "/application/agencyContactFirstName",
+                          "/application/agencyContactLastName",
+                          "/application/agencyContactEmail",
+                          "/application/desiredSalary",
+                          "/application/education",
+                          "/application/experience",
+                          "/application/volunteerExperience",
+                          "/application/professionalAssociationsMemberships",
+                          "/application/qualificationsLicenses",
+                          "/application/initialConsentRequestedAt",
+                          "/application/offlineConsentMessage",
+                          "/application/offlineConsentGivenBy",
+                          "/application/dateAvailable",
+                          "/application/lastEmployment",
+                          "/application/automaticRejectionEmailMessageId",
+                          "/application/importResumeFileName",
+                          "/application/hasOffer",
+                          "/application/workspaceType",
+                          "/application/siteId",
+                          "/application/interviewAlert",
+                          "/application/referralSource",
+                          "/application/referralNotes",
+                          "/application/cvSummaryDetails",
+                          "/application/aiMatchingScore",
+                          "/application/files",
+                          "/application/modificationDate"
+                        ],
+                        "case_sensitive": true
+                      }
+                    }
+                  ]
+                }
+              }
+            ],
+            "required": true
+          },
+          "filters": {
+            "pipeline": [
+              {
+                "rule": "array_objects",
+                "options": {
+                  "allow_empty_objects": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "is_object"
+                    },
+                    {
+                      "rule": "object",
+                      "options": {
+                        "schema": {
+                          "fields": {
+                            "fieldId": {
+                              "pipeline": [
+                                {
+                                  "rule": "enum",
+                                  "options": {
+                                    "allowed": [
+                                      "/application/id",
+                                      "/application/candidateId",
+                                      "/application/jobOpeningId",
+                                      "/application/status",
+                                      "/application/stageId",
+                                      "/application/createdAt",
+                                      "/application/modificationDate"
+                                    ],
+                                    "case_sensitive": true
+                                  }
+                                }
+                              ],
+                              "required": true
+                            },
+                            "operator": {
+                              "pipeline": [
+                                {
+                                  "rule": "enum",
+                                  "options": {
+                                    "allowed": [
+                                      "equals",
+                                      "notEqual",
+                                      "greaterThan",
+                                      "lessThan"
+                                    ],
+                                    "case_sensitive": true
+                                  }
+                                }
+                              ],
+                              "required": true
+                            },
+                            "values": {
+                              "pipeline": [
+                                {
+                                  "rule": "array"
+                                },
+                                {
+                                  "rule": "array_length",
+                                  "options": {
+                                    "max_length": 1000
+                                  }
+                                },
+                                {
+                                  "rule": "each",
+                                  "options": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "allowed_types",
+                                        "options": {
+                                          "allowed_types": [
+                                            "decimal",
+                                            "float",
+                                            "int",
+                                            "string"
+                                          ]
+                                        }
+                                      }
+                                    ]
+                                  }
+                                }
+                              ],
+                              "required": true
+                            }
+                          },
+                          "unknown_keys": "reject"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 200
+                }
+              }
+            ]
+          },
+          "cursor": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "include_archived": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "hiring",
+          "applications",
+          "search"
+        ],
+        "body": {
+          "json": {
+            "fields": "input.fields",
+            "filters": "input.filters",
+            "limit": "input.limit",
+            "cursor": "input.cursor",
+            "includeArchived": "input.include_archived"
+          }
+        }
+      },
+      "pagination": {
+        "style": "body_cursor",
+        "field": "cursor",
+        "next": "/response_metadata/next_cursor"
+      },
+      "max_pages": 100,
+      "output": {
+        "pointer": "/items",
+        "key": "applications"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/key"
+      }
+    },
+    {
+      "id": "candidate_education_search",
+      "effect": "read",
+      "labels": {
+        "fr": "Rechercher les études des candidats",
+        "en": "Search candidate educations"
+      },
+      "input": {
+        "fields": {
+          "fields": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "enum",
+                      "options": {
+                        "allowed": [
+                          "/candidateEducation/id",
+                          "/candidateEducation/school",
+                          "/candidateEducation/fieldOfStudy",
+                          "/candidateEducation/degree",
+                          "/candidateEducation/startDate",
+                          "/candidateEducation/startDateDay",
+                          "/candidateEducation/startDateMonth",
+                          "/candidateEducation/startDateYear",
+                          "/candidateEducation/endDate",
+                          "/candidateEducation/endDateDay",
+                          "/candidateEducation/endDateMonth",
+                          "/candidateEducation/endDateYear",
+                          "/candidateEducation/candidateId",
+                          "/candidateEducation/applicationId"
+                        ],
+                        "case_sensitive": true
+                      }
+                    }
+                  ]
+                }
+              }
+            ],
+            "required": true
+          },
+          "filters": {
+            "pipeline": [
+              {
+                "rule": "array_objects",
+                "options": {
+                  "allow_empty_objects": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "is_object"
+                    },
+                    {
+                      "rule": "object",
+                      "options": {
+                        "schema": {
+                          "fields": {
+                            "fieldId": {
+                              "pipeline": [
+                                {
+                                  "rule": "enum",
+                                  "options": {
+                                    "allowed": [
+                                      "/candidateEducation/id",
+                                      "/candidateEducation/candidateId",
+                                      "/candidateEducation/applicationId"
+                                    ],
+                                    "case_sensitive": true
+                                  }
+                                }
+                              ],
+                              "required": true
+                            },
+                            "operator": {
+                              "pipeline": [
+                                {
+                                  "rule": "enum",
+                                  "options": {
+                                    "allowed": [
+                                      "equals",
+                                      "notEqual",
+                                      "greaterThan",
+                                      "lessThan"
+                                    ],
+                                    "case_sensitive": true
+                                  }
+                                }
+                              ],
+                              "required": true
+                            },
+                            "values": {
+                              "pipeline": [
+                                {
+                                  "rule": "array"
+                                },
+                                {
+                                  "rule": "array_length",
+                                  "options": {
+                                    "max_length": 1000
+                                  }
+                                },
+                                {
+                                  "rule": "each",
+                                  "options": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "allowed_types",
+                                        "options": {
+                                          "allowed_types": [
+                                            "decimal",
+                                            "float",
+                                            "int",
+                                            "string"
+                                          ]
+                                        }
+                                      }
+                                    ]
+                                  }
+                                }
+                              ],
+                              "required": true
+                            }
+                          },
+                          "unknown_keys": "reject"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 200
+                }
+              }
+            ]
+          },
+          "cursor": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "include_archived": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "hiring",
+          "candidate-educations",
+          "search"
+        ],
+        "body": {
+          "json": {
+            "fields": "input.fields",
+            "filters": "input.filters",
+            "limit": "input.limit",
+            "cursor": "input.cursor",
+            "includeArchived": "input.include_archived"
+          }
+        }
+      },
+      "pagination": {
+        "style": "body_cursor",
+        "field": "cursor",
+        "next": "/response_metadata/next_cursor"
+      },
+      "max_pages": 100,
+      "output": {
+        "pointer": "/items",
+        "key": "educations"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/key"
+      }
+    },
+    {
+      "id": "candidate_experience_search",
+      "effect": "read",
+      "labels": {
+        "fr": "Rechercher les expériences des candidats",
+        "en": "Search candidate experiences"
+      },
+      "input": {
+        "fields": {
+          "fields": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "enum",
+                      "options": {
+                        "allowed": [
+                          "/candidateExperience/id",
+                          "/candidateExperience/title",
+                          "/candidateExperience/company",
+                          "/candidateExperience/industry",
+                          "/candidateExperience/summary",
+                          "/candidateExperience/startDate",
+                          "/candidateExperience/startDateDay",
+                          "/candidateExperience/startDateMonth",
+                          "/candidateExperience/startDateYear",
+                          "/candidateExperience/endDate",
+                          "/candidateExperience/endDateDay",
+                          "/candidateExperience/endDateMonth",
+                          "/candidateExperience/endDateYear",
+                          "/candidateExperience/isCurrent",
+                          "/candidateExperience/durationDays",
+                          "/candidateExperience/candidateId",
+                          "/candidateExperience/applicationId"
+                        ],
+                        "case_sensitive": true
+                      }
+                    }
+                  ]
+                }
+              }
+            ],
+            "required": true
+          },
+          "filters": {
+            "pipeline": [
+              {
+                "rule": "array_objects",
+                "options": {
+                  "allow_empty_objects": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "is_object"
+                    },
+                    {
+                      "rule": "object",
+                      "options": {
+                        "schema": {
+                          "fields": {
+                            "fieldId": {
+                              "pipeline": [
+                                {
+                                  "rule": "enum",
+                                  "options": {
+                                    "allowed": [
+                                      "/candidateExperience/id",
+                                      "/candidateExperience/candidateId",
+                                      "/candidateExperience/applicationId"
+                                    ],
+                                    "case_sensitive": true
+                                  }
+                                }
+                              ],
+                              "required": true
+                            },
+                            "operator": {
+                              "pipeline": [
+                                {
+                                  "rule": "enum",
+                                  "options": {
+                                    "allowed": [
+                                      "equals",
+                                      "notEqual",
+                                      "greaterThan",
+                                      "lessThan"
+                                    ],
+                                    "case_sensitive": true
+                                  }
+                                }
+                              ],
+                              "required": true
+                            },
+                            "values": {
+                              "pipeline": [
+                                {
+                                  "rule": "array"
+                                },
+                                {
+                                  "rule": "array_length",
+                                  "options": {
+                                    "max_length": 1000
+                                  }
+                                },
+                                {
+                                  "rule": "each",
+                                  "options": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "allowed_types",
+                                        "options": {
+                                          "allowed_types": [
+                                            "decimal",
+                                            "float",
+                                            "int",
+                                            "string"
+                                          ]
+                                        }
+                                      }
+                                    ]
+                                  }
+                                }
+                              ],
+                              "required": true
+                            }
+                          },
+                          "unknown_keys": "reject"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 200
+                }
+              }
+            ]
+          },
+          "cursor": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "include_archived": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "hiring",
+          "candidate-experiences",
+          "search"
+        ],
+        "body": {
+          "json": {
+            "fields": "input.fields",
+            "filters": "input.filters",
+            "limit": "input.limit",
+            "cursor": "input.cursor",
+            "includeArchived": "input.include_archived"
+          }
+        }
+      },
+      "pagination": {
+        "style": "body_cursor",
+        "field": "cursor",
+        "next": "/response_metadata/next_cursor"
+      },
+      "max_pages": 100,
+      "output": {
+        "pointer": "/items",
+        "key": "experiences"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/key"
+      }
+    },
+    {
+      "id": "candidate_language_search",
+      "effect": "read",
+      "labels": {
+        "fr": "Rechercher les langues des candidats",
+        "en": "Search candidate languages"
+      },
+      "input": {
+        "fields": {
+          "fields": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "enum",
+                      "options": {
+                        "allowed": [
+                          "/candidateLanguage/id",
+                          "/candidateLanguage/language",
+                          "/candidateLanguage/proficiency",
+                          "/candidateLanguage/candidateId",
+                          "/candidateLanguage/applicationId"
+                        ],
+                        "case_sensitive": true
+                      }
+                    }
+                  ]
+                }
+              }
+            ],
+            "required": true
+          },
+          "filters": {
+            "pipeline": [
+              {
+                "rule": "array_objects",
+                "options": {
+                  "allow_empty_objects": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "is_object"
+                    },
+                    {
+                      "rule": "object",
+                      "options": {
+                        "schema": {
+                          "fields": {
+                            "fieldId": {
+                              "pipeline": [
+                                {
+                                  "rule": "enum",
+                                  "options": {
+                                    "allowed": [
+                                      "/candidateLanguage/id",
+                                      "/candidateLanguage/candidateId",
+                                      "/candidateLanguage/applicationId"
+                                    ],
+                                    "case_sensitive": true
+                                  }
+                                }
+                              ],
+                              "required": true
+                            },
+                            "operator": {
+                              "pipeline": [
+                                {
+                                  "rule": "enum",
+                                  "options": {
+                                    "allowed": [
+                                      "equals",
+                                      "notEqual",
+                                      "greaterThan",
+                                      "lessThan"
+                                    ],
+                                    "case_sensitive": true
+                                  }
+                                }
+                              ],
+                              "required": true
+                            },
+                            "values": {
+                              "pipeline": [
+                                {
+                                  "rule": "array"
+                                },
+                                {
+                                  "rule": "array_length",
+                                  "options": {
+                                    "max_length": 1000
+                                  }
+                                },
+                                {
+                                  "rule": "each",
+                                  "options": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "allowed_types",
+                                        "options": {
+                                          "allowed_types": [
+                                            "decimal",
+                                            "float",
+                                            "int",
+                                            "string"
+                                          ]
+                                        }
+                                      }
+                                    ]
+                                  }
+                                }
+                              ],
+                              "required": true
+                            }
+                          },
+                          "unknown_keys": "reject"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 200
+                }
+              }
+            ]
+          },
+          "cursor": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "include_archived": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "hiring",
+          "candidate-languages",
+          "search"
+        ],
+        "body": {
+          "json": {
+            "fields": "input.fields",
+            "filters": "input.filters",
+            "limit": "input.limit",
+            "cursor": "input.cursor",
+            "includeArchived": "input.include_archived"
+          }
+        }
+      },
+      "pagination": {
+        "style": "body_cursor",
+        "field": "cursor",
+        "next": "/response_metadata/next_cursor"
+      },
+      "max_pages": 100,
+      "output": {
+        "pointer": "/items",
+        "key": "languages"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/key"
+      }
+    },
+    {
+      "id": "candidate_membership_search",
+      "effect": "read",
+      "labels": {
+        "fr": "Rechercher les adhésions professionnelles des candidats",
+        "en": "Search candidate professional memberships"
+      },
+      "input": {
+        "fields": {
+          "fields": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "enum",
+                      "options": {
+                        "allowed": [
+                          "/candidateProfessionalAssociationsMemberships/id",
+                          "/candidateProfessionalAssociationsMemberships/name",
+                          "/candidateProfessionalAssociationsMemberships/startDate",
+                          "/candidateProfessionalAssociationsMemberships/startDateDay",
+                          "/candidateProfessionalAssociationsMemberships/startDateMonth",
+                          "/candidateProfessionalAssociationsMemberships/startDateYear",
+                          "/candidateProfessionalAssociationsMemberships/candidateId",
+                          "/candidateProfessionalAssociationsMemberships/applicationId"
+                        ],
+                        "case_sensitive": true
+                      }
+                    }
+                  ]
+                }
+              }
+            ],
+            "required": true
+          },
+          "filters": {
+            "pipeline": [
+              {
+                "rule": "array_objects",
+                "options": {
+                  "allow_empty_objects": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "is_object"
+                    },
+                    {
+                      "rule": "object",
+                      "options": {
+                        "schema": {
+                          "fields": {
+                            "fieldId": {
+                              "pipeline": [
+                                {
+                                  "rule": "enum",
+                                  "options": {
+                                    "allowed": [
+                                      "/candidateProfessionalAssociationsMemberships/id",
+                                      "/candidateProfessionalAssociationsMemberships/candidateId",
+                                      "/candidateProfessionalAssociationsMemberships/applicationId"
+                                    ],
+                                    "case_sensitive": true
+                                  }
+                                }
+                              ],
+                              "required": true
+                            },
+                            "operator": {
+                              "pipeline": [
+                                {
+                                  "rule": "enum",
+                                  "options": {
+                                    "allowed": [
+                                      "equals",
+                                      "notEqual",
+                                      "greaterThan",
+                                      "lessThan"
+                                    ],
+                                    "case_sensitive": true
+                                  }
+                                }
+                              ],
+                              "required": true
+                            },
+                            "values": {
+                              "pipeline": [
+                                {
+                                  "rule": "array"
+                                },
+                                {
+                                  "rule": "array_length",
+                                  "options": {
+                                    "max_length": 1000
+                                  }
+                                },
+                                {
+                                  "rule": "each",
+                                  "options": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "allowed_types",
+                                        "options": {
+                                          "allowed_types": [
+                                            "decimal",
+                                            "float",
+                                            "int",
+                                            "string"
+                                          ]
+                                        }
+                                      }
+                                    ]
+                                  }
+                                }
+                              ],
+                              "required": true
+                            }
+                          },
+                          "unknown_keys": "reject"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 200
+                }
+              }
+            ]
+          },
+          "cursor": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "include_archived": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "hiring",
+          "candidate-professional-associations-memberships",
+          "search"
+        ],
+        "body": {
+          "json": {
+            "fields": "input.fields",
+            "filters": "input.filters",
+            "limit": "input.limit",
+            "cursor": "input.cursor",
+            "includeArchived": "input.include_archived"
+          }
+        }
+      },
+      "pagination": {
+        "style": "body_cursor",
+        "field": "cursor",
+        "next": "/response_metadata/next_cursor"
+      },
+      "max_pages": 100,
+      "output": {
+        "pointer": "/items",
+        "key": "memberships"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/key"
+      }
+    },
+    {
+      "id": "candidate_qualification_search",
+      "effect": "read",
+      "labels": {
+        "fr": "Rechercher les diplômes et permis des candidats",
+        "en": "Search candidate qualifications and licenses"
+      },
+      "input": {
+        "fields": {
+          "fields": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "enum",
+                      "options": {
+                        "allowed": [
+                          "/candidateQualificationsLicenses/id",
+                          "/candidateQualificationsLicenses/qualificationsLicensesName",
+                          "/candidateQualificationsLicenses/qualificationsLicensesBody",
+                          "/candidateQualificationsLicenses/dateOfIssue",
+                          "/candidateQualificationsLicenses/dateOfExpiry",
+                          "/candidateQualificationsLicenses/candidateId",
+                          "/candidateQualificationsLicenses/applicationId"
+                        ],
+                        "case_sensitive": true
+                      }
+                    }
+                  ]
+                }
+              }
+            ],
+            "required": true
+          },
+          "filters": {
+            "pipeline": [
+              {
+                "rule": "array_objects",
+                "options": {
+                  "allow_empty_objects": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "is_object"
+                    },
+                    {
+                      "rule": "object",
+                      "options": {
+                        "schema": {
+                          "fields": {
+                            "fieldId": {
+                              "pipeline": [
+                                {
+                                  "rule": "enum",
+                                  "options": {
+                                    "allowed": [
+                                      "/candidateQualificationsLicenses/id",
+                                      "/candidateQualificationsLicenses/candidateId",
+                                      "/candidateQualificationsLicenses/applicationId"
+                                    ],
+                                    "case_sensitive": true
+                                  }
+                                }
+                              ],
+                              "required": true
+                            },
+                            "operator": {
+                              "pipeline": [
+                                {
+                                  "rule": "enum",
+                                  "options": {
+                                    "allowed": [
+                                      "equals",
+                                      "notEqual",
+                                      "greaterThan",
+                                      "lessThan"
+                                    ],
+                                    "case_sensitive": true
+                                  }
+                                }
+                              ],
+                              "required": true
+                            },
+                            "values": {
+                              "pipeline": [
+                                {
+                                  "rule": "array"
+                                },
+                                {
+                                  "rule": "array_length",
+                                  "options": {
+                                    "max_length": 1000
+                                  }
+                                },
+                                {
+                                  "rule": "each",
+                                  "options": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "allowed_types",
+                                        "options": {
+                                          "allowed_types": [
+                                            "decimal",
+                                            "float",
+                                            "int",
+                                            "string"
+                                          ]
+                                        }
+                                      }
+                                    ]
+                                  }
+                                }
+                              ],
+                              "required": true
+                            }
+                          },
+                          "unknown_keys": "reject"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 200
+                }
+              }
+            ]
+          },
+          "cursor": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "include_archived": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "hiring",
+          "candidate-qualifications-licenses",
+          "search"
+        ],
+        "body": {
+          "json": {
+            "fields": "input.fields",
+            "filters": "input.filters",
+            "limit": "input.limit",
+            "cursor": "input.cursor",
+            "includeArchived": "input.include_archived"
+          }
+        }
+      },
+      "pagination": {
+        "style": "body_cursor",
+        "field": "cursor",
+        "next": "/response_metadata/next_cursor"
+      },
+      "max_pages": 100,
+      "output": {
+        "pointer": "/items",
+        "key": "qualifications"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/key"
+      }
+    },
+    {
+      "id": "candidate_skill_search",
+      "effect": "read",
+      "labels": {
+        "fr": "Rechercher les compétences des candidats",
+        "en": "Search candidate skills"
+      },
+      "input": {
+        "fields": {
+          "fields": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "enum",
+                      "options": {
+                        "allowed": [
+                          "/candidateSkills/id",
+                          "/candidateSkills/skillName",
+                          "/candidateSkills/candidateId",
+                          "/candidateSkills/applicationId"
+                        ],
+                        "case_sensitive": true
+                      }
+                    }
+                  ]
+                }
+              }
+            ],
+            "required": true
+          },
+          "filters": {
+            "pipeline": [
+              {
+                "rule": "array_objects",
+                "options": {
+                  "allow_empty_objects": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "is_object"
+                    },
+                    {
+                      "rule": "object",
+                      "options": {
+                        "schema": {
+                          "fields": {
+                            "fieldId": {
+                              "pipeline": [
+                                {
+                                  "rule": "enum",
+                                  "options": {
+                                    "allowed": [
+                                      "/candidateSkills/id",
+                                      "/candidateSkills/candidateId",
+                                      "/candidateSkills/applicationId"
+                                    ],
+                                    "case_sensitive": true
+                                  }
+                                }
+                              ],
+                              "required": true
+                            },
+                            "operator": {
+                              "pipeline": [
+                                {
+                                  "rule": "enum",
+                                  "options": {
+                                    "allowed": [
+                                      "equals",
+                                      "notEqual",
+                                      "greaterThan",
+                                      "lessThan"
+                                    ],
+                                    "case_sensitive": true
+                                  }
+                                }
+                              ],
+                              "required": true
+                            },
+                            "values": {
+                              "pipeline": [
+                                {
+                                  "rule": "array"
+                                },
+                                {
+                                  "rule": "array_length",
+                                  "options": {
+                                    "max_length": 1000
+                                  }
+                                },
+                                {
+                                  "rule": "each",
+                                  "options": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "allowed_types",
+                                        "options": {
+                                          "allowed_types": [
+                                            "decimal",
+                                            "float",
+                                            "int",
+                                            "string"
+                                          ]
+                                        }
+                                      }
+                                    ]
+                                  }
+                                }
+                              ],
+                              "required": true
+                            }
+                          },
+                          "unknown_keys": "reject"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 200
+                }
+              }
+            ]
+          },
+          "cursor": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "include_archived": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "hiring",
+          "candidate-skills",
+          "search"
+        ],
+        "body": {
+          "json": {
+            "fields": "input.fields",
+            "filters": "input.filters",
+            "limit": "input.limit",
+            "cursor": "input.cursor",
+            "includeArchived": "input.include_archived"
+          }
+        }
+      },
+      "pagination": {
+        "style": "body_cursor",
+        "field": "cursor",
+        "next": "/response_metadata/next_cursor"
+      },
+      "max_pages": 100,
+      "output": {
+        "pointer": "/items",
+        "key": "skills"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/key"
+      }
+    },
+    {
+      "id": "candidate_volunteering_search",
+      "effect": "read",
+      "labels": {
+        "fr": "Rechercher les activités bénévoles des candidats",
+        "en": "Search candidate volunteer experiences"
+      },
+      "input": {
+        "fields": {
+          "fields": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "enum",
+                      "options": {
+                        "allowed": [
+                          "/candidateVolunteerExperience/id",
+                          "/candidateVolunteerExperience/organization",
+                          "/candidateVolunteerExperience/startDate",
+                          "/candidateVolunteerExperience/startDateDay",
+                          "/candidateVolunteerExperience/startDateMonth",
+                          "/candidateVolunteerExperience/startDateYear",
+                          "/candidateVolunteerExperience/endDate",
+                          "/candidateVolunteerExperience/endDateDay",
+                          "/candidateVolunteerExperience/endDateMonth",
+                          "/candidateVolunteerExperience/endDateYear",
+                          "/candidateVolunteerExperience/candidateId",
+                          "/candidateVolunteerExperience/applicationId"
+                        ],
+                        "case_sensitive": true
+                      }
+                    }
+                  ]
+                }
+              }
+            ],
+            "required": true
+          },
+          "filters": {
+            "pipeline": [
+              {
+                "rule": "array_objects",
+                "options": {
+                  "allow_empty_objects": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "is_object"
+                    },
+                    {
+                      "rule": "object",
+                      "options": {
+                        "schema": {
+                          "fields": {
+                            "fieldId": {
+                              "pipeline": [
+                                {
+                                  "rule": "enum",
+                                  "options": {
+                                    "allowed": [
+                                      "/candidateVolunteerExperience/id",
+                                      "/candidateVolunteerExperience/candidateId",
+                                      "/candidateVolunteerExperience/applicationId"
+                                    ],
+                                    "case_sensitive": true
+                                  }
+                                }
+                              ],
+                              "required": true
+                            },
+                            "operator": {
+                              "pipeline": [
+                                {
+                                  "rule": "enum",
+                                  "options": {
+                                    "allowed": [
+                                      "equals",
+                                      "notEqual",
+                                      "greaterThan",
+                                      "lessThan"
+                                    ],
+                                    "case_sensitive": true
+                                  }
+                                }
+                              ],
+                              "required": true
+                            },
+                            "values": {
+                              "pipeline": [
+                                {
+                                  "rule": "array"
+                                },
+                                {
+                                  "rule": "array_length",
+                                  "options": {
+                                    "max_length": 1000
+                                  }
+                                },
+                                {
+                                  "rule": "each",
+                                  "options": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "allowed_types",
+                                        "options": {
+                                          "allowed_types": [
+                                            "decimal",
+                                            "float",
+                                            "int",
+                                            "string"
+                                          ]
+                                        }
+                                      }
+                                    ]
+                                  }
+                                }
+                              ],
+                              "required": true
+                            }
+                          },
+                          "unknown_keys": "reject"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 200
+                }
+              }
+            ]
+          },
+          "cursor": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "include_archived": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "hiring",
+          "candidate-volunteer-experiences",
+          "search"
+        ],
+        "body": {
+          "json": {
+            "fields": "input.fields",
+            "filters": "input.filters",
+            "limit": "input.limit",
+            "cursor": "input.cursor",
+            "includeArchived": "input.include_archived"
+          }
+        }
+      },
+      "pagination": {
+        "style": "body_cursor",
+        "field": "cursor",
+        "next": "/response_metadata/next_cursor"
+      },
+      "max_pages": 100,
+      "output": {
+        "pointer": "/items",
+        "key": "volunteer_experiences"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/key"
+      }
+    },
+    {
+      "id": "candidate_search",
+      "effect": "read",
+      "labels": {
+        "fr": "Rechercher les candidats",
+        "en": "Search candidates"
+      },
+      "input": {
+        "fields": {
+          "fields": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "enum",
+                      "options": {
+                        "allowed": [
+                          "/candidate/id",
+                          "/candidate/firstName",
+                          "/candidate/lastName",
+                          "/candidate/email",
+                          "/candidate/phone",
+                          "/candidate/title",
+                          "/candidate/address",
+                          "/candidate/photo",
+                          "/candidate/languages",
+                          "/candidate/skills",
+                          "/candidate/socialMedia",
+                          "/candidate/socialMediaLinkedIn",
+                          "/candidate/socialMediaFacebook",
+                          "/candidate/socialMediaInstagram",
+                          "/candidate/socialMediaThreads",
+                          "/candidate/socialMediaTwitter",
+                          "/candidate/socialMediaYouTube",
+                          "/candidate/socialMediaMedium",
+                          "/candidate/socialMediaGitHub",
+                          "/candidate/socialMediaReddit",
+                          "/candidate/socialMediaXing",
+                          "/candidate/socialMediaPersonalWebsite",
+                          "/candidate/country",
+                          "/candidate/city",
+                          "/candidate/region",
+                          "/candidate/education",
+                          "/candidate/experience",
+                          "/candidate/employeeId",
+                          "/candidate/externalUserId",
+                          "/candidate/importExternalId",
+                          "/candidate/sourceId",
+                          "/candidate/sourceEffectiveDate",
+                          "/candidate/extendConsentDueDate",
+                          "/candidate/extendedConsentRequestedAt",
+                          "/candidate/anonymizedAt",
+                          "/candidate/jobOpeningsToApplicationIds",
+                          "/candidate/dataDownloadFileId",
+                          "/candidate/dataDownloadRequestedAt",
+                          "/candidate/dataDeletionRequestedAt",
+                          "/candidate/dataDownloadedAt",
+                          "/candidate/sourceType",
+                          "/candidate/sourceApplicationId",
+                          "/candidate/sourceInstanceId",
+                          "/candidate/meetingBotEnabled",
+                          "/candidate/modificationDate"
+                        ],
+                        "case_sensitive": true
+                      }
+                    }
+                  ]
+                }
+              }
+            ],
+            "required": true
+          },
+          "filters": {
+            "pipeline": [
+              {
+                "rule": "array_objects",
+                "options": {
+                  "allow_empty_objects": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "is_object"
+                    },
+                    {
+                      "rule": "object",
+                      "options": {
+                        "schema": {
+                          "fields": {
+                            "fieldId": {
+                              "pipeline": [
+                                {
+                                  "rule": "enum",
+                                  "options": {
+                                    "allowed": [
+                                      "/candidate/id",
+                                      "/candidate/email",
+                                      "/candidate/firstName",
+                                      "/candidate/lastName",
+                                      "/candidate/modificationDate"
+                                    ],
+                                    "case_sensitive": true
+                                  }
+                                }
+                              ],
+                              "required": true
+                            },
+                            "operator": {
+                              "pipeline": [
+                                {
+                                  "rule": "enum",
+                                  "options": {
+                                    "allowed": [
+                                      "equals",
+                                      "notEqual",
+                                      "greaterThan",
+                                      "lessThan"
+                                    ],
+                                    "case_sensitive": true
+                                  }
+                                }
+                              ],
+                              "required": true
+                            },
+                            "values": {
+                              "pipeline": [
+                                {
+                                  "rule": "array"
+                                },
+                                {
+                                  "rule": "array_length",
+                                  "options": {
+                                    "max_length": 1000
+                                  }
+                                },
+                                {
+                                  "rule": "each",
+                                  "options": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "allowed_types",
+                                        "options": {
+                                          "allowed_types": [
+                                            "decimal",
+                                            "float",
+                                            "int",
+                                            "string"
+                                          ]
+                                        }
+                                      }
+                                    ]
+                                  }
+                                }
+                              ],
+                              "required": true
+                            }
+                          },
+                          "unknown_keys": "reject"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 200
+                }
+              }
+            ]
+          },
+          "cursor": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "include_archived": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "hiring",
+          "candidates",
+          "search"
+        ],
+        "body": {
+          "json": {
+            "fields": "input.fields",
+            "filters": "input.filters",
+            "limit": "input.limit",
+            "cursor": "input.cursor",
+            "includeArchived": "input.include_archived"
+          }
+        }
+      },
+      "pagination": {
+        "style": "body_cursor",
+        "field": "cursor",
+        "next": "/response_metadata/next_cursor"
+      },
+      "max_pages": 100,
+      "output": {
+        "pointer": "/items",
+        "key": "candidates"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/key"
+      }
+    },
+    {
+      "id": "scorecard_template_search",
+      "effect": "read",
+      "labels": {
+        "fr": "Rechercher les modèles de grille d'évaluation",
+        "en": "Search evaluation scorecard templates"
+      },
+      "input": {
+        "fields": {
+          "fields": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "enum",
+                      "options": {
+                        "allowed": [
+                          "/evaluationScorecardTemplate/id",
+                          "/evaluationScorecardTemplate/title",
+                          "/evaluationScorecardTemplate/status",
+                          "/evaluationScorecardTemplate/questionnaireId",
+                          "/evaluationScorecardTemplate/questionnaireForm",
+                          "/evaluationScorecardTemplate/createdAt",
+                          "/evaluationScorecardTemplate/createdBy",
+                          "/evaluationScorecardTemplate/modifiedAt",
+                          "/evaluationScorecardTemplate/modifiedBy"
+                        ],
+                        "case_sensitive": true
+                      }
+                    }
+                  ]
+                }
+              }
+            ],
+            "required": true
+          },
+          "filters": {
+            "pipeline": [
+              {
+                "rule": "array_objects",
+                "options": {
+                  "allow_empty_objects": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "is_object"
+                    },
+                    {
+                      "rule": "object",
+                      "options": {
+                        "schema": {
+                          "fields": {
+                            "fieldId": {
+                              "pipeline": [
+                                {
+                                  "rule": "enum",
+                                  "options": {
+                                    "allowed": [
+                                      "/evaluationScorecardTemplate/id",
+                                      "/evaluationScorecardTemplate/status"
+                                    ],
+                                    "case_sensitive": true
+                                  }
+                                }
+                              ],
+                              "required": true
+                            },
+                            "operator": {
+                              "pipeline": [
+                                {
+                                  "rule": "enum",
+                                  "options": {
+                                    "allowed": [
+                                      "equals",
+                                      "notEqual",
+                                      "greaterThan",
+                                      "lessThan"
+                                    ],
+                                    "case_sensitive": true
+                                  }
+                                }
+                              ],
+                              "required": true
+                            },
+                            "values": {
+                              "pipeline": [
+                                {
+                                  "rule": "array"
+                                },
+                                {
+                                  "rule": "array_length",
+                                  "options": {
+                                    "max_length": 1000
+                                  }
+                                },
+                                {
+                                  "rule": "each",
+                                  "options": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "allowed_types",
+                                        "options": {
+                                          "allowed_types": [
+                                            "decimal",
+                                            "float",
+                                            "int",
+                                            "string"
+                                          ]
+                                        }
+                                      }
+                                    ]
+                                  }
+                                }
+                              ],
+                              "required": true
+                            }
+                          },
+                          "unknown_keys": "reject"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 200
+                }
+              }
+            ]
+          },
+          "cursor": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "include_archived": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "hiring",
+          "evaluation-scorecard-templates",
+          "search"
+        ],
+        "body": {
+          "json": {
+            "fields": "input.fields",
+            "filters": "input.filters",
+            "limit": "input.limit",
+            "cursor": "input.cursor",
+            "includeArchived": "input.include_archived"
+          }
+        }
+      },
+      "pagination": {
+        "style": "body_cursor",
+        "field": "cursor",
+        "next": "/response_metadata/next_cursor"
+      },
+      "max_pages": 100,
+      "output": {
+        "pointer": "/items",
+        "key": "scorecard_templates"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/key"
+      }
+    },
+    {
+      "id": "evaluation_search",
+      "effect": "read",
+      "labels": {
+        "fr": "Rechercher les évaluations",
+        "en": "Search evaluations"
+      },
+      "input": {
+        "fields": {
+          "fields": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "enum",
+                      "options": {
+                        "allowed": [
+                          "/evaluation/id",
+                          "/evaluation/type",
+                          "/evaluation/evaluatorType",
+                          "/evaluation/evaluatorId",
+                          "/evaluation/evaluationScorecardTemplateId",
+                          "/evaluation/questionnaireId",
+                          "/evaluation/form",
+                          "/evaluation/answererId",
+                          "/evaluation/name",
+                          "/evaluation/stageId",
+                          "/evaluation/status",
+                          "/evaluation/recommendation",
+                          "/evaluation/recommendationComment",
+                          "/evaluation/assignedComment",
+                          "/evaluation/score",
+                          "/evaluation/dueAt",
+                          "/evaluation/submittedAt",
+                          "/evaluation/createdAt",
+                          "/evaluation/applicationId",
+                          "/evaluation/lastNotificationSentAt",
+                          "/evaluation/notificationJobId",
+                          "/evaluation/submittedBy",
+                          "/evaluation/createdBy",
+                          "/evaluation/skillsSnapshotId"
+                        ],
+                        "case_sensitive": true
+                      }
+                    }
+                  ]
+                }
+              }
+            ],
+            "required": true
+          },
+          "filters": {
+            "pipeline": [
+              {
+                "rule": "array_objects",
+                "options": {
+                  "allow_empty_objects": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "is_object"
+                    },
+                    {
+                      "rule": "object",
+                      "options": {
+                        "schema": {
+                          "fields": {
+                            "fieldId": {
+                              "pipeline": [
+                                {
+                                  "rule": "enum",
+                                  "options": {
+                                    "allowed": [
+                                      "/evaluation/id",
+                                      "/evaluation/applicationId",
+                                      "/evaluation/status"
+                                    ],
+                                    "case_sensitive": true
+                                  }
+                                }
+                              ],
+                              "required": true
+                            },
+                            "operator": {
+                              "pipeline": [
+                                {
+                                  "rule": "enum",
+                                  "options": {
+                                    "allowed": [
+                                      "equals",
+                                      "notEqual",
+                                      "greaterThan",
+                                      "lessThan"
+                                    ],
+                                    "case_sensitive": true
+                                  }
+                                }
+                              ],
+                              "required": true
+                            },
+                            "values": {
+                              "pipeline": [
+                                {
+                                  "rule": "array"
+                                },
+                                {
+                                  "rule": "array_length",
+                                  "options": {
+                                    "max_length": 1000
+                                  }
+                                },
+                                {
+                                  "rule": "each",
+                                  "options": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "allowed_types",
+                                        "options": {
+                                          "allowed_types": [
+                                            "decimal",
+                                            "float",
+                                            "int",
+                                            "string"
+                                          ]
+                                        }
+                                      }
+                                    ]
+                                  }
+                                }
+                              ],
+                              "required": true
+                            }
+                          },
+                          "unknown_keys": "reject"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 200
+                }
+              }
+            ]
+          },
+          "cursor": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "include_archived": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "hiring",
+          "evaluations",
+          "search"
+        ],
+        "body": {
+          "json": {
+            "fields": "input.fields",
+            "filters": "input.filters",
+            "limit": "input.limit",
+            "cursor": "input.cursor",
+            "includeArchived": "input.include_archived"
+          }
+        }
+      },
+      "pagination": {
+        "style": "body_cursor",
+        "field": "cursor",
+        "next": "/response_metadata/next_cursor"
+      },
+      "max_pages": 100,
+      "output": {
+        "pointer": "/items",
+        "key": "evaluations"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/key"
+      }
+    },
+    {
+      "id": "interview_search",
+      "effect": "read",
+      "labels": {
+        "fr": "Rechercher les entretiens",
+        "en": "Search interviews"
+      },
+      "input": {
+        "fields": {
+          "fields": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "enum",
+                      "options": {
+                        "allowed": [
+                          "/interview/id",
+                          "/interview/name",
+                          "/interview/status",
+                          "/interview/type",
+                          "/interview/jobOpeningId",
+                          "/interview/applicationId",
+                          "/interview/stageId",
+                          "/interview/siteId",
+                          "/interview/eventId",
+                          "/interview/hasEvaluation",
+                          "/interview/hasEvaluationScorecard",
+                          "/interview/evaluationScorecardTemplateId",
+                          "/interview/interviewers",
+                          "/interview/startAt",
+                          "/interview/endAt",
+                          "/interview/locationInstruction",
+                          "/interview/conferencing",
+                          "/interview/conferencingType",
+                          "/interview/ownedBy",
+                          "/interview/isJoinable",
+                          "/interview/canNudge",
+                          "/interview/alerts",
+                          "/interview/sessionType",
+                          "/interview/category",
+                          "/interview/title",
+                          "/interview/availableStartAt",
+                          "/interview/availableEndAt",
+                          "/interview/slotDuration",
+                          "/interview/allowReschedule",
+                          "/interview/isSelfScheduled"
+                        ],
+                        "case_sensitive": true
+                      }
+                    }
+                  ]
+                }
+              }
+            ],
+            "required": true
+          },
+          "filters": {
+            "pipeline": [
+              {
+                "rule": "array_objects",
+                "options": {
+                  "allow_empty_objects": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "is_object"
+                    },
+                    {
+                      "rule": "object",
+                      "options": {
+                        "schema": {
+                          "fields": {
+                            "fieldId": {
+                              "pipeline": [
+                                {
+                                  "rule": "enum",
+                                  "options": {
+                                    "allowed": [
+                                      "/interview/id",
+                                      "/interview/applicationId",
+                                      "/interview/jobOpeningId",
+                                      "/interview/status"
+                                    ],
+                                    "case_sensitive": true
+                                  }
+                                }
+                              ],
+                              "required": true
+                            },
+                            "operator": {
+                              "pipeline": [
+                                {
+                                  "rule": "enum",
+                                  "options": {
+                                    "allowed": [
+                                      "equals",
+                                      "notEqual",
+                                      "greaterThan",
+                                      "lessThan"
+                                    ],
+                                    "case_sensitive": true
+                                  }
+                                }
+                              ],
+                              "required": true
+                            },
+                            "values": {
+                              "pipeline": [
+                                {
+                                  "rule": "array"
+                                },
+                                {
+                                  "rule": "array_length",
+                                  "options": {
+                                    "max_length": 1000
+                                  }
+                                },
+                                {
+                                  "rule": "each",
+                                  "options": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "allowed_types",
+                                        "options": {
+                                          "allowed_types": [
+                                            "decimal",
+                                            "float",
+                                            "int",
+                                            "string"
+                                          ]
+                                        }
+                                      }
+                                    ]
+                                  }
+                                }
+                              ],
+                              "required": true
+                            }
+                          },
+                          "unknown_keys": "reject"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 200
+                }
+              }
+            ]
+          },
+          "cursor": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "include_archived": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "hiring",
+          "interviews",
+          "search"
+        ],
+        "body": {
+          "json": {
+            "fields": "input.fields",
+            "filters": "input.filters",
+            "limit": "input.limit",
+            "cursor": "input.cursor",
+            "includeArchived": "input.include_archived"
+          }
+        }
+      },
+      "pagination": {
+        "style": "body_cursor",
+        "field": "cursor",
+        "next": "/response_metadata/next_cursor"
+      },
+      "max_pages": 100,
+      "output": {
+        "pointer": "/items",
+        "key": "interviews"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/key"
+      }
+    },
+    {
+      "id": "job_ad_search",
+      "effect": "read",
+      "labels": {
+        "fr": "Rechercher les annonces",
+        "en": "Search job ads"
+      },
+      "input": {
+        "fields": {
+          "preferred_language": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "fields": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "enum",
+                      "options": {
+                        "allowed": [
+                          "/jobAd/id",
+                          "/jobAd/applyUrl",
+                          "/jobAd/title",
+                          "/jobAd/departmentId",
+                          "/jobAd/department",
+                          "/jobAd/employmentTypeId",
+                          "/jobAd/employmentType",
+                          "/jobAd/siteId",
+                          "/jobAd/site",
+                          "/jobAd/country",
+                          "/jobAd/jobAdSiteId",
+                          "/jobAd/jobAdSite",
+                          "/jobAd/jobAdCountry",
+                          "/jobAd/languageCode",
+                          "/jobAd/description",
+                          "/jobAd/requirements",
+                          "/jobAd/responsibilities",
+                          "/jobAd/benefits",
+                          "/jobAd/workspaceTypeId",
+                          "/jobAd/workspaceType",
+                          "/jobAd/jobOpeningId",
+                          "/jobAd/employerId",
+                          "/jobAd/employer",
+                          "/jobAd/workLocationIds",
+                          "/jobAd/workLocations",
+                          "/jobAd/publishedAt"
+                        ],
+                        "case_sensitive": true
+                      }
+                    }
+                  ]
+                }
+              }
+            ],
+            "required": true
+          },
+          "filters": {
+            "pipeline": [
+              {
+                "rule": "array_objects",
+                "options": {
+                  "allow_empty_objects": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "is_object"
+                    },
+                    {
+                      "rule": "object",
+                      "options": {
+                        "schema": {
+                          "fields": {
+                            "fieldId": {
+                              "pipeline": [
+                                {
+                                  "rule": "enum",
+                                  "options": {
+                                    "allowed": [
+                                      "/jobAd/id",
+                                      "/jobAd/title",
+                                      "/jobAd/departmentId",
+                                      "/jobAd/employmentTypeId",
+                                      "/jobAd/siteId",
+                                      "/jobAd/jobAdSiteId",
+                                      "/jobAd/workspaceTypeId",
+                                      "/jobAd/languageCode",
+                                      "/jobAd/jobOpeningId"
+                                    ],
+                                    "case_sensitive": true
+                                  }
+                                }
+                              ],
+                              "required": true
+                            },
+                            "operator": {
+                              "pipeline": [
+                                {
+                                  "rule": "enum",
+                                  "options": {
+                                    "allowed": [
+                                      "equals",
+                                      "notEqual"
+                                    ],
+                                    "case_sensitive": true
+                                  }
+                                }
+                              ],
+                              "required": true
+                            },
+                            "values": {
+                              "pipeline": [
+                                {
+                                  "rule": "array"
+                                },
+                                {
+                                  "rule": "array_length",
+                                  "options": {
+                                    "max_length": 1000
+                                  }
+                                },
+                                {
+                                  "rule": "each",
+                                  "options": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "allowed_types",
+                                        "options": {
+                                          "allowed_types": [
+                                            "decimal",
+                                            "float",
+                                            "int",
+                                            "string"
+                                          ]
+                                        }
+                                      }
+                                    ]
+                                  }
+                                }
+                              ],
+                              "required": true
+                            }
+                          },
+                          "unknown_keys": "reject"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "hiring",
+          "job-ads",
+          "search"
+        ],
+        "query": {
+          "preferredLanguage": "input.preferred_language"
+        },
+        "body": {
+          "json": {
+            "fields": "input.fields",
+            "filters": "input.filters"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/key"
+      }
+    },
+    {
+      "id": "job_ad_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire une annonce",
+        "en": "Get a job ad"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "preferred_language": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "hiring",
+          "job-ads",
+          "input.id"
+        ],
+        "query": {
+          "preferredLanguage": "input.preferred_language"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/key"
+      }
+    },
+    {
+      "id": "job_opening_search",
+      "effect": "read",
+      "labels": {
+        "fr": "Rechercher les recrutements",
+        "en": "Search job openings"
+      },
+      "input": {
+        "fields": {
+          "fields": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "enum",
+                      "options": {
+                        "allowed": [
+                          "/jobOpening/id",
+                          "/jobOpening/title",
+                          "/jobOpening/status",
+                          "/jobOpening/employmentType",
+                          "/jobOpening/department",
+                          "/jobOpening/siteId",
+                          "/jobOpening/pipelineId",
+                          "/jobOpening/createdAt",
+                          "/jobOpening/createdBy",
+                          "/jobOpening/applicationFormId",
+                          "/jobOpening/jobMarketingStatus",
+                          "/jobOpening/statusHistory",
+                          "/jobOpening/recruiterId",
+                          "/jobOpening/owner",
+                          "/jobOpening/jobLevelId",
+                          "/jobOpening/jobProfileId",
+                          "/jobOpening/approvalWorkflowTemplateId",
+                          "/jobOpening/seniority",
+                          "/jobOpening/educationLevel",
+                          "/jobOpening/minimumYearsOfExperience",
+                          "/jobOpening/payTransparencyMinSalary",
+                          "/jobOpening/payTransparencyMaxSalary",
+                          "/jobOpening/payTransparencySalaryCurrency",
+                          "/jobOpening/payTransparencySalaryPayPeriod",
+                          "/jobOpening/payTransparencySalaryInternalNote",
+                          "/jobOpening/category",
+                          "/jobOpening/industry",
+                          "/jobOpening/jobBoardEmploymentType",
+                          "/jobOpening/workingLocation",
+                          "/jobOpening/emailForwardingSubscribers",
+                          "/jobOpening/jobCategory",
+                          "/jobOpening/skillsAdditionalInfo",
+                          "/jobOpening/modificationDate"
+                        ],
+                        "case_sensitive": true
+                      }
+                    }
+                  ]
+                }
+              }
+            ],
+            "required": true
+          },
+          "filters": {
+            "pipeline": [
+              {
+                "rule": "array_objects",
+                "options": {
+                  "allow_empty_objects": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "is_object"
+                    },
+                    {
+                      "rule": "object",
+                      "options": {
+                        "schema": {
+                          "fields": {
+                            "fieldId": {
+                              "pipeline": [
+                                {
+                                  "rule": "enum",
+                                  "options": {
+                                    "allowed": [
+                                      "/jobOpening/id",
+                                      "/jobOpening/status",
+                                      "/jobOpening/siteId",
+                                      "/jobOpening/department",
+                                      "/jobOpening/employmentType",
+                                      "/jobOpening/recruiterId",
+                                      "/jobOpening/owner",
+                                      "/jobOpening/createdBy",
+                                      "/jobOpening/createdAt",
+                                      "/jobOpening/modificationDate"
+                                    ],
+                                    "case_sensitive": true
+                                  }
+                                }
+                              ],
+                              "required": true
+                            },
+                            "operator": {
+                              "pipeline": [
+                                {
+                                  "rule": "enum",
+                                  "options": {
+                                    "allowed": [
+                                      "equals",
+                                      "notEqual",
+                                      "greaterThan",
+                                      "lessThan"
+                                    ],
+                                    "case_sensitive": true
+                                  }
+                                }
+                              ],
+                              "required": true
+                            },
+                            "values": {
+                              "pipeline": [
+                                {
+                                  "rule": "array"
+                                },
+                                {
+                                  "rule": "array_length",
+                                  "options": {
+                                    "max_length": 1000
+                                  }
+                                },
+                                {
+                                  "rule": "each",
+                                  "options": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "allowed_types",
+                                        "options": {
+                                          "allowed_types": [
+                                            "decimal",
+                                            "float",
+                                            "int",
+                                            "string"
+                                          ]
+                                        }
+                                      }
+                                    ]
+                                  }
+                                }
+                              ],
+                              "required": true
+                            }
+                          },
+                          "unknown_keys": "reject"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 200
+                }
+              }
+            ]
+          },
+          "cursor": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "include_archived": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "hiring",
+          "job-openings",
+          "search"
+        ],
+        "body": {
+          "json": {
+            "fields": "input.fields",
+            "filters": "input.filters",
+            "limit": "input.limit",
+            "cursor": "input.cursor",
+            "includeArchived": "input.include_archived"
+          }
+        }
+      },
+      "pagination": {
+        "style": "body_cursor",
+        "field": "cursor",
+        "next": "/response_metadata/next_cursor"
+      },
+      "max_pages": 100,
+      "output": {
+        "pointer": "/items",
+        "key": "job_openings"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/key"
+      }
+    },
+    {
+      "id": "offer_search",
+      "effect": "read",
+      "labels": {
+        "fr": "Rechercher les propositions d'embauche",
+        "en": "Search offers"
+      },
+      "input": {
+        "fields": {
+          "fields": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "enum",
+                      "options": {
+                        "allowed": [
+                          "/offer/id",
+                          "/offer/applicationId",
+                          "/offer/jobOpeningId",
+                          "/offer/candidateId",
+                          "/offer/status",
+                          "/offer/reason",
+                          "/offer/sentDateTime",
+                          "/offer/requestedBy",
+                          "/offer/eSignRequestId",
+                          "/offer/startDate",
+                          "/offer/approvalWorkflowExternalId",
+                          "/offer/salary",
+                          "/offer/createdAt",
+                          "/offer/fieldConfig",
+                          "/offer/eSignTemplateId",
+                          "/offer/eSignCompletedRequestFileId",
+                          "/offer/fileId",
+                          "/offer/comment"
+                        ],
+                        "case_sensitive": true
+                      }
+                    }
+                  ]
+                }
+              }
+            ],
+            "required": true
+          },
+          "filters": {
+            "pipeline": [
+              {
+                "rule": "array_objects",
+                "options": {
+                  "allow_empty_objects": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "is_object"
+                    },
+                    {
+                      "rule": "object",
+                      "options": {
+                        "schema": {
+                          "fields": {
+                            "fieldId": {
+                              "pipeline": [
+                                {
+                                  "rule": "enum",
+                                  "options": {
+                                    "allowed": [
+                                      "/offer/id",
+                                      "/offer/applicationId",
+                                      "/offer/jobOpeningId",
+                                      "/offer/candidateId",
+                                      "/offer/status"
+                                    ],
+                                    "case_sensitive": true
+                                  }
+                                }
+                              ],
+                              "required": true
+                            },
+                            "operator": {
+                              "pipeline": [
+                                {
+                                  "rule": "enum",
+                                  "options": {
+                                    "allowed": [
+                                      "equals",
+                                      "notEqual",
+                                      "greaterThan",
+                                      "lessThan"
+                                    ],
+                                    "case_sensitive": true
+                                  }
+                                }
+                              ],
+                              "required": true
+                            },
+                            "values": {
+                              "pipeline": [
+                                {
+                                  "rule": "array"
+                                },
+                                {
+                                  "rule": "array_length",
+                                  "options": {
+                                    "max_length": 1000
+                                  }
+                                },
+                                {
+                                  "rule": "each",
+                                  "options": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "allowed_types",
+                                        "options": {
+                                          "allowed_types": [
+                                            "decimal",
+                                            "float",
+                                            "int",
+                                            "string"
+                                          ]
+                                        }
+                                      }
+                                    ]
+                                  }
+                                }
+                              ],
+                              "required": true
+                            }
+                          },
+                          "unknown_keys": "reject"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 200
+                }
+              }
+            ]
+          },
+          "cursor": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "include_archived": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "hiring",
+          "offers",
+          "search"
+        ],
+        "body": {
+          "json": {
+            "fields": "input.fields",
+            "filters": "input.filters",
+            "limit": "input.limit",
+            "cursor": "input.cursor",
+            "includeArchived": "input.include_archived"
+          }
+        }
+      },
+      "pagination": {
+        "style": "body_cursor",
+        "field": "cursor",
+        "next": "/response_metadata/next_cursor"
+      },
+      "max_pages": 100,
+      "output": {
+        "pointer": "/items",
+        "key": "offers"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/key"
+      }
+    }
+  ]
+}

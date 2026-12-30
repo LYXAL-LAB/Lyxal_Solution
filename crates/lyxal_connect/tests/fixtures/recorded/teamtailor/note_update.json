@@ -1,0 +1,103 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "config": {
+    "region": "eu"
+  },
+  "input": {
+    "id": "exemple",
+    "note": "Updated note"
+  },
+  "request": {
+    "method": "PATCH",
+    "path": "/v1/notes/exemple",
+    "query": {},
+    "body_json": {
+      "data": {
+        "type": "notes",
+        "id": "exemple",
+        "attributes": {
+          "note": "Updated note"
+        }
+      }
+    },
+    "headers": {
+      "authorization": "Token token=jeton-essai",
+      "accept": "application/vnd.api+json",
+      "x-api-version": "20240904",
+      "content-type": "application/vnd.api+json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/vnd.api+json"
+    },
+    "body": {
+      "data": {
+        "id": "78",
+        "type": "notes",
+        "links": {
+          "self": "/v1/notes/78"
+        },
+        "attributes": {
+          "note": "Updated note",
+          "created-at": "2020-12-16T10:50:10.661+01:00",
+          "created-by-trigger": false,
+          "mentioned-user-ids": [],
+          "private-note": false,
+          "updated-at": "2020-12-16T10:52:03.184+01:00",
+          "candidate-id": 1,
+          "user-id": 1
+        },
+        "relationships": {
+          "candidate": {
+            "links": {
+              "self": "/v1/notes/78/relationships/candidate",
+              "related": "/v1/notes/78/candidate"
+            }
+          },
+          "user": {
+            "links": {
+              "self": "/v1/notes/78/relationships/user",
+              "related": "/v1/notes/78/user"
+            }
+          }
+        }
+      }
+    }
+  },
+  "output": {
+    "data": {
+      "id": "78",
+      "type": "notes",
+      "links": {
+        "self": "/v1/notes/78"
+      },
+      "attributes": {
+        "note": "Updated note",
+        "created-at": "2020-12-16T10:50:10.661+01:00",
+        "created-by-trigger": false,
+        "mentioned-user-ids": [],
+        "private-note": false,
+        "updated-at": "2020-12-16T10:52:03.184+01:00",
+        "candidate-id": 1,
+        "user-id": 1
+      },
+      "relationships": {
+        "candidate": {
+          "links": {
+            "self": "/v1/notes/78/relationships/candidate",
+            "related": "/v1/notes/78/candidate"
+          }
+        },
+        "user": {
+          "links": {
+            "self": "/v1/notes/78/relationships/user",
+            "related": "/v1/notes/78/user"
+          }
+        }
+      }
+    }
+  }
+}

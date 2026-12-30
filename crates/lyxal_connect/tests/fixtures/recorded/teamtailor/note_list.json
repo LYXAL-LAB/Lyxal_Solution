@@ -1,0 +1,100 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "config": {
+    "region": "eu"
+  },
+  "input": {},
+  "request": {
+    "method": "GET",
+    "path": "/v1/notes",
+    "query": {},
+    "headers": {
+      "authorization": "Token token=jeton-essai",
+      "accept": "application/vnd.api+json",
+      "x-api-version": "20240904"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/vnd.api+json"
+    },
+    "body": {
+      "data": [
+        {
+          "id": "74",
+          "type": "notes",
+          "links": {
+            "self": "/v1/notes/74"
+          },
+          "attributes": {
+            "note": "test",
+            "created-at": "2020-12-10T10:32:41.110+01:00",
+            "created-by-trigger": false,
+            "mentioned-user-ids": [],
+            "private-note": false,
+            "updated-at": "2020-12-10T10:32:40.979+01:00",
+            "candidate-id": 446,
+            "user-id": 4
+          },
+          "relationships": {
+            "candidate": {
+              "links": {
+                "self": "/v1/notes/74/relationships/candidate",
+                "related": "/v1/notes/74/candidate"
+              }
+            },
+            "user": {
+              "links": {
+                "self": "/v1/notes/74/relationships/user",
+                "related": "/v1/notes/74/user"
+              }
+            }
+          }
+        }
+      ],
+      "links": {
+        "next": "https://api.teamtailor.com/v1/page-2"
+      }
+    }
+  },
+  "output": {
+    "notes": [
+      {
+        "id": "74",
+        "type": "notes",
+        "links": {
+          "self": "/v1/notes/74"
+        },
+        "attributes": {
+          "note": "test",
+          "created-at": "2020-12-10T10:32:41.110+01:00",
+          "created-by-trigger": false,
+          "mentioned-user-ids": [],
+          "private-note": false,
+          "updated-at": "2020-12-10T10:32:40.979+01:00",
+          "candidate-id": 446,
+          "user-id": 4
+        },
+        "relationships": {
+          "candidate": {
+            "links": {
+              "self": "/v1/notes/74/relationships/candidate",
+              "related": "/v1/notes/74/candidate"
+            }
+          },
+          "user": {
+            "links": {
+              "self": "/v1/notes/74/relationships/user",
+              "related": "/v1/notes/74/user"
+            }
+          }
+        }
+      }
+    ]
+  },
+  "next": {
+    "url": "https://api.teamtailor.com/v1/page-2"
+  }
+}

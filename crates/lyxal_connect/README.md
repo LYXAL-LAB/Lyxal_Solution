@@ -58,8 +58,9 @@ saisie : portails Opendatasoft et Data Fair, Odoo, PrestaShop, Dolibarr, WordPre
 (connecteurs GoCardless, Mollie, PayPal, PayPlug, Stancer et Square), le **lot P4** (connecteurs
 Chift, Xero, Sage Accounting, Sage Active, MyUnisoft et VosFactures), le **lot P5** (connecteurs
 Jira, Confluence, GitLab, Bitbucket, Miro et Smartsheet), le **lot P6** (connecteurs Kizeo Forms,
-Yuman, Synchroteam, Dashdoc, Mapotempo et Samsara) et le **lot P7** (connecteurs 360Learning, Edusign,
-Wedof, Dendreo et Moodle) ; la suite est dans
+Yuman, Synchroteam, Dashdoc, Mapotempo et Samsara), le **lot P7** (connecteurs 360Learning, Edusign,
+Wedof, Dendreo et Moodle) et le **lot P8** (connecteurs Welcome to the Jungle, Teamtailor, Personio,
+Hibob, Recruitee et Workable) ; la suite est dans
 [`ROADMAP.md`](ROADMAP.md). Écrire ou publier un connecteur :
 [`CONNECTORS.md`](CONNECTORS.md).
 
@@ -2620,6 +2621,95 @@ connecteur ; alertes de GitLab, signée et à jeton (`tests/it/webhook_forms.rs`
 | Secrets en entrée | Retirés ou opération exclue, sur tous les paquets ; choix exigé par le générateur et par la CI (« Secrets en entrée ») |
 | Smartsheet, Miro, Confluence | Interrogation à la place d'alertes impossibles à recevoir |
 
+## Connecteurs du lot P8 : RH et recrutement
+
+Six connecteurs, en version `0.1.0`, un cas enregistré par opération au moins, catégorie `hr`. Aucun compte créé,
+aucune API appelée avec des identifiants : essais réels à l'étape finale.
+
+| Connecteur | Source | Moyens | Opérations |
+| :--- | :--- | :--- | :--- |
+| `welcome_to_the_jungle` | Pages de Welcome Kit réunies en OpenAPI, non recopiées (adresse et empreinte) | jeton en `Bearer`, demandé à l'éditeur | 33, dont 21 lectures ; 1 écrite à la main ; 3 exclues |
+| `teamtailor` | Collection publique de l'éditeur convertie en OpenAPI, non recopiée (adresse et empreinte) | clé d'API sous le gabarit `Token token={token}` ; région `eu` ou `na` | 197, dont 112 lectures ; 2 écrites à la main ; 2 exclues |
+| `personio` | OpenAPI des pages de l'éditeur (API v2) réunie, non recopiée (adresse et empreinte) | identifiant et secret d'API (`oauth2_client_credentials`) | 69, dont 45 lectures ; 6 exclues |
+| `hibob` | OpenAPI des pages de l'éditeur réunie, non recopiée (adresse et empreinte) | identifiant et jeton d'un utilisateur de service, en `Basic` | 202, dont 108 lectures ; 1 écrite à la main ; 32 exclues |
+| `recruitee` | Page de référence de l'éditeur convertie en OpenAPI, non recopiée (adresse et empreinte) | jeton personnel en `Bearer` ; entreprise saisie | 227, dont 70 lectures ; 48 exclues |
+| `workable` | OpenAPI des pages de l'éditeur réunie, non recopiée (adresse et empreinte) | jeton d'accès en `Bearer` ; sous-domaine saisi | 102, dont 60 lectures ; 1 écrite à la main ; 5 exclues |
+
+**À savoir avant de proposer un connecteur à un client.**
+
+* `welcome_to_the_jungle` : le client demande son jeton à l'éditeur par un formulaire, en choisissant ses droits. La
+  référence de l'API est celle de Welcome Kit, le logiciel de recrutement ; elle ne dit rien d'autres produits.
+* `teamtailor` : une clé porte ses droits (lecture, écriture, lecture des candidats) et ne marche que dans sa région.
+* `personio` : un administrateur crée une intégration dans la place de marché de son compte et coche les droits. Une demande
+  du salaire d'une personne se fait personne par personne.
+* `hibob` : l'administrateur crée un « utilisateur de service » et le met dans un groupe de droits ; sans droit, un champ
+  est absent de la réponse, sans erreur.
+* `recruitee` : le jeton a les droits de la personne qui le crée. Il n'expire pas : à révoquer à son départ.
+* `workable` : une requête par seconde. Une grande liste est donc longue à lire.
+
+**Données de salariés et de candidats.** Ces six services portent des données très personnelles (santé par les absences,
+salaire, identité, candidatures). Les événements des interrogations ne portent que des identifiants, des états et des
+dates : ni nom, ni adresse, ni motif d'absence. Le détail se lit ensuite par une opération, avec le droit qu'il faut.
+
+**Secrets et liens personnels.** Retirés des réponses : adresses de CV, de lettre, de photo et de fichier, jetons de
+vidéo, adresses d'agenda personnel, adresses électroniques qui ouvrent une candidature. Jamais offertes : créer ou modifier un
+webhook de Personio (la demande porte un jeton), lire son secret de signature, abonnements de Workable.
+
+**Écritures sensibles.** Suppressions ; contrats, salaires et comptes bancaires (Personio, Hibob) ; décisions sur une offre, une
+absence ou un recrutement (Workable, Recruitee, Teamtailor) ; courriel à un candidat et publication d'une offre (Welcome to
+the Jungle) ; réglages de confidentialité (Teamtailor). La liste est dans le `coverage.md` de chaque connecteur.
+
+**Aucun de ces services ne documente de clé d'idempotence.** Une écriture d'issue inconnue n'est jamais rejouée : relire avant
+de recommencer.
+
+**Compte de la connexion.** L'entreprise pour `teamtailor`. Les cinq autres n'ont pas d'opération qui rende à coup sûr un
+identifiant de compte (Workable rend la liste des comptes ouverts au jeton) ; l'essai de la connexion est une lecture simple.
+
+**Déclencheurs.** Les interrogations passent toutes les 5 minutes, repartent du curseur et ne signalent rien au premier
+passage.
+
+| Connecteur | Déclencheur | Forme |
+| :--- | :--- | :--- |
+| `welcome_to_the_jungle` | `candidates_polled` | candidats d'**une** offre, nouveaux ou modifiés ; le filtre est au jour : relecture depuis la veille du curseur |
+| `teamtailor` | `job_applications_polled` | candidatures nouvelles ou modifiées, relues depuis dix minutes avant le curseur |
+| `personio` | `events` | alerte signée dans `x-personio-webhook-signature`, heure dans `x-personio-webhook-timestamp` |
+| `hibob` | `time_off_requests_polled` | demandes de congé créées, annulées, supprimées ou en attente ; relecture depuis la veille du curseur, 180 jours au plus |
+| `recruitee` | `events` | alerte signée dans `x-recruitee-signature` |
+| `workable` | `candidates_polled` | candidats nouveaux ou modifiés, relus depuis dix minutes avant le curseur |
+
+Hibob signe ses webhooks en HMAC-SHA512, que Lyxal ne vérifie pas ; Workable ne documente aucune signature ; Welcome to the
+Jungle ne documente aucun webhook. Ils ne sont donc pas offerts.
+
+**Comparaison avec des projets ouverts.** Airbyte lit Workable, Recruitee, Teamtailor et Hibob avec les mêmes adresses et les
+mêmes moyens : cela confirme l'identifiant d'entreprise dans l'adresse de Recruitee, l'en-tête de version de Teamtailor et la
+page suivante de Workable. Il ne couvre que quelques listes et les relit entières à chaque fois. Welcome to the
+Jungle n'est dans aucun d'eux.
+
+**Non confirmé sans compte réel** :
+
+* Welcome to the Jungle : débit admis ; effet exact du filtre par date ;
+* Teamtailor : écriture du numéro de page ; droits d'une clé ;
+* Personio : API ouverte pendant l'essai ; alerte reçue pendant une rotation du secret (deux signatures séparées par une virgule, non
+  lues : l'alerte serait refusée) ;
+* Hibob : fuseau des dates ; droits d'un utilisateur de service ;
+* Recruitee : paramètres d'une écriture lus dans le corps ; alerte d'essai envoyée à la création du webhook ; débit ;
+* Workable : API ouverte pendant l'essai (une source extérieure la dit réservée aux offres payantes).
+
+**Essais.** Cas rejoués (`recorded_cases_lot_p8`), un fichier SurrealQL par connecteur.
+
+## Décisions prises au lot P8, absentes du plan (à valider par le CTO)
+
+| Sujet | Décision |
+| :--- | :--- |
+| Teamtailor, Recruitee, Welcome to the Jungle | Description écrite par conversion de la documentation publique ; non recopiée dans le dépôt |
+| Personio | API v2 seule ; l'API v1, plus ancienne, n'est pas reprise |
+| Personio, webhooks | Créés hors du connecteur : la demande porte un jeton et la réponse un secret |
+| Hibob, webhooks | Non offerts (HMAC-SHA512) ; interrogation des congés |
+| Workable, webhooks | Non offerts : aucune signature documentée |
+| Recruitee, périmètre | Recrutement seul ; réglages de l'application web, droits d'accès et exports laissés de côté |
+| Welcome to the Jungle, interrogation | Une offre par abonnement : l'API ne liste les candidats que d'une offre |
+| Événements | Ni nom, ni adresse, ni motif d'absence |
+
 ## Connecteurs du lot P7 : formation
 
 Cinq connecteurs, en version `0.1.0`, un cas enregistré par opération au moins, catégorie nouvelle `training`. Aucun
@@ -5066,7 +5156,7 @@ de la recherche sans critère (essai), bac à sable.
 Services prévus au lot C5 **reportés** (ROADMAP, « Compléments du lot C5 ») : Urssaf Tierce
 déclaration — Pajemploi (la description publique ne déclare que des adresses d'autorisation
 internes à l'Urssaf), Cesu et auto-entrepreneur (descriptions servies par `portailapi.urssaf.fr`,
-injoignable, à un compte habilité) ; Silae, Welcome to the Jungle, Combo, Edenred, Expensya, N2F,
+injoignable, à un compte habilité) ; Silae, Combo, Edenred, Expensya, N2F,
 Skello, Swile (aucune description lisible par machine servie sans compte) ; API DSN et API DPAE
 (plan propre, moyen « session »).
 

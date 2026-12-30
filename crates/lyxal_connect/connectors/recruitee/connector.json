@@ -1,0 +1,113 @@
+{
+  "id": "recruitee",
+  "version": "0.1.0",
+  "labels": {
+    "name": "connect.recruitee.name",
+    "description": "connect.recruitee.description"
+  },
+  "categories": [
+    "hr"
+  ],
+  "stability": "beta",
+  "documentation": "https://docs.recruitee.com/reference/getting-started",
+  "hosts": {
+    "exact": [
+      "api.recruitee.com"
+    ],
+    "suffixes": []
+  },
+  "base_url": "https://api.recruitee.com/c/{company}",
+  "address_labels": {
+    "company": {
+      "source": "config",
+      "pipeline": [
+        {
+          "rule": "regex",
+          "options": {
+            "pattern": "^[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?$"
+          }
+        }
+      ]
+    }
+  },
+  "auth": [
+    {
+      "kind": "bearer",
+      "apply": "bearer"
+    }
+  ],
+  "rate_limit": {
+    "per_second": 10,
+    "level": "connection"
+  },
+  "test": {
+    "operation": "department_list"
+  },
+  "services": [
+    {
+      "id": "candidates",
+      "labels": {
+        "fr": "Candidats, notes et tâches",
+        "en": "Candidates, notes and tasks"
+      }
+    },
+    {
+      "id": "jobs",
+      "labels": {
+        "fr": "Offres et viviers",
+        "en": "Jobs and talent pools"
+      }
+    },
+    {
+      "id": "pipelines",
+      "labels": {
+        "fr": "Étapes de recrutement",
+        "en": "Hiring pipelines"
+      }
+    },
+    {
+      "id": "interviews",
+      "labels": {
+        "fr": "Entretiens et évaluations",
+        "en": "Interviews and evaluations"
+      }
+    },
+    {
+      "id": "offer_letters",
+      "labels": {
+        "fr": "Lettres d'offre",
+        "en": "Offer letters"
+      }
+    },
+    {
+      "id": "requisitions",
+      "labels": {
+        "fr": "Demandes de recrutement",
+        "en": "Requisitions"
+      }
+    },
+    {
+      "id": "company",
+      "labels": {
+        "fr": "Entreprise et accès",
+        "en": "Company and access"
+      }
+    }
+  ],
+  "triggers": [
+    {
+      "id": "events",
+      "kind": "webhook_manual",
+      "verification": "hmac",
+      "signature": {
+        "header": "x-recruitee-signature"
+      },
+      "secret": "supplied",
+      "event_type": "/event_type",
+      "event_id": "/id",
+      "labels": {
+        "name": "connect.recruitee.events"
+      }
+    }
+  ]
+}

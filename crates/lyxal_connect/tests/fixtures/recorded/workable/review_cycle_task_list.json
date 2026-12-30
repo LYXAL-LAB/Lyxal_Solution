@@ -1,0 +1,172 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "config": {
+    "subdomain": "exemple"
+  },
+  "input": {
+    "review_cycle_id": "exemple"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/spi/v3/review-cycles/exemple/tasks",
+    "query": {},
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "preparation_tasks": [
+        {
+          "id": "4d4",
+          "status": "not_ready",
+          "review_cycle": {
+            "id": "4d6",
+            "name": "Mid-year Review 2025",
+            "state": "in_preparation",
+            "customization_start_date": "2025-05-01T00:00:00.000Z",
+            "customization_end_date": "2025-05-15T00:00:00.000Z"
+          },
+          "reviewee": {
+            "id": "4d5",
+            "name": "Doe, Jane"
+          },
+          "reviews": [
+            {
+              "id": "4d5",
+              "type": "self",
+              "status": "draft",
+              "master_template_id": "2000",
+              "follower_template_id": null,
+              "update_form_url": "/spi/v3/review-cycles/4d6/tasks/4d4/forms/self"
+            },
+            {
+              "id": "4d6",
+              "type": "manager",
+              "status": "draft",
+              "master_template_id": "3001",
+              "follower_template_id": null,
+              "update_form_url": "/spi/v3/review-cycles/4d6/tasks/4d4/forms/manager"
+            }
+          ]
+        }
+      ],
+      "active_tasks": [
+        {
+          "id": "4d3",
+          "state": "in_progress",
+          "review_cycle": {
+            "id": "4d6",
+            "name": "Mid-year Review 2025",
+            "state": "in_preparation"
+          },
+          "reviewee": {
+            "id": "4d4",
+            "name": "Brown, Alex"
+          },
+          "reviews": [
+            {
+              "id": "4e5",
+              "type": "manager",
+              "state": "submitted",
+              "submit_deadline": "2025-06-20T00:00:00.000Z",
+              "share_deadline": "2025-06-25T00:00:00.000Z",
+              "actions": {
+                "view": {
+                  "url": "/spi/v3/review-cycles/4d6/reviews/4e5"
+                }
+              }
+            }
+          ],
+          "actions": {
+            "view": {
+              "url": "/spi/v3/review-cycles/4d6/employees/4d4"
+            },
+            "share": {
+              "url": "/spi/v3/review-cycles/4d6/tasks/4d3/share"
+            }
+          }
+        }
+      ]
+    }
+  },
+  "output": {
+    "preparation_tasks": [
+      {
+        "id": "4d4",
+        "status": "not_ready",
+        "review_cycle": {
+          "id": "4d6",
+          "name": "Mid-year Review 2025",
+          "state": "in_preparation",
+          "customization_start_date": "2025-05-01T00:00:00.000Z",
+          "customization_end_date": "2025-05-15T00:00:00.000Z"
+        },
+        "reviewee": {
+          "id": "4d5",
+          "name": "Doe, Jane"
+        },
+        "reviews": [
+          {
+            "id": "4d5",
+            "type": "self",
+            "status": "draft",
+            "master_template_id": "2000",
+            "follower_template_id": null,
+            "update_form_url": "/spi/v3/review-cycles/4d6/tasks/4d4/forms/self"
+          },
+          {
+            "id": "4d6",
+            "type": "manager",
+            "status": "draft",
+            "master_template_id": "3001",
+            "follower_template_id": null,
+            "update_form_url": "/spi/v3/review-cycles/4d6/tasks/4d4/forms/manager"
+          }
+        ]
+      }
+    ],
+    "active_tasks": [
+      {
+        "id": "4d3",
+        "state": "in_progress",
+        "review_cycle": {
+          "id": "4d6",
+          "name": "Mid-year Review 2025",
+          "state": "in_preparation"
+        },
+        "reviewee": {
+          "id": "4d4",
+          "name": "Brown, Alex"
+        },
+        "reviews": [
+          {
+            "id": "4e5",
+            "type": "manager",
+            "state": "submitted",
+            "submit_deadline": "2025-06-20T00:00:00.000Z",
+            "share_deadline": "2025-06-25T00:00:00.000Z",
+            "actions": {
+              "view": {
+                "url": "/spi/v3/review-cycles/4d6/reviews/4e5"
+              }
+            }
+          }
+        ],
+        "actions": {
+          "view": {
+            "url": "/spi/v3/review-cycles/4d6/employees/4d4"
+          },
+          "share": {
+            "url": "/spi/v3/review-cycles/4d6/tasks/4d3/share"
+          }
+        }
+      }
+    ]
+  }
+}

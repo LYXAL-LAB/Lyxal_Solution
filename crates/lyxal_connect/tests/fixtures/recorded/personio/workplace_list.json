@@ -1,0 +1,68 @@
+{
+  "connection": "oauth",
+  "scopes": [],
+  "input": {
+    "id": "1,2",
+    "cursor": "cur_82sQwR2eZvKilo2duNh219Kw",
+    "limit": 50,
+    "name": "Main Office",
+    "sort": "name,-id"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/v2/workplaces",
+    "query": {
+      "id": "1,2",
+      "cursor": "cur_82sQwR2eZvKilo2duNh219Kw",
+      "limit": "50",
+      "name": "Main Office",
+      "sort": "name,-id"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "_data": [
+        {
+          "id": "1",
+          "name": "Main Office"
+        },
+        {
+          "id": "2",
+          "name": "Branch Office"
+        }
+      ],
+      "_meta": {
+        "links": {
+          "self": {
+            "href": "https://api.personio.de/v2/workplaces"
+          },
+          "next": {
+            "href": "https://api.personio.de/page-2"
+          }
+        }
+      }
+    }
+  },
+  "output": {
+    "workplaces": [
+      {
+        "id": "1",
+        "name": "Main Office"
+      },
+      {
+        "id": "2",
+        "name": "Branch Office"
+      }
+    ]
+  },
+  "next": {
+    "url": "https://api.personio.de/page-2"
+  }
+}

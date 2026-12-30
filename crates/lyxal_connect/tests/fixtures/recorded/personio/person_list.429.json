@@ -1,0 +1,59 @@
+{
+  "connection": "oauth",
+  "scopes": [],
+  "input": {
+    "limit": 50,
+    "cursor": "cur_82sQwR2eZvKilo2duNh219Kw",
+    "id": "person-id-1,person-id-2",
+    "email": "person1@example.com,person2@example.com",
+    "first_name": "John",
+    "last_name": "Doe",
+    "preferred_name": "JohnDoe",
+    "created_at": "2023-01-01T12:00:00Z",
+    "created_at_gt": "2023-01-01T12:00:00Z",
+    "created_at_lt": "2023-01-01T12:00:00Z",
+    "updated_at": "2023-01-01T12:00:00Z",
+    "updated_at_gt": "2023-01-01T12:00:00Z",
+    "updated_at_lt": "2023-01-01T12:00:00Z",
+    "status": "ACTIVE"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/v2/persons",
+    "query": {
+      "limit": "50",
+      "cursor": "cur_82sQwR2eZvKilo2duNh219Kw",
+      "id": "person-id-1,person-id-2",
+      "email": "person1@example.com,person2@example.com",
+      "first_name": "John",
+      "last_name": "Doe",
+      "preferred_name": "JohnDoe",
+      "created_at": "2023-01-01T12:00:00Z",
+      "created_at.gt": "2023-01-01T12:00:00Z",
+      "created_at.lt": "2023-01-01T12:00:00Z",
+      "updated_at": "2023-01-01T12:00:00Z",
+      "updated_at.gt": "2023-01-01T12:00:00Z",
+      "updated_at.lt": "2023-01-01T12:00:00Z",
+      "status": "ACTIVE"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "requests": 3,
+  "response": {
+    "status": 429,
+    "headers": {
+      "content-type": "application/json",
+      "retry-after": "0"
+    },
+    "body": {
+      "errors": {
+        "0": {
+          "title": "rate_limited"
+        }
+      }
+    }
+  },
+  "error": "CONNECT_REMOTE_RATE_LIMITED"
+}

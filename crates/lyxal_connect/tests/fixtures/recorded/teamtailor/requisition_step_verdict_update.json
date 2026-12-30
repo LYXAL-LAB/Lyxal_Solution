@@ -1,0 +1,49 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "config": {
+    "region": "eu"
+  },
+  "input": {
+    "id": "exemple",
+    "status": "approved"
+  },
+  "request": {
+    "method": "PATCH",
+    "path": "/v1/requisition-step-verdicts/exemple",
+    "query": {},
+    "body_json": {
+      "data": {
+        "type": "requisition-step-verdicts",
+        "id": "exemple",
+        "attributes": {
+          "status": "approved"
+        }
+      }
+    },
+    "headers": {
+      "authorization": "Token token=jeton-essai",
+      "accept": "application/vnd.api+json",
+      "x-api-version": "20240904",
+      "content-type": "application/vnd.api+json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/vnd.api+json"
+    },
+    "body": {
+      "data": {},
+      "links": {
+        "next": "exemple"
+      }
+    }
+  },
+  "output": {
+    "data": {},
+    "links": {
+      "next": "exemple"
+    }
+  }
+}

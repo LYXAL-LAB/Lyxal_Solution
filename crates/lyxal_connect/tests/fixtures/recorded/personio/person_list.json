@@ -1,0 +1,130 @@
+{
+  "connection": "oauth",
+  "scopes": [],
+  "input": {
+    "limit": 50,
+    "cursor": "cur_82sQwR2eZvKilo2duNh219Kw",
+    "id": "person-id-1,person-id-2",
+    "email": "person1@example.com,person2@example.com",
+    "first_name": "John",
+    "last_name": "Doe",
+    "preferred_name": "JohnDoe",
+    "created_at": "2023-01-01T12:00:00Z",
+    "created_at_gt": "2023-01-01T12:00:00Z",
+    "created_at_lt": "2023-01-01T12:00:00Z",
+    "updated_at": "2023-01-01T12:00:00Z",
+    "updated_at_gt": "2023-01-01T12:00:00Z",
+    "updated_at_lt": "2023-01-01T12:00:00Z",
+    "status": "ACTIVE"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/v2/persons",
+    "query": {
+      "limit": "50",
+      "cursor": "cur_82sQwR2eZvKilo2duNh219Kw",
+      "id": "person-id-1,person-id-2",
+      "email": "person1@example.com,person2@example.com",
+      "first_name": "John",
+      "last_name": "Doe",
+      "preferred_name": "JohnDoe",
+      "created_at": "2023-01-01T12:00:00Z",
+      "created_at.gt": "2023-01-01T12:00:00Z",
+      "created_at.lt": "2023-01-01T12:00:00Z",
+      "updated_at": "2023-01-01T12:00:00Z",
+      "updated_at.gt": "2023-01-01T12:00:00Z",
+      "updated_at.lt": "2023-01-01T12:00:00Z",
+      "status": "ACTIVE"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "_data": [
+        {
+          "id": "exemple",
+          "email": "client@exemple.test",
+          "created_at": "2026-01-15T10:00:00Z",
+          "updated_at": "2026-01-15T10:00:00Z",
+          "first_name": "exemple",
+          "last_name": "exemple",
+          "preferred_name": "exemple",
+          "gender": "UNSPECIFIED",
+          "profile_picture": {
+            "url": "https://exemple.test/a"
+          },
+          "status": "UNSPECIFIED",
+          "custom_attributes": [
+            {}
+          ],
+          "employments": [
+            {}
+          ],
+          "_meta": {
+            "links": {
+              "links": {
+                "self": {
+                  "href": "https://api.personio.de/v2/person?cursor=<current-cursor>"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "_meta": {
+        "links": {
+          "links": {
+            "self": {
+              "href": "https://api.personio.de/v2/person?cursor=<current-cursor>"
+            }
+          },
+          "next": {
+            "href": "https://api.personio.de/page-2"
+          }
+        }
+      }
+    }
+  },
+  "output": {
+    "persons": [
+      {
+        "id": "exemple",
+        "email": "client@exemple.test",
+        "created_at": "2026-01-15T10:00:00Z",
+        "updated_at": "2026-01-15T10:00:00Z",
+        "first_name": "exemple",
+        "last_name": "exemple",
+        "preferred_name": "exemple",
+        "gender": "UNSPECIFIED",
+        "profile_picture": {
+          "url": "https://exemple.test/a"
+        },
+        "status": "UNSPECIFIED",
+        "custom_attributes": [
+          {}
+        ],
+        "employments": [
+          {}
+        ],
+        "_meta": {
+          "links": {
+            "links": {
+              "self": {
+                "href": "https://api.personio.de/v2/person?cursor=<current-cursor>"
+              }
+            }
+          }
+        }
+      }
+    ]
+  },
+  "next": {
+    "url": "https://api.personio.de/page-2"
+  }
+}

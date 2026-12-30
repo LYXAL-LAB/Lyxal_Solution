@@ -1,0 +1,149 @@
+{
+  "connection": "static",
+  "auth_mode": "basic",
+  "input": {
+    "fields": [
+      "/jobProfile/id",
+      "/jobProfile/title",
+      "/jobProfile/status"
+    ],
+    "filters": [
+      {
+        "fieldId": "/jobProfile/status",
+        "operator": "equals",
+        "values": [
+          "active"
+        ]
+      }
+    ]
+  },
+  "request": {
+    "method": "POST",
+    "path": "/v1/job-catalog/job-profiles/search",
+    "query": {},
+    "body_json": {
+      "fields": [
+        "/jobProfile/id",
+        "/jobProfile/title",
+        "/jobProfile/status"
+      ],
+      "filters": [
+        {
+          "fieldId": "/jobProfile/status",
+          "operator": "equals",
+          "values": [
+            "active"
+          ]
+        }
+      ]
+    },
+    "headers": {
+      "authorization": "Basic aWRlbnRpZmlhbnQtZXNzYWk6bW90LWRlLXBhc3NlLWVzc2Fp",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "values": [
+        {
+          "/jobProfile/id": {
+            "humanReadable": "12345",
+            "value": 12345
+          },
+          "/jobProfile/jobLevelRoleId": {
+            "humanReadable": "12345",
+            "value": 12345
+          },
+          "/jobProfile/jobRoleId": {
+            "humanReadable": "12345",
+            "value": 12345
+          },
+          "/jobProfile/jobFamilyId": {
+            "humanReadable": "12345",
+            "value": 12345
+          },
+          "/jobProfile/jobFamilyGroupId": {
+            "humanReadable": "12345",
+            "value": 12345
+          },
+          "/jobProfile/code": {
+            "humanReadable": "J-123456789",
+            "value": "J-123456789"
+          },
+          "/jobProfile/title": {
+            "humanReadable": "Senior Developer R&D",
+            "value": "Senior Developer R&D"
+          },
+          "/jobProfile/status": {
+            "humanReadable": "Active",
+            "value": "active"
+          },
+          "/jobProfile/description": {
+            "humanReadable": "A senior software engineer.",
+            "value": "A senior software engineer."
+          },
+          "/jobProfile/assignedEmployees": {
+            "humanReadable": [],
+            "value": []
+          }
+        }
+      ],
+      "response_metadata": {
+        "next_cursor": "exemple"
+      }
+    }
+  },
+  "output": {
+    "values": [
+      {
+        "/jobProfile/id": {
+          "humanReadable": "12345",
+          "value": 12345
+        },
+        "/jobProfile/jobLevelRoleId": {
+          "humanReadable": "12345",
+          "value": 12345
+        },
+        "/jobProfile/jobRoleId": {
+          "humanReadable": "12345",
+          "value": 12345
+        },
+        "/jobProfile/jobFamilyId": {
+          "humanReadable": "12345",
+          "value": 12345
+        },
+        "/jobProfile/jobFamilyGroupId": {
+          "humanReadable": "12345",
+          "value": 12345
+        },
+        "/jobProfile/code": {
+          "humanReadable": "J-123456789",
+          "value": "J-123456789"
+        },
+        "/jobProfile/title": {
+          "humanReadable": "Senior Developer R&D",
+          "value": "Senior Developer R&D"
+        },
+        "/jobProfile/status": {
+          "humanReadable": "Active",
+          "value": "active"
+        },
+        "/jobProfile/description": {
+          "humanReadable": "A senior software engineer.",
+          "value": "A senior software engineer."
+        },
+        "/jobProfile/assignedEmployees": {
+          "humanReadable": [],
+          "value": []
+        }
+      }
+    ],
+    "response_metadata": {
+      "next_cursor": "exemple"
+    }
+  }
+}

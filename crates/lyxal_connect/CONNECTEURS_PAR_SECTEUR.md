@@ -1,6 +1,6 @@
 # Connecteurs par secteur d'activité
 
-Étude faite le 2026-12-25, pour que chaque métier français ait une réponse. Elle complète [`CONNECTEURS_A_VENIR.md`](CONNECTEURS_A_VENIR.md) (lots P8 à P24 ; P1 à P7 sont livrés, Digiforma excepté) sans le remplacer : ce qui est déjà planifié y reste, ce document dit **ce qui manque encore, métier par métier**.
+Étude faite le 2026-12-25, pour que chaque métier français ait une réponse. Elle complète [`CONNECTEURS_A_VENIR.md`](CONNECTEURS_A_VENIR.md) (lots P9 à P24 ; P1 à P8 sont livrés, Digiforma excepté) sans le remplacer : ce qui est déjà planifié y reste, ce document dit **ce qui manque encore, métier par métier**.
 
 **Marques.** **[V]** : page ou fichier ouvert pendant l'étude. **[S]** : supposé, vu seulement dans un résumé de recherche ou connu par ailleurs ; à confirmer avant d'écrire le connecteur.
 
@@ -65,7 +65,7 @@ Ce que toute entreprise utilise. Il est déjà bien couvert : c'est la suite des
 | Vente et relation client | hubspot, pipedrive, zoho_crm, sellsy, axonaut, attio, brevo, odoo, dolibarr, salesforce, folk, close, nocrm | P18 | — |
 | Comptabilité et facturation | pennylane, evoliz, abby, inqom, quickbooks, axonaut, sage_active, vosfactures, myunisoft, chift | — | Cegid, EBP, Sage 50/100, Tiime |
 | Facturation électronique | chorus_pro, pennylane, evoliz, abby | connecteur générique XP Z12-013 | fichiers AFNOR |
-| Paie, RH, recrutement | payfit, lucca, factorial, bamboohr, taleez | P8 | **Silae**, Skello, Combo, Swile, Edenred |
+| Paie, RH, recrutement | payfit, lucca, factorial, bamboohr, taleez, welcome_to_the_jungle, teamtailor, personio, hibob, recruitee, workable | — | **Silae**, Skello, Combo, Swile, Edenred |
 | Banque et paiement | qonto, bridge, swan, stripe, sumup, fintecture, alma, gocardless, mollie, paypal, payplug, stancer, square | P15 | Agicap, Mangopay |
 | Signature et documents | yousign, pandadoc | P14 | — |
 | Rendez-vous, formulaires | calendly, cal_com, acuity, typeform, tally, jotform | — | — |

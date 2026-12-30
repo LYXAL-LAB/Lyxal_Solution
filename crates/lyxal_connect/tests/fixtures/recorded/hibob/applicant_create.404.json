@@ -1,0 +1,35 @@
+{
+  "connection": "static",
+  "auth_mode": "basic",
+  "input": {
+    "fields": {
+      "root.firstName": "Jane",
+      "root.surname": "Smith"
+    }
+  },
+  "request": {
+    "method": "POST",
+    "path": "/v1/external-hires/applicants",
+    "query": {},
+    "body_json": {
+      "fields": {
+        "root.firstName": "Jane",
+        "root.surname": "Smith"
+      }
+    },
+    "headers": {
+      "authorization": "Basic aWRlbnRpZmlhbnQtZXNzYWk6bW90LWRlLXBhc3NlLWVzc2Fp",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 404,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "key": "not_found"
+    }
+  },
+  "error": "CONNECT_REMOTE_REJECTED"
+}

@@ -1,0 +1,102 @@
+{
+  "connection": "oauth",
+  "scopes": [],
+  "input": {
+    "id": "e1f2a3b4-c5d6-7890-abcd-ef1234567890,f1a2b3c4-d5e6-7890-abcd-ef1234567890",
+    "cursor": "cur_82sQwR2eZvKilo2duNh219Kw",
+    "limit": 50
+  },
+  "request": {
+    "method": "GET",
+    "path": "/v2/salary-bands",
+    "query": {
+      "id": "e1f2a3b4-c5d6-7890-abcd-ef1234567890,f1a2b3c4-d5e6-7890-abcd-ef1234567890",
+      "cursor": "cur_82sQwR2eZvKilo2duNh219Kw",
+      "limit": "50"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "_data": [
+        {
+          "id": "e1f2a3b4-c5d6-7890-abcd-ef1234567890",
+          "min": 60000,
+          "max": 90000,
+          "middle": 75000,
+          "currency": "EUR",
+          "workplaces": [
+            {
+              "id": "11111111-1111-1111-1111-111111111111"
+            },
+            {
+              "id": "22222222-2222-2222-2222-222222222222"
+            }
+          ]
+        },
+        {
+          "id": "f1a2b3c4-d5e6-7890-abcd-ef1234567890",
+          "min": 70000,
+          "max": 100000,
+          "middle": 85000,
+          "currency": "EUR",
+          "workplaces": [
+            {
+              "id": "33333333-3333-3333-3333-333333333333"
+            }
+          ]
+        }
+      ],
+      "_meta": {
+        "links": {
+          "self": {
+            "href": "https://api.personio.de/v2/salary-bands"
+          },
+          "next": {
+            "href": "https://api.personio.de/page-2"
+          }
+        }
+      }
+    }
+  },
+  "output": {
+    "salary_bands": [
+      {
+        "id": "e1f2a3b4-c5d6-7890-abcd-ef1234567890",
+        "min": 60000,
+        "max": 90000,
+        "middle": 75000,
+        "currency": "EUR",
+        "workplaces": [
+          {
+            "id": "11111111-1111-1111-1111-111111111111"
+          },
+          {
+            "id": "22222222-2222-2222-2222-222222222222"
+          }
+        ]
+      },
+      {
+        "id": "f1a2b3c4-d5e6-7890-abcd-ef1234567890",
+        "min": 70000,
+        "max": 100000,
+        "middle": 85000,
+        "currency": "EUR",
+        "workplaces": [
+          {
+            "id": "33333333-3333-3333-3333-333333333333"
+          }
+        ]
+      }
+    ]
+  },
+  "next": {
+    "url": "https://api.personio.de/page-2"
+  }
+}

@@ -1,0 +1,71 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "config": {
+    "subdomain": "exemple"
+  },
+  "input": {
+    "subdomain": "exemple",
+    "id": "exemple"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/spi/v3/employees/exemple/documents",
+    "query": {},
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "total_count": 1000,
+      "employee_documents": [
+        {
+          "id": "dde",
+          "filename": "Employee Handbook.pdf",
+          "filepath": "https://officedroid-hris.s3.amazonaws.com/uploads/1034258416/employee-documents/10986/10ee844d-61c3-4a07-b557-9e06f3c4f0dc",
+          "filesize": 60048,
+          "created_by": "John Doe",
+          "created_at": "2025-01-06T09:01:01.000Z",
+          "updated_at": "2025-02-06T09:01:01.000Z"
+        },
+        {
+          "id": "ddd",
+          "filename": "Offer Letter.pdf",
+          "filepath": "https://officedroid-hris.s3.amazonaws.com/uploads/1034258416/employee-documents/10986/ec6c9d6e-1835-4f47-b8b4-faae0142f26b",
+          "filesize": 44009,
+          "created_by": "John Doe",
+          "created_at": "2025-01-06T09:01:01.000Z",
+          "updated_at": "2025-02-06T09:01:01.000Z"
+        }
+      ]
+    }
+  },
+  "output": {
+    "documents": [
+      {
+        "id": "dde",
+        "filename": "Employee Handbook.pdf",
+        "filesize": 60048,
+        "created_by": "John Doe",
+        "created_at": "2025-01-06T09:01:01.000Z",
+        "updated_at": "2025-02-06T09:01:01.000Z"
+      },
+      {
+        "id": "ddd",
+        "filename": "Offer Letter.pdf",
+        "filesize": 44009,
+        "created_by": "John Doe",
+        "created_at": "2025-01-06T09:01:01.000Z",
+        "updated_at": "2025-02-06T09:01:01.000Z"
+      }
+    ]
+  },
+  "next": {
+    "offset": 2
+  }
+}
