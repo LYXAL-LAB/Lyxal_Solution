@@ -491,6 +491,34 @@ async fn an_address_is_written_nowhere() {
     site.stop().await;
 }
 
+/// Un agenda de plus de 10 Mio : le fichier rendu est entier, et l'exploitant sait qu'il en manque.
+#[tokio::test]
+async fn an_operator_sees_that_events_are_missing() {
+    let (logs, _guard) = capture_logs_at(tracing::Level::WARN);
+    let name = "feeds_cut";
+    let site = Site::start(name).await;
+    details(&site).await;
+    let (bearer, _) = signed_in(&site, name, "jean").await;
+    let long = format!("DESCRIPTION:{}\r\nEND:VEVENT", "x".repeat(900_000));
+    for n in 0..12 {
+        let text = tomorrow(&site, &format!("n{n}"), "Dalle").await;
+        site.put(&format!("n{n}"), &text.replace("END:VEVENT", &long))
+            .await;
+    }
+    let asked = json!({ "label": "Bureau", "level": "details" });
+    let (address, _) = created(&create(&site, &bearer, FEEDS, asked).await);
+    let feed = read(&site, &address, "").await;
+    assert_eq!(feed.status, 200);
+    assert!(feed.body.len() <= 10 * 1024 * 1024 && feed.body.ends_with("END:VCALENDAR\r\n"));
+    let shown = feed.body.matches("END:VEVENT").count();
+    assert!((9..12).contains(&shown), "{shown}");
+    assert_eq!(metric(&site, "feeds.cut"), 1);
+    let logs = logs.text();
+    assert!(logs.contains("ses derniers événements manquent"), "{logs}");
+    assert!(!logs.contains("Dalle") && !logs.contains(&address[7..]));
+    site.stop().await;
+}
+
 /// Durées à travers l'hôte, base à part : `LYXAL_SURREAL_WS_URL`, `_USER`, `_PASS` ;
 /// `cargo test --release -p lyxal-groupware --test it feeds::measures -- --ignored --nocapture`.
 #[tokio::test(flavor = "multi_thread", worker_threads = 4)]
