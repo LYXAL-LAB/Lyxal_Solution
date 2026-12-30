@@ -777,6 +777,8 @@ pub struct ThreadGetParams {
     pub account: Option<String>,
     /// Fils (UUID v7), 500 au plus, sans doublon ; absent : tous.
     pub threads: Option<Vec<String>>,
+    /// Messages rendus au plus, tous fils ensemble.
+    pub max_emails: i64,
 }
 
 /// Fil : ses messages visibles.
@@ -795,8 +797,11 @@ pub struct Threads {
     pub threads: Vec<Thread>,
     /// Fils inconnus, sans message visible ou d'un autre compte, sans distinction.
     pub missing: Vec<String>,
-    /// Vrai, sans aucun fil : le compte en a plus de 500 et aucun n'est nommé.
+    /// Vrai, sans aucun fil : le compte en a plus de 500 et aucun n'est nommé, ou ils ont plus de
+    /// `max_emails` messages.
     pub more: bool,
+    /// Messages de tous les fils demandés ; 0 si le compte a trop de fils.
+    pub total: i64,
     /// État (`Thread`), lu avec eux.
     pub state: i64,
 }

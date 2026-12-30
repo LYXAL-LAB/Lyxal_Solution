@@ -191,7 +191,7 @@ impl JmapScope for MailScope {
             Some(MailMethod::MailboxChanges) => {
                 self.changes(objects::Synced::Mailbox, arguments).await
             }
-            Some(MailMethod::ThreadGet) => self.thread_get(arguments).await,
+            Some(MailMethod::ThreadGet) => self.thread_get(arguments, meter).await,
             Some(MailMethod::ThreadChanges) => {
                 self.changes(objects::Synced::Thread, arguments).await
             }

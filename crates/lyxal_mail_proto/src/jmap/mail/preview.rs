@@ -5,7 +5,7 @@
 
 use mail_parser::html_to_text;
 
-use super::body::{decode_text, truncate};
+use super::body::{decode_text, maybe_utf8, truncate};
 use crate::mime::BodyPart;
 
 /// Longueur d'un aperçu au plus, en caractères (borne de la RFC).
@@ -27,9 +27,12 @@ pub fn preview_bytes(part: &BodyPart) -> u64 {
 /// Aperçu tiré de `head`, début du corps encodé de `part`.
 pub fn preview(part: &BodyPart, head: &[u8]) -> String {
     let decoded = part.encoding().0.decode(head);
-    // Le début lu peut couper le dernier caractère
+    // Le début lu peut couper le dernier caractère : retiré d'un texte UTF-8, déclaré ou non
+    let cut = part.position.is_some_and(|position| {
+        (head.len() as u64) < position.end_offset.saturating_sub(position.body_offset)
+    });
     let bytes = match std::str::from_utf8(&decoded) {
-        Err(error) if error.error_len().is_none() => {
+        Err(error) if cut && error.error_len().is_none() && maybe_utf8(part) => {
             decoded.get(..error.valid_up_to()).unwrap_or_default()
         }
         _ => &decoded,
@@ -91,6 +94,18 @@ mod tests {
         assert_eq!(preview_of(message, cut), "Bonjour, c'est l'");
         let long = format!("Subject: a\r\n\r\n{}", "é ".repeat(3_000));
         assert_eq!(preview_of(&long, 4096).chars().count(), MAX_PREVIEW_CHARS);
+    }
+
+    #[test]
+    fn last_character_of_another_charset_is_kept() {
+        for charset in ["; charset=iso-8859-1", "; charset=windows-1252", ""] {
+            let message = format!("Subject: a\r\nContent-Type: text/plain{charset}\r\nContent-Transfer-Encoding: quoted-printable\r\n\r\ncaf=E9 noir");
+            assert_eq!(preview_of(&message, 4096), "café noir");
+            let whole = message.trim_end_matches(" noir");
+            assert_eq!(preview_of(whole, 4096), "café");
+        }
+        let cut = "Subject: a\r\nContent-Type: text/plain; charset=iso-8859-1\r\nContent-Transfer-Encoding: quoted-printable\r\n\r\ncaf=E9 noir";
+        assert_eq!(preview_of(cut, "caf=E9".len()), "café");
     }
 
     #[test]

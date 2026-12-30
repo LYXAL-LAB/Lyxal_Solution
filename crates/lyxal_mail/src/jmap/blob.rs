@@ -15,7 +15,6 @@ use lyxal_mail_proto::mime::MimeLimits;
 use lyxal_storage::ByteRange;
 use lyxal_surreal::SurrealPool;
 
-use super::email::blocking;
 use super::read::Pieces;
 use super::service::Meter;
 use super::{method_error, unreadable, Inner, MailJmap, MailScope};
@@ -191,17 +190,20 @@ impl Inner {
         // Partie d'un message joint encodé : le message entier est relu
         let file = row.file.as_ref().ok_or_else(not_stored)?;
         let size = u64::try_from(file.size).unwrap_or_default();
+        let start = meter.used();
         meter.take(size.saturating_mul(2))?;
         let pieces = Pieces::read(&self.content, file, std::iter::once(0..size).collect())
             .await
             .map_err(method_error)?;
         let path = path.clone();
-        blocking(move || {
+        let work = move || {
             let message = pieces.get(0..size)?;
             part_content(message, &root, &path, &MimeLimits::default())
                 .map(|part| part.into_owned())
-        })
-        .await
+        };
+        let part = meter.blocking(start, work).await?;
+        meter.take(part.as_ref().map_or(0, |part| part.len() as u64))?;
+        Ok(part)
     }
 }
 

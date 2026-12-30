@@ -1972,7 +1972,7 @@ Aucune écriture ni recherche : le compte est annoncé `isReadOnly` et toute aut
 | :--- | :--- |
 | `fn::mail_jmap_mailboxes` | dossiers, compteurs et abonnement, avec l'état |
 | `fn::mail_email_get` | `{ account, ids? (500 au plus), parts? (envelope, structure, content) }` → `{ emails, missing, more, state }` |
-| `fn::mail_thread_get` | `{ account, threads? (500 au plus) }` → `{ threads: [{ id, emails }], missing, more, state }` |
+| `fn::mail_thread_get` | `{ account, threads? (500 au plus), max_emails? }` → `{ threads: [{ id, emails }], missing, more, total, state }` ; les messages sont comptés dans `mail_thread` avant d'être lus, pour réserver leur mémoire |
 
 **Rust.** `MailJmap` (méthodes du courrier, `download`) s'inscrit dans `jmap::service::JmapServer`, qui
 exécute une requête sans rien savoir du courrier et servira aussi aux agendas et aux contacts (lot 20).
