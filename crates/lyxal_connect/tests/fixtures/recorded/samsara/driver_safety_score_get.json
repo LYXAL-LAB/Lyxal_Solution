@@ -1,0 +1,66 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "driver_id": 1,
+    "start_ms": 1,
+    "end_ms": 1
+  },
+  "request": {
+    "method": "GET",
+    "path": "/v1/fleet/drivers/1/safety/score",
+    "query": {
+      "startMs": "1",
+      "endMs": "1"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "crashCount": 0,
+      "driverId": 1234,
+      "harshAccelCount": 1,
+      "harshBrakingCount": 2,
+      "harshEvents": [
+        {
+          "harshEventType": "Harsh Braking",
+          "timestampMs": 1535590776000,
+          "vehicleId": 212014918086169
+        }
+      ],
+      "harshTurningCount": 0,
+      "safetyScore": 97,
+      "safetyScoreRank": "26",
+      "timeOverSpeedLimitMs": 3769,
+      "totalDistanceDrivenMeters": 291836,
+      "totalHarshEventCount": 3,
+      "totalTimeDrivenMs": 19708293
+    }
+  },
+  "output": {
+    "crashCount": 0,
+    "driverId": 1234,
+    "harshAccelCount": 1,
+    "harshBrakingCount": 2,
+    "harshEvents": [
+      {
+        "harshEventType": "Harsh Braking",
+        "timestampMs": 1535590776000,
+        "vehicleId": 212014918086169
+      }
+    ],
+    "harshTurningCount": 0,
+    "safetyScore": 97,
+    "safetyScoreRank": "26",
+    "timeOverSpeedLimitMs": 3769,
+    "totalDistanceDrivenMeters": 291836,
+    "totalHarshEventCount": 3,
+    "totalTimeDrivenMs": 19708293
+  }
+}

@@ -1,0 +1,34 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "config": {
+    "environment": "api"
+  },
+  "input": {
+    "id_in": "123,456",
+    "tags_in": "10,20"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/api/v4/trailers/",
+    "query": {
+      "id__in": "123,456",
+      "tags__in": "10,20"
+    },
+    "headers": {
+      "authorization": "Token jeton-essai"
+    }
+  },
+  "requests": 3,
+  "response": {
+    "status": 429,
+    "headers": {
+      "content-type": "application/json",
+      "retry-after": "0"
+    },
+    "body": {
+      "message": "Erreur d'essai"
+    }
+  },
+  "error": "CONNECT_REMOTE_RATE_LIMITED"
+}

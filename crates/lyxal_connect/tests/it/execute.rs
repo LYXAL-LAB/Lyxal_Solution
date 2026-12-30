@@ -25,21 +25,22 @@ use lyxal_connect::{
     AGORAPULSE, AIRCALL, AIRTABLE, ALGOLIA, ALMA, ANKORSTORE, ANNUAIRE_ADMINISTRATION, API_CARTO,
     API_GEO, ASANA, ATTIO, AXONAUT, BAMBOOHR, BASEROW, BDNB, BITBUCKET, BITLY, BOAMP, BODACC, BOX,
     BOXTAL, BREVO, BRIDGE, CALENDLY, CAL_COM, CHARGEBEE, CHIFT, CHORUS_PRO, CLICKUP, CLOSE,
-    CONFLUENCE, CRISP, DATA_ADEME, DATA_ECONOMIE, DATA_FAIR, DATA_LAPOSTE, DISCORD, DOLIBARR,
-    DROPBOX, DROPCONTACT, EVOLIZ, FACTORIAL, FATHOM, FIGMA, FINTECTURE, FOLK, FRESHDESK,
+    CONFLUENCE, CRISP, DASHDOC, DATA_ADEME, DATA_ECONOMIE, DATA_FAIR, DATA_LAPOSTE, DISCORD,
+    DOLIBARR, DROPBOX, DROPCONTACT, EVOLIZ, FACTORIAL, FATHOM, FIGMA, FINTECTURE, FOLK, FRESHDESK,
     FRESHSERVICE, FRONT, GEOPLATEFORME, GITHUB, GITLAB, GOCARDLESS, GOOGLE, GRIST, HELLOASSO, HTTP,
     HUBSPOT, HUNTER, IADVIZE, INFOMANIAK, INFO_FINANCIERE, INPI_RNE, INQOM, INSEE_MELODI,
     INSEE_METADONNEES, INSEE_SERIES, INSEE_SIRENE, INTERCOM, JIRA, JOTFORM, JOURNAL_OFFICIEL,
-    JOURS_FERIES, JUDILIBRE, KLAVIYO, LA_BONNE_ALTERNANCE, LEGIFRANCE, LEMLIST, LINEAR, LIVESTORM,
-    LUCCA, MAGENTO, MAILCHIMP, MAILERLITE, MAILGUN, MAILJET, MICROSOFT, MIRO, MOLLIE, MONDAY,
-    MON_ENTREPRISE, MYUNISOFT, NOCRM, NOTION, ODOO, OPENDATASOFT, OPEN_URSSAF, OVHCLOUD, PANDADOC,
-    PAYFIT, PAYPAL, PAYPLUG, PENNYLANE, PIPEDRIVE, POSTHOG, PRESTASHOP, PROCORE, QONTO, QUICKBOOKS,
-    RECHERCHE_ENTREPRISES, RINGOVER, RNB, SAGE_ACCOUNTING, SAGE_ACTIVE, SALESFORCE, SCALEWAY,
-    SELLSY, SENDCLOUD, SENDGRID, SHOPIFY, SLACK, SMARTSHEET, SPENDESK, SQUARE, STANCER, STRIPE,
-    SUMUP, SURVEYMONKEY, SWAN, TALEEZ, TALLY, TEST_AUTH, TEST_DISCOVERY, TEST_ECHO, TEST_GRAPHQL,
-    TEST_OPENAPI, TEST_REGION, TEST_SHOP, TEST_STONE, TODOIST, TRELLO, TWILIO, TYPEFORM,
-    URSSAF_TIERS_PRESTATION, VOSFACTURES, WEBFLOW, WEBSTAT, WEEZEVENT, WHATSAPP, WOOCOMMERCE,
-    WORDPRESS, XERO, YOUSIGN, ZENDESK, ZOHO_CRM, ZOOM,
+    JOURS_FERIES, JUDILIBRE, KIZEO_FORMS, KLAVIYO, LA_BONNE_ALTERNANCE, LEGIFRANCE, LEMLIST,
+    LINEAR, LIVESTORM, LUCCA, MAGENTO, MAILCHIMP, MAILERLITE, MAILGUN, MAILJET, MAPOTEMPO,
+    MICROSOFT, MIRO, MOLLIE, MONDAY, MON_ENTREPRISE, MYUNISOFT, NOCRM, NOTION, ODOO, OPENDATASOFT,
+    OPEN_URSSAF, OVHCLOUD, PANDADOC, PAYFIT, PAYPAL, PAYPLUG, PENNYLANE, PIPEDRIVE, POSTHOG,
+    PRESTASHOP, PROCORE, QONTO, QUICKBOOKS, RECHERCHE_ENTREPRISES, RINGOVER, RNB, SAGE_ACCOUNTING,
+    SAGE_ACTIVE, SALESFORCE, SAMSARA, SCALEWAY, SELLSY, SENDCLOUD, SENDGRID, SHOPIFY, SLACK,
+    SMARTSHEET, SPENDESK, SQUARE, STANCER, STRIPE, SUMUP, SURVEYMONKEY, SWAN, SYNCHROTEAM, TALEEZ,
+    TALLY, TEST_AUTH, TEST_DISCOVERY, TEST_ECHO, TEST_GRAPHQL, TEST_OPENAPI, TEST_REGION,
+    TEST_SHOP, TEST_STONE, TODOIST, TRELLO, TWILIO, TYPEFORM, URSSAF_TIERS_PRESTATION, VOSFACTURES,
+    WEBFLOW, WEBSTAT, WEEZEVENT, WHATSAPP, WOOCOMMERCE, WORDPRESS, XERO, YOUSIGN, YUMAN, ZENDESK,
+    ZOHO_CRM, ZOOM,
 };
 use lyxal_crypto::{EncryptionKey, KeyId, ResolvedKey, SecretBytes, SecretString};
 use lyxal_outbound::{HttpSettings, OutboundClient, RetryPolicy, StaticResolver};
@@ -295,6 +296,12 @@ const HOSTS: &[&str] = &[
     "api.atlassian.com",
     "api.bitbucket.org",
     "api.miro.com",
+    "forms.kizeo.com",
+    "api.yuman.io",
+    "ws.synchroteam.com",
+    "api.dashdoc.eu",
+    "app.mapotempo.com",
+    "api.eu.samsara.com",
     "api.smartsheet.com",
     "api.smartsheet.eu",
     "api.smartsheet.au",
@@ -1898,6 +1905,15 @@ const REPLAY_GROUPS: &[&[&str]] = &[
     // Lot P5 : travail d'équipe
     &["jira", "confluence"],
     &["gitlab", "bitbucket", "miro", "smartsheet"],
+    // Lot P6 : terrain, transport et flotte
+    &[
+        "kizeo_forms",
+        "yuman",
+        "synchroteam",
+        "dashdoc",
+        "mapotempo",
+        "samsara",
+    ],
     &[
         "http",
         "test_shop",
@@ -2049,6 +2065,12 @@ pub fn package(id: &str) -> EmbeddedPackage {
         "gitlab" => GITLAB,
         "bitbucket" => BITBUCKET,
         "miro" => MIRO,
+        "kizeo_forms" => KIZEO_FORMS,
+        "yuman" => YUMAN,
+        "synchroteam" => SYNCHROTEAM,
+        "dashdoc" => DASHDOC,
+        "mapotempo" => MAPOTEMPO,
+        "samsara" => SAMSARA,
         "smartsheet" => SMARTSHEET,
         "payplug" => PAYPLUG,
         "paypal" => PAYPAL,
@@ -2302,8 +2324,13 @@ async fn recorded_cases_lot_p5() {
 }
 
 #[tokio::test]
-async fn recorded_cases_v1_and_test_connectors() {
+async fn recorded_cases_lot_p6() {
     replay_group(42).await;
+}
+
+#[tokio::test]
+async fn recorded_cases_v1_and_test_connectors() {
+    replay_group(43).await;
 }
 
 /// Rejoue les cas enregistrés des connecteurs du groupe `index` de `REPLAY_GROUPS`.

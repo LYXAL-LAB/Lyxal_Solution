@@ -170,8 +170,8 @@ V1, PR V1-4 : Microsoft complet » ; plan §8.1 quinquies) ; restent pour Micros
 [`CONNECTEURS_A_VENIR.md`](CONNECTEURS_A_VENIR.md) : 24 lots de
 services dans l'ordre (P1 à P24), ajouts nécessaires au format (A1 à A9), accès à demander aux éditeurs et
 seuil au-delà duquel un connecteur ne s'écrit que sur demande. Cette liste fixe l'ordre ; les restes des
-lots C ci-dessous y sont repris. P1 à P5 sont réalisés (README,
-« Connecteurs du lot P1 » à « du lot P5 »).
+lots C ci-dessous y sont repris. P1 à P6 sont réalisés (README,
+« Connecteurs du lot P1 » à « du lot P6 »).
 
 Compléments du lot P1 :
 
@@ -237,6 +237,15 @@ Compléments du lot P5 :
 * **Miro** : envoi de plusieurs fichiers à la fois ; administration de l'offre Enterprise.
 * **Smartsheet** : alertes (défi `Smartsheet-Hook-Challenge` à rendre en réponse, à admettre) ; envoi d'un fichier en
   corps binaire brut (à admettre, comme pour Xero et MyUnisoft).
+
+Compléments du lot P6 :
+
+* **Samsara** : alertes (signature sur `v1:horodatage:corps`, clé en Base64 : contenu signé à admettre dans le format) ;
+  comptes américains (`api.samsara.com`, sans région dans l'adresse) ; versions d'essai, quand Samsara les fixera.
+* **Kizeo Forms** : API v4 et alertes, quand leur documentation sera complète.
+* **Yuman** : alertes, annoncées par le site mais non documentées.
+* **Dashdoc** : envoi d'un document en plusieurs parties ; comptes américains (autre adresse).
+* **Mapotempo** : administration de plateforme, si un revendeur la demande.
 
 ## Lots C
 

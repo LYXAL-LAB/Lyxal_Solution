@@ -1,0 +1,109 @@
+{
+  "id": "kizeo_forms",
+  "version": "0.1.0",
+  "labels": {
+    "name": "connect.kizeo_forms.name",
+    "description": "connect.kizeo_forms.description"
+  },
+  "categories": [
+    "forms"
+  ],
+  "stability": "beta",
+  "documentation": "https://kizeo.github.io/kizeo-forms-documentations/docs/en/restv3",
+  "hosts": {
+    "exact": [
+      "forms.kizeo.com"
+    ],
+    "suffixes": []
+  },
+  "base_url": "https://forms.kizeo.com/rest",
+  "auth": [
+    {
+      "kind": "bearer",
+      "apply": "bearer",
+      "token_template": "{token}"
+    }
+  ],
+  "rate_limit": {
+    "level": "connection",
+    "per_second": 2
+  },
+  "test": {
+    "operation": "user_whoami"
+  },
+  "whoami": {
+    "operation": "user_whoami"
+  },
+  "services": [
+    {
+      "id": "forms",
+      "labels": {
+        "fr": "Formulaires",
+        "en": "Forms"
+      }
+    },
+    {
+      "id": "data",
+      "labels": {
+        "fr": "Saisies",
+        "en": "Entries"
+      }
+    },
+    {
+      "id": "exports",
+      "labels": {
+        "fr": "Exports",
+        "en": "Exports"
+      }
+    },
+    {
+      "id": "lists",
+      "labels": {
+        "fr": "Listes externes",
+        "en": "External lists"
+      }
+    },
+    {
+      "id": "users",
+      "labels": {
+        "fr": "Utilisateurs",
+        "en": "Users"
+      }
+    },
+    {
+      "id": "groups",
+      "labels": {
+        "fr": "Groupes",
+        "en": "Groups"
+      }
+    }
+  ],
+  "triggers": [
+    {
+      "id": "form_data_polled",
+      "kind": "polling",
+      "operation": "form_data_changes",
+      "dedup": "key",
+      "interval_seconds": 300,
+      "config": {
+        "fields": {
+          "form_id": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "labels": {
+        "name": "connect.kizeo_forms.form_data_polled"
+      }
+    }
+  ]
+}

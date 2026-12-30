@@ -1,0 +1,32 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "config": {
+    "environment": "api"
+  },
+  "input": {
+    "company_id_in": "12345,9876"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/api/v4/contacts/",
+    "query": {
+      "company__id__in": "12345,9876"
+    },
+    "headers": {
+      "authorization": "Token jeton-essai"
+    }
+  },
+  "requests": 3,
+  "response": {
+    "status": 429,
+    "headers": {
+      "content-type": "application/json",
+      "retry-after": "0"
+    },
+    "body": {
+      "message": "Erreur d'essai"
+    }
+  },
+  "error": "CONNECT_REMOTE_RATE_LIMITED"
+}

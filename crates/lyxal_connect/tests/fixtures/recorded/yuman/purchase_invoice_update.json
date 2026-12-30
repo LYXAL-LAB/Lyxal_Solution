@@ -1,0 +1,258 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "id": 1,
+    "title": "Purchase invoice 123",
+    "description": "Order for a specific product",
+    "billing_category_id": 2345
+  },
+  "request": {
+    "method": "PATCH",
+    "path": "/v1/purchase_invoices/1",
+    "query": {},
+    "body_json": {
+      "title": "Purchase invoice 123",
+      "description": "Order for a specific product",
+      "billing_category_id": 2345
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "id": 1,
+      "status": "Confirmed",
+      "title": "Purchase invoice 123",
+      "description": "Order for a specific product",
+      "supplier_id": 1234,
+      "issue_date": "2026-01-15T10:00:00Z",
+      "due_date": "2026-01-15T10:00:00Z",
+      "subtotal_1": 200.0,
+      "subtotal_2": 100.0,
+      "subtotal_3": 50.0,
+      "vat_1": 42.0,
+      "vat_2": 21.0,
+      "vat_3": 10.5,
+      "total_1": 242.0,
+      "total_2": 121.0,
+      "total_3": 60.5,
+      "subtotal": 344.45,
+      "total": 344.45,
+      "billing_category_id": 2345,
+      "category_id": 1234,
+      "purchase_order_id": 2345,
+      "vat_rate_1_id": 1234,
+      "vat_rate_2_id": 1235,
+      "vat_rate_3_id": 1236,
+      "created_at": "2026-01-15T10:00:00Z",
+      "updated_at": "2026-01-15T10:00:00Z",
+      "_embed": {
+        "billing_category": {
+          "id": 2847,
+          "name": "Category 1",
+          "code": "ABC123",
+          "type": "purchase/sale"
+        },
+        "supplier": {
+          "id": 2847,
+          "code": "CL 9371",
+          "name": "Camille Martin",
+          "address": "Cantersteen 12, 1000 Brussels",
+          "email": "camille.martin@exemple.test",
+          "phone_1": "02/386.12.34",
+          "phone_2": "0498/12.23.45",
+          "observation": "Appartment on the right, 4th floor.",
+          "vat_number": "BE123.4567",
+          "vat_rate_id": 1234,
+          "active": "false",
+          "external_reference": "ChIJgUbEo8cfqokR5lP9_Wh_DaM",
+          "external_reference_vendor": "Google maps",
+          "created_at": "2026-01-15T10:00:00Z",
+          "updated_at": "2026-01-15T10:00:00Z"
+        },
+        "payments": [
+          {
+            "id": 1234,
+            "payable_type": "Invoice",
+            "payable_id": 1234,
+            "payment_method": "bank_transfer",
+            "amount_currency": "EUR",
+            "amount_cents": 1234
+          }
+        ],
+        "purchase_order": {
+          "id": 1,
+          "number": "CT 9371",
+          "status": "Confirmed",
+          "invoice_status": "Fully invoiced",
+          "title": "Order some product",
+          "description": "Order for a specific product",
+          "quote_id": 455,
+          "supplier_id": 1234,
+          "manager_id": 23,
+          "creation_date": "2026-01-15T10:00:00Z",
+          "expected_delivery_date": "2026-01-15T10:00:00Z",
+          "delivery_address": "Cantersteen 12, 1000 Brussels",
+          "subtotal": 344.45,
+          "total": 344.45,
+          "vat": 344.45,
+          "storehouse_name": "Stock principal",
+          "category_id": 1234,
+          "created_at": "2026-01-15T10:00:00Z",
+          "updated_at": "2026-01-15T10:00:00Z",
+          "lines": [
+            {}
+          ]
+        },
+        "vat_rate_1": {
+          "id": 2847,
+          "label": "Vat at 21%",
+          "percentage": 21.0,
+          "accounting_code_sell": "AUT",
+          "accounting_code_buy": "AUT",
+          "created_at": "2026-01-15T10:00:00Z",
+          "updated_at": "2026-01-15T10:00:00Z"
+        },
+        "vat_rate_2": {
+          "id": 2847,
+          "label": "Vat at 21%",
+          "percentage": 21.0,
+          "accounting_code_sell": "AUT",
+          "accounting_code_buy": "AUT",
+          "created_at": "2026-01-15T10:00:00Z",
+          "updated_at": "2026-01-15T10:00:00Z"
+        },
+        "vat_rate_3": {
+          "id": 2847,
+          "label": "Vat at 21%",
+          "percentage": 21.0,
+          "accounting_code_sell": "AUT",
+          "accounting_code_buy": "AUT",
+          "created_at": "2026-01-15T10:00:00Z",
+          "updated_at": "2026-01-15T10:00:00Z"
+        }
+      }
+    }
+  },
+  "output": {
+    "id": 1,
+    "status": "Confirmed",
+    "title": "Purchase invoice 123",
+    "description": "Order for a specific product",
+    "supplier_id": 1234,
+    "issue_date": "2026-01-15T10:00:00Z",
+    "due_date": "2026-01-15T10:00:00Z",
+    "subtotal_1": 200.0,
+    "subtotal_2": 100.0,
+    "subtotal_3": 50.0,
+    "vat_1": 42.0,
+    "vat_2": 21.0,
+    "vat_3": 10.5,
+    "total_1": 242.0,
+    "total_2": 121.0,
+    "total_3": 60.5,
+    "subtotal": 344.45,
+    "total": 344.45,
+    "billing_category_id": 2345,
+    "category_id": 1234,
+    "purchase_order_id": 2345,
+    "vat_rate_1_id": 1234,
+    "vat_rate_2_id": 1235,
+    "vat_rate_3_id": 1236,
+    "created_at": "2026-01-15T10:00:00Z",
+    "updated_at": "2026-01-15T10:00:00Z",
+    "_embed": {
+      "billing_category": {
+        "id": 2847,
+        "name": "Category 1",
+        "code": "ABC123",
+        "type": "purchase/sale"
+      },
+      "supplier": {
+        "id": 2847,
+        "code": "CL 9371",
+        "name": "Camille Martin",
+        "address": "Cantersteen 12, 1000 Brussels",
+        "email": "camille.martin@exemple.test",
+        "phone_1": "02/386.12.34",
+        "phone_2": "0498/12.23.45",
+        "observation": "Appartment on the right, 4th floor.",
+        "vat_number": "BE123.4567",
+        "vat_rate_id": 1234,
+        "active": "false",
+        "external_reference": "ChIJgUbEo8cfqokR5lP9_Wh_DaM",
+        "external_reference_vendor": "Google maps",
+        "created_at": "2026-01-15T10:00:00Z",
+        "updated_at": "2026-01-15T10:00:00Z"
+      },
+      "payments": [
+        {
+          "id": 1234,
+          "payable_type": "Invoice",
+          "payable_id": 1234,
+          "payment_method": "bank_transfer",
+          "amount_currency": "EUR",
+          "amount_cents": 1234
+        }
+      ],
+      "purchase_order": {
+        "id": 1,
+        "number": "CT 9371",
+        "status": "Confirmed",
+        "invoice_status": "Fully invoiced",
+        "title": "Order some product",
+        "description": "Order for a specific product",
+        "quote_id": 455,
+        "supplier_id": 1234,
+        "manager_id": 23,
+        "creation_date": "2026-01-15T10:00:00Z",
+        "expected_delivery_date": "2026-01-15T10:00:00Z",
+        "delivery_address": "Cantersteen 12, 1000 Brussels",
+        "subtotal": 344.45,
+        "total": 344.45,
+        "vat": 344.45,
+        "storehouse_name": "Stock principal",
+        "category_id": 1234,
+        "created_at": "2026-01-15T10:00:00Z",
+        "updated_at": "2026-01-15T10:00:00Z",
+        "lines": [
+          {}
+        ]
+      },
+      "vat_rate_1": {
+        "id": 2847,
+        "label": "Vat at 21%",
+        "percentage": 21.0,
+        "accounting_code_sell": "AUT",
+        "accounting_code_buy": "AUT",
+        "created_at": "2026-01-15T10:00:00Z",
+        "updated_at": "2026-01-15T10:00:00Z"
+      },
+      "vat_rate_2": {
+        "id": 2847,
+        "label": "Vat at 21%",
+        "percentage": 21.0,
+        "accounting_code_sell": "AUT",
+        "accounting_code_buy": "AUT",
+        "created_at": "2026-01-15T10:00:00Z",
+        "updated_at": "2026-01-15T10:00:00Z"
+      },
+      "vat_rate_3": {
+        "id": 2847,
+        "label": "Vat at 21%",
+        "percentage": 21.0,
+        "accounting_code_sell": "AUT",
+        "accounting_code_buy": "AUT",
+        "created_at": "2026-01-15T10:00:00Z",
+        "updated_at": "2026-01-15T10:00:00Z"
+      }
+    }
+  }
+}

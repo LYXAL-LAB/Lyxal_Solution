@@ -1,0 +1,54 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "vehicle_ids": "exemple"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/fleet/carb-ctc/vehicles/history",
+    "query": {
+      "vehicleIds": "exemple"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": [
+        {
+          "enrollmentId": "550e8400-e29b-41d4-a716-446655440000",
+          "enrollmentVin": "1HGCM82633A123456",
+          "happenedAtTime": "2024-06-15T08:00:00Z",
+          "id": "12345",
+          "testResult": "pass",
+          "testResultDetails": "Response from CARB CTC: Vehicle PASSED emissions scan."
+        }
+      ],
+      "pagination": {
+        "endCursor": "MjkY",
+        "hasNextPage": true
+      }
+    }
+  },
+  "output": {
+    "history": [
+      {
+        "enrollmentId": "550e8400-e29b-41d4-a716-446655440000",
+        "enrollmentVin": "1HGCM82633A123456",
+        "happenedAtTime": "2024-06-15T08:00:00Z",
+        "id": "12345",
+        "testResult": "pass",
+        "testResultDetails": "Response from CARB CTC: Vehicle PASSED emissions scan."
+      }
+    ]
+  },
+  "next": {
+    "after": "MjkY"
+  }
+}

@@ -1,0 +1,68 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "config": {
+    "environment": "api"
+  },
+  "input": {
+    "form_uid": "exemple"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/api/v4/wam/forms/exemple/loads/",
+    "query": {},
+    "headers": {
+      "authorization": "Token jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "count": 1,
+      "next": "https://{environment}.dashdoc.eu/api/v4/page-2",
+      "previous": "exemple",
+      "results": [
+        {
+          "uid": "123e4567-e89b-12d3-a456-426614174000",
+          "description": "Waste description",
+          "weight": 12500,
+          "quantity": 10.0,
+          "eural_code": "02 01 01*",
+          "physical_properties": "Flammable and reactive waste",
+          "chemical_composition": "Radioactive Materials",
+          "packaging_type": "Barrels",
+          "treatment_type": "Regeneration of acids or bases.",
+          "treatment_codes": [
+            "R1",
+            "D13"
+          ]
+        }
+      ]
+    }
+  },
+  "output": {
+    "loads": [
+      {
+        "uid": "123e4567-e89b-12d3-a456-426614174000",
+        "description": "Waste description",
+        "weight": 12500,
+        "quantity": 10.0,
+        "eural_code": "02 01 01*",
+        "physical_properties": "Flammable and reactive waste",
+        "chemical_composition": "Radioactive Materials",
+        "packaging_type": "Barrels",
+        "treatment_type": "Regeneration of acids or bases.",
+        "treatment_codes": [
+          "R1",
+          "D13"
+        ]
+      }
+    ]
+  },
+  "next": {
+    "url": "https://{environment}.dashdoc.eu/api/v4/page-2"
+  }
+}

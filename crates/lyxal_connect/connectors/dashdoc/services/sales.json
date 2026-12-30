@@ -1,0 +1,1404 @@
+{
+  "operations": [
+    {
+      "id": "dashdoc_invoice_item_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les articles de facture de Dashdoc",
+        "en": "List Dashdoc invoice items"
+      },
+      "input": {
+        "fields": {
+          "enabled": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "page": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1
+                }
+              }
+            ]
+          },
+          "page_size": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "dashdoc-invoice-items"
+        ],
+        "trailing_slash": true,
+        "query": {
+          "enabled": "input.enabled",
+          "page": "input.page",
+          "page_size": "input.page_size"
+        }
+      },
+      "pagination": {
+        "style": "next_url",
+        "next": "/next"
+      },
+      "max_pages": 100,
+      "output": {
+        "pointer": "/results",
+        "key": "dashdoc_invoice_items"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "invoice_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les factures",
+        "en": "List invoices"
+      },
+      "input": {
+        "fields": {
+          "page": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "finalized_at_gte": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "invoices"
+        ],
+        "trailing_slash": true,
+        "query": {
+          "page": "input.page",
+          "finalized_at__gte": "input.finalized_at_gte"
+        }
+      },
+      "pagination": {
+        "style": "next_url",
+        "next": "/next"
+      },
+      "max_pages": 100,
+      "output": {
+        "pointer": "/results",
+        "key": "invoices"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "invoice_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Créer une facture",
+        "en": "Create an invoice"
+      },
+      "input": {
+        "fields": {
+          "customer_to_invoice_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "currency": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "EUR",
+                    "USD",
+                    "GBP",
+                    "PLN",
+                    "HUF",
+                    "RON",
+                    "CZK",
+                    "CAD"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "invoices"
+        ],
+        "trailing_slash": true,
+        "body": {
+          "json": {
+            "customer_to_invoice_id": "input.customer_to_invoice_id",
+            "currency": "input.currency"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "invoice_item_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les articles de facture",
+        "en": "List invoice items"
+      },
+      "input": {
+        "fields": {
+          "page": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "invoices",
+          "items"
+        ],
+        "trailing_slash": true,
+        "query": {
+          "page": "input.page"
+        }
+      },
+      "pagination": {
+        "style": "next_url",
+        "next": "/next"
+      },
+      "max_pages": 100,
+      "output": {
+        "pointer": "/results",
+        "key": "items"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "invoice_item_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Créer un article de facture",
+        "en": "Create an invoice item"
+      },
+      "input": {
+        "fields": {
+          "remote_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "description": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "invoices",
+          "items"
+        ],
+        "trailing_slash": true,
+        "body": {
+          "json": {
+            "remote_id": "input.remote_id",
+            "description": "input.description"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "invoice_item_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier un article de facture",
+        "en": "Update an invoice item"
+      },
+      "input": {
+        "fields": {
+          "uid_or_remote_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^.{1,256}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "lookup_field": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "remote_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "description": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PATCH",
+        "path": [
+          "invoices",
+          "items",
+          "input.uid_or_remote_id"
+        ],
+        "trailing_slash": true,
+        "query": {
+          "lookup_field": "input.lookup_field"
+        },
+        "body": {
+          "json": {
+            "remote_id": "input.remote_id",
+            "description": "input.description"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "invoice_item_delete",
+      "effect": "write",
+      "labels": {
+        "fr": "Supprimer un article de facture",
+        "en": "Delete an invoice item"
+      },
+      "input": {
+        "fields": {
+          "uid_or_remote_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^.{1,256}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "lookup_field": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "invoices",
+          "items",
+          "input.uid_or_remote_id"
+        ],
+        "trailing_slash": true,
+        "query": {
+          "lookup_field": "input.lookup_field"
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "invoice_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire une facture",
+        "en": "Get an invoice"
+      },
+      "input": {
+        "fields": {
+          "uid": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "invoices",
+          "input.uid"
+        ],
+        "trailing_slash": true
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "invoice_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier une facture",
+        "en": "Update an invoice"
+      },
+      "input": {
+        "fields": {
+          "uid": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "file": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "max_serialized_length",
+                "options": {
+                  "max_length": 65536
+                }
+              }
+            ]
+          },
+          "document_number": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 64
+                }
+              }
+            ]
+          },
+          "invoicing_date": {
+            "pipeline": [
+              {
+                "rule": "date_string"
+              }
+            ]
+          },
+          "debtor_reference": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "buyer_reference": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 50
+                }
+              }
+            ]
+          },
+          "project_reference": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 50
+                }
+              }
+            ]
+          },
+          "contract_reference": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 50
+                }
+              }
+            ]
+          },
+          "purchase_order_reference": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 50
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PATCH",
+        "path": [
+          "invoices",
+          "input.uid"
+        ],
+        "trailing_slash": true,
+        "body": {
+          "json": {
+            "file": "input.file",
+            "document_number": "input.document_number",
+            "invoicing_date": "input.invoicing_date",
+            "debtor_reference": "input.debtor_reference",
+            "buyer_reference": "input.buyer_reference",
+            "project_reference": "input.project_reference",
+            "contract_reference": "input.contract_reference",
+            "purchase_order_reference": "input.purchase_order_reference"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "invoice_line_add",
+      "effect": "write",
+      "labels": {
+        "fr": "Ajouter une ligne à une facture",
+        "en": "Add a line to an invoice"
+      },
+      "input": {
+        "fields": {
+          "uid": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "description": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "quantity": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "unit_price": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "invoice_item_uid": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "invoices",
+          "input.uid",
+          "lines"
+        ],
+        "trailing_slash": true,
+        "body": {
+          "json": {
+            "description": "input.description",
+            "quantity": "input.quantity",
+            "unit_price": "input.unit_price",
+            "invoice_item_uid": "input.invoice_item_uid"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "invoice_mark_not_paid",
+      "effect": "write",
+      "labels": {
+        "fr": "Marquer une facture non payée",
+        "en": "Mark an invoice as not paid"
+      },
+      "input": {
+        "fields": {
+          "uid": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "invoices",
+          "input.uid",
+          "mark-not-paid"
+        ],
+        "trailing_slash": true
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "invoice_mark_paid",
+      "effect": "write",
+      "labels": {
+        "fr": "Marquer une facture payée",
+        "en": "Mark an invoice as paid"
+      },
+      "input": {
+        "fields": {
+          "uid": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "invoices",
+          "input.uid",
+          "mark-paid"
+        ],
+        "trailing_slash": true
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "quote_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les devis",
+        "en": "List quotes"
+      },
+      "input": {
+        "fields": {
+          "status": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "created",
+                    "accepted",
+                    "rejected"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "text": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "customer_pk": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "page": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1
+                }
+              }
+            ]
+          },
+          "page_size": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 100
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "quotes"
+        ],
+        "trailing_slash": true,
+        "query": {
+          "status": "input.status",
+          "text": "input.text",
+          "customer_pk": "input.customer_pk",
+          "page": "input.page",
+          "page_size": "input.page_size"
+        }
+      },
+      "pagination": {
+        "style": "next_url",
+        "next": "/next"
+      },
+      "max_pages": 100,
+      "output": {
+        "pointer": "/results",
+        "key": "quotes"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "quote_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Créer un devis",
+        "en": "Create a quote"
+      },
+      "input": {
+        "fields": {
+          "document_number": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "currency": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "BGN",
+                    "CAD",
+                    "CHF",
+                    "CZK",
+                    "DKK",
+                    "DZD",
+                    "EUR",
+                    "GBP",
+                    "HUF",
+                    "MAD",
+                    "MXN",
+                    "NOK",
+                    "PLN",
+                    "RON",
+                    "SEK",
+                    "USD"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          },
+          "customer": {
+            "pipeline": [
+              {
+                "rule": "max_serialized_length",
+                "options": {
+                  "max_length": 65536
+                }
+              }
+            ],
+            "required": true
+          },
+          "expiration_date": {
+            "pipeline": [
+              {
+                "rule": "date_string"
+              }
+            ],
+            "nullable": true
+          },
+          "notes": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "language": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "fr",
+                    "en",
+                    "nl",
+                    "de",
+                    "pl",
+                    "es",
+                    "bg",
+                    "en-US",
+                    "hu",
+                    "ro",
+                    "it"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "quotes"
+        ],
+        "trailing_slash": true,
+        "body": {
+          "json": {
+            "document_number": "input.document_number",
+            "currency": "input.currency",
+            "customer": "input.customer",
+            "expiration_date": "input.expiration_date",
+            "notes": "input.notes",
+            "language": "input.language"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "quote_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire un devis",
+        "en": "Get a quote"
+      },
+      "input": {
+        "fields": {
+          "uid": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "quotes",
+          "input.uid"
+        ],
+        "trailing_slash": true
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "quote_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier un devis",
+        "en": "Update a quote"
+      },
+      "input": {
+        "fields": {
+          "uid": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "document_number": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "status": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "created",
+                    "accepted",
+                    "rejected"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "currency": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "BGN",
+                    "CAD",
+                    "CHF",
+                    "CZK",
+                    "DKK",
+                    "DZD",
+                    "EUR",
+                    "GBP",
+                    "HUF",
+                    "MAD",
+                    "MXN",
+                    "NOK",
+                    "PLN",
+                    "RON",
+                    "SEK",
+                    "USD"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "language": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "fr",
+                    "en",
+                    "nl",
+                    "de",
+                    "pl",
+                    "es",
+                    "bg",
+                    "en-US",
+                    "hu",
+                    "ro",
+                    "it"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "expiration_date": {
+            "pipeline": [
+              {
+                "rule": "date_string"
+              }
+            ],
+            "nullable": true
+          },
+          "notes": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "free_text": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "customer": {
+            "pipeline": [
+              {
+                "rule": "max_serialized_length",
+                "options": {
+                  "max_length": 65536
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PATCH",
+        "path": [
+          "quotes",
+          "input.uid"
+        ],
+        "trailing_slash": true,
+        "body": {
+          "json": {
+            "document_number": "input.document_number",
+            "status": "input.status",
+            "currency": "input.currency",
+            "language": "input.language",
+            "expiration_date": "input.expiration_date",
+            "notes": "input.notes",
+            "free_text": "input.free_text",
+            "customer": "input.customer"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "quote_line_add",
+      "effect": "write",
+      "labels": {
+        "fr": "Ajouter une ligne à un devis",
+        "en": "Add a line to a quote"
+      },
+      "input": {
+        "fields": {
+          "uid": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "description": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "quantity": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "unit_price": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "invoice_item_uid": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "required": true,
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "quotes",
+          "input.uid",
+          "lines"
+        ],
+        "trailing_slash": true,
+        "body": {
+          "json": {
+            "description": "input.description",
+            "quantity": "input.quantity",
+            "unit_price": "input.unit_price",
+            "invoice_item_uid": "input.invoice_item_uid"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "quote_line_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier une ligne d'un devis",
+        "en": "Update a line of a quote"
+      },
+      "input": {
+        "fields": {
+          "uid": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "line_uid": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "description": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "quantity": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "unit_price": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "invoice_item_uid": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PATCH",
+        "path": [
+          "quotes",
+          "input.uid",
+          "lines",
+          "input.line_uid"
+        ],
+        "trailing_slash": true,
+        "body": {
+          "json": {
+            "description": "input.description",
+            "quantity": "input.quantity",
+            "unit_price": "input.unit_price",
+            "invoice_item_uid": "input.invoice_item_uid"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "quote_line_delete",
+      "effect": "write",
+      "labels": {
+        "fr": "Supprimer une ligne d'un devis",
+        "en": "Delete a line of a quote"
+      },
+      "input": {
+        "fields": {
+          "uid": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "line_uid": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "quotes",
+          "input.uid",
+          "lines",
+          "input.line_uid"
+        ],
+        "trailing_slash": true
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    }
+  ]
+}

@@ -664,6 +664,18 @@ async fn an_authorization_names_its_external_account() {
             ("4856934849340120", "Camille Exemple"),
         ),
         (
+            "samsara",
+            json!({"region": "eu"}),
+            "https://api.eu.samsara.com/oauth2/authorize?",
+            "/oauth2/token",
+            "admin:read",
+            Some((
+                "/me",
+                json!({"data": {"id": "123", "name": "Transports Exemple"}}),
+            )),
+            ("123", "Transports Exemple"),
+        ),
+        (
             "test_auth",
             json!({}),
             "https://api.auth.lyxal.test/oauth/authorize?",
@@ -700,6 +712,7 @@ async fn an_authorization_names_its_external_account() {
         "bitbucket",
         "miro",
         "smartsheet",
+        "samsara",
     ]
     .map(package)
     .to_vec();

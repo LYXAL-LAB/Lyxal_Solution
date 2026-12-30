@@ -1,0 +1,66 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "driver_ids": "exemple"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/driver-trailer-assignments",
+    "query": {
+      "driverIds": "exemple"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": [
+        {
+          "createdAtTime": "2019-06-13T19:08:25Z",
+          "driver": {
+            "driverId": "0987",
+            "externalIds": {}
+          },
+          "endTime": "2019-06-13T20:10:25Z",
+          "id": "08b3aeada5f4ab3010c0b4efa28d2d1890dbf8d48d2d6",
+          "startTime": "2019-06-13T19:08:25Z",
+          "trailer": {
+            "trailerId": "494123"
+          },
+          "updatedAtTime": "2019-06-13T19:10:25Z"
+        }
+      ],
+      "pagination": {
+        "endCursor": "MjkY",
+        "hasNextPage": true
+      }
+    }
+  },
+  "output": {
+    "driver_trailer_assignments": [
+      {
+        "createdAtTime": "2019-06-13T19:08:25Z",
+        "driver": {
+          "driverId": "0987",
+          "externalIds": {}
+        },
+        "endTime": "2019-06-13T20:10:25Z",
+        "id": "08b3aeada5f4ab3010c0b4efa28d2d1890dbf8d48d2d6",
+        "startTime": "2019-06-13T19:08:25Z",
+        "trailer": {
+          "trailerId": "494123"
+        },
+        "updatedAtTime": "2019-06-13T19:10:25Z"
+      }
+    ]
+  },
+  "next": {
+    "after": "MjkY"
+  }
+}

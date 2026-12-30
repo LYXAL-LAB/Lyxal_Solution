@@ -5405,7 +5405,7 @@ moyen d'authentification, aucune dépendance nouveaux ; ni le format de paquet, 
 `lyxal_core`, ni `lyxal_crypto` ne changent ; aucun compte créé, aucune API appelée avec des identifiants.
 
 **Pour reprendre.** Fait : les six connecteurs, leurs essais et les documents. Reste : les essais
-réels. La suite est le lot P6.
+réels. La suite est le lot P6 (§17.50).
 
 Bilan : `jira` (271 opérations), `confluence` (204), `gitlab` (373), `bitbucket` (190), `miro` (80) et `smartsheet`
 (169), soit 1 287, un cas enregistré par opération au moins. Catalogue : 160 connecteurs dont 8 d'essai, 24 620
@@ -5485,6 +5485,84 @@ signalés.
 liste blanche. Rust : constantes des paquets et listes d'essais. Erreurs : codes existants, aucun message du
 fournisseur recopié. Événements, cryptographie : inchangés. Zéro dette : versions gardées. Validation CTO :
 obtenue le 2026-12-30 (délégation).
+
+
+### 17.50. Lot P6 : Kizeo Forms, Yuman, Synchroteam, Dashdoc, Mapotempo et Samsara (fait) — décisions hors plan à valider par le CTO
+
+Ce qui existe est décrit par le `README.md` (« Connecteurs du lot P6 », « Décisions prises au lot P6 »),
+`CONNECTORS.md` (§11, §13, §14) et `ROADMAP.md` (« Compléments du lot P6 »). Aucune table, aucun code d'erreur, aucun
+moyen d'authentification, aucune dépendance nouveaux ; ni le format de paquet, ni le Rust d'exécution, ni
+`lyxal_core`, ni `lyxal_crypto` ne changent ; aucun compte créé, aucune API appelée avec des identifiants.
+
+**Pour reprendre.** Fait : les six connecteurs, leurs essais et les documents. Reste : la validation des décisions,
+les essais réels. La suite est le lot P7.
+
+Bilan : `kizeo_forms` (50 opérations), `yuman` (152), `synchroteam` (107), `dashdoc` (169), `mapotempo` (182) et
+`samsara` (268), soit 928, un cas enregistré par opération au moins. Catalogue : 166 connecteurs dont 8 d'essai,
+25 548 opérations déclarées.
+
+Décisions hors plan, **à valider par le CTO** :
+
+1. **Kizeo Forms et Synchroteam, description écrite par Lyxal** (`specs/`) d'après la documentation publique, comme pour
+   MyUnisoft et VosFactures. La description que Kizeo publie n'a ni entrées ni réponses exploitables ; Synchroteam
+   n'en publie pas.
+2. **Kizeo Forms** : API v3 ; la création d'un utilisateur est exclue (mot de passe exigé). L'événement d'une saisie porte
+   ses identifiants et ses dates, jamais les réponses, qui peuvent être personnelles.
+3. **Synchroteam, contradictions de la documentation** : la forme des exemples d'appel l'emporte sur le texte (annulation en
+   `POST`) ; les deux noms d'entrée documentés pour une demande de pièces sont offerts.
+4. **Dashdoc, alertes** : jeton comparé dans `Authorization`, seul contrôle offert ; le corps n'est pas signé.
+5. **Mapotempo** : 25 opérations réservées à l'administrateur de la plateforme, l'import FTP, l'import par adresse
+   signée et un effacement multiple à la forme non reprise sont écartés ; aucun déclencheur.
+6. **Samsara, périmètre** : 268 opérations stables ; 167 opérations d'essai, d'aperçu ou anciennes écartées. Régions Europe et
+   Canada : l'adresse américaine n'a pas de région et demanderait une autre forme d'étiquette.
+7. **Samsara, déclencheurs** : interrogation des itinéraires et des formulaires, à la place d'alertes dont la signature n'est
+   pas admise par le format.
+8. **Générateur**, trois ajouts sans effet sur les paquets existants : champs de formulaire lus comme un corps JSON
+   (`[source] form_json`, Mapotempo) ; description qui s'annonce OpenAPI 3.0 mais garde la forme de Swagger 2.0,
+   remise d'aplomb (Yuman) ; motif de `[inputs.patterns]` qui l'emporte sur le format déclaré (identifiant UUID ou référence
+   libre, Dashdoc).
+
+**Fonctions du Core réutilisées** : règles des catalogues pour toutes les entrées ; `fn::validation_iso8601`,
+`fn::validation_required_string`, `fn::validation_regex` et `fn::utils_cache_key` dans les fonctions propres. **Manquante, déjà signalée** : un UUID reçu en texte
+(Dashdoc, Samsara) ; `regex` est utilisée à la place.
+
+| Fonction nouvelle (`$p: object`, pure, interne au connecteur) | Rôle |
+| :--- | :--- |
+| `fn::connect_op_<id>_v0_error` (`kizeo_forms`, `yuman`, `synchroteam`, `samsara`) | erreur d'une réponse d'une fonction propre |
+| `fn::connect_op_kizeo_forms_v0_user_whoami_response`, `fn::connect_op_samsara_v0_organization_whoami_response` | « qui suis-je », sans adresse électronique |
+| `fn::connect_op_kizeo_forms_v0_form_data_changes_*`, `_yuman_v0_workorder_changes_*`, `_synchroteam_v0_job_changes_*`, `_samsara_v0_route_changes_*`, `_samsara_v0_form_submission_changes_*` | interrogation : requête depuis le curseur, éléments réduits, nouveau curseur |
+| `fn::connect_op_synchroteam_v0_stamp` | dates de Synchroteam, en deux écritures, rendues comparables |
+
+**Comparaison avec des projets ouverts** : README, même section.
+
+**Signalé, rien d'écrit** :
+
+* **format** : contenu signé `v1:horodatage:corps` avec une clé en Base64 (alertes de Samsara) ; adresse sans étiquette
+  pour une région par défaut (Samsara, États-Unis) ;
+* **`lyxal_core`** : règle pour un UUID reçu en texte (déjà signalée) ;
+* **`lyxal_crypto`** : aucun besoin.
+
+**Risques** : les descriptions de Kizeo Forms et de Synchroteam viennent de textes parfois contradictoires ; aucun service n'a
+de clé d'idempotence ; le repère de Yuman et de Synchroteam est au jour, relu depuis la veille : plus de 1 000
+interventions modifiées entre deux passages dépasseraient les 10 pages d'une passe ; l'adresse de Mapotempo peut
+changer avec la reprise du produit par Woop ; le nom du fichier de description de Dashdoc change à chaque version.
+
+**Possibilités SurrealDB évaluées.**
+
+| Possibilité | Choix |
+| :--- | :--- |
+| Relations, vecteurs, séquences, vues, `LIVE`, `CHANGEFEED` | Non retenues : fonctions pures sur une requête ou une réponse, aucune donnée nouvelle |
+| Plein texte | Utilisé tel quel : les opérations nouvelles entrent dans l'index du catalogue |
+| Tables, index, événements, permissions, accès, transactions | Inchangés : paquets, curseurs et boîte d'arrivée passent par les tables existantes |
+| Objets imbriqués | Lus en entrée par les règles du Core ; sorties réduites par les fonctions d'interrogation |
+
+**Essais.** Un fichier SurrealQL par connecteur ; cas rejoués (`recorded_cases_lot_p6`) ; compte extérieur de `samsara` ;
+trois essais du générateur.
+
+**Checklist.** Architecture : tout reste dans `lyxal_connect`. SurrealQL : fonctions pures à `COMMENT`, sous la
+liste blanche. Rust : constantes des paquets et listes d'essais. Erreurs : codes existants, aucun message du
+fournisseur recopié. Événements, cryptographie : inchangés. Zéro dette : versions neuves en `0.1.0`. Validation CTO :
+**à obtenir**.
 
 
 ## Annexe A — Décisions L1 à L32 en vigueur

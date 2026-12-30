@@ -1,0 +1,89 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "config": {
+    "environment": "api"
+  },
+  "input": {
+    "site_slug": "exemple",
+    "custom_fields": "{\"Order Number\": \"ORD123\", \"Truck Color\": \"blue\"}"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/api/v4/flow/sites/exemple/slots/",
+    "query": {
+      "custom_fields": "{\"Order Number\": \"ORD123\", \"Truck Color\": \"blue\"}"
+    },
+    "headers": {
+      "authorization": "Token jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "count": 1,
+      "next": "https://{environment}.dashdoc.eu/api/v4/page-2",
+      "previous": "exemple",
+      "results": [
+        {
+          "uid": "exemple",
+          "zone": {
+            "uid": "exemple",
+            "name": "exemple"
+          },
+          "company": {
+            "pk": 456,
+            "remote_id": "CARRIER_123",
+            "name": "Transporteur A"
+          },
+          "start_time": "2026-01-15T10:00:00Z",
+          "end_time": "2026-01-15T10:00:00Z",
+          "state": "draft",
+          "note": "exemple",
+          "fields": {
+            "references": [
+              "value1",
+              "value2"
+            ],
+            "custom_field_1": "value",
+            "custom_field_2": "value"
+          }
+        }
+      ]
+    }
+  },
+  "output": {
+    "slots": [
+      {
+        "uid": "exemple",
+        "zone": {
+          "uid": "exemple",
+          "name": "exemple"
+        },
+        "company": {
+          "pk": 456,
+          "remote_id": "CARRIER_123",
+          "name": "Transporteur A"
+        },
+        "start_time": "2026-01-15T10:00:00Z",
+        "end_time": "2026-01-15T10:00:00Z",
+        "state": "draft",
+        "note": "exemple",
+        "fields": {
+          "references": [
+            "value1",
+            "value2"
+          ],
+          "custom_field_1": "value",
+          "custom_field_2": "value"
+        }
+      }
+    ]
+  },
+  "next": {
+    "url": "https://{environment}.dashdoc.eu/api/v4/page-2"
+  }
+}

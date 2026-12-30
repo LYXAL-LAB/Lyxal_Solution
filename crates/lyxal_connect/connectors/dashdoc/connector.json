@@ -1,0 +1,122 @@
+{
+  "id": "dashdoc",
+  "version": "0.1.0",
+  "labels": {
+    "name": "connect.dashdoc.name",
+    "description": "connect.dashdoc.description"
+  },
+  "categories": [
+    "logistics"
+  ],
+  "stability": "beta",
+  "documentation": "https://developer.dashdoc.com/docs/get-started/core-api-concepts",
+  "hosts": {
+    "exact": [],
+    "suffixes": []
+  },
+  "base_url": "https://{environment}.dashdoc.eu/api/v4",
+  "address_labels": {
+    "environment": {
+      "source": "config",
+      "pipeline": [
+        {
+          "rule": "enum",
+          "options": {
+            "allowed": [
+              "api",
+              "sandbox"
+            ],
+            "case_sensitive": true
+          }
+        }
+      ]
+    }
+  },
+  "auth": [
+    {
+      "kind": "bearer",
+      "apply": "bearer",
+      "token_template": "Token {token}"
+    }
+  ],
+  "rate_limit": {
+    "level": "connection",
+    "per_second": 8
+  },
+  "test": {
+    "operation": "transport_list"
+  },
+  "services": [
+    {
+      "id": "partners",
+      "labels": {
+        "fr": "Entreprises, adresses et contacts",
+        "en": "Companies, addresses and contacts"
+      }
+    },
+    {
+      "id": "references",
+      "labels": {
+        "fr": "Référentiels et supports",
+        "en": "References and supports"
+      }
+    },
+    {
+      "id": "transports",
+      "labels": {
+        "fr": "Transports et suivi",
+        "en": "Transports and tracking"
+      }
+    },
+    {
+      "id": "planning",
+      "labels": {
+        "fr": "Planification et affrètement",
+        "en": "Planning and chartering"
+      }
+    },
+    {
+      "id": "docks",
+      "labels": {
+        "fr": "Quais et créneaux",
+        "en": "Docks and slots"
+      }
+    },
+    {
+      "id": "sales",
+      "labels": {
+        "fr": "Devis et factures",
+        "en": "Quotes and invoices"
+      }
+    },
+    {
+      "id": "fleet",
+      "labels": {
+        "fr": "Chauffeurs, véhicules et remorques",
+        "en": "Truckers, vehicles and trailers"
+      }
+    },
+    {
+      "id": "waste",
+      "labels": {
+        "fr": "Déchets",
+        "en": "Waste"
+      }
+    }
+  ],
+  "triggers": [
+    {
+      "id": "events",
+      "kind": "webhook_manual",
+      "verification": "shared_token",
+      "signature": {
+        "header": "authorization"
+      },
+      "event_id": "/webhook_event_pk",
+      "event_type": "/type",
+      "labels": {
+        "name": "connect.dashdoc.events"
+      }
+    }
+  ]
+}

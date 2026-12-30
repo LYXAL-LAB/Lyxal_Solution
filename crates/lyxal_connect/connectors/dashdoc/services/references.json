@@ -1,0 +1,814 @@
+{
+  "operations": [
+    {
+      "id": "adr_un_code_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les codes ONU des matières dangereuses",
+        "en": "List ADR UN codes"
+      },
+      "input": {
+        "fields": {
+          "page": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "search": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "ordering": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "adr-un-codes"
+        ],
+        "trailing_slash": true,
+        "query": {
+          "page": "input.page",
+          "search": "input.search",
+          "ordering": "input.ordering"
+        }
+      },
+      "pagination": {
+        "style": "next_url",
+        "next": "/next"
+      },
+      "max_pages": 100,
+      "output": {
+        "pointer": "/results",
+        "key": "adr_un_codes"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "category_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les catégories d'opérations de transport de l'empreinte carbone",
+        "en": "List transport operation categories of the carbon footprint"
+      },
+      "input": {
+        "fields": {},
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "carbon-footprint",
+          "transport-operation-categories"
+        ],
+        "trailing_slash": true
+      },
+      "pagination": {
+        "style": "next_url",
+        "next": "/next"
+      },
+      "max_pages": 100,
+      "output": {
+        "pointer": "/results",
+        "key": "transport_operation_categories"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "support_type_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les types de support",
+        "en": "List support types"
+      },
+      "input": {
+        "fields": {
+          "page": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "support-types"
+        ],
+        "trailing_slash": true,
+        "query": {
+          "page": "input.page"
+        }
+      },
+      "pagination": {
+        "style": "next_url",
+        "next": "/next"
+      },
+      "max_pages": 100,
+      "output": {
+        "pointer": "/results",
+        "key": "support_types"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "support_type_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Créer un type de support",
+        "en": "Create a support type"
+      },
+      "input": {
+        "fields": {
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "remote_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "support-types"
+        ],
+        "trailing_slash": true,
+        "body": {
+          "json": {
+            "name": "input.name",
+            "remote_id": "input.remote_id"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "support_type_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire un type de support",
+        "en": "Get a support type"
+      },
+      "input": {
+        "fields": {
+          "uid_or_remote_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^.{1,256}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "lookup_field": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "support-types",
+          "input.uid_or_remote_id"
+        ],
+        "trailing_slash": true,
+        "query": {
+          "lookup_field": "input.lookup_field"
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "support_type_delete",
+      "effect": "write",
+      "labels": {
+        "fr": "Supprimer un type de support",
+        "en": "Delete a support type"
+      },
+      "input": {
+        "fields": {
+          "uid_or_remote_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^.{1,256}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "lookup_field": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "support-types",
+          "input.uid_or_remote_id"
+        ],
+        "trailing_slash": true,
+        "query": {
+          "lookup_field": "input.lookup_field"
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "supports_exchange_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Créer un échange de supports",
+        "en": "Create a support exchange"
+      },
+      "input": {
+        "fields": {
+          "site": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "uid": {
+                        "pipeline": [
+                          {
+                            "rule": "regex",
+                            "options": {
+                              "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                            }
+                          }
+                        ]
+                      },
+                      "remote_id": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ],
+            "required": true
+          },
+          "support_type": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "uid": {
+                        "pipeline": [
+                          {
+                            "rule": "regex",
+                            "options": {
+                              "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                            }
+                          }
+                        ]
+                      },
+                      "remote_id": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ],
+            "required": true
+          },
+          "expected_retrieved": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ]
+          },
+          "actual_retrieved": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ]
+          },
+          "expected_delivered": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ]
+          },
+          "actual_delivered": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ]
+          },
+          "observations": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "supports-exchanges"
+        ],
+        "trailing_slash": true,
+        "body": {
+          "json": {
+            "site": "input.site",
+            "support_type": "input.support_type",
+            "expected_retrieved": "input.expected_retrieved",
+            "actual_retrieved": "input.actual_retrieved",
+            "expected_delivered": "input.expected_delivered",
+            "actual_delivered": "input.actual_delivered",
+            "observations": "input.observations"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "supports_exchange_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire un échange de supports",
+        "en": "Get a support exchange"
+      },
+      "input": {
+        "fields": {
+          "uid_or_remote_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^.{1,256}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "lookup_field": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "supports-exchanges",
+          "input.uid_or_remote_id"
+        ],
+        "trailing_slash": true,
+        "query": {
+          "lookup_field": "input.lookup_field"
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "supports_exchange_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier un échange de supports",
+        "en": "Update a support exchange"
+      },
+      "input": {
+        "fields": {
+          "uid_or_remote_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^.{1,256}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "lookup_field": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "site": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "uid": {
+                        "pipeline": [
+                          {
+                            "rule": "regex",
+                            "options": {
+                              "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                            }
+                          }
+                        ]
+                      },
+                      "remote_id": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ],
+            "required": true
+          },
+          "support_type": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "uid": {
+                        "pipeline": [
+                          {
+                            "rule": "regex",
+                            "options": {
+                              "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                            }
+                          }
+                        ]
+                      },
+                      "remote_id": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ],
+            "required": true
+          },
+          "expected_retrieved": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ]
+          },
+          "actual_retrieved": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ]
+          },
+          "expected_delivered": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ]
+          },
+          "actual_delivered": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ]
+          },
+          "observations": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PATCH",
+        "path": [
+          "supports-exchanges",
+          "input.uid_or_remote_id"
+        ],
+        "trailing_slash": true,
+        "query": {
+          "lookup_field": "input.lookup_field"
+        },
+        "body": {
+          "json": {
+            "site": "input.site",
+            "support_type": "input.support_type",
+            "expected_retrieved": "input.expected_retrieved",
+            "actual_retrieved": "input.actual_retrieved",
+            "expected_delivered": "input.expected_delivered",
+            "actual_delivered": "input.actual_delivered",
+            "observations": "input.observations"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "tag_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les étiquettes",
+        "en": "List tags"
+      },
+      "input": {
+        "fields": {
+          "page": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "text": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "ordering": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "name",
+                    "-name",
+                    "by_group"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "tags"
+        ],
+        "trailing_slash": true,
+        "query": {
+          "page": "input.page",
+          "text": "input.text",
+          "ordering": "input.ordering"
+        }
+      },
+      "pagination": {
+        "style": "next_url",
+        "next": "/next"
+      },
+      "max_pages": 100,
+      "output": {
+        "pointer": "/results",
+        "key": "tags"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "transport_template_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les modèles de transport",
+        "en": "List transport templates"
+      },
+      "input": {
+        "fields": {
+          "page": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "transport-templates"
+        ],
+        "trailing_slash": true,
+        "query": {
+          "page": "input.page"
+        }
+      },
+      "pagination": {
+        "style": "next_url",
+        "next": "/next"
+      },
+      "max_pages": 100,
+      "output": {
+        "pointer": "/results",
+        "key": "transport_templates",
+        "redact": [
+          "invite_code"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    }
+  ]
+}

@@ -1,0 +1,66 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "warranty_id": "exemple"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/maintenance/warranties/assets",
+    "query": {
+      "warrantyId": "exemple"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": [
+        {
+          "asset": {
+            "id": "281474976710656"
+          },
+          "createdAtTime": "2019-06-13T19:08:25Z",
+          "id": "12345",
+          "startEngineHours": 12345,
+          "startOdometerMeters": 12345,
+          "startTime": "2019-06-13T19:08:25Z",
+          "updatedAtTime": "2019-06-13T19:08:25Z",
+          "warranty": {
+            "id": "281474976710656"
+          }
+        }
+      ],
+      "pagination": {
+        "endCursor": "MjkY",
+        "hasNextPage": true
+      }
+    }
+  },
+  "output": {
+    "assets": [
+      {
+        "asset": {
+          "id": "281474976710656"
+        },
+        "createdAtTime": "2019-06-13T19:08:25Z",
+        "id": "12345",
+        "startEngineHours": 12345,
+        "startOdometerMeters": 12345,
+        "startTime": "2019-06-13T19:08:25Z",
+        "updatedAtTime": "2019-06-13T19:08:25Z",
+        "warranty": {
+          "id": "281474976710656"
+        }
+      }
+    ]
+  },
+  "next": {
+    "after": "MjkY"
+  }
+}

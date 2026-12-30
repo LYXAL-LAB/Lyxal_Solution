@@ -1,0 +1,2173 @@
+{
+  "operations": [
+    {
+      "id": "industrial_asset_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les équipements industriels",
+        "en": "List industrial assets"
+      },
+      "input": {
+        "fields": {
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 512
+                }
+              }
+            ]
+          },
+          "after": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "parent_tag_ids": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "tag_ids": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "asset_ids": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "industrial",
+          "assets"
+        ],
+        "query": {
+          "limit": "input.limit",
+          "after": "input.after",
+          "parentTagIds": "input.parent_tag_ids",
+          "tagIds": "input.tag_ids",
+          "assetIds": "input.asset_ids"
+        }
+      },
+      "pagination": {
+        "style": "cursor_param",
+        "param": "after",
+        "next": "/pagination/endCursor",
+        "has_more": "/pagination/hasNextPage"
+      },
+      "max_pages": 100,
+      "output": {
+        "pointer": "/data",
+        "key": "assets"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "industrial_asset_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Créer un équipement industriel",
+        "en": "Create an industrial asset"
+      },
+      "input": {
+        "fields": {
+          "custom_metadata": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "max_serialized_length",
+                "options": {
+                  "max_length": 65536
+                }
+              }
+            ]
+          },
+          "location": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "formattedAddress": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ]
+                      },
+                      "latitude": {
+                        "pipeline": [
+                          {
+                            "rule": "number"
+                          }
+                        ]
+                      },
+                      "longitude": {
+                        "pipeline": [
+                          {
+                            "rule": "number"
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ]
+          },
+          "location_data_input_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "location_type": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "point",
+                    "address",
+                    "dataInput"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "parent_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "running_status_data_input_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "tag_ids": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "industrial",
+          "assets"
+        ],
+        "body": {
+          "json": {
+            "customMetadata": "input.custom_metadata",
+            "location": "input.location",
+            "locationDataInputId": "input.location_data_input_id",
+            "locationType": "input.location_type",
+            "name": "input.name",
+            "parentId": "input.parent_id",
+            "runningStatusDataInputId": "input.running_status_data_input_id",
+            "tagIds": "input.tag_ids"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "industrial_asset_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier un équipement industriel",
+        "en": "Update an industrial asset"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "custom_metadata": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "max_serialized_length",
+                "options": {
+                  "max_length": 65536
+                }
+              }
+            ]
+          },
+          "location": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "formattedAddress": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ]
+                      },
+                      "latitude": {
+                        "pipeline": [
+                          {
+                            "rule": "number"
+                          }
+                        ]
+                      },
+                      "longitude": {
+                        "pipeline": [
+                          {
+                            "rule": "number"
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ]
+          },
+          "location_data_input_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "location_type": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "point",
+                    "address",
+                    "dataInput"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "parent_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "running_status_data_input_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "tag_ids": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PATCH",
+        "path": [
+          "industrial",
+          "assets",
+          "input.id"
+        ],
+        "body": {
+          "json": {
+            "customMetadata": "input.custom_metadata",
+            "location": "input.location",
+            "locationDataInputId": "input.location_data_input_id",
+            "locationType": "input.location_type",
+            "name": "input.name",
+            "parentId": "input.parent_id",
+            "runningStatusDataInputId": "input.running_status_data_input_id",
+            "tagIds": "input.tag_ids"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "industrial_asset_delete",
+      "effect": "write",
+      "labels": {
+        "fr": "Supprimer un équipement industriel",
+        "en": "Delete an industrial asset"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "industrial",
+          "assets",
+          "input.id"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "industrial_asset_data_output_write",
+      "effect": "write",
+      "labels": {
+        "fr": "Commander les sorties d'un équipement industriel",
+        "en": "Write the data outputs of an industrial asset"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "values": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "max_serialized_length",
+                "options": {
+                  "max_length": 65536
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PATCH",
+        "path": [
+          "industrial",
+          "assets",
+          "input.id",
+          "data-outputs"
+        ],
+        "body": {
+          "json": {
+            "values": "input.values"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "industrial_data_input_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les entrées de données",
+        "en": "List industrial data inputs"
+      },
+      "input": {
+        "fields": {
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 512
+                }
+              }
+            ]
+          },
+          "after": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "parent_tag_ids": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "tag_ids": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "asset_ids": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "industrial",
+          "data-inputs"
+        ],
+        "query": {
+          "limit": "input.limit",
+          "after": "input.after",
+          "parentTagIds": "input.parent_tag_ids",
+          "tagIds": "input.tag_ids",
+          "assetIds": "input.asset_ids"
+        }
+      },
+      "pagination": {
+        "style": "cursor_param",
+        "param": "after",
+        "next": "/pagination/endCursor",
+        "has_more": "/pagination/hasNextPage"
+      },
+      "max_pages": 100,
+      "output": {
+        "pointer": "/data",
+        "key": "data_inputs"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "industrial_data_input_data_point_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les dernières valeurs des entrées de données",
+        "en": "List latest data points of data inputs"
+      },
+      "input": {
+        "fields": {
+          "after": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "parent_tag_ids": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "tag_ids": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "data_input_ids": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "asset_ids": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "industrial",
+          "data-inputs",
+          "data-points"
+        ],
+        "query": {
+          "after": "input.after",
+          "parentTagIds": "input.parent_tag_ids",
+          "tagIds": "input.tag_ids",
+          "dataInputIds": "input.data_input_ids",
+          "assetIds": "input.asset_ids"
+        }
+      },
+      "pagination": {
+        "style": "cursor_param",
+        "param": "after",
+        "next": "/pagination/endCursor",
+        "has_more": "/pagination/hasNextPage"
+      },
+      "max_pages": 100,
+      "output": {
+        "pointer": "/data",
+        "key": "data_points"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "industrial_data_input_data_point_feed",
+      "effect": "read",
+      "labels": {
+        "fr": "Suivre les valeurs des entrées de données",
+        "en": "Follow data points of data inputs"
+      },
+      "input": {
+        "fields": {
+          "after": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "parent_tag_ids": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "tag_ids": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "data_input_ids": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "asset_ids": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "industrial",
+          "data-inputs",
+          "data-points",
+          "feed"
+        ],
+        "query": {
+          "after": "input.after",
+          "parentTagIds": "input.parent_tag_ids",
+          "tagIds": "input.tag_ids",
+          "dataInputIds": "input.data_input_ids",
+          "assetIds": "input.asset_ids"
+        }
+      },
+      "pagination": {
+        "style": "cursor_param",
+        "param": "after",
+        "next": "/pagination/endCursor",
+        "has_more": "/pagination/hasNextPage"
+      },
+      "max_pages": 100,
+      "output": {
+        "pointer": "/data",
+        "key": "feed"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "industrial_data_input_data_point_history",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire l'historique : valeurs des entrées de données",
+        "en": "Get the history of data points of data inputs"
+      },
+      "input": {
+        "fields": {
+          "start_time": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "end_time": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "after": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "parent_tag_ids": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "tag_ids": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "data_input_ids": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "asset_ids": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "industrial",
+          "data-inputs",
+          "data-points",
+          "history"
+        ],
+        "query": {
+          "startTime": "input.start_time",
+          "endTime": "input.end_time",
+          "after": "input.after",
+          "parentTagIds": "input.parent_tag_ids",
+          "tagIds": "input.tag_ids",
+          "dataInputIds": "input.data_input_ids",
+          "assetIds": "input.asset_ids"
+        }
+      },
+      "pagination": {
+        "style": "cursor_param",
+        "param": "after",
+        "next": "/pagination/endCursor",
+        "has_more": "/pagination/hasNextPage"
+      },
+      "max_pages": 100,
+      "output": {
+        "pointer": "/data",
+        "key": "history"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "reading_ingest",
+      "effect": "write",
+      "labels": {
+        "fr": "Envoyer des mesures",
+        "en": "Ingest readings"
+      },
+      "input": {
+        "fields": {
+          "data": {
+            "pipeline": [
+              {
+                "rule": "array_objects",
+                "options": {
+                  "allow_empty_objects": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "is_object"
+                    },
+                    {
+                      "rule": "object",
+                      "options": {
+                        "schema": {
+                          "fields": {
+                            "entityId": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ]
+                            },
+                            "entityType": {
+                              "pipeline": [
+                                {
+                                  "rule": "enum",
+                                  "options": {
+                                    "allowed": [
+                                      "asset"
+                                    ],
+                                    "case_sensitive": true
+                                  }
+                                }
+                              ],
+                              "required": true
+                            },
+                            "externalId": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ]
+                            },
+                            "happenedAtTime": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ],
+                              "required": true
+                            },
+                            "readingId": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ],
+                              "required": true
+                            },
+                            "value": {
+                              "pipeline": [
+                                {
+                                  "rule": "max_serialized_length",
+                                  "options": {
+                                    "max_length": 65536
+                                  }
+                                }
+                              ],
+                              "required": true
+                            }
+                          },
+                          "unknown_keys": "reject"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "readings"
+        ],
+        "body": {
+          "json": {
+            "data": "input.data"
+          }
+        }
+      },
+      "output": {
+        "format": "any"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "reading_definition_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les définitions des mesures",
+        "en": "List reading definitions"
+      },
+      "input": {
+        "fields": {
+          "after": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "ids": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "entity_types": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "readings",
+          "definitions"
+        ],
+        "query": {
+          "after": "input.after",
+          "ids": "input.ids",
+          "entityTypes": "input.entity_types"
+        }
+      },
+      "pagination": {
+        "style": "cursor_param",
+        "param": "after",
+        "next": "/pagination/endCursor",
+        "has_more": "/pagination/hasNextPage"
+      },
+      "max_pages": 100,
+      "output": {
+        "pointer": "/data",
+        "key": "definitions"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "reading_history",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire l'historique des mesures",
+        "en": "Get the history of readings"
+      },
+      "input": {
+        "fields": {
+          "after": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "reading_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "entity_ids": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "entity_type": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "asset_types": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "external_ids": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "start_time": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "end_time": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "feed": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "include_external_ids": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "readings",
+          "history"
+        ],
+        "query": {
+          "after": "input.after",
+          "readingId": "input.reading_id",
+          "entityIds": "input.entity_ids",
+          "entityType": "input.entity_type",
+          "assetTypes": "input.asset_types",
+          "externalIds": "input.external_ids",
+          "startTime": "input.start_time",
+          "endTime": "input.end_time",
+          "feed": "input.feed",
+          "includeExternalIds": "input.include_external_ids"
+        }
+      },
+      "pagination": {
+        "style": "cursor_param",
+        "param": "after",
+        "next": "/pagination/endCursor",
+        "has_more": "/pagination/hasNextPage"
+      },
+      "max_pages": 100,
+      "output": {
+        "pointer": "/data",
+        "key": "history"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "reading_latest_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les dernières mesures",
+        "en": "List latest readings"
+      },
+      "input": {
+        "fields": {
+          "after": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "reading_ids": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "entity_ids": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "external_ids": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "as_of_time": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "entity_type": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "asset_types": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "include_external_ids": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "has_gateway": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "readings",
+          "latest"
+        ],
+        "query": {
+          "after": "input.after",
+          "readingIds": "input.reading_ids",
+          "entityIds": "input.entity_ids",
+          "externalIds": "input.external_ids",
+          "asOfTime": "input.as_of_time",
+          "entityType": "input.entity_type",
+          "assetTypes": "input.asset_types",
+          "includeExternalIds": "input.include_external_ids",
+          "hasGateway": "input.has_gateway"
+        }
+      },
+      "pagination": {
+        "style": "cursor_param",
+        "param": "after",
+        "next": "/pagination/endCursor",
+        "has_more": "/pagination/hasNextPage"
+      },
+      "max_pages": 100,
+      "output": {
+        "pointer": "/data",
+        "key": "latest"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "industrial_vision_camera_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les caméras industrielles",
+        "en": "List industrial vision cameras"
+      },
+      "input": {
+        "fields": {},
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v1",
+          "industrial",
+          "vision",
+          "cameras"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "industrial_vision_camera_program_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les programmes d'une caméra",
+        "en": "List programs of a camera"
+      },
+      "input": {
+        "fields": {
+          "camera_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v1",
+          "industrial",
+          "vision",
+          "cameras",
+          "input.camera_id",
+          "programs"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "industrial_vision_run_latest",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire la dernière exécution d'une caméra",
+        "en": "Get the latest run of a camera"
+      },
+      "input": {
+        "fields": {
+          "camera_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "program_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "started_at_ms": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "include": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v1",
+          "industrial",
+          "vision",
+          "run",
+          "camera",
+          "input.camera_id"
+        ],
+        "query": {
+          "program_id": "input.program_id",
+          "startedAtMs": "input.started_at_ms",
+          "include": "input.include",
+          "limit": "input.limit"
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "industrial_vision_run_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les exécutions des caméras",
+        "en": "List camera runs"
+      },
+      "input": {
+        "fields": {
+          "duration_ms": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "end_ms": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v1",
+          "industrial",
+          "vision",
+          "runs"
+        ],
+        "query": {
+          "durationMs": "input.duration_ms",
+          "endMs": "input.end_ms"
+        }
+      },
+      "output": {
+        "pointer": "/visionRuns",
+        "key": "runs"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "industrial_vision_camera_run_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les exécutions d'une caméra",
+        "en": "List runs of a camera"
+      },
+      "input": {
+        "fields": {
+          "camera_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "duration_ms": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "end_ms": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v1",
+          "industrial",
+          "vision",
+          "runs",
+          "input.camera_id"
+        ],
+        "query": {
+          "durationMs": "input.duration_ms",
+          "endMs": "input.end_ms"
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "industrial_vision_run_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire une exécution d'une caméra",
+        "en": "Get a camera run"
+      },
+      "input": {
+        "fields": {
+          "camera_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "program_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "started_at_ms": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "include": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v1",
+          "industrial",
+          "vision",
+          "runs",
+          "input.camera_id",
+          "input.program_id",
+          "input.started_at_ms"
+        ],
+        "query": {
+          "include": "input.include"
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "machine_history_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire l'historique des machines",
+        "en": "Get the history of machines"
+      },
+      "input": {
+        "fields": {
+          "end_ms": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "start_ms": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "v1",
+          "machines",
+          "history"
+        ],
+        "body": {
+          "json": {
+            "endMs": "input.end_ms",
+            "startMs": "input.start_ms"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/machines",
+        "key": "history"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "machine_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les machines",
+        "en": "List machines"
+      },
+      "input": {
+        "fields": {},
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "v1",
+          "machines",
+          "list"
+        ]
+      },
+      "output": {
+        "pointer": "/machines",
+        "key": "list"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "sensor_cargo_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire l'état du chargement",
+        "en": "Get the cargo status"
+      },
+      "input": {
+        "fields": {
+          "sensors": {
+            "pipeline": [
+              {
+                "rule": "array_integers"
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "v1",
+          "sensors",
+          "cargo"
+        ],
+        "body": {
+          "json": {
+            "sensors": "input.sensors"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "sensor_door_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire l'état des portes",
+        "en": "Get the door status"
+      },
+      "input": {
+        "fields": {
+          "sensors": {
+            "pipeline": [
+              {
+                "rule": "array_integers"
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "v1",
+          "sensors",
+          "door"
+        ],
+        "body": {
+          "json": {
+            "sensors": "input.sensors"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "sensor_history_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire l'historique des capteurs",
+        "en": "Get the history of sensors"
+      },
+      "input": {
+        "fields": {
+          "end_ms": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "fill_missing": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "withNull",
+                    "withPrevious"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "series": {
+            "pipeline": [
+              {
+                "rule": "array_objects",
+                "options": {
+                  "allow_empty_objects": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 40
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "is_object"
+                    },
+                    {
+                      "rule": "object",
+                      "options": {
+                        "schema": {
+                          "fields": {
+                            "field": {
+                              "pipeline": [
+                                {
+                                  "rule": "enum",
+                                  "options": {
+                                    "allowed": [
+                                      "ambientTemperature",
+                                      "cargoPercent",
+                                      "currentLoop1Raw",
+                                      "currentLoop1Mapped",
+                                      "currentLoop2Raw",
+                                      "currentLoop2Mapped",
+                                      "doorClosed",
+                                      "humidity",
+                                      "pmPowerTotal",
+                                      "pmPhase1Power",
+                                      "pmPhase2Power",
+                                      "pmPhase3Power",
+                                      "pmPhase1PowerFactor",
+                                      "pmPhase2PowerFactor",
+                                      "pmPhase3PowerFactor",
+                                      "probeTemperature"
+                                    ],
+                                    "case_sensitive": true
+                                  }
+                                }
+                              ],
+                              "required": true
+                            },
+                            "widgetId": {
+                              "pipeline": [
+                                {
+                                  "rule": "integer"
+                                }
+                              ],
+                              "required": true
+                            }
+                          },
+                          "unknown_keys": "reject"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            ],
+            "required": true
+          },
+          "start_ms": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "step_ms": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "v1",
+          "sensors",
+          "history"
+        ],
+        "body": {
+          "json": {
+            "endMs": "input.end_ms",
+            "fillMissing": "input.fill_missing",
+            "series": "input.series",
+            "startMs": "input.start_ms",
+            "stepMs": "input.step_ms"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/results",
+        "key": "history"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "sensor_humidity_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire l'humidité",
+        "en": "Get the humidity"
+      },
+      "input": {
+        "fields": {
+          "sensors": {
+            "pipeline": [
+              {
+                "rule": "array_integers"
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "v1",
+          "sensors",
+          "humidity"
+        ],
+        "body": {
+          "json": {
+            "sensors": "input.sensors"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "sensor_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les capteurs",
+        "en": "List sensors"
+      },
+      "input": {
+        "fields": {},
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "v1",
+          "sensors",
+          "list"
+        ]
+      },
+      "output": {
+        "pointer": "/sensors",
+        "key": "list"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "sensor_temperature_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire la température",
+        "en": "Get the temperature"
+      },
+      "input": {
+        "fields": {
+          "sensors": {
+            "pipeline": [
+              {
+                "rule": "array_integers"
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "v1",
+          "sensors",
+          "temperature"
+        ],
+        "body": {
+          "json": {
+            "sensors": "input.sensors"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    }
+  ]
+}

@@ -1,0 +1,46 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "config": {
+    "environment": "api"
+  },
+  "input": {},
+  "request": {
+    "method": "GET",
+    "path": "/api/v4/invoices/items/",
+    "query": {},
+    "headers": {
+      "authorization": "Token jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "count": 1,
+      "next": "https://{environment}.dashdoc.eu/api/v4/page-2",
+      "previous": "exemple",
+      "results": [
+        {
+          "uid": "687cddac-dbd2-11ea-9024-0242ac130006",
+          "remote_id": "ITEM_123",
+          "description": "Gas transportation"
+        }
+      ]
+    }
+  },
+  "output": {
+    "items": [
+      {
+        "uid": "687cddac-dbd2-11ea-9024-0242ac130006",
+        "remote_id": "ITEM_123",
+        "description": "Gas transportation"
+      }
+    ]
+  },
+  "next": {
+    "url": "https://{environment}.dashdoc.eu/api/v4/page-2"
+  }
+}

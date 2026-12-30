@@ -1,0 +1,82 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "end_time": "exemple",
+    "start_time": "exemple",
+    "score_type": "driver"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/safety-scores/tags",
+    "query": {
+      "endTime": "exemple",
+      "startTime": "exemple",
+      "scoreType": "driver"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": [
+        {
+          "behaviors": [
+            {
+              "behaviorType": "acceleration",
+              "count": 5,
+              "scoreImpact": -18.91020325321117
+            }
+          ],
+          "driveDistanceMeters": 2207296,
+          "driveTimeMilliseconds": 136997730,
+          "speeding": [
+            {
+              "durationMilliseconds": 178773,
+              "scoreImpact": -0.13049340306587562,
+              "speedingType": "light"
+            }
+          ],
+          "tagId": "5678",
+          "tagScore": 92
+        }
+      ],
+      "pagination": {
+        "endCursor": "MjkY",
+        "hasNextPage": true
+      }
+    }
+  },
+  "output": {
+    "tags": [
+      {
+        "behaviors": [
+          {
+            "behaviorType": "acceleration",
+            "count": 5,
+            "scoreImpact": -18.91020325321117
+          }
+        ],
+        "driveDistanceMeters": 2207296,
+        "driveTimeMilliseconds": 136997730,
+        "speeding": [
+          {
+            "durationMilliseconds": 178773,
+            "scoreImpact": -0.13049340306587562,
+            "speedingType": "light"
+          }
+        ],
+        "tagId": "5678",
+        "tagScore": 92
+      }
+    ]
+  },
+  "next": {
+    "after": "MjkY"
+  }
+}

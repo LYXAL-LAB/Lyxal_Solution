@@ -1,0 +1,147 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "start_time": "exemple",
+    "end_time": "exemple"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/fleet/routes",
+    "query": {
+      "startTime": "exemple",
+      "endTime": "exemple"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": [
+        {
+          "actualRouteEndTime": "2019-06-13T19:08:25Z",
+          "actualRouteStartTime": "2019-06-13T19:08:25Z",
+          "driver": {
+            "externalIds": {},
+            "id": "45646",
+            "name": "Driver Bob"
+          },
+          "equipmentProfile": {
+            "hubId": "018f7b62-7d55-7b9e-a92f-2a6b7ff10393",
+            "id": "018f7b62-7d55-7b9e-a92f-2a6b7ff10392"
+          },
+          "externalIds": {},
+          "id": "342341",
+          "name": "Bid 123",
+          "notes": "These are my notes",
+          "orgLocalTimezone": "America/Los_Angeles",
+          "recurringRouteLiveSharingLinks": [
+            {
+              "liveSharingUrl": "https://cloud.samsara.com/o/123456/fleet/viewer/address/gEAitEnnOwcv92cuPzcU",
+              "name": "Name"
+            }
+          ],
+          "scheduledRouteEndTime": "2019-06-13T19:08:25Z",
+          "scheduledRouteStartTime": "2019-06-13T19:08:25Z",
+          "settings": {
+            "routeCompletionCondition": "arriveLastStop",
+            "routeStartingCondition": "departFirstStop",
+            "sequencingMethod": "scheduledArrivalTime"
+          },
+          "stops": [
+            {
+              "id": "324231",
+              "name": "Stop #1",
+              "orders": [],
+              "state": "scheduled"
+            },
+            {
+              "id": "324231",
+              "name": "Stop #1",
+              "orders": [],
+              "state": "scheduled"
+            }
+          ],
+          "tagIds": [
+            "123",
+            "321"
+          ],
+          "vehicle": {
+            "externalIds": {},
+            "id": "494123",
+            "name": "Fleet Truck #1"
+          }
+        }
+      ],
+      "pagination": {
+        "endCursor": "MjkY",
+        "hasNextPage": true
+      }
+    }
+  },
+  "output": {
+    "routes": [
+      {
+        "actualRouteEndTime": "2019-06-13T19:08:25Z",
+        "actualRouteStartTime": "2019-06-13T19:08:25Z",
+        "driver": {
+          "externalIds": {},
+          "id": "45646",
+          "name": "Driver Bob"
+        },
+        "equipmentProfile": {
+          "hubId": "018f7b62-7d55-7b9e-a92f-2a6b7ff10393",
+          "id": "018f7b62-7d55-7b9e-a92f-2a6b7ff10392"
+        },
+        "externalIds": {},
+        "id": "342341",
+        "name": "Bid 123",
+        "notes": "These are my notes",
+        "orgLocalTimezone": "America/Los_Angeles",
+        "recurringRouteLiveSharingLinks": [
+          {
+            "name": "Name"
+          }
+        ],
+        "scheduledRouteEndTime": "2019-06-13T19:08:25Z",
+        "scheduledRouteStartTime": "2019-06-13T19:08:25Z",
+        "settings": {
+          "routeCompletionCondition": "arriveLastStop",
+          "routeStartingCondition": "departFirstStop",
+          "sequencingMethod": "scheduledArrivalTime"
+        },
+        "stops": [
+          {
+            "id": "324231",
+            "name": "Stop #1",
+            "orders": [],
+            "state": "scheduled"
+          },
+          {
+            "id": "324231",
+            "name": "Stop #1",
+            "orders": [],
+            "state": "scheduled"
+          }
+        ],
+        "tagIds": [
+          "123",
+          "321"
+        ],
+        "vehicle": {
+          "externalIds": {},
+          "id": "494123",
+          "name": "Fleet Truck #1"
+        }
+      }
+    ]
+  },
+  "next": {
+    "after": "MjkY"
+  }
+}

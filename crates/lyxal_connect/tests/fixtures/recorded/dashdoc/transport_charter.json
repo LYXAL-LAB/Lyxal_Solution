@@ -1,0 +1,43 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "config": {
+    "environment": "api"
+  },
+  "input": {
+    "uid": "exemple",
+    "carrier": {
+      "pk": 23498,
+      "carrier_contacts": "['abce-df123-acd4', 'dcbe-df153-dcd7']"
+    },
+    "price": 250.0
+  },
+  "request": {
+    "method": "POST",
+    "path": "/api/v4/transports/exemple/charter/",
+    "query": {},
+    "body_json": {
+      "carrier": {
+        "pk": 23498,
+        "carrier_contacts": "['abce-df123-acd4', 'dcbe-df153-dcd7']"
+      },
+      "price": 250.0
+    },
+    "headers": {
+      "authorization": "Token jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 201,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "child_transport": "3545c058-392d-11eb-90c5-0242ac140006"
+    }
+  },
+  "output": {
+    "child_transport": "3545c058-392d-11eb-90c5-0242ac140006"
+  }
+}

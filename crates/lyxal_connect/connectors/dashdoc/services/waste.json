@@ -1,0 +1,2316 @@
+{
+  "operations": [
+    {
+      "id": "track_dechet_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les bordereaux TrackDéchets",
+        "en": "List TrackDéchets waste notes"
+      },
+      "input": {
+        "fields": {
+          "transport_uid": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "transport_remote_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "track-dechets"
+        ],
+        "trailing_slash": true,
+        "query": {
+          "transport_uid": "input.transport_uid",
+          "transport_remote_id": "input.transport_remote_id"
+        }
+      },
+      "pagination": {
+        "style": "next_url",
+        "next": "/next"
+      },
+      "max_pages": 100,
+      "output": {
+        "pointer": "/results",
+        "key": "track_dechets"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "track_dechet_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Rattacher un bordereau TrackDéchets à un transport",
+        "en": "Link a TrackDéchets waste note to a transport"
+      },
+      "input": {
+        "fields": {
+          "readable_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "transport": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "uid": {
+                        "pipeline": [
+                          {
+                            "rule": "regex",
+                            "options": {
+                              "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                            }
+                          }
+                        ]
+                      },
+                      "remote_id": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "track-dechets"
+        ],
+        "trailing_slash": true,
+        "body": {
+          "json": {
+            "readable_id": "input.readable_id",
+            "transport": "input.transport"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "track_dechet_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire un bordereau TrackDéchets",
+        "en": "Get a TrackDéchets waste note"
+      },
+      "input": {
+        "fields": {
+          "uid_or_readable_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^.{1,256}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "lookup_field": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "track-dechets",
+          "input.uid_or_readable_id"
+        ],
+        "trailing_slash": true,
+        "query": {
+          "lookup_field": "input.lookup_field"
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "track_dechet_delete",
+      "effect": "write",
+      "labels": {
+        "fr": "Détacher un bordereau TrackDéchets d'un transport",
+        "en": "Remove a TrackDéchets waste note from a transport"
+      },
+      "input": {
+        "fields": {
+          "uid_or_readable_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^.{1,256}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "lookup_field": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "track-dechets",
+          "input.uid_or_readable_id"
+        ],
+        "trailing_slash": true,
+        "query": {
+          "lookup_field": "input.lookup_field"
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "wam_company_details_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire les informations de déchets d'une entreprise",
+        "en": "Get the waste details of a company"
+      },
+      "input": {
+        "fields": {
+          "company_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "wam",
+          "companies",
+          "input.company_id",
+          "details"
+        ],
+        "trailing_slash": true
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "wam_company_details_set",
+      "effect": "write",
+      "labels": {
+        "fr": "Enregistrer les informations de déchets d'une entreprise",
+        "en": "Set the waste details of a company"
+      },
+      "input": {
+        "fields": {
+          "company_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "is_organizer": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "is_producer": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "is_processor": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "is_carrier": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "is_citizen": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "enterprise_number": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "producer_establishment_unit_number": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^([2-8][0-9]{9})$"
+                }
+              }
+            ]
+          },
+          "processor_establishment_unit_number": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^([2-8][0-9]{9})$"
+                }
+              }
+            ]
+          },
+          "vat_number": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "wam",
+          "companies",
+          "input.company_id",
+          "details"
+        ],
+        "trailing_slash": true,
+        "body": {
+          "json": {
+            "is_organizer": "input.is_organizer",
+            "is_producer": "input.is_producer",
+            "is_processor": "input.is_processor",
+            "is_carrier": "input.is_carrier",
+            "is_citizen": "input.is_citizen",
+            "enterprise_number": "input.enterprise_number",
+            "producer_establishment_unit_number": "input.producer_establishment_unit_number",
+            "processor_establishment_unit_number": "input.processor_establishment_unit_number",
+            "vat_number": "input.vat_number"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "wam_company_details_delete",
+      "effect": "write",
+      "labels": {
+        "fr": "Supprimer les informations de déchets d'une entreprise",
+        "en": "Delete the waste details of a company"
+      },
+      "input": {
+        "fields": {
+          "company_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "wam",
+          "companies",
+          "input.company_id",
+          "details"
+        ],
+        "trailing_slash": true
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "wam_contact_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les contacts des déchets",
+        "en": "List waste contacts"
+      },
+      "input": {
+        "fields": {
+          "company_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "role": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "trucker",
+                    "notification",
+                    "signatory"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "wam",
+          "contacts"
+        ],
+        "trailing_slash": true,
+        "query": {
+          "company_id": "input.company_id",
+          "role": "input.role"
+        }
+      },
+      "pagination": {
+        "style": "next_url",
+        "next": "/next"
+      },
+      "max_pages": 100,
+      "output": {
+        "pointer": "/results",
+        "key": "contacts"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "wam_contact_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Créer un contact des déchets",
+        "en": "Create a waste contact"
+      },
+      "input": {
+        "fields": {
+          "company_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "roles": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "enum",
+                      "options": {
+                        "allowed": [
+                          "trucker",
+                          "notification",
+                          "signatory"
+                        ],
+                        "case_sensitive": true
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "email": {
+            "pipeline": [
+              {
+                "rule": "email",
+                "options": {
+                  "max_length": 254
+                }
+              }
+            ]
+          },
+          "full_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "wam",
+          "contacts"
+        ],
+        "trailing_slash": true,
+        "body": {
+          "json": {
+            "company_id": "input.company_id",
+            "roles": "input.roles",
+            "email": "input.email",
+            "full_name": "input.full_name"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "wam_contact_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire un contact des déchets",
+        "en": "Get a waste contact"
+      },
+      "input": {
+        "fields": {
+          "uid": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "wam",
+          "contacts",
+          "input.uid"
+        ],
+        "trailing_slash": true
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "wam_contact_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier un contact des déchets",
+        "en": "Update a waste contact"
+      },
+      "input": {
+        "fields": {
+          "uid": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "company_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "roles": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "enum",
+                      "options": {
+                        "allowed": [
+                          "trucker",
+                          "notification",
+                          "signatory"
+                        ],
+                        "case_sensitive": true
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "email": {
+            "pipeline": [
+              {
+                "rule": "email",
+                "options": {
+                  "max_length": 254
+                }
+              }
+            ]
+          },
+          "full_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PATCH",
+        "path": [
+          "wam",
+          "contacts",
+          "input.uid"
+        ],
+        "trailing_slash": true,
+        "body": {
+          "json": {
+            "company_id": "input.company_id",
+            "roles": "input.roles",
+            "email": "input.email",
+            "full_name": "input.full_name"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "wam_contact_delete",
+      "effect": "write",
+      "labels": {
+        "fr": "Supprimer un contact des déchets",
+        "en": "Delete a waste contact"
+      },
+      "input": {
+        "fields": {
+          "uid": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "wam",
+          "contacts",
+          "input.uid"
+        ],
+        "trailing_slash": true
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "wam_form_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les bordereaux de déchets",
+        "en": "List waste forms"
+      },
+      "input": {
+        "fields": {
+          "page": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "uid_in": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "created": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              }
+            ]
+          },
+          "created_gt": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              }
+            ]
+          },
+          "created_gte": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              }
+            ]
+          },
+          "created_lt": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              }
+            ]
+          },
+          "created_lte": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              }
+            ]
+          },
+          "status": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "draft",
+                    "signed",
+                    "cancelled",
+                    "inTransit",
+                    "discontinued",
+                    "arrived",
+                    "completed"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "status_in": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "wam",
+          "forms"
+        ],
+        "trailing_slash": true,
+        "query": {
+          "page": "input.page",
+          "uid__in": "input.uid_in",
+          "created": "input.created",
+          "created__gt": "input.created_gt",
+          "created__gte": "input.created_gte",
+          "created__lt": "input.created_lt",
+          "created__lte": "input.created_lte",
+          "status": "input.status",
+          "status__in": "input.status_in"
+        }
+      },
+      "pagination": {
+        "style": "next_url",
+        "next": "/next"
+      },
+      "max_pages": 100,
+      "output": {
+        "pointer": "/results",
+        "key": "forms"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "wam_form_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Créer un bordereau de déchets",
+        "en": "Create a waste form"
+      },
+      "input": {
+        "fields": {
+          "producer_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "nullable": true
+          },
+          "processor_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "nullable": true
+          },
+          "carrier_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "nullable": true
+          },
+          "organizer_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "nullable": true
+          },
+          "origin_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "nullable": true
+          },
+          "destination_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "nullable": true
+          },
+          "instructions": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "sea_ship_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "sea_ship_imo_number": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "sea_ship_mmsi_number": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "sea_ship_eni_number": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "transport_date": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "carrier_contact_uid": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "organizer_signatory_uid": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "producer_contact_uid": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "processor_contact_uid": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "processor_signatory_uid": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "loads": {
+            "pipeline": [
+              {
+                "rule": "array_objects",
+                "options": {
+                  "allow_empty_objects": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "is_object"
+                    },
+                    {
+                      "rule": "object",
+                      "options": {
+                        "schema": {
+                          "fields": {
+                            "description": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ],
+                              "required": true
+                            },
+                            "weight": {
+                              "pipeline": [
+                                {
+                                  "rule": "number",
+                                  "options": {
+                                    "min_value": 0
+                                  }
+                                }
+                              ]
+                            },
+                            "quantity": {
+                              "pipeline": [
+                                {
+                                  "rule": "integer",
+                                  "options": {
+                                    "min_value": 0
+                                  }
+                                }
+                              ]
+                            },
+                            "eural_code": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ],
+                              "required": true
+                            },
+                            "physical_properties": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ]
+                            },
+                            "chemical_composition": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ]
+                            },
+                            "packaging_type": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ]
+                            },
+                            "treatment_type": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ]
+                            },
+                            "treatment_codes": {
+                              "pipeline": [
+                                {
+                                  "rule": "array_of_strings",
+                                  "options": {
+                                    "allow_empty": true
+                                  }
+                                },
+                                {
+                                  "rule": "array_length",
+                                  "options": {
+                                    "max_length": 1000
+                                  }
+                                },
+                                {
+                                  "rule": "each",
+                                  "options": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "enum",
+                                        "options": {
+                                          "allowed": [
+                                            "R1",
+                                            "R2",
+                                            "R3",
+                                            "R4",
+                                            "R5",
+                                            "R6",
+                                            "R7",
+                                            "R8",
+                                            "R9",
+                                            "R10",
+                                            "R11",
+                                            "R12",
+                                            "R13",
+                                            "D1",
+                                            "D2",
+                                            "D3",
+                                            "D4",
+                                            "D5",
+                                            "D6",
+                                            "D7",
+                                            "D8",
+                                            "D9",
+                                            "D10",
+                                            "D11",
+                                            "D12",
+                                            "D13",
+                                            "D14",
+                                            "D15"
+                                          ],
+                                          "case_sensitive": true
+                                        }
+                                      }
+                                    ]
+                                  }
+                                }
+                              ],
+                              "required": true
+                            }
+                          },
+                          "unknown_keys": "reject"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "wam",
+          "forms"
+        ],
+        "trailing_slash": true,
+        "body": {
+          "json": {
+            "producer_id": "input.producer_id",
+            "processor_id": "input.processor_id",
+            "carrier_id": "input.carrier_id",
+            "organizer_id": "input.organizer_id",
+            "origin_id": "input.origin_id",
+            "destination_id": "input.destination_id",
+            "instructions": "input.instructions",
+            "sea_ship_name": "input.sea_ship_name",
+            "sea_ship_imo_number": "input.sea_ship_imo_number",
+            "sea_ship_mmsi_number": "input.sea_ship_mmsi_number",
+            "sea_ship_eni_number": "input.sea_ship_eni_number",
+            "transport_date": "input.transport_date",
+            "carrier_contact_uid": "input.carrier_contact_uid",
+            "organizer_signatory_uid": "input.organizer_signatory_uid",
+            "producer_contact_uid": "input.producer_contact_uid",
+            "processor_contact_uid": "input.processor_contact_uid",
+            "processor_signatory_uid": "input.processor_signatory_uid",
+            "loads": "input.loads"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "wam_form_load_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les chargements d'un bordereau de déchets",
+        "en": "List loads of a waste form"
+      },
+      "input": {
+        "fields": {
+          "form_uid": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "page": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "wam",
+          "forms",
+          "input.form_uid",
+          "loads"
+        ],
+        "trailing_slash": true,
+        "query": {
+          "page": "input.page"
+        }
+      },
+      "pagination": {
+        "style": "next_url",
+        "next": "/next"
+      },
+      "max_pages": 100,
+      "output": {
+        "pointer": "/results",
+        "key": "loads"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "wam_form_load_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Ajouter un chargement à un bordereau de déchets",
+        "en": "Add a load to a waste form"
+      },
+      "input": {
+        "fields": {
+          "form_uid": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "description": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "weight": {
+            "pipeline": [
+              {
+                "rule": "number",
+                "options": {
+                  "min_value": 0
+                }
+              }
+            ]
+          },
+          "quantity": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 0
+                }
+              }
+            ]
+          },
+          "eural_code": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "physical_properties": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "chemical_composition": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "packaging_type": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "treatment_type": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "treatment_codes": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "enum",
+                      "options": {
+                        "allowed": [
+                          "R1",
+                          "R2",
+                          "R3",
+                          "R4",
+                          "R5",
+                          "R6",
+                          "R7",
+                          "R8",
+                          "R9",
+                          "R10",
+                          "R11",
+                          "R12",
+                          "R13",
+                          "D1",
+                          "D2",
+                          "D3",
+                          "D4",
+                          "D5",
+                          "D6",
+                          "D7",
+                          "D8",
+                          "D9",
+                          "D10",
+                          "D11",
+                          "D12",
+                          "D13",
+                          "D14",
+                          "D15"
+                        ],
+                        "case_sensitive": true
+                      }
+                    }
+                  ]
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "wam",
+          "forms",
+          "input.form_uid",
+          "loads"
+        ],
+        "trailing_slash": true,
+        "body": {
+          "json": {
+            "description": "input.description",
+            "weight": "input.weight",
+            "quantity": "input.quantity",
+            "eural_code": "input.eural_code",
+            "physical_properties": "input.physical_properties",
+            "chemical_composition": "input.chemical_composition",
+            "packaging_type": "input.packaging_type",
+            "treatment_type": "input.treatment_type",
+            "treatment_codes": "input.treatment_codes"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "wam_form_load_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire un chargement d'un bordereau de déchets",
+        "en": "Get a load of a waste form"
+      },
+      "input": {
+        "fields": {
+          "form_uid": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "uid": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "wam",
+          "forms",
+          "input.form_uid",
+          "loads",
+          "input.uid"
+        ],
+        "trailing_slash": true
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "wam_form_load_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier un chargement d'un bordereau de déchets",
+        "en": "Update a load of a waste form"
+      },
+      "input": {
+        "fields": {
+          "form_uid": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "uid": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "description": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "weight": {
+            "pipeline": [
+              {
+                "rule": "number",
+                "options": {
+                  "min_value": 0
+                }
+              }
+            ]
+          },
+          "quantity": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 0
+                }
+              }
+            ]
+          },
+          "eural_code": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "physical_properties": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "chemical_composition": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "packaging_type": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "treatment_type": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "treatment_codes": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "enum",
+                      "options": {
+                        "allowed": [
+                          "R1",
+                          "R2",
+                          "R3",
+                          "R4",
+                          "R5",
+                          "R6",
+                          "R7",
+                          "R8",
+                          "R9",
+                          "R10",
+                          "R11",
+                          "R12",
+                          "R13",
+                          "D1",
+                          "D2",
+                          "D3",
+                          "D4",
+                          "D5",
+                          "D6",
+                          "D7",
+                          "D8",
+                          "D9",
+                          "D10",
+                          "D11",
+                          "D12",
+                          "D13",
+                          "D14",
+                          "D15"
+                        ],
+                        "case_sensitive": true
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PATCH",
+        "path": [
+          "wam",
+          "forms",
+          "input.form_uid",
+          "loads",
+          "input.uid"
+        ],
+        "trailing_slash": true,
+        "body": {
+          "json": {
+            "description": "input.description",
+            "weight": "input.weight",
+            "quantity": "input.quantity",
+            "eural_code": "input.eural_code",
+            "physical_properties": "input.physical_properties",
+            "chemical_composition": "input.chemical_composition",
+            "packaging_type": "input.packaging_type",
+            "treatment_type": "input.treatment_type",
+            "treatment_codes": "input.treatment_codes"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "wam_form_load_delete",
+      "effect": "write",
+      "labels": {
+        "fr": "Supprimer un chargement d'un bordereau de déchets",
+        "en": "Delete a load of a waste form"
+      },
+      "input": {
+        "fields": {
+          "form_uid": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "uid": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "wam",
+          "forms",
+          "input.form_uid",
+          "loads",
+          "input.uid"
+        ],
+        "trailing_slash": true
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "wam_form_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire un bordereau de déchets",
+        "en": "Get a waste form"
+      },
+      "input": {
+        "fields": {
+          "uid": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "wam",
+          "forms",
+          "input.uid"
+        ],
+        "trailing_slash": true
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "wam_form_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier un bordereau de déchets",
+        "en": "Update a waste form"
+      },
+      "input": {
+        "fields": {
+          "uid": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "producer_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "nullable": true
+          },
+          "processor_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "nullable": true
+          },
+          "carrier_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "nullable": true
+          },
+          "organizer_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "nullable": true
+          },
+          "origin_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "nullable": true
+          },
+          "destination_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "nullable": true
+          },
+          "instructions": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "sea_ship_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "sea_ship_imo_number": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "sea_ship_mmsi_number": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "sea_ship_eni_number": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "transport_date": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "carrier_contact_uid": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "organizer_signatory_uid": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "producer_contact_uid": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "processor_contact_uid": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "processor_signatory_uid": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PATCH",
+        "path": [
+          "wam",
+          "forms",
+          "input.uid"
+        ],
+        "trailing_slash": true,
+        "body": {
+          "json": {
+            "producer_id": "input.producer_id",
+            "processor_id": "input.processor_id",
+            "carrier_id": "input.carrier_id",
+            "organizer_id": "input.organizer_id",
+            "origin_id": "input.origin_id",
+            "destination_id": "input.destination_id",
+            "instructions": "input.instructions",
+            "sea_ship_name": "input.sea_ship_name",
+            "sea_ship_imo_number": "input.sea_ship_imo_number",
+            "sea_ship_mmsi_number": "input.sea_ship_mmsi_number",
+            "sea_ship_eni_number": "input.sea_ship_eni_number",
+            "transport_date": "input.transport_date",
+            "carrier_contact_uid": "input.carrier_contact_uid",
+            "organizer_signatory_uid": "input.organizer_signatory_uid",
+            "producer_contact_uid": "input.producer_contact_uid",
+            "processor_contact_uid": "input.processor_contact_uid",
+            "processor_signatory_uid": "input.processor_signatory_uid"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "wam_form_delete",
+      "effect": "write",
+      "labels": {
+        "fr": "Supprimer un bordereau de déchets",
+        "en": "Delete a waste form"
+      },
+      "input": {
+        "fields": {
+          "uid": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "wam",
+          "forms",
+          "input.uid"
+        ],
+        "trailing_slash": true
+      },
+      "output": {
+        "format": "any"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "wam_form_transport_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Créer le transport d'un bordereau de déchets",
+        "en": "Create the transport of a waste form"
+      },
+      "input": {
+        "fields": {
+          "uid": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "send_to_carrier": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "wam",
+          "forms",
+          "input.uid",
+          "create-transport"
+        ],
+        "trailing_slash": true,
+        "body": {
+          "json": {
+            "send_to_carrier": "input.send_to_carrier"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "wam_form_sign_as_organizer",
+      "effect": "write",
+      "labels": {
+        "fr": "Signer un bordereau comme organisateur",
+        "en": "Sign a waste form as organizer"
+      },
+      "input": {
+        "fields": {
+          "uid": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "wam",
+          "forms",
+          "input.uid",
+          "sign-as-organizer"
+        ],
+        "trailing_slash": true
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    }
+  ]
+}

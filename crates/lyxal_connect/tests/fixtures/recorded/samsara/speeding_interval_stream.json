@@ -1,0 +1,96 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "asset_ids": "exemple",
+    "start_time": "exemple"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/speeding-intervals/stream",
+    "query": {
+      "assetIds": "exemple",
+      "startTime": "exemple"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": [
+        {
+          "asset": {
+            "id": "12345",
+            "name": "MyAsset-1234",
+            "type": "trailer",
+            "vin": "1GBJ6P1B2HV112765"
+          },
+          "createdAtTime": "2023-01-27T07:06:25Z",
+          "driverId": "12345",
+          "intervals": [
+            {
+              "endTime": "2023-01-27T07:06:25Z",
+              "isDismissed": true,
+              "location": {
+                "address": {},
+                "headingDegrees": 120,
+                "latitude": 37.7749,
+                "longitude": 137.2719
+              },
+              "maxSpeedKilometersPerHour": 65,
+              "postedSpeedLimitKilometersPerHour": 75,
+              "severityLevel": "severe",
+              "startTime": "2023-01-27T07:06:25Z"
+            }
+          ],
+          "tripStartTime": "2023-01-27T07:06:25Z",
+          "updatedAtTime": "2023-01-27T10:04:20Z"
+        }
+      ],
+      "pagination": {
+        "endCursor": "MjkY",
+        "hasNextPage": true
+      }
+    }
+  },
+  "output": {
+    "stream": [
+      {
+        "asset": {
+          "id": "12345",
+          "name": "MyAsset-1234",
+          "type": "trailer",
+          "vin": "1GBJ6P1B2HV112765"
+        },
+        "createdAtTime": "2023-01-27T07:06:25Z",
+        "driverId": "12345",
+        "intervals": [
+          {
+            "endTime": "2023-01-27T07:06:25Z",
+            "isDismissed": true,
+            "location": {
+              "address": {},
+              "headingDegrees": 120,
+              "latitude": 37.7749,
+              "longitude": 137.2719
+            },
+            "maxSpeedKilometersPerHour": 65,
+            "postedSpeedLimitKilometersPerHour": 75,
+            "severityLevel": "severe",
+            "startTime": "2023-01-27T07:06:25Z"
+          }
+        ],
+        "tripStartTime": "2023-01-27T07:06:25Z",
+        "updatedAtTime": "2023-01-27T10:04:20Z"
+      }
+    ]
+  },
+  "next": {
+    "after": "MjkY"
+  }
+}

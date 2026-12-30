@@ -1,0 +1,58 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "camera_id": 1,
+    "duration_ms": 1
+  },
+  "request": {
+    "method": "GET",
+    "path": "/v1/industrial/vision/runs/1",
+    "query": {
+      "durationMs": "1"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": [
+      {
+        "deviceId": 1234512345123,
+        "endedAtMs": 0,
+        "program": {
+          "id": 1,
+          "name": "Barcode verification program"
+        },
+        "reportMetadata": {
+          "itemsPerMinute": 0.1,
+          "noReadCount": 0,
+          "rejectCount": 0,
+          "successCount": 181
+        },
+        "startedAtMs": 1553808606097
+      }
+    ]
+  },
+  "output": [
+    {
+      "deviceId": 1234512345123,
+      "endedAtMs": 0,
+      "program": {
+        "id": 1,
+        "name": "Barcode verification program"
+      },
+      "reportMetadata": {
+        "itemsPerMinute": 0.1,
+        "noReadCount": 0,
+        "rejectCount": 0,
+        "successCount": 181
+      },
+      "startedAtMs": 1553808606097
+    }
+  ]
+}

@@ -1,0 +1,72 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {},
+  "request": {
+    "method": "GET",
+    "path": "/assets/location-and-speed/stream",
+    "query": {},
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": [
+        {
+          "asset": {
+            "externalIds": {},
+            "id": "12345"
+          },
+          "happenedAtTime": "2020-01-27T07:06:25Z",
+          "location": {
+            "accuracyMeters": 5.801,
+            "address": {},
+            "geofence": {},
+            "headingDegrees": 120,
+            "latitude": 37.7749,
+            "longitude": 137.2719
+          },
+          "speed": {
+            "ecuSpeedMetersPerSecond": 30.2,
+            "gpsSpeedMetersPerSecond": 30.2
+          }
+        }
+      ],
+      "pagination": {
+        "endCursor": "MjkY",
+        "hasNextPage": true
+      }
+    }
+  },
+  "output": {
+    "stream": [
+      {
+        "asset": {
+          "externalIds": {},
+          "id": "12345"
+        },
+        "happenedAtTime": "2020-01-27T07:06:25Z",
+        "location": {
+          "accuracyMeters": 5.801,
+          "address": {},
+          "geofence": {},
+          "headingDegrees": 120,
+          "latitude": 37.7749,
+          "longitude": 137.2719
+        },
+        "speed": {
+          "ecuSpeedMetersPerSecond": 30.2,
+          "gpsSpeedMetersPerSecond": 30.2
+        }
+      }
+    ]
+  },
+  "next": {
+    "after": "MjkY"
+  }
+}

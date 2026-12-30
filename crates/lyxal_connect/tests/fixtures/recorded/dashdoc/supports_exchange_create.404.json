@@ -1,0 +1,44 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "config": {
+    "environment": "api"
+  },
+  "input": {
+    "site": {},
+    "support_type": {},
+    "expected_retrieved": 10,
+    "actual_retrieved": 0,
+    "expected_delivered": 10,
+    "actual_delivered": 0,
+    "observations": "1 broken"
+  },
+  "request": {
+    "method": "POST",
+    "path": "/api/v4/supports-exchanges/",
+    "query": {},
+    "body_json": {
+      "site": {},
+      "support_type": {},
+      "expected_retrieved": 10,
+      "actual_retrieved": 0,
+      "expected_delivered": 10,
+      "actual_delivered": 0,
+      "observations": "1 broken"
+    },
+    "headers": {
+      "authorization": "Token jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 404,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "message": "Erreur d'essai"
+    }
+  },
+  "error": "CONNECT_REMOTE_REJECTED"
+}

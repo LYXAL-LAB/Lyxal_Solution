@@ -1,0 +1,102 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "start_time": "exemple",
+    "ids": "exemple"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/trips/stream",
+    "query": {
+      "startTime": "exemple",
+      "ids": "exemple"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": [
+        {
+          "asset": {
+            "id": "12345",
+            "name": "MyAsset-1234",
+            "type": "trailer",
+            "vin": "1GBJ6P1B2HV112765"
+          },
+          "completionStatus": "completed",
+          "createdAtTime": "2024-04-16T19:08:25Z",
+          "endLocation": {
+            "accuracyMeters": 5.801,
+            "address": {},
+            "geofence": {},
+            "headingDegrees": 120,
+            "latitude": 37.7749,
+            "longitude": 137.2719
+          },
+          "finalDistanceMeters": 2500,
+          "startLocation": {
+            "accuracyMeters": 5.801,
+            "address": {},
+            "geofence": {},
+            "headingDegrees": 120,
+            "latitude": 37.7749,
+            "longitude": 137.2719
+          },
+          "tripEndTime": "2024-04-16T20:00:00Z",
+          "tripPurpose": "business",
+          "tripStartTime": "2024-04-16T19:08:25Z",
+          "updatedAtTime": "2024-04-16T19:08:25Z"
+        }
+      ],
+      "pagination": {
+        "endCursor": "MjkY",
+        "hasNextPage": true
+      }
+    }
+  },
+  "output": {
+    "stream": [
+      {
+        "asset": {
+          "id": "12345",
+          "name": "MyAsset-1234",
+          "type": "trailer",
+          "vin": "1GBJ6P1B2HV112765"
+        },
+        "completionStatus": "completed",
+        "createdAtTime": "2024-04-16T19:08:25Z",
+        "endLocation": {
+          "accuracyMeters": 5.801,
+          "address": {},
+          "geofence": {},
+          "headingDegrees": 120,
+          "latitude": 37.7749,
+          "longitude": 137.2719
+        },
+        "finalDistanceMeters": 2500,
+        "startLocation": {
+          "accuracyMeters": 5.801,
+          "address": {},
+          "geofence": {},
+          "headingDegrees": 120,
+          "latitude": 37.7749,
+          "longitude": 137.2719
+        },
+        "tripEndTime": "2024-04-16T20:00:00Z",
+        "tripPurpose": "business",
+        "tripStartTime": "2024-04-16T19:08:25Z",
+        "updatedAtTime": "2024-04-16T19:08:25Z"
+      }
+    ]
+  },
+  "next": {
+    "after": "MjkY"
+  }
+}

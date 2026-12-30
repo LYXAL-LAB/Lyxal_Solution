@@ -1,0 +1,63 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "driver_fleet_id": "abc-trucking-co",
+    "gamification": false,
+    "org_vehicle_search": false,
+    "trailer_selection": true
+  },
+  "request": {
+    "method": "PATCH",
+    "path": "/fleet/settings/driver-app",
+    "query": {},
+    "body_json": {
+      "driverFleetId": "abc-trucking-co",
+      "gamification": false,
+      "orgVehicleSearch": false,
+      "trailerSelection": true
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": {
+        "driverFleetId": "abc_trucking_co",
+        "gamification": true,
+        "gamificationConfig": {
+          "anonymizeDriverNames": false
+        },
+        "orgVehicleSearch": true,
+        "trailerSelection": true,
+        "trailerSelectionConfig": {
+          "driverTrailerCreationEnabled": false,
+          "maxNumOfTrailersSelected": 1,
+          "orgTrailerSearch": true
+        }
+      }
+    }
+  },
+  "output": {
+    "data": {
+      "driverFleetId": "abc_trucking_co",
+      "gamification": true,
+      "gamificationConfig": {
+        "anonymizeDriverNames": false
+      },
+      "orgVehicleSearch": true,
+      "trailerSelection": true,
+      "trailerSelectionConfig": {
+        "driverTrailerCreationEnabled": false,
+        "maxNumOfTrailersSelected": 1,
+        "orgTrailerSearch": true
+      }
+    }
+  }
+}

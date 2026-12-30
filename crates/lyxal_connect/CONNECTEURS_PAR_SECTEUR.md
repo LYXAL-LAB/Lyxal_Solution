@@ -1,6 +1,6 @@
 # Connecteurs par secteur d'activité
 
-Étude faite le 2026-12-25, pour que chaque métier français ait une réponse. Elle complète [`CONNECTEURS_A_VENIR.md`](CONNECTEURS_A_VENIR.md) (lots P6 à P24 ; P1 à P5 sont livrés) sans le remplacer : ce qui est déjà planifié y reste, ce document dit **ce qui manque encore, métier par métier**.
+Étude faite le 2026-12-25, pour que chaque métier français ait une réponse. Elle complète [`CONNECTEURS_A_VENIR.md`](CONNECTEURS_A_VENIR.md) (lots P7 à P24 ; P1 à P6 sont livrés) sans le remplacer : ce qui est déjà planifié y reste, ce document dit **ce qui manque encore, métier par métier**.
 
 **Marques.** **[V]** : page ou fichier ouvert pendant l'étude. **[S]** : supposé, vu seulement dans un résumé de recherche ou connu par ailleurs ; à confirmer avant d'écrire le connecteur.
 
@@ -105,11 +105,11 @@ Ce que toute entreprise utilise. Il est déjà bien couvert : c'est la suite des
 | Parcelles agricoles déclarées (RPG), cadastre, appellations | `api_carto` (module RPG confirmé), `geoplateforme` | — |
 | Empreinte environnementale des aliments (AGRIBALYSE) | `data_ademe` (jeu lu par son identifiant) | — |
 | Rappels de produits | `data_economie` | — |
-| Vente directe, encaissement, expédition | `shopify`, `woocommerce`, `sumup`, `stripe`, `sendcloud`, `boxtal`, `ankorstore`, `payplug`, `square` | Mapotempo |
+| Vente directe, encaissement, expédition | `shopify`, `woocommerce`, `sumup`, `stripe`, `sendcloud`, `boxtal`, `ankorstore`, `payplug`, `square`, `mapotempo` | — |
 | Compta, factures, associations et coopératives | `pennylane`, `inqom`, `evoliz`, `helloasso`, `dolibarr`, `odoo`, `myunisoft`, `sage_active`, `vosfactures` | — |
 | Paie, saisonniers | `payfit`, `factorial` | voir lots RH |
 | Météo officielle | — | Météo-France (compte gratuit déjà en liste) |
-| Saisies de terrain | — | Kizeo Forms |
+| Saisies de terrain | `kizeo_forms` | — |
 
 ### L'indispensable
 
@@ -164,7 +164,7 @@ Sans documentation publique trouvée : Javelot, Aptimiz, Samsys, Hygo, xFarm, Cr
 ## 4. B — Industries extractives (mines, carrières)
 
 - **Livrés utiles** : le socle ; api_carto, geoplateforme (cartes), chorus_pro.
-- **Planifiés** : GMAO et transport des lots P6.
+- **Livrés pour la maintenance et le transport** : yuman, synchroteam, kizeo_forms, dashdoc, mapotempo, samsara.
 - **Manquants** : **Camino**, le cadastre minier de l'État, a une API ouverte (fiche data.gouv.fr lue [V], documentation non relevée) ; à faire seulement sur demande. Aucun logiciel de carrière avec documentation publique trouvé.
 - **Réponse** : pas de lot propre. C'est un très petit nombre d'entreprises ; elles se servent du socle, de l'industrie (§5) et du transport (§11).
 
@@ -243,7 +243,7 @@ Sans documentation publique trouvée : Javelot, Aptimiz, Samsys, Hygo, xFarm, Cr
 **Métiers** : gros œuvre, artisans, plombiers, électriciens, diagnostiqueurs, promoteurs.
 
 - **Livrés** : procore, bdnb, rnb, data_ademe (RGE, DPE), geoplateforme, api_carto.
-- **Planifiés** : Kizeo Forms, Yuman, Synchroteam (P6).
+- **Livrés pour le terrain** : kizeo_forms, yuman, synchroteam.
 - **Déjà dans les accès à demander** : PlanRadar, Finalcad, Archireport, Praxedo, Extrabat, Batappli, Obat, Tolteck, Graneet.
 
 | Service | Présence | Métier, usage en France | Source technique | Authentification | Taille | Ce qui bloque | Rang |
@@ -257,7 +257,7 @@ Sans documentation publique trouvée : Javelot, Aptimiz, Samsys, Hygo, xFarm, Cr
 | Liciel | Diagnostic immobilier | [V] site ouvert, pas de documentation publique |
 
 - **Données publiques** : Géorisques (risques par adresse, en maintenance le 25/12/2026 : à revoir), Sitadel (déjà reporté).
-- **Ordre** : P6 → accès Batappli, Obat, Organilog → Autodesk.
+- **Ordre** : accès Batappli, Obat, Organilog → Autodesk.
 
 ## 9. G — Commerce
 
@@ -330,7 +330,7 @@ Sans documentation publique trouvée : Javelot, Aptimiz, Samsys, Hygo, xFarm, Cr
 | Signature du bon de commande ou du contrat de location | `yousign` | Universign, Docusign, Goodflag |
 | Prix des carburants, rappels de produits, centres de contrôle technique et leurs prix | `data_economie` (jeux lus par leur identifiant) | — |
 | Consommation et CO₂ des véhicules neufs (jeu `ademe-car-labelling`, confirmé [V]) | `data_ademe` (jeu lu par son identifiant) | — |
-| Avis clients, suivi de flotte, terrain | — | Partoo, Avis Vérifiés, Trustpilot, Samsara, Kizeo Forms, Mapotempo |
+| Avis clients, suivi de flotte, terrain | `samsara`, `kizeo_forms`, `mapotempo` | Partoo, Avis Vérifiés, Trustpilot |
 
 **Rien à coder pour les données de l'État déjà couvertes** : il suffit de fournir les identifiants des jeux dans les modèles d'automatisation.
 
@@ -388,8 +388,8 @@ Sans documentation publique trouvée, à ne traiter que si un client le demande 
 
 **Métiers** : transporteurs, taxis et VTC, coursiers, entrepôts, commissionnaires, transport de voyageurs.
 
-- **Livrés** : sendcloud, boxtal, data_laposte, geoplateforme.
-- **Planifiés** : Dashdoc, Mapotempo, Samsara (P6), Colissimo, Shippo, UPS (P11). Mondial Relay et Chronopost attendent l'ajout A6.
+- **Livrés** : sendcloud, boxtal, data_laposte, geoplateforme, dashdoc, mapotempo, samsara.
+- **Planifiés** : Colissimo, Shippo, UPS (P11). Mondial Relay et Chronopost attendent l'ajout A6.
 
 | Service | Présence | Métier, usage en France | Source technique | Authentification | Taille | Ce qui bloque | Rang |
 |---|---|---|---|---|---|---|---|
@@ -412,7 +412,7 @@ Sans documentation publique trouvée, à ne traiter que si un client le demande 
 
 - **Taxis et VTC** : aucun logiciel avec documentation publique trouvé. Réponse : socle, paiement, itinéraires.
 - **Données publiques** : DiaLog (arrêtés de circulation, `dialog.beta.gouv.fr/api/doc` [V]).
-- **Ordre** : P6 Dashdoc → demande Mobilic → P11 Colissimo → Stuart → Shiptify.
+- **Ordre** : demande Mobilic → P11 Colissimo → Stuart → Shiptify.
 
 ## 12. I — Hébergement et tourisme
 
@@ -660,7 +660,7 @@ Sans documentation publique trouvée, ou site injoignable : Assurevo, Weenova, S
 **Métiers** : intérim, sécurité privée, propreté, paysagistes, location de matériel, agences de voyages (§12), centres d'appels, accueil.
 
 - **Livrés** : payfit, lucca, factorial, ringover, zendesk, freshdesk, hubspot.
-- **Planifiés** : Kizeo Forms, Synchroteam, Yuman (P6). `aircall` est livré.
+- **Livrés pour le terrain** : kizeo_forms, synchroteam, yuman. `aircall` est livré.
 
 | Service | Présence | Métier, usage en France | Source technique | Authentification | Taille | Ce qui bloque | Rang |
 |---|---|---|---|---|---|---|---|
@@ -676,7 +676,7 @@ Sans documentation publique trouvée, ou site injoignable : Assurevo, Weenova, S
 | Genetec, Milestone, Salto | Vidéosurveillance, serrures | Portails ouverts, contenu réservé ou propre à une installation locale |
 
 - **Location de matériel** : Booqable, Rentman et Current RMS sont dans Pipedream ; documentation non vérifiée, non proposés ici.
-- **Ordre** : P6 → **SEKUR** → Progiclean → Pixid. Kisi seulement sur demande.
+- **Ordre** : **SEKUR** → Progiclean → Pixid. Kisi seulement sur demande.
 
 ## 21. P — Administration publique et collectivités
 
@@ -913,9 +913,9 @@ L'ordre est un **jugement** fondé sur trois critères : ce qui est faisable **s
 | 8 | **Collectivités et associations** (§21, §27) | API d'État ouvertes ; Aides-territoires sert les deux | Démarche Numérique, Aides-territoires, Paheko |
 | 9 | **Agriculture** (§3) | Cinq services lisibles sans accord ; Isagri, le plus important, demande un partenariat | Weenat, Sencrop, Baqio, Agence Bio, Hub'Eau ; demande Isagri |
 | 10 | **Hôtellerie et tourisme** (§12) | P9 d'abord ; les hôtels français restent fermés | P9, Apaleo, DATAtourisme |
-| 11 | **Transport** (§11) | P6 et P11 couvrent l'essentiel | Demande Mobilic, Stuart |
+| 11 | **Transport** (§11) | P6 (livré) et P11 couvrent l'essentiel | Demande Mobilic, Stuart |
 | 12 | **Automobile** (§10) | Location et données publiques faisables ; garages et cote fermés | Fleetee, transport.data.gouv.fr ; demandes Leboncoin Auto, DARVA, logiciels de garage |
-| 13 | **BTP** (§8) | Procore et données publiques livrés ; le reste dépend d'accords | P6, accès éditeurs |
+| 13 | **BTP** (§8) | Procore et données publiques livrés ; le reste dépend d'accords | Accès éditeurs |
 | 14 | **Sécurité, propreté, intérim** (§20) | Une bonne piste : SEKUR | Demande SEKUR |
 | 15 | **Assurance** (§17) | Un seul logiciel de courtier documenté | Courtigo ; demandes Modulr, Lya Protect, ORIAS, DARVA |
 | 16 | **Beauté et sport** (§26, §28) | Leaders français fermés | Demandes Planity, Resamania ; SimplyBook.me, Mindbody |

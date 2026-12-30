@@ -1,0 +1,55 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "duration_ms": 1
+  },
+  "request": {
+    "method": "GET",
+    "path": "/v1/industrial/vision/runs",
+    "query": {
+      "durationMs": "1"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "visionRuns": [
+        {
+          "deviceId": 1234512345123,
+          "endedAtMs": 0,
+          "programId": 1,
+          "reportMetadata": {
+            "itemsPerMinute": 0.1,
+            "noReadCount": 181,
+            "rejectCount": 0,
+            "successCount": 181
+          },
+          "startedAtMs": 1553808606097
+        }
+      ]
+    }
+  },
+  "output": {
+    "runs": [
+      {
+        "deviceId": 1234512345123,
+        "endedAtMs": 0,
+        "programId": 1,
+        "reportMetadata": {
+          "itemsPerMinute": 0.1,
+          "noReadCount": 181,
+          "rejectCount": 0,
+          "successCount": 181
+        },
+        "startedAtMs": 1553808606097
+      }
+    ]
+  }
+}

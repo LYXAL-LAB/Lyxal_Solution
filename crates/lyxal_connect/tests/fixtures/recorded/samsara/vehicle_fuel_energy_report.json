@@ -1,0 +1,80 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "start_date": "exemple",
+    "end_date": "exemple"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/fleet/reports/vehicles/fuel-energy",
+    "query": {
+      "startDate": "exemple",
+      "endDate": "exemple"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": {
+        "vehicleReports": [
+          {
+            "distanceTraveledMeters": 1384000,
+            "efficiencyMpge": 21.4,
+            "energyUsedKwh": 73.2,
+            "engineIdleTimeDurationMs": 4320000,
+            "engineRunTimeDurationMs": 576000,
+            "estCarbonEmissionsKg": 22.7,
+            "estFuelEnergyCost": {
+              "amount": 94.01,
+              "currencyCode": "USD"
+            },
+            "fuelConsumedMl": 162773,
+            "vehicle": {
+              "energyType": "fuel"
+            }
+          }
+        ]
+      },
+      "pagination": {
+        "endCursor": "MjkY",
+        "hasNextPage": true
+      }
+    }
+  },
+  "output": {
+    "data": {
+      "vehicleReports": [
+        {
+          "distanceTraveledMeters": 1384000,
+          "efficiencyMpge": 21.4,
+          "energyUsedKwh": 73.2,
+          "engineIdleTimeDurationMs": 4320000,
+          "engineRunTimeDurationMs": 576000,
+          "estCarbonEmissionsKg": 22.7,
+          "estFuelEnergyCost": {
+            "amount": 94.01,
+            "currencyCode": "USD"
+          },
+          "fuelConsumedMl": 162773,
+          "vehicle": {
+            "energyType": "fuel"
+          }
+        }
+      ]
+    },
+    "pagination": {
+      "endCursor": "MjkY",
+      "hasNextPage": true
+    }
+  },
+  "next": {
+    "after": "MjkY"
+  }
+}

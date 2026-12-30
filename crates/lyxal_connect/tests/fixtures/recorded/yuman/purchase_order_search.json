@@ -1,0 +1,90 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "per_page": 1,
+    "search": "Brussels, Belgium"
+  },
+  "request": {
+    "method": "POST",
+    "path": "/v1/purchase_orders/filter",
+    "query": {
+      "per_page": "1"
+    },
+    "body_json": {
+      "search": "Brussels, Belgium"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "page": 2,
+      "total_pages": 5,
+      "total_entries": 232,
+      "items": [
+        {
+          "id": 1,
+          "number": "CT 9371",
+          "status": "Confirmed",
+          "invoice_status": "Fully invoiced",
+          "title": "Order some product",
+          "description": "Order for a specific product",
+          "quote_id": 455,
+          "supplier_id": 1234,
+          "manager_id": 23,
+          "creation_date": "2026-01-15T10:00:00Z",
+          "expected_delivery_date": "2026-01-15T10:00:00Z",
+          "delivery_address": "Cantersteen 12, 1000 Brussels",
+          "subtotal": 344.45,
+          "total": 344.45,
+          "vat": 344.45,
+          "storehouse_name": "Stock principal",
+          "category_id": 1234,
+          "created_at": "2026-01-15T10:00:00Z",
+          "updated_at": "2026-01-15T10:00:00Z",
+          "lines": [
+            {}
+          ]
+        }
+      ]
+    }
+  },
+  "output": {
+    "purchase_orders": [
+      {
+        "id": 1,
+        "number": "CT 9371",
+        "status": "Confirmed",
+        "invoice_status": "Fully invoiced",
+        "title": "Order some product",
+        "description": "Order for a specific product",
+        "quote_id": 455,
+        "supplier_id": 1234,
+        "manager_id": 23,
+        "creation_date": "2026-01-15T10:00:00Z",
+        "expected_delivery_date": "2026-01-15T10:00:00Z",
+        "delivery_address": "Cantersteen 12, 1000 Brussels",
+        "subtotal": 344.45,
+        "total": 344.45,
+        "vat": 344.45,
+        "storehouse_name": "Stock principal",
+        "category_id": 1234,
+        "created_at": "2026-01-15T10:00:00Z",
+        "updated_at": "2026-01-15T10:00:00Z",
+        "lines": [
+          {}
+        ]
+      }
+    ]
+  },
+  "next": {
+    "page": 2
+  }
+}

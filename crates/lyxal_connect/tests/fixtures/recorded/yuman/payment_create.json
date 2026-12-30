@@ -1,0 +1,47 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "payable_type": "Invoice",
+    "payable_id": 1234,
+    "amount_currency": "EUR",
+    "amount_cents": 1234
+  },
+  "request": {
+    "method": "POST",
+    "path": "/v1/payments",
+    "query": {},
+    "body_json": {
+      "payable_type": "Invoice",
+      "payable_id": 1234,
+      "amount_currency": "EUR",
+      "amount_cents": 1234
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "id": 1234,
+      "payable_type": "Invoice",
+      "payable_id": 1234,
+      "payment_method": "bank_transfer",
+      "amount_currency": "EUR",
+      "amount_cents": 1234
+    }
+  },
+  "output": {
+    "id": 1234,
+    "payable_type": "Invoice",
+    "payable_id": 1234,
+    "payment_method": "bank_transfer",
+    "amount_currency": "EUR",
+    "amount_cents": 1234
+  }
+}

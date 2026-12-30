@@ -838,7 +838,7 @@ Cosmos DB (API propres à chaque produit, autres hôtes et autres autorisations)
 | 509 | Files.com | Fichiers, documents, GED | clé/jeton | [APIs.guru : files.com](https://api.apis.guru/v2/specs/files.com/0.0.1/openapi.json) | — | 4 : MK NG PD ZP | 1434 | fort | C25 |
 | 510 | Descript | Messagerie, chat, visio | clé/jeton | — | décl. AP 1 | 4 : AP MK PD ZP | 1510 | fort | C26 |
 | 511 | Documentero | Fichiers, documents, GED | clé/jeton | — | — | 4 : MK NG PD ZP | 1569 | fort | C26 |
-| 512 | Kizeo Forms | Formulaires, sondages | clé/jeton | — | décl. AP 6, PD 2 | 4 : AP MK PD ZP | 1722 | fort | C26 |
+| 512 | Kizeo Forms | Formulaires, sondages | clé/jeton | — | décl. AP 6, PD 2 | 4 : AP MK PD ZP | 1722 | fort | lot P6 livré (kizeo_forms : 50 opérations) |
 | 513 | Flexmail | Marketing, e-mailing, SMS | Basic | — | décl. PD 3 | 4 : MK NG PD ZP | 1842 | fort | C26 |
 | 514 | Drift | Support client | OAuth2 / clé/jeton | — | décl. PD 2 | 4 : MK N8 PD ZP | 1810 | fort | C26 |
 | 515 | Refiner | Formulaires, sondages | clé/jeton | — | décl. PD 2 | 4 : MK NG PD ZP | 1823 | fort | C26 |
@@ -2356,7 +2356,7 @@ Cosmos DB (API propres à chaque produit, autres hôtes et autres autorisations)
 | 2027 | Moodle | Formation, éducation | — | — | — | 3 : MK PD ZP | 2001 | faible | C127 |
 | 2028 | Castmagic | IA | — | — | — | 3 : MK PD ZP | 1461 | faible | C127 |
 | 2029 | HappyScribe | IA | — | — | décl. PD 1 | 3 : MK PD ZP | 1535 | faible | C127 |
-| 2030 | Samsara | Objets connectés | OAuth2 | — | décl. PD 3 | 3 : NG PD ZP | 1679 | faible | C127 |
+| 2030 | Samsara | Objets connectés | OAuth2 | — | décl. PD 3 | 3 : NG PD ZP | 1679 | faible | lot P6 livré (samsara : 268 opérations) |
 | 2031 | Whatsable | Autre | clé/jeton | — | — | 3 : AP PD ZP | 1514 | faible | C127 |
 | 2032 | IP2Location IO | Autre | clé/jeton | [APIs.guru : ip2location.io](https://api.apis.guru/v2/specs/ip2location.io/1.0/openapi.json) | — | 3 : NG PD ZP | 1723 | faible | C127 |
 | 2033 | CustomGPT.ai | IA | clé/jeton | — | — | 3 : MK NG ZP | 1721 | faible | C127 |

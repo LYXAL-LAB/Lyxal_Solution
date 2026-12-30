@@ -56,8 +56,9 @@ test** de quinze connecteurs (production par défaut), le **lot P1** (sept logic
 saisie : portails Opendatasoft et Data Fair, Odoo, PrestaShop, Dolibarr, WordPress, Magento), le
 **lot P2** (connecteurs Salesforce, Aircall, Crisp, noCRM.io, folk et Close), le **lot P3**
 (connecteurs GoCardless, Mollie, PayPal, PayPlug, Stancer et Square), le **lot P4** (connecteurs
-Chift, Xero, Sage Accounting, Sage Active, MyUnisoft et VosFactures) et le **lot P5** (connecteurs
-Jira, Confluence, GitLab, Bitbucket, Miro et Smartsheet) ; la suite est dans
+Chift, Xero, Sage Accounting, Sage Active, MyUnisoft et VosFactures), le **lot P5** (connecteurs
+Jira, Confluence, GitLab, Bitbucket, Miro et Smartsheet) et le **lot P6** (connecteurs Kizeo Forms,
+Yuman, Synchroteam, Dashdoc, Mapotempo et Samsara) ; la suite est dans
 [`ROADMAP.md`](ROADMAP.md). Écrire ou publier un connecteur :
 [`CONNECTORS.md`](CONNECTORS.md).
 
@@ -2197,7 +2198,7 @@ versions gardées (jamais livrés), aucun code d'erreur, table ni dépendance aj
 
 La même règle vaut pour ce qu'une opération demande : un secret se saisit avec les identifiants de la
 connexion, dans `lyxal_secrets`, jamais dans une entrée. Le générateur s'arrête sur une entrée au nom
-secret sans choix, et la CI lit les entrées des 160 paquets, opérations écrites à la main comprises
+secret sans choix, et la CI lit les entrées de tous les paquets, opérations écrites à la main comprises
 (`CONNECTORS.md` §11.2). Bilan : dans 18 connecteurs, 132 opérations perdent des entrées et 28 sont
 exclues ; 58 exceptions portent leur raison. Versions gardées : rien n'est livré.
 
@@ -2605,9 +2606,97 @@ connecteur ; alertes de GitLab, signée et à jeton (`tests/it/webhook_forms.rs`
 | GitLab, alertes | Deux déclencheurs : signature d'abord, jeton comparé pour les sites plus anciens |
 | Confluence, listes | 59 fonctions propres très courtes, faute d'un curseur lu dans une adresse |
 | Bitbucket | Jeton d'API seulement ; mots de passe d'application non repris |
-| Secrets en entrée | Retirés ou opération exclue, sur les 160 paquets ; choix exigé par le générateur et par la CI (« Secrets en entrée ») |
+| Secrets en entrée | Retirés ou opération exclue, sur tous les paquets ; choix exigé par le générateur et par la CI (« Secrets en entrée ») |
 | Smartsheet, Miro, Confluence | Interrogation à la place d'alertes impossibles à recevoir |
 
+## Connecteurs du lot P6 : terrain, artisans et transport
+
+Six connecteurs, en version `0.1.0`, un cas enregistré par opération au moins. Aucun compte créé, aucune
+API appelée avec des identifiants : essais réels à l'étape finale.
+
+| Connecteur | Source | Moyens | Opérations |
+| :--- | :--- | :--- | :--- |
+| `kizeo_forms` | Description écrite par Lyxal d'après la documentation publique (`specs/kizeo_forms/`) | jeton d'API, posé tel quel dans `Authorization` | 50, dont 25 lectures ; 2 écrites à la main ; 1 exclue |
+| `yuman` | Description de l'éditeur, non recopiée (adresse et empreinte) | clé d'API en `Bearer` | 152, dont 92 lectures ; 1 écrite à la main ; aucune exclue |
+| `synchroteam` | Description écrite par Lyxal d'après la documentation publique (`specs/synchroteam/`) | domaine du compte et clé d'API (`basic`) | 107, dont 48 lectures ; 1 écrite à la main ; aucune exclue |
+| `dashdoc` | OpenAPI de l'éditeur, non recopiée (adresse et empreinte) | jeton d'API (`Token …`) ; environnement `api` ou `sandbox` | 169, dont 52 lectures ; 7 exclues |
+| `mapotempo` | Swagger 2.0 de l'éditeur, non recopiée (adresse et empreinte) | clé personnelle, posée telle quelle dans `Authorization` | 182, dont 74 lectures ; 29 exclues |
+| `samsara` | OpenAPI de l'éditeur, non recopiée (adresse et empreinte) | jeton d'API en `Bearer`, ou OAuth 2.0 par code ; région `eu` ou `ca` | 268, dont 157 lectures ; 3 écrites à la main ; 184 exclues |
+
+**À savoir avant de proposer un connecteur à un client.**
+
+* `kizeo_forms` : le jeton ne se crée pas à l'écran ; un administrateur le demande au support de Kizeo. Créer un
+  utilisateur se fait dans Kizeo Forms : l'API exige son mot de passe.
+* `yuman` : 100 fiches au plus par page ; l'offre du client fixe un quota par seconde, par minute et par jour.
+* `synchroteam` : une même opération crée ou modifie une fiche, selon que son identifiant est connu
+  (`customer_upsert`, `job_upsert`…). `user_update` ne crée personne : il faudrait un mot de passe. L'exemple de la
+  documentation montre 15 000 appels par jour.
+* `dashdoc` : l'API est un module payant. Le client choisit la clé en lecture seule ou en lecture et écriture.
+* `mapotempo` : la clé est celle d'une personne ; ce qu'elle voit, la connexion le voit. Un identifiant se remplace
+  par `ref:<référence du client>`.
+* `samsara` : les comptes européens et canadiens seulement. Les comptes américains ont une autre adresse, non offerte.
+
+**Aucun de ces services n'offre de clé d'idempotence.** Une écriture d'issue inconnue n'est jamais rejouée : relire
+avant de recommencer. Synchroteam (`my_id`) et Mapotempo (`ref`) gardent une référence du client, utile pour retrouver
+la fiche.
+
+**Écritures sensibles.** Suppressions et annulations ; envoi d'un message et transferts (Synchroteam), paiement
+(Yuman), effacement d'une tournée envoyée à un boîtier (Mapotempo), commande d'une sortie d'équipement, statut
+d'activité d'un chauffeur et réglages de conformité (Samsara) ; listées dans le `coverage.md` de chaque connecteur.
+
+**Compte de la connexion.** L'utilisateur du jeton pour `kizeo_forms`, l'organisation pour `samsara`, sans adresse
+électronique. Les quatre autres n'ont pas d'opération qui dise à qui appartient la clé : la connexion porte le nom que
+son auteur lui donne.
+
+**Déclencheurs.** Les interrogations passent toutes les 5 minutes, repartent du curseur et ne signalent rien au premier
+passage.
+
+| Connecteur | Déclencheur | Forme |
+| :--- | :--- | :--- |
+| `kizeo_forms` | `form_data_polled` | saisies nouvelles ou modifiées d'un formulaire ; l'événement ne porte jamais les réponses, à relire par `form_data_get` |
+| `yuman` | `workorders_polled` | interventions nouvelles ou modifiées |
+| `synchroteam` | `jobs_polled` | interventions nouvelles ou modifiées |
+| `dashdoc` | `events` | alerte vérifiée par le secret choisi par le client, dans l'en-tête `Authorization` ; le corps n'est pas signé |
+| `samsara` | `routes_polled`, `form_submissions_polled` | itinéraires ; formulaires remplis par les chauffeurs |
+| `mapotempo` | aucun | alertes réservées à l'éditeur ; aucune liste triée par date de modification |
+
+| Connecteur | Opérations exclues |
+| :--- | :--- |
+| `kizeo_forms` | création d'un utilisateur (mot de passe exigé) |
+| `dashdoc` | dépréciées, code d'invitation d'un chauffeur, envoi de fichier en plusieurs parties, document servi par une redirection |
+| `mapotempo` | réservées à un administrateur de l'éditeur, imports FTP, import par adresse signée |
+| `samsara` | versions d'essai et d'aperçu, anciennes versions, jeton et codes de connexion d'un chauffeur, création d'un chauffeur (mot de passe), alertes (clé rendue), lien public de suivi, fichiers servis par une adresse signée |
+
+**Comparaison avec des projets ouverts.** Kizeo Forms : Activepieces crée des alertes par l'API v4, sans aucune vérification de
+l'expéditeur ; Pipedream lit les saisies non lues. Ici la date de modification sert de repère, sans rien changer chez le
+client. Samsara : Nango a les mêmes adresses OAuth, pour les comptes américains. Yuman, Synchroteam, Dashdoc et
+Mapotempo n'y sont pas : seule la documentation de l'éditeur fait foi.
+
+**Non confirmé sans compte réel** :
+
+* Kizeo Forms et Synchroteam : toute la description, écrite d'après une documentation parfois contradictoire ;
+* Kizeo Forms : fuseau des dates de modification ; forme exacte des listes ;
+* Yuman : fuseau du filtre par jour. Le site annonce des alertes que la documentation ne décrit pas ;
+* Synchroteam : annulation d'une facture ou d'un devis (`POST` dans tous les exemples, `DELETE` dans le texte) ; format des
+  dates rendues ;
+* Dashdoc : forme de l'alerte reçue ; débit du bac à sable ;
+* Mapotempo : adresse de l'API d'un compte ouvert depuis que le produit est vendu par Woop ;
+* Samsara : portées OAuth ; renouvellement du jeton.
+
+**Essais.** Cas rejoués (`recorded_cases_lot_p6`), un fichier SurrealQL par connecteur ; compte extérieur de `samsara`
+après l'accord (`tests/it/environments.rs`).
+
+## Décisions prises au lot P6, absentes du plan (à valider par le CTO)
+
+| Sujet | Décision |
+| :--- | :--- |
+| Kizeo Forms, Synchroteam | Description écrite par Lyxal : leurs documentations ne se lisent pas par le générateur |
+| Kizeo Forms | API v3, la seule documentée en entier ; réponses du formulaire absentes de l'événement |
+| Yuman, Mapotempo | Description lue telle que l'éditeur la publie ; le générateur corrige sa forme (`CONNECTORS.md` §11) |
+| Mapotempo | Opérations de l'administrateur de plateforme écartées |
+| Samsara | Versions stables seulement ; régions Europe et Canada |
+| Samsara, alertes | Interrogation : la forme de signature (`v1:horodatage:corps`, clé en Base64) n'est pas admise |
+| Dashdoc, alertes | Jeton comparé, seul contrôle offert |
 
 ## Connecteurs du lot P4 : comptabilité et facturation
 

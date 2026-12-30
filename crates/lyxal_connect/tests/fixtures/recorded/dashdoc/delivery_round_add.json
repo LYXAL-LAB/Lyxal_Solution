@@ -1,0 +1,47 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "config": {
+    "environment": "api"
+  },
+  "input": {
+    "uid": "exemple",
+    "loads": [
+      {
+        "adr_un_code": "UN 1202",
+        "legal_mentions": "Dangerous for the environment",
+        "identifiers_observations": "Missing codes: 1234, 3456"
+      }
+    ]
+  },
+  "request": {
+    "method": "POST",
+    "path": "/api/v4/deliveries/exemple/add-round/",
+    "query": {},
+    "body_json": {
+      "loads": [
+        {
+          "adr_un_code": "UN 1202",
+          "legal_mentions": "Dangerous for the environment",
+          "identifiers_observations": "Missing codes: 1234, 3456"
+        }
+      ]
+    },
+    "headers": {
+      "authorization": "Token jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "status": "created"
+    }
+  },
+  "output": {
+    "status": "created"
+  }
+}

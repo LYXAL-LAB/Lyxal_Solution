@@ -1,0 +1,58 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "start_time": "exemple",
+    "end_time": "exemple"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/fleet/drivers/tachograph-activity/history",
+    "query": {
+      "startTime": "exemple",
+      "endTime": "exemple"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": [
+        {
+          "activity": [
+            {}
+          ],
+          "driver": {
+            "id": "88668",
+            "name": "Claude Exemple"
+          }
+        }
+      ],
+      "pagination": {
+        "endCursor": "MjkY",
+        "hasNextPage": true
+      }
+    }
+  },
+  "output": {
+    "history": [
+      {
+        "activity": [
+          {}
+        ],
+        "driver": {
+          "id": "88668",
+          "name": "Claude Exemple"
+        }
+      }
+    ]
+  },
+  "next": {
+    "after": "MjkY"
+  }
+}

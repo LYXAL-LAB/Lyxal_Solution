@@ -1,0 +1,171 @@
+{
+  "id": "samsara",
+  "version": "0.1.0",
+  "labels": {
+    "name": "connect.samsara.name",
+    "description": "connect.samsara.description"
+  },
+  "categories": [
+    "logistics"
+  ],
+  "stability": "beta",
+  "documentation": "https://developers.samsara.com/docs/rest-api-overview",
+  "hosts": {
+    "exact": [],
+    "suffixes": []
+  },
+  "base_url": "https://api.{region}.samsara.com",
+  "address_labels": {
+    "region": {
+      "source": "config",
+      "pipeline": [
+        {
+          "rule": "enum",
+          "options": {
+            "allowed": [
+              "eu",
+              "ca"
+            ],
+            "case_sensitive": true
+          }
+        }
+      ]
+    }
+  },
+  "auth": [
+    {
+      "kind": "bearer",
+      "apply": "bearer"
+    },
+    {
+      "kind": "oauth2_code",
+      "authorize_url": "https://api.{region}.samsara.com/oauth2/authorize",
+      "token_url": "https://api.{region}.samsara.com/oauth2/token",
+      "client_auth": "client_secret_basic",
+      "pkce": "none",
+      "default_scopes": [
+        "admin:read"
+      ],
+      "offered_scopes": [
+        "admin:write"
+      ],
+      "apply": "bearer"
+    }
+  ],
+  "rate_limit": {
+    "level": "connection",
+    "per_second": 5
+  },
+  "test": {
+    "operation": "organization_whoami"
+  },
+  "whoami": {
+    "operation": "organization_whoami"
+  },
+  "services": [
+    {
+      "id": "fleet",
+      "labels": {
+        "fr": "Véhicules, remorques et engins",
+        "en": "Vehicles, trailers and equipment"
+      }
+    },
+    {
+      "id": "drivers",
+      "labels": {
+        "fr": "Chauffeurs",
+        "en": "Drivers"
+      }
+    },
+    {
+      "id": "routes",
+      "labels": {
+        "fr": "Tournées et adresses",
+        "en": "Routes and addresses"
+      }
+    },
+    {
+      "id": "documents",
+      "labels": {
+        "fr": "Documents et formulaires",
+        "en": "Documents and forms"
+      }
+    },
+    {
+      "id": "maintenance",
+      "labels": {
+        "fr": "Maintenance",
+        "en": "Maintenance"
+      }
+    },
+    {
+      "id": "safety",
+      "labels": {
+        "fr": "Sécurité et alertes",
+        "en": "Safety and alerts"
+      }
+    },
+    {
+      "id": "fuel",
+      "labels": {
+        "fr": "Carburant",
+        "en": "Fuel"
+      }
+    },
+    {
+      "id": "sensors",
+      "labels": {
+        "fr": "Capteurs et mesures",
+        "en": "Sensors and readings"
+      }
+    },
+    {
+      "id": "organization",
+      "labels": {
+        "fr": "Organisation",
+        "en": "Organization"
+      }
+    }
+  ],
+  "triggers": [
+    {
+      "id": "routes_polled",
+      "kind": "polling",
+      "operation": "route_changes",
+      "dedup": "key",
+      "interval_seconds": 300,
+      "config": {
+        "fields": {},
+        "unknown_keys": "reject"
+      },
+      "labels": {
+        "name": "connect.samsara.routes_polled"
+      }
+    },
+    {
+      "id": "form_submissions_polled",
+      "kind": "polling",
+      "operation": "form_submission_changes",
+      "dedup": "timestamp",
+      "interval_seconds": 300,
+      "config": {
+        "fields": {
+          "form_template_id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[A-Za-z0-9-]{1,64}$"
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "labels": {
+        "name": "connect.samsara.form_submissions_polled"
+      }
+    }
+  ]
+}

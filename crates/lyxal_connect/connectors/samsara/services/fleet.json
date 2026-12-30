@@ -1,0 +1,5665 @@
+{
+  "operations": [
+    {
+      "id": "asset_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les équipements",
+        "en": "List assets"
+      },
+      "input": {
+        "fields": {
+          "type": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "uncategorized",
+                    "trailer",
+                    "equipment",
+                    "unpowered",
+                    "vehicle"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "after": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "updated_after_time": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "include_external_ids": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "include_tags": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "tag_ids": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "parent_tag_ids": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "ids": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "external_ids": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "attribute_value_ids": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "attributes": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          },
+          "include_attributes": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "assets"
+        ],
+        "query": {
+          "type": "input.type",
+          "after": "input.after",
+          "updatedAfterTime": "input.updated_after_time",
+          "includeExternalIds": "input.include_external_ids",
+          "includeTags": "input.include_tags",
+          "tagIds": "input.tag_ids",
+          "parentTagIds": "input.parent_tag_ids",
+          "ids": "input.ids",
+          "externalIds": "input.external_ids",
+          "attributeValueIds": "input.attribute_value_ids",
+          "attributes": "input.attributes",
+          "includeAttributes": "input.include_attributes"
+        }
+      },
+      "pagination": {
+        "style": "cursor_param",
+        "param": "after",
+        "next": "/pagination/endCursor",
+        "has_more": "/pagination/hasNextPage"
+      },
+      "max_pages": 100,
+      "output": {
+        "pointer": "/data",
+        "key": "assets"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "asset_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Créer un équipement",
+        "en": "Create an asset"
+      },
+      "input": {
+        "fields": {
+          "attributes": {
+            "pipeline": [
+              {
+                "rule": "array_objects",
+                "options": {
+                  "allow_empty_objects": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "is_object"
+                    },
+                    {
+                      "rule": "object",
+                      "options": {
+                        "schema": {
+                          "fields": {
+                            "dateValues": {
+                              "pipeline": [
+                                {
+                                  "rule": "array_of_strings",
+                                  "options": {
+                                    "allow_empty": true
+                                  }
+                                },
+                                {
+                                  "rule": "array_length",
+                                  "options": {
+                                    "max_length": 1000
+                                  }
+                                }
+                              ]
+                            },
+                            "id": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ]
+                            },
+                            "name": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ]
+                            },
+                            "numberValues": {
+                              "pipeline": [
+                                {
+                                  "rule": "array"
+                                },
+                                {
+                                  "rule": "array_length",
+                                  "options": {
+                                    "max_length": 1000
+                                  }
+                                },
+                                {
+                                  "rule": "each",
+                                  "options": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "number"
+                                      }
+                                    ]
+                                  }
+                                }
+                              ]
+                            },
+                            "stringValues": {
+                              "pipeline": [
+                                {
+                                  "rule": "array_of_strings",
+                                  "options": {
+                                    "allow_empty": true
+                                  }
+                                },
+                                {
+                                  "rule": "array_length",
+                                  "options": {
+                                    "max_length": 1000
+                                  }
+                                }
+                              ]
+                            }
+                          },
+                          "unknown_keys": "reject"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "external_ids": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "max_serialized_length",
+                "options": {
+                  "max_length": 65536
+                }
+              }
+            ]
+          },
+          "license_plate": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "make": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "model": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "notes": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "readings_ingestion_enabled": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "regulation_mode": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "mixed",
+                    "regulated",
+                    "unregulated"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "serial_number": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "tag_ids": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          },
+          "type": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "uncategorized",
+                    "trailer",
+                    "equipment",
+                    "unpowered",
+                    "vehicle"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "vin": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "year": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "assets"
+        ],
+        "body": {
+          "json": {
+            "attributes": "input.attributes",
+            "externalIds": "input.external_ids",
+            "licensePlate": "input.license_plate",
+            "make": "input.make",
+            "model": "input.model",
+            "name": "input.name",
+            "notes": "input.notes",
+            "readingsIngestionEnabled": "input.readings_ingestion_enabled",
+            "regulationMode": "input.regulation_mode",
+            "serialNumber": "input.serial_number",
+            "tagIds": "input.tag_ids",
+            "type": "input.type",
+            "vin": "input.vin",
+            "year": "input.year"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "asset_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier un équipement",
+        "en": "Update an asset"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "attributes": {
+            "pipeline": [
+              {
+                "rule": "array_objects",
+                "options": {
+                  "allow_empty_objects": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "is_object"
+                    },
+                    {
+                      "rule": "object",
+                      "options": {
+                        "schema": {
+                          "fields": {
+                            "dateValues": {
+                              "pipeline": [
+                                {
+                                  "rule": "array_of_strings",
+                                  "options": {
+                                    "allow_empty": true
+                                  }
+                                },
+                                {
+                                  "rule": "array_length",
+                                  "options": {
+                                    "max_length": 1000
+                                  }
+                                }
+                              ]
+                            },
+                            "id": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ]
+                            },
+                            "name": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ]
+                            },
+                            "numberValues": {
+                              "pipeline": [
+                                {
+                                  "rule": "array"
+                                },
+                                {
+                                  "rule": "array_length",
+                                  "options": {
+                                    "max_length": 1000
+                                  }
+                                },
+                                {
+                                  "rule": "each",
+                                  "options": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "number"
+                                      }
+                                    ]
+                                  }
+                                }
+                              ]
+                            },
+                            "stringValues": {
+                              "pipeline": [
+                                {
+                                  "rule": "array_of_strings",
+                                  "options": {
+                                    "allow_empty": true
+                                  }
+                                },
+                                {
+                                  "rule": "array_length",
+                                  "options": {
+                                    "max_length": 1000
+                                  }
+                                }
+                              ]
+                            }
+                          },
+                          "unknown_keys": "reject"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "external_ids": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "max_serialized_length",
+                "options": {
+                  "max_length": 65536
+                }
+              }
+            ]
+          },
+          "license_plate": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "make": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "model": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "notes": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "readings_ingestion_enabled": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "regulation_mode": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "mixed",
+                    "regulated",
+                    "unregulated"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "serial_number": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "tag_ids": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          },
+          "type": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "uncategorized",
+                    "trailer",
+                    "equipment",
+                    "unpowered",
+                    "vehicle"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "vin": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "year": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PATCH",
+        "path": [
+          "assets"
+        ],
+        "query": {
+          "id": "input.id"
+        },
+        "body": {
+          "json": {
+            "attributes": "input.attributes",
+            "externalIds": "input.external_ids",
+            "licensePlate": "input.license_plate",
+            "make": "input.make",
+            "model": "input.model",
+            "name": "input.name",
+            "notes": "input.notes",
+            "readingsIngestionEnabled": "input.readings_ingestion_enabled",
+            "regulationMode": "input.regulation_mode",
+            "serialNumber": "input.serial_number",
+            "tagIds": "input.tag_ids",
+            "type": "input.type",
+            "vin": "input.vin",
+            "year": "input.year"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "asset_delete",
+      "effect": "write",
+      "labels": {
+        "fr": "Supprimer un équipement",
+        "en": "Delete an asset"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "assets"
+        ],
+        "query": {
+          "id": "input.id"
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "asset_location_and_speed_stream",
+      "effect": "read",
+      "labels": {
+        "fr": "Suivre les positions et vitesses des équipements depuis une date",
+        "en": "Follow asset locations and speeds from a date"
+      },
+      "input": {
+        "fields": {
+          "after": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 512
+                }
+              }
+            ]
+          },
+          "start_time": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "end_time": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "ids": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "include_speed": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "include_reverse_geo": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "include_geofence_lookup": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "include_high_frequency_locations": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "include_external_ids": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "assets",
+          "location-and-speed",
+          "stream"
+        ],
+        "query": {
+          "after": "input.after",
+          "limit": "input.limit",
+          "startTime": "input.start_time",
+          "endTime": "input.end_time",
+          "ids": "input.ids",
+          "includeSpeed": "input.include_speed",
+          "includeReverseGeo": "input.include_reverse_geo",
+          "includeGeofenceLookup": "input.include_geofence_lookup",
+          "includeHighFrequencyLocations": "input.include_high_frequency_locations",
+          "includeExternalIds": "input.include_external_ids"
+        }
+      },
+      "pagination": {
+        "style": "cursor_param",
+        "param": "after",
+        "next": "/pagination/endCursor",
+        "has_more": "/pagination/hasNextPage"
+      },
+      "max_pages": 100,
+      "output": {
+        "pointer": "/data",
+        "key": "stream"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "carb_ctc_vehicle_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les véhicules inscrits au contrôle CARB CTC",
+        "en": "List vehicles enrolled in CARB CTC"
+      },
+      "input": {
+        "fields": {
+          "tag_ids": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "parent_tag_ids": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "test_status": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "enum",
+                      "options": {
+                        "allowed": [
+                          "notScheduled",
+                          "scheduled",
+                          "inProgress",
+                          "awaitingResult",
+                          "pass",
+                          "fail",
+                          "error",
+                          "unknown"
+                        ],
+                        "case_sensitive": true
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "after": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "fleet",
+          "carb-ctc",
+          "vehicles"
+        ],
+        "query": {
+          "tagIds": "input.tag_ids",
+          "parentTagIds": "input.parent_tag_ids",
+          "testStatus": "input.test_status",
+          "after": "input.after"
+        }
+      },
+      "pagination": {
+        "style": "cursor_param",
+        "param": "after",
+        "next": "/pagination/endCursor",
+        "has_more": "/pagination/hasNextPage"
+      },
+      "max_pages": 100,
+      "output": {
+        "pointer": "/data",
+        "key": "vehicles"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "carb_ctc_vehicle_history",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire l'historique des contrôles CARB CTC",
+        "en": "Get the CARB CTC collection history"
+      },
+      "input": {
+        "fields": {
+          "vehicle_ids": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "start_time": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "end_time": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "after": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "fleet",
+          "carb-ctc",
+          "vehicles",
+          "history"
+        ],
+        "query": {
+          "vehicleIds": "input.vehicle_ids",
+          "startTime": "input.start_time",
+          "endTime": "input.end_time",
+          "after": "input.after"
+        }
+      },
+      "pagination": {
+        "style": "cursor_param",
+        "param": "after",
+        "next": "/pagination/endCursor",
+        "has_more": "/pagination/hasNextPage"
+      },
+      "max_pages": 100,
+      "output": {
+        "pointer": "/data",
+        "key": "history"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "equipment_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les engins",
+        "en": "List equipment"
+      },
+      "input": {
+        "fields": {
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 512
+                }
+              }
+            ]
+          },
+          "after": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "parent_tag_ids": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "tag_ids": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "fleet",
+          "equipment"
+        ],
+        "query": {
+          "limit": "input.limit",
+          "after": "input.after",
+          "parentTagIds": "input.parent_tag_ids",
+          "tagIds": "input.tag_ids"
+        }
+      },
+      "pagination": {
+        "style": "cursor_param",
+        "param": "after",
+        "next": "/pagination/endCursor",
+        "has_more": "/pagination/hasNextPage"
+      },
+      "max_pages": 100,
+      "output": {
+        "pointer": "/data",
+        "key": "equipment"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "equipment_location_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les dernières positions des engins",
+        "en": "List latest equipment locations"
+      },
+      "input": {
+        "fields": {
+          "after": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "parent_tag_ids": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "tag_ids": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "equipment_ids": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "fleet",
+          "equipment",
+          "locations"
+        ],
+        "query": {
+          "after": "input.after",
+          "parentTagIds": "input.parent_tag_ids",
+          "tagIds": "input.tag_ids",
+          "equipmentIds": "input.equipment_ids"
+        }
+      },
+      "pagination": {
+        "style": "cursor_param",
+        "param": "after",
+        "next": "/pagination/endCursor",
+        "has_more": "/pagination/hasNextPage"
+      },
+      "max_pages": 100,
+      "output": {
+        "pointer": "/data",
+        "key": "locations"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "equipment_location_feed",
+      "effect": "read",
+      "labels": {
+        "fr": "Suivre les positions des engins",
+        "en": "Follow equipment locations"
+      },
+      "input": {
+        "fields": {
+          "after": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "parent_tag_ids": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "tag_ids": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "equipment_ids": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "fleet",
+          "equipment",
+          "locations",
+          "feed"
+        ],
+        "query": {
+          "after": "input.after",
+          "parentTagIds": "input.parent_tag_ids",
+          "tagIds": "input.tag_ids",
+          "equipmentIds": "input.equipment_ids"
+        }
+      },
+      "pagination": {
+        "style": "cursor_param",
+        "param": "after",
+        "next": "/pagination/endCursor",
+        "has_more": "/pagination/hasNextPage"
+      },
+      "max_pages": 100,
+      "output": {
+        "pointer": "/data",
+        "key": "feed"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "equipment_location_history",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire l'historique : positions des engins",
+        "en": "Get the history of equipment locations"
+      },
+      "input": {
+        "fields": {
+          "after": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "start_time": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "end_time": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "parent_tag_ids": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "tag_ids": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "equipment_ids": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "fleet",
+          "equipment",
+          "locations",
+          "history"
+        ],
+        "query": {
+          "after": "input.after",
+          "startTime": "input.start_time",
+          "endTime": "input.end_time",
+          "parentTagIds": "input.parent_tag_ids",
+          "tagIds": "input.tag_ids",
+          "equipmentIds": "input.equipment_ids"
+        }
+      },
+      "pagination": {
+        "style": "cursor_param",
+        "param": "after",
+        "next": "/pagination/endCursor",
+        "has_more": "/pagination/hasNextPage"
+      },
+      "max_pages": 100,
+      "output": {
+        "pointer": "/data",
+        "key": "history"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "equipment_stat_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les derniers relevés des engins",
+        "en": "List latest equipment stats"
+      },
+      "input": {
+        "fields": {
+          "after": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "parent_tag_ids": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "tag_ids": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "equipment_ids": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "types": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "fleet",
+          "equipment",
+          "stats"
+        ],
+        "query": {
+          "after": "input.after",
+          "parentTagIds": "input.parent_tag_ids",
+          "tagIds": "input.tag_ids",
+          "equipmentIds": "input.equipment_ids",
+          "types": "input.types"
+        }
+      },
+      "pagination": {
+        "style": "cursor_param",
+        "param": "after",
+        "next": "/pagination/endCursor",
+        "has_more": "/pagination/hasNextPage"
+      },
+      "max_pages": 100,
+      "output": {
+        "pointer": "/data",
+        "key": "stats"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "equipment_stat_feed",
+      "effect": "read",
+      "labels": {
+        "fr": "Suivre les relevés des engins",
+        "en": "Follow equipment stats"
+      },
+      "input": {
+        "fields": {
+          "after": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "parent_tag_ids": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "tag_ids": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "equipment_ids": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "types": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "fleet",
+          "equipment",
+          "stats",
+          "feed"
+        ],
+        "query": {
+          "after": "input.after",
+          "parentTagIds": "input.parent_tag_ids",
+          "tagIds": "input.tag_ids",
+          "equipmentIds": "input.equipment_ids",
+          "types": "input.types"
+        }
+      },
+      "pagination": {
+        "style": "cursor_param",
+        "param": "after",
+        "next": "/pagination/endCursor",
+        "has_more": "/pagination/hasNextPage"
+      },
+      "max_pages": 100,
+      "output": {
+        "pointer": "/data",
+        "key": "feed"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "equipment_stat_history",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire l'historique : relevés des engins",
+        "en": "Get the history of equipment stats"
+      },
+      "input": {
+        "fields": {
+          "after": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "start_time": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "end_time": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "parent_tag_ids": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "tag_ids": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "equipment_ids": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "types": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "fleet",
+          "equipment",
+          "stats",
+          "history"
+        ],
+        "query": {
+          "after": "input.after",
+          "startTime": "input.start_time",
+          "endTime": "input.end_time",
+          "parentTagIds": "input.parent_tag_ids",
+          "tagIds": "input.tag_ids",
+          "equipmentIds": "input.equipment_ids",
+          "types": "input.types"
+        }
+      },
+      "pagination": {
+        "style": "cursor_param",
+        "param": "after",
+        "next": "/pagination/endCursor",
+        "has_more": "/pagination/hasNextPage"
+      },
+      "max_pages": 100,
+      "output": {
+        "pointer": "/data",
+        "key": "history"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "equipment_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire un engin",
+        "en": "Get a unit of equipment"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "fleet",
+          "equipment",
+          "input.id"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "trailer_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les remorques",
+        "en": "List trailers"
+      },
+      "input": {
+        "fields": {
+          "tag_ids": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "parent_tag_ids": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 512
+                }
+              }
+            ]
+          },
+          "after": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "fleet",
+          "trailers"
+        ],
+        "query": {
+          "tagIds": "input.tag_ids",
+          "parentTagIds": "input.parent_tag_ids",
+          "limit": "input.limit",
+          "after": "input.after"
+        }
+      },
+      "pagination": {
+        "style": "cursor_param",
+        "param": "after",
+        "next": "/pagination/endCursor",
+        "has_more": "/pagination/hasNextPage"
+      },
+      "max_pages": 100,
+      "output": {
+        "pointer": "/data",
+        "key": "trailers"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "trailer_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Créer une remorque",
+        "en": "Create a trailer"
+      },
+      "input": {
+        "fields": {
+          "attributes": {
+            "pipeline": [
+              {
+                "rule": "array_objects",
+                "options": {
+                  "allow_empty_objects": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "is_object"
+                    },
+                    {
+                      "rule": "object",
+                      "options": {
+                        "schema": {
+                          "fields": {
+                            "dateValues": {
+                              "pipeline": [
+                                {
+                                  "rule": "array_of_strings",
+                                  "options": {
+                                    "allow_empty": true
+                                  }
+                                },
+                                {
+                                  "rule": "array_length",
+                                  "options": {
+                                    "max_length": 1000
+                                  }
+                                }
+                              ]
+                            },
+                            "id": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ]
+                            },
+                            "name": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ]
+                            },
+                            "numberValues": {
+                              "pipeline": [
+                                {
+                                  "rule": "array"
+                                },
+                                {
+                                  "rule": "array_length",
+                                  "options": {
+                                    "max_length": 1000
+                                  }
+                                },
+                                {
+                                  "rule": "each",
+                                  "options": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "number"
+                                      }
+                                    ]
+                                  }
+                                }
+                              ]
+                            },
+                            "stringValues": {
+                              "pipeline": [
+                                {
+                                  "rule": "array_of_strings",
+                                  "options": {
+                                    "allow_empty": true
+                                  }
+                                },
+                                {
+                                  "rule": "array_length",
+                                  "options": {
+                                    "max_length": 1000
+                                  }
+                                }
+                              ]
+                            }
+                          },
+                          "unknown_keys": "reject"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "enabled_for_mobile": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "external_ids": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "max_serialized_length",
+                "options": {
+                  "max_length": 65536
+                }
+              }
+            ]
+          },
+          "license_plate": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 12
+                }
+              }
+            ]
+          },
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "notes": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 255
+                }
+              }
+            ]
+          },
+          "tag_ids": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          },
+          "trailer_serial_number": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "fleet",
+          "trailers"
+        ],
+        "body": {
+          "json": {
+            "attributes": "input.attributes",
+            "enabledForMobile": "input.enabled_for_mobile",
+            "externalIds": "input.external_ids",
+            "licensePlate": "input.license_plate",
+            "name": "input.name",
+            "notes": "input.notes",
+            "tagIds": "input.tag_ids",
+            "trailerSerialNumber": "input.trailer_serial_number"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "trailer_stat_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les derniers relevés des remorques",
+        "en": "List latest trailer stats"
+      },
+      "input": {
+        "fields": {
+          "types": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "tag_ids": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "parent_tag_ids": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "after": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "trailer_ids": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "time": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "fleet",
+          "trailers",
+          "stats"
+        ],
+        "query": {
+          "types": "input.types",
+          "tagIds": "input.tag_ids",
+          "parentTagIds": "input.parent_tag_ids",
+          "after": "input.after",
+          "trailerIds": "input.trailer_ids",
+          "time": "input.time"
+        }
+      },
+      "pagination": {
+        "style": "cursor_param",
+        "param": "after",
+        "next": "/pagination/endCursor",
+        "has_more": "/pagination/hasNextPage"
+      },
+      "max_pages": 100,
+      "output": {
+        "pointer": "/data",
+        "key": "stats"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "trailer_stat_feed",
+      "effect": "read",
+      "labels": {
+        "fr": "Suivre les relevés des remorques",
+        "en": "Follow trailer stats"
+      },
+      "input": {
+        "fields": {
+          "types": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "tag_ids": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "parent_tag_ids": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "after": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "trailer_ids": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "decorations": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "fleet",
+          "trailers",
+          "stats",
+          "feed"
+        ],
+        "query": {
+          "types": "input.types",
+          "tagIds": "input.tag_ids",
+          "parentTagIds": "input.parent_tag_ids",
+          "after": "input.after",
+          "trailerIds": "input.trailer_ids",
+          "decorations": "input.decorations"
+        }
+      },
+      "pagination": {
+        "style": "cursor_param",
+        "param": "after",
+        "next": "/pagination/endCursor",
+        "has_more": "/pagination/hasNextPage"
+      },
+      "max_pages": 100,
+      "output": {
+        "pointer": "/data",
+        "key": "feed"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "trailer_stat_history",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire l'historique : relevés des remorques",
+        "en": "Get the history of trailer stats"
+      },
+      "input": {
+        "fields": {
+          "start_time": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "end_time": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "types": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "tag_ids": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "parent_tag_ids": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "after": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "trailer_ids": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "decorations": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "fleet",
+          "trailers",
+          "stats",
+          "history"
+        ],
+        "query": {
+          "startTime": "input.start_time",
+          "endTime": "input.end_time",
+          "types": "input.types",
+          "tagIds": "input.tag_ids",
+          "parentTagIds": "input.parent_tag_ids",
+          "after": "input.after",
+          "trailerIds": "input.trailer_ids",
+          "decorations": "input.decorations"
+        }
+      },
+      "pagination": {
+        "style": "cursor_param",
+        "param": "after",
+        "next": "/pagination/endCursor",
+        "has_more": "/pagination/hasNextPage"
+      },
+      "max_pages": 100,
+      "output": {
+        "pointer": "/data",
+        "key": "history"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "trailer_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire une remorque",
+        "en": "Get a trailer"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "fleet",
+          "trailers",
+          "input.id"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "trailer_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier une remorque",
+        "en": "Update a trailer"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "attributes": {
+            "pipeline": [
+              {
+                "rule": "array_objects",
+                "options": {
+                  "allow_empty_objects": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "is_object"
+                    },
+                    {
+                      "rule": "object",
+                      "options": {
+                        "schema": {
+                          "fields": {
+                            "dateValues": {
+                              "pipeline": [
+                                {
+                                  "rule": "array_of_strings",
+                                  "options": {
+                                    "allow_empty": true
+                                  }
+                                },
+                                {
+                                  "rule": "array_length",
+                                  "options": {
+                                    "max_length": 1000
+                                  }
+                                }
+                              ]
+                            },
+                            "id": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ]
+                            },
+                            "name": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ]
+                            },
+                            "numberValues": {
+                              "pipeline": [
+                                {
+                                  "rule": "array"
+                                },
+                                {
+                                  "rule": "array_length",
+                                  "options": {
+                                    "max_length": 1000
+                                  }
+                                },
+                                {
+                                  "rule": "each",
+                                  "options": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "number"
+                                      }
+                                    ]
+                                  }
+                                }
+                              ]
+                            },
+                            "stringValues": {
+                              "pipeline": [
+                                {
+                                  "rule": "array_of_strings",
+                                  "options": {
+                                    "allow_empty": true
+                                  }
+                                },
+                                {
+                                  "rule": "array_length",
+                                  "options": {
+                                    "max_length": 1000
+                                  }
+                                }
+                              ]
+                            }
+                          },
+                          "unknown_keys": "reject"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "enabled_for_mobile": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "external_ids": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "max_serialized_length",
+                "options": {
+                  "max_length": 65536
+                }
+              }
+            ]
+          },
+          "license_plate": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 12
+                }
+              }
+            ]
+          },
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "notes": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 255
+                }
+              }
+            ]
+          },
+          "odometer_meters": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "tag_ids": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          },
+          "trailer_serial_number": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PATCH",
+        "path": [
+          "fleet",
+          "trailers",
+          "input.id"
+        ],
+        "body": {
+          "json": {
+            "attributes": "input.attributes",
+            "enabledForMobile": "input.enabled_for_mobile",
+            "externalIds": "input.external_ids",
+            "licensePlate": "input.license_plate",
+            "name": "input.name",
+            "notes": "input.notes",
+            "odometerMeters": "input.odometer_meters",
+            "tagIds": "input.tag_ids",
+            "trailerSerialNumber": "input.trailer_serial_number"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "trailer_delete",
+      "effect": "write",
+      "labels": {
+        "fr": "Supprimer une remorque",
+        "en": "Delete a trailer"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "fleet",
+          "trailers",
+          "input.id"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "vehicle_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les véhicules",
+        "en": "List vehicles"
+      },
+      "input": {
+        "fields": {
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 512
+                }
+              }
+            ]
+          },
+          "after": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "parent_tag_ids": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "tag_ids": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "attribute_value_ids": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "attributes": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          },
+          "updated_after_time": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "created_after_time": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "fleet",
+          "vehicles"
+        ],
+        "query": {
+          "limit": "input.limit",
+          "after": "input.after",
+          "parentTagIds": "input.parent_tag_ids",
+          "tagIds": "input.tag_ids",
+          "attributeValueIds": "input.attribute_value_ids",
+          "attributes": "input.attributes",
+          "updatedAfterTime": "input.updated_after_time",
+          "createdAfterTime": "input.created_after_time"
+        }
+      },
+      "pagination": {
+        "style": "cursor_param",
+        "param": "after",
+        "next": "/pagination/endCursor",
+        "has_more": "/pagination/hasNextPage"
+      },
+      "max_pages": 100,
+      "output": {
+        "pointer": "/data",
+        "key": "vehicles"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "vehicle_location_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les dernières positions des véhicules",
+        "en": "List latest vehicle locations"
+      },
+      "input": {
+        "fields": {
+          "after": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "time": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "parent_tag_ids": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "tag_ids": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "vehicle_ids": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "fleet",
+          "vehicles",
+          "locations"
+        ],
+        "query": {
+          "after": "input.after",
+          "time": "input.time",
+          "parentTagIds": "input.parent_tag_ids",
+          "tagIds": "input.tag_ids",
+          "vehicleIds": "input.vehicle_ids"
+        }
+      },
+      "pagination": {
+        "style": "cursor_param",
+        "param": "after",
+        "next": "/pagination/endCursor",
+        "has_more": "/pagination/hasNextPage"
+      },
+      "max_pages": 100,
+      "output": {
+        "pointer": "/data",
+        "key": "locations"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "vehicle_location_feed",
+      "effect": "read",
+      "labels": {
+        "fr": "Suivre les positions des véhicules",
+        "en": "Follow vehicle locations"
+      },
+      "input": {
+        "fields": {
+          "after": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "parent_tag_ids": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "tag_ids": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "vehicle_ids": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "fleet",
+          "vehicles",
+          "locations",
+          "feed"
+        ],
+        "query": {
+          "after": "input.after",
+          "parentTagIds": "input.parent_tag_ids",
+          "tagIds": "input.tag_ids",
+          "vehicleIds": "input.vehicle_ids"
+        }
+      },
+      "pagination": {
+        "style": "cursor_param",
+        "param": "after",
+        "next": "/pagination/endCursor",
+        "has_more": "/pagination/hasNextPage"
+      },
+      "max_pages": 100,
+      "output": {
+        "pointer": "/data",
+        "key": "feed"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "vehicle_location_history",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire l'historique : positions des véhicules",
+        "en": "Get the history of vehicle locations"
+      },
+      "input": {
+        "fields": {
+          "after": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "start_time": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "end_time": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "parent_tag_ids": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "tag_ids": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "vehicle_ids": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "fleet",
+          "vehicles",
+          "locations",
+          "history"
+        ],
+        "query": {
+          "after": "input.after",
+          "startTime": "input.start_time",
+          "endTime": "input.end_time",
+          "parentTagIds": "input.parent_tag_ids",
+          "tagIds": "input.tag_ids",
+          "vehicleIds": "input.vehicle_ids"
+        }
+      },
+      "pagination": {
+        "style": "cursor_param",
+        "param": "after",
+        "next": "/pagination/endCursor",
+        "has_more": "/pagination/hasNextPage"
+      },
+      "max_pages": 100,
+      "output": {
+        "pointer": "/data",
+        "key": "history"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "vehicle_stat_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les derniers relevés des véhicules",
+        "en": "List latest vehicle stats"
+      },
+      "input": {
+        "fields": {
+          "after": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "time": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "parent_tag_ids": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "tag_ids": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "vehicle_ids": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "types": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "fleet",
+          "vehicles",
+          "stats"
+        ],
+        "query": {
+          "after": "input.after",
+          "time": "input.time",
+          "parentTagIds": "input.parent_tag_ids",
+          "tagIds": "input.tag_ids",
+          "vehicleIds": "input.vehicle_ids",
+          "types": "input.types"
+        }
+      },
+      "pagination": {
+        "style": "cursor_param",
+        "param": "after",
+        "next": "/pagination/endCursor",
+        "has_more": "/pagination/hasNextPage"
+      },
+      "max_pages": 100,
+      "output": {
+        "pointer": "/data",
+        "key": "stats"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "vehicle_stat_feed",
+      "effect": "read",
+      "labels": {
+        "fr": "Suivre les relevés des véhicules",
+        "en": "Follow vehicle stats"
+      },
+      "input": {
+        "fields": {
+          "after": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "parent_tag_ids": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "tag_ids": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "vehicle_ids": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "types": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "decorations": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "fleet",
+          "vehicles",
+          "stats",
+          "feed"
+        ],
+        "query": {
+          "after": "input.after",
+          "parentTagIds": "input.parent_tag_ids",
+          "tagIds": "input.tag_ids",
+          "vehicleIds": "input.vehicle_ids",
+          "types": "input.types",
+          "decorations": "input.decorations"
+        }
+      },
+      "pagination": {
+        "style": "cursor_param",
+        "param": "after",
+        "next": "/pagination/endCursor",
+        "has_more": "/pagination/hasNextPage"
+      },
+      "max_pages": 100,
+      "output": {
+        "pointer": "/data",
+        "key": "feed"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "vehicle_stat_history",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire l'historique : relevés des véhicules",
+        "en": "Get the history of vehicle stats"
+      },
+      "input": {
+        "fields": {
+          "after": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "start_time": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "end_time": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "parent_tag_ids": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "tag_ids": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "vehicle_ids": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "types": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "decorations": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "fleet",
+          "vehicles",
+          "stats",
+          "history"
+        ],
+        "query": {
+          "after": "input.after",
+          "startTime": "input.start_time",
+          "endTime": "input.end_time",
+          "parentTagIds": "input.parent_tag_ids",
+          "tagIds": "input.tag_ids",
+          "vehicleIds": "input.vehicle_ids",
+          "types": "input.types",
+          "decorations": "input.decorations"
+        }
+      },
+      "pagination": {
+        "style": "cursor_param",
+        "param": "after",
+        "next": "/pagination/endCursor",
+        "has_more": "/pagination/hasNextPage"
+      },
+      "max_pages": 100,
+      "output": {
+        "pointer": "/data",
+        "key": "history"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "vehicle_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire un véhicule",
+        "en": "Get a vehicle"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "fleet",
+          "vehicles",
+          "input.id"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "vehicle_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier un véhicule",
+        "en": "Update a vehicle"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "attributes": {
+            "pipeline": [
+              {
+                "rule": "array_objects",
+                "options": {
+                  "allow_empty_objects": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "is_object"
+                    },
+                    {
+                      "rule": "object",
+                      "options": {
+                        "schema": {
+                          "fields": {
+                            "dateValues": {
+                              "pipeline": [
+                                {
+                                  "rule": "array_of_strings",
+                                  "options": {
+                                    "allow_empty": true
+                                  }
+                                },
+                                {
+                                  "rule": "array_length",
+                                  "options": {
+                                    "max_length": 1000
+                                  }
+                                }
+                              ]
+                            },
+                            "id": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ]
+                            },
+                            "name": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ]
+                            },
+                            "numberValues": {
+                              "pipeline": [
+                                {
+                                  "rule": "array"
+                                },
+                                {
+                                  "rule": "array_length",
+                                  "options": {
+                                    "max_length": 1000
+                                  }
+                                },
+                                {
+                                  "rule": "each",
+                                  "options": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "number"
+                                      }
+                                    ]
+                                  }
+                                }
+                              ]
+                            },
+                            "stringValues": {
+                              "pipeline": [
+                                {
+                                  "rule": "array_of_strings",
+                                  "options": {
+                                    "allow_empty": true
+                                  }
+                                },
+                                {
+                                  "rule": "array_length",
+                                  "options": {
+                                    "max_length": 1000
+                                  }
+                                }
+                              ]
+                            }
+                          },
+                          "unknown_keys": "reject"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "aux_input_type1": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "none",
+                    "emergencyLights",
+                    "emergencyAlarm",
+                    "stopPaddle",
+                    "powerTakeOff",
+                    "plow",
+                    "sweeper",
+                    "salter",
+                    "reefer",
+                    "door",
+                    "boom",
+                    "auxiliaryEngine",
+                    "generator",
+                    "eightWayLights",
+                    "panicButton",
+                    "privacyButton",
+                    "frontAxleDrive",
+                    "weightSensor",
+                    "other",
+                    "secondaryFuelSource",
+                    "ecuPowerTakeOff"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "aux_input_type10": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "none",
+                    "emergencyLights",
+                    "emergencyAlarm",
+                    "stopPaddle",
+                    "powerTakeOff",
+                    "plow",
+                    "sweeper",
+                    "salter",
+                    "reefer",
+                    "door",
+                    "boom",
+                    "auxiliaryEngine",
+                    "generator",
+                    "eightWayLights",
+                    "panicButton",
+                    "privacyButton",
+                    "frontAxleDrive",
+                    "weightSensor",
+                    "other",
+                    "secondaryFuelSource",
+                    "ecuPowerTakeOff"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "aux_input_type11": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "none",
+                    "emergencyLights",
+                    "emergencyAlarm",
+                    "stopPaddle",
+                    "powerTakeOff",
+                    "plow",
+                    "sweeper",
+                    "salter",
+                    "reefer",
+                    "door",
+                    "boom",
+                    "auxiliaryEngine",
+                    "generator",
+                    "eightWayLights",
+                    "panicButton",
+                    "privacyButton",
+                    "frontAxleDrive",
+                    "weightSensor",
+                    "other",
+                    "secondaryFuelSource",
+                    "ecuPowerTakeOff"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "aux_input_type12": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "none",
+                    "emergencyLights",
+                    "emergencyAlarm",
+                    "stopPaddle",
+                    "powerTakeOff",
+                    "plow",
+                    "sweeper",
+                    "salter",
+                    "reefer",
+                    "door",
+                    "boom",
+                    "auxiliaryEngine",
+                    "generator",
+                    "eightWayLights",
+                    "panicButton",
+                    "privacyButton",
+                    "frontAxleDrive",
+                    "weightSensor",
+                    "other",
+                    "secondaryFuelSource",
+                    "ecuPowerTakeOff"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "aux_input_type13": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "none",
+                    "emergencyLights",
+                    "emergencyAlarm",
+                    "stopPaddle",
+                    "powerTakeOff",
+                    "plow",
+                    "sweeper",
+                    "salter",
+                    "reefer",
+                    "door",
+                    "boom",
+                    "auxiliaryEngine",
+                    "generator",
+                    "eightWayLights",
+                    "panicButton",
+                    "privacyButton",
+                    "frontAxleDrive",
+                    "weightSensor",
+                    "other",
+                    "secondaryFuelSource",
+                    "ecuPowerTakeOff"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "aux_input_type2": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "none",
+                    "emergencyLights",
+                    "emergencyAlarm",
+                    "stopPaddle",
+                    "powerTakeOff",
+                    "plow",
+                    "sweeper",
+                    "salter",
+                    "reefer",
+                    "door",
+                    "boom",
+                    "auxiliaryEngine",
+                    "generator",
+                    "eightWayLights",
+                    "panicButton",
+                    "privacyButton",
+                    "frontAxleDrive",
+                    "weightSensor",
+                    "other",
+                    "secondaryFuelSource",
+                    "ecuPowerTakeOff"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "aux_input_type3": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "none",
+                    "emergencyLights",
+                    "emergencyAlarm",
+                    "stopPaddle",
+                    "powerTakeOff",
+                    "plow",
+                    "sweeper",
+                    "salter",
+                    "reefer",
+                    "door",
+                    "boom",
+                    "auxiliaryEngine",
+                    "generator",
+                    "eightWayLights",
+                    "panicButton",
+                    "privacyButton",
+                    "frontAxleDrive",
+                    "weightSensor",
+                    "other",
+                    "secondaryFuelSource",
+                    "ecuPowerTakeOff"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "aux_input_type4": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "none",
+                    "emergencyLights",
+                    "emergencyAlarm",
+                    "stopPaddle",
+                    "powerTakeOff",
+                    "plow",
+                    "sweeper",
+                    "salter",
+                    "reefer",
+                    "door",
+                    "boom",
+                    "auxiliaryEngine",
+                    "generator",
+                    "eightWayLights",
+                    "panicButton",
+                    "privacyButton",
+                    "frontAxleDrive",
+                    "weightSensor",
+                    "other",
+                    "secondaryFuelSource",
+                    "ecuPowerTakeOff"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "aux_input_type5": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "none",
+                    "emergencyLights",
+                    "emergencyAlarm",
+                    "stopPaddle",
+                    "powerTakeOff",
+                    "plow",
+                    "sweeper",
+                    "salter",
+                    "reefer",
+                    "door",
+                    "boom",
+                    "auxiliaryEngine",
+                    "generator",
+                    "eightWayLights",
+                    "panicButton",
+                    "privacyButton",
+                    "frontAxleDrive",
+                    "weightSensor",
+                    "other",
+                    "secondaryFuelSource",
+                    "ecuPowerTakeOff"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "aux_input_type6": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "none",
+                    "emergencyLights",
+                    "emergencyAlarm",
+                    "stopPaddle",
+                    "powerTakeOff",
+                    "plow",
+                    "sweeper",
+                    "salter",
+                    "reefer",
+                    "door",
+                    "boom",
+                    "auxiliaryEngine",
+                    "generator",
+                    "eightWayLights",
+                    "panicButton",
+                    "privacyButton",
+                    "frontAxleDrive",
+                    "weightSensor",
+                    "other",
+                    "secondaryFuelSource",
+                    "ecuPowerTakeOff"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "aux_input_type7": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "none",
+                    "emergencyLights",
+                    "emergencyAlarm",
+                    "stopPaddle",
+                    "powerTakeOff",
+                    "plow",
+                    "sweeper",
+                    "salter",
+                    "reefer",
+                    "door",
+                    "boom",
+                    "auxiliaryEngine",
+                    "generator",
+                    "eightWayLights",
+                    "panicButton",
+                    "privacyButton",
+                    "frontAxleDrive",
+                    "weightSensor",
+                    "other",
+                    "secondaryFuelSource",
+                    "ecuPowerTakeOff"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "aux_input_type8": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "none",
+                    "emergencyLights",
+                    "emergencyAlarm",
+                    "stopPaddle",
+                    "powerTakeOff",
+                    "plow",
+                    "sweeper",
+                    "salter",
+                    "reefer",
+                    "door",
+                    "boom",
+                    "auxiliaryEngine",
+                    "generator",
+                    "eightWayLights",
+                    "panicButton",
+                    "privacyButton",
+                    "frontAxleDrive",
+                    "weightSensor",
+                    "other",
+                    "secondaryFuelSource",
+                    "ecuPowerTakeOff"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "aux_input_type9": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "none",
+                    "emergencyLights",
+                    "emergencyAlarm",
+                    "stopPaddle",
+                    "powerTakeOff",
+                    "plow",
+                    "sweeper",
+                    "salter",
+                    "reefer",
+                    "door",
+                    "boom",
+                    "auxiliaryEngine",
+                    "generator",
+                    "eightWayLights",
+                    "panicButton",
+                    "privacyButton",
+                    "frontAxleDrive",
+                    "weightSensor",
+                    "other",
+                    "secondaryFuelSource",
+                    "ecuPowerTakeOff"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "engine_hours": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "external_ids": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "max_serialized_length",
+                "options": {
+                  "max_length": 65536
+                }
+              }
+            ]
+          },
+          "gateway_serial": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "gross_vehicle_weight": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "unit": {
+                        "pipeline": [
+                          {
+                            "rule": "enum",
+                            "options": {
+                              "allowed": [
+                                "lb",
+                                "kg"
+                              ],
+                              "case_sensitive": true
+                            }
+                          }
+                        ]
+                      },
+                      "weight": {
+                        "pipeline": [
+                          {
+                            "rule": "integer"
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ]
+          },
+          "harsh_acceleration_setting_type": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "passengerCar",
+                    "lightTruck",
+                    "heavyDuty",
+                    "off",
+                    "automatic"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "license_plate": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 12
+                }
+              }
+            ]
+          },
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "notes": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 255
+                }
+              }
+            ]
+          },
+          "odometer_meters": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "static_assigned_driver_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "tag_ids": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          },
+          "vehicle_regulation_mode": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "regulated",
+                    "unregulated",
+                    "mixed"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "vehicle_type": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "vin": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 11,
+                  "max_length": 17
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PATCH",
+        "path": [
+          "fleet",
+          "vehicles",
+          "input.id"
+        ],
+        "body": {
+          "json": {
+            "attributes": "input.attributes",
+            "auxInputType1": "input.aux_input_type1",
+            "auxInputType10": "input.aux_input_type10",
+            "auxInputType11": "input.aux_input_type11",
+            "auxInputType12": "input.aux_input_type12",
+            "auxInputType13": "input.aux_input_type13",
+            "auxInputType2": "input.aux_input_type2",
+            "auxInputType3": "input.aux_input_type3",
+            "auxInputType4": "input.aux_input_type4",
+            "auxInputType5": "input.aux_input_type5",
+            "auxInputType6": "input.aux_input_type6",
+            "auxInputType7": "input.aux_input_type7",
+            "auxInputType8": "input.aux_input_type8",
+            "auxInputType9": "input.aux_input_type9",
+            "engineHours": "input.engine_hours",
+            "externalIds": "input.external_ids",
+            "gatewaySerial": "input.gateway_serial",
+            "grossVehicleWeight": "input.gross_vehicle_weight",
+            "harshAccelerationSettingType": "input.harsh_acceleration_setting_type",
+            "licensePlate": "input.license_plate",
+            "name": "input.name",
+            "notes": "input.notes",
+            "odometerMeters": "input.odometer_meters",
+            "staticAssignedDriverId": "input.static_assigned_driver_id",
+            "tagIds": "input.tag_ids",
+            "vehicleRegulationMode": "input.vehicle_regulation_mode",
+            "vehicleType": "input.vehicle_type",
+            "vin": "input.vin"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "gateway_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les boîtiers",
+        "en": "List gateways"
+      },
+      "input": {
+        "fields": {
+          "models": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "after": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "gateways"
+        ],
+        "query": {
+          "models": "input.models",
+          "after": "input.after"
+        }
+      },
+      "pagination": {
+        "style": "cursor_param",
+        "param": "after",
+        "next": "/pagination/endCursor",
+        "has_more": "/pagination/hasNextPage"
+      },
+      "max_pages": 100,
+      "output": {
+        "pointer": "/data",
+        "key": "gateways"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "gateway_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Créer un boîtier",
+        "en": "Create a gateway"
+      },
+      "input": {
+        "fields": {
+          "serial": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[a-zA-Z0-9]{4}-[a-zA-Z0-9]{3}-[a-zA-Z0-9]{3}|DC_([a-zA-Z0-9]){10}|SC_([a-zA-Z0-9]){10}$"
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "gateways"
+        ],
+        "body": {
+          "json": {
+            "serial": "input.serial"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "gateway_delete",
+      "effect": "write",
+      "labels": {
+        "fr": "Supprimer un boîtier",
+        "en": "Delete a gateway"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[a-zA-Z0-9]{4}-[a-zA-Z0-9]{3}-[a-zA-Z0-9]{3}$"
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "gateways",
+          "input.id"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "idling_event_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les périodes de ralenti",
+        "en": "List idling events"
+      },
+      "input": {
+        "fields": {
+          "start_time": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "end_time": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "asset_ids": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "operator_ids": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "pto_state": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "active",
+                    "inactive"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "min_air_temperature_millicelsius": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": -20000,
+                  "max_value": 50000
+                }
+              }
+            ]
+          },
+          "max_air_temperature_millicelsius": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": -20000,
+                  "max_value": 50000
+                }
+              }
+            ]
+          },
+          "exclude_events_with_unknown_air_temperature": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "min_duration_milliseconds": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 120000,
+                  "max_value": 86400000
+                }
+              }
+            ]
+          },
+          "max_duration_milliseconds": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 120000,
+                  "max_value": 86400000
+                }
+              }
+            ]
+          },
+          "tag_ids": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "parent_tag_ids": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "include_external_ids": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "after": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 200
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "idling",
+          "events"
+        ],
+        "query": {
+          "startTime": "input.start_time",
+          "endTime": "input.end_time",
+          "assetIds": "input.asset_ids",
+          "operatorIds": "input.operator_ids",
+          "ptoState": "input.pto_state",
+          "minAirTemperatureMillicelsius": "input.min_air_temperature_millicelsius",
+          "maxAirTemperatureMillicelsius": "input.max_air_temperature_millicelsius",
+          "excludeEventsWithUnknownAirTemperature": "input.exclude_events_with_unknown_air_temperature",
+          "minDurationMilliseconds": "input.min_duration_milliseconds",
+          "maxDurationMilliseconds": "input.max_duration_milliseconds",
+          "tagIds": "input.tag_ids",
+          "parentTagIds": "input.parent_tag_ids",
+          "includeExternalIds": "input.include_external_ids",
+          "after": "input.after",
+          "limit": "input.limit"
+        }
+      },
+      "pagination": {
+        "style": "cursor_param",
+        "param": "after",
+        "next": "/pagination/endCursor",
+        "has_more": "/pagination/hasNextPage"
+      },
+      "max_pages": 100,
+      "output": {
+        "pointer": "/data",
+        "key": "events"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "speeding_interval_stream",
+      "effect": "read",
+      "labels": {
+        "fr": "Suivre les excès de vitesse depuis une date",
+        "en": "Follow speeding intervals from a date"
+      },
+      "input": {
+        "fields": {
+          "asset_ids": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "start_time": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "end_time": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "query_by": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "updatedAtTime",
+                    "tripStartTime"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "include_asset": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "include_driver_id": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "after": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "severity_levels": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "speeding-intervals",
+          "stream"
+        ],
+        "query": {
+          "assetIds": "input.asset_ids",
+          "startTime": "input.start_time",
+          "endTime": "input.end_time",
+          "queryBy": "input.query_by",
+          "includeAsset": "input.include_asset",
+          "includeDriverId": "input.include_driver_id",
+          "after": "input.after",
+          "severityLevels": "input.severity_levels"
+        }
+      },
+      "pagination": {
+        "style": "cursor_param",
+        "param": "after",
+        "next": "/pagination/endCursor",
+        "has_more": "/pagination/hasNextPage"
+      },
+      "max_pages": 100,
+      "output": {
+        "pointer": "/data",
+        "key": "stream"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "trip_stream",
+      "effect": "read",
+      "labels": {
+        "fr": "Suivre les trajets depuis une date",
+        "en": "Follow trips from a date"
+      },
+      "input": {
+        "fields": {
+          "include_asset": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "completion_status": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "inProgress",
+                    "completed",
+                    "all"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "start_time": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "end_time": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "query_by": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "updatedAtTime",
+                    "tripStartTime"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "after": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "ids": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "trips",
+          "stream"
+        ],
+        "query": {
+          "includeAsset": "input.include_asset",
+          "completionStatus": "input.completion_status",
+          "startTime": "input.start_time",
+          "endTime": "input.end_time",
+          "queryBy": "input.query_by",
+          "after": "input.after",
+          "ids": "input.ids"
+        }
+      },
+      "pagination": {
+        "style": "cursor_param",
+        "param": "after",
+        "next": "/pagination/endCursor",
+        "has_more": "/pagination/hasNextPage"
+      },
+      "max_pages": 100,
+      "output": {
+        "pointer": "/data",
+        "key": "stream"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "asset_location_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les positions des équipements",
+        "en": "List asset locations"
+      },
+      "input": {
+        "fields": {
+          "starting_after": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "ending_before": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v1",
+          "fleet",
+          "assets",
+          "locations"
+        ],
+        "query": {
+          "startingAfter": "input.starting_after",
+          "endingBefore": "input.ending_before",
+          "limit": "input.limit"
+        }
+      },
+      "output": {
+        "pointer": "/assets",
+        "key": "locations"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "asset_reefer_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les relevés des remorques frigorifiques",
+        "en": "List reefer stats"
+      },
+      "input": {
+        "fields": {
+          "start_ms": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "end_ms": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "starting_after": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "ending_before": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v1",
+          "fleet",
+          "assets",
+          "reefers"
+        ],
+        "query": {
+          "startMs": "input.start_ms",
+          "endMs": "input.end_ms",
+          "startingAfter": "input.starting_after",
+          "endingBefore": "input.ending_before",
+          "limit": "input.limit"
+        }
+      },
+      "output": {
+        "pointer": "/data",
+        "key": "reefers"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "asset_location_history",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire les positions passées d'un équipement",
+        "en": "Get past locations of an asset"
+      },
+      "input": {
+        "fields": {
+          "start_ms": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "end_ms": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "asset_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v1",
+          "fleet",
+          "assets",
+          "input.asset_id",
+          "locations"
+        ],
+        "query": {
+          "startMs": "input.start_ms",
+          "endMs": "input.end_ms"
+        }
+      },
+      "output": {
+        "pointer": "/locations",
+        "key": "locations"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "asset_reefer_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire les relevés d'une remorque frigorifique",
+        "en": "Get the stats of a reefer"
+      },
+      "input": {
+        "fields": {
+          "start_ms": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "end_ms": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "asset_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v1",
+          "fleet",
+          "assets",
+          "input.asset_id",
+          "reefer"
+        ],
+        "query": {
+          "startMs": "input.start_ms",
+          "endMs": "input.end_ms"
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "vehicle_location_list_v1",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les positions des véhicules (version 1)",
+        "en": "List vehicle locations (version 1)"
+      },
+      "input": {
+        "fields": {
+          "after": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 512
+                }
+              }
+            ]
+          },
+          "vehicle_ids": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "tag_ids": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v1",
+          "fleet",
+          "locations"
+        ],
+        "query": {
+          "after": "input.after",
+          "limit": "input.limit",
+          "vehicleIds": "input.vehicle_ids",
+          "tagIds": "input.tag_ids"
+        }
+      },
+      "pagination": {
+        "style": "cursor_param",
+        "param": "after",
+        "next": "/pagination/endCursor",
+        "has_more": "/pagination/hasNextPage"
+      },
+      "max_pages": 100,
+      "output": {
+        "pointer": "/vehicles",
+        "key": "locations"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "trailer_assignment_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les affectations des remorques",
+        "en": "List the assignments of a trailers"
+      },
+      "input": {
+        "fields": {
+          "start_ms": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "end_ms": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ]
+          },
+          "starting_after": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "ending_before": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v1",
+          "fleet",
+          "trailers",
+          "assignments"
+        ],
+        "query": {
+          "startMs": "input.start_ms",
+          "endMs": "input.end_ms",
+          "limit": "input.limit",
+          "startingAfter": "input.starting_after",
+          "endingBefore": "input.ending_before"
+        }
+      },
+      "output": {
+        "pointer": "/trailers",
+        "key": "assignments"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "trailer_assignment_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire les affectations d'une remorque",
+        "en": "Get the assignments of a trailer"
+      },
+      "input": {
+        "fields": {
+          "trailer_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "start_ms": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "end_ms": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v1",
+          "fleet",
+          "trailers",
+          "input.trailer_id",
+          "assignments"
+        ],
+        "query": {
+          "startMs": "input.start_ms",
+          "endMs": "input.end_ms"
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "vehicle_trip_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les trajets d'un véhicule",
+        "en": "List trips of a vehicle"
+      },
+      "input": {
+        "fields": {
+          "vehicle_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "start_ms": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "end_ms": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v1",
+          "fleet",
+          "trips"
+        ],
+        "query": {
+          "vehicleId": "input.vehicle_id",
+          "startMs": "input.start_ms",
+          "endMs": "input.end_ms"
+        }
+      },
+      "output": {
+        "pointer": "/trips",
+        "key": "trips"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    }
+  ]
+}

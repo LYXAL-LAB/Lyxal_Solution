@@ -1,0 +1,139 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "start_time": "exemple"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/dvirs/stream",
+    "query": {
+      "startTime": "exemple"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": [
+        {
+          "authorSignature": {
+            "signatoryUser": {
+              "id": "938172"
+            },
+            "signedAtTime": "2020-01-27T07:06:25Z",
+            "type": "driver"
+          },
+          "defectIds": [
+            "8d218e6c-7a16-4f9f-90f7-cc1d93b9e596",
+            "25d6151e-29b5-453e-875a-7c5425332e09"
+          ],
+          "dvirSubmissionBeginTime": "2020-01-27T07:06:25Z",
+          "dvirSubmissionTime": "2020-01-27T07:06:25Z",
+          "formattedAddress": "1 rue de l'Exemple, 33000 Bordeaux",
+          "id": "12345",
+          "mechanicNotes": "Replaced headlight on passenger side.",
+          "odometerMeters": 91823,
+          "safetyStatus": "unsafe",
+          "secondSignature": {
+            "signatoryUser": {
+              "id": "938172"
+            },
+            "signedAtTime": "2020-01-27T07:06:25Z",
+            "type": "driver"
+          },
+          "thirdSignature": {
+            "signatoryUser": {
+              "id": "938172"
+            },
+            "signedAtTime": "2020-01-27T07:06:25Z",
+            "type": "driver"
+          },
+          "trailer": {
+            "externalIds": {},
+            "id": "494123"
+          },
+          "type": "mechanic",
+          "updatedAtTime": "2020-01-27T07:06:25Z",
+          "vehicle": {
+            "externalIds": {},
+            "id": "494123"
+          },
+          "walkaroundPhotos": [
+            {
+              "createdAtTime": "2020-01-27T07:06:25Z",
+              "name": "Name 1",
+              "url": "https://s3.samsara.com/samsara-driver-media-upload/walkaround-photo-path"
+            }
+          ]
+        }
+      ],
+      "pagination": {
+        "endCursor": "MjkY",
+        "hasNextPage": true
+      }
+    }
+  },
+  "output": {
+    "stream": [
+      {
+        "authorSignature": {
+          "signatoryUser": {
+            "id": "938172"
+          },
+          "signedAtTime": "2020-01-27T07:06:25Z",
+          "type": "driver"
+        },
+        "defectIds": [
+          "8d218e6c-7a16-4f9f-90f7-cc1d93b9e596",
+          "25d6151e-29b5-453e-875a-7c5425332e09"
+        ],
+        "dvirSubmissionBeginTime": "2020-01-27T07:06:25Z",
+        "dvirSubmissionTime": "2020-01-27T07:06:25Z",
+        "formattedAddress": "1 rue de l'Exemple, 33000 Bordeaux",
+        "id": "12345",
+        "mechanicNotes": "Replaced headlight on passenger side.",
+        "odometerMeters": 91823,
+        "safetyStatus": "unsafe",
+        "secondSignature": {
+          "signatoryUser": {
+            "id": "938172"
+          },
+          "signedAtTime": "2020-01-27T07:06:25Z",
+          "type": "driver"
+        },
+        "thirdSignature": {
+          "signatoryUser": {
+            "id": "938172"
+          },
+          "signedAtTime": "2020-01-27T07:06:25Z",
+          "type": "driver"
+        },
+        "trailer": {
+          "externalIds": {},
+          "id": "494123"
+        },
+        "type": "mechanic",
+        "updatedAtTime": "2020-01-27T07:06:25Z",
+        "vehicle": {
+          "externalIds": {},
+          "id": "494123"
+        },
+        "walkaroundPhotos": [
+          {
+            "createdAtTime": "2020-01-27T07:06:25Z",
+            "name": "Name 1"
+          }
+        ]
+      }
+    ]
+  },
+  "next": {
+    "after": "MjkY"
+  }
+}

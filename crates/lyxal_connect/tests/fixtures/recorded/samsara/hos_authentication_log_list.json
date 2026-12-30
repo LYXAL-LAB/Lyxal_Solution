@@ -1,0 +1,51 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "driver_id": 1,
+    "start_ms": 1,
+    "end_ms": 1
+  },
+  "request": {
+    "method": "GET",
+    "path": "/v1/fleet/hos_authentication_logs",
+    "query": {
+      "driverId": "1",
+      "startMs": "1",
+      "endMs": "1"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "authenticationLogs": [
+        {
+          "actionType": "signin",
+          "address": "THIS FIELD MAY NOT BE POPULATED",
+          "addressName": "THIS FIELD MAY NOT BE POPULATED",
+          "city": "THIS FIELD MAY NOT BE POPULATED",
+          "happenedAtMs": 1462881998034,
+          "state": "THIS FIELD MAY NOT BE POPULATED"
+        }
+      ]
+    }
+  },
+  "output": {
+    "hos_authentication_logs": [
+      {
+        "actionType": "signin",
+        "address": "THIS FIELD MAY NOT BE POPULATED",
+        "addressName": "THIS FIELD MAY NOT BE POPULATED",
+        "city": "THIS FIELD MAY NOT BE POPULATED",
+        "happenedAtMs": 1462881998034,
+        "state": "THIS FIELD MAY NOT BE POPULATED"
+      }
+    ]
+  }
+}

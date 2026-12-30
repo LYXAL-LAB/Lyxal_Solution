@@ -489,6 +489,18 @@ pub const BITBUCKET: EmbeddedPackage = embedded!("bitbucket");
 pub const MIRO: EmbeddedPackage = embedded!("miro");
 /// Connecteur Smartsheet (feuilles, lignes, rapports et espaces de travail, lot P5).
 pub const SMARTSHEET: EmbeddedPackage = embedded!("smartsheet");
+/// Connecteur Kizeo Forms (formulaires de terrain, saisies et exports, lot P6).
+pub const KIZEO_FORMS: EmbeddedPackage = embedded!("kizeo_forms");
+/// Connecteur Yuman (gestion d'interventions, lot P6).
+pub const YUMAN: EmbeddedPackage = embedded!("yuman");
+/// Connecteur Synchroteam (gestion d'interventions, lot P6).
+pub const SYNCHROTEAM: EmbeddedPackage = embedded!("synchroteam");
+/// Connecteur Dashdoc (gestion du transport routier, lot P6).
+pub const DASHDOC: EmbeddedPackage = embedded!("dashdoc");
+/// Connecteur Mapotempo (optimisation de tournées, lot P6).
+pub const MAPOTEMPO: EmbeddedPackage = embedded!("mapotempo");
+/// Connecteur Samsara (suivi de flotte, conducteurs et capteurs, lot P6).
+pub const SAMSARA: EmbeddedPackage = embedded!("samsara");
 
 /// Paquets enregistrés par la release. Les connecteurs d'essai [`TEST_ECHO`], [`TEST_SHOP`],
 /// [`TEST_REGION`], [`TEST_AUTH`], [`TEST_OPENAPI`], [`TEST_GRAPHQL`], [`TEST_DISCOVERY`] et [`TEST_STONE`] n'en
@@ -646,6 +658,12 @@ pub const RELEASE_CONNECTORS: &[EmbeddedPackage] = &[
     BITBUCKET,
     MIRO,
     SMARTSHEET,
+    KIZEO_FORMS,
+    YUMAN,
+    SYNCHROTEAM,
+    DASHDOC,
+    MAPOTEMPO,
+    SAMSARA,
 ];
 
 /// Module `lyxal_connect`.

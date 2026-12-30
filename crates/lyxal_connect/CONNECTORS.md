@@ -973,7 +973,10 @@ Lyxal en marche, ne traduit rien et n'appelle ni réseau ni IA.
   `destination = "user_chosen"` (lot C9 a, WooCommerce) : adresse saisie à la connexion, `base_url` ne
   servant plus que d'adresse d'exemple des cas, ni elle ni ses hôtes n'étant écrits dans le paquet),
   `[source]` (`path`, `url`, `download`, `license`, `several_hosts` ; `download` : adresse HTTPS du fichier publié,
-  lue seulement par `spec_watch.py --fetch`, §11.1), `[services]` (`map` étiquette → service, `prefix` par
+  lue seulement par `spec_watch.py --fetch`, §11.1 ; `form_json = true` : une description Swagger 2.0 qui
+  décrit des champs de formulaire mais accepte le JSON est lue comme un corps JSON, les noms à crochets
+  (`planning[date]`, `quantities[][unit_id]`) devenant des objets et des listes, ceux d'un `GET` des
+  paramètres de requête : Mapotempo), `[services]` (`map` étiquette → service, `prefix` par
   préfixe de chemin, `files` nom du fichier source → service pour une API décrite en plusieurs
   fichiers, `labels`, `default` ; `[[services.pattern]]` : `regex` sur la clé de l'opération
   (`query products`, `mutation productCreate`, `GET /v2/cards`) et `service`, pour un schéma
@@ -1165,7 +1168,8 @@ Lyxal en marche, ne traduit rien et n'appelle ni réseau ni IA.
   requête ou d'en-tête qui remplace celui de la description, pour toutes les opérations où il
   apparaît ; motif ancré, la règle `regex` du Core cherchant le motif dans la valeur ; compilé,
   sans anticipation ni référence arrière, refusées par SurrealDB ; un paramètre jamais rencontré
-  ou qui n'est pas un texte arrête la génération ; noté dans le rapport : codes INSEE et de
+  ou qui n'est pas un texte arrête la génération ; il l'emporte aussi sur le format déclaré, UUID par
+  exemple ; noté dans le rapport : codes INSEE et de
   département de la Corse de l'API Carto, longitudes négatives de la Géoplateforme),
   `[inputs.body_patterns]` (`<champ> = "^…$"` : même remplacement pour un champ de corps, à tout
   niveau, nommé comme dans la description et qui y porte un motif ; mêmes contrôles ; numéro de
@@ -1627,6 +1631,12 @@ Sans compte, par la documentation et des appels anonymes en lecture. Le constat 
 | [`bitbucket`](connectors/bitbucket/) | 9 services (généré ; non recopiée) | Jeton d'API à portées en `Basic`, ou OAuth 2.0 par code sans PKCE | 190 : 183 générées et 7 écrites à la main ; 115 exclues | Portées cochées sur le consommateur OAuth ; déclencheur `events` |
 | [`miro`](connectors/miro/) | 8 services (généré ; non recopiée) | Jeton en `Bearer`, ou OAuth 2.0 par code sans PKCE | 80 : 72 générées et 8 écrites à la main ; 125 exclues | Webhooks retirés par Miro ; déclencheur `boards_polled` |
 | [`smartsheet`](connectors/smartsheet/) | 12 services (généré ; non recopiée) | Jeton en `Bearer`, ou OAuth 2.0 par code sans PKCE ; région `us`, `eu` ou `au` | 169 : 167 générées et 2 écrites à la main ; 22 exclues | Offre Business ou Enterprise ; déclencheur `row_changes` |
+| [`kizeo_forms`](connectors/kizeo_forms/) | 6 services (généré d'après une description écrite par Lyxal, `specs/kizeo_forms/`) | Jeton posé tel quel dans `Authorization` | 50 : 48 générées et 2 écrites à la main ; 1 exclue | Refus rendus dans un `200` sur 6 écritures ; déclencheur `form_data_polled` |
+| [`yuman`](connectors/yuman/) | 8 services (généré ; non recopiée) | Clé en `Bearer` | 152 : 151 générées et 1 écrite à la main | Recherches en POST lues comme des lectures ; déclencheur `workorders_polled` |
+| [`synchroteam`](connectors/synchroteam/) | 15 services (généré d'après une description écrite par Lyxal, `specs/synchroteam/`) | Domaine et clé d'API en `Basic` | 107 : 106 générées et 1 écrite à la main | Une seule opération pour créer ou modifier (`*_upsert`) ; déclencheur `jobs_polled` |
+| [`dashdoc`](connectors/dashdoc/) | 8 services (généré ; non recopiée) | Jeton sous le gabarit `Token {token}` ; environnement `api` ou `sandbox` | 169 ; 7 exclues | Module payant ; déclencheur `events` |
+| [`mapotempo`](connectors/mapotempo/) | 7 services (généré depuis Swagger 2.0 ; non recopiée) | Clé personnelle posée telle quelle dans `Authorization` | 182 ; 29 exclues | Corps JSON à la place des formulaires décrits ; `ref:<référence>` à la place d'un identifiant ; aucun déclencheur |
+| [`samsara`](connectors/samsara/) | 9 services (généré ; non recopiée) | Jeton en `Bearer`, ou OAuth 2.0 par code sans PKCE ; région `eu` ou `ca` | 268 : 265 générées et 3 écrites à la main ; 184 exclues | Versions stables seulement ; déclencheurs `routes_polled` et `form_submissions_polled` |
 | [`webhook`](connectors/webhook/) | aucun | aucune (réception seule) | aucune | Webhook entrant générique : déclencheurs `received` (HMAC-SHA256 horodaté) et `received_token` (jeton partagé) ; point d'arrivée de l'organisation, sans connexion |
 
 Déclencheurs de webhooks (§14) : `slack` → `events` (webhook d'application, signature `v0`,
@@ -1682,6 +1692,7 @@ génération, `X-Mollie-Signature`, préfixe `sha256=`) ; `square` → `events` 
 `/events`, `x-xero-signature` en Base64, type `/eventCategory`) ; `myunisoft` → `events` (webhook saisi, tableau à
 la racine, en-tête `signature`, HMAC-SHA256 du corps suivi de l'en-tête `date` en millisecondes, type `/name`) ; `jira` → `events` (webhook saisi,
 `X-Hub-Signature`, préfixe `sha256=`, identifiant `X-Atlassian-Webhook-Identifier`, type `/webhookEvent`) ;
+`dashdoc` → `events` (webhook saisi, jeton comparé dans `Authorization`) ;
 `bitbucket` → `events` (webhook saisi, `X-Hub-Signature`, préfixe `sha256=`, identifiant `X-Request-UUID`, type
 `X-Event-Key`) ; `gitlab` → `events` (webhook saisi, « Standard Webhooks », secret `whsec_…`, GitLab 19.1) et
 `events_token` (jeton `X-Gitlab-Token` comparé, `shared_token`, pour les sites plus anciens).
@@ -1711,7 +1722,11 @@ curseur = plus grand `paid_at`) ; `stancer` → `payments_polled` (paiements cr�
 modification, filtre `jql` facultatif) ; `confluence` → `pages_polled` (pages triées par date de modification, lues
 jusqu'au curseur) ; `gitlab` → `issues_polled` et `merge_requests_polled` (un projet, `updated_after`, curseur = plus
 grand `updated_at`) ; `miro` → `boards_polled` (tableaux d'une équipe, lus jusqu'au curseur) ; `smartsheet` →
-`row_changes` (une feuille, `rowsModifiedSince`, curseur = plus grand `modifiedAt`).
+`row_changes` (une feuille, `rowsModifiedSince`, curseur = plus grand `modifiedAt`) ; `kizeo_forms` →
+`form_data_polled` (saisies d'un formulaire triées par date de modification, relues depuis la veille du curseur) ;
+`yuman` → `workorders_polled` et `synchroteam` → `jobs_polled` (interventions, filtre au jour, relues depuis la veille du
+curseur jusqu'à lui) ; `samsara` → `routes_polled` et `form_submissions_polled` (curseur du fournisseur ou date de
+début).
 
 La complétion de ces connecteurs (services complets) et les nouveaux connecteurs viennent des
 lots suivants (`ROADMAP.md`).
