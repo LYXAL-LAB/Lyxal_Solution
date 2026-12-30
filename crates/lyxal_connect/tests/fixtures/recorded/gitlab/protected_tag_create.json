@@ -1,0 +1,59 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "config": {
+    "base_url": "https://gitlab.example"
+  },
+  "input": {
+    "id": "exemple",
+    "name": "release-1-0"
+  },
+  "request": {
+    "method": "POST",
+    "path": "/api/v4/projects/exemple/protected_tags",
+    "query": {},
+    "body_json": {
+      "name": "release-1-0"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 201,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "name": "release-1-0",
+      "create_access_levels": [
+        {
+          "id": 1,
+          "access_level": 40,
+          "access_level_description": "Maintainers",
+          "deploy_key_id": 1,
+          "user_id": 1,
+          "group_id": 1,
+          "member_role_id": 42,
+          "member_role_name": "Lead Developer"
+        }
+      ]
+    }
+  },
+  "output": {
+    "name": "release-1-0",
+    "create_access_levels": [
+      {
+        "id": 1,
+        "access_level": 40,
+        "access_level_description": "Maintainers",
+        "deploy_key_id": 1,
+        "user_id": 1,
+        "group_id": 1,
+        "member_role_id": 42,
+        "member_role_name": "Lead Developer"
+      }
+    ]
+  }
+}

@@ -1,0 +1,1298 @@
+{
+  "operations": [
+    {
+      "id": "attachment_version_get",
+      "effect": "read",
+      "scopes": [
+        "read:attachment:confluence"
+      ],
+      "labels": {
+        "fr": "Lire une version d'une pièce jointe",
+        "en": "Get version details for attachment version"
+      },
+      "input": {
+        "fields": {
+          "attachment_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^(att)?[0-9]{1,32}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "version_number": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "wiki",
+          "api",
+          "v2",
+          "attachments",
+          "input.attachment_id",
+          "versions",
+          "input.version_number"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "blog_post_version_get",
+      "effect": "read",
+      "scopes": [
+        "read:page:confluence"
+      ],
+      "labels": {
+        "fr": "Lire une version d'un article de blog",
+        "en": "Get version details for blog post version"
+      },
+      "input": {
+        "fields": {
+          "blogpost_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "version_number": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "wiki",
+          "api",
+          "v2",
+          "blogposts",
+          "input.blogpost_id",
+          "versions",
+          "input.version_number"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "blog_post_like_count_get",
+      "effect": "read",
+      "scopes": [
+        "read:page:confluence"
+      ],
+      "labels": {
+        "fr": "Lire le nombre de mentions J'aime d'un article de blog",
+        "en": "Get like count for blog post"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "wiki",
+          "api",
+          "v2",
+          "blogposts",
+          "input.id",
+          "likes",
+          "count"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "footer_comment_like_count_get",
+      "effect": "read",
+      "scopes": [
+        "read:comment:confluence"
+      ],
+      "labels": {
+        "fr": "Lire le nombre de mentions J'aime d'un commentaire de bas de page",
+        "en": "Get like count for footer comment"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "wiki",
+          "api",
+          "v2",
+          "footer-comments",
+          "input.id",
+          "likes",
+          "count"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "footer_comment_version_get",
+      "effect": "read",
+      "scopes": [
+        "read:comment:confluence"
+      ],
+      "labels": {
+        "fr": "Lire une version d'un commentaire de bas de page",
+        "en": "Get version details for footer comment version"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "version_number": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "wiki",
+          "api",
+          "v2",
+          "footer-comments",
+          "input.id",
+          "versions",
+          "input.version_number"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "inline_comment_like_count_get",
+      "effect": "read",
+      "scopes": [
+        "read:comment:confluence"
+      ],
+      "labels": {
+        "fr": "Lire le nombre de mentions J'aime d'un commentaire dans le texte",
+        "en": "Get like count for inline comment"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "wiki",
+          "api",
+          "v2",
+          "inline-comments",
+          "input.id",
+          "likes",
+          "count"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "inline_comment_version_get",
+      "effect": "read",
+      "scopes": [
+        "read:comment:confluence"
+      ],
+      "labels": {
+        "fr": "Lire une version d'un commentaire dans le texte",
+        "en": "Get version details for inline comment version"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "version_number": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "wiki",
+          "api",
+          "v2",
+          "inline-comments",
+          "input.id",
+          "versions",
+          "input.version_number"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "page_like_count_get",
+      "effect": "read",
+      "scopes": [
+        "read:page:confluence"
+      ],
+      "labels": {
+        "fr": "Lire le nombre de mentions J'aime d'une page",
+        "en": "Get like count for page"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "wiki",
+          "api",
+          "v2",
+          "pages",
+          "input.id",
+          "likes",
+          "count"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "page_version_get",
+      "effect": "read",
+      "scopes": [
+        "read:page:confluence"
+      ],
+      "labels": {
+        "fr": "Lire une version d'une page",
+        "en": "Get version details for page version"
+      },
+      "input": {
+        "fields": {
+          "page_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "version_number": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "wiki",
+          "api",
+          "v2",
+          "pages",
+          "input.page_id",
+          "versions",
+          "input.version_number"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "viewer_count_get",
+      "effect": "read",
+      "scopes": [
+        "read:confluence-content.summary"
+      ],
+      "labels": {
+        "fr": "Compter les personnes qui ont vu un contenu",
+        "en": "Get viewers"
+      },
+      "input": {
+        "fields": {
+          "content_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "from_date": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "wiki",
+          "rest",
+          "api",
+          "analytics",
+          "content",
+          "input.content_id",
+          "viewers"
+        ],
+        "query": {
+          "fromDate": "input.from_date"
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "view_count_get",
+      "effect": "read",
+      "scopes": [
+        "read:confluence-content.summary"
+      ],
+      "labels": {
+        "fr": "Compter les vues d'un contenu",
+        "en": "Get views"
+      },
+      "input": {
+        "fields": {
+          "content_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "from_date": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "wiki",
+          "rest",
+          "api",
+          "analytics",
+          "content",
+          "input.content_id",
+          "views"
+        ],
+        "query": {
+          "fromDate": "input.from_date"
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "attachment_version_list",
+      "effect": "read",
+      "scopes": [
+        "read:attachment:confluence"
+      ],
+      "labels": {
+        "fr": "Lister les versions d'une pièce jointe",
+        "en": "Get attachment versions"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "(att)?[0-9]+"
+                }
+              }
+            ],
+            "required": true
+          },
+          "cursor": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 250
+                }
+              }
+            ]
+          },
+          "sort": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "modified-date",
+                    "-modified-date"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "wiki",
+          "api",
+          "v2",
+          "attachments",
+          "input.id",
+          "versions"
+        ],
+        "query": {
+          "cursor": "input.cursor",
+          "limit": "input.limit",
+          "sort": "input.sort"
+        }
+      },
+      "pagination": {
+        "style": "cursor_param",
+        "param": "cursor",
+        "next": "/_links/next"
+      },
+      "max_pages": 50,
+      "functions": {
+        "response": true
+      }
+    },
+    {
+      "id": "blog_post_like_user_list",
+      "effect": "read",
+      "scopes": [
+        "read:page:confluence"
+      ],
+      "labels": {
+        "fr": "Lister les personnes qui aiment un article de blog",
+        "en": "Get account IDs of likes for blog post"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "cursor": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 0,
+                  "max_value": 250
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "wiki",
+          "api",
+          "v2",
+          "blogposts",
+          "input.id",
+          "likes",
+          "users"
+        ],
+        "query": {
+          "cursor": "input.cursor",
+          "limit": "input.limit"
+        }
+      },
+      "pagination": {
+        "style": "cursor_param",
+        "param": "cursor",
+        "next": "/_links/next"
+      },
+      "max_pages": 50,
+      "functions": {
+        "response": true
+      }
+    },
+    {
+      "id": "blog_post_version_list",
+      "effect": "read",
+      "scopes": [
+        "read:page:confluence"
+      ],
+      "labels": {
+        "fr": "Lister les versions d'un article de blog",
+        "en": "Get blog post versions"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "body_format": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "storage",
+                    "atlas_doc_format"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "cursor": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 250
+                }
+              }
+            ]
+          },
+          "sort": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "modified-date",
+                    "-modified-date"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "wiki",
+          "api",
+          "v2",
+          "blogposts",
+          "input.id",
+          "versions"
+        ],
+        "query": {
+          "body-format": "input.body_format",
+          "cursor": "input.cursor",
+          "limit": "input.limit",
+          "sort": "input.sort"
+        }
+      },
+      "pagination": {
+        "style": "cursor_param",
+        "param": "cursor",
+        "next": "/_links/next"
+      },
+      "max_pages": 50,
+      "functions": {
+        "response": true
+      }
+    },
+    {
+      "id": "footer_comment_like_user_list",
+      "effect": "read",
+      "scopes": [
+        "read:comment:confluence"
+      ],
+      "labels": {
+        "fr": "Lister les personnes qui aiment un commentaire de bas de page",
+        "en": "Get account IDs of likes for footer comment"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "cursor": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 0,
+                  "max_value": 250
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "wiki",
+          "api",
+          "v2",
+          "footer-comments",
+          "input.id",
+          "likes",
+          "users"
+        ],
+        "query": {
+          "cursor": "input.cursor",
+          "limit": "input.limit"
+        }
+      },
+      "pagination": {
+        "style": "cursor_param",
+        "param": "cursor",
+        "next": "/_links/next"
+      },
+      "max_pages": 50,
+      "functions": {
+        "response": true
+      }
+    },
+    {
+      "id": "footer_comment_version_list",
+      "effect": "read",
+      "scopes": [
+        "read:comment:confluence"
+      ],
+      "labels": {
+        "fr": "Lister les versions d'un commentaire de bas de page",
+        "en": "Get footer comment versions"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "body_format": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "storage",
+                    "atlas_doc_format"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "cursor": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 250
+                }
+              }
+            ]
+          },
+          "sort": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "modified-date",
+                    "-modified-date"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "wiki",
+          "api",
+          "v2",
+          "footer-comments",
+          "input.id",
+          "versions"
+        ],
+        "query": {
+          "body-format": "input.body_format",
+          "cursor": "input.cursor",
+          "limit": "input.limit",
+          "sort": "input.sort"
+        }
+      },
+      "pagination": {
+        "style": "cursor_param",
+        "param": "cursor",
+        "next": "/_links/next"
+      },
+      "max_pages": 50,
+      "functions": {
+        "response": true
+      }
+    },
+    {
+      "id": "inline_comment_like_user_list",
+      "effect": "read",
+      "scopes": [
+        "read:comment:confluence"
+      ],
+      "labels": {
+        "fr": "Lister les personnes qui aiment un commentaire dans le texte",
+        "en": "Get account IDs of likes for inline comment"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "cursor": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 0,
+                  "max_value": 250
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "wiki",
+          "api",
+          "v2",
+          "inline-comments",
+          "input.id",
+          "likes",
+          "users"
+        ],
+        "query": {
+          "cursor": "input.cursor",
+          "limit": "input.limit"
+        }
+      },
+      "pagination": {
+        "style": "cursor_param",
+        "param": "cursor",
+        "next": "/_links/next"
+      },
+      "max_pages": 50,
+      "functions": {
+        "response": true
+      }
+    },
+    {
+      "id": "inline_comment_version_list",
+      "effect": "read",
+      "scopes": [
+        "read:comment:confluence"
+      ],
+      "labels": {
+        "fr": "Lister les versions d'un commentaire dans le texte",
+        "en": "Get inline comment versions"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "body_format": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "storage",
+                    "atlas_doc_format"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "cursor": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 250
+                }
+              }
+            ]
+          },
+          "sort": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "modified-date",
+                    "-modified-date"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "wiki",
+          "api",
+          "v2",
+          "inline-comments",
+          "input.id",
+          "versions"
+        ],
+        "query": {
+          "body-format": "input.body_format",
+          "cursor": "input.cursor",
+          "limit": "input.limit",
+          "sort": "input.sort"
+        }
+      },
+      "pagination": {
+        "style": "cursor_param",
+        "param": "cursor",
+        "next": "/_links/next"
+      },
+      "max_pages": 50,
+      "functions": {
+        "response": true
+      }
+    },
+    {
+      "id": "page_like_user_list",
+      "effect": "read",
+      "scopes": [
+        "read:page:confluence"
+      ],
+      "labels": {
+        "fr": "Lister les personnes qui aiment une page",
+        "en": "Get account IDs of likes for page"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "cursor": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 0,
+                  "max_value": 250
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "wiki",
+          "api",
+          "v2",
+          "pages",
+          "input.id",
+          "likes",
+          "users"
+        ],
+        "query": {
+          "cursor": "input.cursor",
+          "limit": "input.limit"
+        }
+      },
+      "pagination": {
+        "style": "cursor_param",
+        "param": "cursor",
+        "next": "/_links/next"
+      },
+      "max_pages": 50,
+      "functions": {
+        "response": true
+      }
+    },
+    {
+      "id": "page_version_list",
+      "effect": "read",
+      "scopes": [
+        "read:page:confluence"
+      ],
+      "labels": {
+        "fr": "Lister les versions d'une page",
+        "en": "Get page versions"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "body_format": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "storage",
+                    "atlas_doc_format"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "cursor": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 250
+                }
+              }
+            ]
+          },
+          "sort": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "modified-date",
+                    "-modified-date"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "wiki",
+          "api",
+          "v2",
+          "pages",
+          "input.id",
+          "versions"
+        ],
+        "query": {
+          "body-format": "input.body_format",
+          "cursor": "input.cursor",
+          "limit": "input.limit",
+          "sort": "input.sort"
+        }
+      },
+      "pagination": {
+        "style": "cursor_param",
+        "param": "cursor",
+        "next": "/_links/next"
+      },
+      "max_pages": 50,
+      "functions": {
+        "response": true
+      }
+    }
+  ]
+}

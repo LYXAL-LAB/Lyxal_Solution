@@ -1,0 +1,1359 @@
+{
+  "operations": [
+    {
+      "id": "attachment_get",
+      "effect": "read",
+      "scopes": [
+        "read:attachment:confluence"
+      ],
+      "labels": {
+        "fr": "Lire une pièce jointe",
+        "en": "Get attachment by id"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "(att)?[0-9]+"
+                }
+              }
+            ],
+            "required": true
+          },
+          "version": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "include_labels": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "include_properties": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "include_operations": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "include_versions": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "include_version": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "include_collaborators": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "wiki",
+          "api",
+          "v2",
+          "attachments",
+          "input.id"
+        ],
+        "query": {
+          "version": "input.version",
+          "include-labels": "input.include_labels",
+          "include-properties": "input.include_properties",
+          "include-operations": "input.include_operations",
+          "include-versions": "input.include_versions",
+          "include-version": "input.include_version",
+          "include-collaborators": "input.include_collaborators"
+        }
+      },
+      "output": {
+        "redact": [
+          "downloadLink"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "attachment_delete",
+      "effect": "write",
+      "scopes": [
+        "delete:attachment:confluence"
+      ],
+      "labels": {
+        "fr": "Supprimer une pièce jointe",
+        "en": "Delete attachment"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "purge": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "wiki",
+          "api",
+          "v2",
+          "attachments",
+          "input.id"
+        ],
+        "query": {
+          "purge": "input.purge"
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "attachment_thumbnail_download",
+      "effect": "read",
+      "scopes": [
+        "read:attachment:confluence"
+      ],
+      "labels": {
+        "fr": "Télécharger la vignette d'une pièce jointe",
+        "en": "Download attachment thumbnail by id"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "(att)?[0-9]+"
+                }
+              }
+            ],
+            "required": true
+          },
+          "version": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "height": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "width": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "wiki",
+          "api",
+          "v2",
+          "attachments",
+          "input.id",
+          "thumbnail",
+          "download"
+        ],
+        "query": {
+          "version": "input.version",
+          "height": "input.height",
+          "width": "input.width"
+        },
+        "redirect": {
+          "suffixes": [
+            "api.media.atlassian.com"
+          ]
+        }
+      },
+      "output": {
+        "format": "binary"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "attachment_update",
+      "effect": "write",
+      "scopes": [
+        "write:confluence-file",
+        "write:confluence-props"
+      ],
+      "labels": {
+        "fr": "Modifier le nom, le type ou l'emplacement d'une pièce jointe",
+        "en": "Update attachment properties"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "attachment_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "container": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "max_serialized_length",
+                "options": {
+                  "max_length": 65536
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "extensions": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "max_serialized_length",
+                "options": {
+                  "max_length": 65536
+                }
+              }
+            ]
+          },
+          "body_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "metadata": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "mediaType": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ]
+          },
+          "status": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "title": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "type": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "version": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "_expandable": {
+                        "pipeline": [
+                          {
+                            "rule": "is_object"
+                          },
+                          {
+                            "rule": "max_serialized_length",
+                            "options": {
+                              "max_length": 65536
+                            }
+                          }
+                        ]
+                      },
+                      "_links": {
+                        "pipeline": [
+                          {
+                            "rule": "is_object"
+                          },
+                          {
+                            "rule": "max_serialized_length",
+                            "options": {
+                              "max_length": 65536
+                            }
+                          }
+                        ]
+                      },
+                      "by": {
+                        "pipeline": [
+                          {
+                            "rule": "is_object"
+                          },
+                          {
+                            "rule": "max_serialized_length",
+                            "options": {
+                              "max_length": 65536
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "collaborators": {
+                        "pipeline": [
+                          {
+                            "rule": "is_object"
+                          },
+                          {
+                            "rule": "max_serialized_length",
+                            "options": {
+                              "max_length": 65536
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "confRev": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "content": {
+                        "pipeline": [
+                          {
+                            "rule": "is_object"
+                          },
+                          {
+                            "rule": "max_serialized_length",
+                            "options": {
+                              "max_length": 65536
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "contentTypeModified": {
+                        "pipeline": [
+                          {
+                            "rule": "boolean"
+                          }
+                        ]
+                      },
+                      "friendlyWhen": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "message": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "minorEdit": {
+                        "pipeline": [
+                          {
+                            "rule": "boolean"
+                          }
+                        ],
+                        "required": true
+                      },
+                      "number": {
+                        "pipeline": [
+                          {
+                            "rule": "integer"
+                          }
+                        ],
+                        "required": true
+                      },
+                      "syncRev": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "syncRevSource": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "when": {
+                        "pipeline": [
+                          {
+                            "rule": "iso8601",
+                            "options": {
+                              "allow_fractional_seconds": true
+                            }
+                          }
+                        ],
+                        "required": true,
+                        "nullable": true
+                      }
+                    },
+                    "unknown_keys": "keep"
+                  }
+                }
+              }
+            ],
+            "required": true,
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PUT",
+        "path": [
+          "wiki",
+          "rest",
+          "api",
+          "content",
+          "input.id",
+          "child",
+          "attachment",
+          "input.attachment_id"
+        ],
+        "body": {
+          "json": {
+            "container": "input.container",
+            "extensions": "input.extensions",
+            "id": "input.body_id",
+            "metadata": "input.metadata",
+            "status": "input.status",
+            "title": "input.title",
+            "type": "input.type",
+            "version": "input.version"
+          }
+        }
+      },
+      "output": {
+        "redact": [
+          "mediaToken",
+          "token"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "attachment_download",
+      "effect": "read",
+      "scopes": [
+        "readonly:content.attachment:confluence"
+      ],
+      "labels": {
+        "fr": "Télécharger une pièce jointe",
+        "en": "Get URI to download attachment"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "attachment_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "version": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "status": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "wiki",
+          "rest",
+          "api",
+          "content",
+          "input.id",
+          "child",
+          "attachment",
+          "input.attachment_id",
+          "download"
+        ],
+        "query": {
+          "version": "input.version",
+          "status": "input.status"
+        },
+        "redirect": {
+          "suffixes": [
+            "api.media.atlassian.com"
+          ]
+        }
+      },
+      "output": {
+        "format": "binary"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "attachment_list",
+      "effect": "read",
+      "scopes": [
+        "read:attachment:confluence"
+      ],
+      "labels": {
+        "fr": "Lister les pièces jointes",
+        "en": "Get attachments"
+      },
+      "input": {
+        "fields": {
+          "sort": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "created-date",
+                    "-created-date",
+                    "modified-date",
+                    "-modified-date"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "cursor": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "status": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "enum",
+                      "options": {
+                        "allowed": [
+                          "current",
+                          "archived",
+                          "trashed"
+                        ],
+                        "case_sensitive": true
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "media_type": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "filename": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 250
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "wiki",
+          "api",
+          "v2",
+          "attachments"
+        ],
+        "query": {
+          "sort": "input.sort",
+          "cursor": "input.cursor",
+          "status": "input.status",
+          "mediaType": "input.media_type",
+          "filename": "input.filename",
+          "limit": "input.limit"
+        }
+      },
+      "pagination": {
+        "style": "cursor_param",
+        "param": "cursor",
+        "next": "/_links/next"
+      },
+      "max_pages": 50,
+      "functions": {
+        "response": true
+      },
+      "output": {
+        "redact": [
+          "downloadLink"
+        ]
+      }
+    },
+    {
+      "id": "blog_post_attachment_list",
+      "effect": "read",
+      "scopes": [
+        "read:attachment:confluence"
+      ],
+      "labels": {
+        "fr": "Lister les pièces jointes d'un article de blog",
+        "en": "Get attachments for blog post"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "sort": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "created-date",
+                    "-created-date",
+                    "modified-date",
+                    "-modified-date"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "cursor": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "status": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "enum",
+                      "options": {
+                        "allowed": [
+                          "current",
+                          "archived",
+                          "trashed"
+                        ],
+                        "case_sensitive": true
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "media_type": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "filename": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 250
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "wiki",
+          "api",
+          "v2",
+          "blogposts",
+          "input.id",
+          "attachments"
+        ],
+        "query": {
+          "sort": "input.sort",
+          "cursor": "input.cursor",
+          "status": "input.status",
+          "mediaType": "input.media_type",
+          "filename": "input.filename",
+          "limit": "input.limit"
+        }
+      },
+      "pagination": {
+        "style": "cursor_param",
+        "param": "cursor",
+        "next": "/_links/next"
+      },
+      "max_pages": 50,
+      "functions": {
+        "response": true
+      },
+      "output": {
+        "redact": [
+          "downloadLink"
+        ]
+      }
+    },
+    {
+      "id": "label_attachment_list",
+      "effect": "read",
+      "scopes": [
+        "read:attachment:confluence"
+      ],
+      "labels": {
+        "fr": "Lister les pièces jointes d'une étiquette",
+        "en": "Get attachments for label"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "sort": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "created-date",
+                    "-created-date",
+                    "modified-date",
+                    "-modified-date"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "cursor": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 250
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "wiki",
+          "api",
+          "v2",
+          "labels",
+          "input.id",
+          "attachments"
+        ],
+        "query": {
+          "sort": "input.sort",
+          "cursor": "input.cursor",
+          "limit": "input.limit"
+        }
+      },
+      "pagination": {
+        "style": "cursor_param",
+        "param": "cursor",
+        "next": "/_links/next"
+      },
+      "max_pages": 50,
+      "functions": {
+        "response": true
+      },
+      "output": {
+        "redact": [
+          "downloadLink"
+        ]
+      }
+    },
+    {
+      "id": "page_attachment_list",
+      "effect": "read",
+      "scopes": [
+        "read:attachment:confluence"
+      ],
+      "labels": {
+        "fr": "Lister les pièces jointes d'une page",
+        "en": "Get attachments for page"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "sort": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "created-date",
+                    "-created-date",
+                    "modified-date",
+                    "-modified-date"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "cursor": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "status": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "enum",
+                      "options": {
+                        "allowed": [
+                          "current",
+                          "archived",
+                          "trashed"
+                        ],
+                        "case_sensitive": true
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "media_type": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "filename": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 250
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "wiki",
+          "api",
+          "v2",
+          "pages",
+          "input.id",
+          "attachments"
+        ],
+        "query": {
+          "sort": "input.sort",
+          "cursor": "input.cursor",
+          "status": "input.status",
+          "mediaType": "input.media_type",
+          "filename": "input.filename",
+          "limit": "input.limit"
+        }
+      },
+      "pagination": {
+        "style": "cursor_param",
+        "param": "cursor",
+        "next": "/_links/next"
+      },
+      "max_pages": 50,
+      "functions": {
+        "response": true
+      },
+      "output": {
+        "redact": [
+          "downloadLink"
+        ]
+      }
+    },
+    {
+      "id": "attachment_upload",
+      "effect": "write",
+      "scopes": [
+        "write:confluence-file"
+      ],
+      "labels": {
+        "fr": "Joindre un fichier à une page (nouvelle version si le nom existe)",
+        "en": "Attach a file to a page (new version if the name exists)"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 64
+                }
+              }
+            ],
+            "required": true
+          },
+          "filename": {
+            "pipeline": [
+              {
+                "rule": "filename",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 255
+                }
+              }
+            ],
+            "required": true
+          },
+          "content_type": {
+            "pipeline": [
+              {
+                "rule": "mime_type"
+              }
+            ],
+            "required": true
+          },
+          "content_base64": {
+            "pipeline": [
+              {
+                "rule": "max_length",
+                "options": {
+                  "max_length": 4000000
+                }
+              },
+              {
+                "rule": "base64",
+                "options": {
+                  "require_padding": false,
+                  "url_safe": false
+                }
+              }
+            ],
+            "required": true
+          },
+          "comment": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 1000
+                }
+              }
+            ]
+          },
+          "minor_edit": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "true",
+                    "false"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PUT",
+        "path": [
+          "wiki",
+          "rest",
+          "api",
+          "content",
+          "input.id",
+          "child",
+          "attachment"
+        ],
+        "headers": {
+          "x-atlassian-token": "nocheck"
+        },
+        "body": {
+          "encoder": "multipart_form_data",
+          "value": {
+            "fields": {
+              "minorEdit": "input.minor_edit",
+              "comment": "input.comment"
+            },
+            "file": {
+              "field": "file",
+              "filename": "input.filename",
+              "content_type": "input.content_type",
+              "content_base64": "input.content_base64"
+            }
+          }
+        }
+      },
+      "output": {
+        "redact": [
+          "mediaToken",
+          "token"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    }
+  ]
+}

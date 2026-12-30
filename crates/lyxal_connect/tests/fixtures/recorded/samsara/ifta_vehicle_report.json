@@ -1,0 +1,75 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "config": {
+    "region": "eu"
+  },
+  "input": {
+    "year": 2015
+  },
+  "request": {
+    "method": "GET",
+    "path": "/fleet/reports/ifta/vehicle",
+    "query": {
+      "year": "2015"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": {
+        "month": "January",
+        "quarter": "Q4",
+        "troubleshooting": {
+          "noPurchasesFound": true,
+          "unassignedFuelTypePurchases": 200,
+          "unassignedFuelTypeVehicles": 2500,
+          "unassignedVehiclePurchases": 2500
+        },
+        "vehicleReports": [
+          {
+            "jurisdictions": [],
+            "vehicle": {}
+          }
+        ],
+        "year": 2021
+      },
+      "pagination": {
+        "endCursor": "MjkY",
+        "hasNextPage": true
+      }
+    }
+  },
+  "output": {
+    "data": {
+      "month": "January",
+      "quarter": "Q4",
+      "troubleshooting": {
+        "noPurchasesFound": true,
+        "unassignedFuelTypePurchases": 200,
+        "unassignedFuelTypeVehicles": 2500,
+        "unassignedVehiclePurchases": 2500
+      },
+      "vehicleReports": [
+        {
+          "jurisdictions": [],
+          "vehicle": {}
+        }
+      ],
+      "year": 2021
+    },
+    "pagination": {
+      "endCursor": "MjkY",
+      "hasNextPage": true
+    }
+  },
+  "next": {
+    "after": "MjkY"
+  }
+}

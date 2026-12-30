@@ -1,0 +1,51 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "config": {
+    "environment": "production"
+  },
+  "input": {
+    "uid_in": "1004fcf8-9136-11eb-aa8d-0242ac110006,a05b7bfa-71e8-11eb-b223-0242ac110007",
+    "remote_id_in": "seg_1234567,seg_7654321",
+    "carrier": {
+      "pk": 23498,
+      "carrier_contacts": [
+        "contact-exemple"
+      ]
+    },
+    "price": 250.0
+  },
+  "request": {
+    "method": "POST",
+    "path": "/api/v4/segments/charter/",
+    "query": {
+      "uid__in": "1004fcf8-9136-11eb-aa8d-0242ac110006,a05b7bfa-71e8-11eb-b223-0242ac110007",
+      "remote_id__in": "seg_1234567,seg_7654321"
+    },
+    "body_json": {
+      "carrier": {
+        "pk": 23498,
+        "carrier_contacts": [
+          "contact-exemple"
+        ]
+      },
+      "price": 250.0
+    },
+    "headers": {
+      "authorization": "Token jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 201,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "child_transport": "3545c058-392d-11eb-90c5-0242ac140006"
+    }
+  },
+  "output": {
+    "child_transport": "3545c058-392d-11eb-90c5-0242ac140006"
+  }
+}

@@ -1,0 +1,46 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "config": {
+    "base_url": "https://gitlab.example"
+  },
+  "input": {},
+  "request": {
+    "method": "GET",
+    "path": "/api/v4/version",
+    "query": {},
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "version": "15.2-pre",
+      "revision": "c401a659d0c",
+      "kas": {
+        "enabled": false,
+        "externalUrl": "grpc://gitlab.example.com:8150",
+        "externalK8sProxyUrl": "https://gitlab.example.com:8150/k8s-proxy",
+        "version": "15.0.0"
+      },
+      "enterprise": false,
+      "plan": "ultimate"
+    }
+  },
+  "output": {
+    "version": "15.2-pre",
+    "revision": "c401a659d0c",
+    "kas": {
+      "enabled": false,
+      "externalUrl": "grpc://gitlab.example.com:8150",
+      "externalK8sProxyUrl": "https://gitlab.example.com:8150/k8s-proxy",
+      "version": "15.0.0"
+    },
+    "enterprise": false,
+    "plan": "ultimate"
+  }
+}

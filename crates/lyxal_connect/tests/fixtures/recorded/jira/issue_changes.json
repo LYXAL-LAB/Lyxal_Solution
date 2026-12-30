@@ -1,0 +1,86 @@
+{
+  "connection": "oauth",
+  "scopes": [
+    "read:jira-work"
+  ],
+  "config": {
+    "cloud_id": "0b2a4c1e-0000-4000-8000-000000000001"
+  },
+  "input": {
+    "cursor": "2026-01-15T10:00:00.000Z",
+    "jql": "project = DEVIS"
+  },
+  "request": {
+    "method": "POST",
+    "path": "/ex/jira/0b2a4c1e-0000-4000-8000-000000000001/rest/api/3/search/jql",
+    "query": {},
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    },
+    "json": {
+      "jql": "updated >= 1768471200000 AND (project = DEVIS) ORDER BY updated ASC",
+      "maxResults": 100,
+      "fields": [
+        "summary",
+        "status",
+        "issuetype",
+        "project",
+        "created",
+        "updated"
+      ]
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "issues": [
+        {
+          "id": "10001",
+          "key": "DEVIS-1",
+          "fields": {
+            "summary": "Chiffrage de la toiture",
+            "status": {
+              "name": "À faire"
+            },
+            "issuetype": {
+              "name": "Tâche"
+            },
+            "project": {
+              "key": "DEVIS"
+            },
+            "created": "2026-01-10T09:00:00.000+0100",
+            "updated": "2026-01-15T11:00:00.250+0100"
+          }
+        }
+      ],
+      "nextPageToken": "suite"
+    }
+  },
+  "output": {
+    "items": [
+      {
+        "key": "10001|2026-01-15T10:00:00.250Z",
+        "at": "2026-01-15T10:00:00.250Z",
+        "type": "issue.updated",
+        "data": {
+          "id": "10001",
+          "key": "DEVIS-1",
+          "summary": "Chiffrage de la toiture",
+          "status": "À faire",
+          "issue_type": "Tâche",
+          "project": "DEVIS",
+          "created_at": "2026-01-10T08:00:00.000Z",
+          "updated_at": "2026-01-15T10:00:00.250Z"
+        }
+      }
+    ]
+  },
+  "next": {
+    "token": "suite",
+    "top": "2026-01-15T10:00:00.250Z",
+    "count": 1
+  }
+}

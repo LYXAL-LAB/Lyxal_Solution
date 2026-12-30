@@ -1,54 +1,6 @@
 {
   "operations": [
     {
-      "id": "delegate_access_token_destroy",
-      "effect": "write",
-      "labels": {
-        "fr": "Détruire un jeton d'accès délégué",
-        "en": "Destroys a delegate access token"
-      },
-      "input": {
-        "fields": {
-          "access_token": {
-            "pipeline": [
-              {
-                "rule": "required_string",
-                "options": {
-                  "min_length": 1,
-                  "max_length": 4096
-                }
-              }
-            ],
-            "required": true
-          }
-        },
-        "unknown_keys": "reject"
-      },
-      "http": {
-        "method": "POST",
-        "path": [
-          "graphql.json"
-        ],
-        "body": {
-          "graphql": {
-            "query": "mutation DelegateAccessTokenDestroy($accessToken: String!) {\n  delegateAccessTokenDestroy(accessToken: $accessToken) {\n    shop { accountOwner { id } allProductCategoriesList { id } checkoutApiSupported contactEmail createdAt currencyCode customerAccounts description email enabledPresentmentCurrencies fulfillmentServices { id } ianaTimezone id marketingSmsConsentEnabledAtCheckout myshopifyDomain name navigationSettings { id } orderNumberFormatPrefix orderNumberFormatSuffix primaryDomain { id } richTextEditorUrl setupRequired shipsToCountries shopAddress { id } shopOwnerName shopPolicies { id } taxShipping taxesIncluded timezoneAbbreviation timezoneOffset timezoneOffsetMinutes transactionalSmsDisabled unitSystem updatedAt url weightUnit }\n    status\n    userErrors { code field message }\n  }\n}",
-            "variables": {
-              "accessToken": "input.access_token"
-            },
-            "operation_name": "DelegateAccessTokenDestroy"
-          }
-        }
-      },
-      "output": {
-        "pointer": "/data/delegateAccessTokenDestroy/shop",
-        "key": "shop"
-      },
-      "errors": {
-        "style": "graphql_errors",
-        "user_errors": "/data/delegateAccessTokenDestroy/userErrors"
-      }
-    },
-    {
       "id": "flow_trigger_receive",
       "effect": "write",
       "labels": {

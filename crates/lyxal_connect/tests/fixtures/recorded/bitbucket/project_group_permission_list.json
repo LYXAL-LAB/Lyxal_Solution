@@ -1,0 +1,95 @@
+{
+  "connection": "oauth",
+  "scopes": [
+    "project:admin"
+  ],
+  "input": {
+    "project_key": "exemple",
+    "workspace": "exemple"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/2.0/workspaces/exemple/projects/exemple/permissions-config/groups",
+    "query": {},
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "pagelen": 10,
+      "values": [
+        {
+          "type": "project_group_permission",
+          "group": {
+            "type": "group",
+            "name": "Administrators",
+            "slug": "administrators"
+          },
+          "permission": "admin",
+          "links": {
+            "self": {
+              "href": "https://api.bitbucket.org/2.0/workspaces/atlassian_tutorial/projects/PRJ/permissions-config/groups/557058:ba8948b2-49da-43a9-9e8b-e7249b8e324a"
+            }
+          }
+        },
+        {
+          "type": "project_group_permission",
+          "group": {
+            "type": "group",
+            "name": "Developers",
+            "slug": "developers"
+          },
+          "permission": "write",
+          "links": {
+            "self": {
+              "href": "https://api.bitbucket.org/2.0/workspaces/atlassian_tutorial/projects/PRJ/permissions-config/groups/557058:ba8948b2-49da-43a9-9e8b-e7249b8e324c"
+            }
+          }
+        }
+      ],
+      "page": 1,
+      "size": 2,
+      "next": "https://api.bitbucket.org/2.0/page-2"
+    }
+  },
+  "output": {
+    "groups": [
+      {
+        "type": "project_group_permission",
+        "group": {
+          "type": "group",
+          "name": "Administrators",
+          "slug": "administrators"
+        },
+        "permission": "admin",
+        "links": {
+          "self": {
+            "href": "https://api.bitbucket.org/2.0/workspaces/atlassian_tutorial/projects/PRJ/permissions-config/groups/557058:ba8948b2-49da-43a9-9e8b-e7249b8e324a"
+          }
+        }
+      },
+      {
+        "type": "project_group_permission",
+        "group": {
+          "type": "group",
+          "name": "Developers",
+          "slug": "developers"
+        },
+        "permission": "write",
+        "links": {
+          "self": {
+            "href": "https://api.bitbucket.org/2.0/workspaces/atlassian_tutorial/projects/PRJ/permissions-config/groups/557058:ba8948b2-49da-43a9-9e8b-e7249b8e324c"
+          }
+        }
+      }
+    ]
+  },
+  "next": {
+    "url": "https://api.bitbucket.org/2.0/page-2"
+  }
+}

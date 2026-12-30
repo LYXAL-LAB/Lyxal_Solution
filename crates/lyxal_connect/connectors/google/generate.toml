@@ -235,6 +235,9 @@ max_depth = 2
 # Valeur sans type déclaré (cellule de Sheets, ligne de BigQuery) : texte, nombre ou booléen ; une
 # taille sérialisée bornée n'admettrait que des objets et des listes (lot F6)
 untyped_values = true
+# Jeton d'un module complémentaire de Classroom et code d'inscription à un cours : un secret ne passe
+# jamais par une opération déclarée
+query_omitted = ["addOnToken", "classroom_course_student_create:enrollmentCode"]
 
 # Textes plus longs que la borne par défaut, longueurs documentées par Google (lot F6) : notes d'une
 # tâche, requête BigQuery (1 Mo), message de Chat (32 000 octets), textes de Classroom, message de
@@ -543,7 +546,6 @@ admin_user_alias_watch = "Suivre les changements des alias d'un utilisateur"
 admin_user_create_guest = "Créer un utilisateur invité"
 admin_user_delete = "Supprimer un utilisateur"
 admin_user_get = "Lire un utilisateur"
-admin_user_insert = "Créer un utilisateur"
 admin_user_list = "Lister les utilisateurs"
 admin_user_make_admin = "Nommer un utilisateur super-administrateur"
 admin_user_patch = "Modifier un utilisateur"
@@ -925,7 +927,6 @@ business_place_action_location_place_action_link_patch = "Modifier un lien d'act
 business_place_action_place_action_type_metadata_list = "Lister les types de liens d'action disponibles"
 business_verification_location_fetch_verification_options = "Lister les moyens de validation d'un établissement"
 business_verification_location_get_voice_of_merchant_state = "Lire l'état de gestion d'un établissement"
-business_verification_location_verification_complete = "Terminer une validation en attente"
 business_verification_location_verification_list = "Lister les validations d'un établissement"
 business_verification_location_verify = "Lancer la validation d'un établissement"
 calendar_acl_delete = "Supprimer une règle d'accès à un agenda"
@@ -1316,7 +1317,6 @@ gmail_user_setting_cse_identity_delete = "Supprimer une identité de chiffrement
 gmail_user_setting_cse_identity_get = "Lire une identité de chiffrement côté client"
 gmail_user_setting_cse_identity_list = "Lister les identités de chiffrement côté client"
 gmail_user_setting_cse_identity_patch = "Changer la paire de clés d'une identité de chiffrement côté client"
-gmail_user_setting_cse_keypair_create = "Déposer une paire de clés de chiffrement côté client"
 gmail_user_setting_cse_keypair_disable = "Désactiver une paire de clés de chiffrement côté client"
 gmail_user_setting_cse_keypair_enable = "Réactiver une paire de clés de chiffrement côté client"
 gmail_user_setting_cse_keypair_get = "Lire une paire de clés de chiffrement côté client"
@@ -1346,7 +1346,6 @@ gmail_user_setting_send_as_list = "Lister les adresses d'envoi"
 gmail_user_setting_send_as_patch = "Modifier une adresse d'envoi"
 gmail_user_setting_send_as_smime_info_delete = "Supprimer une configuration S/MIME d'une adresse d'envoi"
 gmail_user_setting_send_as_smime_info_get = "Lire une configuration S/MIME d'une adresse d'envoi"
-gmail_user_setting_send_as_smime_info_insert = "Déposer une configuration S/MIME d'une adresse d'envoi"
 gmail_user_setting_send_as_smime_info_list = "Lister les configurations S/MIME d'une adresse d'envoi"
 gmail_user_setting_send_as_smime_info_set_default = "Choisir la configuration S/MIME par défaut d'une adresse d'envoi"
 gmail_user_setting_send_as_update = "Remplacer une adresse d'envoi"
@@ -1589,8 +1588,6 @@ photos_media_item_get = "Lire un élément multimédia"
 photos_media_item_list = "Lister les éléments multimédias créés par l'application"
 photos_media_item_patch = "Modifier un élément multimédia"
 photos_media_item_search = "Rechercher des éléments multimédias"
-photos_shared_album_join = "Rejoindre un album partagé"
-photos_shared_album_leave = "Quitter un album partagé"
 photos_shared_album_list = "Lister les albums partagés"
 places_place_autocomplete = "Compléter la saisie d'un lieu"
 places_place_get = "Lire le détail d'un lieu"
@@ -2403,6 +2400,48 @@ en = "YouTube Analytics"
 "POST generativelanguage.googleapis.com/v1beta/auth_tokens" = "crée et rend un secret, seul objet de l'opération : jamais par la sortie d'une opération"
 "POST generativelanguage.googleapis.com/v1beta/interactions/{interactionsId}/auth_tokens" = "crée et rend un secret, seul objet de l'opération : jamais par la sortie d'une opération"
 "POST googleads.googleapis.com/v22/customers/{customersId}/assetGenerations:generateImages" = "ne rend que des adresses temporaires d'images générées : un secret ne passe jamais par une opération déclarée"
+"POST admin.googleapis.com/admin/directory/v1/users" = "demande un secret, sans quoi l'opération ne sert à rien : un secret ne passe jamais par une opération"
+"POST gmail.googleapis.com/gmail/v1/users/{userId}/settings/sendAs/{sendAsEmail}/smimeInfo" = "demande une clé privée S/MIME et son mot de passe : un secret ne passe jamais par une opération"
+"POST gmail.googleapis.com/gmail/v1/users/{userId}/settings/cse/keypairs" = "demande les données d'une clé privée (chiffrement côté client) : à déposer par l'outil de Google, jamais par une opération"
+"POST photoslibrary.googleapis.com/v1/sharedAlbums:join" = "demande un secret, sans quoi l'opération ne sert à rien : un secret ne passe jamais par une opération"
+"POST photoslibrary.googleapis.com/v1/sharedAlbums:leave" = "demande un secret, sans quoi l'opération ne sert à rien : un secret ne passe jamais par une opération"
+"POST mybusinessverifications.googleapis.com/v1/locations/{locationsId}/verifications/{verificationsId}:complete" = "demande un code à usage unique, preuve d'identité de la personne : à saisir chez le fournisseur, jamais par une opération"
+
+# Un secret ne passe jamais par une opération déclarée (lot P5, CONNECTORS.md §11.2)
+[inputs.body_omitted]
+"POST www.googleapis.com/drive/v3/changes/watch" = ["token"]
+"POST www.googleapis.com/drive/v3/channels/stop" = ["token"]
+"POST www.googleapis.com/drive/v3/files/{fileId}/watch" = ["token"]
+"POST admin.googleapis.com/admin/directory/v1/users/watch" = ["token"]
+"POST admin.googleapis.com/admin/directory/v1/users/{userKey}/aliases/watch" = ["token"]
+"POST admin.googleapis.com/admin/directory_v1/channels/stop" = ["token"]
+"POST admin.googleapis.com/admin/reports/v1/activity/users/{userKey}/applications/{applicationName}/watch" = ["token"]
+"POST admin.googleapis.com/admin/reports_v1/channels/stop" = ["token"]
+"POST www.googleapis.com/calendar/v3/calendars/{calendarId}/acl/watch" = ["token"]
+"POST www.googleapis.com/calendar/v3/calendars/{calendarId}/events/watch" = ["token"]
+"POST www.googleapis.com/calendar/v3/channels/stop" = ["token"]
+"POST www.googleapis.com/calendar/v3/users/me/calendarList/watch" = ["token"]
+"POST www.googleapis.com/calendar/v3/users/me/settings/watch" = ["token"]
+"PUT admin.googleapis.com/admin/directory/v1/users/{userKey}" = ["password"]
+"PATCH admin.googleapis.com/admin/directory/v1/users/{userKey}" = ["password"]
+"PUT admin.googleapis.com/admin/directory/v1/customer/{customerId}/devices/chromeos/{deviceId}" = ["deviceFiles/downloadUrl", "screenshotFiles/downloadUrl"]
+"PATCH admin.googleapis.com/admin/directory/v1/customer/{customerId}/devices/chromeos/{deviceId}" = ["deviceFiles/downloadUrl", "screenshotFiles/downloadUrl"]
+"POST www.googleapis.com/drive/v3/files" = ["clientEncryptionDetails/decryptionMetadata/jwt"]
+"PATCH www.googleapis.com/drive/v3/files/{fileId}" = ["clientEncryptionDetails/decryptionMetadata/jwt"]
+"POST www.googleapis.com/drive/v3/files/{fileId}/copy" = ["clientEncryptionDetails/decryptionMetadata/jwt"]
+"POST gmail.googleapis.com/gmail/v1/users/{userId}/settings/sendAs" = ["smtpMsa/username", "smtpMsa/password"]
+"PUT gmail.googleapis.com/gmail/v1/users/{userId}/settings/sendAs/{sendAsEmail}" = ["smtpMsa/username", "smtpMsa/password"]
+"PATCH gmail.googleapis.com/gmail/v1/users/{userId}/settings/sendAs/{sendAsEmail}" = ["smtpMsa/username", "smtpMsa/password"]
+"POST merchantapi.googleapis.com/datasources/v1/accounts/{accountsId}/dataSources" = ["fileInput/fetchSettings/username", "fileInput/fetchSettings/password"]
+"PATCH merchantapi.googleapis.com/datasources/v1/accounts/{accountsId}/dataSources/{dataSourcesId}" = ["fileInput/fetchSettings/username", "fileInput/fetchSettings/password"]
+"POST photoslibrary.googleapis.com/v1/albums" = ["album/shareInfo"]
+"PATCH photoslibrary.googleapis.com/v1/albums/{albumsId}" = ["shareInfo"]
+"POST classroom.googleapis.com/v1/courses" = ["enrollmentCode"]
+"PUT classroom.googleapis.com/v1/courses/{id}" = ["enrollmentCode"]
+"PATCH classroom.googleapis.com/v1/courses/{id}" = ["enrollmentCode"]
+"POST mybusinessverifications.googleapis.com/v1/locations/{locationsId}:verify" = ["token", "trustedPartnerToken"]
+"POST aiplatform.googleapis.com/v1/projects/{projectsId}/locations/{locationsId}/ragCorpora" = ["vectorDbConfig/apiAuth"]
+"PATCH aiplatform.googleapis.com/v1/projects/{projectsId}/locations/{locationsId}/ragCorpora/{ragCorporaId}" = ["vectorDbConfig/apiAuth"]
 
 # Secrets rendus par les réponses (lot F4, CONNECTORS.md §11.2) : retirés par Rust avant toute
 # fonction, ou acceptés avec leur raison
@@ -2476,6 +2515,25 @@ values = [["Nom", "Total"], ["Dupont", 12]]
 range = "Feuil1!A1:B2"
 value_input_option = "USER_ENTERED"
 values = [["Nom", "Total"], ["Dupont", 12]]
+
+[secrets.inputs]
+chunk_token = "rang d'un morceau d'un message écrit en flux, rendu par l'appel précédent"
+client_token = "texte libre renvoyé tel quel par l'analyse, jamais un accès"
+externalTransactionToken = "référence d'un achat fait hors de Google Play, à déclarer à Google"
+genericRedemptionCode = "code de promotion affiché aux acheteurs"
+linking_token = "identifiant du lien entre une chaîne et un compte tiers, sans effet sans le jeton de la connexion"
+"play_order_reviewrefund:pending_refund_token" = "référence d'une demande de remboursement reçue par notification"
+purchase_token = "référence d'un achat Google Play, à relire ou à confirmer : sans effet sans le jeton de la connexion"
+"play_*:token" = "référence d'un achat Google Play ou jeton de page : sans effet sans le jeton de la connexion"
+"requests.pinTableHeaderRows" = "demande de figer les lignes d'en-tête d'un tableau"
+restore_token = "désigne une version effacée d'un objet, sans effet sans le jeton de la connexion"
+"destination.restoreToken" = "désigne une version effacée d'un objet, sans effet sans le jeton de la connexion"
+"metadata.restoreToken" = "désigne une version effacée d'un objet, sans effet sans le jeton de la connexion"
+rewrite_token = "suite d'une copie en plusieurs appels, rendue par l'appel précédent"
+sequence_token = "rang d'un envoi d'opérations par lots, rendu par l'appel précédent"
+session_token = "identifiant tiré par l'appelant pour regrouper les recherches d'une même saisie (facturation)"
+upload_client_token = "champ de l'envoi d'un livre, sans effet sans le jeton de la connexion"
+"*TokenDistribution" = "compte des jetons de texte d'un modèle, jamais un accès"
 
 # --- Noms stables : table tenue par generate.py (dernière table du fichier) ---
 [names]
@@ -3440,7 +3498,6 @@ values = [["Nom", "Total"], ["Dupont", 12]]
 "POST admin.googleapis.com/admin/directory/v1/groups" = "admin_group_insert"
 "POST admin.googleapis.com/admin/directory/v1/groups/{groupKey}/aliases" = "admin_group_alias_insert"
 "POST admin.googleapis.com/admin/directory/v1/groups/{groupKey}/members" = "admin_member_insert"
-"POST admin.googleapis.com/admin/directory/v1/users" = "admin_user_insert"
 "POST admin.googleapis.com/admin/directory/v1/users/watch" = "admin_user_watch"
 "POST admin.googleapis.com/admin/directory/v1/users/{userKey}/aliases" = "admin_user_alias_insert"
 "POST admin.googleapis.com/admin/directory/v1/users/{userKey}/aliases/watch" = "admin_user_alias_watch"
@@ -3743,7 +3800,6 @@ values = [["Nom", "Total"], ["Dupont", 12]]
 "POST gmail.googleapis.com/gmail/v1/users/{userId}/messages/{id}/trash" = "gmail_user_message_trash"
 "POST gmail.googleapis.com/gmail/v1/users/{userId}/messages/{id}/untrash" = "gmail_user_message_untrash"
 "POST gmail.googleapis.com/gmail/v1/users/{userId}/settings/cse/identities" = "gmail_user_setting_cse_identity_create"
-"POST gmail.googleapis.com/gmail/v1/users/{userId}/settings/cse/keypairs" = "gmail_user_setting_cse_keypair_create"
 "POST gmail.googleapis.com/gmail/v1/users/{userId}/settings/cse/keypairs/{keyPairId}:disable" = "gmail_user_setting_cse_keypair_disable"
 "POST gmail.googleapis.com/gmail/v1/users/{userId}/settings/cse/keypairs/{keyPairId}:enable" = "gmail_user_setting_cse_keypair_enable"
 "POST gmail.googleapis.com/gmail/v1/users/{userId}/settings/cse/keypairs/{keyPairId}:obliterate" = "gmail_user_setting_cse_keypair_obliterate"
@@ -3751,7 +3807,6 @@ values = [["Nom", "Total"], ["Dupont", 12]]
 "POST gmail.googleapis.com/gmail/v1/users/{userId}/settings/filters" = "gmail_user_setting_filter_create"
 "POST gmail.googleapis.com/gmail/v1/users/{userId}/settings/forwardingAddresses" = "gmail_user_setting_forwarding_address_create"
 "POST gmail.googleapis.com/gmail/v1/users/{userId}/settings/sendAs" = "gmail_user_setting_send_as_create"
-"POST gmail.googleapis.com/gmail/v1/users/{userId}/settings/sendAs/{sendAsEmail}/smimeInfo" = "gmail_user_setting_send_as_smime_info_insert"
 "POST gmail.googleapis.com/gmail/v1/users/{userId}/settings/sendAs/{sendAsEmail}/smimeInfo/{id}/setDefault" = "gmail_user_setting_send_as_smime_info_set_default"
 "POST gmail.googleapis.com/gmail/v1/users/{userId}/settings/sendAs/{sendAsEmail}/verify" = "gmail_user_setting_send_as_verify"
 "POST gmail.googleapis.com/gmail/v1/users/{userId}/stop" = "gmail_user_stop"
@@ -3972,7 +4027,6 @@ values = [["Nom", "Total"], ["Dupont", 12]]
 "POST mybusinessbusinessinformation.googleapis.com/v1/accounts/{accountsId}/locations" = "business_info_account_location_create"
 "POST mybusinessbusinessinformation.googleapis.com/v1/googleLocations:search" = "business_info_google_location_search"
 "POST mybusinessplaceactions.googleapis.com/v1/locations/{locationsId}/placeActionLinks" = "business_place_action_location_place_action_link_create"
-"POST mybusinessverifications.googleapis.com/v1/locations/{locationsId}/verifications/{verificationsId}:complete" = "business_verification_location_verification_complete"
 "POST mybusinessverifications.googleapis.com/v1/locations/{locationsId}:fetchVerificationOptions" = "business_verification_location_fetch_verification_options"
 "POST mybusinessverifications.googleapis.com/v1/locations/{locationsId}:verify" = "business_verification_location_verify"
 "POST people.googleapis.com/v1/contactGroups" = "people_contact_group_create"
@@ -3990,8 +4044,6 @@ values = [["Nom", "Total"], ["Dupont", 12]]
 "POST photoslibrary.googleapis.com/v1/albums/{albumsId}:unshare" = "photos_album_unshare"
 "POST photoslibrary.googleapis.com/v1/mediaItems:batchCreate" = "photos_media_item_batch_create"
 "POST photoslibrary.googleapis.com/v1/mediaItems:search" = "photos_media_item_search"
-"POST photoslibrary.googleapis.com/v1/sharedAlbums:join" = "photos_shared_album_join"
-"POST photoslibrary.googleapis.com/v1/sharedAlbums:leave" = "photos_shared_album_leave"
 "POST places.googleapis.com/v1/places:autocomplete" = "places_place_autocomplete"
 "POST places.googleapis.com/v1/places:searchNearby" = "places_place_search_nearby"
 "POST places.googleapis.com/v1/places:searchText" = "places_place_search_text"

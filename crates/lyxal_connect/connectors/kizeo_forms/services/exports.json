@@ -1,0 +1,690 @@
+{
+  "operations": [
+    {
+      "id": "multiple_data_csv_download",
+      "effect": "write",
+      "labels": {
+        "fr": "Télécharger plusieurs saisies en CSV",
+        "en": "Download several entries as CSV"
+      },
+      "input": {
+        "fields": {
+          "form_id": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1
+                }
+              }
+            ],
+            "required": true
+          },
+          "data_ids": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "v3",
+          "forms",
+          "input.form_id",
+          "data",
+          "multiple",
+          "csv"
+        ],
+        "body": {
+          "json": {
+            "data_ids": "input.data_ids"
+          }
+        }
+      },
+      "output": {
+        "format": "binary"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "multiple_data_csv_custom_download",
+      "effect": "write",
+      "labels": {
+        "fr": "Télécharger plusieurs saisies en CSV personnalisé",
+        "en": "Download several entries as custom CSV"
+      },
+      "input": {
+        "fields": {
+          "form_id": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1
+                }
+              }
+            ],
+            "required": true
+          },
+          "data_ids": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "v3",
+          "forms",
+          "input.form_id",
+          "data",
+          "multiple",
+          "csv_custom"
+        ],
+        "body": {
+          "json": {
+            "data_ids": "input.data_ids"
+          }
+        }
+      },
+      "output": {
+        "format": "binary"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "multiple_data_excel_download",
+      "effect": "write",
+      "labels": {
+        "fr": "Télécharger plusieurs saisies en Excel",
+        "en": "Download several entries as Excel"
+      },
+      "input": {
+        "fields": {
+          "form_id": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1
+                }
+              }
+            ],
+            "required": true
+          },
+          "data_ids": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "v3",
+          "forms",
+          "input.form_id",
+          "data",
+          "multiple",
+          "excel"
+        ],
+        "body": {
+          "json": {
+            "data_ids": "input.data_ids"
+          }
+        }
+      },
+      "output": {
+        "format": "binary"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "multiple_data_excel_custom_download",
+      "effect": "write",
+      "labels": {
+        "fr": "Télécharger plusieurs saisies en Excel personnalisé",
+        "en": "Download several entries as custom Excel"
+      },
+      "input": {
+        "fields": {
+          "form_id": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1
+                }
+              }
+            ],
+            "required": true
+          },
+          "data_ids": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "v3",
+          "forms",
+          "input.form_id",
+          "data",
+          "multiple",
+          "excel_custom"
+        ],
+        "body": {
+          "json": {
+            "data_ids": "input.data_ids"
+          }
+        }
+      },
+      "output": {
+        "format": "binary"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "form_data_export_download",
+      "effect": "read",
+      "labels": {
+        "fr": "Télécharger l'export d'une saisie",
+        "en": "Download the export of an entry"
+      },
+      "input": {
+        "fields": {
+          "form_id": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1
+                }
+              }
+            ],
+            "required": true
+          },
+          "data_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "export_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v3",
+          "forms",
+          "input.form_id",
+          "data",
+          "input.data_id",
+          "exports",
+          "input.export_id"
+        ]
+      },
+      "output": {
+        "format": "binary"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "form_data_export_pdf_download",
+      "effect": "read",
+      "labels": {
+        "fr": "Télécharger l'export d'une saisie en PDF",
+        "en": "Download the export of an entry as PDF"
+      },
+      "input": {
+        "fields": {
+          "form_id": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1
+                }
+              }
+            ],
+            "required": true
+          },
+          "data_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "export_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v3",
+          "forms",
+          "input.form_id",
+          "data",
+          "input.data_id",
+          "exports",
+          "input.export_id",
+          "pdf"
+        ]
+      },
+      "output": {
+        "format": "binary"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "form_data_picture_download",
+      "effect": "read",
+      "labels": {
+        "fr": "Télécharger une image fixe d'une saisie",
+        "en": "Download a fixed image of an entry"
+      },
+      "input": {
+        "fields": {
+          "form_id": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1
+                }
+              }
+            ],
+            "required": true
+          },
+          "data_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "media_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v3",
+          "forms",
+          "input.form_id",
+          "data",
+          "input.data_id",
+          "form_pictures",
+          "input.media_name"
+        ]
+      },
+      "output": {
+        "format": "binary"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "form_data_media_download",
+      "effect": "read",
+      "labels": {
+        "fr": "Télécharger une photo d'une saisie",
+        "en": "Download a picture of an entry"
+      },
+      "input": {
+        "fields": {
+          "form_id": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1
+                }
+              }
+            ],
+            "required": true
+          },
+          "data_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "media_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v3",
+          "forms",
+          "input.form_id",
+          "data",
+          "input.data_id",
+          "medias",
+          "input.media_name"
+        ]
+      },
+      "output": {
+        "format": "binary"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "form_data_pdf_download",
+      "effect": "read",
+      "labels": {
+        "fr": "Télécharger le PDF d'une saisie",
+        "en": "Download the PDF of an entry"
+      },
+      "input": {
+        "fields": {
+          "form_id": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1
+                }
+              }
+            ],
+            "required": true
+          },
+          "data_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v3",
+          "forms",
+          "input.form_id",
+          "data",
+          "input.data_id",
+          "pdf"
+        ]
+      },
+      "output": {
+        "format": "binary"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "export_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les modèles d'export d'un formulaire",
+        "en": "List export templates of a form"
+      },
+      "input": {
+        "fields": {
+          "form_id": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v3",
+          "forms",
+          "input.form_id",
+          "exports"
+        ]
+      },
+      "output": {
+        "pointer": "/exports",
+        "key": "exports"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "multiple_data_export_pdf_download",
+      "effect": "write",
+      "labels": {
+        "fr": "Télécharger l'export de plusieurs saisies en PDF",
+        "en": "Download the export of several entries as PDF"
+      },
+      "input": {
+        "fields": {
+          "form_id": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1
+                }
+              }
+            ],
+            "required": true
+          },
+          "export_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "data_ids": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "v3",
+          "forms",
+          "input.form_id",
+          "multiple_data",
+          "exports",
+          "input.export_id",
+          "pdf"
+        ],
+        "body": {
+          "json": {
+            "data_ids": "input.data_ids"
+          }
+        }
+      },
+      "output": {
+        "format": "binary"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    }
+  ]
+}

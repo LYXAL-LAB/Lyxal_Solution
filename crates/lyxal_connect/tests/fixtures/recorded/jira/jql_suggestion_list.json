@@ -1,0 +1,44 @@
+{
+  "connection": "oauth",
+  "scopes": [
+    "read:jira-work"
+  ],
+  "config": {
+    "cloud_id": "0b2a4c1e-0000-4000-8000-000000000001"
+  },
+  "input": {
+    "field_name": "reporter"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/ex/jira/0b2a4c1e-0000-4000-8000-000000000001/rest/api/3/jql/autocompletedata/suggestions",
+    "query": {
+      "fieldName": "reporter"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "results": [
+        {
+          "displayName": "exemple",
+          "value": "exemple"
+        }
+      ]
+    }
+  },
+  "output": {
+    "suggestions": [
+      {
+        "displayName": "exemple",
+        "value": "exemple"
+      }
+    ]
+  }
+}

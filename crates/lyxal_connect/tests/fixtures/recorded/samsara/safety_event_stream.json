@@ -1,0 +1,177 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "config": {
+    "region": "eu"
+  },
+  "input": {
+    "start_time": "exemple"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/safety-events/stream",
+    "query": {
+      "startTime": "exemple"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": [
+        {
+          "asset": {
+            "attributes": [],
+            "externalIds": {},
+            "id": "bb2ff5ab-30ad-49ec-9d2d-55ec30bbf590,6caeb9c0-7e3d-49ae-a015-45c2f68fed4c",
+            "name": "MyAsset-1234",
+            "tags": [],
+            "type": "trailer",
+            "vin": "1GBJ6P1B2HV112765"
+          },
+          "assignedCoach": "0987",
+          "behaviorLabels": [
+            {}
+          ],
+          "contextLabels": [
+            {
+              "authorId": "1234",
+              "createdAtTime": "2023-01-27T07:06:25Z",
+              "name": "Moderate Traffic"
+            }
+          ],
+          "createdAtTime": "2023-01-27T07:06:25Z",
+          "detectedStreams": [
+            {
+              "input": "dashcamRoadFacing",
+              "url": "https://samsara-driver-media-upload.s3.us-west-2.amazonaws.com/123456"
+            }
+          ],
+          "dismissalReason": {
+            "code": "incorrect",
+            "comment": "minorEvent"
+          },
+          "driver": {
+            "attributes": [],
+            "externalIds": {},
+            "id": "0987",
+            "name": "Driver Name",
+            "tags": []
+          },
+          "endMs": "2023-01-27T07:06:25Z",
+          "eventState": "needsCoaching",
+          "id": "bb2ff5ab-30ad-49ec-9d2d-55ec30bbf590,6caeb9c0-7e3d-49ae-a015-45c2f68fed4c",
+          "inboxEventUrl": "https://cloud.samsara.com/",
+          "incidentReportUrl": "https://cloud.samsara.com/",
+          "location": {
+            "accuracyMeters": 5.801,
+            "address": {},
+            "geofence": {},
+            "headingDegrees": 120,
+            "latitude": 37.7749,
+            "longitude": 137.2719
+          },
+          "maxAccelerationGForce": 1,
+          "media": [
+            {
+              "input": "dashcamRoadFacing",
+              "url": "https://samsara-driver-media-upload.s3.us-west-2.amazonaws.com/123456"
+            }
+          ],
+          "speedingMetadata": {
+            "maxSpeedKilometersPerHour": 3174677574310481000,
+            "postedSpeedLimitKilometersPerHour": 3243821758392249000
+          },
+          "startMs": "2023-01-27T07:01:25Z",
+          "tripEndTime": "2023-01-27T07:06:25Z",
+          "tripStartTime": "2023-01-27T07:06:25Z",
+          "updatedAtTime": "2023-01-27T10:04:20Z",
+          "updatedByUserId": "0987"
+        }
+      ],
+      "pagination": {
+        "endCursor": "MjkY",
+        "hasNextPage": true
+      }
+    }
+  },
+  "output": {
+    "stream": [
+      {
+        "asset": {
+          "attributes": [],
+          "externalIds": {},
+          "id": "bb2ff5ab-30ad-49ec-9d2d-55ec30bbf590,6caeb9c0-7e3d-49ae-a015-45c2f68fed4c",
+          "name": "MyAsset-1234",
+          "tags": [],
+          "type": "trailer",
+          "vin": "1GBJ6P1B2HV112765"
+        },
+        "assignedCoach": "0987",
+        "behaviorLabels": [
+          {}
+        ],
+        "contextLabels": [
+          {
+            "authorId": "1234",
+            "createdAtTime": "2023-01-27T07:06:25Z",
+            "name": "Moderate Traffic"
+          }
+        ],
+        "createdAtTime": "2023-01-27T07:06:25Z",
+        "detectedStreams": [
+          {
+            "input": "dashcamRoadFacing"
+          }
+        ],
+        "dismissalReason": {
+          "code": "incorrect",
+          "comment": "minorEvent"
+        },
+        "driver": {
+          "attributes": [],
+          "externalIds": {},
+          "id": "0987",
+          "name": "Driver Name",
+          "tags": []
+        },
+        "endMs": "2023-01-27T07:06:25Z",
+        "eventState": "needsCoaching",
+        "id": "bb2ff5ab-30ad-49ec-9d2d-55ec30bbf590,6caeb9c0-7e3d-49ae-a015-45c2f68fed4c",
+        "inboxEventUrl": "https://cloud.samsara.com/",
+        "incidentReportUrl": "https://cloud.samsara.com/",
+        "location": {
+          "accuracyMeters": 5.801,
+          "address": {},
+          "geofence": {},
+          "headingDegrees": 120,
+          "latitude": 37.7749,
+          "longitude": 137.2719
+        },
+        "maxAccelerationGForce": 1,
+        "media": [
+          {
+            "input": "dashcamRoadFacing"
+          }
+        ],
+        "speedingMetadata": {
+          "maxSpeedKilometersPerHour": 3174677574310481000,
+          "postedSpeedLimitKilometersPerHour": 3243821758392249000
+        },
+        "startMs": "2023-01-27T07:01:25Z",
+        "tripEndTime": "2023-01-27T07:06:25Z",
+        "tripStartTime": "2023-01-27T07:06:25Z",
+        "updatedAtTime": "2023-01-27T10:04:20Z",
+        "updatedByUserId": "0987"
+      }
+    ]
+  },
+  "next": {
+    "after": "MjkY"
+  }
+}

@@ -1,0 +1,107 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "cursor": "2026-12-01T10:00:00Z"
+  },
+  "request": {
+    "method": "POST",
+    "path": "/v1/workorders/filter",
+    "query": {
+      "order": "updated_at",
+      "direction": "desc",
+      "per_page": "100",
+      "page": "1"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    },
+    "body_json": {
+      "filter": {
+        "period": "updated_at",
+        "from": "2026-11-30"
+      }
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "page": 1,
+      "total_pages": 1,
+      "total_entries": 2,
+      "items": [
+        {
+          "id": 501,
+          "number": "INT-501",
+          "title": "Révision de la chaudière",
+          "status": "Scheduled",
+          "workorder_type": "Preventive",
+          "client_id": 12,
+          "site_id": 34,
+          "technician_id": 7,
+          "date_planned": "2026-12-10T08:00:00.000+01:00",
+          "created_at": "2026-11-02T08:00:00.000Z",
+          "updated_at": "2026-12-02T09:30:00.000Z",
+          "signature_url": "https://images.exemple.test/signature.png"
+        },
+        {
+          "id": 502,
+          "number": "INT-502",
+          "title": "Fuite au sous-sol",
+          "status": "Open",
+          "workorder_type": "Reactive",
+          "client_id": 12,
+          "site_id": 35,
+          "technician_id": null,
+          "date_planned": null,
+          "created_at": "2026-12-02T09:00:00.000Z",
+          "updated_at": "2026-12-02T09:00:00.000Z"
+        }
+      ]
+    }
+  },
+  "output": {
+    "items": [
+      {
+        "key": "501|2026-12-02T09:30:00.000Z",
+        "at": "2026-12-02T09:30:00.000Z",
+        "type": "workorder.updated",
+        "data": {
+          "id": 501,
+          "number": "INT-501",
+          "title": "Révision de la chaudière",
+          "status": "Scheduled",
+          "workorder_type": "Preventive",
+          "client_id": 12,
+          "site_id": 34,
+          "technician_id": 7,
+          "date_planned": "2026-12-10T08:00:00.000+01:00",
+          "created_at": "2026-11-02T08:00:00.000Z",
+          "updated_at": "2026-12-02T09:30:00.000Z"
+        }
+      },
+      {
+        "key": "502|2026-12-02T09:00:00.000Z",
+        "at": "2026-12-02T09:00:00.000Z",
+        "type": "workorder.created",
+        "data": {
+          "id": 502,
+          "number": "INT-502",
+          "title": "Fuite au sous-sol",
+          "status": "Open",
+          "workorder_type": "Reactive",
+          "client_id": 12,
+          "site_id": 35,
+          "technician_id": null,
+          "date_planned": null,
+          "created_at": "2026-12-02T09:00:00.000Z",
+          "updated_at": "2026-12-02T09:00:00.000Z"
+        }
+      }
+    ],
+    "cursor": "2026-12-02T09:30:00Z"
+  }
+}

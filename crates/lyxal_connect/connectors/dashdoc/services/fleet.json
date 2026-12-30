@@ -1,0 +1,2861 @@
+{
+  "operations": [
+    {
+      "id": "trucker_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les chauffeurs",
+        "en": "List truckers"
+      },
+      "input": {
+        "fields": {
+          "page": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "manager-truckers"
+        ],
+        "trailing_slash": true,
+        "query": {
+          "page": "input.page"
+        }
+      },
+      "pagination": {
+        "style": "next_url",
+        "next": "/next"
+      },
+      "max_pages": 100,
+      "output": {
+        "pointer": "/results",
+        "key": "manager_truckers",
+        "redact": [
+          "invite_code"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "trucker_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Créer un chauffeur",
+        "en": "Create a trucker"
+      },
+      "input": {
+        "fields": {
+          "user": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "email": {
+                        "pipeline": [
+                          {
+                            "rule": "email",
+                            "options": {
+                              "max_length": 254
+                            }
+                          }
+                        ]
+                      },
+                      "first_name": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 200
+                            }
+                          }
+                        ]
+                      },
+                      "last_name": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 200
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ],
+            "required": true
+          },
+          "phone_number": {
+            "pipeline": [
+              {
+                "rule": "phone"
+              }
+            ]
+          },
+          "remote_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "tags": {
+            "pipeline": [
+              {
+                "rule": "array_objects",
+                "options": {
+                  "allow_empty_objects": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "is_object"
+                    },
+                    {
+                      "rule": "object",
+                      "options": {
+                        "schema": {
+                          "fields": {
+                            "pk": {
+                              "pipeline": [
+                                {
+                                  "rule": "integer"
+                                }
+                              ],
+                              "required": true
+                            },
+                            "name": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ],
+                              "required": true
+                            },
+                            "color": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ],
+                              "required": true
+                            },
+                            "tag_group_id": {
+                              "pipeline": [
+                                {
+                                  "rule": "integer"
+                                }
+                              ],
+                              "nullable": true
+                            }
+                          },
+                          "unknown_keys": "reject"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "manager-truckers"
+        ],
+        "trailing_slash": true,
+        "body": {
+          "json": {
+            "user": "input.user",
+            "phone_number": "input.phone_number",
+            "remote_id": "input.remote_id",
+            "tags": "input.tags"
+          }
+        }
+      },
+      "output": {
+        "redact": [
+          "invite_code"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "trucker_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire un chauffeur",
+        "en": "Get a trucker"
+      },
+      "input": {
+        "fields": {
+          "pk_or_remote_id": {
+            "pipeline": [
+              {
+                "rule": "allowed_types",
+                "options": {
+                  "allowed_types": [
+                    "int",
+                    "string"
+                  ]
+                }
+              }
+            ],
+            "required": true
+          },
+          "lookup_field": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "manager-truckers",
+          "input.pk_or_remote_id"
+        ],
+        "trailing_slash": true,
+        "query": {
+          "lookup_field": "input.lookup_field"
+        }
+      },
+      "output": {
+        "redact": [
+          "invite_code"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "trucker_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier un chauffeur",
+        "en": "Update a trucker"
+      },
+      "input": {
+        "fields": {
+          "pk_or_remote_id": {
+            "pipeline": [
+              {
+                "rule": "allowed_types",
+                "options": {
+                  "allowed_types": [
+                    "int",
+                    "string"
+                  ]
+                }
+              }
+            ],
+            "required": true
+          },
+          "lookup_field": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "user": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "email": {
+                        "pipeline": [
+                          {
+                            "rule": "email",
+                            "options": {
+                              "max_length": 254
+                            }
+                          }
+                        ]
+                      },
+                      "first_name": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 200
+                            }
+                          }
+                        ]
+                      },
+                      "last_name": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 200
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ],
+            "required": true
+          },
+          "phone_number": {
+            "pipeline": [
+              {
+                "rule": "phone"
+              }
+            ]
+          },
+          "remote_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "tags": {
+            "pipeline": [
+              {
+                "rule": "array_objects",
+                "options": {
+                  "allow_empty_objects": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "is_object"
+                    },
+                    {
+                      "rule": "object",
+                      "options": {
+                        "schema": {
+                          "fields": {
+                            "pk": {
+                              "pipeline": [
+                                {
+                                  "rule": "integer"
+                                }
+                              ],
+                              "required": true
+                            },
+                            "name": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ],
+                              "required": true
+                            },
+                            "color": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ],
+                              "required": true
+                            },
+                            "tag_group_id": {
+                              "pipeline": [
+                                {
+                                  "rule": "integer"
+                                }
+                              ],
+                              "nullable": true
+                            }
+                          },
+                          "unknown_keys": "reject"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PATCH",
+        "path": [
+          "manager-truckers",
+          "input.pk_or_remote_id"
+        ],
+        "trailing_slash": true,
+        "query": {
+          "lookup_field": "input.lookup_field"
+        },
+        "body": {
+          "json": {
+            "user": "input.user",
+            "phone_number": "input.phone_number",
+            "remote_id": "input.remote_id",
+            "tags": "input.tags"
+          }
+        }
+      },
+      "output": {
+        "redact": [
+          "invite_code"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "trucker_delete",
+      "effect": "write",
+      "labels": {
+        "fr": "Supprimer un chauffeur",
+        "en": "Delete a trucker"
+      },
+      "input": {
+        "fields": {
+          "pk_or_remote_id": {
+            "pipeline": [
+              {
+                "rule": "allowed_types",
+                "options": {
+                  "allowed_types": [
+                    "int",
+                    "string"
+                  ]
+                }
+              }
+            ],
+            "required": true
+          },
+          "lookup_field": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "manager-truckers",
+          "input.pk_or_remote_id"
+        ],
+        "trailing_slash": true,
+        "query": {
+          "lookup_field": "input.lookup_field"
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "trucker_lease",
+      "effect": "write",
+      "labels": {
+        "fr": "Prêter un chauffeur",
+        "en": "Lease a trucker"
+      },
+      "input": {
+        "fields": {
+          "pk": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ],
+            "required": true
+          },
+          "tenant_carrier": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "pk": {
+                        "pipeline": [
+                          {
+                            "rule": "number"
+                          }
+                        ]
+                      },
+                      "remote_id": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "manager-truckers",
+          "input.pk",
+          "lease"
+        ],
+        "trailing_slash": true,
+        "body": {
+          "json": {
+            "tenant_carrier": "input.tenant_carrier"
+          }
+        }
+      },
+      "output": {
+        "format": "any"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "trucker_unavailability_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Créer une indisponibilité d'un chauffeur",
+        "en": "Create an unavailability of a trucker"
+      },
+      "input": {
+        "fields": {
+          "pk": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ],
+            "required": true
+          },
+          "remote_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "created": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              }
+            ]
+          },
+          "start_date": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              }
+            ]
+          },
+          "end_date": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              }
+            ]
+          },
+          "unavailability_type": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "paid_vacation",
+                    "day_off",
+                    "sick_leave",
+                    "training",
+                    "vacation",
+                    "maintenance",
+                    "rental",
+                    "other"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "unavailability_note": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "manager-truckers",
+          "input.pk",
+          "unavailability"
+        ],
+        "trailing_slash": true,
+        "body": {
+          "json": {
+            "remote_id": "input.remote_id",
+            "created": "input.created",
+            "start_date": "input.start_date",
+            "end_date": "input.end_date",
+            "unavailability_type": "input.unavailability_type",
+            "unavailability_note": "input.unavailability_note"
+          }
+        }
+      },
+      "output": {
+        "redact": [
+          "invite_code"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "trucker_unavailability_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier une indisponibilité d'un chauffeur",
+        "en": "Update an unavailability of a trucker"
+      },
+      "input": {
+        "fields": {
+          "pk": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ],
+            "required": true
+          },
+          "pk_unavailability": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ],
+            "required": true
+          },
+          "remote_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "created": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              }
+            ]
+          },
+          "start_date": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              }
+            ]
+          },
+          "end_date": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              }
+            ]
+          },
+          "unavailability_type": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "paid_vacation",
+                    "day_off",
+                    "sick_leave",
+                    "training",
+                    "vacation",
+                    "maintenance",
+                    "rental",
+                    "other"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "unavailability_note": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PATCH",
+        "path": [
+          "manager-truckers",
+          "input.pk",
+          "unavailability",
+          "input.pk_unavailability"
+        ],
+        "trailing_slash": true,
+        "body": {
+          "json": {
+            "remote_id": "input.remote_id",
+            "created": "input.created",
+            "start_date": "input.start_date",
+            "end_date": "input.end_date",
+            "unavailability_type": "input.unavailability_type",
+            "unavailability_note": "input.unavailability_note"
+          }
+        }
+      },
+      "output": {
+        "redact": [
+          "invite_code"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "trucker_unavailability_delete",
+      "effect": "write",
+      "labels": {
+        "fr": "Supprimer une indisponibilité d'un chauffeur",
+        "en": "Delete an unavailability of a trucker"
+      },
+      "input": {
+        "fields": {
+          "pk": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ],
+            "required": true
+          },
+          "pk_unavailability": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "manager-truckers",
+          "input.pk",
+          "unavailability",
+          "input.pk_unavailability"
+        ],
+        "trailing_slash": true
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "telematics_trace_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Envoyer des positions de véhicules",
+        "en": "Send vehicle traces"
+      },
+      "input": {
+        "fields": {
+          "vendor": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "license_plate": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 200
+                }
+              }
+            ],
+            "required": true
+          },
+          "country": {
+            "pipeline": [
+              {
+                "rule": "country_code_iso2"
+              }
+            ]
+          },
+          "time": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "mileage": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "latitude": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ]
+          },
+          "longitude": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "telematics",
+          "traces",
+          "input.vendor"
+        ],
+        "trailing_slash": true,
+        "body": {
+          "json": {
+            "license_plate": "input.license_plate",
+            "country": "input.country",
+            "time": "input.time",
+            "mileage": "input.mileage",
+            "latitude": "input.latitude",
+            "longitude": "input.longitude"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "trailer_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les remorques",
+        "en": "List trailers"
+      },
+      "input": {
+        "fields": {
+          "page": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "text": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "id_in": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "has_license_plate": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "tags_in": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "category": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "carrier": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "trailers"
+        ],
+        "trailing_slash": true,
+        "query": {
+          "page": "input.page",
+          "text": "input.text",
+          "id__in": "input.id_in",
+          "has_license_plate": "input.has_license_plate",
+          "tags__in": "input.tags_in",
+          "category": "input.category",
+          "carrier": "input.carrier"
+        }
+      },
+      "pagination": {
+        "style": "next_url",
+        "next": "/next"
+      },
+      "max_pages": 100,
+      "output": {
+        "pointer": "/results",
+        "key": "trailers"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "trailer_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Créer une remorque",
+        "en": "Create a trailer"
+      },
+      "input": {
+        "fields": {
+          "remote_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "fleet_number": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 10
+                }
+              }
+            ]
+          },
+          "license_plate": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 200
+                }
+              }
+            ]
+          },
+          "used_for_qualimat_transports": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "tags": {
+            "pipeline": [
+              {
+                "rule": "array_objects",
+                "options": {
+                  "allow_empty_objects": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "is_object"
+                    },
+                    {
+                      "rule": "object",
+                      "options": {
+                        "schema": {
+                          "fields": {
+                            "pk": {
+                              "pipeline": [
+                                {
+                                  "rule": "integer"
+                                }
+                              ],
+                              "required": true
+                            },
+                            "name": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ],
+                              "required": true
+                            },
+                            "color": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ],
+                              "required": true
+                            },
+                            "tag_group_id": {
+                              "pipeline": [
+                                {
+                                  "rule": "integer"
+                                }
+                              ],
+                              "nullable": true
+                            }
+                          },
+                          "unknown_keys": "reject"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "trailers"
+        ],
+        "trailing_slash": true,
+        "body": {
+          "json": {
+            "remote_id": "input.remote_id",
+            "fleet_number": "input.fleet_number",
+            "license_plate": "input.license_plate",
+            "used_for_qualimat_transports": "input.used_for_qualimat_transports",
+            "tags": "input.tags"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "trailer_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire une remorque",
+        "en": "Get a trailer"
+      },
+      "input": {
+        "fields": {
+          "pk_or_remote_id": {
+            "pipeline": [
+              {
+                "rule": "allowed_types",
+                "options": {
+                  "allowed_types": [
+                    "int",
+                    "string"
+                  ]
+                }
+              }
+            ],
+            "required": true
+          },
+          "lookup_field": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "trailers",
+          "input.pk_or_remote_id"
+        ],
+        "trailing_slash": true,
+        "query": {
+          "lookup_field": "input.lookup_field"
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "trailer_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier une remorque",
+        "en": "Update a trailer"
+      },
+      "input": {
+        "fields": {
+          "pk_or_remote_id": {
+            "pipeline": [
+              {
+                "rule": "allowed_types",
+                "options": {
+                  "allowed_types": [
+                    "int",
+                    "string"
+                  ]
+                }
+              }
+            ],
+            "required": true
+          },
+          "lookup_field": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "remote_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "fleet_number": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 10
+                }
+              }
+            ]
+          },
+          "license_plate": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 200
+                }
+              }
+            ]
+          },
+          "used_for_qualimat_transports": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "tags": {
+            "pipeline": [
+              {
+                "rule": "array_objects",
+                "options": {
+                  "allow_empty_objects": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "is_object"
+                    },
+                    {
+                      "rule": "object",
+                      "options": {
+                        "schema": {
+                          "fields": {
+                            "pk": {
+                              "pipeline": [
+                                {
+                                  "rule": "integer"
+                                }
+                              ],
+                              "required": true
+                            },
+                            "name": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ],
+                              "required": true
+                            },
+                            "color": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ],
+                              "required": true
+                            },
+                            "tag_group_id": {
+                              "pipeline": [
+                                {
+                                  "rule": "integer"
+                                }
+                              ],
+                              "nullable": true
+                            }
+                          },
+                          "unknown_keys": "reject"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PATCH",
+        "path": [
+          "trailers",
+          "input.pk_or_remote_id"
+        ],
+        "trailing_slash": true,
+        "query": {
+          "lookup_field": "input.lookup_field"
+        },
+        "body": {
+          "json": {
+            "remote_id": "input.remote_id",
+            "fleet_number": "input.fleet_number",
+            "license_plate": "input.license_plate",
+            "used_for_qualimat_transports": "input.used_for_qualimat_transports",
+            "tags": "input.tags"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "trailer_delete",
+      "effect": "write",
+      "labels": {
+        "fr": "Supprimer une remorque",
+        "en": "Delete a trailer"
+      },
+      "input": {
+        "fields": {
+          "pk_or_remote_id": {
+            "pipeline": [
+              {
+                "rule": "allowed_types",
+                "options": {
+                  "allowed_types": [
+                    "int",
+                    "string"
+                  ]
+                }
+              }
+            ],
+            "required": true
+          },
+          "lookup_field": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "trailers",
+          "input.pk_or_remote_id"
+        ],
+        "trailing_slash": true,
+        "query": {
+          "lookup_field": "input.lookup_field"
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "trailer_unavailability_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Créer une indisponibilité d'une remorque",
+        "en": "Create an unavailability of a trailer"
+      },
+      "input": {
+        "fields": {
+          "pk": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ],
+            "required": true
+          },
+          "remote_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "created": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              }
+            ]
+          },
+          "start_date": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              }
+            ]
+          },
+          "end_date": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              }
+            ]
+          },
+          "unavailability_type": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "paid_vacation",
+                    "day_off",
+                    "sick_leave",
+                    "training",
+                    "vacation",
+                    "maintenance",
+                    "rental",
+                    "other"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "unavailability_note": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "trailers",
+          "input.pk",
+          "unavailability"
+        ],
+        "trailing_slash": true,
+        "body": {
+          "json": {
+            "remote_id": "input.remote_id",
+            "created": "input.created",
+            "start_date": "input.start_date",
+            "end_date": "input.end_date",
+            "unavailability_type": "input.unavailability_type",
+            "unavailability_note": "input.unavailability_note"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "trailer_unavailability_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier une indisponibilité d'une remorque",
+        "en": "Update an unavailability of a trailer"
+      },
+      "input": {
+        "fields": {
+          "pk": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ],
+            "required": true
+          },
+          "pk_unavailability": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ],
+            "required": true
+          },
+          "remote_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "created": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              }
+            ]
+          },
+          "start_date": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              }
+            ]
+          },
+          "end_date": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              }
+            ]
+          },
+          "unavailability_type": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "paid_vacation",
+                    "day_off",
+                    "sick_leave",
+                    "training",
+                    "vacation",
+                    "maintenance",
+                    "rental",
+                    "other"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "unavailability_note": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PATCH",
+        "path": [
+          "trailers",
+          "input.pk",
+          "unavailability",
+          "input.pk_unavailability"
+        ],
+        "trailing_slash": true,
+        "body": {
+          "json": {
+            "remote_id": "input.remote_id",
+            "created": "input.created",
+            "start_date": "input.start_date",
+            "end_date": "input.end_date",
+            "unavailability_type": "input.unavailability_type",
+            "unavailability_note": "input.unavailability_note"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "trailer_unavailability_delete",
+      "effect": "write",
+      "labels": {
+        "fr": "Supprimer une indisponibilité d'une remorque",
+        "en": "Delete an unavailability of a trailer"
+      },
+      "input": {
+        "fields": {
+          "pk": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ],
+            "required": true
+          },
+          "pk_unavailability": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "trailers",
+          "input.pk",
+          "unavailability",
+          "input.pk_unavailability"
+        ],
+        "trailing_slash": true
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "vehicle_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les véhicules",
+        "en": "List vehicles"
+      },
+      "input": {
+        "fields": {
+          "page": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "text": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "id_in": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "has_license_plate": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "tags_in": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "category": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "carrier": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "vehicles"
+        ],
+        "trailing_slash": true,
+        "query": {
+          "page": "input.page",
+          "text": "input.text",
+          "id__in": "input.id_in",
+          "has_license_plate": "input.has_license_plate",
+          "tags__in": "input.tags_in",
+          "category": "input.category",
+          "carrier": "input.carrier"
+        }
+      },
+      "pagination": {
+        "style": "next_url",
+        "next": "/next"
+      },
+      "max_pages": 100,
+      "output": {
+        "pointer": "/results",
+        "key": "vehicles"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "vehicle_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Créer un véhicule",
+        "en": "Create a vehicle"
+      },
+      "input": {
+        "fields": {
+          "remote_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "fleet_number": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 10
+                }
+              }
+            ]
+          },
+          "license_plate": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 200
+                }
+              }
+            ]
+          },
+          "category": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "unknown",
+                    "light",
+                    "straight",
+                    "straight_tipper",
+                    "tipper",
+                    "tipper_cereal",
+                    "tipper_construction",
+                    "refrigerated",
+                    "isotherm",
+                    "platform",
+                    "curtainsider",
+                    "box_body",
+                    "trailer_truck",
+                    "flatbed",
+                    "low_flatbed",
+                    "log",
+                    "coil",
+                    "container",
+                    "vehicle",
+                    "heavy_equipment",
+                    "solid_tanker",
+                    "petrol_tanker",
+                    "chemical_tanker",
+                    "food_tanker",
+                    "livestock",
+                    "special_convoy"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "used_for_qualimat_transports": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "tags": {
+            "pipeline": [
+              {
+                "rule": "array_objects",
+                "options": {
+                  "allow_empty_objects": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "is_object"
+                    },
+                    {
+                      "rule": "object",
+                      "options": {
+                        "schema": {
+                          "fields": {
+                            "pk": {
+                              "pipeline": [
+                                {
+                                  "rule": "integer"
+                                }
+                              ],
+                              "required": true
+                            },
+                            "name": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ],
+                              "required": true
+                            },
+                            "color": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ],
+                              "required": true
+                            },
+                            "tag_group_id": {
+                              "pipeline": [
+                                {
+                                  "rule": "integer"
+                                }
+                              ],
+                              "nullable": true
+                            }
+                          },
+                          "unknown_keys": "reject"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "telematic_data_source": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "alertgasoil",
+                    "astrata",
+                    "addsecure",
+                    "dashdoc",
+                    "eliott",
+                    "fleetboard",
+                    "geodynamics",
+                    "geotracer",
+                    "geotab",
+                    "koovea",
+                    "mappingcontrol",
+                    "mapandtruck",
+                    "masternaut",
+                    "qeos",
+                    "quartix",
+                    "rio",
+                    "scania",
+                    "sudtelematique",
+                    "transics",
+                    "trimble",
+                    "truckonline",
+                    "vehizen",
+                    "volvo",
+                    "webfleet",
+                    "strada",
+                    "verizon",
+                    "mapon",
+                    "bump",
+                    "samsara",
+                    "samsara_mapandtruck",
+                    "webeye",
+                    "pass_tracabilite",
+                    "bizztrack",
+                    "aktkc_etransportas_mapandtruck",
+                    "anima_mapandtruck",
+                    "arvento_mapandtruck",
+                    "as24_mapandtruck",
+                    "axxess_mapandtruck",
+                    "bornemann_infleet_mapandtruck",
+                    "bpw_mapandtruck",
+                    "cartrack_mapandtruck",
+                    "commander_services_mapandtruck",
+                    "dkv_mapandtruck",
+                    "easytrack_mapandtruck",
+                    "ecofleet_mapandtruck",
+                    "edrive_mapandtruck",
+                    "effitrailer_mapandtruck",
+                    "ekolis_mapandtruck",
+                    "fleetgo_mapandtruck",
+                    "fleethand_mapandtruck",
+                    "fleetmaster_mapandtruck",
+                    "framelogic_mapandtruck",
+                    "frotcom_mapandtruck",
+                    "geotab_mapandtruck",
+                    "gestracking_mapandtruck",
+                    "globaltrack_mapandtruck",
+                    "goodyear_france_mapandtruck",
+                    "gps_mobile_mapandtruck",
+                    "icell_mapandtruck",
+                    "ims_telematics_mapandtruck",
+                    "inelo_mapandtruck",
+                    "infis_mapandtruck",
+                    "jaltest_mapandtruck",
+                    "k2gps_mapandtruck",
+                    "keeptrace_mapandtruck",
+                    "konsalnet_mapandtruck",
+                    "krone_telematic_mapandtruck",
+                    "legal_telematics_mapandtruck",
+                    "linqo_mapandtruck",
+                    "localizare_mapandtruck",
+                    "locationsolutions_mapandtruck",
+                    "loctracker_mapandtruck",
+                    "mecomo_mapandtruck",
+                    "microlise_mapandtruck",
+                    "mix_telematics_mapandtruck",
+                    "movertis_mapandtruck",
+                    "movildata_mapandtruck",
+                    "mtrack_mapandtruck",
+                    "n2mobil_mapandtruck",
+                    "naocom_mapandtruck",
+                    "navifleet_mapandtruck",
+                    "nexus_mapandtruck",
+                    "ocean_mapandtruck",
+                    "optifleet_mapandtruck",
+                    "optimo_gps_mapandtruck",
+                    "orbcomm_mapandtruck",
+                    "orbcomm_africa_mapandtruck",
+                    "pulsit_electronics_mapandtruck",
+                    "quake_tracking_mapandtruck",
+                    "riverlong_mapandtruck",
+                    "sas_fleet_mapandtruck",
+                    "satko_mapandtruck",
+                    "schmitz_cargobull_mapandtruck",
+                    "seyir_mobil_mapandtruck",
+                    "skywatch_mapandtruck",
+                    "solustop_mapandtruck",
+                    "spedion_mapandtruck",
+                    "speedtelematics_mapandtruck",
+                    "starcom_mapandtruck",
+                    "telepass_mapandtruck",
+                    "terramar_networks_mapandtruck",
+                    "tracker_mapandtruck",
+                    "trackit_mapandtruck",
+                    "tracknamic_mapandtruck",
+                    "trendfire_mapandtruck",
+                    "v3_smart_technologies_mapandtruck",
+                    "vektor_teknoloji_mapandtruck",
+                    "viafleet_mapandtruck",
+                    "viasat_mapandtruck",
+                    "visirun_mapandtruck",
+                    "waynet_mapandtruck",
+                    "wayzz_mapandtruck",
+                    "webdispecink_mapandtruck"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "vendor_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "vehicles"
+        ],
+        "trailing_slash": true,
+        "body": {
+          "json": {
+            "remote_id": "input.remote_id",
+            "fleet_number": "input.fleet_number",
+            "license_plate": "input.license_plate",
+            "category": "input.category",
+            "used_for_qualimat_transports": "input.used_for_qualimat_transports",
+            "tags": "input.tags",
+            "telematic_data_source": "input.telematic_data_source",
+            "vendor_id": "input.vendor_id"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "vehicle_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire un véhicule",
+        "en": "Get a vehicle"
+      },
+      "input": {
+        "fields": {
+          "pk_or_remote_id": {
+            "pipeline": [
+              {
+                "rule": "allowed_types",
+                "options": {
+                  "allowed_types": [
+                    "int",
+                    "string"
+                  ]
+                }
+              }
+            ],
+            "required": true
+          },
+          "lookup_field": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "vehicles",
+          "input.pk_or_remote_id"
+        ],
+        "trailing_slash": true,
+        "query": {
+          "lookup_field": "input.lookup_field"
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "vehicle_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier un véhicule",
+        "en": "Update a vehicle"
+      },
+      "input": {
+        "fields": {
+          "pk_or_remote_id": {
+            "pipeline": [
+              {
+                "rule": "allowed_types",
+                "options": {
+                  "allowed_types": [
+                    "int",
+                    "string"
+                  ]
+                }
+              }
+            ],
+            "required": true
+          },
+          "lookup_field": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "remote_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "fleet_number": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 10
+                }
+              }
+            ]
+          },
+          "license_plate": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 200
+                }
+              }
+            ]
+          },
+          "category": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "unknown",
+                    "light",
+                    "straight",
+                    "straight_tipper",
+                    "tipper",
+                    "tipper_cereal",
+                    "tipper_construction",
+                    "refrigerated",
+                    "isotherm",
+                    "platform",
+                    "curtainsider",
+                    "box_body",
+                    "trailer_truck",
+                    "flatbed",
+                    "low_flatbed",
+                    "log",
+                    "coil",
+                    "container",
+                    "vehicle",
+                    "heavy_equipment",
+                    "solid_tanker",
+                    "petrol_tanker",
+                    "chemical_tanker",
+                    "food_tanker",
+                    "livestock",
+                    "special_convoy"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "used_for_qualimat_transports": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "tags": {
+            "pipeline": [
+              {
+                "rule": "array_objects",
+                "options": {
+                  "allow_empty_objects": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "is_object"
+                    },
+                    {
+                      "rule": "object",
+                      "options": {
+                        "schema": {
+                          "fields": {
+                            "pk": {
+                              "pipeline": [
+                                {
+                                  "rule": "integer"
+                                }
+                              ],
+                              "required": true
+                            },
+                            "name": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ],
+                              "required": true
+                            },
+                            "color": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ],
+                              "required": true
+                            },
+                            "tag_group_id": {
+                              "pipeline": [
+                                {
+                                  "rule": "integer"
+                                }
+                              ],
+                              "nullable": true
+                            }
+                          },
+                          "unknown_keys": "reject"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PATCH",
+        "path": [
+          "vehicles",
+          "input.pk_or_remote_id"
+        ],
+        "trailing_slash": true,
+        "query": {
+          "lookup_field": "input.lookup_field"
+        },
+        "body": {
+          "json": {
+            "remote_id": "input.remote_id",
+            "fleet_number": "input.fleet_number",
+            "license_plate": "input.license_plate",
+            "category": "input.category",
+            "used_for_qualimat_transports": "input.used_for_qualimat_transports",
+            "tags": "input.tags"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "vehicle_delete",
+      "effect": "write",
+      "labels": {
+        "fr": "Supprimer un véhicule",
+        "en": "Delete a vehicle"
+      },
+      "input": {
+        "fields": {
+          "pk_or_remote_id": {
+            "pipeline": [
+              {
+                "rule": "allowed_types",
+                "options": {
+                  "allowed_types": [
+                    "int",
+                    "string"
+                  ]
+                }
+              }
+            ],
+            "required": true
+          },
+          "lookup_field": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "vehicles",
+          "input.pk_or_remote_id"
+        ],
+        "trailing_slash": true,
+        "query": {
+          "lookup_field": "input.lookup_field"
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "vehicle_unavailability_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Créer une indisponibilité d'un véhicule",
+        "en": "Create an unavailability of a vehicle"
+      },
+      "input": {
+        "fields": {
+          "pk": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ],
+            "required": true
+          },
+          "remote_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "created": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              }
+            ]
+          },
+          "start_date": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              }
+            ]
+          },
+          "end_date": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              }
+            ]
+          },
+          "unavailability_type": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "paid_vacation",
+                    "day_off",
+                    "sick_leave",
+                    "training",
+                    "vacation",
+                    "maintenance",
+                    "rental",
+                    "other"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "unavailability_note": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "vehicles",
+          "input.pk",
+          "unavailability"
+        ],
+        "trailing_slash": true,
+        "body": {
+          "json": {
+            "remote_id": "input.remote_id",
+            "created": "input.created",
+            "start_date": "input.start_date",
+            "end_date": "input.end_date",
+            "unavailability_type": "input.unavailability_type",
+            "unavailability_note": "input.unavailability_note"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "vehicle_unavailability_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier une indisponibilité d'un véhicule",
+        "en": "Update an unavailability of a vehicle"
+      },
+      "input": {
+        "fields": {
+          "pk": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ],
+            "required": true
+          },
+          "pk_unavailability": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ],
+            "required": true
+          },
+          "remote_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "created": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              }
+            ]
+          },
+          "start_date": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              }
+            ]
+          },
+          "end_date": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              }
+            ]
+          },
+          "unavailability_type": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "paid_vacation",
+                    "day_off",
+                    "sick_leave",
+                    "training",
+                    "vacation",
+                    "maintenance",
+                    "rental",
+                    "other"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "unavailability_note": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PATCH",
+        "path": [
+          "vehicles",
+          "input.pk",
+          "unavailability",
+          "input.pk_unavailability"
+        ],
+        "trailing_slash": true,
+        "body": {
+          "json": {
+            "remote_id": "input.remote_id",
+            "created": "input.created",
+            "start_date": "input.start_date",
+            "end_date": "input.end_date",
+            "unavailability_type": "input.unavailability_type",
+            "unavailability_note": "input.unavailability_note"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "vehicle_unavailability_delete",
+      "effect": "write",
+      "labels": {
+        "fr": "Supprimer une indisponibilité d'un véhicule",
+        "en": "Delete an unavailability of a vehicle"
+      },
+      "input": {
+        "fields": {
+          "pk": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ],
+            "required": true
+          },
+          "pk_unavailability": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "vehicles",
+          "input.pk",
+          "unavailability",
+          "input.pk_unavailability"
+        ],
+        "trailing_slash": true
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    }
+  ]
+}

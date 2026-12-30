@@ -1,0 +1,49 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "per_page": 1
+  },
+  "request": {
+    "method": "GET",
+    "path": "/v1/billing_categories",
+    "query": {
+      "per_page": "1"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "page": 2,
+      "total_pages": 5,
+      "total_entries": 232,
+      "items": [
+        {
+          "id": 2847,
+          "name": "Category 1",
+          "code": "ABC123",
+          "type": "purchase/sale"
+        }
+      ]
+    }
+  },
+  "output": {
+    "billing_categories": [
+      {
+        "id": 2847,
+        "name": "Category 1",
+        "code": "ABC123",
+        "type": "purchase/sale"
+      }
+    ]
+  },
+  "next": {
+    "page": 2
+  }
+}

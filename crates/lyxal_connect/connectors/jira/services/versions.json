@@ -1,0 +1,1770 @@
+{
+  "operations": [
+    {
+      "id": "component_list",
+      "effect": "read",
+      "scopes": [
+        "read:jira-work"
+      ],
+      "labels": {
+        "fr": "Lister les composants de projets",
+        "en": "Find components for projects"
+      },
+      "input": {
+        "fields": {
+          "project_ids_or_keys": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          },
+          "start_at": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "max_results": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "order_by": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "description",
+                    "-description",
+                    "+description",
+                    "name",
+                    "-name",
+                    "+name"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "query": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "rest",
+          "api",
+          "3",
+          "component"
+        ],
+        "query": {
+          "projectIdsOrKeys": "input.project_ids_or_keys",
+          "startAt": "input.start_at",
+          "maxResults": "input.max_results",
+          "orderBy": "input.order_by",
+          "query": "input.query"
+        }
+      },
+      "pagination": {
+        "style": "offset_limit",
+        "param": "startAt"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/values",
+        "key": "components"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "component_create",
+      "effect": "write",
+      "scopes": [
+        "manage:jira-project"
+      ],
+      "labels": {
+        "fr": "Créer un composant",
+        "en": "Create component"
+      },
+      "input": {
+        "fields": {
+          "assignee_type": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "PROJECT_DEFAULT",
+                    "COMPONENT_LEAD",
+                    "PROJECT_LEAD",
+                    "UNASSIGNED"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "description": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "lead_account_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 128
+                }
+              }
+            ]
+          },
+          "lead_user_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "project": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "rest",
+          "api",
+          "3",
+          "component"
+        ],
+        "body": {
+          "json": {
+            "assigneeType": "input.assignee_type",
+            "description": "input.description",
+            "leadAccountId": "input.lead_account_id",
+            "leadUserName": "input.lead_user_name",
+            "name": "input.name",
+            "project": "input.project"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "component_get",
+      "effect": "read",
+      "scopes": [
+        "read:jira-work"
+      ],
+      "labels": {
+        "fr": "Lire un composant",
+        "en": "Get component"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "rest",
+          "api",
+          "3",
+          "component",
+          "input.id"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "component_update",
+      "effect": "write",
+      "scopes": [
+        "manage:jira-project"
+      ],
+      "labels": {
+        "fr": "Modifier un composant",
+        "en": "Update component"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "assignee_type": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "PROJECT_DEFAULT",
+                    "COMPONENT_LEAD",
+                    "PROJECT_LEAD",
+                    "UNASSIGNED"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "description": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "lead_account_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 128
+                }
+              }
+            ]
+          },
+          "lead_user_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "project": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PUT",
+        "path": [
+          "rest",
+          "api",
+          "3",
+          "component",
+          "input.id"
+        ],
+        "body": {
+          "json": {
+            "assigneeType": "input.assignee_type",
+            "description": "input.description",
+            "leadAccountId": "input.lead_account_id",
+            "leadUserName": "input.lead_user_name",
+            "name": "input.name",
+            "project": "input.project"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "component_delete",
+      "effect": "write",
+      "scopes": [
+        "manage:jira-project"
+      ],
+      "labels": {
+        "fr": "Supprimer un composant",
+        "en": "Delete component"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "move_issues_to": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "rest",
+          "api",
+          "3",
+          "component",
+          "input.id"
+        ],
+        "query": {
+          "moveIssuesTo": "input.move_issues_to"
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "component_issue_count_get",
+      "effect": "read",
+      "scopes": [
+        "read:jira-work"
+      ],
+      "labels": {
+        "fr": "Lire le nombre de tickets d'un composant",
+        "en": "Get component issues count"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "rest",
+          "api",
+          "3",
+          "component",
+          "input.id",
+          "relatedIssueCounts"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "project_component_page_list",
+      "effect": "read",
+      "scopes": [
+        "read:jira-work"
+      ],
+      "labels": {
+        "fr": "Lister les composants d'un projet, par pages",
+        "en": "Get project components paginated"
+      },
+      "input": {
+        "fields": {
+          "project_id_or_key": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "start_at": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "max_results": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "order_by": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "description",
+                    "-description",
+                    "+description",
+                    "issueCount",
+                    "-issueCount",
+                    "+issueCount",
+                    "lead",
+                    "-lead",
+                    "+lead",
+                    "name",
+                    "-name",
+                    "+name"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "component_source": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "jira",
+                    "compass",
+                    "auto"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "query": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "rest",
+          "api",
+          "3",
+          "project",
+          "input.project_id_or_key",
+          "component"
+        ],
+        "query": {
+          "startAt": "input.start_at",
+          "maxResults": "input.max_results",
+          "orderBy": "input.order_by",
+          "componentSource": "input.component_source",
+          "query": "input.query"
+        }
+      },
+      "pagination": {
+        "style": "offset_limit",
+        "param": "startAt"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/values",
+        "key": "components"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "project_component_list",
+      "effect": "read",
+      "scopes": [
+        "read:jira-work"
+      ],
+      "labels": {
+        "fr": "Lister tous les composants d'un projet",
+        "en": "Get project components"
+      },
+      "input": {
+        "fields": {
+          "project_id_or_key": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "component_source": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "jira",
+                    "compass",
+                    "auto"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "rest",
+          "api",
+          "3",
+          "project",
+          "input.project_id_or_key",
+          "components"
+        ],
+        "query": {
+          "componentSource": "input.component_source"
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "project_version_page_list",
+      "effect": "read",
+      "scopes": [
+        "read:jira-work"
+      ],
+      "labels": {
+        "fr": "Lister les versions d'un projet, par pages",
+        "en": "Get project versions paginated"
+      },
+      "input": {
+        "fields": {
+          "project_id_or_key": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "start_at": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "max_results": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "order_by": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "description",
+                    "-description",
+                    "+description",
+                    "name",
+                    "-name",
+                    "+name",
+                    "releaseDate",
+                    "-releaseDate",
+                    "+releaseDate",
+                    "sequence",
+                    "-sequence",
+                    "+sequence",
+                    "startDate",
+                    "-startDate",
+                    "+startDate"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "query": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "status": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "expand": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "rest",
+          "api",
+          "3",
+          "project",
+          "input.project_id_or_key",
+          "version"
+        ],
+        "query": {
+          "startAt": "input.start_at",
+          "maxResults": "input.max_results",
+          "orderBy": "input.order_by",
+          "query": "input.query",
+          "status": "input.status",
+          "expand": "input.expand"
+        }
+      },
+      "pagination": {
+        "style": "offset_limit",
+        "param": "startAt"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/values",
+        "key": "versions"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "project_version_list",
+      "effect": "read",
+      "scopes": [
+        "read:jira-work"
+      ],
+      "labels": {
+        "fr": "Lister toutes les versions d'un projet",
+        "en": "Get project versions"
+      },
+      "input": {
+        "fields": {
+          "project_id_or_key": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "expand": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "rest",
+          "api",
+          "3",
+          "project",
+          "input.project_id_or_key",
+          "versions"
+        ],
+        "query": {
+          "expand": "input.expand"
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "version_create",
+      "effect": "write",
+      "scopes": [
+        "manage:jira-project"
+      ],
+      "labels": {
+        "fr": "Créer une version d'un projet",
+        "en": "Create version"
+      },
+      "input": {
+        "fields": {
+          "archived": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "description": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "driver": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "expand": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "move_unfixed_issues_to": {
+            "pipeline": [
+              {
+                "rule": "url",
+                "options": {
+                  "max_length": 2048
+                }
+              }
+            ]
+          },
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "project": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "project_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "release_date": {
+            "pipeline": [
+              {
+                "rule": "date_string"
+              }
+            ]
+          },
+          "released": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "start_date": {
+            "pipeline": [
+              {
+                "rule": "date_string"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "rest",
+          "api",
+          "3",
+          "version"
+        ],
+        "body": {
+          "json": {
+            "archived": "input.archived",
+            "description": "input.description",
+            "driver": "input.driver",
+            "expand": "input.expand",
+            "moveUnfixedIssuesTo": "input.move_unfixed_issues_to",
+            "name": "input.name",
+            "project": "input.project",
+            "projectId": "input.project_id",
+            "releaseDate": "input.release_date",
+            "released": "input.released",
+            "startDate": "input.start_date"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "version_get",
+      "effect": "read",
+      "scopes": [
+        "read:jira-work"
+      ],
+      "labels": {
+        "fr": "Lire une version d'un projet",
+        "en": "Get version"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "expand": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "rest",
+          "api",
+          "3",
+          "version",
+          "input.id"
+        ],
+        "query": {
+          "expand": "input.expand"
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "version_update",
+      "effect": "write",
+      "scopes": [
+        "manage:jira-project"
+      ],
+      "labels": {
+        "fr": "Modifier une version d'un projet",
+        "en": "Update version"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "archived": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "description": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "driver": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "expand": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "move_unfixed_issues_to": {
+            "pipeline": [
+              {
+                "rule": "url",
+                "options": {
+                  "max_length": 2048
+                }
+              }
+            ]
+          },
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "project": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "project_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "release_date": {
+            "pipeline": [
+              {
+                "rule": "date_string"
+              }
+            ]
+          },
+          "released": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "start_date": {
+            "pipeline": [
+              {
+                "rule": "date_string"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PUT",
+        "path": [
+          "rest",
+          "api",
+          "3",
+          "version",
+          "input.id"
+        ],
+        "body": {
+          "json": {
+            "archived": "input.archived",
+            "description": "input.description",
+            "driver": "input.driver",
+            "expand": "input.expand",
+            "moveUnfixedIssuesTo": "input.move_unfixed_issues_to",
+            "name": "input.name",
+            "project": "input.project",
+            "projectId": "input.project_id",
+            "releaseDate": "input.release_date",
+            "released": "input.released",
+            "startDate": "input.start_date"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "version_merge",
+      "effect": "write",
+      "scopes": [
+        "manage:jira-project"
+      ],
+      "labels": {
+        "fr": "Fusionner deux versions",
+        "en": "Merge versions"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "move_issues_to": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PUT",
+        "path": [
+          "rest",
+          "api",
+          "3",
+          "version",
+          "input.id",
+          "mergeto",
+          "input.move_issues_to"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "version_move",
+      "effect": "write",
+      "scopes": [
+        "manage:jira-project"
+      ],
+      "labels": {
+        "fr": "Changer la place d'une version",
+        "en": "Move version"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "after": {
+            "pipeline": [
+              {
+                "rule": "url",
+                "options": {
+                  "max_length": 2048
+                }
+              }
+            ]
+          },
+          "position": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "Earlier",
+                    "Later",
+                    "First",
+                    "Last"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "rest",
+          "api",
+          "3",
+          "version",
+          "input.id",
+          "move"
+        ],
+        "body": {
+          "json": {
+            "after": "input.after",
+            "position": "input.position"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "version_issue_count_get",
+      "effect": "read",
+      "scopes": [
+        "read:jira-work"
+      ],
+      "labels": {
+        "fr": "Lire le nombre de tickets d'une version",
+        "en": "Get version's related issues count"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "rest",
+          "api",
+          "3",
+          "version",
+          "input.id",
+          "relatedIssueCounts"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "version_related_work_list",
+      "effect": "read",
+      "scopes": [
+        "read:jira-work"
+      ],
+      "labels": {
+        "fr": "Lister les travaux liés à une version",
+        "en": "Get related work"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "rest",
+          "api",
+          "3",
+          "version",
+          "input.id",
+          "relatedwork"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "version_related_work_create",
+      "effect": "write",
+      "scopes": [
+        "write:jira-work"
+      ],
+      "labels": {
+        "fr": "Créer un travail lié à une version",
+        "en": "Create related work"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "category": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "title": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "url": {
+            "pipeline": [
+              {
+                "rule": "url",
+                "options": {
+                  "max_length": 2048
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "rest",
+          "api",
+          "3",
+          "version",
+          "input.id",
+          "relatedwork"
+        ],
+        "body": {
+          "json": {
+            "category": "input.category",
+            "title": "input.title",
+            "url": "input.url"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "version_related_work_update",
+      "effect": "write",
+      "scopes": [
+        "write:jira-work"
+      ],
+      "labels": {
+        "fr": "Modifier un travail lié à une version",
+        "en": "Update related work"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "category": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "title": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "url": {
+            "pipeline": [
+              {
+                "rule": "url",
+                "options": {
+                  "max_length": 2048
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PUT",
+        "path": [
+          "rest",
+          "api",
+          "3",
+          "version",
+          "input.id",
+          "relatedwork"
+        ],
+        "body": {
+          "json": {
+            "category": "input.category",
+            "title": "input.title",
+            "url": "input.url"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "version_replace",
+      "effect": "write",
+      "scopes": [
+        "manage:jira-project"
+      ],
+      "labels": {
+        "fr": "Supprimer une version en la remplaçant",
+        "en": "Delete and replace version"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "custom_field_replacement_list": {
+            "pipeline": [
+              {
+                "rule": "array_objects",
+                "options": {
+                  "allow_empty_objects": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "is_object"
+                    },
+                    {
+                      "rule": "max_serialized_length",
+                      "options": {
+                        "max_length": 65536
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "move_affected_issues_to": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "move_fix_issues_to": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "rest",
+          "api",
+          "3",
+          "version",
+          "input.id",
+          "removeAndSwap"
+        ],
+        "body": {
+          "json": {
+            "customFieldReplacementList": "input.custom_field_replacement_list",
+            "moveAffectedIssuesTo": "input.move_affected_issues_to",
+            "moveFixIssuesTo": "input.move_fix_issues_to"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "version_unresolved_count_get",
+      "effect": "read",
+      "scopes": [
+        "read:jira-work"
+      ],
+      "labels": {
+        "fr": "Lire le nombre de tickets non résolus d'une version",
+        "en": "Get version's unresolved issues count"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "rest",
+          "api",
+          "3",
+          "version",
+          "input.id",
+          "unresolvedIssueCount"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "version_related_work_delete",
+      "effect": "write",
+      "scopes": [
+        "write:jira-work"
+      ],
+      "labels": {
+        "fr": "Supprimer un travail lié à une version",
+        "en": "Delete related work"
+      },
+      "input": {
+        "fields": {
+          "version_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "related_work_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "rest",
+          "api",
+          "3",
+          "version",
+          "input.version_id",
+          "relatedwork",
+          "input.related_work_id"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    }
+  ]
+}

@@ -1,0 +1,38 @@
+{
+  "connection": "oauth",
+  "scopes": [
+    "write:jira-work"
+  ],
+  "config": {
+    "cloud_id": "0b2a4c1e-0000-4000-8000-000000000001"
+  },
+  "input": {
+    "description": "Lists all open bugs",
+    "jql": "type = Bug and resolution is empty",
+    "name": "All Open Bugs"
+  },
+  "request": {
+    "method": "POST",
+    "path": "/ex/jira/0b2a4c1e-0000-4000-8000-000000000001/rest/api/3/filter",
+    "query": {},
+    "body_json": {
+      "description": "Lists all open bugs",
+      "jql": "type = Bug and resolution is empty",
+      "name": "All Open Bugs"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 404,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "message": "Erreur d'essai"
+    }
+  },
+  "error": "CONNECT_REMOTE_REJECTED"
+}

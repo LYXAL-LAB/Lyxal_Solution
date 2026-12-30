@@ -1,4 +1,5 @@
-"""Secrets rendus dans la réponse d'une opération de connecteur (lot F4 de lyxal_connect).
+"""Secrets rendus dans la réponse d'une opération de connecteur (lot F4 de lyxal_connect), ou
+demandés en entrée (lot P5).
 
 Règle du module : un secret (mot de passe, clé, jeton d'accès, code d'accès, adresse signée) ne
 passe jamais par une opération déclarée. Une opération utile dont la réponse en porte un déclare
@@ -13,6 +14,11 @@ Ce fichier est le seul endroit qui dit à quoi un secret se reconnaît, pour les
 * la CI (`scripts/ci/check_connectors.py`) relit les **cas enregistrés** de tous les connecteurs,
   écrits à la main compris : après le retrait déclaré, aucune réponse ni aucune sortie ne porte un
   champ au nom secret ou une adresse signée qui ne soit pas accepté avec sa raison.
+
+Les **entrées** suivent la même règle (`in_inputs`) : toute entrée au nom secret, à toute
+profondeur, est retirée, exclue avec son opération, ou acceptée avec sa raison
+(`[secrets.inputs]`). Le générateur et la CI lisent les opérations du paquet, donc le même endroit.
+Une entrée en JSON libre, bornée par sa seule taille, ne dit pas ses clés : hors de ce contrôle.
 
 Un nom est secret par ses mots (`SECRET_WORDS`, `SECRET_PAIRS`), sauf quand son dernier mot dit
 autre chose que la valeur (`QUALIFIERS` : date, compte, état, règle…). La reconnaissance est
@@ -55,6 +61,12 @@ QUALIFIERS = frozenset({
     "minutes", "description", "thumbprint", "fingerprint", "last4", "scope", "scopes", "provider", "reason",
     "strength", "hint", "details", "configured", "charged", "used", "check", "failure",
 })
+# Adresse d'une source distante, où les services admettent un identifiant et un mot de passe
+# (`https://nom:mot@hôte/depot.git`) : pour les entrées seulement
+INPUT_PAIRS = frozenset((a, b) for a in ("import", "mirror", "clone") for b in ("url", "uri"))
+# Règles dont la valeur n'est jamais un secret (choix, drapeau) ou seulement si le nom dit un code
+PLAIN_RULES = frozenset({"boolean", "enum"})
+NUMBER_RULES = frozenset({"integer", "number"})
 # Mots de sept lettres au plus dont un nombre est une valeur secrète (code PIN, code à usage unique)
 NUMERIC_WORDS = frozenset({"pin", "otp", "cvv", "cvc", "passcode"})
 
@@ -197,12 +209,12 @@ def accepted(name: str, operation: str, exceptions: dict[str, str]) -> str | Non
     return None
 
 
-def exceptions_of(settings: dict) -> dict[str, str]:
-    """Exceptions des réglages (`[secrets.exceptions]`), chacune avec sa raison ; `ValueError` si
-    une raison manque."""
-    declared = (settings.get("secrets") or {}).get("exceptions") or {}
+def exceptions_of(settings: dict, table: str = "exceptions") -> dict[str, str]:
+    """Exceptions des réglages (`[secrets.exceptions]` pour les réponses, `[secrets.inputs]` pour les
+    entrées), chacune avec sa raison ; `ValueError` si une raison manque."""
+    declared = (settings.get("secrets") or {}).get(table) or {}
     if not isinstance(declared, dict) or not all(isinstance(v, str) and len(v.strip()) >= 10 for v in declared.values()):
-        raise ValueError("[secrets.exceptions] : { \"<champ>\" ou \"<opération>:<champ>\" = \"raison\" } attendu, raison de 10 caractères au moins")
+        raise ValueError(f"[secrets.{table}] : {{ \"<champ>\" ou \"<opération>:<champ>\" = \"raison\" }} attendu, raison de 10 caractères au moins")
     return declared
 
 
@@ -219,3 +231,78 @@ def in_case(case: dict, operation: dict, exceptions: dict[str, str]) -> dict[str
     for name, where in in_value(case.get("output")).items():
         found.setdefault(name, where)
     return {name: where for name, where in found.items() if accepted(name, operation["id"], exceptions) is None}
+
+
+def secret_input(name: str, rules: set[str]) -> bool:
+    """Vrai si une entrée de ce nom, contrôlée par ces règles, peut porter un secret."""
+    parts = words(name)
+    if rules & PLAIN_RULES:
+        return False
+    if rules & NUMBER_RULES:
+        return bool(NUMERIC_WORDS.intersection(parts)) and secret_name(name)
+    return secret_name(name) or any(pair in INPUT_PAIRS for pair in zip(parts, parts[1:]))
+
+
+def in_fields(schema, where: str = "", found: dict[str, dict] | None = None) -> dict[str, dict]:
+    """Champs d'un schéma d'entrée à toute profondeur : chemin (`webhook.secret`) → règles."""
+    found = {} if found is None else found
+    if isinstance(schema, dict):
+        for key, value in schema.items():
+            if key == "fields" and isinstance(value, dict):
+                for name, entry in value.items():
+                    found[where + name] = entry
+                    in_fields(entry, f"{where}{name}.", found)
+            else:
+                in_fields(value, where, found)
+    elif isinstance(schema, list):
+        for value in schema:
+            in_fields(value, where, found)
+    return found
+
+
+def _sent_names(node, name: str, found: dict[str, set[str]]) -> dict[str, set[str]]:
+    """Noms sous lesquels la requête envoie chaque entrée (`password: "input.valeur"`)."""
+    if isinstance(node, dict):
+        for key, value in node.items():
+            _sent_names(value, key, found)
+    elif isinstance(node, list):
+        for value in node:
+            _sent_names(value, name, found)
+    elif isinstance(node, str) and node.startswith("input."):
+        found.setdefault(node.removeprefix("input."), set()).add(name)
+    return found
+
+
+def in_inputs(operation: dict) -> list[str]:
+    """Entrées d'une opération du paquet qui portent un secret, par leur nom ou par celui sous
+    lequel la requête les envoie (paramètre, en-tête, propriété du corps) : chemins triés."""
+    http = operation.get("http") or {}
+    sent = _sent_names([http.get(part) for part in ("query", "headers", "body")], "", {})
+    page = (operation.get("pagination") or {}).get("param")
+    found = []
+    for path, entry in in_fields(operation.get("input") or {}).items():
+        if page and page in sent.get(path, ()):
+            continue  # Suite d'une liste, déclarée par la pagination elle-même
+        rules = {step.get("rule") for step in (entry or {}).get("pipeline") or [] if isinstance(step, dict)}
+        if any(secret_input(name, rules) for name in {path.rsplit(".", 1)[-1], *sent.get(path, ())}):
+            found.append(path)
+    return sorted(found)
+
+
+def accepted_input(path: str, operation: str, exceptions: dict[str, str]) -> str | None:
+    """Clé de l'exception d'une entrée : son chemin entier, ou son dernier nom."""
+    return accepted(path, operation, exceptions) or accepted(path.rsplit(".", 1)[-1], operation, exceptions)
+
+
+def undecided_inputs(operations: list[dict], exceptions: dict[str, str]) -> tuple[dict[str, list[str]], set[str]]:
+    """Entrées secrètes sans choix (chemin → opérations), et exceptions qui ont servi."""
+    left: dict[str, list[str]] = {}
+    used: set[str] = set()
+    for operation in operations:
+        for path in in_inputs(operation):
+            key = accepted_input(path, operation["id"], exceptions)
+            if key is None:
+                left.setdefault(path, []).append(operation["id"])
+            else:
+                used.add(key)
+    return left, used

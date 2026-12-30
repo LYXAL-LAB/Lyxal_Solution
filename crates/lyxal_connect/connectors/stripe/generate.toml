@@ -42,7 +42,7 @@ deep_object = true
 # (description, email, metadata[clé]…), la spécification ne fixant aucune longueur minimale
 empty_strings = true
 # Curseur arrière non repris : la suite des pages (starting_after) ne va qu'en avant
-query_omitted = ["ending_before"]
+query_omitted = ["ending_before", "client_secret"]
 
 # Clé secrète ou, de préférence, clé restreinte (Bearer) ; la spécification déclare aussi Basic
 # (même clé en nom d'utilisateur), non repris. OAuth de Stripe Connect hors de ce connecteur.
@@ -428,6 +428,7 @@ service = "apps"
 "POST /v1/accounts/{account}/login_links" = "rend une adresse qui ouvre une session sans connexion, seul objet de l'opération : jamais par la sortie d'une opération"
 "POST /v1/account_links" = "rend une adresse qui ouvre une session sans connexion, seul objet de l'opération : jamais par la sortie d'une opération"
 "POST /v1/billing_portal/sessions" = "rend une adresse qui ouvre une session sans connexion, seul objet de l'opération : jamais par la sortie d'une opération"
+"POST /v1/forwarding/requests" = "relaie une carte à un autre service avec ses en-têtes d'authentification : un secret ne passe jamais par une opération"
 
 [services.labels.billing_portal]
 fr = "Portail client de facturation"
@@ -856,7 +857,6 @@ financial_connection_account_unsubscribe = "Se désabonner des actualisations d'
 financial_connection_session_get = "Lire une session Financial Connections"
 financial_connection_transaction_get = "Lire une transaction d'un compte bancaire lié"
 financial_connection_transaction_list = "Lister les transactions des comptes bancaires liés"
-forwarding_request_create = "Créer une demande de transfert de données de carte"
 forwarding_request_get = "Lire une demande de transfert de données de carte"
 forwarding_request_list = "Lister les demandes de transfert de données de carte"
 identity_verification_report_get = "Lire un rapport de vérification d'identité"
@@ -1197,6 +1197,18 @@ webhook_endpoint_get = "Lire un point d'arrivée de webhooks"
 webhook_endpoint_list = "Lister les points d'arrivée de webhooks"
 webhook_endpoint_update = "Modifier un point d'arrivée de webhooks"
 
+# Un secret ne passe jamais par une opération déclarée (lot P5, CONNECTORS.md §11.2)
+[inputs.body_omitted]
+"POST /v1/payment_intents/{intent}/confirm" = ["client_secret"]
+"POST /v1/payment_intents/{intent}/verify_microdeposits" = ["client_secret"]
+"POST /v1/setup_intents/{intent}/confirm" = ["client_secret"]
+"POST /v1/setup_intents/{intent}/verify_microdeposits" = ["client_secret"]
+"POST /v1/tokens" = ["cvc_update"]
+"POST /v1/issuing/cards" = ["pin"]
+"POST /v1/issuing/cards/{card}" = ["pin"]
+"POST /v1/accounts" = ["settings/paypay_payments"]
+"POST /v1/accounts/{account}" = ["settings/paypay_payments"]
+
 # Secrets rendus par les réponses (lot F4, CONNECTORS.md §11.2) : retirés par Rust avant toute
 # fonction, ou acceptés avec leur raison
 [secrets]
@@ -1223,6 +1235,12 @@ hosted_voucher_url = "page hébergée à remettre à un tiers pour payer, signer
 token = "identifiant (ou objet) d'un jeton de réseau d'une carte émise (issuing.token), sans effet sans la clé du compte"
 token_currency = "code d'une cryptomonnaie de règlement (usdc)"
 token_risk_score = "note de risque d'un jeton de réseau, jamais un jeton"
+
+[secrets.inputs]
+"*_token" = "référence d'un objet créé chez Stripe, sans effet sans la clé du compte"
+"issuing_token_*:token" = "identifiant d'un jeton de carte de l'émetteur, jamais un accès"
+"source_create:token" = "référence d'un objet créé chez Stripe, sans effet sans la clé du compte"
+"token_get:token" = "référence d'un objet créé chez Stripe, sans effet sans la clé du compte"
 
 # --- Noms stables : table tenue par generate.py (dernière table du fichier) ---
 [names]
@@ -1612,7 +1630,6 @@ token_risk_score = "note de risque d'un jeton de réseau, jamais un jeton"
 "POST /v1/financial_connections/accounts/{account}/refresh" = "financial_connection_account_refresh"
 "POST /v1/financial_connections/accounts/{account}/subscribe" = "financial_connection_account_subscribe"
 "POST /v1/financial_connections/accounts/{account}/unsubscribe" = "financial_connection_account_unsubscribe"
-"POST /v1/forwarding/requests" = "forwarding_request_create"
 "POST /v1/identity/verification_sessions" = "identity_verification_session_create"
 "POST /v1/identity/verification_sessions/{session}" = "identity_verification_session_update"
 "POST /v1/identity/verification_sessions/{session}/cancel" = "identity_verification_session_cancel"

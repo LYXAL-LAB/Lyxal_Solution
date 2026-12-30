@@ -3743,18 +3743,6 @@
             ],
             "nullable": true
           },
-          "password": {
-            "pipeline": [
-              {
-                "rule": "required_string",
-                "options": {
-                  "min_length": 1,
-                  "max_length": 4096
-                }
-              }
-            ],
-            "nullable": true
-          },
           "message": {
             "pipeline": [
               {
@@ -3883,7 +3871,6 @@
             "type": "input.type",
             "scope": "input.scope",
             "expirationDateTime": "input.expiration_date_time",
-            "password": "input.password",
             "message": "input.message",
             "recipients": "input.recipients",
             "retainInheritedPermissions": "input.retain_inherited_permissions",
@@ -4484,18 +4471,6 @@
               }
             ],
             "nullable": true
-          },
-          "password": {
-            "pipeline": [
-              {
-                "rule": "required_string",
-                "options": {
-                  "min_length": 1,
-                  "max_length": 4096
-                }
-              }
-            ],
-            "nullable": true
           }
         },
         "unknown_keys": "reject"
@@ -4517,8 +4492,7 @@
             "message": "input.message",
             "recipients": "input.recipients",
             "retainInheritedPermissions": "input.retain_inherited_permissions",
-            "expirationDateTime": "input.expiration_date_time",
-            "password": "input.password"
+            "expirationDateTime": "input.expiration_date_time"
           }
         }
       },
@@ -6897,18 +6871,6 @@
               }
             ],
             "nullable": true
-          },
-          "web_push_encryption_secret": {
-            "pipeline": [
-              {
-                "rule": "required_string",
-                "options": {
-                  "min_length": 1,
-                  "max_length": 4096
-                }
-              }
-            ],
-            "nullable": true
           }
         },
         "unknown_keys": "reject"
@@ -6941,8 +6903,7 @@
             "notificationUrlAppId": "input.notification_url_app_id",
             "resource": "input.resource",
             "vapidPublicKey": "input.vapid_public_key",
-            "webPushEncryptionP256dhPublicKey": "input.web_push_encryption_p256dh_public_key",
-            "webPushEncryptionSecret": "input.web_push_encryption_secret"
+            "webPushEncryptionP256dhPublicKey": "input.web_push_encryption_p256dh_public_key"
           }
         }
       },
@@ -7304,18 +7265,6 @@
               }
             ],
             "nullable": true
-          },
-          "web_push_encryption_secret": {
-            "pipeline": [
-              {
-                "rule": "required_string",
-                "options": {
-                  "min_length": 1,
-                  "max_length": 4096
-                }
-              }
-            ],
-            "nullable": true
           }
         },
         "unknown_keys": "reject"
@@ -7349,8 +7298,7 @@
             "notificationUrlAppId": "input.notification_url_app_id",
             "resource": "input.resource",
             "vapidPublicKey": "input.vapid_public_key",
-            "webPushEncryptionP256dhPublicKey": "input.web_push_encryption_p256dh_public_key",
-            "webPushEncryptionSecret": "input.web_push_encryption_secret"
+            "webPushEncryptionP256dhPublicKey": "input.web_push_encryption_p256dh_public_key"
           }
         }
       },
@@ -8128,85 +8076,6 @@
           "input.drive_item_id",
           "unfollow"
         ]
-      },
-      "errors": {
-        "style": "graph"
-      }
-    },
-    {
-      "id": "drive_item_validate_permission",
-      "effect": "read",
-      "labels": {
-        "fr": "Vérifier une autorisation d'un fichier ou dossier d'un lecteur",
-        "en": "Validate permission: an item of a drive"
-      },
-      "input": {
-        "fields": {
-          "drive_id": {
-            "pipeline": [
-              {
-                "rule": "required_string",
-                "options": {
-                  "min_length": 1,
-                  "max_length": 4096
-                }
-              }
-            ],
-            "required": true
-          },
-          "drive_item_id": {
-            "pipeline": [
-              {
-                "rule": "required_string",
-                "options": {
-                  "min_length": 1,
-                  "max_length": 4096
-                }
-              }
-            ],
-            "required": true
-          },
-          "challenge_token": {
-            "pipeline": [
-              {
-                "rule": "required_string",
-                "options": {
-                  "min_length": 1,
-                  "max_length": 4096
-                }
-              }
-            ],
-            "nullable": true
-          },
-          "password": {
-            "pipeline": [
-              {
-                "rule": "required_string",
-                "options": {
-                  "min_length": 1,
-                  "max_length": 4096
-                }
-              }
-            ]
-          }
-        },
-        "unknown_keys": "reject"
-      },
-      "http": {
-        "method": "POST",
-        "path": [
-          "drives",
-          "input.drive_id",
-          "items",
-          "input.drive_item_id",
-          "validatePermission"
-        ],
-        "body": {
-          "json": {
-            "challengeToken": "input.challenge_token",
-            "password": "input.password"
-          }
-        }
       },
       "errors": {
         "style": "graph"

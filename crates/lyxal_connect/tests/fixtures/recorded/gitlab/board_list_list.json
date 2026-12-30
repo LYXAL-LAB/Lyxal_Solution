@@ -1,0 +1,157 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "config": {
+    "base_url": "https://gitlab.example"
+  },
+  "input": {
+    "id": "exemple",
+    "board_id": 1,
+    "page": 1,
+    "per_page": 1
+  },
+  "request": {
+    "method": "GET",
+    "path": "/api/v4/projects/exemple/boards/1/lists",
+    "query": {
+      "page": "1",
+      "per_page": "1"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": [
+      {
+        "id": 1,
+        "label": {
+          "id": 1,
+          "name": "bug",
+          "description": "Bug reported by user",
+          "text_color": "#FFFFFF",
+          "description_html": "<p>Bug reported by user</p>",
+          "color": "#FF0000",
+          "archived": false
+        },
+        "position": 1,
+        "milestone": {
+          "id": 1,
+          "iid": 1,
+          "project_id": 1,
+          "group_id": 1,
+          "title": "exemple",
+          "description": "exemple",
+          "state": "exemple",
+          "created_at": "2026-01-15T10:00:00Z",
+          "updated_at": "2026-01-15T10:00:00Z",
+          "due_date": "2026-01-15",
+          "start_date": "2026-01-15",
+          "expired": false,
+          "web_url": "exemple"
+        },
+        "iteration": {
+          "id": 1,
+          "iid": 1,
+          "sequence": 1,
+          "group_id": 1,
+          "title": "Iteration I",
+          "description": "Iteration description",
+          "state": 1,
+          "created_at": "2022-01-31T15:10:45.080Z",
+          "updated_at": "2022-01-31T15:10:45.080Z",
+          "start_date": "2022-01-01",
+          "due_date": "2022-01-31",
+          "web_url": "https://gitlab.example.com/groups/gitlab-org/-/iterations/1"
+        },
+        "assignee": {
+          "id": 1,
+          "username": "admin",
+          "public_email": "john@example.com",
+          "name": "Administrator"
+        },
+        "status": {
+          "id": 1,
+          "name": "To do",
+          "icon_name": "status-waiting",
+          "color": "#737278",
+          "position": 0,
+          "description": "exemple",
+          "category": "to_do"
+        },
+        "max_issue_count": 0,
+        "max_issue_weight": 0,
+        "limit_metric": "issue_count"
+      }
+    ]
+  },
+  "output": [
+    {
+      "id": 1,
+      "label": {
+        "id": 1,
+        "name": "bug",
+        "description": "Bug reported by user",
+        "text_color": "#FFFFFF",
+        "description_html": "<p>Bug reported by user</p>",
+        "color": "#FF0000",
+        "archived": false
+      },
+      "position": 1,
+      "milestone": {
+        "id": 1,
+        "iid": 1,
+        "project_id": 1,
+        "group_id": 1,
+        "title": "exemple",
+        "description": "exemple",
+        "state": "exemple",
+        "created_at": "2026-01-15T10:00:00Z",
+        "updated_at": "2026-01-15T10:00:00Z",
+        "due_date": "2026-01-15",
+        "start_date": "2026-01-15",
+        "expired": false,
+        "web_url": "exemple"
+      },
+      "iteration": {
+        "id": 1,
+        "iid": 1,
+        "sequence": 1,
+        "group_id": 1,
+        "title": "Iteration I",
+        "description": "Iteration description",
+        "state": 1,
+        "created_at": "2022-01-31T15:10:45.080Z",
+        "updated_at": "2022-01-31T15:10:45.080Z",
+        "start_date": "2022-01-01",
+        "due_date": "2022-01-31",
+        "web_url": "https://gitlab.example.com/groups/gitlab-org/-/iterations/1"
+      },
+      "assignee": {
+        "id": 1,
+        "username": "admin",
+        "public_email": "john@example.com",
+        "name": "Administrator"
+      },
+      "status": {
+        "id": 1,
+        "name": "To do",
+        "icon_name": "status-waiting",
+        "color": "#737278",
+        "position": 0,
+        "description": "exemple",
+        "category": "to_do"
+      },
+      "max_issue_count": 0,
+      "max_issue_weight": 0,
+      "limit_metric": "issue_count"
+    }
+  ],
+  "next": {
+    "page": 2
+  }
+}

@@ -1,0 +1,49 @@
+{
+  "connection": "oauth",
+  "scopes": [
+    "write:jira-work"
+  ],
+  "config": {
+    "cloud_id": "0b2a4c1e-0000-4000-8000-000000000001"
+  },
+  "input": {
+    "issue_id_or_key": "DEVIS-1",
+    "filename": "notes.txt",
+    "content_type": "text/plain",
+    "content_base64": "Qm9uam91ciAhCg=="
+  },
+  "request": {
+    "method": "POST",
+    "path": "/ex/jira/0b2a4c1e-0000-4000-8000-000000000001/rest/api/3/issue/DEVIS-1/attachments",
+    "query": {},
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "x-atlassian-token": "no-check"
+    },
+    "body_contains": [
+      "Content-Disposition: form-data; name=\"file\"; filename=\"notes.txt\""
+    ]
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": [
+      {
+        "id": "10010",
+        "filename": "notes.txt",
+        "mimeType": "text/plain",
+        "size": 10
+      }
+    ]
+  },
+  "output": [
+    {
+      "id": "10010",
+      "filename": "notes.txt",
+      "mimeType": "text/plain",
+      "size": 10
+    }
+  ]
+}

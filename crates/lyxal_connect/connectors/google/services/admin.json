@@ -788,17 +788,6 @@
                                 }
                               ]
                             },
-                            "downloadUrl": {
-                              "pipeline": [
-                                {
-                                  "rule": "required_string",
-                                  "options": {
-                                    "min_length": 1,
-                                    "max_length": 4096
-                                  }
-                                }
-                              ]
-                            },
                             "name": {
                               "pipeline": [
                                 {
@@ -1377,17 +1366,6 @@
                                   "rule": "iso8601",
                                   "options": {
                                     "allow_fractional_seconds": true
-                                  }
-                                }
-                              ]
-                            },
-                            "downloadUrl": {
-                              "pipeline": [
-                                {
-                                  "rule": "required_string",
-                                  "options": {
-                                    "min_length": 1,
-                                    "max_length": 4096
                                   }
                                 }
                               ]
@@ -2137,17 +2115,6 @@
                                 }
                               ]
                             },
-                            "downloadUrl": {
-                              "pipeline": [
-                                {
-                                  "rule": "required_string",
-                                  "options": {
-                                    "min_length": 1,
-                                    "max_length": 4096
-                                  }
-                                }
-                              ]
-                            },
                             "name": {
                               "pipeline": [
                                 {
@@ -2726,17 +2693,6 @@
                                   "rule": "iso8601",
                                   "options": {
                                     "allow_fractional_seconds": true
-                                  }
-                                }
-                              ]
-                            },
-                            "downloadUrl": {
-                              "pipeline": [
-                                {
-                                  "rule": "required_string",
-                                  "options": {
-                                    "min_length": 1,
-                                    "max_length": 4096
                                   }
                                 }
                               ]
@@ -15558,591 +15514,6 @@
       }
     },
     {
-      "id": "admin_user_insert",
-      "effect": "write",
-      "scopes": [
-        "https://www.googleapis.com/auth/admin.directory.user"
-      ],
-      "labels": {
-        "fr": "Créer un utilisateur",
-        "en": "Creates a user"
-      },
-      "input": {
-        "fields": {
-          "resolve_conflict_account": {
-            "pipeline": [
-              {
-                "rule": "boolean"
-              }
-            ]
-          },
-          "fields": {
-            "pipeline": [
-              {
-                "rule": "required_string",
-                "options": {
-                  "min_length": 1,
-                  "max_length": 4096
-                }
-              }
-            ]
-          },
-          "addresses": {
-            "pipeline": [
-              {
-                "rule": "allowed_types",
-                "options": {
-                  "allowed_types": [
-                    "array",
-                    "bool",
-                    "decimal",
-                    "float",
-                    "int",
-                    "object",
-                    "string"
-                  ]
-                }
-              }
-            ]
-          },
-          "archived": {
-            "pipeline": [
-              {
-                "rule": "boolean"
-              }
-            ]
-          },
-          "change_password_at_next_login": {
-            "pipeline": [
-              {
-                "rule": "boolean"
-              }
-            ]
-          },
-          "custom_schemas": {
-            "pipeline": [
-              {
-                "rule": "is_object"
-              },
-              {
-                "rule": "max_serialized_length",
-                "options": {
-                  "max_length": 65536
-                }
-              }
-            ]
-          },
-          "emails": {
-            "pipeline": [
-              {
-                "rule": "allowed_types",
-                "options": {
-                  "allowed_types": [
-                    "array",
-                    "bool",
-                    "decimal",
-                    "float",
-                    "int",
-                    "object",
-                    "string"
-                  ]
-                }
-              }
-            ]
-          },
-          "external_ids": {
-            "pipeline": [
-              {
-                "rule": "allowed_types",
-                "options": {
-                  "allowed_types": [
-                    "array",
-                    "bool",
-                    "decimal",
-                    "float",
-                    "int",
-                    "object",
-                    "string"
-                  ]
-                }
-              }
-            ]
-          },
-          "gender": {
-            "pipeline": [
-              {
-                "rule": "allowed_types",
-                "options": {
-                  "allowed_types": [
-                    "array",
-                    "bool",
-                    "decimal",
-                    "float",
-                    "int",
-                    "object",
-                    "string"
-                  ]
-                }
-              }
-            ]
-          },
-          "guest_account_info": {
-            "pipeline": [
-              {
-                "rule": "is_object"
-              },
-              {
-                "rule": "object",
-                "options": {
-                  "schema": {
-                    "fields": {
-                      "primaryGuestEmail": {
-                        "pipeline": [
-                          {
-                            "rule": "required_string",
-                            "options": {
-                              "min_length": 1,
-                              "max_length": 4096
-                            }
-                          }
-                        ]
-                      }
-                    },
-                    "unknown_keys": "reject"
-                  }
-                }
-              }
-            ]
-          },
-          "hash_function": {
-            "pipeline": [
-              {
-                "rule": "required_string",
-                "options": {
-                  "min_length": 1,
-                  "max_length": 4096
-                }
-              }
-            ]
-          },
-          "id": {
-            "pipeline": [
-              {
-                "rule": "required_string",
-                "options": {
-                  "min_length": 1,
-                  "max_length": 4096
-                }
-              }
-            ]
-          },
-          "ims": {
-            "pipeline": [
-              {
-                "rule": "allowed_types",
-                "options": {
-                  "allowed_types": [
-                    "array",
-                    "bool",
-                    "decimal",
-                    "float",
-                    "int",
-                    "object",
-                    "string"
-                  ]
-                }
-              }
-            ]
-          },
-          "include_in_global_address_list": {
-            "pipeline": [
-              {
-                "rule": "boolean"
-              }
-            ]
-          },
-          "ip_whitelisted": {
-            "pipeline": [
-              {
-                "rule": "boolean"
-              }
-            ]
-          },
-          "is_guest_user": {
-            "pipeline": [
-              {
-                "rule": "boolean"
-              }
-            ]
-          },
-          "keywords": {
-            "pipeline": [
-              {
-                "rule": "allowed_types",
-                "options": {
-                  "allowed_types": [
-                    "array",
-                    "bool",
-                    "decimal",
-                    "float",
-                    "int",
-                    "object",
-                    "string"
-                  ]
-                }
-              }
-            ]
-          },
-          "languages": {
-            "pipeline": [
-              {
-                "rule": "allowed_types",
-                "options": {
-                  "allowed_types": [
-                    "array",
-                    "bool",
-                    "decimal",
-                    "float",
-                    "int",
-                    "object",
-                    "string"
-                  ]
-                }
-              }
-            ]
-          },
-          "locations": {
-            "pipeline": [
-              {
-                "rule": "allowed_types",
-                "options": {
-                  "allowed_types": [
-                    "array",
-                    "bool",
-                    "decimal",
-                    "float",
-                    "int",
-                    "object",
-                    "string"
-                  ]
-                }
-              }
-            ]
-          },
-          "name": {
-            "pipeline": [
-              {
-                "rule": "is_object"
-              },
-              {
-                "rule": "object",
-                "options": {
-                  "schema": {
-                    "fields": {
-                      "displayName": {
-                        "pipeline": [
-                          {
-                            "rule": "required_string",
-                            "options": {
-                              "min_length": 1,
-                              "max_length": 4096
-                            }
-                          }
-                        ]
-                      },
-                      "familyName": {
-                        "pipeline": [
-                          {
-                            "rule": "required_string",
-                            "options": {
-                              "min_length": 1,
-                              "max_length": 4096
-                            }
-                          }
-                        ]
-                      },
-                      "fullName": {
-                        "pipeline": [
-                          {
-                            "rule": "required_string",
-                            "options": {
-                              "min_length": 1,
-                              "max_length": 4096
-                            }
-                          }
-                        ]
-                      },
-                      "givenName": {
-                        "pipeline": [
-                          {
-                            "rule": "required_string",
-                            "options": {
-                              "min_length": 1,
-                              "max_length": 4096
-                            }
-                          }
-                        ]
-                      }
-                    },
-                    "unknown_keys": "reject"
-                  }
-                }
-              }
-            ],
-            "required": true
-          },
-          "notes": {
-            "pipeline": [
-              {
-                "rule": "allowed_types",
-                "options": {
-                  "allowed_types": [
-                    "array",
-                    "bool",
-                    "decimal",
-                    "float",
-                    "int",
-                    "object",
-                    "string"
-                  ]
-                }
-              }
-            ]
-          },
-          "org_unit_path": {
-            "pipeline": [
-              {
-                "rule": "required_string",
-                "options": {
-                  "min_length": 1,
-                  "max_length": 4096
-                }
-              }
-            ]
-          },
-          "organizations": {
-            "pipeline": [
-              {
-                "rule": "allowed_types",
-                "options": {
-                  "allowed_types": [
-                    "array",
-                    "bool",
-                    "decimal",
-                    "float",
-                    "int",
-                    "object",
-                    "string"
-                  ]
-                }
-              }
-            ]
-          },
-          "password": {
-            "pipeline": [
-              {
-                "rule": "required_string",
-                "options": {
-                  "min_length": 1,
-                  "max_length": 4096
-                }
-              }
-            ],
-            "required": true
-          },
-          "phones": {
-            "pipeline": [
-              {
-                "rule": "allowed_types",
-                "options": {
-                  "allowed_types": [
-                    "array",
-                    "bool",
-                    "decimal",
-                    "float",
-                    "int",
-                    "object",
-                    "string"
-                  ]
-                }
-              }
-            ]
-          },
-          "posix_accounts": {
-            "pipeline": [
-              {
-                "rule": "allowed_types",
-                "options": {
-                  "allowed_types": [
-                    "array",
-                    "bool",
-                    "decimal",
-                    "float",
-                    "int",
-                    "object",
-                    "string"
-                  ]
-                }
-              }
-            ]
-          },
-          "primary_email": {
-            "pipeline": [
-              {
-                "rule": "required_string",
-                "options": {
-                  "min_length": 1,
-                  "max_length": 4096
-                }
-              }
-            ],
-            "required": true
-          },
-          "recovery_email": {
-            "pipeline": [
-              {
-                "rule": "required_string",
-                "options": {
-                  "min_length": 1,
-                  "max_length": 4096
-                }
-              }
-            ]
-          },
-          "recovery_phone": {
-            "pipeline": [
-              {
-                "rule": "required_string",
-                "options": {
-                  "min_length": 1,
-                  "max_length": 4096
-                }
-              }
-            ]
-          },
-          "relations": {
-            "pipeline": [
-              {
-                "rule": "allowed_types",
-                "options": {
-                  "allowed_types": [
-                    "array",
-                    "bool",
-                    "decimal",
-                    "float",
-                    "int",
-                    "object",
-                    "string"
-                  ]
-                }
-              }
-            ]
-          },
-          "ssh_public_keys": {
-            "pipeline": [
-              {
-                "rule": "allowed_types",
-                "options": {
-                  "allowed_types": [
-                    "array",
-                    "bool",
-                    "decimal",
-                    "float",
-                    "int",
-                    "object",
-                    "string"
-                  ]
-                }
-              }
-            ]
-          },
-          "suspended": {
-            "pipeline": [
-              {
-                "rule": "boolean"
-              }
-            ]
-          },
-          "websites": {
-            "pipeline": [
-              {
-                "rule": "allowed_types",
-                "options": {
-                  "allowed_types": [
-                    "array",
-                    "bool",
-                    "decimal",
-                    "float",
-                    "int",
-                    "object",
-                    "string"
-                  ]
-                }
-              }
-            ]
-          }
-        },
-        "unknown_keys": "reject"
-      },
-      "http": {
-        "method": "POST",
-        "base_url": "https://admin.googleapis.com",
-        "path": [
-          "admin",
-          "directory",
-          "v1",
-          "users"
-        ],
-        "query": {
-          "resolveConflictAccount": "input.resolve_conflict_account",
-          "fields": "input.fields"
-        },
-        "body": {
-          "json": {
-            "addresses": "input.addresses",
-            "archived": "input.archived",
-            "changePasswordAtNextLogin": "input.change_password_at_next_login",
-            "customSchemas": "input.custom_schemas",
-            "emails": "input.emails",
-            "externalIds": "input.external_ids",
-            "gender": "input.gender",
-            "guestAccountInfo": "input.guest_account_info",
-            "hashFunction": "input.hash_function",
-            "id": "input.id",
-            "ims": "input.ims",
-            "includeInGlobalAddressList": "input.include_in_global_address_list",
-            "ipWhitelisted": "input.ip_whitelisted",
-            "isGuestUser": "input.is_guest_user",
-            "keywords": "input.keywords",
-            "languages": "input.languages",
-            "locations": "input.locations",
-            "name": "input.name",
-            "notes": "input.notes",
-            "orgUnitPath": "input.org_unit_path",
-            "organizations": "input.organizations",
-            "password": "input.password",
-            "phones": "input.phones",
-            "posixAccounts": "input.posix_accounts",
-            "primaryEmail": "input.primary_email",
-            "recoveryEmail": "input.recovery_email",
-            "recoveryPhone": "input.recovery_phone",
-            "relations": "input.relations",
-            "sshPublicKeys": "input.ssh_public_keys",
-            "suspended": "input.suspended",
-            "websites": "input.websites"
-          }
-        }
-      },
-      "output": {
-        "redact": [
-          "password"
-        ]
-      },
-      "errors": {
-        "style": "google"
-      }
-    },
-    {
       "id": "admin_user_watch",
       "effect": "write",
       "scopes": [
@@ -16420,17 +15791,6 @@
               }
             ]
           },
-          "token": {
-            "pipeline": [
-              {
-                "rule": "required_string",
-                "options": {
-                  "min_length": 1,
-                  "max_length": 4096
-                }
-              }
-            ]
-          },
           "type": {
             "pipeline": [
               {
@@ -16480,7 +15840,6 @@
             "payload": "input.payload",
             "resourceId": "input.resource_id",
             "resourceUri": "input.resource_uri",
-            "token": "input.token",
             "type": "input.type"
           }
         }
@@ -16991,17 +16350,6 @@
               }
             ]
           },
-          "password": {
-            "pipeline": [
-              {
-                "rule": "required_string",
-                "options": {
-                  "min_length": 1,
-                  "max_length": 4096
-                }
-              }
-            ]
-          },
           "phones": {
             "pipeline": [
               {
@@ -17171,7 +16519,6 @@
             "notes": "input.notes",
             "orgUnitPath": "input.org_unit_path",
             "organizations": "input.organizations",
-            "password": "input.password",
             "phones": "input.phones",
             "posixAccounts": "input.posix_accounts",
             "primaryEmail": "input.primary_email",
@@ -17578,17 +16925,6 @@
               }
             ]
           },
-          "password": {
-            "pipeline": [
-              {
-                "rule": "required_string",
-                "options": {
-                  "min_length": 1,
-                  "max_length": 4096
-                }
-              }
-            ]
-          },
           "phones": {
             "pipeline": [
               {
@@ -17758,7 +17094,6 @@
             "notes": "input.notes",
             "orgUnitPath": "input.org_unit_path",
             "organizations": "input.organizations",
-            "password": "input.password",
             "phones": "input.phones",
             "posixAccounts": "input.posix_accounts",
             "primaryEmail": "input.primary_email",
@@ -18211,17 +17546,6 @@
               }
             ]
           },
-          "token": {
-            "pipeline": [
-              {
-                "rule": "required_string",
-                "options": {
-                  "min_length": 1,
-                  "max_length": 4096
-                }
-              }
-            ]
-          },
           "type": {
             "pipeline": [
               {
@@ -18262,7 +17586,6 @@
             "payload": "input.payload",
             "resourceId": "input.resource_id",
             "resourceUri": "input.resource_uri",
-            "token": "input.token",
             "type": "input.type"
           }
         }
@@ -19768,17 +19091,6 @@
               }
             ]
           },
-          "token": {
-            "pipeline": [
-              {
-                "rule": "required_string",
-                "options": {
-                  "min_length": 1,
-                  "max_length": 4096
-                }
-              }
-            ]
-          },
           "type": {
             "pipeline": [
               {
@@ -19815,7 +19127,6 @@
             "payload": "input.payload",
             "resourceId": "input.resource_id",
             "resourceUri": "input.resource_uri",
-            "token": "input.token",
             "type": "input.type"
           }
         }
@@ -20488,17 +19799,6 @@
               }
             ]
           },
-          "token": {
-            "pipeline": [
-              {
-                "rule": "required_string",
-                "options": {
-                  "min_length": 1,
-                  "max_length": 4096
-                }
-              }
-            ]
-          },
           "type": {
             "pipeline": [
               {
@@ -20550,7 +19850,6 @@
             "payload": "input.payload",
             "resourceId": "input.resource_id",
             "resourceUri": "input.resource_uri",
-            "token": "input.token",
             "type": "input.type"
           }
         }
@@ -21168,17 +20467,6 @@
               }
             ]
           },
-          "token": {
-            "pipeline": [
-              {
-                "rule": "required_string",
-                "options": {
-                  "min_length": 1,
-                  "max_length": 4096
-                }
-              }
-            ]
-          },
           "type": {
             "pipeline": [
               {
@@ -21215,7 +20503,6 @@
             "payload": "input.payload",
             "resourceId": "input.resource_id",
             "resourceUri": "input.resource_uri",
-            "token": "input.token",
             "type": "input.type"
           }
         }

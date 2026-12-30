@@ -1,0 +1,37 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "config": {
+    "base_url": "https://gitlab.example"
+  },
+  "input": {
+    "id": 1,
+    "sha": "7d70e02340bac451f281cecf0a980907974bd8be",
+    "format": "tar.gz",
+    "path": "files/archives"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/api/v4/projects/1/repository/archive",
+    "query": {
+      "sha": "7d70e02340bac451f281cecf0a980907974bd8be",
+      "format": "tar.gz",
+      "path": "files/archives"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/octet-stream"
+    },
+    "body": "Bonjour !"
+  },
+  "output": {
+    "size": 11,
+    "content_type": "application/octet-stream",
+    "content_base64": "IkJvbmpvdXIgISI="
+  }
+}

@@ -1,0 +1,120 @@
+{
+  "connection": "oauth",
+  "scopes": [
+    "repository"
+  ],
+  "input": {
+    "repo_slug": "exemple",
+    "workspace": "exemple"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/2.0/repositories/exemple/exemple/branching-model",
+    "query": {},
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "development": {
+        "name": "master",
+        "branch": {
+          "type": "branch",
+          "name": "master",
+          "target": {
+            "hash": "16dffcb0de1b22e249db6799532074cf32efe80f"
+          }
+        },
+        "use_mainbranch": true
+      },
+      "production": {
+        "name": "production",
+        "branch": {
+          "type": "branch",
+          "name": "production",
+          "target": {
+            "hash": "16dffcb0de1b22e249db6799532074cf32efe80f"
+          }
+        },
+        "use_mainbranch": false
+      },
+      "branch_types": [
+        {
+          "kind": "release",
+          "prefix": "release/"
+        },
+        {
+          "kind": "hotfix",
+          "prefix": "hotfix/"
+        },
+        {
+          "kind": "feature",
+          "prefix": "feature/"
+        },
+        {
+          "kind": "bugfix",
+          "prefix": "bugfix/"
+        }
+      ],
+      "type": "branching_model",
+      "links": {
+        "self": {
+          "href": "https://api.bitbucket.org/.../branching-model"
+        }
+      }
+    }
+  },
+  "output": {
+    "development": {
+      "name": "master",
+      "branch": {
+        "type": "branch",
+        "name": "master",
+        "target": {
+          "hash": "16dffcb0de1b22e249db6799532074cf32efe80f"
+        }
+      },
+      "use_mainbranch": true
+    },
+    "production": {
+      "name": "production",
+      "branch": {
+        "type": "branch",
+        "name": "production",
+        "target": {
+          "hash": "16dffcb0de1b22e249db6799532074cf32efe80f"
+        }
+      },
+      "use_mainbranch": false
+    },
+    "branch_types": [
+      {
+        "kind": "release",
+        "prefix": "release/"
+      },
+      {
+        "kind": "hotfix",
+        "prefix": "hotfix/"
+      },
+      {
+        "kind": "feature",
+        "prefix": "feature/"
+      },
+      {
+        "kind": "bugfix",
+        "prefix": "bugfix/"
+      }
+    ],
+    "type": "branching_model",
+    "links": {
+      "self": {
+        "href": "https://api.bitbucket.org/.../branching-model"
+      }
+    }
+  }
+}

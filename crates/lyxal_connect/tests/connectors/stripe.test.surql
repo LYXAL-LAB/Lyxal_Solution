@@ -17,7 +17,7 @@
     RETURN $pkg.header.id = "stripe" AND $pkg.header.base_url = "https://api.stripe.com/v1"
         AND $pkg.header.auth == [{ kind: "bearer", apply: "bearer" }] AND $pkg.header.hosts.exact == ["api.stripe.com"]
         AND $pkg.header.test.operation = "account_whoami" AND $pkg.header.whoami.operation = "account_whoami"
-        AND array::len($pkg.operations) = 552
+        AND array::len($pkg.operations) = 551
         AND $pkg.operations.id CONTAINSALL ["account_whoami", "account_get", "event_changes", "customer_list", "customer_create", "customer_search", "payment_intent_create", "invoice_create", "refund_create"]
         AND array::all($writes, |$o| $o.idempotency_header = "idempotency-key")
         AND array::all(array::filter($pkg.operations, |$o| $o.http IS NOT NONE), |$o| $o.http.headers["stripe-version"] = "2026-09-30.endive" AND $o.errors == { style: "stripe" })

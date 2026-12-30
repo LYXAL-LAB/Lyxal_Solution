@@ -1,0 +1,38 @@
+{
+  "connection": "oauth",
+  "scopes": [
+    "read:jira-user"
+  ],
+  "config": {
+    "cloud_id": "0b2a4c1e-0000-4000-8000-000000000001"
+  },
+  "input": {
+    "query_strings": [
+      "assignee = mia",
+      "issuetype = Bug AND assignee in (mia) AND reporter in (alana) order by lastViewed DESC"
+    ]
+  },
+  "request": {
+    "method": "POST",
+    "path": "/ex/jira/0b2a4c1e-0000-4000-8000-000000000001/rest/api/3/jql/pdcleaner",
+    "query": {},
+    "body_json": {
+      "queryStrings": [
+        "assignee = mia",
+        "issuetype = Bug AND assignee in (mia) AND reporter in (alana) order by lastViewed DESC"
+      ]
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": "{\"queriesWithUnknownUsers\":[{\"convertedQuery\":\"assignee = unknown\",\"originalQuery\":\"assignee = mia\"}],\"queryStrings\":[\"issuetype = Bug AND assignee in (abcde-12345) AND reporter in (abc551-c4e99) order by lastViewed DESC\"]}"
+  },
+  "output": "{\"queriesWithUnknownUsers\":[{\"convertedQuery\":\"assignee = unknown\",\"originalQuery\":\"assignee = mia\"}],\"queryStrings\":[\"issuetype = Bug AND assignee in (abcde-12345) AND reporter in (abc551-c4e99) order by lastViewed DESC\"]}"
+}

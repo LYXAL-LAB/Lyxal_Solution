@@ -1,0 +1,639 @@
+{
+  "operations": [
+    {
+      "id": "task_get",
+      "effect": "read",
+      "scopes": [
+        "read:task:confluence"
+      ],
+      "labels": {
+        "fr": "Lire une tâche",
+        "en": "Get task by id"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "body_format": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "storage",
+                    "atlas_doc_format"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "wiki",
+          "api",
+          "v2",
+          "tasks",
+          "input.id"
+        ],
+        "query": {
+          "body-format": "input.body_format"
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "task_update",
+      "effect": "write",
+      "scopes": [
+        "write:task:confluence"
+      ],
+      "labels": {
+        "fr": "Modifier une tâche",
+        "en": "Update task"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "body_format": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "storage",
+                    "atlas_doc_format"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "assigned_to": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "blog_post_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "completed_at": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              }
+            ]
+          },
+          "completed_by": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "created_at": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              }
+            ]
+          },
+          "created_by": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "due_at": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              }
+            ]
+          },
+          "body_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "local_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "page_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "space_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "status": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "complete",
+                    "incomplete"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          },
+          "updated_at": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PUT",
+        "path": [
+          "wiki",
+          "api",
+          "v2",
+          "tasks",
+          "input.id"
+        ],
+        "query": {
+          "body-format": "input.body_format"
+        },
+        "body": {
+          "json": {
+            "assignedTo": "input.assigned_to",
+            "blogPostId": "input.blog_post_id",
+            "completedAt": "input.completed_at",
+            "completedBy": "input.completed_by",
+            "createdAt": "input.created_at",
+            "createdBy": "input.created_by",
+            "dueAt": "input.due_at",
+            "id": "input.body_id",
+            "localId": "input.local_id",
+            "pageId": "input.page_id",
+            "spaceId": "input.space_id",
+            "status": "input.status",
+            "updatedAt": "input.updated_at"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "long_task_list",
+      "effect": "read",
+      "scopes": [
+        "read:content.metadata:confluence"
+      ],
+      "labels": {
+        "fr": "Lister les tâches longues",
+        "en": "Get long-running tasks"
+      },
+      "input": {
+        "fields": {
+          "key": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "start": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 0
+                }
+              }
+            ]
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 0
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "wiki",
+          "rest",
+          "api",
+          "longtask"
+        ],
+        "query": {
+          "key": "input.key",
+          "start": "input.start",
+          "limit": "input.limit"
+        }
+      },
+      "pagination": {
+        "style": "offset_limit",
+        "param": "start"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/results",
+        "key": "tasks"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "long_task_get",
+      "effect": "read",
+      "scopes": [
+        "read:confluence-space.summary"
+      ],
+      "labels": {
+        "fr": "Lire l'avancement d'une tâche longue",
+        "en": "Get long-running task"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "wiki",
+          "rest",
+          "api",
+          "longtask",
+          "input.id"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "task_list",
+      "effect": "read",
+      "scopes": [
+        "read:task:confluence"
+      ],
+      "labels": {
+        "fr": "Lister les tâches",
+        "en": "Get tasks"
+      },
+      "input": {
+        "fields": {
+          "body_format": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "storage",
+                    "atlas_doc_format"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "include_blank_tasks": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "status": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "complete",
+                    "incomplete"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "task_id": {
+            "pipeline": [
+              {
+                "rule": "array_integers"
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 250
+                }
+              }
+            ]
+          },
+          "space_id": {
+            "pipeline": [
+              {
+                "rule": "array_integers"
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 250
+                }
+              }
+            ]
+          },
+          "page_id": {
+            "pipeline": [
+              {
+                "rule": "array_integers"
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 250
+                }
+              }
+            ]
+          },
+          "blogpost_id": {
+            "pipeline": [
+              {
+                "rule": "array_integers"
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 250
+                }
+              }
+            ]
+          },
+          "created_by": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 250
+                }
+              }
+            ]
+          },
+          "assigned_to": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 250
+                }
+              }
+            ]
+          },
+          "completed_by": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 250
+                }
+              }
+            ]
+          },
+          "created_at_from": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "created_at_to": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "due_at_from": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "due_at_to": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "completed_at_from": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "completed_at_to": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "cursor": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 250
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "wiki",
+          "api",
+          "v2",
+          "tasks"
+        ],
+        "query": {
+          "body-format": "input.body_format",
+          "include-blank-tasks": "input.include_blank_tasks",
+          "status": "input.status",
+          "task-id": "input.task_id",
+          "space-id": "input.space_id",
+          "page-id": "input.page_id",
+          "blogpost-id": "input.blogpost_id",
+          "created-by": "input.created_by",
+          "assigned-to": "input.assigned_to",
+          "completed-by": "input.completed_by",
+          "created-at-from": "input.created_at_from",
+          "created-at-to": "input.created_at_to",
+          "due-at-from": "input.due_at_from",
+          "due-at-to": "input.due_at_to",
+          "completed-at-from": "input.completed_at_from",
+          "completed-at-to": "input.completed_at_to",
+          "cursor": "input.cursor",
+          "limit": "input.limit"
+        }
+      },
+      "pagination": {
+        "style": "cursor_param",
+        "param": "cursor",
+        "next": "/_links/next"
+      },
+      "max_pages": 50,
+      "functions": {
+        "response": true
+      }
+    }
+  ]
+}

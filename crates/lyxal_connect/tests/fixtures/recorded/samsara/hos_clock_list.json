@@ -1,0 +1,91 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "config": {
+    "region": "eu"
+  },
+  "input": {},
+  "request": {
+    "method": "GET",
+    "path": "/fleet/hos/clocks",
+    "query": {},
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": [
+        {
+          "clocks": {
+            "break": {},
+            "cycle": {},
+            "drive": {},
+            "shift": {}
+          },
+          "currentDutyStatus": {
+            "hosStatusType": "offDuty"
+          },
+          "currentVehicle": {
+            "ExternalIds": {
+              "maintenanceId": "250020",
+              "payrollId": "ABFS18600"
+            },
+            "id": "123456789",
+            "name": "Midwest Truck #4"
+          },
+          "driver": {
+            "id": "88668",
+            "name": "Claude Exemple"
+          },
+          "violations": {
+            "cycleViolationDurationMs": 39600000,
+            "shiftDrivingViolationDurationMs": 39600000
+          }
+        }
+      ],
+      "pagination": {
+        "endCursor": "MjkY",
+        "hasNextPage": true
+      }
+    }
+  },
+  "output": {
+    "clocks": [
+      {
+        "clocks": {
+          "break": {},
+          "cycle": {},
+          "drive": {},
+          "shift": {}
+        },
+        "currentDutyStatus": {
+          "hosStatusType": "offDuty"
+        },
+        "currentVehicle": {
+          "ExternalIds": {
+            "maintenanceId": "250020",
+            "payrollId": "ABFS18600"
+          },
+          "id": "123456789",
+          "name": "Midwest Truck #4"
+        },
+        "driver": {
+          "id": "88668",
+          "name": "Claude Exemple"
+        },
+        "violations": {
+          "cycleViolationDurationMs": 39600000,
+          "shiftDrivingViolationDurationMs": 39600000
+        }
+      }
+    ]
+  },
+  "next": {
+    "after": "MjkY"
+  }
+}

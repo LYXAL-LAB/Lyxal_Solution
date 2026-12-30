@@ -1,0 +1,65 @@
+{
+  "connection": "oauth",
+  "scopes": [
+    "manage:jira-configuration"
+  ],
+  "config": {
+    "cloud_id": "0b2a4c1e-0000-4000-8000-000000000001"
+  },
+  "input": {},
+  "request": {
+    "method": "GET",
+    "path": "/ex/jira/0b2a4c1e-0000-4000-8000-000000000001/rest/api/3/statuses/search",
+    "query": {},
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "isLast": false,
+      "maxResults": 1,
+      "nextPage": "exemple",
+      "self": "exemple",
+      "startAt": 1,
+      "total": 1,
+      "values": [
+        {
+          "description": "exemple",
+          "id": "exemple",
+          "name": "exemple",
+          "scope": {
+            "project": {
+              "id": "exemple"
+            },
+            "type": "PROJECT"
+          },
+          "statusCategory": "TODO"
+        }
+      ]
+    }
+  },
+  "output": {
+    "statuses": [
+      {
+        "description": "exemple",
+        "id": "exemple",
+        "name": "exemple",
+        "scope": {
+          "project": {
+            "id": "exemple"
+          },
+          "type": "PROJECT"
+        },
+        "statusCategory": "TODO"
+      }
+    ]
+  },
+  "next": {
+    "startAt": 1
+  }
+}

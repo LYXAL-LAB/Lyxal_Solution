@@ -1,0 +1,55 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "config": {
+    "region": "eu"
+  },
+  "input": {
+    "reading_id": "exemple",
+    "entity_type": "exemple"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/readings/history",
+    "query": {
+      "readingId": "exemple",
+      "entityType": "exemple"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": [
+        {
+          "entityId": "123456",
+          "externalIds": {},
+          "happenedAtTime": "2020-01-27T07:06:25Z",
+          "value": "off"
+        }
+      ],
+      "pagination": {
+        "endCursor": "MjkY",
+        "hasNextPage": true
+      }
+    }
+  },
+  "output": {
+    "history": [
+      {
+        "entityId": "123456",
+        "externalIds": {},
+        "happenedAtTime": "2020-01-27T07:06:25Z",
+        "value": "off"
+      }
+    ]
+  },
+  "next": {
+    "after": "MjkY"
+  }
+}

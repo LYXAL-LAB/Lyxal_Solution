@@ -18,7 +18,7 @@
         AND $pkg.header.auth[1].client_auth = "client_secret_post" AND $pkg.header.auth[1].default_scopes == ["user.profile_readonly"] AND $pkg.header.auth[1].whoami.operation = "merchant_whoami"
         AND $pkg.header.auth[1].offered_scopes CONTAINSALL ["payments", "transactions.history"]
         AND $pkg.header.test.operation = "membership_list" AND $pkg.header.whoami IS NONE
-        AND array::len($pkg.operations) = 46
+        AND array::len($pkg.operations) = 44
         AND $pkg.operations.id CONTAINSALL ["checkout_create", "checkout_get", "checkout_deactivate", "transaction_get", "transaction_list", "transaction_refund", "payout_list", "receipt_get", "reader_list", "reader_checkout_create", "customer_create", "member_create", "membership_list", "role_list", "merchant_get", "sale_list", "sale_search"]
         AND array::all($pkg.operations, |$o| $o.http.base_url IS NONE)
         AND ($op("sale_list")).pagination == { style: "cursor_param", param: "pagination_token", next: "/pagination_token" }

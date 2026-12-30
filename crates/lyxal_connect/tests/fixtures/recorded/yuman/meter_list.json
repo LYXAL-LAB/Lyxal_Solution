@@ -1,0 +1,61 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "per_page": 1
+  },
+  "request": {
+    "method": "GET",
+    "path": "/v1/meters",
+    "query": {
+      "per_page": "1"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "page": 2,
+      "total_pages": 5,
+      "total_entries": 232,
+      "items": [
+        {
+          "id": 2847,
+          "title": "Compteur d'eau",
+          "unit": "Volume d'eau",
+          "unit_short": "m3",
+          "active": true,
+          "reading_order": 1,
+          "site_id": 1234,
+          "category_id": 5678,
+          "updated_at": "2026-01-15T10:00:00Z",
+          "created_at": "2026-01-15T10:00:00Z"
+        }
+      ]
+    }
+  },
+  "output": {
+    "meters": [
+      {
+        "id": 2847,
+        "title": "Compteur d'eau",
+        "unit": "Volume d'eau",
+        "unit_short": "m3",
+        "active": true,
+        "reading_order": 1,
+        "site_id": 1234,
+        "category_id": 5678,
+        "updated_at": "2026-01-15T10:00:00Z",
+        "created_at": "2026-01-15T10:00:00Z"
+      }
+    ]
+  },
+  "next": {
+    "page": 2
+  }
+}

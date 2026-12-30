@@ -1,0 +1,70 @@
+{
+  "connection": "oauth",
+  "scopes": [
+    "write:jira-work"
+  ],
+  "config": {
+    "cloud_id": "0b2a4c1e-0000-4000-8000-000000000001"
+  },
+  "input": {
+    "issues": [
+      {
+        "issueID": 1000,
+        "properties": {
+          "myProperty": {
+            "owner": "admin",
+            "weight": 100
+          }
+        }
+      },
+      {
+        "issueID": 1001,
+        "properties": {
+          "myOtherProperty": {
+            "cost": 150,
+            "transportation": "car"
+          }
+        }
+      }
+    ]
+  },
+  "request": {
+    "method": "POST",
+    "path": "/ex/jira/0b2a4c1e-0000-4000-8000-000000000001/rest/api/3/issue/properties/multi",
+    "query": {},
+    "body_json": {
+      "issues": [
+        {
+          "issueID": 1000,
+          "properties": {
+            "myProperty": {
+              "owner": "admin",
+              "weight": 100
+            }
+          }
+        },
+        {
+          "issueID": 1001,
+          "properties": {
+            "myOtherProperty": {
+              "cost": 150,
+              "transportation": "car"
+            }
+          }
+        }
+      ]
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {}
+  },
+  "output": {}
+}

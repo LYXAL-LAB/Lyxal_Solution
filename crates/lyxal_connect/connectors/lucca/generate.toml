@@ -89,6 +89,7 @@ entries = [
 # Listes paginées par curseur opaque : paramètre page, curseur links.next.cursor
 [exclude]
 "POST /lucca-api/webhook-endpoints" = "rend le secret de signature du point d'arrivée (secret) : jamais par la sortie d'une opération ; abonnement tenu en Rust à venir (ROADMAP)"
+"GET /lucca-api/files/{id}" = "exige le jeton propre au fichier, que les réponses de Lucca portent et que Lyxal retire : un secret ne passe jamais par une opération"
 
 [pagination.default]
 style = "page_token"
@@ -181,7 +182,6 @@ employment_template_list = "List employment templates"
 employment_update = "Update an employment"
 event_get = "Retrieve an event"
 event_list = "List events"
-file_get = "Retrieve a file"
 job_position_create = "Create a job position"
 job_position_delete = "Delete a job position"
 job_position_get = "Retrieve a job position"
@@ -258,7 +258,6 @@ employment_template_list = "Lister les modèles de contrat"
 employment_update = "Modifier un contrat"
 event_get = "Lire un événement"
 event_list = "Lister les événements"
-file_get = "Lire un fichier"
 job_position_create = "Créer un poste"
 job_position_delete = "Supprimer un poste"
 job_position_get = "Lire un poste"
@@ -349,7 +348,6 @@ redact = ["token"]
 "GET /lucca-api/employments/{id}" = "employment_get"
 "GET /lucca-api/events" = "event_list"
 "GET /lucca-api/events/{id}" = "event_get"
-"GET /lucca-api/files/{id}" = "file_get"
 "GET /lucca-api/job-positions" = "job_position_list"
 "GET /lucca-api/job-positions/{id}" = "job_position_get"
 "GET /lucca-api/job-qualifications" = "job_qualification_list"

@@ -601,6 +601,81 @@ async fn an_authorization_names_its_external_account() {
             ("c1f1a6a4-5d0e-4c0b-9b57-0f7d7a4f3b21", "Camille Exemple"),
         ),
         (
+            "jira",
+            json!({"cloud_id": "0b2a4c1e-0000-4000-8000-000000000001"}),
+            "https://auth.atlassian.com/authorize?",
+            "/oauth/token",
+            "offline_access",
+            Some((
+                "/ex/jira/0b2a4c1e-0000-4000-8000-000000000001/rest/api/3/myself",
+                json!({"accountId": "5b10a2844c20165700ede21g", "displayName": "Camille Exemple"}),
+            )),
+            ("5b10a2844c20165700ede21g", "Camille Exemple"),
+        ),
+        (
+            "confluence",
+            json!({"cloud_id": "0b2a4c1e-0000-4000-8000-000000000001"}),
+            "https://auth.atlassian.com/authorize?",
+            "/oauth/token",
+            "read:page:confluence",
+            Some((
+                "/ex/confluence/0b2a4c1e-0000-4000-8000-000000000001/wiki/rest/api/user/current",
+                json!({"type": "known", "accountId": "5b10a2844c20165700ede21g", "displayName": "Camille Exemple"}),
+            )),
+            ("5b10a2844c20165700ede21g", "Camille Exemple"),
+        ),
+        (
+            "bitbucket",
+            json!({}),
+            "https://bitbucket.org/site/oauth2/authorize?",
+            "/site/oauth2/access_token",
+            "pullrequest",
+            Some((
+                "/2.0/user",
+                json!({"type": "user", "uuid": "{0b2a4c1e-0000-4000-8000-000000000001}", "display_name": "Camille Exemple"}),
+            )),
+            ("{0b2a4c1e-0000-4000-8000-000000000001}", "Camille Exemple"),
+        ),
+        (
+            "miro",
+            json!({}),
+            "https://miro.com/oauth/authorize?",
+            "/v1/oauth/token",
+            "boards:read",
+            Some((
+                "/v1/oauth-token",
+                json!({"team": {"name": "Chantiers", "id": "3074457345618265001"}, "user": {"name": "Camille Exemple", "id": "3074457345618265002"}}),
+            )),
+            (
+                "3074457345618265001:3074457345618265002",
+                "Chantiers – Camille Exemple",
+            ),
+        ),
+        (
+            "smartsheet",
+            json!({"region": "eu"}),
+            "https://app.smartsheet.eu/b/authorize?",
+            "/2.0/token",
+            "READ_SHEETS",
+            Some((
+                "/2.0/users/me",
+                json!({"id": 4856934849340120_i64, "email": "client@exemple.test", "firstName": "Camille", "lastName": "Exemple"}),
+            )),
+            ("4856934849340120", "Camille Exemple"),
+        ),
+        (
+            "samsara",
+            json!({"region": "eu"}),
+            "https://api.eu.samsara.com/oauth2/authorize?",
+            "/oauth2/token",
+            "admin:read",
+            Some((
+                "/me",
+                json!({"data": {"id": "123", "name": "Transports Exemple"}}),
+            )),
+            ("123", "Transports Exemple"),
+        ),
+        (
             "test_auth",
             json!({}),
             "https://api.auth.lyxal.test/oauth/authorize?",
@@ -632,6 +707,12 @@ async fn an_authorization_names_its_external_account() {
         "xero",
         "sage_accounting",
         "sage_active",
+        "jira",
+        "confluence",
+        "bitbucket",
+        "miro",
+        "smartsheet",
+        "samsara",
     ]
     .map(package)
     .to_vec();

@@ -1,0 +1,57 @@
+{
+  "connection": "oauth",
+  "scopes": [
+    "search:confluence"
+  ],
+  "config": {
+    "cloud_id": "0b2a4c1e-0000-4000-8000-000000000001"
+  },
+  "input": {
+    "cql": "type = page",
+    "limit": 2
+  },
+  "request": {
+    "method": "GET",
+    "path": "/ex/confluence/0b2a4c1e-0000-4000-8000-000000000001/wiki/rest/api/search",
+    "query": {
+      "cql": "type = page",
+      "limit": "2"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "results": [
+        {
+          "id": "1"
+        },
+        {
+          "id": "2"
+        }
+      ],
+      "_links": {
+        "next": "/rest/api/search?limit=2&cursor=suitepZCI6IjIifQ%3D%3D",
+        "base": "https://atelier.atlassian.net/wiki"
+      }
+    }
+  },
+  "output": {
+    "results": [
+      {
+        "id": "1"
+      },
+      {
+        "id": "2"
+      }
+    ]
+  },
+  "next": {
+    "cursor": "suitepZCI6IjIifQ=="
+  }
+}

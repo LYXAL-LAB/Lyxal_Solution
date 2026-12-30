@@ -79,6 +79,7 @@ config = { shop = "boutique-essai" }
 # Le secret ou l'adresse signée est tout l'objet de l'opération (lot F4)
 "mutation stagedUploadsCreate" = "adresse signée à durée courte, seul contenu utile de la réponse : un secret ne passe jamais par une opération déclarée (téléchargement ou téléversement par Rust à venir)"
 "mutation flowGenerateSignature" = "rend une signature faite avec la clé de la boutique, seul objet de l'opération : jamais par la sortie d'une opération"
+"mutation delegateAccessTokenDestroy" = "demande un secret, sans quoi l'opération ne sert à rien : un secret ne passe jamais par une opération"
 
 # Services : premier motif qui trouve la clé (« query products », « mutation productCreate »),
 # sinon admin
@@ -435,7 +436,6 @@ abandoned_checkout_list = "Lister les paniers abandonnés"
 abandoned_checkouts_count_get = "Compter les paniers abandonnés"
 abandonment_get = "Lire un abandon de panier"
 abandonment_by_abandoned_checkout_id_get = "Lire un abandon par l'identifiant du panier abandonné"
-delegate_access_token_destroy = "Détruire un jeton d'accès délégué"
 flow_trigger_receive = "Déclencher les flux Flow d'un déclencheur"
 saved_search_create = "Créer une recherche enregistrée"
 saved_search_delete = "Supprimer une recherche enregistrée"
@@ -1201,6 +1201,14 @@ bulk_operation_list = ["/data/bulkOperations/nodes/*/url", "/data/bulkOperations
 apiKey = "identifiant public d'une application (client_id), jamais son secret"
 "shop_pay_payment_request_receipt_*:token" = "identifiant d'un reçu Shop Pay, demandé pour le relire : sans effet sans les identifiants de la boutique"
 
+[secrets.inputs]
+"app_by_key_get:api_key" = "identifiant public d'une application (client_id), jamais son secret"
+designTokens = "valeurs de mise en forme de la page de paiement"
+"customer_payment_method_remote_create:remote_reference.braintreePaymentMethod.paymentMethodToken" = "référence d'une carte enregistrée chez Braintree, sans effet sans ses identifiants"
+"shop_pay_payment_request_receipt_get:token" = "identifiant d'un reçu Shop Pay, sans effet sans les identifiants de la boutique"
+sessionToken = "identifiant d'un brouillon de commande ou d'un calcul, tiré par la boutique : sans effet sans la connexion"
+session_token = "identifiant d'un brouillon de commande ou d'un calcul, tiré par la boutique : sans effet sans la connexion"
+
 # --- Noms stables : table tenue par generate.py (dernière table du fichier) ---
 [names]
 "mutation abandonmentUpdateActivitiesDeliveryStatuses" = "abandonment_update_activities_delivery_statuses"
@@ -1318,7 +1326,6 @@ apiKey = "identifiant public d'une application (client_id), jamais son secret"
 "mutation customerUpdateDefaultAddress" = "customer_update_default_address"
 "mutation customerWhatsAppMarketingConsentUpdate" = "customer_whats_app_marketing_consent_update"
 "mutation dataSaleOptOut" = "data_sale_opt_out"
-"mutation delegateAccessTokenDestroy" = "delegate_access_token_destroy"
 "mutation deliveryCustomizationActivation" = "delivery_customization_activation"
 "mutation deliveryCustomizationCreate" = "delivery_customization_create"
 "mutation deliveryCustomizationDelete" = "delivery_customization_delete"

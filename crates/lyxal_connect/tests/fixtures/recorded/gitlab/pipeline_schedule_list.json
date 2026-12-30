@@ -1,0 +1,100 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "config": {
+    "base_url": "https://gitlab.example"
+  },
+  "input": {
+    "id": 18,
+    "page": 1,
+    "per_page": 1,
+    "scope": "active"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/api/v4/projects/18/pipeline_schedules",
+    "query": {
+      "page": "1",
+      "per_page": "1",
+      "scope": "active"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": [
+      {
+        "id": 13,
+        "description": "Test schedule pipeline",
+        "ref": "develop",
+        "cron": "* * * * *",
+        "cron_timezone": "Asia/Tokyo",
+        "next_run_at": "2017-05-19T13:41:00.000Z",
+        "active": true,
+        "created_at": "2017-05-19T13:31:08.849Z",
+        "updated_at": "2017-05-19T13:40:17.727Z",
+        "owner": {
+          "id": 1,
+          "username": "admin",
+          "public_email": "john@example.com",
+          "name": "Administrator",
+          "state": "active",
+          "locked": false,
+          "avatar_url": "https://gravatar.com/avatar/1",
+          "avatar_path": "/user/avatar/28/The-Big-Lebowski-400-400.png",
+          "custom_attributes": [
+            {}
+          ],
+          "web_url": "https://gitlab.example.com/root"
+        },
+        "inputs": [
+          {
+            "name": "exemple",
+            "value": "exemple"
+          }
+        ]
+      }
+    ]
+  },
+  "output": [
+    {
+      "id": 13,
+      "description": "Test schedule pipeline",
+      "ref": "develop",
+      "cron": "* * * * *",
+      "cron_timezone": "Asia/Tokyo",
+      "next_run_at": "2017-05-19T13:41:00.000Z",
+      "active": true,
+      "created_at": "2017-05-19T13:31:08.849Z",
+      "updated_at": "2017-05-19T13:40:17.727Z",
+      "owner": {
+        "id": 1,
+        "username": "admin",
+        "public_email": "john@example.com",
+        "name": "Administrator",
+        "state": "active",
+        "locked": false,
+        "avatar_url": "https://gravatar.com/avatar/1",
+        "avatar_path": "/user/avatar/28/The-Big-Lebowski-400-400.png",
+        "custom_attributes": [
+          {}
+        ],
+        "web_url": "https://gitlab.example.com/root"
+      },
+      "inputs": [
+        {
+          "name": "exemple",
+          "value": "exemple"
+        }
+      ]
+    }
+  ],
+  "next": {
+    "page": 2
+  }
+}

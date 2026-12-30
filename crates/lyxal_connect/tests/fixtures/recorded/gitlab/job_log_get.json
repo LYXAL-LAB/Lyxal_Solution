@@ -1,0 +1,32 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "config": {
+    "base_url": "https://gitlab.example"
+  },
+  "input": {
+    "id": "exemple",
+    "job_id": 88,
+    "byte_offset": 0,
+    "byte_limit": 51200
+  },
+  "request": {
+    "method": "GET",
+    "path": "/api/v4/projects/exemple/jobs/88/trace",
+    "query": {
+      "byte_offset": "0",
+      "byte_limit": "51200"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "text/plain; charset=utf-8"
+    },
+    "body": "Bonjour !"
+  },
+  "output": "\"Bonjour !\""
+}

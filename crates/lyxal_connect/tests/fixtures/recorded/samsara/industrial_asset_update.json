@@ -1,0 +1,127 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "config": {
+    "region": "eu"
+  },
+  "input": {
+    "id": "exemple",
+    "custom_metadata": {
+      "manufacturer": "Samsara",
+      "serialNumber": "123ABC"
+    },
+    "location_data_input_id": "12345",
+    "parent_id": "actif-exemple",
+    "running_status_data_input_id": "67890"
+  },
+  "request": {
+    "method": "PATCH",
+    "path": "/industrial/assets/exemple",
+    "query": {},
+    "body_json": {
+      "customMetadata": {
+        "manufacturer": "Samsara",
+        "serialNumber": "123ABC"
+      },
+      "locationDataInputId": "12345",
+      "parentId": "actif-exemple",
+      "runningStatusDataInputId": "67890"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": {
+        "customMetadata": {
+          "manufacturer": "Samsara",
+          "serialNumber": "123ABC"
+        },
+        "dataOutputs": [
+          {
+            "dataGroup": "Control Pressure",
+            "dataInput": {},
+            "deviceId": "123",
+            "id": "3fa85f64-5717-4562-b3fc-2c963f66afa6",
+            "name": "Digital Output 1"
+          }
+        ],
+        "id": "123abcde-4567-8910-1112-fghi1314jklm",
+        "isRunning": false,
+        "location": {
+          "formattedAddress": "1 rue de l'Exemple, 33000 Bordeaux",
+          "latitude": 37.765363,
+          "longitude": -122.403098
+        },
+        "locationDataInput": {
+          "id": "exemple"
+        },
+        "locationType": "point",
+        "name": "exemple",
+        "parentAsset": {
+          "id": "123abcde-4567-8910-1112-fghi1314jklm",
+          "name": "exemple"
+        },
+        "runningStatusDataInput": {
+          "id": "12345"
+        },
+        "tags": [
+          {
+            "id": "3914",
+            "name": "East Coast",
+            "parentTagId": "4815"
+          }
+        ]
+      }
+    }
+  },
+  "output": {
+    "data": {
+      "customMetadata": {
+        "manufacturer": "Samsara",
+        "serialNumber": "123ABC"
+      },
+      "dataOutputs": [
+        {
+          "dataGroup": "Control Pressure",
+          "dataInput": {},
+          "deviceId": "123",
+          "id": "3fa85f64-5717-4562-b3fc-2c963f66afa6",
+          "name": "Digital Output 1"
+        }
+      ],
+      "id": "123abcde-4567-8910-1112-fghi1314jklm",
+      "isRunning": false,
+      "location": {
+        "formattedAddress": "1 rue de l'Exemple, 33000 Bordeaux",
+        "latitude": 37.765363,
+        "longitude": -122.403098
+      },
+      "locationDataInput": {
+        "id": "exemple"
+      },
+      "locationType": "point",
+      "name": "exemple",
+      "parentAsset": {
+        "id": "123abcde-4567-8910-1112-fghi1314jklm",
+        "name": "exemple"
+      },
+      "runningStatusDataInput": {
+        "id": "12345"
+      },
+      "tags": [
+        {
+          "id": "3914",
+          "name": "East Coast",
+          "parentTagId": "4815"
+        }
+      ]
+    }
+  }
+}

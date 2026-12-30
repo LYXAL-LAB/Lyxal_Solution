@@ -1864,6 +1864,21 @@ user_update = "Modifier un utilisateur (objet du CRM)"
 user_delete = "Archiver un utilisateur (objet du CRM)"
 user_association_get = "Lister les associations d'un utilisateur (objet du CRM) vers un type d'objet"
 
+# Un secret ne passe jamais par une opération déclarée (lot P5, CONNECTORS.md §11.2)
+[inputs.body_omitted]
+"POST /cms/blogs/2026-09/posts" = ["password"]
+"PATCH /cms/blogs/2026-09/posts/{objectId}" = ["password"]
+"PATCH /cms/blogs/2026-09/posts/{objectId}/draft" = ["password"]
+"POST /cms/pages/2026-09/landing-pages" = ["password"]
+"PATCH /cms/pages/2026-09/landing-pages/{objectId}" = ["password"]
+"PATCH /cms/pages/2026-09/landing-pages/{objectId}/draft" = ["password"]
+"POST /cms/pages/2026-09/site-pages" = ["password"]
+"PATCH /cms/pages/2026-09/site-pages/{objectId}" = ["password"]
+"PATCH /cms/pages/2026-09/site-pages/{objectId}/draft" = ["password"]
+"POST /cms/blogs/2026-09/posts/batch/create" = ["inputs/password"]
+"POST /cms/pages/2026-09/landing-pages/batch/create" = ["inputs/password"]
+"POST /cms/pages/2026-09/site-pages/batch/create" = ["inputs/password"]
+
 # Secrets rendus par les réponses (lot F4, CONNECTORS.md §11.2) : retirés par Rust avant toute
 # fonction, ou acceptés avec leur raison
 [secrets]

@@ -1,0 +1,39 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "config": {
+    "base_url": "https://gitlab.example"
+  },
+  "input": {
+    "id": "exemple",
+    "milestone_id": 1
+  },
+  "request": {
+    "method": "GET",
+    "path": "/api/v4/projects/exemple/milestones/1/burndown_events",
+    "query": {},
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": [
+      {
+        "created_at": "2021-03-01T10:00:00.000Z",
+        "weight": 2,
+        "action": "created"
+      }
+    ]
+  },
+  "output": [
+    {
+      "created_at": "2021-03-01T10:00:00.000Z",
+      "weight": 2,
+      "action": "created"
+    }
+  ]
+}

@@ -1,0 +1,1133 @@
+# Réglages du générateur (scripts/connect/generate.py) du connecteur gitlab (lot P5 ; plan §17.49).
+# API REST v4 de GitLab : projets, groupes, tickets, demandes de fusion, dépôt, chaînes d'intégration,
+# versions publiées, déploiements, wikis, extraits, personnes, recherche. Un seul connecteur pour
+# gitlab.com et pour un GitLab installé chez le client : l'adresse est saisie à la connexion
+# (config base_url : https://gitlab.com ou https://gitlab.exemple.fr, hôte permis par l'installation).
+# Générée depuis la description OpenAPI 3 publiée par GitLab (version 19.8), puis relue (plan §6.3).
+#
+# Description sous licence CC BY-SA 4.0 : non recopiée dans le dépôt, lue pour les noms, chemins et
+# schémas (empreinte notée dans coverage.md). Régénérer :
+#   python3 -I scripts/connect/generate.py crates/lyxal_connect/connectors/gitlab --spec <openapi_v3.yaml>
+
+# « Qui suis-je », interrogation et fichiers (contenus servis hors du JSON)
+keep = [
+    "user_whoami",
+    "issue_changes",
+    "merge_request_changes",
+    "project_search",
+    "group_search",
+    "project_upload_create",
+]
+
+[connector]
+id = "gitlab"
+version = "0.1.0"
+stability = "beta"
+categories = ["developer"]
+documentation = "https://docs.gitlab.com/api/rest/"
+base_url = "https://gitlab.example"
+destination = "user_chosen"
+max_pages = 50
+
+[source]
+download = "https://gitlab.com/gitlab-org/gitlab/-/raw/master/doc/api/openapi/openapi_v3.yaml"
+url = "https://gitlab.com/gitlab-org/gitlab/-/raw/master/doc/api/openapi/openapi_v3.yaml (version 19.8, téléchargée le 2026-12-30, non recopiée)"
+license = "CC BY-SA 4.0 : non recopiée dans le dépôt, lue pour les noms, chemins et schémas"
+
+# Jeton d'accès personnel, de projet ou de groupe (en Bearer), ou OAuth 2.0 par code avec PKCE : les
+# adresses /oauth/authorize, /oauth/token et /oauth/revoke dépendent du site et sont saisies dans
+# l'application propre à la connexion, avec les portées (read_api pour lire, api pour écrire) : un
+# connecteur à adresse saisie n'en déclare aucune.
+[auth]
+entries = [
+    { kind = "bearer", apply = "bearer" },
+    { kind = "oauth2_code", apply = "bearer", client_auth = "client_secret_post", scope_separator = " " },
+]
+
+[test]
+operation = "user_whoami"
+
+[whoami]
+operation = "user_whoami"
+
+# Débit réglé par chaque installation (gitlab.com : 2 000 appels par minute et par personne) ; le 429 et
+# son Retry-After font foi
+[rate_limit]
+level = "connection"
+per_second = 10
+
+# { message } ou { error, error_description } : le code HTTP décide, le texte n'est jamais recopié
+[errors]
+style = "http_status"
+
+# 1 984 opérations décrites. Gardé : le travail quotidien d'une équipe
+[scope]
+reason = "hors du travail quotidien d'une équipe : administration du site et facturation, registres de paquets et d'images, exécuteurs et grappes, jetons, clés et variables secrètes, sécurité et conformité, intégrations et webhooks, imports et exports, IA, ou point interne de GitLab"
+
+[[scope.rules]]
+path = "/api/v4/projects"
+service = "projects"
+
+[[scope.rules]]
+path = "/api/v4/projects/\\{id\\}"
+service = "projects"
+
+[[scope.rules]]
+path = "/api/v4/projects/\\{id\\}/(fork|forks|archive|unarchive|star|unstar|starrers|languages|share|share/\\{group_id\\}|users|groups|events|members.*|labels.*|milestones.*|boards.*|iterations|uploads|uploads/\\{upload_id\\}|wikis|wikis/\\{slug\\}|snippets|snippets/\\{snippet_id\\}|invitations.*|access_requests.*)"
+service = "projects"
+
+[[scope.rules]]
+path = "/api/v4/users/\\{user_id\\}/(projects|contributed_projects|starred_projects)"
+service = "projects"
+
+[[scope.rules]]
+path = "/api/v4/groups"
+service = "groups"
+
+[[scope.rules]]
+path = "/api/v4/groups/\\{id\\}"
+service = "groups"
+
+[[scope.rules]]
+path = "/api/v4/groups/\\{id\\}/(archive|unarchive|projects|projects/shared|subgroups|descendant_groups|projects/\\{project_id\\}|share|share/\\{group_id\\}|members|members/all|members/\\{user_id\\}|members/all/\\{user_id\\}|labels.*|milestones.*|iterations|invitations.*|access_requests.*|wikis|wikis/\\{slug\\})"
+service = "groups"
+
+[[scope.rules]]
+path = "/api/v4/namespaces(/\\{id\\}(/exists)?)?"
+service = "groups"
+
+[[scope.rules]]
+path = "/api/v4/issues(/\\{id\\})?"
+service = "issues"
+
+[[scope.rules]]
+path = "/api/v4/issues_statistics"
+service = "issues"
+
+[[scope.rules]]
+path = "(/api/v4/projects/\\{id\\}|/api/v4/groups/\\{id\\})/(issues|issues_statistics)"
+service = "issues"
+
+[[scope.rules]]
+path = "/api/v4/projects/\\{id\\}/issues/(\\{issue_iid\\}|\\{noteable_id\\}|\\{subscribable_id\\})(/(?!resource_|.*award_emoji|metric_images|user_agent_detail).*)?"
+service = "issues"
+
+[[scope.rules]]
+path = "(/api/v4|/api/v4/projects/\\{id\\}|/api/v4/groups/\\{id\\})/merge_requests"
+service = "merge_requests"
+
+[[scope.rules]]
+path = "/api/v4/projects/\\{id\\}/merge_requests/(\\{merge_request_iid\\}|\\{noteable_id\\}|\\{subscribable_id\\})(/(?!resource_|.*award_emoji|metric_images|status_check|suggested_reviewers|external|dependency|block|context_commits).*)?"
+service = "merge_requests"
+
+[[scope.rules]]
+path = "/api/v4/projects/\\{id\\}/repository/(tree|blobs/\\{sha\\}|compare|contributors|merge_base|archive|changelog|branches|branches/\\{branch\\}|merged_branches|tags|tags/\\{tag_name\\}|commits.*|files/\\{file_path\\}(/raw|/blame)?)"
+service = "repository"
+
+[[scope.rules]]
+path = "/api/v4/projects/\\{id\\}/statuses/\\{sha\\}"
+service = "repository"
+
+[[scope.rules]]
+path = "/api/v4/projects/\\{id\\}/protected_(branches|tags)(/\\{name\\})?"
+service = "repository"
+
+[[scope.rules]]
+path = "/api/v4/projects/\\{id\\}/(pipelines(/(?!.*variables).*)?|pipeline)"
+service = "pipelines"
+
+[[scope.rules]]
+path = "/api/v4/projects/\\{id\\}/jobs(/(?!artifacts/).*)?"
+service = "pipelines"
+
+[[scope.rules]]
+path = "/api/v4/projects/\\{id\\}/pipeline_schedules(/(?!.*variables).*)?"
+service = "pipelines"
+
+[[scope.rules]]
+path = "/api/v4/projects/\\{id\\}/ci/lint"
+service = "pipelines"
+
+[[scope.rules]]
+path = "/api/v4/projects/\\{id\\}/releases(/(?!permalink/latest/|.*downloads).*)?"
+service = "releases"
+
+[[scope.rules]]
+path = "/api/v4/groups/\\{id\\}/releases"
+service = "releases"
+
+[[scope.rules]]
+path = "/api/v4/projects/\\{id\\}/environments.*"
+service = "releases"
+
+[[scope.rules]]
+path = "/api/v4/projects/\\{id\\}/deployments.*"
+service = "releases"
+
+[[scope.rules]]
+path = "/api/v4/users"
+service = "users"
+
+[[scope.rules]]
+path = "/api/v4/users/\\{id\\}(/events)?"
+service = "users"
+
+[[scope.rules]]
+path = "/api/v4/users/\\{user_id\\}/status"
+service = "users"
+
+[[scope.rules]]
+path = "/api/v4/user"
+service = "users"
+
+[[scope.rules]]
+path = "/api/v4/user/status"
+service = "users"
+
+[[scope.rules]]
+path = "/api/v4/user_counts"
+service = "users"
+
+[[scope.rules]]
+path = "/api/v4/events"
+service = "users"
+
+[[scope.rules]]
+path = "/api/v4/todos(/.*)?"
+service = "users"
+
+[[scope.rules]]
+path = "/api/v4/snippets(/\\{id\\})?"
+service = "users"
+
+[[scope.rules]]
+path = "(/api/v4|/api/v4/projects/\\{id\\}|/api/v4/groups/\\{id\\})(/\\(-/\\))?/search"
+service = "search"
+
+[[scope.rules]]
+path = "/api/v4/(version|markdown)"
+service = "search"
+
+[exclude]
+"GET /api/v4/projects/{id}/releases/permalink/latest" = "redirection vers la version la plus récente, jamais suivie : release_list avec per_page 1"
+"GET /api/v4/user" = "écrite à la main : user_whoami"
+"GET /api/v4/issues/{id}" = "réservée à un administrateur du site"
+"POST /api/v4/users" = "réservée à un administrateur du site"
+"PUT /api/v4/users/{id}" = "réservée à un administrateur du site"
+"DELETE /api/v4/users/{id}" = "réservée à un administrateur du site"
+"PUT /api/v4/namespaces/{id}" = "réservée à un administrateur du site"
+"POST /api/v4/groups/{id}/projects/{project_id}" = "réservée à un administrateur du site"
+"PUT /api/v4/user/status" = "remplacement entier du statut : modification partielle user_status_update"
+"POST /api/v4/projects/{id}/uploads" = "écrite à la main : project_upload_create (fichier en multipart)"
+"GET /api/v4/projects/{id}/(-/)search" = "écrite à la main : project_search (chemin décrit avec un segment facultatif)"
+"GET /api/v4/groups/{id}/(-/)search" = "écrite à la main : group_search (chemin décrit avec un segment facultatif)"
+
+# Documentation : per_page de 100 au plus (davantage est ramené à 100 sans erreur)
+[pagination]
+size_max = 100
+
+# Suppressions, fusions, approbations, membres, partages, protections, arrêts d'environnement
+[writes]
+sensitive = [
+    "board_delete",
+    "board_list_delete",
+    "branch_delete",
+    "branch_merged_delete",
+    "commit_thread_note_delete",
+    "deployment_delete",
+    "deployment_review",
+    "environment_delete",
+    "environment_review_app_delete",
+    "environment_stale_stop",
+    "environment_stop",
+    "file_delete",
+    "group_access_request_approve",
+    "group_access_request_delete",
+    "group_archive",
+    "group_delete",
+    "group_invitation_create",
+    "group_invitation_delete",
+    "group_invitation_update",
+    "group_label_delete",
+    "group_member_create",
+    "group_member_delete",
+    "group_member_update",
+    "group_milestone_delete",
+    "group_share",
+    "group_unshare",
+    "group_update",
+    "group_wiki_page_delete",
+    "issue_delete",
+    "issue_link_delete",
+    "issue_move",
+    "issue_note_delete",
+    "issue_thread_note_delete",
+    "job_artifact_delete",
+    "job_erase",
+    "job_play",
+    "label_delete",
+    "label_promote",
+    "merge_request_approval_reset",
+    "merge_request_approval_rule_create",
+    "merge_request_approval_rule_delete",
+    "merge_request_approval_rule_update",
+    "merge_request_approve",
+    "merge_request_delete",
+    "merge_request_draft_delete",
+    "merge_request_merge",
+    "merge_request_note_delete",
+    "merge_request_thread_note_delete",
+    "milestone_delete",
+    "milestone_promote",
+    "personal_snippet_delete",
+    "pipeline_delete",
+    "pipeline_schedule_delete",
+    "project_access_request_approve",
+    "project_access_request_delete",
+    "project_archive",
+    "project_delete",
+    "project_fork_relation_remove",
+    "project_invitation_create",
+    "project_invitation_delete",
+    "project_invitation_update",
+    "project_member_create",
+    "project_member_delete",
+    "project_member_update",
+    "project_share",
+    "project_unshare",
+    "project_update",
+    "project_upload_delete",
+    "project_wiki_page_delete",
+    "protected_branch_create",
+    "protected_branch_delete",
+    "protected_branch_update",
+    "protected_tag_create",
+    "protected_tag_delete",
+    "release_asset_link_delete",
+    "release_delete",
+    "repository_changelog_commit",
+    "snippet_delete",
+    "tag_delete",
+]
+
+[output.formats]
+job_log_get = "text"
+merge_request_raw_diff_get = "text"
+repository_archive_download = "binary"
+job_artifact_download = "binary"
+file_get = "json"
+file_create = "json"
+file_update = "json"
+issue_statistics_get = "json"
+issue_all_statistics_get = "json"
+group_issue_statistics_get = "json"
+project_language_get = "json"
+repository_blob_get = "json"
+
+[inputs]
+max_depth = 1
+comma_lists = true
+# Jeton d’un travail d’intégration continue : un secret ne passe jamais par une opération déclarée
+query_omitted = ["job_token"]
+
+# Textes de Markdown et contenu d’un fichier : 1 000 000 de caractères au plus (format du paquet ;
+# GitLab en admet 1 048 576 dans un texte, et davantage dans un fichier)
+[inputs.text_lengths]
+body = 1000000
+description = 1000000
+note = 1000000
+text = 1000000
+content = 1000000
+
+# Un secret ne passe jamais par une opération déclarée (lot P5, CONNECTORS.md §11.2)
+[inputs.body_omitted]
+"POST /api/v4/projects" = ["import_url"]
+"PUT /api/v4/projects/{id}" = ["import_url"]
+"POST /api/v4/projects/{id}/merge_requests/{merge_request_iid}/approve" = ["approval_password"]
+
+# Jetons des exécuteurs et des invitations
+[secrets]
+redact = ["runners_token", "invite_token", "ci_id_token_sub_claim_components"]
+
+[cases]
+config = { base_url = "https://gitlab.example" }
+
+[services.labels.projects]
+fr = "Projets"
+en = "Projects"
+
+[services.labels.groups]
+fr = "Groupes"
+en = "Groups"
+
+[services.labels.issues]
+fr = "Tickets"
+en = "Issues"
+
+[services.labels.merge_requests]
+fr = "Demandes de fusion"
+en = "Merge requests"
+
+[services.labels.repository]
+fr = "Dépôt"
+en = "Repository"
+
+[services.labels.pipelines]
+fr = "Chaînes d’intégration"
+en = "Pipelines"
+
+[services.labels.releases]
+fr = "Versions et déploiements"
+en = "Releases and deployments"
+
+[services.labels.users]
+fr = "Personnes et tâches"
+en = "People and to-dos"
+
+[services.labels.search]
+fr = "Recherche"
+en = "Search"
+
+[labels_fr]
+board_create = "Créer un tableau de tickets"
+board_delete = "Supprimer un tableau de tickets"
+board_get = "Lire un tableau de tickets"
+board_list = "Lister les tableaux de tickets d'un projet"
+board_list_create = "Créer une colonne d'un tableau"
+board_list_delete = "Supprimer une colonne d'un tableau"
+board_list_get = "Lire une colonne d'un tableau"
+board_list_list = "Lister les colonnes d'un tableau"
+board_list_update = "Modifier une colonne d'un tableau"
+board_update = "Modifier un tableau de tickets"
+branch_create = "Créer une branche"
+branch_delete = "Supprimer une branche"
+branch_get = "Lire une branche"
+branch_list = "Lister les branches"
+branch_merged_delete = "Supprimer toutes les branches fusionnées"
+ci_config_check = "Vérifier un texte de configuration d'intégration"
+commit_cherry_pick = "Reporter un commit sur une branche"
+commit_comment_create = "Créer un commentaire sur un commit"
+commit_comment_list = "Lister les commentaires d'un commit"
+commit_create = "Créer un commit de plusieurs fichiers"
+commit_diff_list = "Lister les différences d'un commit"
+commit_get = "Lire un commit"
+commit_list = "Lister les commits"
+commit_merge_request_list = "Lister les demandes de fusion d'un commit"
+commit_ref_list = "Lister les branches et étiquettes qui contiennent un commit"
+commit_revert = "Annuler un commit sur une branche"
+commit_sequence_get = "Lire le rang d'un commit"
+commit_signature_get = "Lire la signature d'un commit"
+commit_status_list = "Lister les statuts d'un commit"
+commit_status_set = "Poser le statut d'un commit"
+commit_thread_create = "Créer une discussion d'un commit"
+commit_thread_get = "Lire une discussion d'un commit"
+commit_thread_list = "Lister les discussions d'un commit"
+commit_thread_note_create = "Créer un message d'une discussion de commit"
+commit_thread_note_delete = "Supprimer un message d'une discussion de commit"
+commit_thread_note_get = "Lire un message d'une discussion de commit"
+commit_thread_note_list = "Lister les messages d'une discussion de commit"
+commit_thread_note_update = "Modifier un message d'une discussion de commit"
+deployment_create = "Créer un déploiement"
+deployment_delete = "Supprimer un déploiement"
+deployment_get = "Lire un déploiement"
+deployment_list = "Lister les déploiements d'un projet"
+deployment_merge_request_list = "Lister les demandes de fusion d'un déploiement"
+deployment_review = "Approuver ou refuser un déploiement"
+deployment_update = "Modifier un déploiement"
+environment_create = "Créer un environnement"
+environment_delete = "Supprimer un environnement"
+environment_get = "Lire un environnement"
+environment_list = "Lister les environnements d'un projet"
+environment_review_app_delete = "Supprimer les environnements de relecture arrêtés"
+environment_stale_stop = "Arrêter les environnements inactifs"
+environment_stop = "Arrêter un environnement"
+environment_update = "Modifier un environnement"
+event_list = "Lister sa propre activité"
+file_blame_list = "Lister les auteurs des lignes d'un fichier"
+file_create = "Créer un fichier du dépôt"
+file_delete = "Supprimer un fichier du dépôt"
+file_download = "Télécharger un fichier du dépôt"
+file_get = "Lire un fichier du dépôt"
+file_update = "Modifier un fichier du dépôt"
+group_access_request_approve = "Accepter une demande d'accès à un groupe"
+group_access_request_create = "Demander l'accès à un groupe"
+group_access_request_delete = "Refuser une demande d'accès à un groupe"
+group_access_request_list = "Lister les demandes d'accès d'un groupe"
+group_archive = "Archiver un groupe"
+group_create = "Créer un groupe"
+group_delete = "Supprimer un groupe"
+group_descendant_list = "Lister tous les sous-groupes d'un groupe"
+group_get = "Lire un groupe"
+group_invitation_create = "Créer une invitation d'un groupe"
+group_invitation_delete = "Supprimer une invitation d'un groupe"
+group_invitation_list = "Lister les invitations d'un groupe"
+group_invitation_update = "Modifier une invitation d'un groupe"
+group_issue_list = "Lister les tickets d'un groupe"
+group_issue_statistics_get = "Compter les tickets d'un groupe"
+group_iteration_list = "Lister les itérations d'un groupe"
+group_label_create = "Créer une étiquette d'un groupe"
+group_label_delete = "Supprimer une étiquette d'un groupe"
+group_label_get = "Lire une étiquette d'un groupe"
+group_label_list = "Lister les étiquettes d'un groupe"
+group_label_subscribe = "S'abonner à une étiquette d'un groupe"
+group_label_unsubscribe = "Se désabonner d'une étiquette de groupe"
+group_label_update = "Modifier une étiquette d'un groupe"
+group_list = "Lister les groupes visibles"
+group_member_all_get = "Lire un membre d'un groupe, hérité compris"
+group_member_all_list = "Lister tous les membres d'un groupe, hérités compris"
+group_member_create = "Ajouter un membre à un groupe"
+group_member_delete = "Retirer un membre d'un groupe"
+group_member_get = "Lire un membre d'un groupe"
+group_member_list = "Lister les membres directs d'un groupe"
+group_member_update = "Modifier un membre d'un groupe"
+group_merge_request_list = "Lister les demandes de fusion d'un groupe"
+group_milestone_burndown_event_list = "Lister les événements d'avancement d'un jalon de groupe"
+group_milestone_create = "Créer un jalon d'un groupe"
+group_milestone_delete = "Supprimer un jalon d'un groupe"
+group_milestone_get = "Lire un jalon d'un groupe"
+group_milestone_issue_list = "Lister les tickets d'un jalon de groupe"
+group_milestone_list = "Lister les jalons d'un groupe"
+group_milestone_merge_request_list = "Lister les demandes de fusion d'un jalon de groupe"
+group_milestone_update = "Modifier un jalon d'un groupe"
+group_project_list = "Lister les projets d'un groupe"
+group_release_list = "Lister les versions publiées d'un groupe"
+group_share = "Partager un groupe avec un autre groupe"
+group_shared_project_list = "Lister les projets partagés avec un groupe"
+group_subgroup_list = "Lister les sous-groupes directs d'un groupe"
+group_unarchive = "Désarchiver un groupe"
+group_unshare = "Retirer le partage d'un groupe"
+group_update = "Modifier un groupe"
+group_wiki_page_create = "Créer une page du wiki d'un groupe"
+group_wiki_page_delete = "Supprimer une page du wiki d'un groupe"
+group_wiki_page_get = "Lire une page du wiki d'un groupe"
+group_wiki_page_list = "Lister les pages du wiki d'un groupe"
+group_wiki_page_update = "Modifier une page du wiki d'un groupe"
+issue_all_list = "Lister les tickets de tous ses projets"
+issue_all_statistics_get = "Compter les tickets de tous ses projets"
+issue_clone = "Copier un ticket dans un projet"
+issue_closing_merge_request_list = "Lister les demandes de fusion qui ferment un ticket"
+issue_create = "Créer un ticket"
+issue_delete = "Supprimer un ticket"
+issue_get = "Lire un ticket"
+issue_link_create = "Créer un lien entre deux tickets"
+issue_link_delete = "Supprimer un lien entre deux tickets"
+issue_link_get = "Lire un lien entre deux tickets"
+issue_link_list = "Lister les tickets liés à un ticket"
+issue_list = "Lister les tickets"
+issue_move = "Déplacer un ticket vers un autre projet"
+issue_note_create = "Créer un commentaire d'un ticket"
+issue_note_delete = "Supprimer un commentaire d'un ticket"
+issue_note_get = "Lire un commentaire d'un ticket"
+issue_note_list = "Lister les commentaires d'un ticket"
+issue_note_update = "Modifier un commentaire d'un ticket"
+issue_participant_list = "Lister les participants d'un ticket"
+issue_related_merge_request_list = "Lister les demandes de fusion liées à un ticket"
+issue_reorder = "Changer la position d'un ticket"
+issue_spent_time_add = "Ajouter du temps passé au suivi d'un ticket"
+issue_spent_time_reset = "Remettre à zéro le temps passé d'un ticket"
+issue_statistics_get = "Compter les tickets d'un projet"
+issue_subscribe = "S'abonner à un ticket"
+issue_thread_create = "Créer une discussion d'un ticket"
+issue_thread_get = "Lire une discussion d'un ticket"
+issue_thread_list = "Lister les discussions d'un ticket"
+issue_thread_note_create = "Créer un message d'une discussion d'un ticket"
+issue_thread_note_delete = "Supprimer un message d'une discussion d'un ticket"
+issue_thread_note_get = "Lire un message d'une discussion d'un ticket"
+issue_thread_note_list = "Lister les messages d'une discussion d'un ticket"
+issue_thread_note_update = "Modifier un message d'une discussion d'un ticket"
+issue_thread_update = "Modifier une discussion d'un ticket"
+issue_time_estimate_reset = "Remettre à zéro le temps estimé d'un ticket"
+issue_time_estimate_set = "Définir le temps estimé d'un ticket"
+issue_time_stats_get = "Lire le suivi du temps d'un ticket"
+issue_todo_add = "Ajouter un ticket à ses tâches"
+issue_unsubscribe = "Se désabonner d'un ticket"
+issue_update = "Modifier un ticket"
+job_artifact_archive_download = "Télécharger l'archive des fichiers produits par une tâche"
+job_artifact_delete = "Supprimer les fichiers produits par une tâche"
+job_artifact_download = "Télécharger un fichier produit par une tâche"
+job_artifact_keep = "Garder les fichiers produits par une tâche"
+job_artifact_list = "Lister les fichiers produits par une tâche"
+job_cancel = "Annuler une tâche d'intégration"
+job_erase = "Effacer le journal et les fichiers d'une tâche"
+job_get = "Lire une tâche d'intégration"
+job_list = "Lister les tâches d'intégration d'un projet"
+job_log_get = "Lire le journal d'une tâche"
+job_play = "Lancer une tâche manuelle"
+job_retry = "Relancer une tâche d'intégration"
+label_create = "Créer une étiquette d'un projet"
+label_delete = "Supprimer une étiquette d'un projet"
+label_get = "Lire une étiquette d'un projet"
+label_list = "Lister les étiquettes d'un projet"
+label_promote = "Transformer une étiquette de projet en étiquette de groupe"
+label_subscribe = "S'abonner à une étiquette d'un projet"
+label_unsubscribe = "Se désabonner d'une étiquette de projet"
+label_update = "Modifier une étiquette d'un projet"
+markdown_render = "Mettre en page un texte Markdown"
+merge_request_all_list = "Lister les demandes de fusion de tous ses projets"
+merge_request_approval_get = "Lire les approbations d'une demande de fusion"
+merge_request_approval_reset = "Effacer les approbations d'une demande de fusion"
+merge_request_approval_rule_create = "Créer une règle d'approbation d'une demande de fusion"
+merge_request_approval_rule_delete = "Supprimer une règle d'approbation d'une demande de fusion"
+merge_request_approval_rule_get = "Lire une règle d'approbation d'une demande de fusion"
+merge_request_approval_rule_list = "Lister les règles d'approbation d'une demande de fusion"
+merge_request_approval_rule_update = "Modifier une règle d'approbation d'une demande de fusion"
+merge_request_approval_state_get = "Lire l'état des règles d'approbation"
+merge_request_approve = "Approuver une demande de fusion"
+merge_request_auto_merge_cancel = "Annuler la fusion automatique"
+merge_request_closed_issue_list = "Lister les tickets fermés par une demande de fusion"
+merge_request_commit_list = "Lister les commits d'une demande de fusion"
+merge_request_create = "Créer une demande de fusion"
+merge_request_delete = "Supprimer une demande de fusion"
+merge_request_diff_list = "Lister les différences d'une demande de fusion"
+merge_request_draft_create = "Créer un commentaire en brouillon"
+merge_request_draft_delete = "Supprimer un commentaire en brouillon"
+merge_request_draft_get = "Lire un commentaire en brouillon"
+merge_request_draft_list = "Lister les commentaires en brouillon d'une demande de fusion"
+merge_request_draft_publish = "Publier un commentaire en brouillon"
+merge_request_draft_publish_all = "Publier tous ses commentaires en brouillon"
+merge_request_draft_update = "Modifier un commentaire en brouillon"
+merge_request_get = "Lire une demande de fusion"
+merge_request_list = "Lister les demandes de fusion d'un projet"
+merge_request_merge = "Fusionner une demande de fusion"
+merge_request_merge_ref_get = "Préparer le résultat de la fusion sans fusionner"
+merge_request_note_create = "Créer un commentaire d'une demande de fusion"
+merge_request_note_delete = "Supprimer un commentaire d'une demande de fusion"
+merge_request_note_get = "Lire un commentaire d'une demande de fusion"
+merge_request_note_list = "Lister les commentaires d'une demande de fusion"
+merge_request_note_update = "Modifier un commentaire d'une demande de fusion"
+merge_request_participant_list = "Lister les participants d'une demande de fusion"
+merge_request_pipeline_list = "Lister les pipelines d'une demande de fusion"
+merge_request_pipeline_run = "Lancer un pipeline pour une demande de fusion"
+merge_request_raw_diff_get = "Lire les différences brutes d'une demande de fusion"
+merge_request_rebase = "Rebaser la branche d'une demande de fusion"
+merge_request_related_issue_list = "Lister les tickets liés à une demande de fusion"
+merge_request_reviewer_list = "Lister les relecteurs d'une demande de fusion"
+merge_request_spent_time_add = "Ajouter du temps passé au suivi d'une demande de fusion"
+merge_request_spent_time_reset = "Remettre à zéro le temps passé d'une demande de fusion"
+merge_request_subscribe = "S'abonner à une demande de fusion"
+merge_request_thread_create = "Créer une discussion d'une demande de fusion"
+merge_request_thread_get = "Lire une discussion d'une demande de fusion"
+merge_request_thread_list = "Lister les discussions d'une demande de fusion"
+merge_request_thread_note_create = "Créer un message d'une discussion de fusion"
+merge_request_thread_note_delete = "Supprimer un message d'une discussion de fusion"
+merge_request_thread_note_get = "Lire un message d'une discussion de fusion"
+merge_request_thread_note_list = "Lister les messages d'une discussion de fusion"
+merge_request_thread_note_update = "Modifier un message d'une discussion de fusion"
+merge_request_thread_update = "Modifier une discussion d'une demande de fusion"
+merge_request_time_estimate_reset = "Remettre à zéro le temps estimé d'une demande de fusion"
+merge_request_time_estimate_set = "Définir le temps estimé d'une demande de fusion"
+merge_request_time_stats_get = "Lire le suivi du temps d'une demande de fusion"
+merge_request_todo_add = "Ajouter une demande de fusion à ses tâches"
+merge_request_unapprove = "Retirer son approbation"
+merge_request_unsubscribe = "Se désabonner d'une demande de fusion"
+merge_request_update = "Modifier une demande de fusion"
+merge_request_version_get = "Lire une version des différences d'une demande de fusion"
+merge_request_version_list = "Lister les versions des différences d'une demande de fusion"
+milestone_burndown_event_list = "Lister les événements d'avancement d'un jalon de projet"
+milestone_create = "Créer un jalon d'un projet"
+milestone_delete = "Supprimer un jalon d'un projet"
+milestone_get = "Lire un jalon d'un projet"
+milestone_issue_list = "Lister les tickets d'un jalon de projet"
+milestone_list = "Lister les jalons d'un projet"
+milestone_merge_request_list = "Lister les demandes de fusion d'un jalon de projet"
+milestone_promote = "Transformer un jalon de projet en jalon de groupe"
+milestone_update = "Modifier un jalon d'un projet"
+namespace_check = "Vérifier si un espace de noms est libre"
+namespace_get = "Lire un espace de noms"
+namespace_list = "Lister les espaces de noms"
+personal_snippet_create = "Créer un extrait de code personnel"
+personal_snippet_delete = "Supprimer un extrait de code personnel"
+personal_snippet_get = "Lire un extrait de code personnel"
+personal_snippet_list = "Lister ses extraits de code personnels"
+personal_snippet_update = "Modifier un extrait de code personnel"
+pipeline_cancel = "Annuler un pipeline"
+pipeline_delete = "Supprimer un pipeline"
+pipeline_get = "Lire un pipeline"
+pipeline_job_list = "Lister les tâches d'un pipeline"
+pipeline_latest_get = "Lire le dernier pipeline d'une branche"
+pipeline_list = "Lister les pipelines d'un projet"
+pipeline_retry = "Relancer un pipeline"
+pipeline_run = "Lancer un pipeline"
+pipeline_schedule_create = "Créer une planification de pipeline"
+pipeline_schedule_delete = "Supprimer une planification de pipeline"
+pipeline_schedule_get = "Lire une planification de pipeline"
+pipeline_schedule_list = "Lister les planifications de pipelines"
+pipeline_schedule_own = "Devenir propriétaire d'une planification de pipeline"
+pipeline_schedule_pipeline_list = "Lister les pipelines lancés par une planification"
+pipeline_schedule_play = "Lancer une planification de pipeline tout de suite"
+pipeline_schedule_update = "Modifier une planification de pipeline"
+pipeline_test_report_get = "Lire le rapport de tests d'un pipeline"
+pipeline_test_summary_get = "Lire le résumé des tests d'un pipeline"
+pipeline_trigger_job_list = "Lister les tâches de déclenchement d'un pipeline"
+pipeline_update = "Renommer un pipeline"
+project_access_request_approve = "Accepter une demande d'accès à un projet"
+project_access_request_create = "Demander l'accès à un projet"
+project_access_request_delete = "Refuser une demande d'accès à un projet"
+project_access_request_list = "Lister les demandes d'accès d'un projet"
+project_ancestor_group_list = "Lister les groupes au-dessus d'un projet"
+project_archive = "Archiver un projet"
+project_ci_config_check = "Vérifier la configuration d'intégration d'un projet"
+project_create = "Créer un projet"
+project_delete = "Supprimer un projet"
+project_event_list = "Lister l'activité d'un projet"
+project_fork = "Copier un projet (fork)"
+project_fork_list = "Lister les copies d'un projet"
+project_fork_relation_remove = "Détacher un projet de son projet d'origine"
+project_get = "Lire un projet"
+project_invitation_create = "Créer une invitation d'un projet"
+project_invitation_delete = "Supprimer une invitation d'un projet"
+project_invitation_list = "Lister les invitations d'un projet"
+project_invitation_update = "Modifier une invitation d'un projet"
+project_iteration_list = "Lister les itérations d'un projet"
+project_language_get = "Lire les langages d'un projet"
+project_list = "Lister les projets visibles"
+project_member_all_get = "Lire un membre d'un projet, hérité compris"
+project_member_all_list = "Lister tous les membres d'un projet, hérités compris"
+project_member_create = "Ajouter un membre à un projet"
+project_member_delete = "Retirer un membre d'un projet"
+project_member_get = "Lire un membre d'un projet"
+project_member_list = "Lister les membres directs d'un projet"
+project_member_update = "Modifier un membre d'un projet"
+project_share = "Partager un projet avec un groupe"
+project_star = "Ajouter un projet à ses favoris"
+project_starrer_list = "Lister les personnes qui suivent un projet en favori"
+project_unarchive = "Désarchiver un projet"
+project_unshare = "Retirer le partage d'un projet avec un groupe"
+project_unstar = "Retirer un projet de ses favoris"
+project_update = "Modifier un projet"
+project_upload_delete = "Supprimer un fichier joint à un projet"
+project_upload_get = "Télécharger un fichier joint à un projet"
+project_upload_list = "Lister les fichiers joints à un projet"
+project_user_list = "Lister les personnes d'un projet"
+project_wiki_page_create = "Créer une page du wiki d'un projet"
+project_wiki_page_delete = "Supprimer une page du wiki d'un projet"
+project_wiki_page_get = "Lire une page du wiki d'un projet"
+project_wiki_page_list = "Lister les pages du wiki d'un projet"
+project_wiki_page_update = "Modifier une page du wiki d'un projet"
+protected_branch_create = "Créer une branche protégée"
+protected_branch_delete = "Supprimer une branche protégée"
+protected_branch_get = "Lire une branche protégée"
+protected_branch_list = "Lister les branches protégées"
+protected_branch_update = "Modifier une branche protégée"
+protected_tag_create = "Créer une étiquette Git protégée"
+protected_tag_delete = "Supprimer une étiquette Git protégée"
+protected_tag_get = "Lire une étiquette Git protégée"
+protected_tag_list = "Lister les étiquettes Git protégées"
+release_asset_link_create = "Créer un lien d'une version publiée"
+release_asset_link_delete = "Supprimer un lien d'une version publiée"
+release_asset_link_get = "Lire un lien d'une version publiée"
+release_asset_link_list = "Lister les liens d'une version publiée"
+release_asset_link_update = "Modifier un lien d'une version publiée"
+release_create = "Créer une version publiée"
+release_delete = "Supprimer une version publiée"
+release_evidence_collect = "Relever la preuve d'une version publiée"
+release_get = "Lire une version publiée"
+release_latest_get = "Lire la dernière version publiée"
+release_list = "Lister les versions publiées d'un projet"
+release_update = "Modifier une version publiée"
+repository_archive_download = "Télécharger l'archive du dépôt"
+repository_blob_get = "Lire un contenu Git par son empreinte"
+repository_changelog_commit = "Ajouter une version au journal des modifications du dépôt"
+repository_changelog_get = "Générer le texte d'un journal des modifications"
+repository_compare = "Comparer deux branches, étiquettes ou commits"
+repository_contributor_list = "Lister les contributeurs du dépôt"
+repository_merge_base_get = "Lire l'ancêtre commun de plusieurs révisions"
+repository_tree_list = "Lister les fichiers et dossiers du dépôt"
+search = "Rechercher dans tout GitLab"
+snippet_create = "Créer un extrait de code d'un projet"
+snippet_delete = "Supprimer un extrait de code d'un projet"
+snippet_get = "Lire un extrait de code d'un projet"
+snippet_list = "Lister les extraits de code d'un projet"
+snippet_update = "Modifier un extrait de code d'un projet"
+tag_create = "Créer une étiquette Git"
+tag_delete = "Supprimer une étiquette Git"
+tag_get = "Lire une étiquette Git"
+tag_list = "Lister les étiquettes Git"
+todo_done = "Marquer une tâche comme faite"
+todo_done_all = "Marquer toutes ses tâches comme faites"
+todo_list = "Lister ses tâches à traiter"
+user_contributed_project_list = "Lister les projets auxquels une personne contribue"
+user_count_get = "Compter ses tickets, relectures et tâches"
+user_event_list = "Lister l'activité publique d'une personne"
+user_get = "Lire une personne"
+user_list = "Lister les personnes"
+user_project_list = "Lister les projets d'une personne"
+user_public_status_get = "Lire le statut d'une personne"
+user_starred_project_list = "Lister les projets favoris d'une personne"
+user_status_get = "Lire son statut"
+user_status_update = "Modifier son statut"
+user_whoami = "Lire la personne connectée (essai de la connexion)"
+version_get = "Lire la version de GitLab"
+
+[secrets.inputs]
+ci_id_token_sub_claim_components = "liste de champs qui composent l'identité du jeton d'un travail, jamais un jeton"
+
+# --- Noms stables : table tenue par generate.py (dernière table du fichier) ---
+[names]
+"DELETE /api/v4/groups/{id}" = "group_delete"
+"DELETE /api/v4/groups/{id}/access_requests/{user_id}" = "group_access_request_delete"
+"DELETE /api/v4/groups/{id}/invitations/{email}" = "group_invitation_delete"
+"DELETE /api/v4/groups/{id}/labels/{name}" = "group_label_delete"
+"DELETE /api/v4/groups/{id}/members/{user_id}" = "group_member_delete"
+"DELETE /api/v4/groups/{id}/milestones/{milestone_id}" = "group_milestone_delete"
+"DELETE /api/v4/groups/{id}/share/{group_id}" = "group_unshare"
+"DELETE /api/v4/groups/{id}/wikis/{slug}" = "group_wiki_page_delete"
+"DELETE /api/v4/projects/{id}" = "project_delete"
+"DELETE /api/v4/projects/{id}/access_requests/{user_id}" = "project_access_request_delete"
+"DELETE /api/v4/projects/{id}/boards/{board_id}" = "board_delete"
+"DELETE /api/v4/projects/{id}/boards/{board_id}/lists/{list_id}" = "board_list_delete"
+"DELETE /api/v4/projects/{id}/deployments/{deployment_id}" = "deployment_delete"
+"DELETE /api/v4/projects/{id}/environments/review_apps" = "environment_review_app_delete"
+"DELETE /api/v4/projects/{id}/environments/{environment_id}" = "environment_delete"
+"DELETE /api/v4/projects/{id}/fork" = "project_fork_relation_remove"
+"DELETE /api/v4/projects/{id}/invitations/{email}" = "project_invitation_delete"
+"DELETE /api/v4/projects/{id}/issues/{issue_iid}" = "issue_delete"
+"DELETE /api/v4/projects/{id}/issues/{issue_iid}/links/{issue_link_id}" = "issue_link_delete"
+"DELETE /api/v4/projects/{id}/issues/{noteable_id}/discussions/{discussion_id}/notes/{note_id}" = "issue_thread_note_delete"
+"DELETE /api/v4/projects/{id}/issues/{noteable_id}/notes/{note_id}" = "issue_note_delete"
+"DELETE /api/v4/projects/{id}/jobs/{job_id}/artifacts" = "job_artifact_delete"
+"DELETE /api/v4/projects/{id}/labels/{name}" = "label_delete"
+"DELETE /api/v4/projects/{id}/members/{user_id}" = "project_member_delete"
+"DELETE /api/v4/projects/{id}/merge_requests/{merge_request_iid}" = "merge_request_delete"
+"DELETE /api/v4/projects/{id}/merge_requests/{merge_request_iid}/approval_rules/{approval_rule_id}" = "merge_request_approval_rule_delete"
+"DELETE /api/v4/projects/{id}/merge_requests/{merge_request_iid}/draft_notes/{draft_note_id}" = "merge_request_draft_delete"
+"DELETE /api/v4/projects/{id}/merge_requests/{noteable_id}/discussions/{discussion_id}/notes/{note_id}" = "merge_request_thread_note_delete"
+"DELETE /api/v4/projects/{id}/merge_requests/{noteable_id}/notes/{note_id}" = "merge_request_note_delete"
+"DELETE /api/v4/projects/{id}/milestones/{milestone_id}" = "milestone_delete"
+"DELETE /api/v4/projects/{id}/pipeline_schedules/{pipeline_schedule_id}" = "pipeline_schedule_delete"
+"DELETE /api/v4/projects/{id}/pipelines/{pipeline_id}" = "pipeline_delete"
+"DELETE /api/v4/projects/{id}/protected_branches/{name}" = "protected_branch_delete"
+"DELETE /api/v4/projects/{id}/protected_tags/{name}" = "protected_tag_delete"
+"DELETE /api/v4/projects/{id}/releases/{tag_name}" = "release_delete"
+"DELETE /api/v4/projects/{id}/releases/{tag_name}/assets/links/{link_id}" = "release_asset_link_delete"
+"DELETE /api/v4/projects/{id}/repository/branches/{branch}" = "branch_delete"
+"DELETE /api/v4/projects/{id}/repository/commits/{noteable_id}/discussions/{discussion_id}/notes/{note_id}" = "commit_thread_note_delete"
+"DELETE /api/v4/projects/{id}/repository/files/{file_path}" = "file_delete"
+"DELETE /api/v4/projects/{id}/repository/merged_branches" = "branch_merged_delete"
+"DELETE /api/v4/projects/{id}/repository/tags/{tag_name}" = "tag_delete"
+"DELETE /api/v4/projects/{id}/share/{group_id}" = "project_unshare"
+"DELETE /api/v4/projects/{id}/snippets/{snippet_id}" = "snippet_delete"
+"DELETE /api/v4/projects/{id}/uploads/{upload_id}" = "project_upload_delete"
+"DELETE /api/v4/projects/{id}/wikis/{slug}" = "project_wiki_page_delete"
+"DELETE /api/v4/snippets/{id}" = "personal_snippet_delete"
+"GET /api/v4/events" = "event_list"
+"GET /api/v4/groups" = "group_list"
+"GET /api/v4/groups/{id}" = "group_get"
+"GET /api/v4/groups/{id}/access_requests" = "group_access_request_list"
+"GET /api/v4/groups/{id}/descendant_groups" = "group_descendant_list"
+"GET /api/v4/groups/{id}/invitations" = "group_invitation_list"
+"GET /api/v4/groups/{id}/issues" = "group_issue_list"
+"GET /api/v4/groups/{id}/issues_statistics" = "group_issue_statistics_get"
+"GET /api/v4/groups/{id}/iterations" = "group_iteration_list"
+"GET /api/v4/groups/{id}/labels" = "group_label_list"
+"GET /api/v4/groups/{id}/labels/{name}" = "group_label_get"
+"GET /api/v4/groups/{id}/members" = "group_member_list"
+"GET /api/v4/groups/{id}/members/all" = "group_member_all_list"
+"GET /api/v4/groups/{id}/members/all/{user_id}" = "group_member_all_get"
+"GET /api/v4/groups/{id}/members/{user_id}" = "group_member_get"
+"GET /api/v4/groups/{id}/merge_requests" = "group_merge_request_list"
+"GET /api/v4/groups/{id}/milestones" = "group_milestone_list"
+"GET /api/v4/groups/{id}/milestones/{milestone_id}" = "group_milestone_get"
+"GET /api/v4/groups/{id}/milestones/{milestone_id}/burndown_events" = "group_milestone_burndown_event_list"
+"GET /api/v4/groups/{id}/milestones/{milestone_id}/issues" = "group_milestone_issue_list"
+"GET /api/v4/groups/{id}/milestones/{milestone_id}/merge_requests" = "group_milestone_merge_request_list"
+"GET /api/v4/groups/{id}/projects" = "group_project_list"
+"GET /api/v4/groups/{id}/projects/shared" = "group_shared_project_list"
+"GET /api/v4/groups/{id}/releases" = "group_release_list"
+"GET /api/v4/groups/{id}/subgroups" = "group_subgroup_list"
+"GET /api/v4/groups/{id}/wikis" = "group_wiki_page_list"
+"GET /api/v4/groups/{id}/wikis/{slug}" = "group_wiki_page_get"
+"GET /api/v4/issues" = "issue_all_list"
+"GET /api/v4/issues_statistics" = "issue_all_statistics_get"
+"GET /api/v4/merge_requests" = "merge_request_all_list"
+"GET /api/v4/namespaces" = "namespace_list"
+"GET /api/v4/namespaces/{id}" = "namespace_get"
+"GET /api/v4/namespaces/{id}/exists" = "namespace_check"
+"GET /api/v4/projects" = "project_list"
+"GET /api/v4/projects/{id}" = "project_get"
+"GET /api/v4/projects/{id}/access_requests" = "project_access_request_list"
+"GET /api/v4/projects/{id}/boards" = "board_list"
+"GET /api/v4/projects/{id}/boards/{board_id}" = "board_get"
+"GET /api/v4/projects/{id}/boards/{board_id}/lists" = "board_list_list"
+"GET /api/v4/projects/{id}/boards/{board_id}/lists/{list_id}" = "board_list_get"
+"GET /api/v4/projects/{id}/ci/lint" = "project_ci_config_check"
+"GET /api/v4/projects/{id}/deployments" = "deployment_list"
+"GET /api/v4/projects/{id}/deployments/{deployment_id}" = "deployment_get"
+"GET /api/v4/projects/{id}/deployments/{deployment_id}/merge_requests" = "deployment_merge_request_list"
+"GET /api/v4/projects/{id}/environments" = "environment_list"
+"GET /api/v4/projects/{id}/environments/{environment_id}" = "environment_get"
+"GET /api/v4/projects/{id}/events" = "project_event_list"
+"GET /api/v4/projects/{id}/forks" = "project_fork_list"
+"GET /api/v4/projects/{id}/groups" = "project_ancestor_group_list"
+"GET /api/v4/projects/{id}/invitations" = "project_invitation_list"
+"GET /api/v4/projects/{id}/issues" = "issue_list"
+"GET /api/v4/projects/{id}/issues/{issue_iid}" = "issue_get"
+"GET /api/v4/projects/{id}/issues/{issue_iid}/closed_by" = "issue_closing_merge_request_list"
+"GET /api/v4/projects/{id}/issues/{issue_iid}/links" = "issue_link_list"
+"GET /api/v4/projects/{id}/issues/{issue_iid}/links/{issue_link_id}" = "issue_link_get"
+"GET /api/v4/projects/{id}/issues/{issue_iid}/participants" = "issue_participant_list"
+"GET /api/v4/projects/{id}/issues/{issue_iid}/related_merge_requests" = "issue_related_merge_request_list"
+"GET /api/v4/projects/{id}/issues/{issue_iid}/time_stats" = "issue_time_stats_get"
+"GET /api/v4/projects/{id}/issues/{noteable_id}/discussions" = "issue_thread_list"
+"GET /api/v4/projects/{id}/issues/{noteable_id}/discussions/{discussion_id}" = "issue_thread_get"
+"GET /api/v4/projects/{id}/issues/{noteable_id}/discussions/{discussion_id}/notes" = "issue_thread_note_list"
+"GET /api/v4/projects/{id}/issues/{noteable_id}/discussions/{discussion_id}/notes/{note_id}" = "issue_thread_note_get"
+"GET /api/v4/projects/{id}/issues/{noteable_id}/notes" = "issue_note_list"
+"GET /api/v4/projects/{id}/issues/{noteable_id}/notes/{note_id}" = "issue_note_get"
+"GET /api/v4/projects/{id}/issues_statistics" = "issue_statistics_get"
+"GET /api/v4/projects/{id}/iterations" = "project_iteration_list"
+"GET /api/v4/projects/{id}/jobs" = "job_list"
+"GET /api/v4/projects/{id}/jobs/{job_id}" = "job_get"
+"GET /api/v4/projects/{id}/jobs/{job_id}/artifacts" = "job_artifact_archive_download"
+"GET /api/v4/projects/{id}/jobs/{job_id}/artifacts/tree" = "job_artifact_list"
+"GET /api/v4/projects/{id}/jobs/{job_id}/artifacts/{artifact_path}" = "job_artifact_download"
+"GET /api/v4/projects/{id}/jobs/{job_id}/trace" = "job_log_get"
+"GET /api/v4/projects/{id}/labels" = "label_list"
+"GET /api/v4/projects/{id}/labels/{name}" = "label_get"
+"GET /api/v4/projects/{id}/languages" = "project_language_get"
+"GET /api/v4/projects/{id}/members" = "project_member_list"
+"GET /api/v4/projects/{id}/members/all" = "project_member_all_list"
+"GET /api/v4/projects/{id}/members/all/{user_id}" = "project_member_all_get"
+"GET /api/v4/projects/{id}/members/{user_id}" = "project_member_get"
+"GET /api/v4/projects/{id}/merge_requests" = "merge_request_list"
+"GET /api/v4/projects/{id}/merge_requests/{merge_request_iid}" = "merge_request_get"
+"GET /api/v4/projects/{id}/merge_requests/{merge_request_iid}/approval_rules" = "merge_request_approval_rule_list"
+"GET /api/v4/projects/{id}/merge_requests/{merge_request_iid}/approval_rules/{approval_rule_id}" = "merge_request_approval_rule_get"
+"GET /api/v4/projects/{id}/merge_requests/{merge_request_iid}/approval_state" = "merge_request_approval_state_get"
+"GET /api/v4/projects/{id}/merge_requests/{merge_request_iid}/approvals" = "merge_request_approval_get"
+"GET /api/v4/projects/{id}/merge_requests/{merge_request_iid}/closes_issues" = "merge_request_closed_issue_list"
+"GET /api/v4/projects/{id}/merge_requests/{merge_request_iid}/commits" = "merge_request_commit_list"
+"GET /api/v4/projects/{id}/merge_requests/{merge_request_iid}/diffs" = "merge_request_diff_list"
+"GET /api/v4/projects/{id}/merge_requests/{merge_request_iid}/draft_notes" = "merge_request_draft_list"
+"GET /api/v4/projects/{id}/merge_requests/{merge_request_iid}/draft_notes/{draft_note_id}" = "merge_request_draft_get"
+"GET /api/v4/projects/{id}/merge_requests/{merge_request_iid}/merge_ref" = "merge_request_merge_ref_get"
+"GET /api/v4/projects/{id}/merge_requests/{merge_request_iid}/participants" = "merge_request_participant_list"
+"GET /api/v4/projects/{id}/merge_requests/{merge_request_iid}/pipelines" = "merge_request_pipeline_list"
+"GET /api/v4/projects/{id}/merge_requests/{merge_request_iid}/raw_diffs" = "merge_request_raw_diff_get"
+"GET /api/v4/projects/{id}/merge_requests/{merge_request_iid}/related_issues" = "merge_request_related_issue_list"
+"GET /api/v4/projects/{id}/merge_requests/{merge_request_iid}/reviewers" = "merge_request_reviewer_list"
+"GET /api/v4/projects/{id}/merge_requests/{merge_request_iid}/time_stats" = "merge_request_time_stats_get"
+"GET /api/v4/projects/{id}/merge_requests/{merge_request_iid}/versions" = "merge_request_version_list"
+"GET /api/v4/projects/{id}/merge_requests/{merge_request_iid}/versions/{version_id}" = "merge_request_version_get"
+"GET /api/v4/projects/{id}/merge_requests/{noteable_id}/discussions" = "merge_request_thread_list"
+"GET /api/v4/projects/{id}/merge_requests/{noteable_id}/discussions/{discussion_id}" = "merge_request_thread_get"
+"GET /api/v4/projects/{id}/merge_requests/{noteable_id}/discussions/{discussion_id}/notes" = "merge_request_thread_note_list"
+"GET /api/v4/projects/{id}/merge_requests/{noteable_id}/discussions/{discussion_id}/notes/{note_id}" = "merge_request_thread_note_get"
+"GET /api/v4/projects/{id}/merge_requests/{noteable_id}/notes" = "merge_request_note_list"
+"GET /api/v4/projects/{id}/merge_requests/{noteable_id}/notes/{note_id}" = "merge_request_note_get"
+"GET /api/v4/projects/{id}/milestones" = "milestone_list"
+"GET /api/v4/projects/{id}/milestones/{milestone_id}" = "milestone_get"
+"GET /api/v4/projects/{id}/milestones/{milestone_id}/burndown_events" = "milestone_burndown_event_list"
+"GET /api/v4/projects/{id}/milestones/{milestone_id}/issues" = "milestone_issue_list"
+"GET /api/v4/projects/{id}/milestones/{milestone_id}/merge_requests" = "milestone_merge_request_list"
+"GET /api/v4/projects/{id}/pipeline_schedules" = "pipeline_schedule_list"
+"GET /api/v4/projects/{id}/pipeline_schedules/{pipeline_schedule_id}" = "pipeline_schedule_get"
+"GET /api/v4/projects/{id}/pipeline_schedules/{pipeline_schedule_id}/pipelines" = "pipeline_schedule_pipeline_list"
+"GET /api/v4/projects/{id}/pipelines" = "pipeline_list"
+"GET /api/v4/projects/{id}/pipelines/latest" = "pipeline_latest_get"
+"GET /api/v4/projects/{id}/pipelines/{pipeline_id}" = "pipeline_get"
+"GET /api/v4/projects/{id}/pipelines/{pipeline_id}/jobs" = "pipeline_job_list"
+"GET /api/v4/projects/{id}/pipelines/{pipeline_id}/test_report" = "pipeline_test_report_get"
+"GET /api/v4/projects/{id}/pipelines/{pipeline_id}/test_report_summary" = "pipeline_test_summary_get"
+"GET /api/v4/projects/{id}/pipelines/{pipeline_id}/trigger_jobs" = "pipeline_trigger_job_list"
+"GET /api/v4/projects/{id}/protected_branches" = "protected_branch_list"
+"GET /api/v4/projects/{id}/protected_branches/{name}" = "protected_branch_get"
+"GET /api/v4/projects/{id}/protected_tags" = "protected_tag_list"
+"GET /api/v4/projects/{id}/protected_tags/{name}" = "protected_tag_get"
+"GET /api/v4/projects/{id}/releases" = "release_list"
+"GET /api/v4/projects/{id}/releases/{tag_name}" = "release_get"
+"GET /api/v4/projects/{id}/releases/{tag_name}/assets/links" = "release_asset_link_list"
+"GET /api/v4/projects/{id}/releases/{tag_name}/assets/links/{link_id}" = "release_asset_link_get"
+"GET /api/v4/projects/{id}/repository/archive" = "repository_archive_download"
+"GET /api/v4/projects/{id}/repository/blobs/{sha}" = "repository_blob_get"
+"GET /api/v4/projects/{id}/repository/branches" = "branch_list"
+"GET /api/v4/projects/{id}/repository/branches/{branch}" = "branch_get"
+"GET /api/v4/projects/{id}/repository/changelog" = "repository_changelog_get"
+"GET /api/v4/projects/{id}/repository/commits" = "commit_list"
+"GET /api/v4/projects/{id}/repository/commits/{noteable_id}/discussions" = "commit_thread_list"
+"GET /api/v4/projects/{id}/repository/commits/{noteable_id}/discussions/{discussion_id}" = "commit_thread_get"
+"GET /api/v4/projects/{id}/repository/commits/{noteable_id}/discussions/{discussion_id}/notes" = "commit_thread_note_list"
+"GET /api/v4/projects/{id}/repository/commits/{noteable_id}/discussions/{discussion_id}/notes/{note_id}" = "commit_thread_note_get"
+"GET /api/v4/projects/{id}/repository/commits/{sha}" = "commit_get"
+"GET /api/v4/projects/{id}/repository/commits/{sha}/comments" = "commit_comment_list"
+"GET /api/v4/projects/{id}/repository/commits/{sha}/diff" = "commit_diff_list"
+"GET /api/v4/projects/{id}/repository/commits/{sha}/merge_requests" = "commit_merge_request_list"
+"GET /api/v4/projects/{id}/repository/commits/{sha}/refs" = "commit_ref_list"
+"GET /api/v4/projects/{id}/repository/commits/{sha}/sequence" = "commit_sequence_get"
+"GET /api/v4/projects/{id}/repository/commits/{sha}/signature" = "commit_signature_get"
+"GET /api/v4/projects/{id}/repository/commits/{sha}/statuses" = "commit_status_list"
+"GET /api/v4/projects/{id}/repository/compare" = "repository_compare"
+"GET /api/v4/projects/{id}/repository/contributors" = "repository_contributor_list"
+"GET /api/v4/projects/{id}/repository/files/{file_path}" = "file_get"
+"GET /api/v4/projects/{id}/repository/files/{file_path}/blame" = "file_blame_list"
+"GET /api/v4/projects/{id}/repository/files/{file_path}/raw" = "file_download"
+"GET /api/v4/projects/{id}/repository/merge_base" = "repository_merge_base_get"
+"GET /api/v4/projects/{id}/repository/tags" = "tag_list"
+"GET /api/v4/projects/{id}/repository/tags/{tag_name}" = "tag_get"
+"GET /api/v4/projects/{id}/repository/tree" = "repository_tree_list"
+"GET /api/v4/projects/{id}/snippets" = "snippet_list"
+"GET /api/v4/projects/{id}/snippets/{snippet_id}" = "snippet_get"
+"GET /api/v4/projects/{id}/starrers" = "project_starrer_list"
+"GET /api/v4/projects/{id}/uploads" = "project_upload_list"
+"GET /api/v4/projects/{id}/uploads/{upload_id}" = "project_upload_get"
+"GET /api/v4/projects/{id}/users" = "project_user_list"
+"GET /api/v4/projects/{id}/wikis" = "project_wiki_page_list"
+"GET /api/v4/projects/{id}/wikis/{slug}" = "project_wiki_page_get"
+"GET /api/v4/search" = "search"
+"GET /api/v4/snippets" = "personal_snippet_list"
+"GET /api/v4/snippets/{id}" = "personal_snippet_get"
+"GET /api/v4/todos" = "todo_list"
+"GET /api/v4/user/status" = "user_status_get"
+"GET /api/v4/user_counts" = "user_count_get"
+"GET /api/v4/users" = "user_list"
+"GET /api/v4/users/{id}" = "user_get"
+"GET /api/v4/users/{id}/events" = "user_event_list"
+"GET /api/v4/users/{user_id}/contributed_projects" = "user_contributed_project_list"
+"GET /api/v4/users/{user_id}/projects" = "user_project_list"
+"GET /api/v4/users/{user_id}/starred_projects" = "user_starred_project_list"
+"GET /api/v4/users/{user_id}/status" = "user_public_status_get"
+"GET /api/v4/version" = "version_get"
+"PATCH /api/v4/projects/{id}/protected_branches/{name}" = "protected_branch_update"
+"PATCH /api/v4/user/status" = "user_status_update"
+"POST /api/v4/groups" = "group_create"
+"POST /api/v4/groups/{id}/access_requests" = "group_access_request_create"
+"POST /api/v4/groups/{id}/archive" = "group_archive"
+"POST /api/v4/groups/{id}/invitations" = "group_invitation_create"
+"POST /api/v4/groups/{id}/labels" = "group_label_create"
+"POST /api/v4/groups/{id}/labels/{subscribable_id}/subscribe" = "group_label_subscribe"
+"POST /api/v4/groups/{id}/labels/{subscribable_id}/unsubscribe" = "group_label_unsubscribe"
+"POST /api/v4/groups/{id}/members" = "group_member_create"
+"POST /api/v4/groups/{id}/milestones" = "group_milestone_create"
+"POST /api/v4/groups/{id}/share" = "group_share"
+"POST /api/v4/groups/{id}/unarchive" = "group_unarchive"
+"POST /api/v4/groups/{id}/wikis" = "group_wiki_page_create"
+"POST /api/v4/markdown" = "markdown_render"
+"POST /api/v4/projects" = "project_create"
+"POST /api/v4/projects/{id}/access_requests" = "project_access_request_create"
+"POST /api/v4/projects/{id}/archive" = "project_archive"
+"POST /api/v4/projects/{id}/boards" = "board_create"
+"POST /api/v4/projects/{id}/boards/{board_id}/lists" = "board_list_create"
+"POST /api/v4/projects/{id}/ci/lint" = "ci_config_check"
+"POST /api/v4/projects/{id}/deployments" = "deployment_create"
+"POST /api/v4/projects/{id}/deployments/{deployment_id}/approval" = "deployment_review"
+"POST /api/v4/projects/{id}/environments" = "environment_create"
+"POST /api/v4/projects/{id}/environments/stop_stale" = "environment_stale_stop"
+"POST /api/v4/projects/{id}/environments/{environment_id}/stop" = "environment_stop"
+"POST /api/v4/projects/{id}/fork" = "project_fork"
+"POST /api/v4/projects/{id}/invitations" = "project_invitation_create"
+"POST /api/v4/projects/{id}/issues" = "issue_create"
+"POST /api/v4/projects/{id}/issues/{issue_iid}/add_spent_time" = "issue_spent_time_add"
+"POST /api/v4/projects/{id}/issues/{issue_iid}/clone" = "issue_clone"
+"POST /api/v4/projects/{id}/issues/{issue_iid}/links" = "issue_link_create"
+"POST /api/v4/projects/{id}/issues/{issue_iid}/move" = "issue_move"
+"POST /api/v4/projects/{id}/issues/{issue_iid}/reset_spent_time" = "issue_spent_time_reset"
+"POST /api/v4/projects/{id}/issues/{issue_iid}/reset_time_estimate" = "issue_time_estimate_reset"
+"POST /api/v4/projects/{id}/issues/{issue_iid}/time_estimate" = "issue_time_estimate_set"
+"POST /api/v4/projects/{id}/issues/{issue_iid}/todo" = "issue_todo_add"
+"POST /api/v4/projects/{id}/issues/{noteable_id}/discussions" = "issue_thread_create"
+"POST /api/v4/projects/{id}/issues/{noteable_id}/discussions/{discussion_id}/notes" = "issue_thread_note_create"
+"POST /api/v4/projects/{id}/issues/{noteable_id}/notes" = "issue_note_create"
+"POST /api/v4/projects/{id}/issues/{subscribable_id}/subscribe" = "issue_subscribe"
+"POST /api/v4/projects/{id}/issues/{subscribable_id}/unsubscribe" = "issue_unsubscribe"
+"POST /api/v4/projects/{id}/jobs/{job_id}/artifacts/keep" = "job_artifact_keep"
+"POST /api/v4/projects/{id}/jobs/{job_id}/cancel" = "job_cancel"
+"POST /api/v4/projects/{id}/jobs/{job_id}/erase" = "job_erase"
+"POST /api/v4/projects/{id}/jobs/{job_id}/play" = "job_play"
+"POST /api/v4/projects/{id}/jobs/{job_id}/retry" = "job_retry"
+"POST /api/v4/projects/{id}/labels" = "label_create"
+"POST /api/v4/projects/{id}/labels/{subscribable_id}/subscribe" = "label_subscribe"
+"POST /api/v4/projects/{id}/labels/{subscribable_id}/unsubscribe" = "label_unsubscribe"
+"POST /api/v4/projects/{id}/members" = "project_member_create"
+"POST /api/v4/projects/{id}/merge_requests" = "merge_request_create"
+"POST /api/v4/projects/{id}/merge_requests/{merge_request_iid}/add_spent_time" = "merge_request_spent_time_add"
+"POST /api/v4/projects/{id}/merge_requests/{merge_request_iid}/approval_rules" = "merge_request_approval_rule_create"
+"POST /api/v4/projects/{id}/merge_requests/{merge_request_iid}/approve" = "merge_request_approve"
+"POST /api/v4/projects/{id}/merge_requests/{merge_request_iid}/cancel_auto_merge" = "merge_request_auto_merge_cancel"
+"POST /api/v4/projects/{id}/merge_requests/{merge_request_iid}/draft_notes" = "merge_request_draft_create"
+"POST /api/v4/projects/{id}/merge_requests/{merge_request_iid}/draft_notes/bulk_publish" = "merge_request_draft_publish_all"
+"POST /api/v4/projects/{id}/merge_requests/{merge_request_iid}/pipelines" = "merge_request_pipeline_run"
+"POST /api/v4/projects/{id}/merge_requests/{merge_request_iid}/reset_spent_time" = "merge_request_spent_time_reset"
+"POST /api/v4/projects/{id}/merge_requests/{merge_request_iid}/reset_time_estimate" = "merge_request_time_estimate_reset"
+"POST /api/v4/projects/{id}/merge_requests/{merge_request_iid}/time_estimate" = "merge_request_time_estimate_set"
+"POST /api/v4/projects/{id}/merge_requests/{merge_request_iid}/todo" = "merge_request_todo_add"
+"POST /api/v4/projects/{id}/merge_requests/{merge_request_iid}/unapprove" = "merge_request_unapprove"
+"POST /api/v4/projects/{id}/merge_requests/{noteable_id}/discussions" = "merge_request_thread_create"
+"POST /api/v4/projects/{id}/merge_requests/{noteable_id}/discussions/{discussion_id}/notes" = "merge_request_thread_note_create"
+"POST /api/v4/projects/{id}/merge_requests/{noteable_id}/notes" = "merge_request_note_create"
+"POST /api/v4/projects/{id}/merge_requests/{subscribable_id}/subscribe" = "merge_request_subscribe"
+"POST /api/v4/projects/{id}/merge_requests/{subscribable_id}/unsubscribe" = "merge_request_unsubscribe"
+"POST /api/v4/projects/{id}/milestones" = "milestone_create"
+"POST /api/v4/projects/{id}/milestones/{milestone_id}/promote" = "milestone_promote"
+"POST /api/v4/projects/{id}/pipeline" = "pipeline_run"
+"POST /api/v4/projects/{id}/pipeline_schedules" = "pipeline_schedule_create"
+"POST /api/v4/projects/{id}/pipeline_schedules/{pipeline_schedule_id}/play" = "pipeline_schedule_play"
+"POST /api/v4/projects/{id}/pipeline_schedules/{pipeline_schedule_id}/take_ownership" = "pipeline_schedule_own"
+"POST /api/v4/projects/{id}/pipelines/{pipeline_id}/cancel" = "pipeline_cancel"
+"POST /api/v4/projects/{id}/pipelines/{pipeline_id}/retry" = "pipeline_retry"
+"POST /api/v4/projects/{id}/protected_branches" = "protected_branch_create"
+"POST /api/v4/projects/{id}/protected_tags" = "protected_tag_create"
+"POST /api/v4/projects/{id}/releases" = "release_create"
+"POST /api/v4/projects/{id}/releases/{tag_name}/assets/links" = "release_asset_link_create"
+"POST /api/v4/projects/{id}/releases/{tag_name}/evidence" = "release_evidence_collect"
+"POST /api/v4/projects/{id}/repository/branches" = "branch_create"
+"POST /api/v4/projects/{id}/repository/changelog" = "repository_changelog_commit"
+"POST /api/v4/projects/{id}/repository/commits" = "commit_create"
+"POST /api/v4/projects/{id}/repository/commits/{noteable_id}/discussions" = "commit_thread_create"
+"POST /api/v4/projects/{id}/repository/commits/{noteable_id}/discussions/{discussion_id}/notes" = "commit_thread_note_create"
+"POST /api/v4/projects/{id}/repository/commits/{sha}/cherry_pick" = "commit_cherry_pick"
+"POST /api/v4/projects/{id}/repository/commits/{sha}/comments" = "commit_comment_create"
+"POST /api/v4/projects/{id}/repository/commits/{sha}/revert" = "commit_revert"
+"POST /api/v4/projects/{id}/repository/files/{file_path}" = "file_create"
+"POST /api/v4/projects/{id}/repository/tags" = "tag_create"
+"POST /api/v4/projects/{id}/share" = "project_share"
+"POST /api/v4/projects/{id}/snippets" = "snippet_create"
+"POST /api/v4/projects/{id}/star" = "project_star"
+"POST /api/v4/projects/{id}/statuses/{sha}" = "commit_status_set"
+"POST /api/v4/projects/{id}/unarchive" = "project_unarchive"
+"POST /api/v4/projects/{id}/unstar" = "project_unstar"
+"POST /api/v4/projects/{id}/wikis" = "project_wiki_page_create"
+"POST /api/v4/snippets" = "personal_snippet_create"
+"POST /api/v4/todos/mark_as_done" = "todo_done_all"
+"POST /api/v4/todos/{id}/mark_as_done" = "todo_done"
+"PUT /api/v4/groups/{id}" = "group_update"
+"PUT /api/v4/groups/{id}/access_requests/{user_id}/approve" = "group_access_request_approve"
+"PUT /api/v4/groups/{id}/invitations/{email}" = "group_invitation_update"
+"PUT /api/v4/groups/{id}/labels/{name}" = "group_label_update"
+"PUT /api/v4/groups/{id}/members/{user_id}" = "group_member_update"
+"PUT /api/v4/groups/{id}/milestones/{milestone_id}" = "group_milestone_update"
+"PUT /api/v4/groups/{id}/wikis/{slug}" = "group_wiki_page_update"
+"PUT /api/v4/projects/{id}" = "project_update"
+"PUT /api/v4/projects/{id}/access_requests/{user_id}/approve" = "project_access_request_approve"
+"PUT /api/v4/projects/{id}/boards/{board_id}" = "board_update"
+"PUT /api/v4/projects/{id}/boards/{board_id}/lists/{list_id}" = "board_list_update"
+"PUT /api/v4/projects/{id}/deployments/{deployment_id}" = "deployment_update"
+"PUT /api/v4/projects/{id}/environments/{environment_id}" = "environment_update"
+"PUT /api/v4/projects/{id}/invitations/{email}" = "project_invitation_update"
+"PUT /api/v4/projects/{id}/issues/{issue_iid}" = "issue_update"
+"PUT /api/v4/projects/{id}/issues/{issue_iid}/reorder" = "issue_reorder"
+"PUT /api/v4/projects/{id}/issues/{noteable_id}/discussions/{discussion_id}" = "issue_thread_update"
+"PUT /api/v4/projects/{id}/issues/{noteable_id}/discussions/{discussion_id}/notes/{note_id}" = "issue_thread_note_update"
+"PUT /api/v4/projects/{id}/issues/{noteable_id}/notes/{note_id}" = "issue_note_update"
+"PUT /api/v4/projects/{id}/labels/{name}" = "label_update"
+"PUT /api/v4/projects/{id}/labels/{name}/promote" = "label_promote"
+"PUT /api/v4/projects/{id}/members/{user_id}" = "project_member_update"
+"PUT /api/v4/projects/{id}/merge_requests/{merge_request_iid}" = "merge_request_update"
+"PUT /api/v4/projects/{id}/merge_requests/{merge_request_iid}/approval_rules/{approval_rule_id}" = "merge_request_approval_rule_update"
+"PUT /api/v4/projects/{id}/merge_requests/{merge_request_iid}/draft_notes/{draft_note_id}" = "merge_request_draft_update"
+"PUT /api/v4/projects/{id}/merge_requests/{merge_request_iid}/draft_notes/{draft_note_id}/publish" = "merge_request_draft_publish"
+"PUT /api/v4/projects/{id}/merge_requests/{merge_request_iid}/merge" = "merge_request_merge"
+"PUT /api/v4/projects/{id}/merge_requests/{merge_request_iid}/rebase" = "merge_request_rebase"
+"PUT /api/v4/projects/{id}/merge_requests/{merge_request_iid}/reset_approvals" = "merge_request_approval_reset"
+"PUT /api/v4/projects/{id}/merge_requests/{noteable_id}/discussions/{discussion_id}" = "merge_request_thread_update"
+"PUT /api/v4/projects/{id}/merge_requests/{noteable_id}/discussions/{discussion_id}/notes/{note_id}" = "merge_request_thread_note_update"
+"PUT /api/v4/projects/{id}/merge_requests/{noteable_id}/notes/{note_id}" = "merge_request_note_update"
+"PUT /api/v4/projects/{id}/milestones/{milestone_id}" = "milestone_update"
+"PUT /api/v4/projects/{id}/pipeline_schedules/{pipeline_schedule_id}" = "pipeline_schedule_update"
+"PUT /api/v4/projects/{id}/pipelines/{pipeline_id}/metadata" = "pipeline_update"
+"PUT /api/v4/projects/{id}/releases/{tag_name}" = "release_update"
+"PUT /api/v4/projects/{id}/releases/{tag_name}/assets/links/{link_id}" = "release_asset_link_update"
+"PUT /api/v4/projects/{id}/repository/commits/{noteable_id}/discussions/{discussion_id}/notes/{note_id}" = "commit_thread_note_update"
+"PUT /api/v4/projects/{id}/repository/files/{file_path}" = "file_update"
+"PUT /api/v4/projects/{id}/snippets/{snippet_id}" = "snippet_update"
+"PUT /api/v4/projects/{id}/wikis/{slug}" = "project_wiki_page_update"
+"PUT /api/v4/snippets/{id}" = "personal_snippet_update"

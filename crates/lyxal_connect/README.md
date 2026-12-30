@@ -55,8 +55,10 @@ PostHog), le **lot C11 b** (connecteurs Hunter, Freshservice, Baserow, Tally, Fa
 test** de quinze connecteurs (production par défaut), le **lot P1** (sept logiciels à l'adresse
 saisie : portails Opendatasoft et Data Fair, Odoo, PrestaShop, Dolibarr, WordPress, Magento), le
 **lot P2** (connecteurs Salesforce, Aircall, Crisp, noCRM.io, folk et Close), le **lot P3**
-(connecteurs GoCardless, Mollie, PayPal, PayPlug, Stancer et Square) et le **lot P4** (connecteurs
-Chift, Xero, Sage Accounting, Sage Active, MyUnisoft et VosFactures) ; la suite est dans
+(connecteurs GoCardless, Mollie, PayPal, PayPlug, Stancer et Square), le **lot P4** (connecteurs
+Chift, Xero, Sage Accounting, Sage Active, MyUnisoft et VosFactures), le **lot P5** (connecteurs
+Jira, Confluence, GitLab, Bitbucket, Miro et Smartsheet) et le **lot P6** (connecteurs Kizeo Forms,
+Yuman, Synchroteam, Dashdoc, Mapotempo et Samsara) ; la suite est dans
 [`ROADMAP.md`](ROADMAP.md). Écrire ou publier un connecteur :
 [`CONNECTORS.md`](CONNECTORS.md).
 
@@ -2192,6 +2194,39 @@ versions gardées (jamais livrés), aucun code d'erreur, table ni dépendance aj
 * **Connecteurs corrigés sans régénération** (description changée ou non retéléchargeable) : abby,
   boxtal, bridge, google, hubspot, notion, pennylane, qonto, shopify, slack, yousign.
 
+## Secrets en entrée (lot P5)
+
+La même règle vaut pour ce qu'une opération demande : un secret se saisit avec les identifiants de la
+connexion, dans `lyxal_secrets`, jamais dans une entrée. Le générateur s'arrête sur une entrée au nom
+secret sans choix, et la CI lit les entrées de tous les paquets, opérations écrites à la main comprises
+(`CONNECTORS.md` §11.2). Bilan : dans 18 connecteurs, 132 opérations perdent des entrées et 28 sont
+exclues ; 58 exceptions portent leur raison. Versions gardées : rien n'est livré.
+
+| Connecteur | Entrées retirées (opérations) | Opérations exclues |
+| :--- | :--- | :--- |
+| `brevo` | identifiants et en-têtes des flux et des webhooks (4) | `sender_validate` |
+| `confluence` | `x_atlassian_token` (3), en-tête anti-CSRF désormais fixé à `no-check` | — |
+| `dropbox` | mot de passe d'un lien partagé (8) | — |
+| `github` | secret, nom et mot de passe d'un webhook, jeton d'un paquet à rétablir (9) | `credential_revoke`, `repo_page_deployment_create` |
+| `gitlab` | `approval_password`, `job_token`, `import_url` (6) | — |
+| `google` | mot de passe d'une personne, d'un serveur SMTP ou d'une source SFTP, jeton d'un canal d'avis, `jwt` de Drive, jeton d'album, code d'inscription et jeton de module de Classroom, clé d'une base vectorielle, adresses signées d'un appareil, jetons d'établissement (42) | `admin_user_insert`, `business_verification_location_verification_complete`, `gmail_user_setting_cse_keypair_create`, `gmail_user_setting_send_as_smime_info_insert`, `photos_shared_album_join`, `photos_shared_album_leave` |
+| `hubspot` | mot de passe d'une page ou d'un article (12) | — |
+| `jira` | `password` d'une personne (1) | — |
+| `lucca` | — | `file_get` |
+| `microsoft` | mots de passe et clés d'une personne, d'une application, d'un lien, d'un domaine ou d'un appareil, clés de produit, secret des avis web, jeton d'achat en volume (25) | `user_create`, `education_user_create`, `me_change_password`, `user_change_password`, `application_add_key`, `application_remove_key`, `service_principal_add_key`, `service_principal_remove_key`, `service_principal_synchronization_set`, `directory_device_local_credential_create`, `directory_device_local_credential_update`, `drive_item_validate_permission`, `vpp_token_create` |
+| `sellsy` | `totp_code` (1) | — |
+| `shopify` | — | `delegate_access_token_destroy` |
+| `stripe` | `client_secret`, `cvc_update`, `pin`, identifiants PayPay (12) | `forwarding_request_create` |
+| `sumup` | mot de passe d'un membre (2) | `reader_create`, `reader_setting_update` |
+| `taleez` | `visibility_token` (2) | — |
+| `todoist` | `invite_code` (1) | — |
+| `whatsapp` | code du numéro, jeton de contrôle et adresse d'un webhook (2) | `phone_number_register` |
+| `yousign` | code et mot de passe d'un signataire ou d'un document (2) | — |
+
+**Ce qui en découle.** Créer une personne avec son mot de passe (Google Workspace, Microsoft 365) se fait
+chez le fournisseur ; Jira crée la personne sans mot de passe et l'invite. Une page HubSpot protégée se
+règle dans HubSpot. `hubspot` et `shopify` sont corrigés sans régénération (descriptions changées depuis).
+
 ## Connecteurs du lot C9 a : support client, téléphonie, courriel et boutique
 
 Début du lot C9 de l'inventaire (LinkedIn, Acuity Scheduling et la famille Zoho évalués, non écrits :
@@ -2470,6 +2505,199 @@ pages par `tests/it/addresses.rs` (connecteur d'essai) et, pour `singlesend_sear
 `tests/connectors/sendgrid.test.surql` ; les cas enregistrés ne rejouent qu'une page. Trente-trois
 lectures en POST de `microsoft`, marquées paginées par la description sans que la documentation décrive
 une page suivante, rendent maintenant leur réponse sans suite.
+
+## Connecteurs du lot P5 : travail d'équipe et développement
+
+Six connecteurs, en version `0.1.0`, un cas enregistré par opération au moins. Aucun compte créé, aucune
+API appelée avec des identifiants : essais réels à l'étape finale.
+
+| Connecteur | Source | Moyens | Opérations |
+| :--- | :--- | :--- | :--- |
+| `jira` | OpenAPI de l'éditeur, recopiée compressée (`specs/jira/`) | adresse du compte et jeton d'API à portées (`basic`), ou OAuth 2.0 par code ; site désigné par `cloud_id` | 271, dont 151 lectures ; 5 écrites à la main ; 366 exclues |
+| `confluence` | OpenAPI des API v2 et v1, non recopiées (adresses et empreinte) | les mêmes que `jira` | 204, dont 122 lectures ; 62 écrites à la main ; 248 exclues |
+| `gitlab` | OpenAPI de l'éditeur, version 19.8, non recopiée (adresse et empreinte) | jeton d'accès en `Bearer`, ou OAuth 2.0 par code ; adresse saisie | 373, dont 182 lectures ; 6 écrites à la main ; 1 620 exclues |
+| `bitbucket` | Swagger 2.0 de l'éditeur, non recopiée (adresse et empreinte) | adresse du compte et jeton d'API à portées (`basic`), ou OAuth 2.0 par code | 190, dont 113 lectures ; 7 écrites à la main ; 115 exclues |
+| `miro` | OpenAPI de l'éditeur, non recopiée (adresse et empreinte) | jeton de l'application en `Bearer`, ou OAuth 2.0 par code | 80, dont 28 lectures ; 8 écrites à la main ; 125 exclues |
+| `smartsheet` | OpenAPI de l'éditeur, non recopiée (adresse et empreinte) | jeton d'API en `Bearer`, ou OAuth 2.0 par code ; région `us`, `eu` ou `au` | 169, dont 74 lectures ; 2 écrites à la main ; 22 exclues |
+
+**À savoir avant de proposer un connecteur à un client.**
+
+* `jira` et `confluence` : versions en ligne (« Cloud ») seulement. Le jeton d'API doit être créé **avec des
+  portées** ; un jeton sans portées est refusé à cette adresse. L'identifiant du site se lit sur
+  `https://<site>.atlassian.net/_edge/tenant_info`.
+* `jira` : descriptions et commentaires sont au format **ADF** (document JSON d'Atlassian), pas en texte simple.
+  Un paragraphe s'écrit `{"type":"doc","version":1,"content":[{"type":"paragraph","content":[{"type":"text","text":"…"}]}]}`.
+  Le début d'un temps passé s'écrit `2026-01-15T09:00:00.000+0000`, sans deux-points dans le décalage. La valeur
+  d'une propriété de ticket supprimée ou posée en masse doit être un objet ou une liste.
+* `gitlab` : même connecteur pour gitlab.com et pour un GitLab installé chez le client, dont on saisit l'adresse. Le
+  site doit être joignable depuis Internet. En OAuth 2.0, les portées se saisissent avec l'application : `read_api` pour
+  lire, `api` pour écrire.
+* `bitbucket` : les mots de passe d'application n'existent plus depuis le 28 juillet 2026 ; il faut un jeton d'API.
+* `smartsheet` : API réservée aux offres Business et Enterprise ; un jeton ne vaut que dans sa région.
+
+**GitLab : périmètre.** L'éditeur décrit 1 984 opérations. Le connecteur garde le travail quotidien d'une équipe :
+projets, groupes, tickets, demandes de fusion, dépôt, chaînes d'intégration, versions, personnes et recherche.
+Restent dehors, avec leur raison dans `coverage.md` : administration du site, registres de paquets, exécuteurs, jetons
+et variables secrètes, sécurité, intégrations, imports et IA.
+
+**Aucun de ces services n'offre de clé d'idempotence.** Une écriture d'issue inconnue n'est jamais rejouée : relire
+avant de recommencer.
+
+**Écritures sensibles.** Suppressions, droits et partages, fusions, déclenchements de pipelines, envois de courriels
+et opérations en masse ; listées dans le `coverage.md` de chaque connecteur.
+
+**Compte de la connexion.** La personne connectée, sans son adresse électronique ; pour `miro`, la personne et
+l'équipe du jeton.
+
+**Déclencheurs.** Toutes les interrogations passent toutes les 5 minutes, repartent du curseur et ne signalent rien au
+premier passage.
+
+| Connecteur | Déclencheur | Forme |
+| :--- | :--- | :--- |
+| `jira`, `bitbucket` | `events` | alerte signée (HMAC-SHA256), vérifiée ; secret saisi des deux côtés |
+| `gitlab` | `events` | alerte signée ; demande GitLab 19.1 ou plus récent |
+| `gitlab` | `events_token` | alerte portant un jeton secret comparé ; pour les sites plus anciens |
+| `jira` | `issues_polled` | tickets nouveaux ou modifiés, avec un filtre JQL facultatif |
+| `gitlab` | `issues_polled`, `merge_requests_polled` | tickets ou demandes de fusion d'un projet |
+| `confluence` | `pages_polled` | pages nouvelles ou modifiées, d'un espace ou du site ; les alertes sont réservées aux modules Connect d'Atlassian |
+| `miro` | `boards_polled` | tableaux nouveaux ou modifiés d'une équipe ; Miro a retiré ses alertes le 5 décembre 2025 |
+| `smartsheet` | `row_changes` | lignes nouvelles ou modifiées d'une feuille |
+
+| Connecteur | Opérations exclues |
+| :--- | :--- |
+| `jira` | administration du site, réservées aux modules Connect et Forge, expérimentales, dépréciées, lecture des adresses électroniques |
+| `confluence` | administration du site, modules Connect et Forge, offre Atlassian Guard, dépréciées |
+| `gitlab` | hors du périmètre ci-dessus, réservées à un administrateur, dépréciées |
+| `bitbucket` | clés d'accès, variables des pipelines, exécuteurs, alertes (secret en entrée), modules Connect et Forge, journaux des pipelines |
+| `miro` | administration de l'offre Enterprise, versions d'essai, SCIM, envoi de plusieurs fichiers |
+| `smartsheet` | alertes (défi non géré, secret rendu), demandes de jeton, fichiers en corps binaire brut |
+
+**Comparaison avec des projets ouverts** (n8n, Activepieces, Pipedream, Airbyte, Nango ; faits seulement) :
+
+| Connecteur | Ce qui a changé ou été confirmé |
+| :--- | :--- |
+| `jira`, `confluence` | n8n et Nango : même adresse `api.atlassian.com/ex/…/<cloudId>` en OAuth ; eux trouvent l'identifiant tout seuls, ici il est saisi. n8n note qu'un jeton échu y est refusé en `403` ou `404`, pas en `401` |
+| `confluence` | Airbyte : même curseur, extrait de l'adresse `_links.next` |
+| `gitlab` | n8n, Nango : adresse du site saisie, 100 éléments par page |
+| `bitbucket`, `miro` | Nango : mêmes adresses OAuth |
+| `smartsheet` | Nango : mêmes régions, plus `smartsheetgov.com` (administration américaine), non reprise |
+
+**Non confirmé sans compte réel** :
+
+* Jira et Confluence : jeton échu (`401`, `403` ou `404`) ; secret du client envoyé dans le formulaire ;
+* Confluence : portées anciennes et nouvelles demandées ensemble ; téléchargement d'une pièce jointe ; plus de 1 000
+  pages modifiées en cinq minutes (les plus anciennes ne seraient pas signalées) ;
+* GitLab : débit ; chemins de fichier à plusieurs dossiers ; artefacts servis par une redirection ; signature des alertes ;
+* Bitbucket : portées du jeton nécessaires à chaque opération ;
+* Miro : ordre de la liste des tableaux ; plus de 500 tableaux modifiés entre deux passages ;
+* Smartsheet : API ouverte pendant l'essai ; portées refusées.
+
+**Essais.** Cas rejoués (`recorded_cases_lot_p5_atlassian`, `recorded_cases_lot_p5`), un fichier SurrealQL par
+connecteur ; alertes de GitLab, signée et à jeton (`tests/it/webhook_forms.rs`) ; adresse saisie de GitLab
+(`tests/it/typed_address.rs`) ; compte extérieur des cinq autres (`tests/it/environments.rs`).
+
+## Décisions prises au lot P5, absentes du plan (validées par le CTO le 2026-12-30, délégation)
+
+| Sujet | Décision |
+| :--- | :--- |
+| Jira et Confluence, adresse | Une seule adresse, `api.atlassian.com/ex/…/<cloud_id>`, pour le jeton et pour OAuth ; identifiant du site saisi. Le jeton sans portées n'est pas repris |
+| GitLab, périmètre | 373 opérations sur 1 984 |
+| GitLab, adresse | Saisie, gitlab.com compris ; application OAuth propre à la connexion |
+| GitLab, alertes | Deux déclencheurs : signature d'abord, jeton comparé pour les sites plus anciens |
+| Confluence, listes | 59 fonctions propres très courtes, faute d'un curseur lu dans une adresse |
+| Bitbucket | Jeton d'API seulement ; mots de passe d'application non repris |
+| Secrets en entrée | Retirés ou opération exclue, sur tous les paquets ; choix exigé par le générateur et par la CI (« Secrets en entrée ») |
+| Smartsheet, Miro, Confluence | Interrogation à la place d'alertes impossibles à recevoir |
+
+## Connecteurs du lot P6 : terrain, artisans et transport
+
+Six connecteurs, en version `0.1.0`, un cas enregistré par opération au moins. Aucun compte créé, aucune
+API appelée avec des identifiants : essais réels à l'étape finale.
+
+| Connecteur | Source | Moyens | Opérations |
+| :--- | :--- | :--- | :--- |
+| `kizeo_forms` | Description écrite par Lyxal d'après la documentation publique (`specs/kizeo_forms/`) | jeton d'API, posé tel quel dans `Authorization` | 50, dont 25 lectures ; 2 écrites à la main ; 1 exclue |
+| `yuman` | Description de l'éditeur, non recopiée (adresse et empreinte) | clé d'API en `Bearer` | 152, dont 92 lectures ; 1 écrite à la main ; aucune exclue |
+| `synchroteam` | Description écrite par Lyxal d'après la documentation publique (`specs/synchroteam/`) | domaine du compte et clé d'API (`basic`) | 107, dont 48 lectures ; 1 écrite à la main ; aucune exclue |
+| `dashdoc` | OpenAPI de l'éditeur, non recopiée (adresse et empreinte) | jeton d'API (`Token …`) ; environnement `production` (défaut) ou `sandbox` | 169, dont 52 lectures ; 7 exclues |
+| `mapotempo` | Swagger 2.0 de l'éditeur, non recopiée (adresse et empreinte) | clé personnelle, posée telle quelle dans `Authorization` | 182, dont 74 lectures ; 29 exclues |
+| `samsara` | OpenAPI de l'éditeur, non recopiée (adresse et empreinte) | jeton d'API en `Bearer`, ou OAuth 2.0 par code ; région `eu`, `ca` ou `us` | 268, dont 157 lectures ; 3 écrites à la main ; 184 exclues |
+
+**À savoir avant de proposer un connecteur à un client.**
+
+* `kizeo_forms` : le jeton ne se crée pas à l'écran ; un administrateur le demande au support de Kizeo. Créer un
+  utilisateur se fait dans Kizeo Forms : l'API exige son mot de passe.
+* `yuman` : 100 fiches au plus par page ; l'offre du client fixe un quota par seconde, par minute et par jour.
+* `synchroteam` : une même opération crée ou modifie une fiche, selon que son identifiant est connu
+  (`customer_upsert`, `job_upsert`…). `user_update` ne crée personne : il faudrait un mot de passe. L'exemple de la
+  documentation montre 15 000 appels par jour.
+* `dashdoc` : l'API est un module payant. Le client choisit la clé en lecture seule ou en lecture et écriture.
+* `mapotempo` : la clé est celle d'une personne ; ce qu'elle voit, la connexion le voit. Un identifiant se remplace
+  par `ref:<référence du client>`.
+* `samsara` : région du compte à choisir (`eu`, `ca` ou `us`), jamais devinée.
+
+**Aucun de ces services n'offre de clé d'idempotence.** Une écriture d'issue inconnue n'est jamais rejouée : relire
+avant de recommencer. Synchroteam (`my_id`) et Mapotempo (`ref`) gardent une référence du client, utile pour retrouver
+la fiche.
+
+**Écritures sensibles.** Suppressions et annulations ; envoi d'un message et transferts (Synchroteam), paiement
+(Yuman), effacement d'une tournée envoyée à un boîtier (Mapotempo), commande d'une sortie d'équipement, statut
+d'activité d'un chauffeur et réglages de conformité (Samsara) ; listées dans le `coverage.md` de chaque connecteur.
+
+**Compte de la connexion.** L'utilisateur du jeton pour `kizeo_forms`, l'organisation pour `samsara`, sans adresse
+électronique. Les quatre autres n'ont pas d'opération qui dise à qui appartient la clé : la connexion porte le nom que
+son auteur lui donne.
+
+**Déclencheurs.** Les interrogations passent toutes les 5 minutes, repartent du curseur et ne signalent rien au premier
+passage.
+
+| Connecteur | Déclencheur | Forme |
+| :--- | :--- | :--- |
+| `kizeo_forms` | `form_data_polled` | saisies nouvelles ou modifiées d'un formulaire ; l'événement ne porte jamais les réponses, à relire par `form_data_get` |
+| `yuman` | `workorders_polled` | interventions nouvelles ou modifiées |
+| `synchroteam` | `jobs_polled` | interventions nouvelles ou modifiées |
+| `dashdoc` | `events` | alerte vérifiée par le secret choisi par le client, dans l'en-tête `Authorization` ; le corps n'est pas signé |
+| `samsara` | `routes_polled`, `form_submissions_polled` | itinéraires ; formulaires remplis par les chauffeurs |
+| `mapotempo` | aucun | alertes réservées à l'éditeur ; aucune liste triée par date de modification |
+
+| Connecteur | Opérations exclues |
+| :--- | :--- |
+| `kizeo_forms` | création d'un utilisateur (mot de passe exigé) |
+| `dashdoc` | dépréciées, code d'invitation d'un chauffeur, envoi de fichier en plusieurs parties, document servi par une redirection |
+| `mapotempo` | réservées à un administrateur de l'éditeur, imports FTP, import par adresse signée |
+| `samsara` | versions d'essai et d'aperçu, anciennes versions, jeton et codes de connexion d'un chauffeur, création d'un chauffeur (mot de passe), alertes (clé rendue), lien public de suivi, fichiers servis par une adresse signée |
+
+**Comparaison avec des projets ouverts.** Kizeo Forms : Activepieces crée des alertes par l'API v4, sans aucune vérification de
+l'expéditeur ; Pipedream lit les saisies non lues. Ici la date de modification sert de repère, sans rien changer chez le
+client. Samsara : Nango a les mêmes chemins OAuth et la même identification de
+l'application, avec une adresse choisie selon la région. Yuman, Synchroteam, Dashdoc et
+Mapotempo n'y sont pas : seule la documentation de l'éditeur fait foi.
+
+**Non confirmé sans compte réel** :
+
+* Kizeo Forms et Synchroteam : toute la description, écrite d'après une documentation parfois contradictoire ;
+* Kizeo Forms : fuseau des dates de modification ; forme exacte des listes ;
+* Yuman : fuseau du filtre par jour. Le site annonce des alertes que la documentation ne décrit pas ;
+* Synchroteam : annulation d'une facture ou d'un devis (`POST` dans tous les exemples, `DELETE` dans le texte) ; format des
+  dates rendues ;
+* Dashdoc : forme de l'alerte reçue ; débit du bac à sable ;
+* Mapotempo : adresse de l'API d'un compte ouvert depuis que le produit est vendu par Woop ;
+* Samsara : portées OAuth ; renouvellement du jeton.
+
+**Essais.** Cas rejoués (`recorded_cases_lot_p6`), un fichier SurrealQL par connecteur ; compte extérieur de `samsara`
+après l'accord (`tests/it/environments.rs`).
+
+## Décisions prises au lot P6, absentes du plan (à valider par le CTO)
+
+| Sujet | Décision |
+| :--- | :--- |
+| Kizeo Forms, Synchroteam | Description écrite par Lyxal : leurs documentations ne se lisent pas par le générateur |
+| Kizeo Forms | API v3, la seule documentée en entier ; réponses du formulaire absentes de l'événement |
+| Yuman, Mapotempo | Description lue telle que l'éditeur la publie ; le générateur corrige sa forme (`CONNECTORS.md` §11) |
+| Mapotempo | Opérations de l'administrateur de plateforme écartées |
+| Samsara | Versions stables seulement ; région choisie par la personne (Europe, Canada, États-Unis) |
+| Samsara, alertes | Interrogation : la forme de signature (`v1:horodatage:corps`, clé en Base64) n'est pas admise |
+| Dashdoc, alertes | Jeton comparé, seul contrôle offert |
 
 ## Connecteurs du lot P4 : comptabilité et facturation
 
@@ -4646,7 +4874,7 @@ déclaré ni réglage du générateur nouveau.
 
 | Connecteur | Description | Authentification | Opérations | Points propres |
 | :--- | :--- | :--- | :--- | :--- |
-| `sumup` | OpenAPI 3.0.3 de l'API de SumUp (`developer.sumup.com/openapi.json`, version 1.0.0, Apache 2.0, recopiée) | clé d'API du compte marchand en `Bearer`, ou OAuth 2.0 par code (`api.sumup.com/authorize` et `/token`, identifiants du client dans le corps, sans PKCE, jeton d'une heure et jeton de renouvellement) | 46 dans 10 services (paiements en ligne, clients et moyens de paiement enregistrés, transactions et remboursements, versements, reçus, lecteurs de carte, membres, rôles, compte marchand, ventes) ; 3 exclues (traitement d'un paiement par les données de la carte, session Apple Pay, création d'un jeton d'accès du marchand) | Catégorie `payment` ; erreurs par code HTTP (deux formes de corps selon l'âge du point d'accès) ; ventes par le jeton `pagination_token` (`cursor_param`), appartenances par `offset` ; historique des transactions sans pagination déclarée (suite donnée par `links`, en paramètres : `oldest_ref` et `newest_ref` restent des entrées) ; recherche des ventes en `POST` reprise comme une lecture ; portées déclarées en alternatives : aucune exigée, toutes offertes à l'autorisation ; remboursement, paiement sur lecteur, désactivations, membres et rôles sensibles ; essai `membership_list`, « qui suis-je » `merchant_whoami` du moyen OAuth ; adresses, téléphone et numéro fiscal d'exemple remplacés |
+| `sumup` | OpenAPI 3.0.3 de l'API de SumUp (`developer.sumup.com/openapi.json`, version 1.0.0, Apache 2.0, recopiée) | clé d'API du compte marchand en `Bearer`, ou OAuth 2.0 par code (`api.sumup.com/authorize` et `/token`, identifiants du client dans le corps, sans PKCE, jeton d'une heure et jeton de renouvellement) | 44 dans 10 services (paiements en ligne, clients et moyens de paiement enregistrés, transactions et remboursements, versements, reçus, lecteurs de carte, membres, rôles, compte marchand, ventes) ; 5 exclues (appairage d'un lecteur par son code, code de verrouillage d'un lecteur, traitement d'un paiement par les données de la carte, session Apple Pay, création d'un jeton d'accès du marchand) | Catégorie `payment` ; erreurs par code HTTP (deux formes de corps selon l'âge du point d'accès) ; ventes par le jeton `pagination_token` (`cursor_param`), appartenances par `offset` ; historique des transactions sans pagination déclarée (suite donnée par `links`, en paramètres : `oldest_ref` et `newest_ref` restent des entrées) ; recherche des ventes en `POST` reprise comme une lecture ; portées déclarées en alternatives : aucune exigée, toutes offertes à l'autorisation ; remboursement, paiement sur lecteur, désactivations, membres et rôles sensibles ; essai `membership_list`, « qui suis-je » `merchant_whoami` du moyen OAuth ; adresses, téléphone et numéro fiscal d'exemple remplacés |
 | `helloasso` | OpenAPI 3.0.1 de l'API v5 (`api.helloasso.com/v5/swagger/public/swagger.json`) | connexion d'application `client_credentials` (clé d'API d'une association ou d'un partenaire, identifiants dans le corps, jeton de 30 minutes), ou OAuth 2.0 par code avec PKCE S256 pour un partenaire (mire `auth.helloasso.com/authorize`, association liée lue dans `organization_slug` de la réponse du point de jeton) | 32 dans 8 services (paiement Checkout, annuaire, formulaires, commandes et articles vendus, paiements et versements, associations, partenaire, référentiels) ; 4 exclues (remboursement protégé par une authentification forte, 3 opérations dont la réponse porte la clé de signature des notifications) | Catégorie `payment` ; adresse `https://api.helloasso.com/v5` ; listes `{ data, pagination }` par pages `pageIndex` comptées depuis 1 (`page_number`) ; annuaire et associations d'un partenaire rendus entiers (jeton `continuationToken` laissé à l'appelant) ; recherches de l'annuaire en `POST` reprises comme des lectures ; aucune portée (privilèges attribués à la clé par HelloAsso) ; annulation des échéances d'une commande sensible ; essai `organization_category_list` |
 | `spendesk` | OpenAPI 3.1 de l'API publique (`developer.spendesk.com/openapi/spendesk-public-api.json`, version 1.0) | clé d'API d'un client en connexion d'application `client_credentials` (identifiants en Basic au point `/v1/auth/token`, jeton d'une heure), ou OAuth 2.0 par code avec PKCE S256 pour un partenaire (`/v1/oauth2/authorize`, `/v1/oauth2/token/create`, jeton de renouvellement d'environ 30 jours remplacé à chaque usage) | 106 dans 14 services (pièces de dépense, règlements et portefeuille, fournisseurs, factures, bons de commande, contrats, cartes, demandes et opérations par carte, plan comptable, axes analytiques et centres de coûts, catégories de dépense, exports comptables, sociétés et utilisateurs, webhooks) ; 19 exclues (points de jeton et d'autorisation, enregistrement d'un client OAuth, serveur MCP, 2 créations de webhook qui rendent leur secret, 4 opérations des téléversements par adresse signée, 2 dépréciées) | Catégories `accounting` et `payment` ; portées de la description exigées par opération, `wallet-summary:read` demandée par défaut ; en-tête `X-Company-Id` en entrée facultative (jeton d'organisation) ; listes de la version 2 par curseur (`cursor_param` avec `has_more`, `body_cursor` pour la recherche des pièces de dépense) ; listes de la version 1 **sans pagination déclarée**, réponse rendue entière (`data` et `meta.pagination.total` : une page après la dernière rend `404`) ; recherches en `POST` reprises comme des lectures ; débit de 15 appels par seconde par connexion (1 000 par minute documentés) ; journal en CSV rendu en texte ; suppressions, écritures des pièces de dépense, invitation et rôle d'un utilisateur, règlements marqués exportés sensibles ; essai et « qui suis-je » `company_whoami` |
 
@@ -4958,7 +5186,7 @@ libellés anglais relus quand la description les rend mal (`[labels_en]` : drape
 | Connecteur | Description et licence | Opérations | Authentification | Points propres |
 | :--- | :--- | :--- | :--- | :--- |
 | `payfit` | OpenAPI de l'API Partner (`developers.payfit.io`), sans licence : non recopiée, `[source] download` et empreinte | 30 dans 4 services (`company`, `contracts`, `collaborators`, `absences`) : 29 générées, plus `company_whoami` (propre) ; 3 exclues (2 réservées aux partenaires, 1 `multipart/form-data`) | Clé d'API (Bearer) | Essai et « qui suis-je » : entreprise de `config.company_id` (saisie à la création, contrôlée par `fn::validation_regex`) ; pages par `nextPageToken` (`meta.nextPageToken`) ; bulletins, documents, fichiers de paiement et écritures comptables en sortie binaire (`[output] binary`) ; 20 appels par seconde |
-| `lucca` | OpenAPI `2024-11-01` (`developers.luccasoftware.com`), licence Apache 2.0 : recopiée avec le texte de la licence dans `specs/lucca/` | 76 dans 8 services (organisation, collaborateurs, contrats et postes, attributs, référentiels, taxonomies, fichiers, webhooks et événements) : 75 générées, plus `account_whoami` (propre) ; 3 exclues (portrait déprécié, envoi `multipart/form-data`, création d'un point d'arrivée de webhook qui rend son secret de signature) | Connexion d'application `client_credentials` au point de jeton commun de Lucca (`accounts.world.luccasoftware.com`, client en `client_secret_post`, aucune portée demandée) | Adresse à étiquette `https://{account}.ilucca.net` (compte : étiquette DNS ; environnements `ilucca-test.net` et `ilucca-demo.net` reportés) ; en-tête `Api-Version` fixé ; pages par `page` (`links.next.cursor`), et par l'adresse complète `links.next.href` pour 5 listes ; `PUT` en `_replace`, `PATCH` en `_update` ; « qui suis-je » : hôte de l'adresse rendue par Lucca, contrôlé contre les domaines déclarés |
+| `lucca` | OpenAPI `2024-11-01` (`developers.luccasoftware.com`), licence Apache 2.0 : recopiée avec le texte de la licence dans `specs/lucca/` | 75 dans 7 services (organisation, collaborateurs, contrats et postes, attributs, référentiels, taxonomies, webhooks et événements) : 74 générées, plus `account_whoami` (propre) ; 4 exclues (lecture d'un fichier par son jeton propre, portrait déprécié, envoi `multipart/form-data`, création d'un point d'arrivée de webhook qui rend son secret de signature) | Connexion d'application `client_credentials` au point de jeton commun de Lucca (`accounts.world.luccasoftware.com`, client en `client_secret_post`, aucune portée demandée) | Adresse à étiquette `https://{account}.ilucca.net` (compte : étiquette DNS ; environnements `ilucca-test.net` et `ilucca-demo.net` reportés) ; en-tête `Api-Version` fixé ; pages par `page` (`links.next.cursor`), et par l'adresse complète `links.next.href` pour 5 listes ; `PUT` en `_replace`, `PATCH` en `_update` ; « qui suis-je » : hôte de l'adresse rendue par Lucca, contrôlé contre les domaines déclarés |
 | `yousign` | OpenAPI de l'API v3 (`developers.youtrust.com`, ancienne adresse `developers.yousign.com` redirigée), licence propriétaire : non recopiée, `[source] download` et empreinte | 162 dans 7 services (demandes de signature, modèles et parcours, cachets électroniques, vérifications, contacts, organisation et réglages, archives) ; 17 exclues (7 dépréciées, 6 `multipart/form-data`, 4 abonnements de webhook dont la réponse porte le secret de signature) | Clé d'API (Bearer) | Adresse à étiquette `https://{environment}.yousign.app/v3` (`api` ou `api-sandbox`) ; pages par `after` (`meta.next_cursor`) ; erreurs au pointeur `/type` ; documents signés, pistes d'audit et archives en sortie binaire ; essai : `workspace_list` ; 3 appels par seconde |
 | `dropcontact` | OpenAPI (`developer.dropcontact.com`), sans licence : non recopiée | 6 dans 2 services (`enrich`, `account`) | Clé d'API (en-tête `X-Access-Token`) | Essai : solde de crédits ; champs d'adresse, pays et téléphones des contacts à enrichir en texte libre (`[inputs] plain`) |
 | `insee_sirene` | OpenAPI de l'API Sirene 3.11 (YAML, portail des API de l'Insee) ; la Licence Ouverte 2.0 couvre les données, pas la description : non recopiée | 8 dans 3 services (unités légales, établissements, service) | Clé d'API (en-tête `X-INSEE-Api-Key-Integration`) | Recherches `POST /siren` et `POST /siret` en lecture (`[effects]`) ; pages par `debut` ou `curseur` laissées à l'appelant (le curseur suivant égale le curseur courant en fin de liste) ; 1 appel par seconde (30 par minute documentés) |
@@ -5013,7 +5241,7 @@ ne porte de licence : aucune n'est recopiée dans le dépôt.
 | :--- | :--- | :--- | :--- | :--- |
 | `qonto` | 215 blocs OpenAPI 3.1.1 des pages de la référence Business API (`docs.qonto.com`, index `llms.txt` ; aucune licence déclarée : **non recopiés**, aucune adresse unique, empreinte `sha256:6925e56b…` du répertoire notée dans `coverage.md`) | 185 (183 générées, 2 à la main), 35 services ; 15 exclues avec leur raison | OAuth 2.0 (client en `client_secret_post`, sans PKCE, `offline_access`), clé d'API `identifiant:clé secrète` dans `Authorization` (`composite_key`) ; erreurs propres (`errors[0].code`) | `events` (abonnement `qonto_webhook_subscription`, `X-Qonto-Signature` `t=…,v1=…` sur `<t>.<corps>`, secret rendu par Qonto) ; interrogation `transactions` (`transaction_changes`) |
 | `pennylane` | OpenAPI 3.0.1 « Company V2 » 2.0 (`pennylane.readme.io/openapi/accounting.json` ; aucune licence déclarée : **non recopiée**, `[source] download` et empreinte `sha256:48e6709e…` notée) | 175 (173 générées, 2 à la main), 29 services ; 14 exclues (`multipart/form-data`) | OAuth 2.0 (client en `client_secret_post`, sans PKCE, adresse de révocation), jeton d'entreprise (Bearer) ; erreur au pointeur `/code` | `events` (abonnement `pennylane_webhook_subscription`, `X-Pennylane-Signature` `t=…,v1=…`, secret rendu par Pennylane) ; interrogation `changes` (`changelog_changes`, 11 ressources) |
-| `shopify` | Schéma d'introspection de l'API GraphQL d'administration `2026-10` (aucune licence déclarée : **non recopié**, empreinte `sha256:11f13f39…` notée) | 755 (754 générées, 1 à la main), 42 services ; 81 exclues (74 dépréciées, 5 qui rendent un secret) | Jeton d'application personnalisée et OAuth 2.0 par boutique (adresses `https://{shop}.myshopify.com/admin/oauth/…`, étiquette d'adresse `shop`, portées séparées par des virgules, client en `client_secret_post`, sans PKCE), jeton posé dans `X-Shopify-Access-Token` ; style d'erreur `graphql_errors` | `events` (abonnement `shopify_webhook_subscription` par sujet, `X-Shopify-Hmac-Sha256` en Base64, secret de l'application saisi, `X-Shopify-Webhook-Id`, sujet `X-Shopify-Topic`) |
+| `shopify` | Schéma d'introspection de l'API GraphQL d'administration `2026-10` (aucune licence déclarée : **non recopié**, empreinte `sha256:11f13f39…` notée) | 754 (753 générées, 1 à la main), 42 services ; 82 exclues (74 dépréciées, 5 qui rendent un secret, 1 qui en demande un) | Jeton d'application personnalisée et OAuth 2.0 par boutique (adresses `https://{shop}.myshopify.com/admin/oauth/…`, étiquette d'adresse `shop`, portées séparées par des virgules, client en `client_secret_post`, sans PKCE), jeton posé dans `X-Shopify-Access-Token` ; style d'erreur `graphql_errors` | `events` (abonnement `shopify_webhook_subscription` par sujet, `X-Shopify-Hmac-Sha256` en Base64, secret de l'application saisi, `X-Shopify-Webhook-Id`, sujet `X-Shopify-Topic`) |
 
 Opérations écrites à la main :
 
@@ -5105,8 +5333,8 @@ fonctions propres jouées par `tests/connectors/<id>.test.surql`.
 | Connecteur | Spécification (licence) | Opérations | Moyens | Déclencheurs |
 | :--- | :--- | :--- | :--- | :--- |
 | `hubspot` | 107 descriptions OpenAPI du catalogue `api.hubspot.com/public/api/spec/v1/specs` (version `LATEST` non bêta de chaque API ; aucune licence déclarée : **non recopiées**, `[source] download` et empreinte `sha256:9e1b3ab8…` du répertoire notée dans `coverage.md`) | 1 035 (1 033 générées, 2 à la main), 56 services ; 151 exclues avec leur raison | OAuth 2.0 de l'application publique (client en `client_secret_post`, sans PKCE), jeton d'application privée (Bearer) ; style d'erreur `hubspot` | interrogation `crm_objects` (`crm_object_changes`, recherche sur la date de dernière modification) |
-| `brevo` | OpenAPI 3.0 `swagger_definition_v3` 3.0.0 (MIT déclarée par la description, recopiée dans `specs/brevo/`) | 311 (307 générées, 4 à la main), 37 services ; 6 exclues (et 2 remplacées par une opération écrite à la main) | Clé d'API (en-tête `api-key`) ; erreur au pointeur `/code` | `transactional_events`, `marketing_events` (abonnement `brevo_webhook`, jeton porteur vérifié par `shared_token`) ; interrogation `email_events` (`email_event_changes`) |
-| `whatsapp` | OpenAPI 3.1 `business-messaging-api_v23.0` de `facebook/openapi` (MIT du dépôt, recopiée dans `specs/whatsapp/` avec `LICENSE`) | 85 (77 générées, 8 à la main), 13 services ; 29 exclues (et 8 remplacées par une opération écrite à la main) | Jeton d'utilisateur système (Bearer) ; style d'erreur `meta` ; version `v23.0` fixée dans le chemin (`[paths.fixed]`) | `events` (webhook saisi, poignée de main `meta_hub_challenge`, `X-Hub-Signature-256`, éléments `entry[]`) |
+| `brevo` | OpenAPI 3.0 `swagger_definition_v3` 3.0.0 (MIT déclarée par la description, recopiée dans `specs/brevo/`) | 310 (306 générées, 4 à la main), 37 services ; 7 exclues (et 2 remplacées par une opération écrite à la main) | Clé d'API (en-tête `api-key`) ; erreur au pointeur `/code` | `transactional_events`, `marketing_events` (abonnement `brevo_webhook`, jeton porteur vérifié par `shared_token`) ; interrogation `email_events` (`email_event_changes`) |
+| `whatsapp` | OpenAPI 3.1 `business-messaging-api_v23.0` de `facebook/openapi` (MIT du dépôt, recopiée dans `specs/whatsapp/` avec `LICENSE`) | 84 (76 générées, 8 à la main), 13 services ; 30 exclues (et 8 remplacées par une opération écrite à la main) | Jeton d'utilisateur système (Bearer) ; style d'erreur `meta` ; version `v23.0` fixée dans le chemin (`[paths.fixed]`) | `events` (webhook saisi, poignée de main `meta_hub_challenge`, `X-Hub-Signature-256`, éléments `entry[]`) |
 
 Opérations écrites à la main :
 
@@ -5192,7 +5420,7 @@ fonctions propres jouées par `tests/connectors/<id>.test.surql`.
 
 | Connecteur | Spécification (licence) | Opérations | Moyens | Déclencheurs |
 | :--- | :--- | :--- | :--- | :--- |
-| `github` | OpenAPI 3.0 de `github/rest-api-description`, `api.github.com` 1.1.4 (MIT, recopiée dans `specs/github/` avec sa licence) | 1 198 (1 193 générées, 5 à la main), 45 services ; 95 exclues avec leur raison (dont `GET /feeds`, dont les adresses privées portent un jeton) | OAuth 2.0 (PKCE S256), installation d'application GitHub (`github_app_installation`), jeton personnel (Bearer) ; en-têtes `X-GitHub-Api-Version: 2022-11-28` et `Accept: application/vnd.github+json` | `repo_events`, `org_events` (abonnement `github_hook`, `X-Hub-Signature-256`) ; interrogation `notifications` (`notification_changes`) et `repo_events_polled` (`repo_event_changes`) |
+| `github` | OpenAPI 3.0 de `github/rest-api-description`, `api.github.com` 1.1.4 (MIT, recopiée dans `specs/github/` avec sa licence) | 1 196 (1 191 générées, 5 à la main), 44 services ; 97 exclues avec leur raison (dont `GET /feeds`, dont les adresses privées portent un jeton) | OAuth 2.0 (PKCE S256), installation d'application GitHub (`github_app_installation`), jeton personnel (Bearer) ; en-têtes `X-GitHub-Api-Version: 2022-11-28` et `Accept: application/vnd.github+json` | `repo_events`, `org_events` (abonnement `github_hook`, `X-Hub-Signature-256`) ; interrogation `notifications` (`notification_changes`) et `repo_events_polled` (`repo_event_changes`) |
 | `notion` | OpenAPI 3.1 de `developers.notion.com/openapi.json` (aucune licence déclarée : **non recopiée**, `[source] download` et empreinte `sha256:480cbe57…` notée dans `coverage.md`) | 65 (60 générées, 5 à la main), 15 services ; 8 exclues | Jeton d'intégration (Bearer), OAuth 2.0 de l'intégration publique (client en Basic, `owner=user`) ; en-tête `Notion-Version` | `events` (webhook saisi, jeton reçu par la poignée de main `notion_verification_token`, `X-Notion-Signature`) ; interrogation `pages` (`page_changes`) et `entries` (`data_source_changes`) |
 | `dropbox` | Stone de `dropbox/dropbox-api-spec`, commit `505b07fc` (MIT, recopiée dans `specs/dropbox/` avec sa licence) | 196 (191 générées, 5 à la main), 11 services ; 93 exclues (dont les routes dépréciées et en aperçu) | OAuth 2.0 avec PKCE S256 et accès hors ligne (`token_access_type=offline`), jeton (Bearer) | `changes` (webhook saisi, poignée de main `dropbox_challenge`, `X-Dropbox-Signature`) ; interrogation `files` (`files_changes`, curseur de `files/list_folder`) |
 

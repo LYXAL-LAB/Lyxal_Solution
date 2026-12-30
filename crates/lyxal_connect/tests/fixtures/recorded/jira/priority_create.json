@@ -1,0 +1,38 @@
+{
+  "connection": "oauth",
+  "scopes": [
+    "manage:jira-configuration"
+  ],
+  "config": {
+    "cloud_id": "0b2a4c1e-0000-4000-8000-000000000001"
+  },
+  "input": {
+    "description": "My priority description",
+    "icon_url": "/images/icons/priorities/major.png",
+    "name": "My new priority",
+    "status_color": "#ABCDEF"
+  },
+  "request": {
+    "method": "POST",
+    "path": "/ex/jira/0b2a4c1e-0000-4000-8000-000000000001/rest/api/3/priority",
+    "query": {},
+    "body_json": {
+      "description": "My priority description",
+      "iconUrl": "/images/icons/priorities/major.png",
+      "name": "My new priority",
+      "statusColor": "#ABCDEF"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 201,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": "{\"id\":\"10001\"}"
+  },
+  "output": "{\"id\":\"10001\"}"
+}

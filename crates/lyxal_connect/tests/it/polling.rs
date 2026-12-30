@@ -13,7 +13,7 @@ use lyxal_connect::models::{
 };
 use lyxal_connect::{
     ConnectStore, PollHandler, RateLimits, StaticCredentials, Triggers, WebhookReceiver,
-    WebhookRequest, WebhookStats, Webhooks, GOOGLE, MICROSOFT, STRIPE, TEST_ECHO,
+    WebhookRequest, WebhookStats, Webhooks, GOOGLE, MICROSOFT, STRIPE, TEST_ECHO, YUMAN,
 };
 use lyxal_crypto::SecretString;
 use lyxal_outbound::CancellationToken;
@@ -1503,4 +1503,104 @@ async fn graph_calendar_changes_follow_a_date_window_that_slides() {
         ))
     );
     assert_eq!(events(&world, "connect.trigger.cursor_reset").await, 1);
+}
+
+/// Interventions de Yuman, de la plus récente à la plus ancienne : page `page` (100 par page) de
+/// l'état `state` du service (`(identifiant, seconde de la dernière modification)`).
+fn yuman_page(state: &[(i64, i64)], page: usize) -> Reply {
+    let mut sorted = state.to_vec();
+    sorted.sort_by_key(|(_, second)| std::cmp::Reverse(*second));
+    let stamp = |second: i64| {
+        format!(
+            "2026-12-02T{:02}:{:02}:{:02}.000Z",
+            second / 3600,
+            second / 60 % 60,
+            second % 60
+        )
+    };
+    let items: Vec<Value> = sorted
+        .iter()
+        .skip((page - 1) * 100)
+        .take(100)
+        .map(|(id, second)| json!({ "id": id, "number": format!("INT-{id}"), "created_at": "2026-11-02T08:00:00.000Z", "updated_at": stamp(*second) }))
+        .collect();
+    Reply::json(
+        200,
+        json!({ "page": page, "total_pages": sorted.len().div_ceil(100), "total_entries": sorted.len(), "items": items }),
+    )
+}
+
+#[tokio::test]
+async fn yuman_passes_resume_past_ten_pages_without_losing_a_modified_workorder() {
+    const FILTER: &str = "/v1/workorders/filter";
+    let world = world(&[YUMAN]).await;
+    let user = paul(&world).await;
+    let connection = world
+        .static_connection(
+            &user,
+            "yuman",
+            "bearer",
+            StaticCredentials::Bearer(SecretString::new("cle-essai".into()).expect("secret")),
+            json!({}),
+        )
+        .await;
+    let poll = subscribe(&user, &connection, "workorders_polled", json!({})).await;
+    let stop = CancellationToken::new();
+    // Premier passage : l'intervention la plus récente donne le repère, rien signalé
+    world.provider.reply(FILTER, yuman_page(&[(1, 0)], 1));
+    let first = handler(&world, "nœud-a")
+        .poll(None, &stop)
+        .await
+        .expect("premier passage");
+    assert_eq!((first.done, first.emitted), (1, 0));
+
+    // 1 150 interventions modifiées depuis : la passe s'arrête après 10 pages
+    let mut state: Vec<(i64, i64)> = (1..=1150).map(|id| (id, id)).collect();
+    due(&world).await;
+    for page in 1..=10 {
+        world.provider.reply(FILTER, yuman_page(&state, page));
+    }
+    let second = handler(&world, "nœud-a")
+        .poll(None, &stop)
+        .await
+        .expect("passe arrêtée au plafond");
+    assert_eq!((second.done, second.emitted), (1, 1000));
+
+    // Entre les deux passes : une intervention pas encore lue (5) et une déjà lue (1 140) sont
+    // modifiées ; elles remontent en tête et décalent les pages d'un rang
+    for (id, second) in [(5, 2000), (1140, 2001)] {
+        state
+            .iter_mut()
+            .find(|(known, _)| *known == id)
+            .expect("intervention")
+            .1 = second;
+    }
+    world.provider.reply(FILTER, yuman_page(&state, 11));
+    world.provider.reply(FILTER, yuman_page(&state, 12));
+    let third = handler(&world, "nœud-b")
+        .poll(None, &stop)
+        .await
+        .expect("suite");
+    // 1 à 150 sans la 5, remontée
+    assert_eq!((third.done, third.emitted), (1, 149));
+    assert_eq!(
+        cursor_of(&world, &poll).await.as_deref(),
+        Some("2026-12-02T00:19:10Z"),
+        "repère de la première page, pas des modifications survenues ensuite"
+    );
+
+    // Passe suivante : les deux modifications
+    due(&world).await;
+    world.provider.reply(FILTER, yuman_page(&state, 1));
+    let fourth = handler(&world, "nœud-a")
+        .poll(None, &stop)
+        .await
+        .expect("modifications");
+    assert_eq!((fourth.done, fourth.emitted), (1, 2));
+    let distinct: i64 = value(
+        &world.bench.client,
+        &format!("RETURN array::len(array::distinct((SELECT VALUE body.id FROM connect_inbox WHERE poll = {poll})));"),
+    )
+    .await;
+    assert_eq!(distinct, 1150, "aucune intervention perdue");
 }

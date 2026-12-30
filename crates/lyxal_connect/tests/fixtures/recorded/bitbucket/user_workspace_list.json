@@ -1,0 +1,70 @@
+{
+  "connection": "oauth",
+  "scopes": [
+    "account"
+  ],
+  "input": {},
+  "request": {
+    "method": "GET",
+    "path": "/2.0/user/workspaces",
+    "query": {},
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "pagelen": 25,
+      "page": 1,
+      "size": 1,
+      "values": [
+        {
+          "administrator": true,
+          "type": "workspace_access",
+          "workspace": {
+            "links": {
+              "avatar": {
+                "href": "https://api.bitbucket.org/workspaces/bbworkspace1/avatar/"
+              },
+              "self": {
+                "href": "https://api.bitbucket.org/2.0/workspaces/bbworkspace1"
+              }
+            },
+            "slug": "bbworkspace1",
+            "type": "workspace_base",
+            "uuid": "{470c176d-3574-44ea-bb41-89e8638bcca4}"
+          }
+        }
+      ],
+      "next": "https://api.bitbucket.org/2.0/page-2"
+    }
+  },
+  "output": {
+    "workspaces": [
+      {
+        "administrator": true,
+        "type": "workspace_access",
+        "workspace": {
+          "links": {
+            "avatar": {
+              "href": "https://api.bitbucket.org/workspaces/bbworkspace1/avatar/"
+            },
+            "self": {
+              "href": "https://api.bitbucket.org/2.0/workspaces/bbworkspace1"
+            }
+          },
+          "slug": "bbworkspace1",
+          "type": "workspace_base",
+          "uuid": "{470c176d-3574-44ea-bb41-89e8638bcca4}"
+        }
+      }
+    ]
+  },
+  "next": {
+    "url": "https://api.bitbucket.org/2.0/page-2"
+  }
+}
