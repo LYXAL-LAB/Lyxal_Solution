@@ -299,6 +299,11 @@ max_depth = 1
 # Listes demandées avec « expand » : textes à virgules
 comma_lists = true
 
+# Identifiant d'une pièce jointe (« att123 ») : deux motifs de la description sont mal écrits
+# (« 0-9+ »), aucun n'est ancré
+[inputs.patterns]
+attachment-id = "^(att)?[0-9]{1,32}$"
+
 # Corps d'une page ou d'un commentaire { representation, value } : 5 Mo au plus chez Confluence, 1 Mo ici
 [inputs.object_sizes]
 body = 1000000
@@ -665,6 +670,13 @@ whiteboard_create = "Créer un tableau blanc"
 whiteboard_delete = "Supprimer un tableau blanc"
 whiteboard_descendant_list = "Lister tous les éléments rangés sous un tableau blanc"
 whiteboard_get = "Lire un tableau blanc"
+
+# Exemples contraires au motif d'une pièce jointe
+[cases.input.attachment_property_get]
+attachment_id = "att123"
+
+[cases.input.attachment_version_get]
+attachment_id = "att123"
 
 # --- Noms stables : table tenue par generate.py (dernière table du fichier) ---
 [names]

@@ -19,8 +19,8 @@
         AND $pkg.header.triggers[0].signature.secret_prefix = "whsec_" AND $pkg.header.triggers[1].verification = "shared_token"
         AND array::len($pkg.operations) = 373
         AND array::last(($op("merge_request_merge")).http.path) = "merge"
-        AND (fn::connect_input_check({ id: 4, noteable_id: 3, body: "Vu" }, $note)).valid
-        AND !(fn::connect_input_check({ id: 4, noteable_id: 3 }, $note)).valid
+        AND (fn::connect_input_check({ id: "4", noteable_id: 3, body: "Vu" }, $note)).valid
+        AND !(fn::connect_input_check({ id: "4", noteable_id: 3 }, $note)).valid
         AND $request.path == ["api", "v4", "projects", "atelier/site", "repository", "files", "src/devis.py"];
 };
 
@@ -52,7 +52,7 @@
     LET $request = fn::connect_op_gitlab_v0_issue_changes_request({ input: { project_id: "atelier/site" }, config: {}, account: {}, language: "fr" });
     LET $read = |$list: array| fn::connect_op_gitlab_v0_issue_changes_response({ response: { status: 200, headers: {}, body: $list }, input: { project_id: "4" }, language: "fr" });
     RETURN $request.path == ["api", "v4", "projects", "atelier/site", "issues"]
-        AND $request.query == { scope: "all", order_by: "updated_at", sort: "desc", per_page: 1 }
+        AND $request.query == { scope: "all", order_by: "updated_at", sort: "desc", per_page: "1" }
         AND ($read([{ id: 1, updated_at: "2026-01-15T11:00:00.250+01:00" }])).data == { output: { items: [], cursor: "2026-01-15T10:00:00.250Z" } }
         AND ($read([])).data.output.cursor = "2000-01-01T00:00:00.000Z"
         AND ($read([{ id: 1, updated_at: "hier" }])).error.code = "CONNECT_RESPONSE_INVALID";
@@ -68,7 +68,7 @@
     LET $read = |$list: array, $count: int| (fn::connect_op_gitlab_v0_merge_request_changes_response({ response: { status: 200, headers: {}, body: $list }, input: $given, page: { top: $given.cursor, count: $count }, language: "fr" })).data;
     LET $short = $read([$old, $new], 1);
     LET $full = array::repeat($new, 100);
-    RETURN $request.path[4] = "merge_requests" AND $request.query.page = 2 AND $request.query.sort = "asc" AND $request.query.updated_after = $given.cursor
+    RETURN $request.path[4] = "merge_requests" AND $request.query.page = "2" AND $request.query.sort = "asc" AND $request.query.updated_after = $given.cursor
         AND $short.output.items.key == ["1|2026-01-15T10:00:00.250Z", "2|2026-01-15T11:00:00.000Z"]
         AND $short.output.items.type == ["merge_request.updated", "merge_request.created"]
         AND $short.output.cursor = "2026-01-15T11:00:00.000Z" AND $short.next IS NONE

@@ -147,6 +147,9 @@ service = "users"
 
 [inputs]
 max_depth = 1
+# Début d'un temps passé : Jira attend « 2026-01-15T09:00:00.000+0000 », décalage sans deux-points,
+# que la règle iso8601 du Core refuse
+plain = ["started"]
 
 # Lectures dont les critères sont dans le corps
 [effects]
@@ -653,6 +656,11 @@ worklog_get = "Lire une saisie de temps"
 worklog_list = "Lister les saisies de temps d'un ticket"
 worklog_update = "Modifier une saisie de temps"
 worklog_updated_list = "Lister les saisies de temps modifiées depuis une date"
+
+# Valeur d'une propriété sans type dans la description : objet ou liste ici, comme les textes riches
+# (untyped_values lèverait la borne de taille de ces derniers) ; l'exemple est un texte
+[cases.input.issue_property_batch_delete]
+current_value = { etat = "ancien" }
 
 # --- Noms stables : table tenue par generate.py (dernière table du fichier) ---
 [names]

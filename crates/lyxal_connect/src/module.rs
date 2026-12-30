@@ -477,6 +477,18 @@ pub const VOSFACTURES: EmbeddedPackage = embedded!("vosfactures");
 pub const MYUNISOFT: EmbeddedPackage = embedded!("myunisoft");
 /// Connecteur Sage Active (comptabilité, ventes, achats et banque ; France, Espagne et Allemagne, lot P4).
 pub const SAGE_ACTIVE: EmbeddedPackage = embedded!("sage_active");
+/// Connecteur Jira (tickets, projets, tableaux de bord et recherche JQL, lot P5).
+pub const JIRA: EmbeddedPackage = embedded!("jira");
+/// Connecteur Confluence (pages, espaces, commentaires et pièces jointes, lot P5).
+pub const CONFLUENCE: EmbeddedPackage = embedded!("confluence");
+/// Connecteur GitLab (projets, tickets, demandes de fusion, dépôt et pipelines, adresse saisie, lot P5).
+pub const GITLAB: EmbeddedPackage = embedded!("gitlab");
+/// Connecteur Bitbucket (dépôts, demandes de fusion et pipelines, lot P5).
+pub const BITBUCKET: EmbeddedPackage = embedded!("bitbucket");
+/// Connecteur Miro (tableaux blancs et leurs éléments, lot P5).
+pub const MIRO: EmbeddedPackage = embedded!("miro");
+/// Connecteur Smartsheet (feuilles, lignes, rapports et espaces de travail, lot P5).
+pub const SMARTSHEET: EmbeddedPackage = embedded!("smartsheet");
 
 /// Paquets enregistrés par la release. Les connecteurs d'essai [`TEST_ECHO`], [`TEST_SHOP`],
 /// [`TEST_REGION`], [`TEST_AUTH`], [`TEST_OPENAPI`], [`TEST_GRAPHQL`], [`TEST_DISCOVERY`] et [`TEST_STONE`] n'en
@@ -628,6 +640,12 @@ pub const RELEASE_CONNECTORS: &[EmbeddedPackage] = &[
     VOSFACTURES,
     MYUNISOFT,
     SAGE_ACTIVE,
+    JIRA,
+    CONFLUENCE,
+    GITLAB,
+    BITBUCKET,
+    MIRO,
+    SMARTSHEET,
 ];
 
 /// Module `lyxal_connect`.

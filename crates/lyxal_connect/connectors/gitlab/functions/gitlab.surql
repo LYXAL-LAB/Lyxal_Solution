@@ -55,11 +55,11 @@ DEFINE FUNCTION OVERWRITE fn::connect_op_gitlab_v0_user_whoami_response($p: obje
 
 DEFINE FUNCTION OVERWRITE fn::connect_op_gitlab_v0_changes_request($p: object, $list: string) -> object {
     LET $first = $p.input.cursor IS NONE;
-    LET $query = { scope: "all", order_by: "updated_at", sort: IF $first { "desc" } ELSE { "asc" }, per_page: IF $first { 1 } ELSE { 100 } };
+    LET $query = { scope: "all", order_by: "updated_at", sort: IF $first { "desc" } ELSE { "asc" }, per_page: IF $first { "1" } ELSE { "100" } };
     RETURN {
         method: "GET",
         path: ["api", "v4", "projects", $p.input.project_id, $list],
-        query: IF $first { $query } ELSE { object::extend($query, { updated_after: $p.input.cursor, page: ($p.page.count ?? 0) + 1 }) },
+        query: IF $first { $query } ELSE { object::extend($query, { updated_after: $p.input.cursor, page: <string> (($p.page.count ?? 0) + 1) }) },
         auth: "default"
     };
 } COMMENT "GitLab GET /api/v4/projects/{id}/issues ou /merge_requests : construit la requête ({ input : project_id (numéro ou chemin complet), cursor (date de modification la plus récente vue ; absent : premier passage) ; page : { count, top } })" PERMISSIONS FULL;

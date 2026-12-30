@@ -36,11 +36,12 @@ license = "CC BY-SA 4.0 : non recopiée dans le dépôt, lue pour les noms, chem
 
 # Jeton d'accès personnel, de projet ou de groupe (en Bearer), ou OAuth 2.0 par code avec PKCE : les
 # adresses /oauth/authorize, /oauth/token et /oauth/revoke dépendent du site et sont saisies dans
-# l'application propre à la connexion. Portées : read_api pour lire, api pour écrire.
+# l'application propre à la connexion, avec les portées (read_api pour lire, api pour écrire) : un
+# connecteur à adresse saisie n'en déclare aucune.
 [auth]
 entries = [
     { kind = "bearer", apply = "bearer" },
-    { kind = "oauth2_code", apply = "bearer", client_auth = "client_secret_post", scope_separator = " ", default_scopes = ["api"] },
+    { kind = "oauth2_code", apply = "bearer", client_auth = "client_secret_post", scope_separator = " " },
 ]
 
 [test]

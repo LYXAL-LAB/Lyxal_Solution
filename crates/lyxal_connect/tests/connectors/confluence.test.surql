@@ -27,7 +27,7 @@
     LET $read = |$links: any| fn::connect_op_confluence_v0_page_list_response({ response: { status: 200, headers: {}, body: { results: [{ id: "1" }], "_links": $links } }, input: {}, language: "fr" });
     LET $link = |$text: string| fn::connect_op_confluence_v0_cursor($text);
     LET $request = fn::connect_declared_request($op, { input: { limit: 2 }, config: {}, account: {}, page: { cursor: "a==" }, language: "fr" });
-    RETURN ($read({ next: "/wiki/api/v2/pages?limit=2&cursor=eyJ9%2BZA%3D%3D" })).data == { output: { pages: [{ id: "1" }] }, next: { cursor: "eyJ9+ZA==" } }
+    RETURN ($read({ next: "/wiki/api/v2/pages?limit=2&cursor=suite9%2BZA%3D%3D" })).data == { output: { pages: [{ id: "1" }] }, next: { cursor: "suite9+ZA==" } }
         AND ($read({ base: "https://a.atlassian.net/wiki" })).data == { output: { pages: [{ id: "1" }] } }
         AND ($read(NONE)).data.next IS NONE AND ($read({ next: "" })).data.next IS NONE
         AND ($read({ next: "/wiki/api/v2/pages?limit=2" })).error.code = "CONNECT_RESPONSE_INVALID"

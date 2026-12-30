@@ -214,6 +214,65 @@ async fn myunisoft_signs_the_body_followed_by_the_date_header() {
     assert_eq!(inbox_count(&world).await, 2);
 }
 
+/// GitLab : jeton de signature au format « Standard Webhooks » (`whsec_` et Base64), ou jeton secret
+/// des anciennes installations ; un renvoi porte le même identifiant et n'est rangé qu'une fois.
+#[tokio::test]
+async fn gitlab_signs_its_events_or_sends_its_secret_token() {
+    let signing_key = "cle-de-signature-de-32-caracteres";
+    let whsec = format!("whsec_{}", STANDARD.encode(signing_key));
+    let (world, hooks, key) = endpoint("gitlab", "events", &whsec).await;
+    let body = br#"{"object_kind":"issue","object_attributes":{"id":76,"iid":3,"action":"open"}}"#;
+    let id = "f7b6a4c2-0000-4000-8000-000000000001";
+    let signed = |at: i64| {
+        let mut content = format!("{id}.{at}.").into_bytes();
+        content.extend_from_slice(body);
+        format!("v1,{}", STANDARD.encode(tag(signing_key, &content)))
+    };
+    let at = now();
+    let (stamp, signature) = (at.to_string(), signed(at));
+    let sent = |stamp: &str, signature: &str| {
+        post(
+            &[
+                ("x-gitlab-event", "Issue Hook"),
+                ("webhook-id", id),
+                ("webhook-timestamp", stamp),
+                ("webhook-signature", signature),
+            ],
+            body,
+        )
+    };
+    for _ in 0..2 {
+        let reply = deliver(&hooks.receiver, &key, sent(&stamp, &signature)).await;
+        assert_eq!(reply.status, 200);
+    }
+    let later = (at + 1).to_string();
+    let reply = deliver(&hooks.receiver, &key, sent(&later, &signature)).await;
+    assert_eq!(reply.status, 401);
+    let old = (at - 3600).to_string();
+    let reply = deliver(&hooks.receiver, &key, sent(&old, &signed(at - 3600))).await;
+    assert_eq!(reply.status, 401);
+    let kept = stored(&world).await;
+    assert_eq!(kept.len(), 1);
+    assert_eq!(kept[0][1], json!("Issue Hook"));
+
+    let (world, hooks, key) = endpoint("gitlab", "events_token", SECRET).await;
+    let sent = |given: &str| {
+        post(
+            &[
+                ("x-gitlab-event", "Push Hook"),
+                ("idempotency-key", id),
+                ("x-gitlab-token", given),
+            ],
+            br#"{"object_kind":"push"}"#,
+        )
+    };
+    let reply = deliver(&hooks.receiver, &key, sent("autre-jeton")).await;
+    assert_eq!(reply.status, 401);
+    let reply = deliver(&hooks.receiver, &key, sent(SECRET)).await;
+    assert_eq!(reply.status, 200);
+    assert_eq!(inbox_count(&world).await, 1);
+}
+
 #[tokio::test]
 async fn an_array_is_refused_by_a_trigger_that_does_not_declare_it() {
     let (world, hooks, key) = endpoint("quickbooks", "events_legacy", SECRET).await;
