@@ -86,6 +86,18 @@ La conversion entre versions (`src/vcard/convert.rs`) est écrite d'après les R
 équivalences ont été comparées, à la lecture et sans copie, à `sabre/vobject` (`VCardConverter.php`,
 BSD-3-Clause), à Evolution (`e-vcard.c`, LGPL) et à ez-vcard.
 
+La conversion en JSContact (`src/jscontact/`, `src/json/`) est écrite d'après les RFC 9553, 9554 et 9555,
+dont les exemples sont dans `tests/jscontact/rfc9555.rs`. Comparée à la lecture, sans copie, à Stalwart
+(`crates/calcard/src/jscontact/`, commit `3adead9`). Écarts voulus :
+
+| Sujet | Stalwart | Ici |
+| :--- | :--- | :--- |
+| Écriture | carte entière reconstruite | seules les lignes touchées |
+| Contrôle du texte produit | aucune relecture | relu, refusé s'il ne redit pas l'objet |
+| Clé d'un élément sans `PROP-ID` | son rang (`k1`, `k2`…) | tirée du contenu : une insertion ne la change pas |
+| Traduction d'une propriété | la première langue du nom seulement | chaque langue |
+| Étiquette d'Apple | rendue telle quelle (`_$!<Mobile>!$_`) | sans son habillage |
+
 `src/civil.rs` suit les algorithmes de calendrier publiés par Howard Hinnant (domaine public), écrits
 ici en Rust. La base IANA vient de `jiff-tzdb` (domaine public). `python-dateutil` (BSD-3-Clause ou
 Apache-2.0) sert d'oracle hors du dépôt : aucun code n'en est repris.

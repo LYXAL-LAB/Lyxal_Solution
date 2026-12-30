@@ -1018,6 +1018,8 @@ cette marque est là. Un `FN` écrit par une personne n'est jamais recalculé.
 | Paramètre sans équivalent (`ALTID`, `PID`, `TYPE` inconnu, `PREF` d'une catégorie), nom de groupe utile | `vCardParams` de l'élément |
 | `IMPP` lu comme service en ligne | `vCardName: "impp"` |
 | `VERSION`, ordre des lignes, casse, replis, encodage | non dit, le texte seul le sait |
+| Paramètre ou groupe contraire à la norme, `PROP-ID` invalide, paramètres d'un `FN` | non dit ; gardé tant que sa ligne n'est pas réécrite |
+| Seconde ligne de même langue, traduction identique à l'original | `vCardProps` |
 | Étiquette d'Apple `_$!<Mobile>!$_` | `label: "Mobile"` ; la ligne garde sa forme |
 
 **JSContact → vCard.**
@@ -1039,7 +1041,7 @@ ligne inconnue de lui. Lyxal garde ce qu'il renvoie ; l'effet est une clé qui c
 1. `PROP-ID` s'il est un identifiant valide et unique dans la carte pour cette propriété ;
 2. sinon 16 caractères tirés de `lyxal_crypto::blake3` sur le nom et la valeur, avec un rang en cas d'égalité ;
 3. **une propriété qui ne vient qu'une fois** prend une clé tirée de son seul nom : elle ne change pas quand un
-   téléphone corrige la valeur.
+   téléphone corrige la valeur. Ce sont `BDAY`, `DEATHDATE` et `ANNIVERSARY`.
 
 La clé est écrite en `PROP-ID` dès que l'élément est créé ou modifié en JSON, et reste ensuite. Tant qu'elle ne l'est
 pas, corriger un numéro sur un téléphone change sa clé : un client JMAP y voit un élément retiré et un autre ajouté.
@@ -1094,8 +1096,8 @@ de rangement et de recherche sont celles du 20g et du 20h.
 
 ### 14.9 Porter ou écrire
 
-**Écrire**, comme au §4.3. Stalwart (`calcard/src/jscontact`) reconstruit la carte entière à chaque écriture, tire
-ses clés d'UUID en SHA-1, et ne relit pas ce qu'il produit : trois choix contraires aux nôtres. Ses tableaux de
+**Écrire**, comme au §4.3. Stalwart (`calcard/src/jscontact`) reconstruit la carte entière à chaque écriture, donne
+à chaque élément son rang pour clé, et ne relit pas ce qu'il produit : trois choix contraires aux nôtres. Ses tableaux de
 correspondance servent de contrôle. Taille estimée : 700 lignes communes et 1 900 pour les contacts, hors essais.
 
 ### 14.10 Décisions validées par le CTO le 2026-12-30 (délégation)
