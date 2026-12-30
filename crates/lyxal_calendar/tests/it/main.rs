@@ -11,6 +11,7 @@ mod maintenance;
 mod measures;
 mod planning;
 mod proposals;
+mod reminders;
 mod sharing;
 mod support;
 mod tasks;

@@ -36,6 +36,8 @@ pub struct Calendar {
     pub sort_order: Option<i64>,
     /// N'occupe pas le temps.
     pub transparent: bool,
+    /// Rappels allumés par la personne.
+    pub reminders: bool,
     /// Propriétés inconnues.
     pub properties: Vec<StoredProperty>,
     /// Composants acceptés.

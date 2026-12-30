@@ -228,3 +228,30 @@ DEFINE FUNCTION OVERWRITE fn::notification_subscriber_import($params: object) {
         rejected: array::filter($lines, |$line| $line.status = "rejected")
     });
 } COMMENT "Importe jusqu'à 500 abonnés ({ tenant, subscribers : [{ subscriber_id, email, … }] }) : créés ou mis à jour ; une ligne invalide est refusée sans arrêter l'import (rapport { created, updated, unchanged, rejected : [{ index, code, fields }] }). Permission notification.manage";
+
+-- ----------------------------------------------------------------------------
+-- fn::notification_member_contact : à qui écrire pour une identité d'une organisation
+-- ----------------------------------------------------------------------------
+
+DEFINE FUNCTION OVERWRITE fn::notification_member_contact($params: object) {
+    LET $report = fn::validation_fields_execute($params, {
+        tenant: { checks: [|$v: any| fn::validation_record($v, "auth_organization")], required: true },
+        identity: { checks: [|$v: any| fn::validation_record($v, "auth_identity")], required: true },
+        language: { checks: [|$v: any| fn::validation_language_code($v, false, NONE)], default: "fr" }
+    }, "reject");
+    IF !$report.valid { RETURN fn::error_result("NOTIFICATION_INVALID_INPUT", IF type::is_string($params.language) { $params.language } ELSE { NONE }, { fields: $report.by_field }); };
+    LET $p = $report.value;
+    IF !fn::notification_can({ action: "worker" }) { RETURN fn::error_result("NOTIFICATION_PERMISSION_DENIED", $p.language, {}); };
+    LET $account = fn::auth_identity_get({ identity: <string> $p.identity });
+    IF !$account.ok { RETURN IF $account.error.code = "AUTH_IDENTITY_NOT_FOUND" { fn::result_ok({ contact: NONE }) } ELSE { $account }; };
+    LET $person = $account.data;
+    IF $person.state != "active" OR !$person.memberships.any(|$one| $one.organization = $p.tenant AND $one.state = "active") { RETURN fn::result_ok({ contact: NONE }); };
+    LET $verified = $person.addresses.filter(|$one| $one.channel = "email" AND $one.usage = "verification" AND $one.verified_at IS NOT NONE);
+    LET $locales = fn::auth_locale_candidates({ identity: <string> $p.identity, organization: <string> $p.tenant });
+    IF !$locales.ok { RETURN $locales; };
+    RETURN fn::result_ok({ contact: {
+        subscriber_id: string::concat("auth:", <string> record::id($p.identity)), identity: <string> $p.identity,
+        email: ($verified.find(|$one| $one.primary = true) ?? $verified[0]).value,
+        locale: $locales.data[0], timezone: $person.traits.timezone
+    } });
+} COMMENT "Abonné d'une identité membre active d'une organisation ({ tenant, identity }) : { contact : { subscriber_id (auth:<clé>), identity, email (adresse vérifiée, la principale d'abord), locale (sienne, sinon de l'organisation), timezone } }, contact absent pour toute autre personne. Permission notification.worker";

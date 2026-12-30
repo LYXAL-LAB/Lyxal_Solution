@@ -72,7 +72,7 @@ fn mask(text: Vec<u8>) -> Result<Vec<u8>, DavFormatError> {
 
 /// Seule `PUBLIC`, valeur par défaut, laisse lire : une classe inconnue vaut `PRIVATE` (RFC 5545
 /// §3.8.1.3).
-fn private(component: &Component) -> bool {
+pub(crate) fn private(component: &Component) -> bool {
     component.entries_named(&Property::Class).any(|class| {
         !class
             .text()

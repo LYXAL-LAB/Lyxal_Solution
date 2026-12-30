@@ -262,6 +262,7 @@ impl TaskHandler for CalendarMaintenanceHandler {
             ("tombstones", report.tombstones),
             ("messages", report.messages),
             ("imports", report.imports),
+            ("reminders", report.reminders),
             ("departed", report.departed),
             ("settings", report.settings),
             ("keys_resealed", report.keys_resealed),

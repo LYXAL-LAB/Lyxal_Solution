@@ -1,5 +1,5 @@
 //! Module `lyxal_notification` : implémentation `LyxalModule` (planification de la purge par
-//! `lyxal_scheduler` à l'installation), consommateur des événements `auth.*`, workers d'envoi, de
+//! `lyxal_scheduler` à l'installation), consommateur des événements `auth.*` et des rappels d'agenda, workers d'envoi, de
 //! diffusion et d'étapes (attentes confiées au planificateur), sonde de santé, liens de
 //! désabonnement, aperçu des étapes, retours des fournisseurs et essai des intégrations.
 //!
@@ -7,7 +7,7 @@
 //! identifiants sont lus dans `lyxal_secrets` : il demande la clé applicative
 //! (`LYXAL__CRYPTO__APPLICATION_KEY`, secrets scellés des messages) et la clé maîtresse du
 //! coffre-fort (`LYXAL__SECRETS__MASTER_KEY`). Sans l'une des deux : aucun e-mail n'est envoyé,
-//! les abonnements aux événements `auth.*` sont suspendus (les événements attendent en file) et la
+//! les abonnements à ces événements sont suspendus (les événements attendent en file) et la
 //! sonde le signale. Sans intégration e-mail, les e-mails attendent en file (sonde « dégradé »)
 //! jusqu'à ce qu'un administrateur de la plateforme crée celle de l'installation. Les diffusions
 //! sont toujours découpées en déclenchements. Les liens de désabonnement en un clic demandent la
@@ -36,7 +36,7 @@ use lyxal_notification::{
     NotificationEmailWorker, NotificationHealthCheck, NotificationModule, NotificationPushWorker,
     NotificationStepWorker, NotificationStore, PushApi, PushDispatcher, SecretCodec,
     SendWorkerSettings, SmsApi, StepWorkerSettings, TextChannel, UnsubscribeLinks, AUTH_HANDLER,
-    AUTH_SUBSCRIPTIONS, CONSUMER_MODULE, SECRETS_CONSUMER,
+    AUTH_SUBSCRIPTIONS, CALENDAR_HANDLER, CALENDAR_SUBSCRIPTION, CONSUMER_MODULE, SECRETS_CONSUMER,
 };
 use lyxal_runtime::{LyxalModule, LyxalRuntime};
 use std::sync::Arc;
@@ -45,8 +45,8 @@ use surrealdb::Surreal;
 
 pub const MODULE_ID: &str = lyxal_notification::MODULE_ID;
 
-/// Tentatives de livraison d'un événement `auth.*` avant lettre morte.
-const AUTH_EVENT_MAX_ATTEMPTS: u32 = 10;
+/// Tentatives de livraison d'un événement consommé avant lettre morte.
+const EVENT_MAX_ATTEMPTS: u32 = 10;
 
 /// Ce que les routes `/notification/*` reçoivent de l'hôte : la session système, les liens de
 /// désabonnement s'ils sont configurés, l'envoi par les intégrations (retours des fournisseurs,
@@ -247,7 +247,7 @@ pub async fn register_services(
     })
 }
 
-/// Après l'installation des modules : abonnements aux événements `auth.*`, actifs si l'envoi est
+/// Après l'installation des modules : abonnements aux événements `auth.*` et aux rappels d'agenda, actifs si l'envoi est
 /// configuré, suspendus sinon.
 pub async fn reconcile_subscriptions(
     runtime: &LyxalRuntime,
@@ -258,7 +258,10 @@ pub async fn reconcile_subscriptions(
             component: "event_store",
         },
     ))?;
-    for (name, event_type) in AUTH_SUBSCRIPTIONS {
+    let accounts = AUTH_SUBSCRIPTIONS.map(|(name, event_type)| (name, event_type, AUTH_HANDLER));
+    let (name, event_type) = CALENDAR_SUBSCRIPTION;
+    let reminders = [(name, event_type, CALENDAR_HANDLER)];
+    for (name, event_type, handler) in accounts.into_iter().chain(reminders) {
         event_store
             .register_subscription(&EventSubscription {
                 id: None,
@@ -266,9 +269,9 @@ pub async fn reconcile_subscriptions(
                 target_module: CONSUMER_MODULE.to_string(),
                 host: super::HOST_ID.to_string(),
                 event_pattern: event_type.to_string(),
-                handler_name: AUTH_HANDLER.to_string(),
+                handler_name: handler.to_string(),
                 is_active: enabled,
-                max_attempts: AUTH_EVENT_MAX_ATTEMPTS,
+                max_attempts: EVENT_MAX_ATTEMPTS,
                 created_at: None,
             })
             .await

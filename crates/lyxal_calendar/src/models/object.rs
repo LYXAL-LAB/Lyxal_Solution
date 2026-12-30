@@ -191,6 +191,7 @@ pub(crate) struct ObjectPutParams {
     pub(crate) starts_at: CalendarDatetime,
     pub(crate) ends_at: CalendarDatetime,
     pub(crate) recurring: bool,
+    pub(crate) alarm: bool,
     pub(crate) content: CalendarBytes,
     pub(crate) sealed_key: String,
     pub(crate) expected: Vec<ExpectedEntry>,

@@ -24,7 +24,7 @@ DEFINE FUNCTION OVERWRITE fn::calendar_settings_set($params: object) {
     LET $limits = {
         max_object_bytes: $integer(10240, 1048576), max_objects: $integer(100, 100000), max_calendars: $integer(1, 1000), quota_bytes: $integer(1048576, 1099511627776),
         tombstone_retention_days: $integer(7, 400), departed_retention_days: $integer(1, 400),
-        freebusy_open: { checks: [|$v: any| fn::validation_boolean($v)] }
+        freebusy_open: { checks: [|$v: any| fn::validation_boolean($v)] }, reminders_allowed: { checks: [|$v: any| fn::validation_boolean($v)] }
     };
     LET $names = object::keys($limits);
     LET $report = fn::validation_fields_execute($params, object::extend($limits, {
@@ -43,4 +43,4 @@ DEFINE FUNCTION OVERWRITE fn::calendar_settings_set($params: object) {
     LET $saved = IF record::exists($id) { (UPDATE ONLY $id MERGE $changes) } ELSE { (CREATE ONLY $id CONTENT object::extend($changes, { tenant: $p.tenant })) };
     IF $saved == NONE { RETURN fn::error_result("CALENDAR_WRITE_FORBIDDEN", $p.language, { table: "calendar_settings" }); };
     RETURN fn::result_ok({ own: $saved, effective: fn::calendar_settings_effective({ tenant: $p.tenant }) });
-} COMMENT "Règle les limites d'une portée ({ tenant (absent : installation), max_object_bytes, max_objects, max_calendars, quota_bytes, tombstone_retention_days et departed_retention_days (installation seulement), freebusy_open (temps occupé visible des collègues sans partage), clear : réglages remis par défaut }) ; un champ absent est gardé. Droit : calendar.manage, ou calendar.installation.manage";
+} COMMENT "Règle les limites d'une portée ({ tenant (absent : installation), max_object_bytes, max_objects, max_calendars, quota_bytes, tombstone_retention_days et departed_retention_days (installation seulement), freebusy_open (temps occupé visible des collègues sans partage), reminders_allowed (rappels permis), clear : réglages remis par défaut }) ; un champ absent est gardé. Droit : calendar.manage, ou calendar.installation.manage";

@@ -477,7 +477,7 @@ conditions, F7) et le purge.
 | Domaine | Fonctions |
 | :--- | :--- |
 | Déclenchement | `notification_trigger` (`to` : abonné, liste, `{ topic }`, `{ all: true }` ; `actor`, `exclude_actor`, `overrides`), `notification_trigger_bulk` (1 à 100 déclenchements, rapport par entrée), `notification_cancel` (`notification.send`), `notification_test_send` (`notification.manage`) |
-| Abonnés | `notification_subscriber_upsert`, `_get`, `_list` (recherche, pagination), `_delete`, `_import` (500 au plus, rapport créés / modifiés / inchangés / refusés par ligne) |
+| Abonnés | `notification_subscriber_upsert`, `_get`, `_list` (recherche, pagination), `_delete`, `_import` (500 au plus, rapport créés / modifiés / inchangés / refusés par ligne) ; `notification_member_contact` (worker : abonné d'une identité membre d'une organisation) |
 | Sujets | `notification_topic_create`, `_update`, `_get`, `_list`, `_delete`, `_subscribe` (100 abonnés au plus, condition facultative), `_unsubscribe`, `_members` |
 | Catégories | `notification_category_create`, `_update`, `_list`, `_delete` (refusée si un parcours l'utilise) |
 | Préférences | `notification_preference_get` (par niveau, et résultat calculé pour un parcours), `_set` (organisation ou abonné), `notification_my_preference_get`, `notification_my_preference_set` (personne connectée), `notification_unsubscribe` (lien vérifié par l'hôte) |
@@ -553,6 +553,14 @@ titulaire lui-même, motif `owner` ; nom de l'appareil dans `payload.label`) →
 `auth_security_alert` (une phrase par nature d'alerte, choisie par `payload.alert`), pour
 l'abonné `auth:<identité>` de l'installation (adresse, langue et prénom pris dans la charge
 utile), idempotent par l'identifiant d'événement.
+
+Rappel d'agenda : `calendar.alarm.due` → parcours `calendar_reminder`, non critique : fil et push
+allumés, e-mail éteint tant que la personne ne l'allume pas dans ses préférences, heures calmes
+respectées. Abonné `auth:<identité>` de l'organisation (`fn::notification_member_contact` : adresse
+vérifiée, langue, fuseau) ; rien pour un rappel expiré ni pour une personne qui n'est plus membre ;
+idempotent par rappel et par personne. Le fil et le push disent seulement « Rappel de votre agenda »,
+la date et l'heure, avec les identifiants de l'agenda et de l'événement dans `data` ; le titre et le
+lieu, scellés, ne paraissent que dans l'e-mail.
 
 Publiés : `notification.run.canceled` (`run_id`, `tenant`, `workflow_id`),
 `notification.run.merged` (`run_id`, `digest_id`), `notification.message.sent`,
@@ -637,7 +645,8 @@ données.
 * `NotificationConsumer` (`EventConsumerModule`) et `AuthMessageHandler` : secret illisible,
   charge utile invalide ou parcours absent → lettre morte ; base indisponible → rejoué.
   `SecurityAlertHandler` : alertes de sécurité vers `auth_security_alert` (`SecurityAlert::SILENT_REASON` :
-  motif sans alerte, `owner` pour `AppPasswordRevoked`). `auth_subscriber` :
+  motif sans alerte, `owner` pour `AppPasswordRevoked`). `CalendarReminderHandler` : rappels
+  d'agenda vers `calendar_reminder`. `auth_subscriber` :
   abonné `auth:<identité>` ou `email:<adresse>` d'un événement `auth.*`.
 * `Renderer` : MiniJinja sans chargeur, variable affichée inconnue = erreur, échappement HTML
   automatique, budget d'exécution, mise en page autour du contenu ; rend tout `MessageSource`
@@ -715,7 +724,7 @@ données.
 
 Hébergé par `lyxal-server` (`build.rs`, `src/modules/notification.rs`) : clé applicative
 `LYXAL__CRYPTO__APPLICATION_KEY` et clé maîtresse du coffre-fort `LYXAL__SECRETS__MASTER_KEY` ;
-sans l'une des deux, aucun e-mail n'est envoyé et les abonnements `auth.*` restent suspendus.
+sans l'une des deux, aucun e-mail n'est envoyé et les abonnements (`auth.*`, rappels d'agenda) restent suspendus.
 L'hôte n'a aucun réglage d'envoi : les fournisseurs sont des intégrations. Retours :
 `POST /api/v1/notification/webhooks/{intégration}` ; essai :
 `POST /api/v1/notification/integrations/{intégration}/test`. Appareils et adresses de la
@@ -840,7 +849,7 @@ secret (`secrets.value.read`, ou `secrets.installation.manage` pour l'installati
 ### 6.2. Surveillance
 
 * **Sonde de santé** (`GET /health`, module `lyxal_notification`) : « dégradé » sans clé
-  applicative ou clé maîtresse du coffre-fort (aucun envoi par fournisseur, abonnements `auth.*`
+  applicative ou clé maîtresse du coffre-fort (aucun envoi par fournisseur, abonnements
   suspendus, `NOTIFICATION_CONFIGURATION_INVALID`) ou sans intégration e-mail active pour
   l'installation (`NOTIFICATION_INTEGRATION_UNAVAILABLE`) ; « en panne » si les réglages ou les
   intégrations sont illisibles (base indisponible).

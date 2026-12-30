@@ -2,6 +2,7 @@
 
 //! Erreurs du crate. Aucune ne contient de nom, d'`UID` ni de texte d'agenda.
 
+use lyxal_crypto::CryptoError;
 use lyxal_mail::MailError;
 use lyxal_secrets::SecretsError;
 use lyxal_surreal::{LyxalCallError, LyxalSurrealError};
@@ -19,6 +20,12 @@ pub enum CalendarError {
     /// Lecture d'un courrier (code `MAIL_*`).
     #[error("{0}")]
     Mail(Box<MailError>),
+    /// Secret d'un rappel non scellé.
+    #[error("{0}")]
+    Crypto(#[from] CryptoError),
+    /// Texte rangé que personne ne sait lire.
+    #[error("texte illisible")]
+    Unreadable,
     /// Calcul arrêté avant sa fin.
     #[error("calcul interrompu")]
     Interrupted,
@@ -48,6 +55,8 @@ impl CalendarError {
             },
             Self::Secrets(error) => error.code(),
             Self::Mail(error) => error.code(),
+            Self::Crypto(_) => "CRYPTO_ERROR".to_string(),
+            Self::Unreadable => "UNREADABLE".to_string(),
             Self::Interrupted => "INTERRUPTED".to_string(),
         }
     }

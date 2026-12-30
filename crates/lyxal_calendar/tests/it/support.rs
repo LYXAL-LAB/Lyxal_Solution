@@ -6,11 +6,12 @@
 use base64::{engine::general_purpose::URL_SAFE_NO_PAD, Engine};
 use futures::TryStreamExt;
 use lyxal_calendar::{
-    sealed_texts, CalendarDav, CalendarMaintenance, CalendarPerson, CalendarScheduleWorker,
-    CalendarStore, InvitationMail, ScheduleSignal, MODULE_ID,
+    sealed_texts, CalendarDav, CalendarMaintenance, CalendarPerson, CalendarReminderWorker,
+    CalendarScheduleWorker, CalendarStore, InvitationMail, ScheduleSignal, MODULE_ID,
 };
 use lyxal_crypto::{
-    hmac::sign_hmac_sha256, EncryptionKey, HmacKey, KeyId, ResolvedKey, SecretBytes,
+    hmac::sign_hmac_sha256, CryptoEngine, EncryptedEnvelope, EncryptionKey, HmacKey, KeyId,
+    KeyRingBuilder, KeyUse, ResolvedKey, SecretBytes, SecretContext, StaticKeyResolver,
 };
 use lyxal_dav::webdav::{
     DavBody, DavContext, DavEngine, DavHeaders, DavLimits, DavMemory, DavMethod, DavStore,
@@ -59,6 +60,8 @@ pub struct Bench {
     pub master: MasterKeys,
     pub bodies: SealedTexts,
     pub maintenance: CalendarMaintenance,
+    /// Clé applicative, commune à l'hôte des notifications.
+    pub crypto: Arc<CryptoEngine<StaticKeyResolver>>,
     storage: StorageService,
     /// Dossier des courriers en file.
     _folder: tempfile::TempDir,
@@ -136,6 +139,7 @@ fn opened(client: Surreal<Any>, master: MasterKeys) -> Bench {
             bodies.clone(),
             2,
         ),
+        crypto: Arc::new(application_crypto()),
         client,
         master,
         bodies,
@@ -144,7 +148,35 @@ fn opened(client: Surreal<Any>, master: MasterKeys) -> Bench {
     }
 }
 
+fn application_crypto() -> CryptoEngine<StaticKeyResolver> {
+    let id = KeyId::parse("app-1").unwrap();
+    let key = ResolvedKey::new(id, Arc::new(EncryptionKey::generate().unwrap()));
+    let mut ring = KeyRingBuilder::new();
+    ring.insert_resolved(key, KeyUse::Active).unwrap();
+    CryptoEngine::new(StaticKeyResolver::new(Arc::new(ring.build().unwrap())))
+}
+
 impl Bench {
+    /// Le worker des rappels d'un nœud.
+    pub fn reminders(&self) -> CalendarReminderWorker<StaticKeyResolver> {
+        let store = CalendarStore::new(self.client.clone());
+        CalendarReminderWorker::new(store, self.bodies.clone(), self.crypto.clone()).unwrap()
+    }
+
+    /// Titre et lieu d'un rappel, comme les lit l'hôte des notifications.
+    pub fn opened(&self, event_id: &str, secret: &str) -> serde_json::Value {
+        let context = SecretContext::with_tenant(
+            "alpha",
+            MODULE_ID,
+            "calendar_alarm_due",
+            event_id,
+            "secret",
+        );
+        let envelope = EncryptedEnvelope::parse(secret).unwrap();
+        let text = self.crypto.open(&envelope, &context.unwrap()).unwrap();
+        serde_json::from_slice(text.expose_secret()).unwrap()
+    }
+
     /// Requête sous la session système.
     pub async fn run(&self, query: &str) {
         let answer = self.client.query(query.to_string()).await.unwrap();

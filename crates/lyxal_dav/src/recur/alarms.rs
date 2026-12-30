@@ -27,6 +27,8 @@ pub struct Alarm {
     pub occurrence: Option<Occurrence>,
     /// Instant du déclenchement.
     pub trigger: Timestamp,
+    /// Rang de la répétition (`REPEAT`) ; 0 : la première fois.
+    pub repetition: i64,
 }
 
 /// Alarmes trouvées, triées par instant.
@@ -165,6 +167,7 @@ impl AlarmExpansion {
                 component: definition.id,
                 occurrence: occurrence.cloned(),
                 trigger,
+                repetition: index,
             });
         }
     }

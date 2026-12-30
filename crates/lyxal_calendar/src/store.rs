@@ -301,6 +301,35 @@ impl CalendarStore {
             .await
     }
 
+    /// `fn::calendar_reminders_set`.
+    pub async fn reminders_set(&self, params: RemindersSetParams) -> Call<RemindersSet> {
+        self.call_fn_replayed(REPLAY, "calendar_reminders_set", params)
+            .await
+    }
+
+    /// `fn::calendar_alarm_claim`.
+    pub(crate) async fn alarm_claim(&self, params: AlarmClaimParams) -> Call<ClaimedAlarms> {
+        self.call_fn_replayed(REPLAY, "calendar_alarm_claim", params)
+            .await
+    }
+
+    /// `fn::calendar_alarm_page`.
+    pub(crate) async fn alarm_page(&self, params: AlarmPageParams) -> Call<AlarmPage> {
+        self.call_fn("calendar_alarm_page", params).await
+    }
+
+    /// `fn::calendar_alarm_commit`.
+    pub(crate) async fn alarm_commit(&self, params: AlarmCommitParams) -> Call<AlarmCommitted> {
+        self.call_fn_replayed(REPLAY, "calendar_alarm_commit", params)
+            .await
+    }
+
+    /// `fn::calendar_alarm_fail`.
+    pub(crate) async fn alarm_fail(&self, params: AlarmFailParams) -> Call<AlarmFailed> {
+        self.call_fn_replayed(REPLAY, "calendar_alarm_fail", params)
+            .await
+    }
+
     /// `fn::calendar_import_progress`.
     pub(crate) async fn import_progress(&self, params: ImportProgressParams) -> Call<ImportOpened> {
         self.call_fn_replayed(REPLAY, "calendar_import_progress", params)
