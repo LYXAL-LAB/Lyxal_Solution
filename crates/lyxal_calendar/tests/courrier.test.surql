@@ -112,17 +112,17 @@ fn::calendar_home_open({}).ok;
     LET $twice = fn::calendar_message_outcome($params).data;
     LET $published = (SELECT VALUE payload FROM event_outbox WHERE event_type = "calendar.schedule.failed");
     LET $open = fn::calendar_status_open({}).data;
-    LET $before = (SELECT seq, schedule_seq FROM ONLY calendar_object:visite);
+    LET $read = (SELECT seq, schedule_seq FROM ONLY calendar_object:visite);
     LET $write = fn::essai_write($open[0]);
     LET $stale = fn::calendar_status_apply({ messages: [$id], write: object::extend($write, { seq: 999 }) }).error.code;
     LET $done = fn::calendar_status_apply({ messages: [$id], write: $write });
     LET $replay = fn::calendar_status_apply({ messages: [$id], write: $write }).error.code;
-    LET $after = (SELECT seq, schedule_seq, size FROM ONLY calendar_object:visite);
+    LET $written = (SELECT seq, schedule_seq, size FROM ONLY calendar_object:visite);
     RETURN $first == { noted: true } AND $twice == { noted: false }
         AND $published == [{ message_id: $id, identity: "auth_identity:jean", tenant: "auth_organization:alpha", object_id: "calendar_object:visite", method: "REQUEST", status: "5.2" }]
         AND array::len($open) == 1 AND $open[0].content == <bytes> "chiffre" AND $open[0].messages == [{ message: type::record($id), guest: fn::essai_guest("client"), method: "REQUEST", status: "5.2" }]
         AND $stale == "CALENDAR_CHANGED" AND $done.data == { stored: true } AND $replay == "CALENDAR_CHANGED"
-        AND $after.seq > $before.seq AND $after.schedule_seq == $before.schedule_seq AND $after.size == 111 AND fn::calendar_status_open({}).data == [];
+        AND $written.seq > $read.seq AND $written.schedule_seq == $read.schedule_seq AND $written.size == 111 AND fn::calendar_status_open({}).data == [];
 };
 
 -- test: une nouvelle invitation au même invité prend la place ; l'échec tardif de l'ancienne n'est plus noté

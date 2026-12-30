@@ -355,14 +355,14 @@ RETURN fn::essai_module([{ address: "a@ailleurs.test" }, { address: "b@beta.test
     LET $kinds = |$scope: string| (SELECT VALUE count FROM ONLY type::record("mail_send_counter", $scope)) ?? 0;
     LET $modules = string::concat("module_messages_alpha_", time::format(time::now(), "%Y%m%d%H"));
     LET $own = string::concat("account_messages_", string::split(fn::essai_id("marie"), ":")[1], "_", time::format(time::now(), "%Y%m%d"));
-    LET $before = [$kinds($modules), $kinds($own)];
+    LET $counted = [$kinds($modules), $kinds($own)];
     LET $begun = fn::mail_submission_begin($message);
     LET $closed = fn::essai_clore(<string> $begun.data.submission);
     LET $again = fn::mail_submission_begin($message);
     LET $row = (SELECT account, owner, origin FROM ONLY $begun.data.submission);
     RETURN $begun.ok AND $closed.ok AND $again.data.queued.submission == $begun.data.submission
         AND $row.owner == auth_identity:marie AND <string> $row.account == fn::essai_id("marie")
-        AND [$kinds($modules), $kinds($own)] == [$before[0], $before[1] + 1];
+        AND [$kinds($modules), $kinds($own)] == [$counted[0], $counted[1] + 1];
 };
 
 -- test: module au nom d'une personne : refusé sous l'adresse d'un autre, sans mail.send, sans compte, d'une autre organisation ; identity et tenant ensemble, pour un module seulement

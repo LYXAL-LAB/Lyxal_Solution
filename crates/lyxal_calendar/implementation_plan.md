@@ -10,7 +10,7 @@ sous-lots 18a, 18b1 à 18b3 et 18c ; les suivants y seront détaillés, fonction
 | 18b1 | Invitations entre collègues, boîtes d'arrivée et de départ, adresses d'une personne | fusionné |
 | 18b2 | Disponibilités des collègues par `POST` | réalisé |
 | 18b3 | `Schedule-Tag`, heures de travail, agenda par défaut choisi | réalisé |
-| 18c | Invitations envoyées par courrier | à valider par le CTO |
+| 18c | Invitations envoyées par courrier | réalisé, à valider par le CTO |
 | 18d | Invitations et réponses reçues par courrier | à détailler |
 | 18e | Conformité RFC 6638, contre-propositions, logiciels simulés | à détailler |
 

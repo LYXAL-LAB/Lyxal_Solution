@@ -543,6 +543,17 @@ async fn a_module_submits_for_a_person_once() {
         queued.await
     };
     assert_eq!(
+        code(submit("jean@alpha.test").await),
+        "MAIL_PERMISSION_DENIED"
+    );
+    bench
+        .run(
+            "CREATE auth_role:courrier CONTENT { tenant: auth_organization:alpha, scope: 'organization', key: 'courrier', name: 'Courrier' };
+             RELATE auth_role:courrier->auth_role_grants->auth_permission:⟨mail.send⟩;
+             FOR $member IN (SELECT VALUE id FROM auth_member_of WHERE in = auth_identity:jean) { RELATE $member->auth_has_role->auth_role:courrier; };",
+        )
+        .await;
+    assert_eq!(
         code(submit("marie@alpha.test").await),
         "MAIL_SENDER_FORBIDDEN"
     );
