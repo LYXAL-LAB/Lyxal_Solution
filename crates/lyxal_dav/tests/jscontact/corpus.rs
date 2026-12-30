@@ -3,7 +3,7 @@
 //! Cartes réelles : celles du dépôt, celles du fuzz si elles sont là, et CalDAVTester à la
 //! demande.
 
-use super::check;
+use super::{card, check, created, object};
 use lyxal_dav::{vcard::parse_vcards, Limits};
 use std::path::{Path, PathBuf};
 
@@ -68,4 +68,12 @@ fn caldavtester_cards() {
     let cards = check_files(&paths);
     println!("{} fichiers, {cards} cartes", paths.len());
     assert!(paths.len() > 160, "corpus incomplet");
+}
+
+/// Un objet de toutes les propriétés, graine du fuzzing.
+#[test]
+fn a_full_object() {
+    let text = include_str!("../fixtures/jscontact/contact.json");
+    let wanted = object(serde_json::from_str(text).unwrap());
+    check(&card(&created(&wanted).unwrap()));
 }

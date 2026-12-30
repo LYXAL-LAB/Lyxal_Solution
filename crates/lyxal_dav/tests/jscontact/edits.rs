@@ -517,3 +517,60 @@ fn every_bound_is_an_error() {
         })
     ));
 }
+
+/// Une ligne qui répète une propriété retirée ne prend pas sa place.
+#[test]
+fn a_removed_property_is_not_replaced_by_its_repetition() {
+    for (name, lines) in [
+        ("kind", "KIND:org\nKIND:group"),
+        ("kind", "KIND:location\nX-ABSHOWAS:COMPANY"),
+        ("kind", "KIND:location\nX-ADDRESSBOOKSERVER-KIND:group"),
+        ("prodId", "PRODID:a\nPRODID:b"),
+        ("language", "LANGUAGE:fr\nLANGUAGE:de"),
+        ("speakToAs", "GRAMGENDER:feminine\nGRAMGENDER:neuter"),
+        ("anniversaries", "BDAY:20010203\nBDAY:20010204"),
+        (
+            "anniversaries",
+            "ANNIVERSARY:20010203\nX-ANNIVERSARY:20010204",
+        ),
+        (
+            "anniversaries",
+            "X-ANNIVERSARY:20010203\nX-ANNIVERSARY:20010204",
+        ),
+        (
+            "anniversaries",
+            "ANNIVERSARY:20010203\nitem1.X-ABDATE:2001-02-04\nitem1.X-ABLabel:_$!<Anniversary>!$_",
+        ),
+    ] {
+        for version in ["2.1", "3.0", "4.0"] {
+            let lines = crlf(lines);
+            let text =
+                format!("BEGIN:VCARD\r\nVERSION:{version}\r\nFN:x\r\n{lines}\r\nEND:VCARD\r\n");
+            let view = view(&card(&text));
+            let mut wanted = view.object().clone();
+            assert!(
+                wanted.remove(name).is_some(),
+                "{text}\n{:#?}",
+                view.object()
+            );
+            let edits = view
+                .edits(&wanted)
+                .unwrap_or_else(|e| panic!("{text}\n{e:?}"));
+            let again = view.card().apply(edits, &Limits::default()).unwrap().value;
+            assert!(!self::view(&again).object().contains_key(name), "{text}");
+        }
+    }
+}
+
+/// Ni une carte lue, ni un refus, n'écrivent de contenu dans un journal.
+#[test]
+fn nothing_personal_is_printed() {
+    let card = v4("FN:Camille Secret\nEMAIL:secret@example.org\nNOTE:secret");
+    let view = view(&card);
+    let mut wanted = view.object().clone();
+    wanted.insert("emails".into(), json!({ "secret": { "address": 3 } }));
+    let error = view.edits(&wanted).unwrap_err();
+    for text in [format!("{view:?}"), format!("{error:?}"), error.to_string()] {
+        assert!(!text.to_lowercase().contains("secret"), "{text}");
+    }
+}

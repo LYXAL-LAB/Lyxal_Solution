@@ -100,7 +100,7 @@ impl Params {
         if parts.len() > max || parts.last().is_none_or(String::is_empty) {
             return Vec::new();
         }
-        self.0.remove(place);
+        self.0.retain(|param| !param.is("SORT-AS"));
         parts
     }
 
@@ -198,9 +198,14 @@ pub(super) fn read(spec: &Spec, entry: &Entry, blobs: &dyn Blobs) -> Option<Buil
             }
         }
         Form::Anniversary => {
+            let declared = entry.param("VALUE").map(str::trim).map(ValueType::parse);
             let Value::Raw(date) = entry.value() else {
                 return None;
             };
+            // Un `VALUE` inconnu peut donner un autre sens à ce texte.
+            if declared == Some(None) {
+                return None;
+            }
             let mut date = read_date(date)?;
             let scale = params
                 .take_text("CALSCALE")

@@ -595,9 +595,18 @@ proptest! {
             let Some(name) = names.get(index % names.len().max(1)) else { continue };
             let mut wanted = view.object().clone();
             wanted.remove(name.as_str());
-            if let Err(error) = edited(&view, &wanted) {
-                panic!("{name} : {error:?} {}\n{text}", property(&error));
+            // Une traduction de ce qui n'est plus là serait un objet invalide.
+            for patch in wanted.get_mut("localizations").and_then(Value::as_object_mut).into_iter().flatten() {
+                let patch = patch.1.as_object_mut().unwrap();
+                patch.retain(|path, _| path.split('/').next() != Some(name.as_str()));
             }
+            let edits = view.edits(&wanted).unwrap_or_else(|error| {
+                panic!("{name} : {error:?} {}\n{text}", property(&error))
+            });
+            let again = view.card().apply(edits, &Limits::default()).unwrap().value;
+            let again = self::view(&again);
+            // Un nom affiché redevient celui que la vCard exige.
+            prop_assert!(*name == "name" || !again.object().contains_key(*name), "{name}\n{text}");
         }
     }
 

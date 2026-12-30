@@ -19,7 +19,7 @@ mod projection;
 mod value;
 mod write;
 
-pub(crate) use convert::{downgrade, Surroundings};
+pub(crate) use convert::{downgrade, Surroundings, ANNIVERSARY_LABEL};
 pub(crate) use date::{basic_offset, PartialDate};
 pub(crate) use names::{Dialect, Shape, ValueType};
 pub(crate) use value::is_uri;

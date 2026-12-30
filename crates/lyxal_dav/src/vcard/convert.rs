@@ -28,7 +28,7 @@ use std::{
 /// Année donnée par Apple à une date qui n'en a pas.
 const OMITTED_YEAR: i16 = 1604;
 const OMIT_YEAR: &str = "X-APPLE-OMIT-YEAR";
-const ANNIVERSARY_LABEL: &str = "_$!<Anniversary>!$_";
+pub(crate) const ANNIVERSARY_LABEL: &str = "_$!<Anniversary>!$_";
 
 /// Relations qu'un libellé d'Apple et un `TYPE` de `RELATED` nomment tous deux.
 const RELATIONS: [(&str, &str); 4] = [

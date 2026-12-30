@@ -4,11 +4,11 @@
 //! puis des éditions du texte.
 
 use super::{
-    derive::display_name,
+    derive::{display_name, without_computed_name},
     element::{address_value, write_utc},
     jcard,
     normal::same,
-    read::{is_derived, ElementId, Lines, Reading, Role, NAME, SCALARS},
+    read::{is_derived, is_language, ElementId, Lines, Reading, Role, NAME, SCALARS},
     render::{render, Context, Rendered, Translations},
     spec::{Spec, GENDERS, SPECS},
     ReadOptions,
@@ -356,7 +356,7 @@ impl Planner<'_> {
     /// Choisit le groupe de chaque élément : celui qu'il dit, celui de son organisation, celui
     /// qu'il a, ou un neuf s'il en a besoin.
     fn groups(&self, wanted: &mut [Wanted], old: &Elements, new: &Elements) {
-        let mut names = Groups::of(self.reading, new);
+        let mut names = Groups::of(self.reading, new, self.wanted);
         let organization_of = |object: &Object| {
             let id = text_at(object, &["organizationId"])?;
             new.contains_key(&("organizations", id.to_string()))
@@ -564,7 +564,8 @@ impl Planner<'_> {
         let derived = without_full(self.wanted);
         let kept = match (line, new) {
             (Some(line), Some(new)) => {
-                old == Some(new) && !(is_derived(Some(line)) && !derived.is_empty())
+                let unsaid = is_derived(Some(line)) && without_computed_name(self.wanted).is_some();
+                old == Some(new) && !unsaid
             }
             (Some(_), None) => old.is_none() && without_full(&self.reading.lines_object) == derived,
             (None, None) => {
@@ -585,10 +586,36 @@ impl Planner<'_> {
         if new.is_none() {
             entry = entry.with_param(Param::new("DERIVED", "TRUE"));
         }
+        if let Some(language) = self.language_of_display_name().filter(|_| place.is_none()) {
+            entry = entry.with_param(Param::new("LANGUAGE", language));
+        }
         match place {
             Some(place) => plan.set(place, Action::Replace(entry)),
             None => plan.append(entry, NAME),
         }
+    }
+
+    /// Langue du nom affiché, que l'objet ne dit pas : celle d'un autre `FN` gardé dans
+    /// `vCardProps`, qui sans elle deviendrait une traduction.
+    fn language_of_display_name(&self) -> Option<&str> {
+        let lines = self.wanted.get("vCardProps")?.as_array()?;
+        let names = lines.iter().filter(|line| {
+            let name = line.get(0).and_then(Json::as_str);
+            let is_filled = line.get(3).is_some_and(|text| text != "");
+            is_filled && name.is_some_and(|name| name.eq_ignore_ascii_case("fn"))
+        });
+        // Un autre `FN` sans langue passerait devant un nom qui en a une.
+        let languages: Option<Vec<&str>> = names
+            .map(|line| line.pointer("/1/language").and_then(Json::as_str))
+            .collect();
+        let languages = languages?;
+        languages.iter().copied().find(|language| {
+            let same = languages
+                .iter()
+                .filter(|other| other.eq_ignore_ascii_case(language));
+            let translated = json::find(self.wanted, &["localizations", language, "name/full"]);
+            is_language(language) && same.count() == 1 && translated.is_none()
+        })
     }
 
     /// `keywords` et `members`.
@@ -681,6 +708,12 @@ impl Planner<'_> {
                 None => plan.set(*place, Action::Remove),
             }
         }
+        // Un `N` gardé tel quel ne doit pas devenir le nom : un `N` vide tient cette place.
+        let mut is_named =
+            json::find(self.wanted, &[NAME, "components"]).is_some()
+                || self.reading.elements.iter().any(|((name, _), lines)| {
+                    *name == NAME && lines.roles.contains_key(&Role::Main)
+                });
         for line in new {
             let missing = counts
                 .get_mut(&line.to_string())
@@ -689,6 +722,11 @@ impl Planner<'_> {
                 *count -= 1;
                 let entry = jcard::write(&line);
                 let entry = entry.ok_or_else(|| ConvertError::unwritable("vCardProps"))?;
+                if *entry.name() == Property::N && !is_named {
+                    let blank = Value::Fields(vec![vec![String::new()]; 5]);
+                    plan.append(Entry::new(Property::N, blank), "vCardProps");
+                    is_named = true;
+                }
                 plan.append(entry, "vCardProps");
             }
         }
@@ -703,11 +741,18 @@ struct Groups {
 }
 
 impl Groups {
-    fn of(reading: &Reading, new: &Elements) -> Self {
+    fn of(reading: &Reading, new: &Elements, wanted: &Object) -> Self {
         let groups = reading.entries.iter().filter_map(Entry::group);
         let said = new.values().filter_map(|element| said_group(element));
+        let lines = wanted.get("vCardProps").and_then(Json::as_array);
+        let lines = lines.into_iter().flatten();
+        let others = lines.filter_map(|line| line.pointer("/1/group")?.as_str());
         Self {
-            taken: groups.chain(said).map(str::to_ascii_lowercase).collect(),
+            taken: groups
+                .chain(said)
+                .chain(others)
+                .map(str::to_ascii_lowercase)
+                .collect(),
             next: 1,
         }
     }

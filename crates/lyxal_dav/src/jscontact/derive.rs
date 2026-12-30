@@ -3,7 +3,7 @@
 //! Nom affiché calculé d'une carte JSContact, écrit dans le `FN` que la vCard exige.
 
 use crate::json::Object;
-use serde_json::Value;
+use serde_json::{json, Value};
 
 /// Composants d'un nom sans ordre : civilité, prénoms, noms, génération, titres.
 const ORDER: [&str; 7] = [
@@ -38,6 +38,27 @@ pub(super) fn display_name(card: &Object) -> String {
         .filter(|name| !name.is_empty())
         .or_else(first)
         .unwrap_or_default()
+}
+
+/// Carte sans son `name/full`, que Lyxal ou un autre a calculé et que personne n'a écrit. `None` si
+/// la carte n'aurait plus de quoi le calculer, ou si une traduction parle d'un nom qui n'aurait
+/// plus rien d'autre.
+pub(super) fn without_computed_name(card: &Object) -> Option<Object> {
+    let mut card = card.clone();
+    if let Some(Value::Object(name)) = card.get_mut("name") {
+        name.remove("full");
+    }
+    let is_empty = card.get("name") == Some(&json!({}));
+    let languages = card.get("localizations").and_then(Value::as_object);
+    let mut languages = languages.into_iter().flat_map(Object::values);
+    let is_translated = languages.any(|patch| patch.get("name/full").is_some());
+    if display_name(&card).is_empty() || (is_empty && is_translated) {
+        return None;
+    }
+    if is_empty {
+        card.remove("name");
+    }
+    Some(card)
 }
 
 fn filled(value: &Value) -> Option<String> {

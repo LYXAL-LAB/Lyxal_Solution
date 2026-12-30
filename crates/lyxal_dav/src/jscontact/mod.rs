@@ -19,12 +19,13 @@ mod write;
 use crate::{
     json::{self, check_received, Blobs, ConvertError, JsonLimits, NoBlobs, Object},
     text::Edit,
-    vcard::{parse_vcards, Vcard},
+    vcard::{parse_vcards, Vcard, ANNIVERSARY_LABEL},
     Limits, Parsed,
 };
 use normal::{additions, normal};
 use read::{Reading, Role, NAME};
 use serde_json::{json, Value};
+use std::collections::HashSet;
 use write::{Plan, Planner};
 
 /// Réglages d'une lecture.
@@ -124,11 +125,14 @@ impl<'a> CardView<'a> {
                 name.remove("vCardParams");
             }
         }
-        self.remove_repeated(&mut wanted);
         if normal(&wanted) == normal(self.object()) {
             return Ok(Vec::new());
         }
-        match self.attempt(&wanted, false) {
+        let mut result = self.attempt(&wanted, false);
+        if matches!(result, Err(ConvertError::Unwritable(_))) && self.remove_repeated(&mut wanted) {
+            result = self.attempt(&wanted, false);
+        }
+        match result {
             // Un ensemble de `JSPROP` cassé ne dit rien, mais pourrait se remettre à dire autre
             // chose, ou casser les nouveaux.
             Err(ConvertError::Unwritable(_)) if !self.reading.broken_extensions.is_empty() => {
@@ -138,24 +142,50 @@ impl<'a> CardView<'a> {
         }
     }
 
-    /// Une propriété simple retirée emporte les lignes qui la répètent : l'une d'elles prendrait sa
-    /// place.
-    fn remove_repeated(&self, wanted: &mut Object) {
-        for (name, property) in read::SCALARS {
-            let path: &[&str] = match name {
+    /// Une propriété simple ou un anniversaire de mariage retiré emporte les lignes qui le
+    /// répètent, si l'une d'elles prenait sa place. Vrai si une ligne est ainsi retirée.
+    fn remove_repeated(&self, wanted: &mut Object) -> bool {
+        let mut names: Vec<&str> = Vec::new();
+        for (name, property) in &read::SCALARS {
+            let path: &[&str] = match *name {
                 "grammaticalGender" => &["speakToAs", name],
                 _ => &[name],
             };
-            if json::find(self.object(), path).is_none() || json::find(wanted, path).is_some() {
-                continue;
-            }
-            if let Some(Value::Array(lines)) = wanted.get_mut("vCardProps") {
-                lines.retain(|line| {
-                    let name = line.get(0).and_then(Value::as_str).unwrap_or_default();
-                    !name.eq_ignore_ascii_case(property.as_str())
-                });
+            if json::find(self.object(), path).is_some() && json::find(wanted, path).is_none() {
+                names.push(property.as_str());
+                if *name == "kind" {
+                    names.extend(["X-ADDRESSBOOKSERVER-KIND", "X-ABSHOWAS"]);
+                }
             }
         }
+        let has_wedding = |object: &Object| {
+            let all = object.get("anniversaries").and_then(Value::as_object);
+            let mut all = all.into_iter().flat_map(Object::values);
+            all.any(|one| one.get("kind").is_some_and(|kind| kind == "wedding"))
+        };
+        if has_wedding(self.object()) && !has_wedding(wanted) {
+            names.extend(["ANNIVERSARY", "X-ANNIVERSARY", "X-ABDATE"]);
+        }
+        let Some(Value::Array(lines)) = wanted.get_mut("vCardProps") else {
+            return false;
+        };
+        let count = lines.len();
+        let name = |line: &Value| line.get(0)?.as_str().map(str::to_ascii_uppercase);
+        let group = |line: &Value| line.pointer("/1/group")?.as_str().map(str::to_string);
+        // Groupes que leur libellé d'Apple dit être un anniversaire de mariage.
+        let is_label = |line: &&Value| {
+            name(line).as_deref() == Some("X-ABLABEL")
+                && line.get(3).is_some_and(|text| text == ANNIVERSARY_LABEL)
+        };
+        let labeled = lines.iter().filter(is_label).filter_map(group);
+        let labeled: HashSet<String> = labeled.collect();
+        lines.retain(|line| {
+            let name = name(line).unwrap_or_default();
+            let in_group = || group(line).is_some_and(|group| labeled.contains(&group));
+            let is_repeated = names.contains(&name.as_str());
+            !is_repeated || (name == "X-ABDATE" && !in_group())
+        });
+        lines.len() < count
     }
 
     fn attempt(&self, wanted: &Object, drop_broken: bool) -> Result<Vec<Edit>, ConvertError> {
@@ -281,16 +311,7 @@ fn single(text: &str) -> Result<Vcard, ConvertError> {
 /// Ce que la relecture ne dit pas de l'objet voulu.
 fn missing(wanted: &Object, read: &Reading) -> Result<Vec<(String, Value)>, ConvertError> {
     let (wanted, read) = settle(wanted, read);
-    additions(&wanted, &read).map_err(|name| {
-        if std::env::var_os("DBG").is_some() {
-            eprintln!(
-                "DBG {name}\nDBG W {:?}\nDBG R {:?}",
-                normal(&wanted).get(&name).map(|v| v.to_string()),
-                normal(&read).get(&name).map(|v| v.to_string())
-            );
-        }
-        ConvertError::unwritable(&name)
-    })
+    additions(&wanted, &read).map_err(|name| ConvertError::unwritable(&name))
 }
 
 /// Met d'accord les deux objets sur ce que le voisinage d'une ligne change, et non elle : nom de

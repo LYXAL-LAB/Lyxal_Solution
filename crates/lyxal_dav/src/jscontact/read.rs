@@ -4,10 +4,11 @@
 
 use super::{
     components::{self, Components, Layout},
-    derive::display_name,
+    derive::without_computed_name,
     element::{self, Built},
     jcard,
     spec::{path_of, Form, Spec, GENDERS, KINDS},
+    validate::validate,
     ReadOptions,
 };
 use crate::{
@@ -250,9 +251,7 @@ impl Reader<'_> {
     /// Langue d'une ligne, si elle peut être une clé de `localizations`.
     fn language(&self, place: usize) -> Option<String> {
         let tag = self.param(place, "LANGUAGE")?;
-        let bytes = || tag.bytes();
-        let valid = !tag.is_empty() && bytes().all(|b| b.is_ascii_alphanumeric() || b == b'-');
-        valid.then(|| tag.to_string())
+        is_language(tag).then(|| tag.to_string())
     }
 
     fn scalar(&mut self, place: usize) {
@@ -327,8 +326,12 @@ impl Reader<'_> {
         };
         let main_language = self.param(main, "LANGUAGE").map(str::to_string);
         let mut rest = Vec::new();
-        for place in members.into_iter().filter(|place| *place != main) {
-            let related = if self.param(place, "PHONETIC").is_some() {
+        let others: Vec<usize> = members.into_iter().filter(|place| *place != main).collect();
+        let repeated = self.repeated(&others);
+        for place in others {
+            let related = if repeated.contains(&place) {
+                None
+            } else if self.param(place, "PHONETIC").is_some() {
                 self.phonetic(place, main_language.as_deref(), &mut draft)
             } else {
                 self.translation(place, main_language.as_deref(), &mut draft)
@@ -342,6 +345,19 @@ impl Reader<'_> {
         }
         self.drafts.push(draft);
         rest
+    }
+
+    /// Lignes qui disent toutes deux la même langue : aucune n'est une traduction, car retirer
+    /// l'une donnerait sa place à l'autre.
+    fn repeated(&self, places: &[usize]) -> HashSet<usize> {
+        let mut found: HashMap<(Option<String>, bool), Vec<usize>> = HashMap::new();
+        for place in places {
+            let language = self.param(*place, "LANGUAGE").map(str::to_ascii_lowercase);
+            let spoken = language.is_none() && self.param(*place, "PHONETIC").is_some();
+            found.entry((language, spoken)).or_default().push(*place);
+        }
+        let repeated = found.into_values().filter(|places| places.len() > 1);
+        repeated.flatten().collect()
     }
 
     /// Ligne principale : sans langue, sinon dans celle de la carte, sinon la première.
@@ -384,10 +400,9 @@ impl Reader<'_> {
             return None;
         }
         let entry = self.entry(place)?;
-        if entry
-            .group()
-            .is_some_and(|group| Some(group) != draft.group.as_deref())
-        {
+        // Un groupe au nom contraire à la norme n'est pas dit.
+        let group = entry.group().filter(|group| is_token(group));
+        if group.is_some_and(|group| Some(group) != draft.group.as_deref()) {
             return None;
         }
         let mut built = element::read(draft.spec, entry, self.options.blobs)?;
@@ -507,9 +522,17 @@ impl Reader<'_> {
         let altid = self.param(main, "ALTID").map(str::to_string);
         let language = self.param(main, "LANGUAGE").map(str::to_string);
         let mut alone = true;
+        let is_family =
+            |place: usize| altid.is_some() && self.param(place, "ALTID") == altid.as_deref();
+        let family: Vec<usize> = places
+            .iter()
+            .copied()
+            .filter(|place| *place != main && is_family(*place))
+            .collect();
+        let repeated = self.repeated(&family);
         for place in places.into_iter().filter(|place| *place != main) {
-            let same_family = altid.is_some() && self.param(place, "ALTID") == altid.as_deref();
-            let related = same_family.then(|| {
+            let same_family = family.contains(&place);
+            let related = (same_family && !repeated.contains(&place)).then(|| {
                 let components = built.components.as_ref()?;
                 if self.param(place, "PHONETIC").is_some() {
                     let spoken = self.spoken(place, language.as_deref(), components, lines)?;
@@ -528,7 +551,7 @@ impl Reader<'_> {
                         .as_deref()
                         .is_some_and(|main| main.eq_ignore_ascii_case(&tag))
                     || other.object.contains_key("vCardParams")
-                    || self.entry(place)?.group().is_some()
+                    || self.entry(place)?.group().is_some_and(is_token)
                     || other.components.as_ref()?.is_empty();
                 if taken {
                     return None;
@@ -605,8 +628,11 @@ impl Reader<'_> {
         let full = text(main).filter(|full| !full.is_empty());
         let main_language = self.param(main, "LANGUAGE").map(str::to_string);
         let mut others = Vec::new();
-        for place in places.into_iter().filter(|place| *place != main) {
-            let language = self.language(place).filter(|language| {
+        let rest: Vec<usize> = places.into_iter().filter(|place| *place != main).collect();
+        let repeated = self.repeated(&rest);
+        for place in rest {
+            let language = self.language(place).filter(|_| !repeated.contains(&place));
+            let language = language.filter(|language| {
                 let main = main_language.as_deref();
                 main.is_none_or(|main| !main.eq_ignore_ascii_case(language))
             });
@@ -994,21 +1020,10 @@ impl Reader<'_> {
         if !lines.is_empty() {
             self.object.insert("vCardProps".into(), lines.into());
         }
-        // Un `FN` que Lyxal ou un autre a calculé n'est pas un nom écrit par une personne.
-        let derived = self
-            .elements
-            .get(&(NAME, String::new()))
-            .and_then(|lines| lines.roles.get(&Role::DisplayName))
-            .is_some_and(|place| is_derived(self.entries.get(*place)));
-        if derived {
-            let mut object = self.object.clone();
-            json::set(&mut object, &[NAME, "full"], &Json::Null);
-            if !display_name(&object).is_empty() {
-                if object.get(NAME) == Some(&json!({})) {
-                    object.remove(NAME);
-                }
-                self.object = object;
-            }
+        let lines = self.elements.get(&(NAME, String::new()));
+        let main = lines.and_then(|lines| lines.roles.get(&Role::DisplayName));
+        if main.is_some_and(|place| is_derived(self.entries.get(*place))) {
+            self.object = without_computed_name(&self.object).unwrap_or(self.object);
         }
         let uid_is_written = self.object.contains_key("uid");
         if !uid_is_written {
@@ -1080,6 +1095,7 @@ impl Reading {
                 .collect();
             patch.len() == found.len()
                 && json::apply_patch(&mut object, &patch, options.limits).is_ok()
+                && validate(&object, &self.lines_object, options.limits).is_ok()
         });
         if let Some(found) = applied {
             self.object = object;
@@ -1097,6 +1113,12 @@ impl Reading {
         }));
         self.broken_extensions = places;
     }
+}
+
+/// Étiquette de langue bien formée.
+pub(super) fn is_language(tag: &str) -> bool {
+    let mut bytes = tag.bytes();
+    !tag.is_empty() && bytes.all(|byte| byte.is_ascii_alphanumeric() || byte == b'-')
 }
 
 /// Prononciation d'une ligne : son rôle, puis chaque chemin et sa valeur éventuelle.

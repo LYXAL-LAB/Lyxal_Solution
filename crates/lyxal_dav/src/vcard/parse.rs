@@ -286,6 +286,7 @@ impl<'s> Reader<'s> {
     fn card(&mut self, begin: LineId) -> Result<Card, DavFormatError> {
         let dialect = self.dialect(begin)?;
         let mut entries: Vec<Entry> = Vec::new();
+        let mut has_invalid_line = false;
         let end = loop {
             let unterminated = self.malformed(MalformedReason::UnterminatedComponent, begin);
             let line = self.advance().ok_or(unterminated)?;
@@ -304,6 +305,7 @@ impl<'s> Reader<'s> {
             }
             let Some(entry) = self.entry(content, line, dialect)? else {
                 self.report(DiagnosticKind::InvalidLine, line);
+                has_invalid_line = true;
                 continue;
             };
             if entries.len() >= self.limits.max_entries_per_component {
@@ -311,6 +313,10 @@ impl<'s> Reader<'s> {
             }
             entries.push(entry);
         };
+        // Une ligne invalide que rien n'en sépare plus serait lue comme la suite d'un base64.
+        for entry in entries.iter_mut().filter(|_| has_invalid_line) {
+            entry.is_open |= Encoding::of(&entry.params) == Encoding::Base64;
+        }
         self.check(&entries, begin);
         Ok(Card {
             dialect,
