@@ -12,7 +12,13 @@ WHEN $event IN ["CREATE", "UPDATE"]
 THEN {
     LET $refusal = fn::calendar_collection_refusal($before, $after);
     IF $refusal IS NOT NONE { THROW $refusal; };
+    -- Une date sans fuseau sonne à une autre heure
+    IF $event = "UPDATE" AND $before.timezone != $after.timezone { fn::calendar_alarm_wake($after.id, false); };
 };
+
+DEFINE EVENT OVERWRITE calendar_view_reminders ON TABLE calendar_view
+WHEN $event = "UPDATE" AND $before.reminders != "on" AND $after.reminders = "on"
+THEN { fn::calendar_alarm_wake($after.collection, true); };
 
 DEFINE EVENT OVERWRITE calendar_object_guard ON TABLE calendar_object
 WHEN $event IN ["CREATE", "UPDATE", "DELETE"]

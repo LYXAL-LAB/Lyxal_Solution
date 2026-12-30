@@ -78,6 +78,11 @@ DEFINE FIELD OVERWRITE recurring ON TABLE calendar_object
     TYPE bool
     COMMENT "Objet récurrent : les occurrences sont développées à la lecture";
 
+DEFINE FIELD OVERWRITE alarm ON TABLE calendar_object
+    TYPE bool
+    DEFAULT false
+    COMMENT "Porte une alarme (VALARM) : ses rappels sont suivis par calendar_alarm";
+
 DEFINE FIELD OVERWRITE created_at ON TABLE calendar_object
     TYPE datetime
     DEFAULT time::now()

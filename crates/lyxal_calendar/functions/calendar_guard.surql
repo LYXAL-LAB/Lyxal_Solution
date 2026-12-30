@@ -28,6 +28,7 @@ DEFINE FUNCTION OVERWRITE fn::calendar_object_refusal($previous: any, $next: any
 } COMMENT "Interne : code du refus d'une écriture d'objet ($previous, $next), ou NONE : agenda actif de la même organisation, numéro suivant de l'agenda, Schedule-Tag suivant ou gardé par l'hôte seul, composant accepté, taille, nombre d'objets et volume de la personne. Un objet déjà trop gros peut encore rapetisser, et une écriture qui n'ajoute rien passe toujours";
 
 DEFINE FUNCTION OVERWRITE fn::calendar_object_apply($previous: any, $next: any) -> none {
+    fn::calendar_alarm_follow($previous, $next);
     -- L'objet quitte son agenda : supprimé, déplacé ou renommé
     IF $previous != NONE AND ($next == NONE OR $next.collection != $previous.collection OR $next.name != $previous.name) {
         LET $home = $previous.collection;
@@ -49,7 +50,7 @@ DEFINE FUNCTION OVERWRITE fn::calendar_object_apply($previous: any, $next: any) 
     IF !$same OR $previous.name != $next.name { DELETE calendar_tombstone WHERE collection = $place AND name = $arriving; };
     UPDATE $next.collection SET seq = $next.seq, object_count += IF $same { 0 } ELSE { 1 }, total_size += $next.size - IF $same { $previous.size } ELSE { 0 };
     RETURN NONE;
-} COMMENT "Interne : suites d'une écriture d'objet ($previous, $next) : numéro et compteurs de l'agenda, pierre tombale posée où il n'est plus et retirée où il arrive. Sans effet dans un agenda en cours de suppression";
+} COMMENT "Interne : suites d'une écriture d'objet ($previous, $next) : numéro et compteurs de l'agenda, pierre tombale posée où il n'est plus et retirée où il arrive ; rappels à examiner. Sans effet dans un agenda en cours de suppression";
 
 DEFINE FUNCTION OVERWRITE fn::calendar_collection_refusal($previous: any, $next: any) -> option<string> {
     IF $previous == NONE {
