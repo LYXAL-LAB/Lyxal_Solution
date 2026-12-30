@@ -806,7 +806,7 @@ Table de `lyxal_mail::jmap::error` : `MAIL_CHANGES_UNAVAILABLE`, `MAIL_CHANGES_T
 
 # Sous-lot 12d — recherche JMAP
 
-> **À valider par le CTO.** Suit les décisions J1 à J16, A-1 à A-6 et C-1 à C-9.
+> **Validé par le CTO le 2026-12-30 (délégation).** Suit les décisions J1 à J16, A-1 à A-6 et C-1 à C-9.
 
 ## D1. Objet
 
@@ -890,7 +890,7 @@ Essais sur le binaire 3.3.4 (RocksDB, 50 000 messages, 20 000 fils), machine par
 | `LIVE SELECT` | au 12h |
 | Index `COUNT` | non retenu : les compteurs des dossiers existent et suivent `\Deleted` |
 
-## D6. Décisions hors plan (**à valider par le CTO**)
+## D6. Décisions hors plan (validées par le CTO le 2026-12-30, délégation)
 
 | N° | Décision |
 | :--- | :--- |
@@ -900,6 +900,7 @@ Essais sur le binaire 3.3.4 (RocksDB, 50 000 messages, 20 000 fils), machine par
 | **D-4** | `queryState` est l'état `Email` du compte : il change à tout changement de message, `queryChanges` répond alors sans rien |
 | **D-5** | Sans index (clé applicative ou stockage chiffré absents) : `text`, `body` et les en-têtes hors enveloppe répondent `unsupportedFilter` ; les champs de l'enveloppe restent cherchés en base |
 | **D-6** | `sortAsTree` : à égalité de rang, les dossiers se rangent par nom puis identifiant |
+| **D-7** | Une propriété de filtre inconnue répond `invalidArguments`, comme au 12b, et non `unsupportedFilter` |
 
 ## D7. Essais et mesures
 
