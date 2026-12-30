@@ -649,8 +649,8 @@ et [`lyxal_contacts`](../../crates/lyxal_contacts/README.md#import-dun-fichier-v
 * **Événements manquants** (plus de 5 000 objets ou de 10 Mio, ou texte illisible) : avertissement au journal, avec
   leur nombre seulement, et mesures `feeds.cut` et `feeds.unreadable`. Débits atteints : `limited.feeds`.
 * **Relevés** du 30 décembre 2026 (`feeds::measures` : client TLS, hôte non optimisé, serveur SurrealDB 3.3.4 sur la
-  même machine, chargée ; 500 objets, 416 Kio) : fichier entier, médiane 570 ms, 95ᵉ centile 788 ms (objectif :
-  800 ms) ; `304`, médiane 12 ms, 95ᵉ centile 24 ms (objectif : 10 ms, non atteint ; à relever sur un hôte optimisé).
+  même machine, très chargée ; 500 objets, 416 Kio) : fichier entier, médiane 384 ms, 95ᵉ centile 681 ms (objectif :
+  800 ms) ; `304`, médiane 8 ms, 95ᵉ centile 16 ms (objectif : 10 ms, non atteint ; à relever sur un hôte optimisé).
 
 ### Conformité
 
