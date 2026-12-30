@@ -263,6 +263,10 @@ impl CalendarScheduleWorker {
         let refused = |reason: &str| Failure::Refused(reason.to_string(), None);
         let (text, answers) = match done.map_err(|error| refused(reason(error)))? {
             Received::Store(text, answers) => (text, answers),
+            // Les dates ont changé depuis : il n'y a plus rien à décider
+            Received::Nothing if message.method == Method::Counter.as_str() => {
+                return Err(refused("outdated"));
+            }
             Received::Nothing => return Ok((None, None)),
             Received::Proposed(instance) => {
                 let found = target.found.ok_or_else(|| refused("unknown"))?;

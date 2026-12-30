@@ -176,6 +176,44 @@ fn the_server_stays_silent_when_the_client_sends() {
     assert!(changes(ANNE, Some(&new), None).messages.is_empty());
 }
 
+/// Table du §3.2.1.2 de la RFC 6638, et cas de `implicitscheduleagent.xml` (CalDAVTester).
+#[test]
+fn the_organizer_may_take_over_or_let_go() {
+    let agent = |agent: &str| {
+        event(&format!(
+            "ORGANIZER:mailto:anne@example.org\n\
+             ATTENDEE;PARTSTAT=ACCEPTED{agent}:mailto:bruno@example.org\n{SINGLE}"
+        ))
+    };
+    let nobody = event(&format!("ORGANIZER:mailto:anne@example.org\n{SINGLE}"));
+    let (server, client, none) = (
+        agent(""),
+        agent(";SCHEDULE-AGENT=CLIENT"),
+        agent(";SCHEDULE-AGENT=NONE"),
+    );
+    for (old, new, expected) in [
+        (&nobody, &server, Some(Method::Request)),
+        (&nobody, &client, None),
+        (&server, &server, None),
+        (&server, &nobody, Some(Method::Cancel)),
+        (&server, &client, Some(Method::Cancel)),
+        (&server, &none, Some(Method::Cancel)),
+        (&client, &nobody, None),
+        (&client, &server, Some(Method::Request)),
+        (&client, &none, None),
+        (&none, &server, Some(Method::Request)),
+        (&none, &client, None),
+    ] {
+        let found = changes(ANNE, Some(old), Some(new));
+        let methods: Vec<_> = found.messages.iter().map(|one| one.method).collect();
+        assert_eq!(methods, Vec::from_iter(expected), "{old:?}\n{new:?}");
+        assert!(found
+            .messages
+            .iter()
+            .all(|one| one.first == (one.method == Method::Request)));
+    }
+}
+
 #[test]
 fn a_new_time_asks_everyone_again() {
     let old = meeting(SINGLE);

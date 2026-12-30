@@ -13,8 +13,8 @@ use jiff::Timestamp;
 use lyxal_dav::webdav::{
     BusyPage, BusyPerson, CalendarScope, Collection, ContentRead, DavFailure, DavKind, DavProperty,
     DavResource, DavStore, ExpectedState, MemberPage, NewCollection, PrincipalSearch, Privilege,
-    PropertyChange, PropertyQuery, PropertyValue, Relocation, ResourcePath, Rights, Stored,
-    SyncPage, WriteRefusal,
+    PropertyChange, PropertyQuery, PropertyValue, Proposed, Relocation, ResourcePath, Rights,
+    Stored, SyncPage, WriteRefusal,
 };
 use lyxal_dav::xml::{XmlName, XmlNamespace};
 use lyxal_dav::Address;
@@ -310,6 +310,11 @@ impl DavStore for Site {
         let store = self.service(outbox).await?.ok_or(DavFailure::Store)?;
         let page = store.busy_texts(outbox, calendar, period, after, max_bytes);
         page.await
+    }
+
+    async fn propose(&self, outbox: &ResourcePath, asked: &str) -> Result<Proposed, DavFailure> {
+        let store = self.service(outbox).await?.ok_or(DavFailure::Store)?;
+        store.propose(outbox, asked).await
     }
 
     async fn busy_availability(

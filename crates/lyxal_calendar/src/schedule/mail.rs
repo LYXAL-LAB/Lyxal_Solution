@@ -601,10 +601,19 @@ mod tests {
     #[test]
     fn a_header_is_never_more_than_a_header() {
         let long = format!("Point {}", "x".repeat(2_000));
-        for text in ["a\r\nBcc: x@y", "=?UTF-8?B?QQ==?=", "été", "a\u{0}b", "a  b", &long] {
+        for text in [
+            "a\r\nBcc: x@y",
+            "=?UTF-8?B?QQ==?=",
+            "été",
+            "a\u{0}b",
+            "a  b",
+            &long,
+        ] {
             for out in [unstructured(text), phrase(text)] {
                 assert!(out.starts_with("=?UTF-8?B?"), "{out}");
-                assert!(out.split("\r\n ").all(|word| word.len() <= 75 && word.ends_with("?=")));
+                assert!(out
+                    .split("\r\n ")
+                    .all(|word| word.len() <= 75 && word.ends_with("?=")));
             }
         }
         assert_eq!(phrase("Anne \"A\" \\"), "\"Anne \\\"A\\\" \\\\\"");
