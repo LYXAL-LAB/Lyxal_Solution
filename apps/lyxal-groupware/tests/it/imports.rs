@@ -292,6 +292,8 @@ async fn only_who_writes_there_imports_there() {
 async fn the_node_bounds_its_imports_and_stops_them() {
     let site = Site::start("imports_bounds").await;
     let jean = site.jean();
+    let paul = Person::new(&site, "imports_bounds", "paul", "alpha").await;
+    let olga = crate::imip_received::olga(&site, "imports_bounds").await;
     let path = "/api/v1/calendars/agenda/import";
     // Trop gros : refusé sans être lu
     let mut connection = Connection::open(site.https, HOST).await;
@@ -310,6 +312,18 @@ async fn the_node_bounds_its_imports_and_stops_them() {
     let running = accepted(&jean.ask("POST", path, ICS, &long).await);
     let busy = jean.ask("POST", path, ICS, &file(1)).await;
     assert_eq!(refusal(&busy), (409, "CALENDAR_IMPORT_BUSY".to_string()));
+    // Deux imports sur le nœud : le troisième attend, son fichier non lu
+    let others = accepted(&paul.ask("POST", path, ICS, &long).await);
+    let mut third = Connection::open(site.https, HOST).await;
+    let head = format!("{}{ICS}", olga.basic());
+    third.announce("POST", path, &head, long.len()).await;
+    let refused = third.reply().await;
+    assert_eq!(refused.header("retry-after"), Some("30"));
+    assert_eq!(
+        refusal(&refused),
+        (429, "GROUPWARE_DAV_RATE_LIMITED".to_string())
+    );
+    assert_eq!(metric(&site, "limited.imports"), 1);
     for _ in 0..300 {
         if status(&jean, &running).await["counts"]["created"] != 0 {
             break;
@@ -317,13 +331,16 @@ async fn the_node_bounds_its_imports_and_stops_them() {
         sleep(Duration::from_millis(100)).await;
     }
     site.started.runtime.stop_all().await.unwrap();
-    let query = |field: &str| format!("SELECT VALUE {field} FROM ONLY {running}");
-    let state: String = value(&site.client, &query("state")).await;
-    let created: i64 = value(&site.client, &query("counts.created")).await;
+    let mut created = 0;
+    for import in [&running, &others] {
+        let query = |field: &str| format!("SELECT VALUE {field} FROM ONLY {import}");
+        let state: String = value(&site.client, &query("state")).await;
+        assert_eq!(state, "interrupted");
+        created += value::<i64>(&site.client, &query("counts.created")).await;
+    }
     let kept = "RETURN array::len(SELECT * FROM calendar_object)";
-    assert_eq!(state, "interrupted");
     assert_eq!(value::<i64>(&site.client, kept).await, created);
-    assert!((1..2_001).contains(&created), "{created}");
+    assert!((1..4_002).contains(&created), "{created}");
     assert_eq!(site.started.mail.snapshot().memory.used_bytes, 0);
     site.started.mail.close();
 }

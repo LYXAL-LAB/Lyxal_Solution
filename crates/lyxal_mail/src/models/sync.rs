@@ -1,14 +1,20 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
-//! Synchronisation JMAP d'un compte (`fn::mail_account_scope`, `fn::mail_jmap_states`,
-//! `fn::mail_email_changes`, `fn::mail_thread_changes`, `fn::mail_mailbox_changes`).
+//! Lecture et synchronisation JMAP d'un compte (`fn::mail_account_scope`, `fn::mail_jmap_states`,
+//! `fn::mail_jmap_mailboxes`, `fn::mail_email_get`, `fn::mail_email_changes`,
+//! `fn::mail_thread_changes`, `fn::mail_mailbox_changes`, `fn::mail_email_query`,
+//! `fn::mail_email_query_changes`).
 
 // `Value` : nommé par le code dérivé des types aplatis (`flatten`)
 use lyxal_surreal::{SurrealValue, Value};
 
-use super::types::MailRecordId;
+use super::content::ContentLocation;
+use super::message::{MessageEnvelope, SearchNode};
+use super::search::AccountTexts;
+use super::types::{MailDatetime, MailRecordId, MailValue};
 
-/// Paramètres de `fn::mail_account_scope` et de `fn::mail_jmap_states`.
+/// Paramètres de `fn::mail_account_scope`, de `fn::mail_jmap_states` et de
+/// `fn::mail_jmap_mailboxes`.
 #[derive(Debug, Clone, Default, SurrealValue)]
 pub struct AccountScopeParams {
     /// Compte (`mail_account:<clé>` ; absent : celui de la session).
@@ -22,6 +28,10 @@ pub struct AccountScope {
     pub account: MailRecordId,
     /// Organisation du compte.
     pub tenant: MailRecordId,
+    /// Adresse principale.
+    pub name: Option<String>,
+    /// Taille d'un message au plus, en octets.
+    pub max_message_bytes: i64,
 }
 
 /// États JMAP d'un compte : numéro de modification du dernier changement de chaque type.
@@ -105,4 +115,235 @@ pub struct MailboxChanges {
     pub changes: JmapChanges,
     /// Vrai si seuls les compteurs des dossiers modifiés ont changé (`updatedProperties`).
     pub counters_only: bool,
+}
+
+/// Dossier d'un compte vu par JMAP : les messages `\Deleted` ne sont pas comptés.
+#[derive(Debug, Clone, SurrealValue)]
+pub struct JmapMailbox {
+    /// Dossier.
+    pub id: MailRecordId,
+    /// Nom, sans celui des parents.
+    pub name: String,
+    /// Chemin.
+    pub path: String,
+    /// Dossier parent.
+    pub parent: Option<MailRecordId>,
+    /// Rôle.
+    pub role: Option<String>,
+    /// Rang d'affichage.
+    pub sort_order: i64,
+    /// Messages.
+    pub visible_total: i64,
+    /// Messages à lire.
+    pub unread: i64,
+    /// Fils.
+    pub total_threads: i64,
+    /// Fils à lire.
+    pub unread_threads: i64,
+    /// Dossier suivi.
+    pub subscribed: bool,
+}
+
+/// Résultat de `fn::mail_jmap_mailboxes`.
+#[derive(Debug, Clone, SurrealValue)]
+pub struct JmapMailboxes {
+    /// Dossiers, par chemin.
+    pub mailboxes: Vec<JmapMailbox>,
+    /// État (`Mailbox`), lu avec eux.
+    pub state: i64,
+}
+
+/// Ce que `fn::mail_email_get` lit en plus des propriétés courtes.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, SurrealValue)]
+#[surreal(untagged, rename_all = "snake_case")]
+pub enum EmailPart {
+    /// Enveloppe.
+    Envelope,
+    /// Structure MIME.
+    Structure,
+    /// Fichier chiffré à lire.
+    Content,
+}
+
+/// Paramètres de `fn::mail_email_get`.
+#[derive(Debug, Clone, Default, SurrealValue)]
+pub struct EmailGetParams {
+    /// Compte (`mail_account:<clé>` ; absent : celui de la session).
+    pub account: Option<String>,
+    /// Messages (`email_id`), 500 au plus, sans doublon ; absent : tous.
+    pub ids: Option<Vec<String>>,
+    /// Lectures en plus.
+    pub parts: Vec<EmailPart>,
+}
+
+/// Message rendu par `fn::mail_email_get`.
+#[derive(Debug, Clone, SurrealValue)]
+pub struct EmailRow {
+    /// Identifiant JMAP.
+    pub email_id: String,
+    /// Fil.
+    pub thread: String,
+    /// Dossier.
+    pub mailbox: MailRecordId,
+    /// Contenu : ne change jamais.
+    pub content: MailRecordId,
+    /// Taille en clair, en octets.
+    pub size: i64,
+    /// Date de réception.
+    pub received_at: MailDatetime,
+    /// Date de l'en-tête `Date`.
+    pub sent_at: Option<MailDatetime>,
+    /// Décalage horaire de l'en-tête `Date`, en minutes.
+    pub sent_offset: Option<i64>,
+    /// Pièce jointe.
+    pub has_attachment: bool,
+    /// `\Seen`.
+    pub seen: bool,
+    /// `\Flagged`.
+    pub flagged: bool,
+    /// `\Answered`.
+    pub answered: bool,
+    /// `\Draft`.
+    pub draft: bool,
+    /// Mots-clés, en minuscules.
+    pub keywords: Vec<String>,
+    /// Enveloppe, si [`EmailPart::Envelope`] est demandé.
+    pub envelope: Option<MessageEnvelope>,
+    /// Structure MIME, si [`EmailPart::Structure`] est demandé.
+    pub structure: Option<MailValue>,
+    /// Fichier, si [`EmailPart::Content`] est demandé et que le contenu est stocké.
+    pub file: Option<ContentLocation>,
+}
+
+/// Résultat de `fn::mail_email_get`.
+#[derive(Debug, Clone, SurrealValue)]
+pub struct EmailRows {
+    /// Messages, dans l'ordre demandé.
+    pub emails: Vec<EmailRow>,
+    /// Inconnus, `\Deleted` ou d'un autre compte, sans distinction.
+    pub missing: Vec<String>,
+    /// Vrai, sans aucun message : le compte en a plus de 500 et aucun n'est nommé.
+    pub more: bool,
+    /// État (`Email`), lu avec eux.
+    pub state: i64,
+}
+
+/// Paramètres de `fn::mail_email_query`. Construits par
+/// [`AccountGrant::query`](crate::AccountGrant::query).
+#[derive(Debug, Clone, Default, SurrealValue)]
+pub struct EmailQueryParams {
+    /// Compte (`mail_account:<clé>` ; absent : celui de la session).
+    pub account: Option<String>,
+    /// Programme de critères (absent : tous les messages).
+    pub criteria: Option<Vec<SearchNode>>,
+    /// Fenêtre prise dans ce dossier seulement (`mail_mailbox:<clé>`).
+    pub mailbox: Option<String>,
+    /// Suite d'une fenêtre : son `next`.
+    pub after: Option<String>,
+    /// Messages évalués au lieu d'une fenêtre : 1 000 clés de `mail_message` au plus.
+    pub messages: Option<Vec<String>>,
+    /// Ensembles des feuilles [`SearchNode::Text`] (exigés avec elles).
+    pub texts: Option<AccountTexts>,
+    /// Fiches parcourues au plus (500 par défaut, 5 000 au plus).
+    pub limit: Option<i64>,
+    /// Rendre les clés de tri.
+    pub keys: bool,
+}
+
+/// Clés de tri d'un message.
+#[derive(Clone, SurrealValue)]
+pub struct EmailSortKeys {
+    /// Date de l'en-tête, à défaut celle de réception.
+    pub sent_at: MailDatetime,
+    /// Taille en clair, en octets.
+    pub size: i64,
+    /// Nom ou adresse du premier expéditeur, en minuscules.
+    pub from: String,
+    /// Nom ou adresse du premier destinataire, en minuscules.
+    pub to: String,
+    /// Sujet de base.
+    pub subject: String,
+    /// `\Seen`.
+    pub seen: bool,
+    /// `\Answered`.
+    pub answered: bool,
+    /// `\Flagged`.
+    pub flagged: bool,
+    /// `\Draft`.
+    pub draft: bool,
+    /// Mots-clés, en minuscules.
+    pub keywords: Vec<String>,
+}
+
+impl std::fmt::Debug for EmailSortKeys {
+    /// Sans adresse ni sujet.
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("EmailSortKeys").finish_non_exhaustive()
+    }
+}
+
+/// Message d'une fenêtre de `fn::mail_email_query`.
+#[derive(Debug, Clone, SurrealValue)]
+pub struct FoundEmail {
+    /// Clé de sa fiche `mail_message`.
+    pub uid: String,
+    /// Identifiant JMAP.
+    pub id: String,
+    /// Fil.
+    pub thread: String,
+    /// Date de réception.
+    pub received_at: MailDatetime,
+    /// Clés de tri, si elles sont demandées.
+    pub keys: Option<EmailSortKeys>,
+}
+
+/// Résultat de `fn::mail_email_query`.
+#[derive(Debug, Clone, SurrealValue)]
+pub struct EmailQueryPage {
+    /// Messages visibles de la fenêtre, du plus récent au plus ancien ; seuls ceux de `matched`
+    /// satisfont les critères.
+    pub rows: Vec<FoundEmail>,
+    /// Clés de fiche qui satisfont les critères ; absent : toutes.
+    pub matched: Option<Vec<String>>,
+    /// Parmi elles, celles dont le texte reste à vérifier dans le message.
+    pub unindexed: Vec<String>,
+    /// `after` de la fenêtre suivante ; absent : plus rien.
+    pub next: Option<String>,
+    /// État (`Email`), lu avec la fenêtre.
+    pub state: i64,
+}
+
+/// Paramètres de `fn::mail_email_query_changes`.
+#[derive(Debug, Clone, SurrealValue)]
+pub struct EmailQueryChangesParams {
+    /// Compte (`mail_account:<clé>` ; absent : celui de la session).
+    pub account: Option<String>,
+    /// État (`Email`) de la requête d'origine.
+    pub since: i64,
+    /// Dossier de la requête (`mail_mailbox:<clé>` ; absent : tout le compte).
+    pub mailbox: Option<String>,
+    /// Changements au plus.
+    pub max_changes: Option<i64>,
+}
+
+/// Message apparu dans les résultats d'une requête, et son rang par réception décroissante.
+#[derive(Debug, Clone, PartialEq, Eq, SurrealValue)]
+pub struct RankedEmail {
+    /// Identifiant JMAP.
+    pub id: String,
+    /// Rang, à partir de zéro.
+    pub rank: i64,
+}
+
+/// Résultat de `fn::mail_email_query_changes`.
+#[derive(Debug, Clone, PartialEq, Eq, SurrealValue)]
+pub struct EmailQueryChanges {
+    /// À retirer d'abord.
+    pub removed: Vec<String>,
+    /// À placer ensuite, par rang croissant.
+    pub added: Vec<RankedEmail>,
+    /// Nombre de résultats.
+    pub total: i64,
+    /// État courant.
+    pub state: i64,
 }

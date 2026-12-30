@@ -544,28 +544,32 @@ DEFINE FUNCTION OVERWRITE fn::mail_message_expunge($params: object) {
 -- ----------------------------------------------------------------------------
 
 DEFINE FUNCTION OVERWRITE fn::mail_thread_get($params: object) {
-    LET $report = fn::validation_object_execute($params, {
-        fields: {
-            thread: { pipeline: [{ rule: "uuid_v7", options: { allow_string: true } }], required: true },
-            account: { pipeline: [{ rule: "record", options: { expected_table: "mail_account" } }] },
-            language: { pipeline: [{ rule: "language_code", options: { allow_alpha3: false } }], default: "fr" }
-        },
-        unknown_keys: "reject"
-    }, 20);
+    LET $report = fn::validation_fields_execute($params, {
+        account: { checks: [|$v: any| fn::validation_record($v, "mail_account")] },
+        threads: { checks: [|$v: any| fn::validation_array_of_strings($v, true, 1, 255), |$v: any| fn::validation_array_length($v, 0, 500), |$v: any| fn::validation_array_unique($v)] },
+        max_emails: { checks: [|$v: any| fn::validation_integer($v, 1, 1000000)], default: 10000 },
+        language: { checks: [|$v: any| fn::validation_language_code($v, false, NONE)], default: "fr" }
+    }, "reject");
     IF !$report.valid {
         RETURN fn::error_result("MAIL_INVALID_PARAMETERS", IF type::is_string($params.language) { $params.language } ELSE { NONE }, { fields: $report.by_field });
     };
     LET $p = $report.value;
-    LET $target = fn::mail_session_account($p.account);
-    LET $account = IF $target IS NONE { NONE } ELSE { (SELECT id, tenant FROM ONLY $target) };
-    IF $account == NONE { RETURN fn::error_result("MAIL_ACCOUNT_NOT_FOUND", $p.language, {}); };
-    -- Contrôle complet une fois par appel (min_aal compris) : le compte peut être lisible par la
-    -- gestion du domaine, les messages ne passent que la règle allégée
-    IF !fn::mail_can({ action: "mailbox", tenant: $account.tenant, account: $account.id }) { RETURN fn::error_result("MAIL_PERMISSION_DENIED", $p.language, {}); };
-    LET $messages = (SELECT VALUE id FROM mail_message WHERE account = $account.id AND thread = <string> $p.thread ORDER BY received_at, id);
-    IF array::len($messages) = 0 { RETURN fn::error_result("MAIL_MESSAGE_NOT_FOUND", $p.language, {}); };
-    RETURN fn::result_ok({ messages: $messages });
-} COMMENT "Messages d'un fil ({ thread, account (absent : celui de la session) }), par date de réception puis identifiant ; { messages } ; MAIL_MESSAGE_NOT_FOUND si le fil n'a aucun message visible. Droit : titulaire du compte";
+    LET $loaded = fn::mail_changes_account($p.account);
+    IF $loaded.code IS NOT NONE { RETURN fn::error_result($loaded.code, $p.language, {}); };
+    LET $account = $loaded.account.id;
+    LET $state = $loaded.account.states.thread;
+    LET $ids = $p.threads ?? (SELECT VALUE thread FROM mail_thread WHERE account = $account AND array::len(boxes) > 0 LIMIT 501);
+    IF array::len($ids) > 500 { RETURN fn::result_ok({ threads: [], missing: [], more: true, total: 0, state: $state }); };
+    -- Compté d'abord dans les fiches des fils : rien n'est lu au-delà de la borne
+    LET $keys = array::map($ids, |$id| fn::mail_thread_key($account, $id));
+    LET $total = math::sum((SELECT VALUE math::sum(boxes.total) FROM $keys));
+    IF $total > $p.max_emails { RETURN fn::result_ok({ threads: [], missing: [], more: true, total: $total, state: $state }); };
+    LET $threads = array::filter(array::map($ids, |$id| {
+        id: $id,
+        emails: (SELECT email_id, received_at FROM mail_message WHERE account = $account AND thread = $id AND visible_modseq IS NOT NONE ORDER BY received_at, email_id).email_id
+    }), |$t| array::len($t.emails) > 0);
+    RETURN fn::result_ok({ threads: $threads, missing: array::complement($ids, $threads.id), more: false, total: $total, state: $state });
+} COMMENT "Thread/get (RFC 8621 §3) : fils d'un compte ({ account (absent : celui de la session), threads (500 au plus, sans doublon ; absent : tous), max_emails (messages rendus au plus, tous fils ensemble, 10 000 par défaut) }) : { threads : [{ id, emails (email_id des messages visibles par JMAP, \\Deleted exclus, par date de réception puis identifiant) }], missing (inconnus, vides ou d'un autre compte, sans distinction), more (vrai, sans aucun fil : le compte en a plus de 500 et threads est absent, ou leurs messages dépassent max_emails), total (messages des fils ; 0 si le compte a trop de fils), state (à passer à fn::mail_thread_changes) }. Droit : titulaire du compte, compte de service";
 
 -- ----------------------------------------------------------------------------
 -- Règles d'entrée et lecture de lots (internes)

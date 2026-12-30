@@ -36,6 +36,7 @@ mod words;
 
 pub use attachments::{AttachmentCounts, AttachmentLimits};
 pub use language::Language;
+pub(crate) use words::is_cjk;
 pub use words::{normalize, words, Word, MAX_WORD_CHARS};
 
 use std::collections::BTreeSet;
@@ -506,8 +507,10 @@ impl Criterion {
                     Field::Header,
                     format!("{}:{}", name.to_ascii_lowercase(), word.normalized),
                 )],
-                CriterionKind::Body => stemmed(&[Field::Body, Field::Attachment], word, languages),
-                CriterionKind::Text => stemmed(&[Field::Any], word, languages),
+                CriterionKind::Body => {
+                    in_fields(&[Field::Body, Field::Attachment], word, languages)
+                }
+                CriterionKind::Text => in_fields(&[Field::Any], word, languages),
             };
             if !groups.contains(&group) {
                 groups.push(group);
@@ -519,14 +522,28 @@ impl Criterion {
         Some(Self { groups })
     }
 
+    /// Exige aussi `other` ; faux, sans rien changer, au-delà de [`MAX_GROUPS`].
+    pub fn and(&mut self, other: Self) -> bool {
+        let new: Vec<Vec<Term>> = other
+            .groups
+            .into_iter()
+            .filter(|group| !self.groups.contains(group))
+            .collect();
+        let fits = self.groups.len() + new.len() <= MAX_GROUPS;
+        if fits {
+            self.groups.extend(new);
+        }
+        fits
+    }
+
     /// Groupes (conjonction), chacun une disjonction de termes.
     pub fn groups(&self) -> &[Vec<Term>] {
         &self.groups
     }
 }
 
-/// Forme et racines d'un mot dans chacun des champs, sans doublon ni dépassement.
-fn stemmed(fields: &[Field], word: &Word, languages: &[Language]) -> Vec<Term> {
+/// Forme et racines d'un mot, sans doublon.
+pub(crate) fn stemmed(word: &Word, languages: &[Language]) -> Vec<String> {
     let mut texts = vec![word.normalized.clone()];
     if !word.cjk {
         for language in languages.iter().take(MAX_QUERY_LANGUAGES) {
@@ -538,6 +555,12 @@ fn stemmed(fields: &[Field], word: &Word, languages: &[Language]) -> Vec<Term> {
             }
         }
     }
+    texts
+}
+
+/// Forme et racines d'un mot dans chacun des champs, sans dépassement.
+fn in_fields(fields: &[Field], word: &Word, languages: &[Language]) -> Vec<Term> {
+    let texts = stemmed(word, languages);
     let mut group = Vec::new();
     for field in fields {
         for text in &texts {

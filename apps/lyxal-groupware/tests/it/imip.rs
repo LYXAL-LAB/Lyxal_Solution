@@ -380,7 +380,7 @@ impl Person {
     }
 
     pub(crate) async fn ask(&self, method: &str, path: &str, headers: &str, body: &str) -> Reply {
-        let headers = format!("{}{headers}", basic(&self.login, &self.password));
+        let headers = format!("{}{headers}", self.basic());
         let mut connection = Connection::open(self.https, HOST).await;
         connection.send(method, path, &headers, body).await;
         connection.reply().await
@@ -437,6 +437,11 @@ impl Person {
         let path = self.agenda.replace("agenda/", "outbox/");
         let headers = "Content-Type: text/calendar\r\n";
         self.ask("POST", &path, headers, text).await
+    }
+
+    /// En-tête de connexion.
+    pub(crate) fn basic(&self) -> String {
+        basic(&self.login, &self.password)
     }
 }
 

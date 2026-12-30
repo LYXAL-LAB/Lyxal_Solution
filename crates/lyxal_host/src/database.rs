@@ -1,20 +1,67 @@
-//! Connexion de l'hôte à SurrealDB : pool de connexions de `lyxal_surreal` sous la session
-//! système, chaque connexion sondée (`SurrealPool::probe`), refus d'une base qui accepte les
-//! connexions anonymes.
+//! Connexions de l'hôte à SurrealDB : pool de connexions de `lyxal_surreal` sous la session
+//! système, chaque connexion sondée (`SurrealPool::probe`), et connexion sans compte des
+//! sessions de personne ([`PersonSessions`]), qui refuse une base ouverte aux invités.
 
+use crate::persons::PersonSessions;
 use crate::{config::DatabaseConfig, HostError};
 use lyxal_surreal::{is_embedded_endpoint, RootCredentials, SurrealConnectOptions, SurrealPool};
+use std::ops::Deref;
 use std::time::Duration;
+use surrealdb::engine::any::Any;
+use surrealdb::Surreal;
 
-/// Session système de l'hôte sur la base : `[database] connections` connexions ouvertes sous
-/// les mêmes identifiants (une seule pour une base embarquée). Les stores de la session système
-/// reçoivent le pool ; ce qui tient à une connexion (session d'un utilisateur, requête `LIVE`,
-/// installation, moteur du runtime) prend sa connexion fixe (`SurrealPool::fixed`).
-pub type Database = SurrealPool;
+/// Connexions de l'hôte. Se lit comme le pool de sa **session système** : `[database]
+/// connections` connexions ouvertes sous les mêmes identifiants (une seule pour une base
+/// embarquée). Les stores de la session système reçoivent le pool ; ce qui tient à une connexion
+/// (requête `LIVE`, installation, moteur du runtime) prend sa connexion fixe
+/// (`SurrealPool::fixed`). La session d'une personne vient de [`Database::persons`], jamais du
+/// pool.
+#[derive(Clone, Debug)]
+pub struct Database {
+    system: SurrealPool,
+    persons: PersonSessions,
+}
+
+impl Database {
+    #[cfg(test)]
+    pub(crate) fn of(system: SurrealPool, persons: PersonSessions) -> Self {
+        Self { system, persons }
+    }
+
+    /// Sessions des personnes.
+    pub fn persons(&self) -> &PersonSessions {
+        &self.persons
+    }
+}
+
+impl Deref for Database {
+    type Target = SurrealPool;
+
+    fn deref(&self) -> &SurrealPool {
+        &self.system
+    }
+}
+
+impl From<Database> for SurrealPool {
+    fn from(database: Database) -> Self {
+        database.system
+    }
+}
+
+/// Client unique d'une base **embarquée** (essais). Une base distante s'ouvre par
+/// [`connect_database`], qui donne aux personnes leur propre connexion.
+impl From<Surreal<Any>> for Database {
+    fn from(client: Surreal<Any>) -> Self {
+        Self {
+            persons: PersonSessions::embedded(client.clone()),
+            system: client.into(),
+        }
+    }
+}
 
 /// Ouvre les connexions de la session système par `lyxal_surreal` (schémas d'URL, identifiants
-/// Root, délai, namespace et base), puis vérifie que chacune répond à la sonde : une connexion
-/// muette au démarrage arrête l'hôte.
+/// Root, délai, namespace et base), vérifie que chacune répond à la sonde (une connexion muette
+/// au démarrage arrête l'hôte), puis ouvre la connexion sans compte des personnes.
 pub async fn connect_database(config: &DatabaseConfig) -> Result<Database, HostError> {
     let credentials = match (&config.username, &config.password) {
         (Some(username), Some(password)) => Some(RootCredentials::new(
@@ -24,7 +71,7 @@ pub async fn connect_database(config: &DatabaseConfig) -> Result<Database, HostE
         _ => None,
     };
     let within = Duration::from_secs(config.connect_timeout_seconds);
-    let database = SurrealPool::connect(
+    let system = SurrealPool::connect(
         &SurrealConnectOptions {
             endpoint: config.endpoint.clone(),
             credentials,
@@ -39,7 +86,7 @@ pub async fn connect_database(config: &DatabaseConfig) -> Result<Database, HostE
         message: error.to_string(),
     })?;
 
-    let state = database.probe(within).await;
+    let state = system.probe(within).await;
     if !state.complete() {
         return Err(HostError::Database {
             message: format!(
@@ -50,48 +97,10 @@ pub async fn connect_database(config: &DatabaseConfig) -> Result<Database, HostE
             ),
         });
     }
-    refuse_anonymous_access(config).await?;
-    Ok(database)
-}
-
-/// Une base distante qui accepte les connexions anonymes (`surreal start --allow-guests`) est
-/// refusée : SurrealDB n'y distingue pas un invité de la session système de l'hôte (`$session`
-/// et `$auth` identiques), et `lyxal_auth` accorderait à l'invité tous les droits. Une base
-/// embarquée (`mem://`) n'a pas de connexion externe.
-pub async fn refuse_anonymous_access(config: &DatabaseConfig) -> Result<(), HostError> {
-    let endpoint = config.endpoint.trim();
-    if is_embedded_endpoint(endpoint) {
-        return Ok(());
-    }
-    let attempt = async {
-        let anonymous = surrealdb::engine::any::connect(endpoint).await?;
-        anonymous
-            .use_ns(config.namespace.as_str())
-            .use_db(config.database.as_str())
-            .await?;
-        let mut response = anonymous.query("RETURN 1;").await?;
-        response.take::<Option<i64>>(0)
+    let persons = if is_embedded_endpoint(&config.endpoint) {
+        PersonSessions::embedded(system.fixed().clone())
+    } else {
+        PersonSessions::connect(config).await?
     };
-    match tokio::time::timeout(Duration::from_secs(config.connect_timeout_seconds), attempt).await {
-        // Requête exécutée sans identifiants : accès anonyme ouvert
-        Ok(Ok(_)) => Err(HostError::Configuration {
-            message: "SurrealDB accepte les connexions anonymes (--allow-guests) : interdit, \
-                      un invité y aurait les droits de la session système"
-                .into(),
-        }),
-        // Refus d'autorisation explicite (attendu) : accès anonyme fermé
-        Ok(Err(error)) if error.is_not_allowed() => Ok(()),
-        // Autre échec (réseau, coupure, erreur inattendue) : rien n'est prouvé, on ne démarre pas
-        Ok(Err(error)) => Err(HostError::Configuration {
-            message: format!(
-                "impossible de vérifier que SurrealDB refuse les connexions anonymes : {error}"
-            ),
-        }),
-        // Vérification impossible : on ne démarre pas sans savoir
-        Err(_) => Err(HostError::Configuration {
-            message: "impossible de vérifier que SurrealDB refuse les connexions anonymes \
-                      (délai dépassé)"
-                .into(),
-        }),
-    }
+    Ok(Database { system, persons })
 }

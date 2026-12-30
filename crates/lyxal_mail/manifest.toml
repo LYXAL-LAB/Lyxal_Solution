@@ -17,7 +17,8 @@
 # arc_trusted_sealers, raison de dérogation des comptes DMARC, transferts préparés par le worker).
 # Sous-lot 11b : socle SurrealQL de l'anti-spam (modèle par organisation, échantillons appris par les
 # gestes et les réponses, réputation, listes d'expéditeurs, quarantaine, réglages, verdict rangé). Sous-lot 11d : modèle ouvert
-# par les nœuds qui jugent, pages d'échantillons et réentraînements dus de l'entraîneur.
+# par les nœuds qui jugent, pages d'échantillons et réentraînements dus de l'entraîneur. Sous-lot 12c :
+# lectures de JMAP (dossiers, messages et fils avec leur état) et découverte _jmap._tcp.
 manifest_version = 1
 id = "lyxal_mail"
 name = "Lyxal Mail"
@@ -108,6 +109,7 @@ functions = [
     "functions/mail_message.surql",
     "functions/mail_jmap.surql",
     "functions/mail_search.surql",
+    "functions/mail_query.surql",
     "functions/mail_search_index.surql",
     "functions/mail_content.surql",
     "functions/mail_sieve.surql",
@@ -134,6 +136,7 @@ error_definitions = [
     "error/adresses/error_adresses.surql",
     "error/dossiers/error_dossiers.surql",
     "error/messages/error_messages.surql",
+    "error/jmap/error_jmap.surql",
     "error/contenus/error_contenus.surql",
     "error/quotas/error_quotas.surql",
     "error/reception/error_reception.surql",

@@ -10,9 +10,11 @@
 //! avec le mot de passe que garde un navigateur.
 
 use super::error::DavError;
-use super::metrics::{DavMetrics, Record, Route};
-use super::{body, finish, DavService, DavSite, Link};
+use super::{finish, DavService, DavSite};
 use crate::error::{GroupwareErrorInfo, API_FORBIDDEN, API_MEDIA_TYPE, API_NOT_FOUND, API_TIMEOUT};
+use crate::web::body::{self, BodyError};
+use crate::web::metrics::{Record, WebMetrics};
+use crate::web::Link;
 use async_trait::async_trait;
 use axum::extract::Request;
 use axum::http::{header, HeaderValue, Method, StatusCode, Uri};
@@ -20,7 +22,7 @@ use axum::response::{IntoResponse, Response};
 use axum::Json;
 use lyxal_dav::webdav::ResourcePath;
 use lyxal_error::{LyxalCallError, LyxalError};
-use lyxal_mail::net::MemoryReservation;
+use lyxal_mail::net::{MemoryClass, MemoryReservation};
 use lyxal_runtime::worker::{
     LyxalWorker, RestartPolicy, WorkerContext, WorkerCriticality, WorkerDescriptor, WorkerId,
     WorkerRestartBackoff,
@@ -44,7 +46,7 @@ const RETRY_BUSY: Duration = Duration::from_secs(30);
 /// Délai de lecture d'un fichier entier.
 const FILE_TIMEOUT: Duration = Duration::from_secs(120);
 /// Mémoire de travail : un lot lu, chiffré et envoyé à la base.
-const WORK_BYTES: u64 = 32 * 1024 * 1024;
+const WORK_BYTES: usize = 32 * 1024 * 1024;
 /// Un lot en cours finit avant l'arrêt du nœud.
 const DRAIN: Duration = Duration::from_secs(30);
 
@@ -194,7 +196,12 @@ impl DavSite {
         link: &Link,
         record: &mut Record,
     ) -> Result<Response, Refusal> {
-        let (mut session, _guard) = self.admit(request.headers(), link).await?;
+        let (mut session, _guard) = self
+            .door
+            .admit(request.headers(), link)
+            .await
+            .map_err(DavError::from)?;
+        let refused = |refusal| DavError::from(self.door.refused(refusal, link));
         let path = ResourcePath::parse(request.uri().path()).map_err(|_| DavError::NotFound)?;
         let segments: Vec<&str> = path.segments().collect();
         let issued = session.session();
@@ -205,18 +212,18 @@ impl DavSite {
         let mut services = self.services.iter().filter(allowed);
         match (request.method(), segments.as_slice()) {
             (&Method::GET, [_, _, "imports", import]) => {
-                record.route = Route::ImportStatus;
+                record.route = "import_status";
                 let table = import.split_once(':').map_or("", |(table, _)| table);
                 let importer = services
                     .filter_map(|service| service.import.as_ref())
                     .find(|importer| importer.table() == table)
                     .ok_or(DavError::NotFound)?;
-                let user = session.client().await.map_err(|_| DavError::Unavailable)?;
+                let user = session.client().await.map_err(refused)?;
                 let seen = importer.status(user, import.to_string()).await?;
                 Ok(answered(StatusCode::OK, seen))
             }
             (&Method::POST, [_, _, segment, collection, "import"]) => {
-                record.route = Route::Import;
+                record.route = "import";
                 let importer = services
                     .find(|service| service.segment == *segment)
                     .and_then(|service| service.import.clone())
@@ -237,17 +244,15 @@ impl DavSite {
                     self.metrics.count("limited.imports", 1);
                     DavError::RateLimited(RETRY_BUSY)
                 })?;
-                let user = session.client().await.map_err(|_| DavError::Unavailable)?;
+                let user = session.client().await.map_err(refused)?;
                 if !pending.writable(user).await? {
                     return Err(Refusal::Forbidden);
                 }
-                let max = importer.max_bytes();
-                let received = body::file(request, max, WORK_BYTES, FILE_TIMEOUT, &self.budget);
-                let received = received.await;
-                if matches!(received, Err(DavError::Unavailable)) {
+                let received = self.receive_file(request, importer.max_bytes()).await;
+                if received.as_ref().err() == Some(&BodyError::Memory) {
                     self.metrics.count("limited.memory", 1);
                 }
-                let (file, memory) = received?;
+                let (file, memory) = received.map_err(DavError::from)?;
                 record.received = file.len() as u64;
                 if file.is_empty() {
                     return Err(DavError::BadRequest.into());
@@ -266,6 +271,23 @@ impl DavSite {
             }
             _ => Err(DavError::NotFound.into()),
         }
+    }
+
+    /// Lit un fichier. La mémoire de travail est prise d'abord : sans longueur annoncée, elle
+    /// manquerait sinon après la lecture.
+    async fn receive_file(
+        &self,
+        request: Request,
+        max: usize,
+    ) -> Result<(Vec<u8>, MemoryReservation), BodyError> {
+        let limit = self.budget.limit();
+        let mut memory = self.budget.reservation(MemoryClass::Read, limit);
+        if !memory.reserve_to(WORK_BYTES as u64) {
+            return Err(BodyError::Memory);
+        }
+        let needed = |length: usize| WORK_BYTES + length;
+        let file = body::receive(request, max, FILE_TIMEOUT, needed, &mut memory).await?;
+        Ok((file, memory))
     }
 
     /// Worker des imports ; `None` si aucun service n'en a.
@@ -314,7 +336,7 @@ fn has_type(request: &Request, accepted: &[&str]) -> bool {
 pub(crate) struct ImportWorker {
     descriptor: WorkerDescriptor,
     receiver: Arc<Mutex<mpsc::Receiver<Accepted>>>,
-    metrics: Arc<DavMetrics>,
+    metrics: Arc<WebMetrics>,
 }
 
 #[async_trait]
@@ -357,7 +379,7 @@ fn ended(done: Result<(), tokio::task::JoinError>) {
     }
 }
 
-async fn run(accepted: Accepted, metrics: Arc<DavMetrics>, stop: CancellationToken) {
+async fn run(accepted: Accepted, metrics: Arc<WebMetrics>, stop: CancellationToken) {
     let Accepted {
         import,
         file,

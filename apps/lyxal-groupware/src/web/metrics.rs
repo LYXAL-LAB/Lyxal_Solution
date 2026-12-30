@@ -1,53 +1,13 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
-//! Mesures et journal des requêtes DAV : méthode, **modèle** de route, statut, durée et tailles.
+//! Mesures et journal des requêtes d'un site : méthode, **modèle** de route, statut, durée et tailles.
 //! Jamais l'adresse, le nom, l'identifiant ni l'adresse IP.
 
-use crate::error::DAV_UNAVAILABLE;
+use super::body::Cut;
 use axum::http::Method;
-use lyxal_dav::webdav::DavFailure;
 use std::collections::BTreeMap;
 use std::sync::{Arc, Mutex, PoisonError};
 use std::time::Instant;
-
-/// Modèle de l'adresse demandée.
-#[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]
-pub(super) enum Route {
-    /// `/.well-known/caldav` et `/.well-known/carddav`.
-    WellKnown,
-    /// `/dav/`.
-    Root,
-    /// Personne.
-    Principal,
-    /// Dossier personnel d'un service.
-    Home,
-    /// Agenda ou carnet.
-    Collection,
-    /// Ce qu'il contient.
-    Object,
-    /// Fichier remis à importer.
-    Import,
-    /// Suivi d'un import.
-    ImportStatus,
-    /// Toute autre adresse, ou requête refusée avant de la lire.
-    Other,
-}
-
-impl Route {
-    fn as_str(self) -> &'static str {
-        match self {
-            Self::WellKnown => "well_known",
-            Self::Root => "root",
-            Self::Principal => "principal",
-            Self::Home => "home",
-            Self::Collection => "collection",
-            Self::Object => "object",
-            Self::Import => "import",
-            Self::ImportStatus => "import_status",
-            Self::Other => "other",
-        }
-    }
-}
 
 /// Nom d'une méthode connue ; toute autre est `OTHER` (nombre de mesures borné).
 fn method_name(method: &Method) -> &'static str {
@@ -84,28 +44,46 @@ struct Requests {
 #[derive(Default)]
 struct Counters {
     /// Par méthode, route et statut ; statut `0` : client parti avant la réponse.
-    requests: BTreeMap<(&'static str, Route, u16), Requests>,
+    requests: BTreeMap<(&'static str, &'static str, u16), Requests>,
     /// Connexions par issue, limites atteintes, octets.
     events: BTreeMap<&'static str, u64>,
 }
 
-/// Mesures DAV du nœud.
-#[derive(Default)]
-pub(super) struct DavMetrics(Mutex<Counters>);
+/// Mesures d'un site du nœud.
+pub(crate) struct WebMetrics {
+    /// Nom du site au journal.
+    site: &'static str,
+    /// Code d'une réponse coupée.
+    unavailable: &'static str,
+    counters: Mutex<Counters>,
+}
 
-impl DavMetrics {
-    pub(super) fn count(&self, event: &'static str, n: u64) {
-        let mut counters = self.0.lock().unwrap_or_else(PoisonError::into_inner);
+impl WebMetrics {
+    /// Mesures du site `site`, dont une panne porte le code `unavailable`.
+    pub(crate) fn new(site: &'static str, unavailable: &'static str) -> Self {
+        Self {
+            site,
+            unavailable,
+            counters: Mutex::default(),
+        }
+    }
+
+    fn lock(&self) -> std::sync::MutexGuard<'_, Counters> {
+        self.counters.lock().unwrap_or_else(PoisonError::into_inner)
+    }
+
+    pub(crate) fn count(&self, event: &'static str, n: u64) {
+        let mut counters = self.lock();
         *counters.events.entry(event).or_default() += n;
     }
 
-    pub(super) fn snapshot(&self) -> BTreeMap<String, u64> {
-        let counters = self.0.lock().unwrap_or_else(PoisonError::into_inner);
+    pub(crate) fn snapshot(&self) -> BTreeMap<String, u64> {
+        let counters = self.lock();
         let requests = counters
             .requests
             .iter()
             .flat_map(|((method, route, status), requests)| {
-                let name = format!("requests.{method}.{}.{status}", route.as_str());
+                let name = format!("requests.{method}.{route}.{status}");
                 [
                     (format!("{name}.micros"), requests.micros),
                     (name, requests.count),
@@ -120,27 +98,28 @@ impl DavMetrics {
 }
 
 /// Une requête, comptée et écrite au journal à la fin de sa réponse, quelle qu'en soit l'issue.
-pub(super) struct Record {
-    metrics: Arc<DavMetrics>,
+pub(crate) struct Record {
+    metrics: Arc<WebMetrics>,
     method: &'static str,
     started: Instant,
-    pub(super) route: Route,
+    /// Modèle de l'adresse demandée, jamais l'adresse.
+    pub(crate) route: &'static str,
     /// `0` tant qu'aucune réponse n'est choisie.
-    pub(super) status: u16,
-    pub(super) code: Option<&'static str>,
-    pub(super) received: u64,
-    pub(super) sent: u64,
+    pub(crate) status: u16,
+    pub(crate) code: Option<&'static str>,
+    pub(crate) received: u64,
+    pub(crate) sent: u64,
     /// Réponse coupée avant la fin.
-    pub(super) interrupted: bool,
+    pub(crate) interrupted: bool,
 }
 
 impl Record {
-    pub(super) fn new(metrics: Arc<DavMetrics>, method: &Method) -> Self {
+    pub(crate) fn new(metrics: Arc<WebMetrics>, method: &Method) -> Self {
         Self {
             metrics,
             method: method_name(method),
             started: Instant::now(),
-            route: Route::Other,
+            route: "other",
             status: 0,
             code: None,
             received: 0,
@@ -150,9 +129,9 @@ impl Record {
     }
 
     /// Réponse coupée par cet échec.
-    pub(super) fn fail(&mut self, failure: DavFailure) {
-        self.code = Some(DAV_UNAVAILABLE.code);
-        if failure == DavFailure::Memory {
+    pub(crate) fn fail(&mut self, cut: Cut) {
+        self.code = Some(self.metrics.unavailable);
+        if cut == Cut::Memory {
             self.metrics.count("limited.memory", 1);
         }
     }
@@ -162,11 +141,7 @@ impl Drop for Record {
     fn drop(&mut self) {
         let elapsed = self.started.elapsed();
         {
-            let mut counters = self
-                .metrics
-                .0
-                .lock()
-                .unwrap_or_else(PoisonError::into_inner);
+            let mut counters = self.metrics.lock();
             let requests = counters
                 .requests
                 .entry((self.method, self.route, self.status))
@@ -183,14 +158,15 @@ impl Drop for Record {
             ($level:ident) => {
                 tracing::$level!(
                     method = self.method,
-                    route = self.route.as_str(),
+                    route = self.route,
                     status = self.status,
                     code = self.code,
                     milliseconds = elapsed.as_millis() as u64,
                     received = self.received,
                     sent = self.sent,
                     interrupted = self.interrupted,
-                    "requête DAV"
+                    "requête {}",
+                    self.metrics.site
                 )
             };
         }

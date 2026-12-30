@@ -12,7 +12,7 @@
 -- rapports TLS sur _smtp._tls (exclusif, v=TLSRPTv1, rua= vers l'adresse de rapport TLS du
 -- domaine, sous-lot 7a) ; une clé DKIM par sélecteur pending, active ou retiring
 -- (<sélecteur>._domainkey, exclusif) ; SRV et TXT de découverte des agendas et des contacts
--- (_caldavs._tcp, _carddavs._tcp, exclusifs) quand l'hôte les sert. Les valeurs du MX, du SPF, du DMARC et la durée
+-- (_caldavs._tcp, _carddavs._tcp, exclusifs) et de JMAP (_jmap._tcp) quand l'hôte les sert. Les valeurs du MX, du SPF, du DMARC et la durée
 -- de vie viennent de l'hôte (config, section [dns.publish] de lyxal-groupware). Appelées par la
 -- tâche mail.dkim_provision (compte de service, session système). Un domaine dont aucune zone
 -- rattachée à lyxal_infra ne couvre le nom reste unmanaged : ses enregistrements se publient à
@@ -58,9 +58,12 @@ DEFINE FUNCTION OVERWRITE fn::mail__dns_config($config: any) -> object {
                 |$x: any| fn::validation_array_unique($x),
                 |$x: any| array::map($x, |$s: any| fn::validation_enum($s, ["caldavs", "carddavs"], false))
             ], required: true }
+        }, "reject")] },
+        jmap: { checks: [|$v: any| fn::validation_fields_execute($v, {
+            host: { checks: [|$x: any| fn::validation_dns_name($x, false, false, NONE)], required: true }
         }, "reject")] }
     }, "reject");
-} COMMENT "Interne : rapport de lyxal_core sur les valeurs de l'hôte ($config : { mx_hosts : 1 à 5 × { priority 0-65535, host }, spf (commence par v=spf1), dmarc (commence par v=DMARC1;), ttl : 60 à 86 400, 3 600 par défaut, mta_sts (sous-lot 7b, absent sans écoute [mta_sts] de l'hôte) : { host : nom public de l'écoute, cible des CNAME mta-sts.<domaine> ; certificates : 0 à 1 000 noms des certificats de l'hôte, joker *. permis }, dav (sous-lot 15d de lyxal_dav, absent sans service DAV servi) : { host : nom public des agendas et des contacts ; services : caldavs, carddavs, sans doublon } }), clés inconnues refusées";
+} COMMENT "Interne : rapport de lyxal_core sur les valeurs de l'hôte ($config : { mx_hosts : 1 à 5 × { priority 0-65535, host }, spf (commence par v=spf1), dmarc (commence par v=DMARC1;), ttl : 60 à 86 400, 3 600 par défaut, mta_sts (sous-lot 7b, absent sans écoute [mta_sts] de l'hôte) : { host : nom public de l'écoute, cible des CNAME mta-sts.<domaine> ; certificates : 0 à 1 000 noms des certificats de l'hôte, joker *. permis }, dav (sous-lot 15d de lyxal_dav, absent sans service DAV servi) : { host : nom public des agendas et des contacts ; services : caldavs, carddavs, sans doublon }, jmap (sous-lot 12c, absent sans écoute [jmap]) : { host : nom public de JMAP } }), clés inconnues refusées";
 
 -- ----------------------------------------------------------------------------
 -- fn::mail__dns_report_records (interne)
@@ -97,6 +100,18 @@ DEFINE FUNCTION OVERWRITE fn::mail__dns_dav_records($domain: object, $config: ob
 } COMMENT "Interne : découverte des agendas et des contacts d'un domaine ($domain : { name }) par un logiciel qui ne connaît que l'adresse électronique (RFC 6764, sous-lot 15d de lyxal_dav) : pour chaque service servi par l'hôte ($config.dav.services : caldavs, carddavs), SRV _<service>._tcp vers le nom public de l'hôte (port 443) et TXT path=/dav/, exclusifs ; aucun sans $config.dav";
 
 -- ----------------------------------------------------------------------------
+-- fn::mail__dns_jmap_records (interne)
+-- ----------------------------------------------------------------------------
+
+DEFINE FUNCTION OVERWRITE fn::mail__dns_jmap_records($domain: object, $config: object) -> array {
+    IF $config.jmap IS NONE { RETURN []; };
+    RETURN [{
+        fqdn: string::concat("_jmap._tcp.", $domain.name), type: "SRV",
+        values: [string::concat("0 1 443 ", fn::sanitize_lowercase($config.jmap.host))], ttl: $config.ttl, mode: "exclusive"
+    }];
+} COMMENT "Interne : découverte de JMAP d'un domaine ($domain : { name }) par un logiciel qui ne connaît que l'adresse électronique (RFC 8620 §2.2, sous-lot 12c) : SRV _jmap._tcp vers le nom public de l'hôte (port 443), exclusif ; aucun sans $config.jmap";
+
+-- ----------------------------------------------------------------------------
 -- fn::mail__dns_records (interne)
 -- ----------------------------------------------------------------------------
 
@@ -109,8 +124,8 @@ DEFINE FUNCTION OVERWRITE fn::mail__dns_records($domain: object, $keys: array, $
     RETURN array::concat([
         { fqdn: $domain.name, type: "MX", values: $mx, ttl: $config.ttl, mode: "exclusive" },
         { fqdn: $domain.name, type: "TXT", values: [$config.spf], ttl: $config.ttl, mode: "shared", singleton_prefix: "v=spf1" }
-    ], fn::mail__dns_report_records($domain, $config), fn::mail__dns_sts_records($domain, $config), fn::mail__dns_dav_records($domain, $config), $dkim);
-} COMMENT "Interne : enregistrements voulus d'un domaine ($domain : { name, dmarc_report_local, tls_report_local, mta_sts }) pour fn::infra_records_declare : MX à l'apex (exclusif), SPF à l'apex (partagé, préfixe unique v=spf1), DMARC avec rua= et TXT _smtp._tls des rapports (fn::mail__dns_report_records), TXT _mta-sts et CNAME mta-sts si la politique du domaine est publiée (fn::mail__dns_sts_records, sous-lot 7b), SRV et TXT de découverte des agendas et des contacts servis par l'hôte (fn::mail__dns_dav_records), une clé DKIM par élément de $keys ({ selector, algorithm, public_key } : <sélecteur>._domainkey, exclusif) ; valeurs et durée de vie de $config (contrôlé par fn::mail__dns_config)";
+    ], fn::mail__dns_report_records($domain, $config), fn::mail__dns_sts_records($domain, $config), fn::mail__dns_dav_records($domain, $config), fn::mail__dns_jmap_records($domain, $config), $dkim);
+} COMMENT "Interne : enregistrements voulus d'un domaine ($domain : { name, dmarc_report_local, tls_report_local, mta_sts }) pour fn::infra_records_declare : MX à l'apex (exclusif), SPF à l'apex (partagé, préfixe unique v=spf1), DMARC avec rua= et TXT _smtp._tls des rapports (fn::mail__dns_report_records), TXT _mta-sts et CNAME mta-sts si la politique du domaine est publiée (fn::mail__dns_sts_records, sous-lot 7b), SRV et TXT de découverte des agendas et des contacts servis par l'hôte (fn::mail__dns_dav_records), SRV de JMAP (fn::mail__dns_jmap_records), une clé DKIM par élément de $keys ({ selector, algorithm, public_key } : <sélecteur>._domainkey, exclusif) ; valeurs et durée de vie de $config (contrôlé par fn::mail__dns_config)";
 
 -- ----------------------------------------------------------------------------
 -- fn::mail__dns_hash (interne)

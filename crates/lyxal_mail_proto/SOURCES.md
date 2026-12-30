@@ -676,7 +676,7 @@ raison : liste jetable figée plus récente que celle de Stalwart (`domain.com` 
 `custom.disposable.org` fictif n'y figure pas), redirections non suivies et homographes guéris
 (J3, J27), listes d'empreintes écartées (J28), pyzor non porté.
 
-## 17. Syntaxe JMAP : écrite pour Lyxal (sous-lot 12b)
+## 17. Syntaxe JMAP : écrite pour Lyxal (sous-lots 12b et 12c)
 
 `src/jmap/` est écrit pour Lyxal OS d'après les RFC 8620, 8621, 8887, 9425, 9661, 9749, 6901 et
 4865. Aucun fichier de Stalwart `jmap-proto` n'a été ouvert ni porté, les fichiers

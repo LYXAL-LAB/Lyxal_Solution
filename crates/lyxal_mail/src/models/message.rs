@@ -719,6 +719,29 @@ pub enum SearchNode {
         /// Texte cherché (vide : présence du champ).
         value: String,
     },
+    /// Message dans ce dossier (compte entier : `fn::mail_email_query`).
+    Mailbox {
+        /// Clé du dossier.
+        value: String,
+    },
+    /// Message dans un dossier hors de cette liste (compte entier).
+    MailboxOther {
+        /// Clés des dossiers (1 à 500).
+        values: Vec<String>,
+    },
+    /// Message avec une pièce jointe (compte entier).
+    Attachment,
+    /// Mot-clé d'un message du fil au moins (compte entier ; `$seen`, `$answered`, `$flagged` et
+    /// `$draft` : drapeaux).
+    ThreadSome {
+        /// Mot-clé.
+        value: String,
+    },
+    /// Mot-clé de tous les messages du fil (compte entier ; comme [`Self::ThreadSome`]).
+    ThreadAll {
+        /// Mot-clé.
+        value: String,
+    },
     /// Critère de texte servi par l'index plein texte : ensemble `set` du paramètre `texts`.
     Text {
         /// Rang de l'ensemble (0 à 31).
@@ -771,17 +794,37 @@ pub struct MessageSearchPage {
 }
 
 /// Paramètres de `fn::mail_thread_get`.
-#[derive(Debug, Clone, SurrealValue)]
+#[derive(Debug, Clone, Default, SurrealValue)]
 pub struct ThreadGetParams {
-    /// Fil (UUID v7).
-    pub thread: String,
     /// Compte (absent : celui de la session).
     pub account: Option<String>,
+    /// Fils (UUID v7), 500 au plus, sans doublon ; absent : tous.
+    pub threads: Option<Vec<String>>,
+    /// Messages rendus au plus, tous fils ensemble.
+    pub max_emails: i64,
+}
+
+/// Fil : ses messages visibles.
+#[derive(Debug, Clone, PartialEq, Eq, SurrealValue)]
+pub struct Thread {
+    /// Fil.
+    pub id: String,
+    /// Messages (`email_id`), par date de réception.
+    pub emails: Vec<String>,
 }
 
 /// Résultat de `fn::mail_thread_get`.
 #[derive(Debug, Clone, SurrealValue)]
-pub struct ThreadMessages {
-    /// Messages du fil, par date de réception.
-    pub messages: Vec<MailRecordId>,
+pub struct Threads {
+    /// Fils, dans l'ordre demandé.
+    pub threads: Vec<Thread>,
+    /// Fils inconnus, sans message visible ou d'un autre compte, sans distinction.
+    pub missing: Vec<String>,
+    /// Vrai, sans aucun fil : le compte en a plus de 500 et aucun n'est nommé, ou ils ont plus de
+    /// `max_emails` messages.
+    pub more: bool,
+    /// Messages de tous les fils demandés ; 0 si le compte a trop de fils.
+    pub total: i64,
+    /// État (`Thread`), lu avec eux.
+    pub state: i64,
 }

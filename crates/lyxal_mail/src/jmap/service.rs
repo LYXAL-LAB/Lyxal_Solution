@@ -1,0 +1,620 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+
+//! Exécution d'une requête JMAP (RFC 8620) : registre des services par capacité, objet session,
+//! appels dans l'ordre, références, délai et mémoire. Rien du courrier ici : les agendas et les
+//! contacts s'y inscriront comme lui (lot 20).
+
+use std::collections::{BTreeMap, BTreeSet};
+use std::io;
+use std::sync::Arc;
+use std::time::Duration;
+
+use async_trait::async_trait;
+use futures::future::try_join_all;
+pub use lyxal_mail_proto::jmap::core::error::{MethodError, MethodErrorKind, RequestError};
+use lyxal_mail_proto::jmap::core::fields::Fields;
+use lyxal_mail_proto::jmap::core::method::{account_id, CoreMethod};
+use lyxal_mail_proto::jmap::core::pointer::resolve_references;
+pub use lyxal_mail_proto::jmap::core::request::{CoreLimits, Request};
+use lyxal_mail_proto::jmap::core::request::{Invocation, Response};
+use lyxal_mail_proto::jmap::core::session::{Account, CoreCapability, Session, CORE};
+use lyxal_mail_proto::jmap::core::types::Id;
+use lyxal_surreal::SurrealPool;
+use serde_json::{Map, Value};
+
+use crate::net::MemoryReservation;
+
+/// Durée d'une méthode au plus (plan du lot 12, §7.4).
+pub const METHOD_TIMEOUT: Duration = Duration::from_secs(30);
+/// Mémoire comptée pour une valeur JSON, texte non compris : sa place et celle de son nom.
+const VALUE_BYTES: u64 = 80;
+/// Mémoire comptée pour un objet JSON : son premier nœud a la place de onze membres.
+const OBJECT_BYTES: u64 = 640;
+/// Pas d'écriture d'une réponse.
+const WRITE_STEP: usize = 64 * 1024;
+
+/// Service qui sert une ou plusieurs capacités.
+#[async_trait]
+pub trait JmapService: Send + Sync {
+    /// Capacités servies et leur valeur dans l'objet session.
+    fn capabilities(&self) -> BTreeMap<&'static str, Value>;
+
+    /// Capacité que la requête doit citer pour cette méthode ; `None` si elle n'est pas servie.
+    fn method_capability(&self, method: &str) -> Option<&'static str>;
+
+    /// Compte de la personne dans ce service, droits contrôlés une fois pour toute la requête ;
+    /// `None` si elle n'en a pas. `user` : sa session de base de données.
+    ///
+    /// # Errors
+    ///
+    /// `serverUnavailable` ou `serverFail` : le service n'a pas pu répondre.
+    async fn open(&self, user: SurrealPool) -> Result<Option<Box<dyn JmapScope>>, MethodError>;
+}
+
+/// Compte ouvert pour la durée d'une requête.
+#[async_trait]
+pub trait JmapScope: Send + Sync {
+    /// Identifiant du compte.
+    fn account_id(&self) -> &Id;
+
+    /// Compte tel que l'objet session le montre.
+    fn account(&self) -> Account;
+
+    /// Exécute une méthode dont `accountId` est déjà lu et contrôlé.
+    ///
+    /// # Errors
+    ///
+    /// Erreur de la méthode, rendue au client.
+    async fn call(
+        &self,
+        method: &str,
+        arguments: Fields,
+        meter: &mut Meter,
+    ) -> Result<Value, MethodError>;
+}
+
+/// Mémoire d'une requête : octets lus, objets des réponses, texte final. Réservée sur le budget
+/// du nœud avant d'être prise.
+pub struct Meter {
+    reservation: MemoryReservation,
+    used: u64,
+}
+
+impl Meter {
+    /// Compteur dans la borne et le budget de `reservation`, dont ce qui est déjà pris.
+    pub fn new(reservation: MemoryReservation) -> Self {
+        Self {
+            used: reservation.reserved(),
+            reservation,
+        }
+    }
+
+    /// Octets permis.
+    pub fn limit(&self) -> u64 {
+        self.reservation.limit()
+    }
+
+    /// Octets comptés.
+    pub fn used(&self) -> u64 {
+        self.used
+    }
+
+    /// Prend `bytes` octets de plus.
+    ///
+    /// # Errors
+    ///
+    /// `requestTooLarge` au-delà de la borne d'une requête, `serverUnavailable` si le budget du
+    /// nœud est épuisé.
+    pub fn take(&mut self, bytes: u64) -> Result<(), MethodError> {
+        let used = self.used.saturating_add(bytes);
+        if used > self.reservation.limit() {
+            return Err(MethodErrorKind::RequestTooLarge.into());
+        }
+        if !self.reservation.reserve_to(used) {
+            return Err(MethodErrorKind::ServerUnavailable.into());
+        }
+        self.used = used;
+        Ok(())
+    }
+
+    /// Prend la place de `value`.
+    ///
+    /// # Errors
+    ///
+    /// Comme [`Self::take`].
+    pub fn hold(&mut self, value: &Value) -> Result<(), MethodError> {
+        self.take(weight(value))
+    }
+
+    /// Rend tout ce qui a été pris au-delà de `used`.
+    pub fn release_to(&mut self, used: u64) {
+        self.used = self.used.min(used);
+        self.reservation.shrink_to(self.used);
+    }
+
+    /// Rend `bytes` octets déjà pris, quel que soit ce qui a été pris depuis.
+    pub fn give_back(&mut self, bytes: u64) {
+        self.release_to(self.used.saturating_sub(bytes));
+    }
+
+    /// Exécute `work` hors de la boucle asynchrone. Il emporte ce qui a été pris au-delà de `used` :
+    /// abandonné par l'appelant (délai dépassé), il garde sa mémoire comptée jusqu'à sa fin.
+    ///
+    /// # Errors
+    ///
+    /// `serverFail` si le travail s'est interrompu.
+    pub async fn blocking<T: Send + 'static>(
+        &mut self,
+        used: u64,
+        work: impl FnOnce() -> T + Send + 'static,
+    ) -> Result<T, MethodError> {
+        self.used = self.used.min(used);
+        let held = self.reservation.split_off(self.used);
+        let task = tokio::task::spawn_blocking(move || {
+            // `work` rend ses octets avant la réservation
+            let result = work();
+            drop(held);
+            result
+        });
+        task.await.map_err(|_| {
+            tracing::error!("JMAP : calcul interrompu");
+            MethodErrorKind::ServerFail.into()
+        })
+    }
+
+    /// Réservation restante, pour ce qui survit à la requête (corps de la réponse).
+    pub fn into_reservation(self) -> MemoryReservation {
+        self.reservation
+    }
+}
+
+/// Place d'une valeur JSON en mémoire, par excès. Sans récursion : la profondeur vient du client.
+fn weight(value: &Value) -> u64 {
+    let mut bytes = 0;
+    let mut pending = vec![value];
+    while let Some(value) = pending.pop() {
+        bytes += VALUE_BYTES;
+        match value {
+            Value::String(text) => bytes += text.len() as u64,
+            Value::Array(items) => pending.extend(items),
+            Value::Object(members) => {
+                bytes += OBJECT_BYTES;
+                bytes += members.keys().map(|name| name.len() as u64).sum::<u64>();
+                pending.extend(members.values());
+            }
+            Value::Null | Value::Bool(_) | Value::Number(_) => {}
+        }
+    }
+    bytes
+}
+
+/// Place, par excès, de la requête lue dans `body` : texte recopié et valeurs, comptées par leurs
+/// séparateurs.
+pub fn request_weight(body: &[u8]) -> u64 {
+    body.iter()
+        .fold(body.len() as u64 + VALUE_BYTES, |sum, byte| {
+            sum + match byte {
+                b',' | b'[' => VALUE_BYTES,
+                b'{' => VALUE_BYTES + OBJECT_BYTES,
+                _ => 0,
+            }
+        })
+}
+
+/// Adresses de l'objet session.
+#[derive(Clone, Debug)]
+pub struct JmapUrls {
+    /// Requêtes.
+    pub api: String,
+    /// Téléchargement (gabarit).
+    pub download: String,
+    /// Téléversement (gabarit).
+    pub upload: String,
+    /// EventSource (gabarit).
+    pub event_source: String,
+}
+
+/// Serveur JMAP : services inscrits, bornes et adresses.
+pub struct JmapServer {
+    services: Vec<Arc<dyn JmapService>>,
+    limits: CoreLimits,
+    urls: JmapUrls,
+}
+
+/// Personne connectée : ses comptes ouverts et son objet session.
+pub struct JmapSession {
+    /// Rang du service dans le registre, et compte.
+    scopes: Vec<(usize, Box<dyn JmapScope>)>,
+    session: Session,
+}
+
+impl JmapSession {
+    /// Objet session.
+    pub fn session(&self) -> &Session {
+        &self.session
+    }
+}
+
+impl JmapServer {
+    /// Serveur de ces services.
+    pub fn new(services: Vec<Arc<dyn JmapService>>, limits: CoreLimits, urls: JmapUrls) -> Self {
+        Self {
+            services,
+            limits,
+            urls,
+        }
+    }
+
+    /// Bornes annoncées.
+    pub fn limits(&self) -> &CoreLimits {
+        &self.limits
+    }
+
+    /// Lit le corps d'une requête.
+    ///
+    /// # Errors
+    ///
+    /// Refus de la requête entière.
+    pub fn parse(&self, body: &[u8]) -> Result<Request, RequestError> {
+        let served = self.capabilities();
+        let names: Vec<&str> = served.keys().copied().collect();
+        Request::parse(body, &self.limits, &names)
+    }
+
+    fn capabilities(&self) -> BTreeMap<&'static str, Value> {
+        let core = serde_json::to_value(CoreCapability::new(self.limits)).unwrap_or_default();
+        let mut served = BTreeMap::from([(CORE, core)]);
+        for service in &self.services {
+            served.extend(service.capabilities());
+        }
+        served
+    }
+
+    /// Ouvre les comptes de la personne.
+    ///
+    /// # Errors
+    ///
+    /// `serverUnavailable` ou `serverFail` si un service n'a pas pu répondre.
+    pub async fn open(&self, user: SurrealPool) -> Result<JmapSession, MethodError> {
+        let opened = try_join_all(self.services.iter().map(|s| s.open(user.clone()))).await?;
+        let mut session = Session {
+            capabilities: self.capabilities(),
+            accounts: BTreeMap::new(),
+            primary_accounts: BTreeMap::new(),
+            username: String::new(),
+            api_url: self.urls.api.clone(),
+            download_url: self.urls.download.clone(),
+            upload_url: self.urls.upload.clone(),
+            event_source_url: self.urls.event_source.clone(),
+            state: String::new(),
+        };
+        let mut scopes = Vec::new();
+        for (index, scope) in opened.into_iter().enumerate() {
+            let Some(scope) = scope else { continue };
+            let account = scope.account();
+            for capability in account.account_capabilities.keys() {
+                session
+                    .primary_accounts
+                    .entry(capability)
+                    .or_insert_with(|| scope.account_id().clone());
+            }
+            if session.accounts.is_empty() {
+                session.username.clone_from(&account.name);
+            }
+            session.accounts.insert(scope.account_id().clone(), account);
+            scopes.push((index, scope));
+        }
+        // Change avec tout ce que l'objet montre : comptes, limites, adresses
+        let content = serde_json::to_vec(&session).unwrap_or_default();
+        session.state = lyxal_crypto::blake3_hex(&content)
+            .chars()
+            .take(32)
+            .collect();
+        Ok(JmapSession { scopes, session })
+    }
+
+    /// Exécute les appels d'une requête, dans l'ordre et un à la fois (RFC 8620 §3.10), et écrit
+    /// la réponse. Un appel en échec ne fait pas échouer les autres.
+    ///
+    /// # Errors
+    ///
+    /// `requestTooLarge` ou `serverUnavailable` si le texte de la réponse ne tient pas en
+    /// mémoire.
+    pub async fn run(
+        &self,
+        session: &JmapSession,
+        request: Request,
+        meter: &mut Meter,
+    ) -> Result<Vec<u8>, MethodError> {
+        let using: BTreeSet<String> = request.using.into_iter().collect();
+        let mut responses: Vec<Invocation> = Vec::with_capacity(request.method_calls.len());
+        for call in request.method_calls {
+            let Invocation {
+                name,
+                mut arguments,
+                call_id,
+            } = call;
+            let start = meter.used();
+            let result = match resolve_references(&mut arguments, &responses) {
+                Ok(()) => {
+                    let call = self.call(session, &using, &name, arguments, meter);
+                    tokio::time::timeout(METHOD_TIMEOUT, call)
+                        .await
+                        .unwrap_or_else(|_| Err(MethodErrorKind::ServerUnavailable.into()))
+                }
+                Err(error) => Err(error),
+            };
+            // Il ne reste d'un appel que sa réponse
+            meter.release_to(start);
+            let result = result.and_then(|value| {
+                meter.hold(&value)?;
+                match value {
+                    Value::Object(arguments) => Ok(arguments),
+                    _ => Err(MethodErrorKind::ServerFail.into()),
+                }
+            });
+            responses.push(match result {
+                Ok(arguments) => Invocation {
+                    name,
+                    arguments,
+                    call_id,
+                },
+                Err(error) => Invocation::error(error, call_id),
+            });
+        }
+        let response = Response {
+            method_responses: responses,
+            created_ids: request.created_ids,
+            session_state: session.session.state.clone(),
+        };
+        let text = write_json(&response, meter)?;
+        drop(response);
+        // Il ne reste que le texte
+        meter.release_to(text.capacity() as u64);
+        Ok(text)
+    }
+
+    async fn call(
+        &self,
+        session: &JmapSession,
+        using: &BTreeSet<String>,
+        name: &str,
+        arguments: Map<String, Value>,
+        meter: &mut Meter,
+    ) -> Result<Value, MethodError> {
+        if CoreMethod::parse(name) == Some(CoreMethod::Echo) && using.contains(CORE) {
+            return Ok(Value::Object(arguments));
+        }
+        let unknown = || MethodError::from(MethodErrorKind::UnknownMethod);
+        // Une méthode dont la capacité n'est pas citée n'existe pas pour cette requête (§3.3)
+        let service = self
+            .services
+            .iter()
+            .position(|service| {
+                service
+                    .method_capability(name)
+                    .is_some_and(|capability| using.contains(capability))
+            })
+            .ok_or_else(unknown)?;
+        let mut fields = Fields::new(arguments);
+        let account = account_id(&mut fields)?;
+        // Compte d'autrui ou inexistant : même réponse, sans interroger la base
+        let scope = session
+            .scopes
+            .iter()
+            .find(|(index, scope)| *index == service && *scope.account_id() == account)
+            .ok_or(MethodErrorKind::AccountNotFound)?;
+        scope.1.call(name, fields, meter).await
+    }
+}
+
+/// Écrit la réponse, chaque agrandissement du texte étant réservé d'abord.
+fn write_json(response: &Response, meter: &mut Meter) -> Result<Vec<u8>, MethodError> {
+    struct Text<'m> {
+        bytes: Vec<u8>,
+        meter: &'m mut Meter,
+        refused: Option<MethodError>,
+    }
+    impl io::Write for Text<'_> {
+        fn write(&mut self, chunk: &[u8]) -> io::Result<usize> {
+            if self.bytes.capacity() - self.bytes.len() < chunk.len() {
+                let more = chunk.len().max(self.bytes.capacity()).max(WRITE_STEP);
+                if let Err(error) = self.meter.take(more as u64) {
+                    self.refused = Some(error);
+                    return Err(io::ErrorKind::OutOfMemory.into());
+                }
+                self.bytes.reserve_exact(more);
+            }
+            self.bytes.extend_from_slice(chunk);
+            Ok(chunk.len())
+        }
+        fn flush(&mut self) -> io::Result<()> {
+            Ok(())
+        }
+    }
+    let mut text = Text {
+        bytes: Vec::new(),
+        meter,
+        refused: None,
+    };
+    match serde_json::to_writer(&mut text, response) {
+        Ok(()) => Ok(text.bytes),
+        Err(_) => Err(text
+            .refused
+            .unwrap_or_else(|| MethodErrorKind::ServerFail.into())),
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    #![allow(clippy::unwrap_used, clippy::panic)]
+
+    use super::*;
+    use crate::net::{MemoryBudget, MemoryClass};
+    use serde_json::json;
+
+    const NOTES: &str = "urn:example:notes";
+
+    struct Notes;
+    struct NotesScope(Id);
+
+    #[async_trait]
+    impl JmapService for Notes {
+        fn capabilities(&self) -> BTreeMap<&'static str, Value> {
+            BTreeMap::from([(NOTES, json!({}))])
+        }
+        fn method_capability(&self, method: &str) -> Option<&'static str> {
+            method.starts_with("Note/").then_some(NOTES)
+        }
+        async fn open(&self, _: SurrealPool) -> Result<Option<Box<dyn JmapScope>>, MethodError> {
+            Ok(Some(Box::new(NotesScope(Id::new("a1").unwrap()))))
+        }
+    }
+
+    #[async_trait]
+    impl JmapScope for NotesScope {
+        fn account_id(&self) -> &Id {
+            &self.0
+        }
+        fn account(&self) -> Account {
+            Account {
+                name: "compte".into(),
+                is_personal: true,
+                is_read_only: true,
+                account_capabilities: BTreeMap::from([(NOTES, json!({}))]),
+            }
+        }
+        async fn call(
+            &self,
+            method: &str,
+            mut arguments: Fields,
+            meter: &mut Meter,
+        ) -> Result<Value, MethodError> {
+            match method {
+                "Note/list" => Ok(json!({ "ids": ["n1", "n2"] })),
+                "Note/get" => {
+                    let ids: Option<Vec<String>> = arguments.required("ids");
+                    let ids = arguments.arguments(ids)?;
+                    Ok(json!({ "list": ids }))
+                }
+                "Note/slow" => {
+                    tokio::time::sleep(METHOD_TIMEOUT * 2).await;
+                    Ok(Value::Null)
+                }
+                "Note/big" => {
+                    meter.take(1 << 20)?;
+                    Ok(json!({ "text": "x".repeat(600_000) }))
+                }
+                _ => Err(MethodErrorKind::ServerFail.into()),
+            }
+        }
+    }
+
+    async fn run(calls: Value, limit: u64) -> Result<Value, MethodError> {
+        let urls = JmapUrls {
+            api: "https://h/jmap/api".into(),
+            download: String::new(),
+            upload: String::new(),
+            event_source: String::new(),
+        };
+        let server = JmapServer::new(vec![Arc::new(Notes)], CoreLimits::default(), urls);
+        let user = SurrealPool::from(surrealdb::Surreal::<surrealdb::engine::any::Any>::init());
+        let session = server.open(user).await?;
+        assert_eq!(session.session().username, "compte");
+        assert_eq!(session.session().state.len(), 32);
+        let body = json!({ "using": [CORE, NOTES], "methodCalls": calls }).to_string();
+        let request = server.parse(body.as_bytes()).unwrap();
+        let budget = MemoryBudget::new(64 << 20);
+        let mut meter = Meter::new(budget.reservation(MemoryClass::Read, limit));
+        let text = server.run(&session, request, &mut meter).await?;
+        drop(meter);
+        assert_eq!(budget.used(), 0);
+        let response: Value = serde_json::from_slice(&text).unwrap();
+        assert_eq!(response["sessionState"], session.session().state);
+        Ok(response["methodResponses"].clone())
+    }
+
+    #[tokio::test]
+    async fn abandoned_work_keeps_its_memory() {
+        let budget = MemoryBudget::new(64 << 20);
+        let mut meter = Meter::new(budget.reservation(MemoryClass::Read, 32 << 20));
+        meter.take(1 << 20).unwrap();
+        let start = meter.used();
+        meter.take(8 << 20).unwrap();
+        let (go, wait) = std::sync::mpsc::channel::<()>();
+        let work = meter.blocking(start, move || wait.recv());
+        let abandoned = tokio::time::timeout(Duration::from_millis(50), work).await;
+        assert!(abandoned.is_err());
+        assert_eq!(meter.used(), start);
+        assert_eq!(budget.used(), 9 << 20);
+        go.send(()).unwrap();
+        while budget.used() > 1 << 20 {
+            tokio::time::sleep(Duration::from_millis(5)).await;
+        }
+        drop(meter);
+        assert_eq!(budget.used(), 0);
+    }
+
+    #[tokio::test(start_paused = true)]
+    async fn runs_calls_in_order_and_isolates_failures() {
+        let account = json!({ "accountId": "a1" });
+        let responses = run(
+            json!([
+                ["Core/echo", { "b": [1, null] }, "0"],
+                ["Note/list", account, "1"],
+                ["Note/get", { "accountId": "a1", "#ids": { "resultOf": "1", "name": "Note/list", "path": "/ids" } }, "2"],
+                ["Note/get", { "accountId": "a1", "ids": ["n1"], "x": 1 }, "3"],
+                ["Note/list", { "accountId": "a2" }, "4"],
+                ["Autre/get", account, "5"],
+                ["Note/slow", account, "6"],
+                ["Note/list", {}, "7"]
+            ]),
+            1 << 20,
+        )
+        .await
+        .unwrap();
+        let kinds: Vec<&str> = (3..8)
+            .map(|index| responses[index][1]["type"].as_str().unwrap())
+            .collect();
+        assert_eq!(responses[0], json!(["Core/echo", { "b": [1, null] }, "0"]));
+        assert_eq!(
+            responses[2],
+            json!(["Note/get", { "list": ["n1", "n2"] }, "2"])
+        );
+        assert_eq!(
+            kinds,
+            [
+                "invalidArguments",
+                "accountNotFound",
+                "unknownMethod",
+                "serverUnavailable",
+                "invalidArguments"
+            ]
+        );
+    }
+
+    #[test]
+    fn a_request_never_weighs_more_than_announced() {
+        for text in [
+            r#"[{},{"a":[0,0,{"b":"c"}]},["x"],1]"#,
+            r#"{"a":{"b":{"c":{"d":0}}}}"#,
+            "[0,0,0,0,0,0]",
+            "0",
+        ] {
+            let value: Value = serde_json::from_str(text).unwrap();
+            assert!(weight(&value) <= request_weight(text.as_bytes()), "{text}");
+        }
+    }
+
+    #[tokio::test]
+    async fn memory_is_bounded() {
+        let call = json!(["Note/big", { "accountId": "a1" }, "0"]);
+        // Une méthode trop gourmande échoue seule
+        let one = run(json!([call]), 900_000).await.unwrap();
+        assert_eq!(one[0][1]["type"], "requestTooLarge");
+        // Ce qu'elle a pris est rendu ; sa réponse reste comptée jusqu'au texte final
+        assert!(run(json!([call]), 4 << 20).await.is_ok());
+        let error = run(json!([call, call]), 1_700_000).await.unwrap_err();
+        assert_eq!(error.kind, MethodErrorKind::RequestTooLarge);
+    }
+}

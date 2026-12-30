@@ -234,6 +234,10 @@ pub(crate) struct Passwords {
     pub(crate) dav: String,
     /// « Agendas sans droit » : `mail.send`, protocole `dav`.
     pub(crate) dav_send: String,
+    /// « Courrier JMAP » : `mail.send` et `mail.mailbox.access`, protocole `jmap`.
+    pub(crate) jmap: String,
+    /// « Courrier JMAP sans droit » : `mail.send`, protocole `jmap`.
+    pub(crate) jmap_send: String,
 }
 
 /// Organisation, domaine de courrier, identités jean et paul (membres : `mail.send` par le rôle
@@ -287,42 +291,17 @@ pub(crate) async fn people(
         .expect("clé applicative")
         .expect("clé applicative fournie");
     let store = AuthStore::new(client.clone());
-    let keys = Arc::new(SigningKeyService::new(store.clone(), crypto));
+    let keys = Arc::new(SigningKeyService::new(store, crypto));
     keys.ensure().await.expect("clés de lyxal_auth");
-    let service = AppPasswordService::new(
-        store,
-        keys,
-        config.database.namespace.clone(),
-        config.database.database.clone(),
-    );
-    let identity: RecordId =
-        value(client, "SELECT VALUE identity FROM ONLY auth_session:jean").await;
-    let caller = SessionCaller {
-        session: RecordId::parse_simple("auth_session:jean").expect("session"),
-        identity: Some(identity),
-        application: None,
-        organization: Some(
-            RecordId::parse_simple("auth_organization:alpha").expect("organisation"),
-        ),
-        kind: "interactive".into(),
-    };
-    let issue = |name: &'static str, permissions: &[&str], protocols: &[AppProtocol]| {
-        let service = &service;
-        let caller = &caller;
-        let request = AppPasswordRequest {
-            name: name.to_string(),
-            permissions: permissions.iter().map(|p| p.to_string()).collect(),
-            protocols: protocols.iter().map(|p| p.as_str().to_string()).collect(),
-            expires_at: None,
-        };
-        async move {
-            let issued = service
-                .create(caller, request)
-                .await
-                .expect("mot de passe d'application");
-            assert_eq!(issued.username, JEAN_LOGIN);
-            issued.password.expose_secret().to_string()
-        }
+    let issue = |name, permissions, protocols| {
+        issue_password(
+            client,
+            config,
+            ("jean", "alpha"),
+            name,
+            permissions,
+            protocols,
+        )
     };
     Passwords {
         send: issue(
@@ -351,7 +330,66 @@ pub(crate) async fn people(
         )
         .await,
         dav_send: issue("Agendas sans droit", &["mail.send"], &[AppProtocol::Dav]).await,
+        jmap: issue(
+            "Courrier JMAP",
+            &["mail.send", "mail.mailbox.access"],
+            &[AppProtocol::Jmap],
+        )
+        .await,
+        jmap_send: issue(
+            "Courrier JMAP sans droit",
+            &["mail.send"],
+            &[AppProtocol::Jmap],
+        )
+        .await,
     }
+}
+
+/// Mot de passe d'application de la personne de la session `auth_session:<who.0>`, dans
+/// l'organisation `who.1`.
+pub(crate) async fn issue_password(
+    client: &Surreal<Any>,
+    config: &GroupwareConfig,
+    (session, organization): (&str, &str),
+    name: &str,
+    permissions: &[&str],
+    protocols: &[AppProtocol],
+) -> String {
+    let crypto = lyxal_host::services::application_crypto(&config.crypto, "LYXAL_GROUPWARE")
+        .expect("clé applicative")
+        .expect("clé applicative fournie");
+    let store = AuthStore::new(client.clone());
+    let service = AppPasswordService::new(
+        store.clone(),
+        Arc::new(SigningKeyService::new(store, crypto)),
+        config.database.namespace.clone(),
+        config.database.database.clone(),
+    );
+    let session = format!("auth_session:{session}");
+    let identity: RecordId = value(
+        client,
+        &format!("SELECT VALUE identity FROM ONLY {session}"),
+    )
+    .await;
+    let organization = format!("auth_organization:{organization}");
+    let caller = SessionCaller {
+        session: RecordId::parse_simple(&session).expect("session"),
+        identity: Some(identity),
+        application: None,
+        organization: Some(RecordId::parse_simple(&organization).expect("organisation")),
+        kind: "interactive".into(),
+    };
+    let request = AppPasswordRequest {
+        name: name.to_string(),
+        permissions: permissions.iter().map(|p| p.to_string()).collect(),
+        protocols: protocols.iter().map(|p| p.as_str().to_string()).collect(),
+        expires_at: None,
+    };
+    let issued = service
+        .create(&caller, request)
+        .await
+        .expect("mot de passe d'application");
+    issued.password.expose_secret().to_string()
 }
 
 /// Octets déchiffrés d'un fichier du stockage (support disque et clé maîtresse de l'hôte).

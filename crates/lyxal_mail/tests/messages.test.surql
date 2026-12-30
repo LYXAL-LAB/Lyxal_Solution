@@ -330,9 +330,7 @@ RETURN fn::mail_message_expunge({ mailbox: fn::essai_id("jean_inbox"), messages:
 -- en tant que: jean
 {
     LET $f = (SELECT * FROM ONLY passe:fils);
-    RETURN fn::mail_thread_get({ thread: $f.parent.thread }).data.messages == [$f.parent.id, $f.reply.id, $f.refs.id, $f.report.id, $f.dup.id]
-        AND fn::mail_thread_get({ thread: "01a1fe58-39f8-7751-9c23-d02bcba3a036" }).error.code == "MAIL_MESSAGE_NOT_FOUND"
-        AND fn::mail_thread_get({ thread: "pas-un-uuid" }).error.code == "MAIL_INVALID_PARAMETERS";
+    RETURN fn::mail_thread_get({ threads: [$f.parent.thread] }).data.threads == [{ id: $f.parent.thread, emails: [$f.parent.email_id, $f.reply.email_id, $f.refs.email_id, $f.report.email_id, $f.dup.email_id] }];
 };
 
 -- test: un autre membre ne voit ni ne touche les messages de jean
@@ -345,8 +343,8 @@ RETURN fn::mail_message_expunge({ mailbox: fn::essai_id("jean_inbox"), messages:
         AND fn::mail_message_move({ messages: [$id], target: fn::essai_id("marie_inbox") }).error.code == "MAIL_MESSAGE_NOT_FOUND"
         AND fn::mail_message_copy({ messages: [$id], target: fn::essai_id("marie_inbox") }).error.code == "MAIL_MESSAGE_NOT_FOUND"
         AND fn::mail_message_list({ mailbox: fn::essai_id("jean_inbox") }).error.code == "MAIL_MAILBOX_NOT_FOUND"
-        AND fn::mail_thread_get({ thread: $f.parent.thread }).error.code == "MAIL_MESSAGE_NOT_FOUND"
-        AND fn::mail_thread_get({ thread: $f.parent.thread, account: fn::essai_id("jean") }).error.code == "MAIL_ACCOUNT_NOT_FOUND"
+        AND fn::mail_thread_get({ threads: [$f.parent.thread] }).data.{ threads, missing } == { threads: [], missing: [$f.parent.thread] }
+        AND fn::mail_thread_get({ threads: [$f.parent.thread], account: fn::essai_id("jean") }).error.code == "MAIL_ACCOUNT_NOT_FOUND"
         AND array::len(SELECT * FROM mail_message) == 0;
 };
 

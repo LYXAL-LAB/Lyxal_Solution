@@ -46,8 +46,8 @@ pub use dkim::{
     DkimRecord, DkimSignerKey, DkimSigners, DkimSignersParams,
 };
 pub use dns::{
-    DnsDavConfig, DnsDeclareParams, DnsDeclared, DnsMtaStsConfig, DnsMxHost, DnsPublishConfig,
-    DnsRecordState, DnsSyncParams, DnsSynced, DomainDns, DomainDnsState,
+    DnsDavConfig, DnsDeclareParams, DnsDeclared, DnsJmapConfig, DnsMtaStsConfig, DnsMxHost,
+    DnsPublishConfig, DnsRecordState, DnsSyncParams, DnsSynced, DomainDns, DomainDnsState,
 };
 pub use domain::{
     Deleted, Domain, DomainCreateParams, DomainList, DomainListParams, DomainMtaSts,
@@ -66,7 +66,7 @@ pub use message::{
     MessageSearchPage, MessageSearchParams, MessageSizePage, MessageSizeRow, MessageSortPage,
     MessageSortRow, MessageTarget, MessageThreadPage, MessageThreadRow, MessageUidPage,
     MessageVersion, MoveResult, MovedMessage, RemovedEntry, SearchHeader, SearchNode,
-    SortKeyFields, SystemFlag, ThreadGetParams, ThreadMessages, TransferParams, UidRange,
+    SortKeyFields, SystemFlag, Thread, ThreadGetParams, Threads, TransferParams, UidRange,
 };
 pub use quarantine::{
     QuarantineCount, QuarantineDeleteParams, QuarantineDeleted, QuarantineEnvelope, QuarantineItem,
@@ -100,10 +100,11 @@ pub use report::{
     TlsFailureDetail, TlsReportRow, TlsRowsParams, TlsTallyKey,
 };
 pub use search::{
-    PendingSearchContent, SearchExtracted, SearchFailedParams, SearchFailedResult, SearchFailure,
-    SearchIndexItem, SearchIndexWriteParams, SearchIndexWritten, SearchKeyGetParams,
-    SearchKeyRecord, SearchKeySetParams, SearchLeaf, SearchPending, SearchPendingParams,
-    SearchReindexParams, SearchReindexResult, SearchSkipped, SearchTextResolveParams, SearchTexts,
+    AccountResolution, AccountTexts, PendingSearchContent, SearchAccountResolveParams,
+    SearchExtracted, SearchFailedParams, SearchFailedResult, SearchFailure, SearchIndexItem,
+    SearchIndexWriteParams, SearchIndexWritten, SearchKeyGetParams, SearchKeyRecord,
+    SearchKeySetParams, SearchLeaf, SearchPending, SearchPendingParams, SearchReindexParams,
+    SearchReindexResult, SearchSkipped, SearchTextResolveParams, SearchTexts,
 };
 pub use settings::{
     EffectiveSettings, SettingsGetParams, SettingsSetParams, SettingsView, StoredSettings,
@@ -148,7 +149,9 @@ pub use subscription::{
     SubscriptionState,
 };
 pub use sync::{
-    AccountScope, AccountScopeParams, JmapChanges, JmapChangesParams, JmapStates, MailboxChanges,
-    SyncPoint,
+    AccountScope, AccountScopeParams, EmailGetParams, EmailPart, EmailQueryChanges,
+    EmailQueryChangesParams, EmailQueryPage, EmailQueryParams, EmailRow, EmailRows, EmailSortKeys,
+    FoundEmail, JmapChanges, JmapChangesParams, JmapMailbox, JmapMailboxes, JmapStates,
+    MailboxChanges, RankedEmail, SyncPoint,
 };
 pub use types::{MailBytes, MailDatetime, MailRecordId, MailValue};

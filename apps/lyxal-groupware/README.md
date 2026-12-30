@@ -139,6 +139,7 @@ arrête le démarrage, sans être écrite au journal).
 | `outbound` | envoi (§4 quater, lot 6) : `enabled` (`false`), `source_ipv4`, `source_ipv6`, `ip_families` (`["ipv4", "ipv6"]`), `smtp_port` (25 ; autre valeur : essais), `allow_private_networks` (`false` ; `true` : essais et développement), `tls` (`opportunistic` ; `disabled` : essais), `max_connections` (100, 1 à 10 000), `connections_per_destination` (4, 1 à 100), `messages_per_connection` (100, 1 à 10 000), `recipients_per_transaction` (100, 1 à 1 000), `claim_batch` (50, 1 à 500), `lease_seconds` (600, 60 à 1 800), `drain_seconds` (30, 1 à 300), délais du dialogue `connect_timeout_seconds` (30), `greeting_timeout_seconds` (300), `ehlo_timeout_seconds` (300), `starttls_timeout_seconds` (60), `mail_timeout_seconds` (300), `rcpt_timeout_seconds` (300), `data_timeout_seconds` (120), `data_block_timeout_seconds` (180), `data_end_timeout_seconds` (600), `idle_timeout_seconds` (60), `mta_sts` (`true` : politiques MTA-STS des destinataires appliquées, §4 octies), `dane` (absent : suit `dns.dnssec` ; `true` exige `dns.dnssec = "trust_ad"` ; DANE à l'envoi, §4 decies), `sts_fetch_timeout_seconds` (30, 1 à 120) ; `[[outbound.destinations]]` (`domain`, `connections`, `messages_per_minute`) ; `[outbound.relay]` (`host`, `port`, `tls` = `starttls` ou `implicit`, jamais en clair, vérifié par `webpki-roots` ; `credentials_path` : chemin `lyxal_secrets` de l'installation, `{ "username": …, "password": … }`). `smtp.hostname` est obligatoire avec `enabled = true` |
 | `mta_sts` | écoute HTTPS de la politique MTA-STS de nos domaines (§4 octies, sous-lot 7b) : `enabled` (`false`), `bind`, `host`, `proxy_networks` |
 | `dav` | agendas et contacts en HTTPS (§4 duodecies, sous-lot 15b de `lyxal_dav`) : `enabled` (`false`), `bind` (peut être l'adresse de `[mta_sts]`, avec les mêmes `proxy_networks`), `redirect_bind` (HTTP clair, facultatif), `host` (**obligatoire** ; sans `mta-sts.` en tête), `proxy_networks`, `requests_per_minute_per_account` (600, 10 à 100 000), `concurrent_requests_per_account` (8, 1 à 256) |
+| `jmap` | courrier en JMAP (§4 terdecies) : `enabled` (`false`), `bind` (peut être l'adresse de `[dav]` ou de `[mta_sts]`, avec les mêmes `proxy_networks`), `host` (**obligatoire** ; peut être celui de `[dav]` ; sans `mta-sts.` en tête), `proxy_networks`, `requests_per_minute_per_account` (600, 10 à 100 000), `concurrent_requests_per_account` (4, 1 à 256), `max_response_bytes` (32 Mio, 16 à 256 Mio) |
 | `dns` | résolveur du nœud (`hickory-resolver`, sans validation DNSSEC propre) : `servers` (`ip` ou `ip:port` ; vide : ceux du système, `/etc/resolv.conf`), `timeout_seconds` (5, 1 à 30), `attempts` (2, 1 à 5), `cache_size` (16 384, 0 à 1 000 000), `dnssec` (`off` ; `trust_ad` : bit `AD` d'un résolveur qui valide cru, serveurs explicites tous en boucle locale ou nommés dans `trusted_ad_servers`, 8 au plus ; §4 decies) ; un résolveur récursif local qui valide (Unbound) est recommandé |
 
 Listes dans l'environnement (valeurs séparées par `,`) : `LIMITS__CONNECTIONS_PER_NETWORK`,
@@ -315,10 +316,10 @@ destinataires, délais, limites de session). L'hôte lui remet :
   (`AUTH_APP_PASSWORD_NO_PERMISSION`) sont traduits en `LoginRefusal::Forbidden`, comme une
   permission absente : même réponse qu'un mauvais mot de passe pour le client, mesure
   `forbidden` à part, pour tous les protocoles ;
-* pour chaque connexion réussie, un client SurrealDB **au nom de l'utilisateur** : clone de la
-  connexion fixe, authentifié par le jeton d'accès (accès `lyxal_auth_<emplacement>` défini par
-  `lyxal-server`), renouvelé par `AppPasswordService::renew` une minute avant son expiration ;
-  le pool reste à la session système ;
+* pour chaque connexion réussie, un client SurrealDB **au nom de l'utilisateur** : session de la
+  connexion sans compte (`lyxal_host::persons`), rendue une fois le jeton d'accès accepté (accès
+  `lyxal_auth_<emplacement>` défini par `lyxal-server`) ; `AppPasswordService::renew` en ouvre
+  une neuve une minute avant l'expiration ; le pool reste à la session système ;
 * la session système (destinataires des domaines de l'installation, fichier et clôture du
   dépôt), le service du courrier (écriture chiffrée), l'antivirus de `[storage.antivirus]`, le
   budget mémoire et la liste de blocage du nœud (aucun bannissement écrit par le dépôt).
@@ -498,8 +499,8 @@ mta-sts.<domaine>`), `proxy_networks` (réseaux des répartiteurs, en-tête PROX
 eux). Avec `enabled = true`, démarrage refusé sans adresse, sans `host` (nom DNS complet), sans
 certificat dans `[tls]` ou sans MX (`dns.publish.mx_hosts`, sinon `smtp.hostname`). Les sockets
 sont liées avec les autres ports, avant toute installation (`net::https::HttpsSockets`), puis servies
-par le worker HTTPS du nœud (`lyxal_mail:mail.https`, `Required`), partagé avec `[dav]` : TLS des
-certificats de `[tls]` (SNI ; HTTP/2 seulement quand `[dav]` est actif), HTTP par
+par le worker HTTPS du nœud (`lyxal_mail:mail.https`, `Required`), partagé avec `[dav]` et `[jmap]` : TLS des
+certificats de `[tls]` (SNI ; HTTP/2 seulement quand `[dav]` ou `[jmap]` est actif), HTTP par
 `lyxal_host::http::serve_connection`, listes et limites communes du §6, arrêt gracieux (`hyper-util`,
 `server-graceful`) dans `limits.drain_seconds`.
 Seul `GET` (ou `HEAD`) `/.well-known/mta-sts.txt` répond, quand le nom de `Host` (sans port,
@@ -564,7 +565,7 @@ Section `[dav]`, désactivée par défaut. Services inscrits, chacun annoncé et
 | agendas (`src/calendar.rs`) | `lyxal_calendar` | `calendar.access` | `calendar-access`, `calendar-auto-schedule`, `calendar-availability` | `_caldavs._tcp` |
 | contacts (`src/contacts.rs`) | `lyxal_contacts` | `contacts.access` | `addressbook` | `_carddavs._tcp` |
 
-* **Écoute** : worker `lyxal_mail:mail.https`. Une même adresse sert `[dav]` et `[mta_sts]`. Le nom
+* **Écoute** : worker `lyxal_mail:mail.https`. Une même adresse sert `[dav]`, `[jmap]` et `[mta_sts]`. Le nom
   demandé (`Host`, ou l'autorité en HTTP/2) doit être celui de la poignée de main, à **chaque
   requête** ; sinon `404`.
 * **HTTP clair** (`redirect_bind`) : `/.well-known/caldav` et `/.well-known/carddav` renvoient en
@@ -641,7 +642,42 @@ et [`lyxal_contacts`](../../crates/lyxal_contacts/README.md#import-dun-fichier-v
   logiciel n'a le droit d'envoyer. Relancer : essai ignoré `litmus_server` (adresse et accès écrits
   dans `DAV_LITMUS_READY`, `dav.example.test` mené vers `127.0.0.1`), puis `litmus -k`.
 
-Code : `src/net/https.rs`, `src/dav/`, `src/login.rs` (connexion commune à tous les protocoles).
+Code : `src/net/https.rs`, `src/dav/`, `src/web/` (connexion, corps, réponses longues et mesures,
+communs avec JMAP), `src/login.rs` (connexion commune à tous les protocoles).
+
+## 4 terdecies. JMAP : courrier (sous-lots 12c et 12d de `lyxal_mail`)
+
+Section `[jmap]`, désactivée par défaut. Lecture, synchronisation et recherche dans une boîte ;
+méthodes : [`lyxal_mail`](../../crates/lyxal_mail/README.md), « JMAP en lecture » et « recherche
+JMAP ». La recherche dans le texte demande l'index du nœud (`[search]`).
+
+| Adresse | Réponse |
+| :--- | :--- |
+| `GET /.well-known/jmap` | objet session |
+| `POST /jmap/api` | réponse aux méthodes |
+| `GET /jmap/download/<compte>/<contenu>/<nom>?type=<type>` | contenu |
+
+* **Écoute** : celle de DAV (§4 duodecies), même contrôle du nom à chaque requête. Le nom peut être
+  commun : `/jmap/` et `/.well-known/jmap` vont à JMAP, le reste à DAV.
+* **Découverte** (RFC 8620 §2.2) : avec `[dns.publish]`, `lyxal_mail` déclare pour chaque domaine de
+  courrier actif `_jmap._tcp.<domaine>` : `SRV 0 1 443 <host>`.
+* **Connexion** : HTTP Basic, mot de passe d'application au protocole `jmap` et permission
+  `mail.mailbox.access`. Mêmes refus, tous identiques, et même contrôle à chaque requête que DAV.
+* **Session** : le compte de courrier de la personne dans l'organisation du mot de passe, en lecture
+  seule ; aucun compte si elle n'en a pas. Les adresses de téléversement et de notification,
+  obligatoires dans une session, répondent `404` jusqu'à leurs sous-lots (12f, 12h).
+* **Téléchargement** : déchiffré et décodé en flux, longueur annoncée. Un segment altéré coupe la
+  réponse, jamais ne la finit ; dès le premier segment, `503`. Un contenu absent ou d'un autre compte
+  répond le même `404`. Le contenu vient d'inconnus : toujours une pièce jointe
+  (`Content-Disposition: attachment`), `nosniff`, `Content-Security-Policy: default-src 'none'; sandbox`.
+* **Limites** : corps de 10 000 000 octets et 16 appels (erreurs `limit` de la RFC 8620) ; par compte,
+  600 requêtes par minute et 4 à la fois (`429`) ; requête et réponse d'un même appel dans
+  `max_response_bytes`, réservés sur le budget du nœud (`503` s'il est épuisé). Une réponse de plus de
+  64 Kio suit le client et est abandonnée comme celles de DAV.
+* **Journal et mesures** : comme DAV, sous `mail.https.jmap` ; jamais le compte, l'adresse demandée,
+  un identifiant ni un contenu.
+
+Code : `src/jmap/`, `src/web/`.
 
 ## 5. TLS et PROXY
 
@@ -772,7 +808,7 @@ installées avec le socle (hors empreinte du socle), contrôlées contre `src/er
 | `GROUPWARE_BIND_FAILED` | Port de courrier ou port HTTP indisponible |
 | `GROUPWARE_TLS_CERTIFICATE_INVALID` | Certificat illisible ou invalide, nom non couvert, clé lisible par d'autres comptes : arrêt au démarrage ; au rechargement, l'ancien reste et la santé passe à « dégradé » |
 | `GROUPWARE_MASTER_KEY_MISSING` | Aucune clé maîtresse du coffre-fort alors qu'un bucket chiffré existe dans la base : arrêt après l'installation des modules, rien n'est démarré |
-| `GROUPWARE_APPLICATION_KEY_MISSING` | Protocole à mot de passe d'application (dépôt, IMAP, POP3, ManageSieve, DAV) activé sans la clé applicative de `lyxal-server` : arrêt avant l'installation des modules |
+| `GROUPWARE_APPLICATION_KEY_MISSING` | Protocole à mot de passe d'application (dépôt, IMAP, POP3, ManageSieve, DAV, JMAP) activé sans la clé applicative de `lyxal-server` : arrêt avant l'installation des modules |
 | `GROUPWARE_DAV_BAD_REQUEST` | Requête DAV illisible (`400`) |
 | `GROUPWARE_DAV_UNAUTHORIZED` | Connexion DAV refusée, quelle que soit la raison (`401`) |
 | `GROUPWARE_DAV_RATE_LIMITED` | Trop de requêtes DAV pour ce compte (`429`) |
@@ -782,6 +818,11 @@ installées avec le socle (hors empreinte du socle), contrôlées contre `src/er
 | `GROUPWARE_API_NOT_FOUND` | Adresse de `/api/v1/` inconnue, ou hors des droits du mot de passe (`404`) |
 | `GROUPWARE_API_MEDIA_TYPE` | Type du fichier à importer absent ou refusé (`415`) |
 | `GROUPWARE_API_TIMEOUT` | Fichier à importer non reçu en 2 minutes (`408`) |
+| `GROUPWARE_JMAP_BAD_REQUEST` | Requête JMAP illisible (`400`) |
+| `GROUPWARE_JMAP_UNAUTHORIZED` | Connexion JMAP refusée, quelle que soit la raison (`401`) |
+| `GROUPWARE_JMAP_RATE_LIMITED` | Trop de requêtes JMAP pour ce compte (`429`) |
+| `GROUPWARE_JMAP_TOO_LARGE` | Requête JMAP au-delà d'une borne (`400`, type `limit`), ou réponse (`413`) |
+| `GROUPWARE_JMAP_UNAVAILABLE` | Mémoire, base ou contenu indisponibles (`503`) |
 | `GROUPWARE_DNS_UNAVAILABLE` | Écoute `smtp` déclarée, mais résolveur DNS impossible à construire (configuration DNS du système illisible, aucun serveur) : arrêt avant l'installation des modules |
 | `GROUPWARE_SHUTDOWN_SIGNAL_FAILED` | Signal d'arrêt indisponible |
 | `GROUPWARE_TELEMETRY_INIT_FAILED` | Journal non initialisé |
@@ -836,6 +877,8 @@ cargo test -p lyxal-groupware
 cargo test -p lyxal-groupware -- --ignored --exact two_hosts::groupware_beside_lyxal_server_on_a_remote_server
 # Mesures de DAV (mêmes variables LYXAL_SURREAL_*)
 cargo test -p lyxal-groupware --test it dav_measures -- --ignored --nocapture
+# Mesures de JMAP (LYXAL_JMAP_MESSAGES : messages de la boîte, 5 000 par défaut)
+cargo test -p lyxal-groupware --test it jmap_measures -- --ignored --nocapture
 ```
 
 Essais : configuration (fichiers livrés, préfixe `LYXAL_GROUPWARE__`, chaque refus) ; écoutes

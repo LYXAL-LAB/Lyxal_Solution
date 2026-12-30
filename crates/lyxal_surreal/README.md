@@ -72,9 +72,9 @@ Règles :
 
 * **Même état de session sur tous les clients.** Un client rendu par le pool ne reçoit jamais
   `authenticate`, `invalidate`, `signin`, `use_ns`, `use_db` ni `set` : il n'est pas possible de
-  savoir sur quel client la requête suivante passera. Une session d'utilisateur se prend sur une
-  copie de la connexion fixe (`pool.fixed().clone()` ouvre une session à part sur la même
-  connexion), authentifiée par son jeton, puis remise à un store (`Store::new(session)`).
+  savoir sur quel client la requête suivante passera. Une session d'utilisateur ne se
+  prend jamais sur le pool : un hôte l'ouvre par `lyxal_host::persons` (connexion sans compte),
+  puis la remet à un store (`Store::new(session)`).
 * **Une copie du pool partage ses clients et son tour** (`Clone`) : elle n'ouvre aucune session.
 * **Le pool ne rejoue rien.** Un appel en échec rend son erreur. Deux appels simultanés d'un même
   processus peuvent se heurter dans la base (conflit de transaction,

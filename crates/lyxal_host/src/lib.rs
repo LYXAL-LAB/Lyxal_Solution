@@ -33,6 +33,8 @@ pub mod modules;
 #[cfg(feature = "host")]
 pub mod net;
 #[cfg(feature = "host")]
+pub mod persons;
+#[cfg(feature = "host")]
 pub mod services;
 #[cfg(feature = "host")]
 pub mod shutdown;

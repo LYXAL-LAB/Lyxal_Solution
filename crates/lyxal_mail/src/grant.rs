@@ -9,9 +9,13 @@
 //!   [`SearchIndex::resolve`](crate::SearchIndex::resolve) → `fn::mail_search_text_resolve` ;
 //! * clés des messages (décision du CTO du 2026-12-03) : [`MailboxGrant::keys`] →
 //!   `fn::mail_message_keys` (`SORT`, `THREAD`, photographie de POP3) ;
-//! * synchronisation JMAP (sous-lot 12a) : [`AccountGrant::scope`] → `fn::mail_jmap_states`,
-//!   [`AccountGrant::changes`] → `fn::mail_email_changes`, `fn::mail_thread_changes` et
-//!   `fn::mail_mailbox_changes`.
+//! * lecture et synchronisation JMAP (sous-lots 12a et 12c) : [`AccountGrant::scope`] →
+//!   `fn::mail_jmap_states`, `fn::mail_jmap_mailboxes`, `fn::mail_email_get` et
+//!   `fn::mail_thread_get`, [`AccountGrant::changes`] → `fn::mail_email_changes`, `fn::mail_thread_changes` et
+//!   `fn::mail_mailbox_changes` ;
+//! * recherche JMAP (sous-lot 12d) : [`AccountGrant::query`] → `fn::mail_email_query`, et
+//!   [`SearchIndex::resolve_account`](crate::SearchIndex::resolve_account) →
+//!   `fn::mail_search_account_resolve`.
 //!
 //! Un seul `fn::mail_can` au nom de l'utilisateur par commande, par photographie ou par requête.
 //! Les deux premières fonctions refusent toute autre identité que la session système et un dossier
@@ -19,8 +23,8 @@
 
 use crate::error::MailResult;
 use crate::models::{
-    AccountScopeParams, JmapChangesParams, MailRecordId, MailboxScopeParams, MessageKeysParams,
-    SyncPoint,
+    AccountScopeParams, EmailQueryParams, JmapChangesParams, MailRecordId, MailboxScopeParams,
+    MessageKeysParams, SyncPoint,
 };
 use crate::store::MailStore;
 use lyxal_surreal::ToSql;
@@ -82,10 +86,22 @@ impl MailboxGrant {
 }
 
 /// Compte contrôlé au nom de son titulaire.
-#[derive(Debug, Clone)]
+#[derive(Clone)]
 pub struct AccountGrant {
     account: MailRecordId,
     tenant: MailRecordId,
+    name: Option<String>,
+    max_message_bytes: u64,
+}
+
+impl std::fmt::Debug for AccountGrant {
+    /// Sans l'adresse du compte.
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("AccountGrant")
+            .field("account", &self.account)
+            .field("tenant", &self.tenant)
+            .finish_non_exhaustive()
+    }
 }
 
 impl AccountGrant {
@@ -105,6 +121,8 @@ impl AccountGrant {
         Ok(Self {
             account: scope.account,
             tenant: scope.tenant,
+            name: scope.name,
+            max_message_bytes: u64::try_from(scope.max_message_bytes).unwrap_or_default(),
         })
     }
 
@@ -118,11 +136,30 @@ impl AccountGrant {
         &self.tenant
     }
 
-    /// Paramètres d'une lecture de tout le compte ([`MailStore::jmap_states`]), à passer à la
-    /// session système de l'hôte.
+    /// Adresse principale du compte : donnée personnelle, jamais journalisée.
+    pub fn name(&self) -> Option<&str> {
+        self.name.as_deref()
+    }
+
+    /// Taille d'un message au plus, en octets.
+    pub fn max_message_bytes(&self) -> u64 {
+        self.max_message_bytes
+    }
+
+    /// Paramètres d'une lecture de tout le compte ([`MailStore::jmap_states`],
+    /// [`MailStore::jmap_mailboxes`]), à passer à la session système de l'hôte.
     pub fn scope(&self) -> AccountScopeParams {
         AccountScopeParams {
             account: Some(self.account.to_sql()),
+        }
+    }
+
+    /// Paramètres d'une recherche dans le compte ([`MailStore::email_query`]), à compléter et à
+    /// passer à la session système de l'hôte.
+    pub fn query(&self) -> EmailQueryParams {
+        EmailQueryParams {
+            account: Some(self.account.to_sql()),
+            ..EmailQueryParams::default()
         }
     }
 

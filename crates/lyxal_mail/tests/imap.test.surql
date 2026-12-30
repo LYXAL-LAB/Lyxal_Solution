@@ -681,14 +681,14 @@ UPDATE type::record(fn::essai_id("full")) SET keywords = ["autre"], modseq = (SE
     LET $tall = array::concat((<array> (0..65)).map(|$n| { op: "all" }), [{ op: "and", count: 65 }]);
     LET $wide = array::concat([{ op: "all" }], array::flatten((<array> (0..50)).map(|$n| [{ op: "all" }, { op: "and", count: 2 }])));
     RETURN $reason([{ op: "fuzzy", value: "x" }]) == ["format"]
-        AND fn::mail_search_check([{ op: "fuzzy", value: "x" }]).details == { reason: "op", position: 0 }
-        AND fn::mail_search_check([{ op: "text", value: "x" }]).details == { reason: "value", position: 0 }
-        AND fn::mail_search_check([{ op: "all" }, { op: "flag", name: "recent" }]).details == { reason: "value", position: 1 }
-        AND fn::mail_search_check([{ op: "all" }, { op: "and", count: 2 }]).details.reason == "operands"
-        AND fn::mail_search_check([{ op: "all" }, { op: "all" }, { op: "or", count: 1 }]).details.reason == "count"
-        AND fn::mail_search_check([{ op: "all" }, { op: "all" }]).details.reason == "operands"
-        AND fn::mail_search_check($tall).details.reason == "too_deep"
-        AND fn::mail_search_check([{ op: "all" }, { op: "not" }]) == { valid: true, value: [{ op: "all" }, { op: "not" }], code: NONE, details: {} }
+        AND fn::mail_search_check([{ op: "fuzzy", value: "x" }], "mailbox").details == { reason: "op", position: 0 }
+        AND fn::mail_search_check([{ op: "text", value: "x" }], "mailbox").details == { reason: "value", position: 0 }
+        AND fn::mail_search_check([{ op: "all" }, { op: "flag", name: "recent" }], "mailbox").details == { reason: "value", position: 1 }
+        AND fn::mail_search_check([{ op: "all" }, { op: "and", count: 2 }], "mailbox").details.reason == "operands"
+        AND fn::mail_search_check([{ op: "all" }, { op: "all" }, { op: "or", count: 1 }], "mailbox").details.reason == "count"
+        AND fn::mail_search_check([{ op: "all" }, { op: "all" }], "mailbox").details.reason == "operands"
+        AND fn::mail_search_check($tall, "mailbox").details.reason == "too_deep"
+        AND fn::mail_search_check([{ op: "all" }, { op: "not" }], "mailbox") == { valid: true, value: [{ op: "all" }, { op: "not" }], code: NONE, details: {} }
         AND fn::mail_search_leaf_valid({ op: "uid", ranges: [{ min: 3, max: 2 }] }) == false
         AND fn::mail_search_leaf_valid({ op: "uid", ranges: [[1, 2]] }) == false
         AND fn::mail_search_leaf_valid({ op: "uid", ranges: [{ min: 1, max: 2 }] })
@@ -718,11 +718,11 @@ UPDATE type::record(fn::essai_id("full")) SET keywords = ["autre"], modseq = (SE
         AND $refused([{ op: "all" }, { op: "all" }, { op: "or", count: 2.5 }]) == $expected
         AND $refused([{ op: "all" }, { op: "all" }, { op: "or", count: -2 }]) == $expected
         AND $refused([{ op: "all" }, { op: "all" }, { op: "and", count: 3 }]) == $expected
-        AND fn::mail_search_check([{ op: "all" }, { op: "all" }, { op: "and" }]).details == { reason: "count", position: 2 }
-        AND fn::mail_search_check([{ op: "all" }, { op: "all" }, { op: "and", count: "x" }]).details == { reason: "count", position: 2 }
-        AND fn::mail_search_check([{ op: "all" }, { op: "all" }, { op: "or", count: -2 }]).details == { reason: "count", position: 2 }
-        AND fn::mail_search_check([{ op: "all" }, { op: "all" }, { op: "and", count: 3 }, { op: "all" }]).details == { reason: "operands", position: 2 }
-        AND fn::mail_search_check([{ op: "and", count: "x" }, { op: "all" }]).details == { reason: "count", position: 0 };
+        AND fn::mail_search_check([{ op: "all" }, { op: "all" }, { op: "and" }], "mailbox").details == { reason: "count", position: 2 }
+        AND fn::mail_search_check([{ op: "all" }, { op: "all" }, { op: "and", count: "x" }], "mailbox").details == { reason: "count", position: 2 }
+        AND fn::mail_search_check([{ op: "all" }, { op: "all" }, { op: "or", count: -2 }], "mailbox").details == { reason: "count", position: 2 }
+        AND fn::mail_search_check([{ op: "all" }, { op: "all" }, { op: "and", count: 3 }, { op: "all" }], "mailbox").details == { reason: "operands", position: 2 }
+        AND fn::mail_search_check([{ op: "and", count: "x" }, { op: "all" }], "mailbox").details == { reason: "count", position: 0 };
 };
 
 -- test: évaluation d'un programme sur une fenêtre (interne) : ensembles d'UID, champs absents, UID croissants
@@ -821,7 +821,7 @@ RETURN array::len(fn::mail_subscription_list({ account: fn::essai_id("jean") }).
         AND fn::mail_subscription_list({}).error.code == "MAIL_ACCOUNT_NOT_FOUND"
         AND fn::mail_subscription_set({ path: "Assurance", subscribed: false }).error.code == "MAIL_ACCOUNT_NOT_FOUND"
         AND fn::mail_mailbox_list({}).error.code == "MAIL_ACCOUNT_NOT_FOUND"
-        AND fn::mail_thread_get({ thread: fn::essai_id("aal_thread") }).error.code == "MAIL_ACCOUNT_NOT_FOUND";
+        AND fn::mail_thread_get({ threads: [fn::essai_id("aal_thread")] }).error.code == "MAIL_ACCOUNT_NOT_FOUND";
 };
 
 -- test: niveau d'assurance : à l'AAL 1, le compte lisible par la gestion du domaine ne suffit pas (dossiers, abonnements, fil, changements refusés)
@@ -831,7 +831,7 @@ RETURN array::len(fn::mail_subscription_list({ account: fn::essai_id("jean") }).
     RETURN fn::mail_mailbox_list({ account: $jean }).error.code == "MAIL_PERMISSION_DENIED"
         AND fn::mail_subscription_list({ account: $jean }).error.code == "MAIL_PERMISSION_DENIED"
         AND fn::mail_subscription_set({ account: $jean, path: "Assurance", subscribed: false }).error.code == "MAIL_PERMISSION_DENIED"
-        AND fn::mail_thread_get({ thread: fn::essai_id("aal_thread"), account: $jean }).error.code == "MAIL_PERMISSION_DENIED"
+        AND fn::mail_thread_get({ threads: [fn::essai_id("aal_thread")], account: $jean }).error.code == "MAIL_PERMISSION_DENIED"
         AND fn::mail_message_changes({ account: $jean, since: 0 }).error.code == "MAIL_PERMISSION_DENIED"
         AND fn::mail_mailbox_get({ mailbox: fn::essai_id("recherche") }).error.code == "MAIL_PERMISSION_DENIED";
 };
@@ -857,7 +857,7 @@ RETURN (SELECT VALUE path FROM ONLY type::record(fn::essai_id("recherche"))) == 
         AND fn::mail_mailbox_list({}).ok AND fn::mail_mailbox_list({ account: $jean }).ok
         AND fn::mail_subscription_list({}).ok
         AND fn::mail_subscription_set({ path: "Assurance", subscribed: false }).ok
-        AND array::len(fn::mail_thread_get({ thread: fn::essai_id("aal_thread") }).data.messages) >= 1
+        AND array::len(fn::mail_thread_get({ threads: [fn::essai_id("aal_thread")] }).data.threads) == 1
         AND fn::mail_message_changes({ account: $jean, since: 0 }).ok
         AND fn::mail_message_flags_set({ mailbox: $box, uids: [5], add: ["$flagged"] }).ok
         AND fn::mail_message_flags_set({ mailbox: $box, uids: [5], remove: ["$flagged"] }).ok

@@ -19,6 +19,7 @@
 //!   un protocole pour chaque connexion acceptée. Les protocoles arrivent aux lots 5 à 12 ;
 //! * le résolveur DNS du courrier ([`dns`], lot 5) et les contrôles d'authenticité ([`auth`],
 //!   lot 5 : SPF, DKIM, DMARC, nom inverse, en-tête `Authentication-Results`) ;
+//! * le serveur JMAP en lecture ([`jmap`], sous-lot 12c), sans HTTP ;
 //! * la réception SMTP ([`smtp`], lot 5 : session du port 25, liste de blocage, bannissement)
 //!   et la chaîne de remise ([`DeliveryPipeline`] : antivirus → anti-spam → filtres → index →
 //!   chiffrement) ;
@@ -54,6 +55,7 @@ pub mod error;
 pub mod grant;
 pub mod imap;
 pub mod ingest;
+pub mod jmap;
 pub mod login;
 pub mod maintenance;
 pub mod managesieve;
@@ -80,6 +82,7 @@ pub use delivery::{
 pub use error::{MailError, MailResult};
 pub use grant::{AccountGrant, MailboxGrant};
 pub use ingest::{Delivery, MailIngest, ReceivedDelivery, MAIL_BUCKET};
+pub use jmap::MailJmap;
 pub use maintenance::{MailMaintenance, MaintenanceReport};
 pub use mime::DeliveryFlags;
 pub use module::{MailHealthCheck, MailModule, RequiredHost, REQUIRED_HOST_ABSENCE_LIMIT};

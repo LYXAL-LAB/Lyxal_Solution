@@ -706,3 +706,204 @@ Lectures, compte de 5 000 messages et 100 dossiers, p95 côté base : `Email/cha
 ## A9. Essais
 
 `tests/jmap_synchronisation.test.surql` (états, pages, `base`, corbeille, purge, gardes, isolement) et le modèle aléatoire `tests/it/jmap_sync.rs` (`LYXAL_JMAP_SEED`, `LYXAL_JMAP_STEPS`) : écritures tirées au hasard, clients à plusieurs tailles de page qui n'appliquent que les réponses, état final comparé à une lecture complète.
+
+---
+
+# Sous-lot 12c — serveur JMAP en lecture
+
+> **Validé par le CTO le 2026-12-30 (délégation).** Suit les décisions J1 à J16 et A-1 à A-6.
+
+## C1. Objet
+
+Un logiciel se connecte, lit et tient à jour une boîte : session, `Core/echo`, `Mailbox/get` et `/changes`, `Thread/get` et `/changes`, `Email/get`, `/changes` et `/parse`, `Quota/get`, `/changes`, `/query` et `/queryChanges`, téléchargement, SRV `_jmap._tcp`. Aucune écriture : toute autre méthode répond `unknownMethod`, le compte est annoncé `isReadOnly`. La recherche (`*/query`) vient au 12d.
+
+## C2. SurrealQL
+
+| Fonction | Paramètres → données |
+| :--- | :--- |
+| **M** `fn::mail_account_scope` (`mail_jmap.surql`) | mêmes paramètres → `{ account, tenant, name, max_message_bytes }` : elle tient lieu de `fn::mail_jmap_session` du §10.2. **Seul appel au nom de la personne** par requête HTTP : il construit `AccountGrant` ; compte absent, interdit ou désactivé : session sans compte |
+| **N** `fn::mail_jmap_mailboxes` (`mail_jmap.surql`) | `{ account, language? }` → `{ mailboxes: [{ id, name, parent, role, sort_order, total, unread, total_threads, unread_threads, subscribed }], state }` |
+| **N** `fn::mail_email_get` (`mail_jmap.surql`) | `{ account, ids? (500 au plus ; absent : tous), parts? (envelope, structure, content), language? }` → `{ emails, missing, more, state }` ; un message `\Deleted` est absent ; `content` : place et protection du fichier chiffré, pour lire les octets sans second appel par message |
+| **M** `fn::mail_thread_get` (`mail_message.surql`) | `{ account?, threads? (500 au plus ; absent : tous), max_emails? (10 000 par défaut), language? }` → `{ threads: [{ id, emails }], missing, more, total, state }` : messages visibles, par date. L'ancienne forme (un fil, identifiants de fiches) n'avait aucun appelant |
+| **N** interne `fn::mail__dns_jmap_records`, **M** `fn::mail__dns_config`, `fn::mail__dns_records` | `jmap: { host }` → SRV `_jmap._tcp.<domaine>` `0 1 443 <hôte>`, exclusif |
+
+L'état (`state`) est lu dans la même transaction que les objets. Réutilisées telles quelles : `fn::mail_email_changes`, `fn::mail_thread_changes`, `fn::mail_mailbox_changes`, `fn::mail_quota_get`. Aucune table, aucun index, aucune lecture d'un autre module.
+
+Core : `fn::validation_fields_execute`, `_record`, `_array_length`, `_array_unique`, `_required_string`, `_enum`, `_dns_name`, `_language_code`. Aucun besoin de Core ni de cryptographie.
+
+## C3. Rust
+
+| Place | Contenu |
+| :--- | :--- |
+| `lyxal_mail_proto::jmap::mail::{preview, decode}` | aperçu de 256 caractères au plus d'un début de texte ou de HTML ; partie décodée au fil de la lecture |
+| `lyxal_mail::jmap::service` | registre `JmapService` par capacité et exécution d'une requête (ordre, références, délai, mémoire) ; rien du courrier (lot 20) |
+| `lyxal_mail::jmap` | `MailJmap` : dossiers, fils, messages, quota, analyse, blobs, états, cache d'aperçus ; table unique des erreurs |
+| `hôte/src/web` | sorti de `hôte/src/dav` pour les deux : connexion Basic, limites du compte, corps lu en mémoire réservée, réponse longue suivie et abandonnée, mesures et journal |
+| `hôte/src/jmap` | routes, erreurs, téléchargement ; section `[jmap]` dans `config.rs` |
+
+**État** d'`Email`, `Thread` et `Mailbox` : `1.<state>.<base>`, ou `1.<state>` quand ils sont égaux. **État** de `Quota` : `1.<volume>`, suivi de `.<limite>` si elle existe, qui suffit à calculer les changements. État illisible : `cannotCalculateChanges`.
+
+**Isolation.** L'`accountId` est comparé au compte du contrôle ; tout autre répond `accountNotFound`, sans interroger la base. Un identifiant d'autrui est `notFound` ; un téléchargement refusé est un `404` sans détail, identique pour « absent » et « interdit ».
+
+## C4. Réglages et bornes
+
+Section `[jmap]` : `enabled` (faux), `bind`, `host`, `proxy_networks`, `requests_per_minute_per_account` (600), `concurrent_requests_per_account` (4), `max_response_bytes` (32 Mio). Même écoute que `[dav]` et `[mta_sts]` si l'adresse est commune ; même nom permis que `[dav]` : les adresses `/jmap/` et `/.well-known/jmap` les séparent.
+
+| Borne | Valeur |
+| :--- | :--- |
+| Requête | `CoreLimits` ; mémoire du corps et de son arbre réservée avant lecture, sinon `503` |
+| Requête lue, réponses et octets tenus par une méthode | `max_response_bytes` (16 à 256 Mio) ensemble, réservés sur le budget du nœud ; au-delà `requestTooLarge`, budget épuisé `serverUnavailable` |
+| `/changes` sans `maxChanges` | 500 ; 5 000 si un seul numéro en porte davantage |
+| `Email/get` | base lue par 50 messages |
+| Durée d'une méthode | 30 s, puis `serverUnavailable` |
+| Lectures de fichiers en parallèle, par méthode | 8 |
+| Aperçu | 4 Kio lus (16 Kio pour du HTML), 256 caractères ; cache de 8 Mio par nœud, clé : identifiant du contenu |
+| Téléchargement d'une partie d'un message joint encodé, `Email/parse` | message entier en mémoire réservée, dans la même borne |
+
+## C5. Erreurs
+
+Aucun code `MAIL_*` nouveau : un objet absent est rendu dans `notFound`, un état inutilisable par les codes du 12a. Le thème `error/jmap/` naîtra avec le premier code propre à JMAP (12e). Hôte : `GROUPWARE_JMAP_BAD_REQUEST`, `_UNAUTHORIZED`, `_RATE_LIMITED`, `_TOO_LARGE`, `_UNAVAILABLE`, comme `GROUPWARE_DAV_*`.
+
+Table de `lyxal_mail::jmap::error` : `MAIL_CHANGES_UNAVAILABLE`, `MAIL_CHANGES_TOO_OLD` → `cannotCalculateChanges` ; `MAIL_ACCOUNT_NOT_FOUND`, `MAIL_PERMISSION_DENIED` → `accountNotFound` ; `MAIL_INVALID_PARAMETERS` → `invalidArguments` ; panne passagère, `MAIL_CONTENT_UNAVAILABLE` → `serverUnavailable` ; le reste → `serverFail`, journalisé avec son seul code.
+
+## C6. Possibilités SurrealDB évaluées
+
+| Possibilité | Choix |
+| :--- | :--- |
+| Index composé unique `(account, email_id)`, `(account, thread)` | **utilisés**, une recherche par identifiant (A6 : `IN` coûte 250 à 300 ms) |
+| Transaction implicite d'une fonction | **utilisée** : objets et état lus ensemble |
+| Objets imbriqués (`envelope`, `structure`, `states`) | **utilisés**, rendus seulement à la demande |
+| Relations | non retenues : un message n'a qu'un dossier et qu'un fil, tous deux indexés |
+| Plein texte, similarité | sans objet avant le 12d |
+| `LIVE SELECT` | au 12h ; le cache d'aperçus n'en a pas besoin, un contenu ne change pas |
+| `CHANGEFEED`, séquences, vues, champs `COMPUTED`, index `COUNT` | sans objet : rien n'est écrit (A6) |
+| Événements, permissions, `DEFINE ACCESS` | inchangés |
+| `FLEXIBLE` | sans objet |
+
+## C7. Décisions hors plan (validées par le CTO le 2026-12-30, délégation)
+
+| N° | Décision |
+| :--- | :--- |
+| **C-1** | `fn::mail_jmap_mailboxes` plutôt que `fn::mail_mailbox_list` élargie : IMAP n'a besoin ni de l'état ni de l'abonnement, JMAP ni des mots-clés |
+| **C-2** | Thème `error/jmap/` repoussé (C5) |
+| **C-3** | `ids: null` : tous les objets s'ils sont 500 au plus, sinon `requestTooLarge` |
+| **C-4** | `uploadUrl` et `eventSourceUrl`, obligatoires dans une session, annoncent leur adresse future, qui répond `404` jusqu'aux 12f et 12h |
+| **C-5** | La partie commune de DAV sort dans `hôte/src/web` : aucune copie, aucun changement de comportement de DAV |
+| **C-6** | `fn::mail_account_scope` complétée plutôt qu'une `fn::mail_jmap_session` de plus : un seul contrôle, une seule fonction |
+| **C-7** | `name` du compte et `username` : adresse principale du compte ; `username` vide si la personne n'a pas de compte ; aucune n'est journalisée |
+| **C-8** | Aucun droit d'écriture dans `myRights` tant que rien ne s'écrit : le compte est `isReadOnly` |
+| **C-9** | Trop de requêtes à la fois : `429` et `Retry-After`, avec l'erreur `limit` `maxConcurrentRequests` de la RFC 8620 |
+
+## C8. Essais et mesures
+
+`tests/jmap_synchronisation.test.surql` complété (mêmes messages d'essai) ; tests unitaires de `lyxal_mail::jmap` ; `apps/lyxal-groupware/tests/it/jmap.rs` en HTTPS réel : lecture et synchronisation complètes, chaque méthode sous autre personne, autre organisation, administrateur, autre protocole et mot de passe révoqué, limites, mémoire, segment altéré, arrêt. Mesures du §14 qui portent sur ces méthodes.
+
+**Résultat** (30 décembre 2026, tableau dans le `README.md`, « JMAP en lecture ») : deux objectifs sur six tenus (métadonnées, aperçu en cache), quatre manqués (session, aperçu à froid, `Email/changes`, `Mailbox/get`), sur 5 000 messages et non 100 000.
+
+**Décidé** : une connexion sans compte dans `lyxal_host` pour ouvrir les sessions des personnes, à faire en premier au 12d. Une connexion de personne qui échoue reste alors sans droits, au lieu de garder ceux du système. Le SDK rejoue la connexion du compte système à chaque session clonée, environ 24 ms par requête JMAP ou DAV.
+
+---
+
+# Sous-lot 12d — recherche JMAP
+
+> **Validé par le CTO le 2026-12-30 (délégation).** Suit les décisions J1 à J16, A-1 à A-6 et C-1 à C-9.
+
+## D1. Objet
+
+`Mailbox/query`, `Email/query`, `Email/queryChanges`, `SearchSnippet/get`, et `Mailbox/queryChanges` qui répond toujours `cannotCalculateChanges`. `emailQuerySortOptions` annonce les sept tris du §5.3. `Email/queryChanges` s'en tient au §4.5 : l'élargir attend ce que demandent les vrais clients (J5, 12j).
+
+Préalable, dans son propre commit : la connexion sans compte de C8 (`lyxal_host::persons`).
+
+## D2. SurrealQL
+
+| Fonction | Paramètres → données |
+| :--- | :--- |
+| **N** `fn::mail_email_query` (`mail_query.surql`) | `{ account, criteria?, mailbox?, after?, messages?, texts?, limit?, keys?, language? }` → `{ rows: [{ uid, id, thread, received_at, keys? }], matched?, unindexed, next?, state }` : une fenêtre de messages visibles, du plus récent au plus ancien, ou les messages nommés (`messages`, 1 000 au plus). `matched` absent : tous les messages de la fenêtre conviennent. Les totaux viennent de `fn::mail_jmap_mailboxes` |
+| **N** `fn::mail_email_query_changes` (`mail_query.surql`) | `{ account, since, mailbox?, max_changes?, language? }` → `{ removed, added: [{ id, rank }], total, state }` |
+| **N** `fn::mail_search_account_resolve` (`mail_search.surql`) | `{ account, leaves, text_version, max_keys? (10 000), language? }` → `{ found: [[clé de message]], unindexed: [clé de message], more, total }` ; au-delà de `max_keys`, seul le nombre est rendu, pour que la mémoire soit prise avant la seconde lecture ; session système seulement, comme `fn::mail_search_text_resolve` |
+| **M** `fn::mail_search_check` | liste des feuilles permises en paramètre : IMAP garde exactement les siennes |
+| **M** `fn::mail_search_leaf_valid`, `fn::mail_search_match` | feuilles de plus : `mailbox`, `mailbox_other`, `attachment`, `thread_some`, `thread_all`. Celles d'IMAP ne changent pas |
+| **N** internes | `fn::mail_query_page`, `fn::mail_query_rows` et `fn::mail_query_named` (lignes d'une fenêtre, ou nommées), `fn::mail_query_program`, `fn::mail_query_threads` (fils qui conviennent à une feuille de fil), `fn::mail_query_ranks` (rang des ajouts), `fn::mail_query_texts_check` |
+
+`uid` est ici la clé de la fiche `mail_message`, propre à tout le compte : `fn::mail_search_match` compare des ensembles et n'a pas à savoir ce que vaut un `uid`.
+
+Core réutilisé : `fn::validation_fields_execute`, `_record`, `_integer`, `_boolean`, `_required_string`, `_regex`, `_enum`, `_array_length`, `_array_of_strings`, `_array_unique`, `_max_serialized_length`, `_language_code`. Aucun besoin de Core ni de cryptographie. Aucune table, aucun champ, aucun index de plus.
+
+## D3. Rust
+
+| Place | Contenu |
+| :--- | :--- |
+| `lyxal_mail_proto::jmap::mail::highlight` | passage d'un texte où sont les mots cherchés, en HTML échappé, `<mark>` compris dans les 255 octets |
+| `lyxal_mail::jmap::filter` | filtre traduit en critères de la base et de l'index, constantes repliées, dossier commun pris comme source |
+| `lyxal_mail::jmap::query` | `Mailbox/query`, `Email/query`, `Email/queryChanges` : choix du chemin, page, ancre, fils réunis, total, tris |
+| `lyxal_mail::jmap::text` | feuilles de texte (index), contenus pas encore indexés, `SearchSnippet/get` |
+| `lyxal_mail::search` | `SearchIndex::resolve_account`, sur la preuve `AccountGrant` |
+| hôte | l'index du nœud est remis à `MailJmap` ; aucune section de configuration |
+
+**Chemins d'`Email/query`**, du moins cher au plus cher :
+
+1. tri par réception décroissante, sans texte : fenêtres de la vue par date (compte ou dossier), arrêtées dès que la page demandée est pleine. Fenêtre de la taille de la page d'abord, puis quatre fois plus grande à chaque pas ;
+2. total, position comptée depuis la fin, autre tri ou réception croissante : toutes les fenêtres, puis tri en Rust. Le total d'un dossier ou du compte sans autre critère vient des compteurs, fils réunis compris pour un dossier ;
+3. texte : les messages que l'index trouve, et ceux qu'il ne connaît pas encore, sont évalués par lots ; les autres messages ne sont parcourus que si le filtre peut convenir sans aucun texte (`OR`, `NOT`).
+
+**Ordre.** Sans tri demandé : réception décroissante. À égalité : réception décroissante, puis la clé de la vue. `subject`, `from`, `to` : comme `SORT` d'IMAP (sujet de base, nom affiché, `i;ascii-casemap`). `sentAt` absent : réception.
+
+**Texte.** Un mot est cherché comme en IMAP : par sa racine dans `text` et `body`, par son début dans `from`, `to`, `cc`, `bcc`, `subject` (moins de trois caractères : partie de mot, en base). Un contenu pas encore indexé est lu et vérifié ; jamais un résultat incomplet présenté comme complet.
+
+**`Email/queryChanges`.** `added` : messages devenus visibles, ou entrés dans le dossier, depuis l'état. `removed` : effacés, sortis du dossier, passés `\Deleted`, et tout ajout qui avait pu être déjà là. `upToId` est accepté sans effet : le serveur peut l'ignorer (RFC 8620 §5.6).
+
+**Isolation.** `AccountGrant` seul ; chaque lecture filtre par le compte contrôlé. Un dossier inconnu ou d'autrui donne une liste vide, sans distinction ; un message d'autrui est `notFound` dans `SearchSnippet/get`.
+
+## D4. Bornes et erreurs
+
+| Borne | Valeur | Au-delà |
+| :--- | :--- | :--- |
+| Résultats par page | 500 (`limit` rendu) | page coupée |
+| Messages parcourus par requête | 200 000 | `unsupportedFilter` (`unsupportedSort` si seul le tri oblige à tout lire) |
+| Fenêtre | 5 000 messages ; 1 000 avec une feuille de fil | |
+| Messages trouvés par une feuille de texte | 50 000 | `unsupportedFilter` |
+| Contenus pas encore indexés à lire | 2 000 messages, 256 Mio, comme IMAP | `unsupportedFilter` |
+| Mots d'une feuille de texte | 32 | `unsupportedFilter` |
+| Mémoire | tout ce qui est tenu est pris sur `Meter` avant de l'être | `requestTooLarge`, `serverUnavailable` |
+| Changements d'`Email/queryChanges` | 5 000 lignes lues, 1 000 ajouts | `cannotCalculateChanges` |
+| `SearchSnippet/get` | 256 Kio lus par message, 16 Mio par appel | `preview` à `null` |
+| Durée | `METHOD_TIMEOUT` | `serverUnavailable` |
+
+Trois codes `MAIL_*` dans le thème `error/jmap/`, qui naît ici (C-2) : `MAIL_QUERY_CHANGES_UNSUPPORTED` → `cannotCalculateChanges`, `MAIL_QUERY_CHANGES_TOO_MANY` → `tooManyChanges`, `MAIL_QUERY_CURSOR_INVALID` → `serverFail` (faute du serveur). `MAIL_SEARCH_LIMIT` → `unsupportedFilter`.
+
+## D5. Possibilités SurrealDB évaluées
+
+Essais sur le binaire 3.3.4 (RocksDB, 50 000 messages, 20 000 fils), machine partagée.
+
+| Possibilité | Choix |
+| :--- | :--- |
+| Plage d'identifiants dans `FROM` et `LIMIT` (vue par date) | **utilisée** : 50 messages en 0,5 à 0,9 ms, à toute profondeur par curseur ; `START 40000` coûte 13 ms |
+| Lien `message.{ … }` depuis la vue | **utilisé** : 5 000 messages complets en 71 ms, contre 100 à 150 ms par liste d'identifiants |
+| Champs `thread` et `email_id` recopiés dans la vue | non retenus : 5 000 lignes en 10 à 15 ms au lieu de 56, mais une écriture plus lourde à chaque remise et à chaque `\Deleted` |
+| Un fil à la fois par l'index `(account, thread)` | **utilisé** : 200 fils en 12 à 22 ms ; `thread IN $fils` : 490 à 670 ms |
+| Ensembles et `IN` pour joindre lignes et résultats | non retenus : 1 667 parmi 5 000 en 240 ms, `<set>` compris. La base rend les clés trouvées, Rust joint |
+| Opérations d'ensembles hachées (`array::complement`) | **utilisées** (`fn::mail_search_match`, comme IMAP) |
+| `count()` sur une plage | pour les rangs de `queryChanges` seulement : 50 000 lignes en 80 à 145 ms. Les totaux viennent des compteurs |
+| Plein texte (`FULLTEXT`, `@@`) | **utilisé** : l'index à jetons opaques du lot 9. `search::score` et `search::highlight` sans objet : l'index ne contient aucun mot lisible |
+| Similarité (`HNSW`) | sans objet : JMAP cherche des mots |
+| Relations, `CHANGEFEED`, séquences, vues, `COMPUTED`, événements, permissions, `DEFINE ACCESS`, `FLEXIBLE` | sans objet ou inchangés : rien n'est écrit |
+| `LIVE SELECT` | au 12h |
+| Index `COUNT` | non retenu : les compteurs des dossiers existent et suivent `\Deleted` |
+
+## D6. Décisions hors plan (validées par le CTO le 2026-12-30, délégation)
+
+| N° | Décision |
+| :--- | :--- |
+| **D-1** | Borne de parcours dépassée : `unsupportedFilter` ou `unsupportedSort` (question laissée ouverte au §5.3). Jamais un total faux ni une liste tronquée |
+| **D-2** | Une suite de mots entre guillemets trouve les messages qui ont **tous ces mots**, pas forcément côte à côte : l'index n'a pas les positions, et relire chaque message serait trop cher |
+| **D-3** | `inMailbox` inconnu : liste vide plutôt qu'une erreur (la RFC n'en prévoit pas) |
+| **D-4** | `queryState` est l'état `Email` du compte : il change à tout changement de message, `queryChanges` répond alors sans rien |
+| **D-5** | Sans index (clé applicative ou stockage chiffré absents) : `text`, `body` et les en-têtes hors enveloppe répondent `unsupportedFilter` ; les champs de l'enveloppe restent cherchés en base |
+| **D-6** | `sortAsTree` : à égalité de rang, les dossiers se rangent par nom puis identifiant |
+| **D-7** | Une propriété de filtre inconnue répond `invalidArguments`, comme au 12b, et non `unsupportedFilter` |
+
+## D7. Essais et mesures
+
+`tests/jmap_requetes.test.surql` (chaque fonction, bornes, isolement) ; modèle aléatoire de `queryChanges` (`tests/it/jmap_sync.rs`) : le client n'applique que `removed` et `added`, sa liste est comparée à une requête neuve ; recherches d'IMAP (`imap.test.surql`, `recherche_*.test.surql`, `imap_index`) inchangées ; `apps/lyxal-groupware/tests/it/jmap_search.rs` et `jmap.rs` en HTTPS réel, sous autre personne, administrateur et autre organisation. Mesures du §14, et de nouveau celles du 12c.
+
+**Résultat** (30 décembre 2026, 5 000 messages et non 100 000 ; tableaux dans le `README.md`) : `Email/query` tient ses deux objectifs. Celles du 12c, sessions ouvertes sur la connexion sans compte : cinq objectifs sur six tenus ; l'aperçu à froid manque encore le sien (450 ms au lieu de 300).

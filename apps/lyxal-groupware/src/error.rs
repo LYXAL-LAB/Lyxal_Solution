@@ -276,6 +276,56 @@ pub(crate) const API_TIMEOUT: GroupwareErrorInfo = GroupwareErrorInfo {
     label: "Fichier non reçu à temps",
 };
 
+/// Requête JMAP illisible.
+pub(crate) const JMAP_BAD_REQUEST: GroupwareErrorInfo = GroupwareErrorInfo {
+    code: "GROUPWARE_JMAP_BAD_REQUEST",
+    category: "validation",
+    http_status: 400,
+    retryable: false,
+    message: "The JMAP request is malformed",
+    label: "Requête JMAP illisible",
+};
+
+/// Connexion JMAP refusée.
+pub(crate) const JMAP_UNAUTHORIZED: GroupwareErrorInfo = GroupwareErrorInfo {
+    code: "GROUPWARE_JMAP_UNAUTHORIZED",
+    category: "authentication",
+    http_status: 401,
+    retryable: false,
+    message: "JMAP sign-in refused",
+    label: "Connexion JMAP refusée",
+};
+
+/// Trop de requêtes JMAP pour ce compte.
+pub(crate) const JMAP_RATE_LIMITED: GroupwareErrorInfo = GroupwareErrorInfo {
+    code: "GROUPWARE_JMAP_RATE_LIMITED",
+    category: "rate_limit",
+    http_status: 429,
+    retryable: true,
+    message: "Too many JMAP requests for this account",
+    label: "Trop de requêtes JMAP pour ce compte",
+};
+
+/// Requête JMAP, ou réponse, trop grande.
+pub(crate) const JMAP_TOO_LARGE: GroupwareErrorInfo = GroupwareErrorInfo {
+    code: "GROUPWARE_JMAP_TOO_LARGE",
+    category: "validation",
+    http_status: 413,
+    retryable: false,
+    message: "The JMAP request or its response is too large",
+    label: "Requête JMAP trop grande",
+};
+
+/// Service JMAP indisponible.
+pub(crate) const JMAP_UNAVAILABLE: GroupwareErrorInfo = GroupwareErrorInfo {
+    code: "GROUPWARE_JMAP_UNAVAILABLE",
+    category: "dependency",
+    http_status: 503,
+    retryable: true,
+    message: "The JMAP service is temporarily unavailable",
+    label: "Service JMAP indisponible",
+};
+
 /// Toutes les erreurs de l'hôte.
 pub const GROUPWARE_ERROR_CATALOG: &[GroupwareErrorInfo] = &[
     CONFIGURATION_INVALID,
@@ -297,6 +347,11 @@ pub const GROUPWARE_ERROR_CATALOG: &[GroupwareErrorInfo] = &[
     API_NOT_FOUND,
     API_MEDIA_TYPE,
     API_TIMEOUT,
+    JMAP_BAD_REQUEST,
+    JMAP_UNAUTHORIZED,
+    JMAP_RATE_LIMITED,
+    JMAP_TOO_LARGE,
+    JMAP_UNAVAILABLE,
 ];
 
 impl GroupwareErrorInfo {

@@ -10,6 +10,7 @@
 use crate::config::GroupwareConfig;
 use crate::dav::{DavService, DavSite, ImportWorker};
 use crate::error::GroupwareError;
+use crate::jmap::JmapSite;
 use crate::modules;
 use crate::net::bind::BoundListener;
 use crate::net::certificates::Certificates;
@@ -185,7 +186,7 @@ async fn start_inner(
     .with_outbound_metrics(services.mail.outbound.clone())
     .with_report_metrics(services.mail.report_sender.clone())
     .with_spam_metrics(services.mail.spam.clone());
-    // Écoute HTTPS (politiques MTA-STS, DAV), sous les limites des écoutes de courrier
+    // Écoute HTTPS (politiques MTA-STS, DAV, JMAP), sous les limites des écoutes de courrier
     if !https.is_empty() {
         let (worker, imports) = https_worker(
             config,
@@ -259,7 +260,7 @@ fn https_worker(
     };
     let store = certificates
         .ok_or_else(|| {
-            invalid("[mta_sts] ou [dav] actif : aucun certificat chargé (section [tls])")
+            invalid("[mta_sts], [dav] ou [jmap] actif : aucun certificat chargé (section [tls])")
         })?
         .store();
     let dav = if config.dav.enabled {
@@ -272,8 +273,31 @@ fn https_worker(
             .logins
             .clone()
             .ok_or(GroupwareError::ApplicationKeyMissing)?;
-        let site = DavSite::new(&config.dav, name, logins, budget, services)
+        let site = DavSite::new(&config.dav, name, logins, budget.clone(), services)
             .ok_or_else(|| invalid("service DAV : capacité annoncée illisible"))?;
+        Some(Arc::new(site))
+    } else {
+        None
+    };
+    let jmap = if config.jmap.enabled {
+        let name = config
+            .jmap
+            .host
+            .as_deref()
+            .ok_or_else(|| invalid("jmap.host est obligatoire avec jmap.enabled = true"))?;
+        let logins = host
+            .logins
+            .clone()
+            .ok_or(GroupwareError::ApplicationKeyMissing)?;
+        let site = JmapSite::new(
+            &config.jmap,
+            name,
+            logins,
+            budget,
+            host.system.clone(),
+            host.content.clone(),
+            host.search.clone(),
+        );
         Some(Arc::new(site))
     } else {
         None
@@ -281,7 +305,7 @@ fn https_worker(
     let imports = dav.as_ref().map(|site| site.import_worker());
     let imports = imports.transpose()?.flatten();
     let policy = PolicyService::new(host.system.clone(), config.mta_sts_mx());
-    let sites = Sites { policy, dav };
+    let sites = Sites { policy, dav, jmap };
     let worker = HttpsWorker::new(config, sockets, store, net.acceptance(), sites)?;
     Ok((worker, imports))
 }
