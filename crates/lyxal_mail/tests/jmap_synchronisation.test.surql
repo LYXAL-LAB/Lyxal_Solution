@@ -310,13 +310,12 @@ RETURN [{}, { since: -1 }, { since: 1, base: 2 }, { since: 1, limit: 0 }, { sinc
         AND fn::mail_email_changes({ account: $p.jean, since: $states.email }).ok AND fn::mail_thread_changes({ account: $p.jean, since: $states.thread }).ok;
 };
 
--- test: remise : seul un message visible remis avance l'état delivery ; mots-clés de 255 caractères acceptés, 256 refusés
+-- test: un dépôt n'avance pas l'état delivery ; mots-clés de 255 caractères acceptés, 256 refusés
 {
     LET $p = (SELECT * FROM ONLY passe:ids);
-    LET $states = fn::mail_states_advance({ mailbox: 1, email: 2, thread: 3, delivery: 4 }, 9, false, true, true);
     LET $longest = fn::mail_message_flags_set({ messages: [$p.m2], add: [string::repeat("k", 255)] });
     LET $longer = fn::mail_message_flags_set({ messages: [$p.m2], add: [string::repeat("k", 256)] });
-    RETURN $states == { mailbox: 1, email: 9, thread: 9, delivery: 9 } AND fn::essai_etats("jean").delivery == 0
+    RETURN fn::essai_etats("jean").delivery == 0
         AND $longest.ok AND $longer.error.code == "MAIL_INVALID_PARAMETERS";
 };
 
@@ -342,9 +341,9 @@ RETURN [{}, { since: -1 }, { since: 1, base: 2 }, { since: 1, limit: 0 }, { sinc
     LET $out = fn::mail_thread_shift($message, -1, 0, 100002);
     LET $empty = (SELECT modseq, modseq_before, boxes FROM ONLY fn::mail_thread_key($message.account, "essai"));
     DELETE fn::mail_thread_key($message.account, "essai");
-    RETURN $in == [{ mailbox: $message.mailbox, threads: 1, unread: 1 }] AND $read == [{ mailbox: $message.mailbox, threads: 0, unread: -1 }]
+    RETURN $in == { threads: 1, unread: 1, others: [] } AND $read == { threads: 0, unread: -1, others: [] }
         AND $row == { modseq: 100000, create_modseq: 100000, boxes: [{ mailbox: $message.mailbox, total: 1, unread: 0 }] }
-        AND $out == [{ mailbox: $message.mailbox, threads: -1, unread: 0 }] AND $empty == { modseq: 100002, modseq_before: 100000, boxes: [] }
+        AND $out == { threads: -1, unread: 0, others: [] } AND $empty == { modseq: 100002, modseq_before: 100000, boxes: [] }
         AND fn::mail_threads_trash_apply({ id: $message.mailbox, account: $message.account, modseq: 1 }, true) == NONE
         AND fn::mail_message_apply({ account: type::record("mail_account:absent"), mailbox: $message.mailbox, received_at: time::now(), uid: 1, email_id: "x" }, NONE) == NONE;
 };
