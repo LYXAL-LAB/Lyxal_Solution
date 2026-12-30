@@ -3446,6 +3446,22 @@ class LotC10B(unittest.TestCase):
         _, operations, _ = self.generated(spec)
         self.assertNotIn("body", operations["widget_create"]["http"])
 
+    def test_json_example_written_as_text_is_decoded(self):
+        """Exemple de réponse écrit en texte JSON (Jira) : décodé quand le schéma décrit un objet ou
+        une liste, synthétisé s'il est illisible, gardé quand la réponse est un texte (p8-corr)."""
+        def body(schema, example):
+            spec = copy.deepcopy(MINIMAL)
+            spec["paths"]["/v1/widgets"]["post"]["responses"] = {"200": {"description": "ok", "content": {
+                "application/json": {"schema": schema, "example": example}}}}
+            _, _, cases = self.generated(spec)
+            return cases["widget_create.json"]["response"]["body"]
+
+        shape = {"type": "object", "properties": {"count": {"type": "integer"}}}
+        self.assertEqual(body(shape, '{"count": 23}'), {"count": 23})
+        self.assertEqual(body({"type": "array", "items": shape}, '[{"count": 1}]'), [{"count": 1}])
+        self.assertEqual(set(body(shape, '{"count": 23')), {"count"})
+        self.assertEqual(body({"type": "string"}, '{"count": 23}'), '{"count": 23}')
+
     def test_lot_f6_inputs(self):
         """Entrées exigées, ajoutées, fixées ou liées entre elles ; en-têtes que la description tait."""
         spec = copy.deepcopy(MINIMAL)

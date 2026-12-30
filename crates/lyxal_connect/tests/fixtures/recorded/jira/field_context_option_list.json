@@ -24,18 +24,28 @@
       "content-type": "application/json"
     },
     "body": {
-      "isLast": false,
-      "maxResults": 1,
-      "nextPage": "https://exemple.test/a",
-      "self": "https://exemple.test/a",
-      "startAt": 1,
-      "total": 1,
+      "isLast": true,
+      "maxResults": 100,
+      "startAt": 0,
+      "total": 4,
       "values": [
         {
-          "disabled": false,
-          "id": "exemple",
-          "optionId": "exemple",
-          "value": "exemple"
+          "id": "10001",
+          "value": "New York"
+        },
+        {
+          "id": "10002",
+          "value": "Boston",
+          "disabled": true
+        },
+        {
+          "id": "10004",
+          "value": "Denver"
+        },
+        {
+          "id": "10003",
+          "value": "Brooklyn",
+          "optionId": "10001"
         }
       ]
     }
@@ -43,14 +53,26 @@
   "output": {
     "options": [
       {
-        "disabled": false,
-        "id": "exemple",
-        "optionId": "exemple",
-        "value": "exemple"
+        "id": "10001",
+        "value": "New York"
+      },
+      {
+        "id": "10002",
+        "value": "Boston",
+        "disabled": true
+      },
+      {
+        "id": "10004",
+        "value": "Denver"
+      },
+      {
+        "id": "10003",
+        "value": "Brooklyn",
+        "optionId": "10001"
       }
     ]
   },
   "next": {
-    "startAt": 1
+    "startAt": 4
   }
 }
