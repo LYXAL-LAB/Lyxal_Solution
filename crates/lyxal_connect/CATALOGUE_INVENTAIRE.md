@@ -601,7 +601,7 @@ Cosmos DB (API propres à chaque produit, autres hôtes et autres autorisations)
 | 272 | Salesforce | CRM, ventes, prospection | OAuth2 / OAuth2 client_credentials / clé/jeton / deux étapes | — | décl. N8, AP 9 ; webhooks (NG) | 5 : AP MK N8 NG ZP | 30 | fort | lot P2 livré (salesforce : 35 opérations) |
 | 273 | Klaviyo | Marketing, e-mailing, SMS | OAuth2 / clé/jeton | [klaviyo/openapi](https://github.com/klaviyo/openapi) ✓ (MIT, recopiée) | HMAC-SHA256 (corps + horodatage en date HTTP) | 5 : AP MK NG PD ZP | 64 | fort | lot C11 a livré (klaviyo : 234 opérations) |
 | 274 | Fathom | Messagerie, chat, visio | OAuth2 / clé/jeton | [OpenAPI](https://developers.fathom.ai/) ✓ (sans licence) | Svix | 5 : AP MK NG PD ZP | 76 | fort | lot C11 b a livré (fathom : 8 opérations) |
-| 275 | Smartsheet | Bureautique, notes, tableurs, bases | OAuth2 / clé/jeton | — | décl. AP 4, PD 4 | 5 : AP MK NG PD ZP | 129 | fort | C12 |
+| 275 | Smartsheet | Bureautique, notes, tableurs, bases | OAuth2 / clé/jeton | — | décl. AP 4, PD 4 | 5 : AP MK NG PD ZP | 129 | fort | lot P5 livré (smartsheet : 169 opérations) |
 | 276 | PandaDoc | Fichiers, documents, GED | OAuth2 / clé/jeton | [OpenAPI](https://github.com/PandaDoc/pandadoc-openapi-specification) ✓ (MIT, recopiée) | HMAC-SHA256 dans l'adresse, non offert | 5 : AP MK NG PD ZP | 103 | fort | lot C12 a a livré (pandadoc : 100 opérations) |
 | 277 | Xero | Comptabilité, trésorerie, dépenses | OAuth2 / OAuth2 client_credentials | [Xero-OpenAPI](https://github.com/XeroAPI/Xero-OpenAPI) | x-xero-signature + « intent to receive » | 5 : AP MK N8 NG ZP | 78 | fort | lot P4 livré (xero : 256 opérations) |
 | 278 | Docusign | Signature électronique | OAuth2 / personnalisée | [OpenAPI-Specifications](https://github.com/docusign/OpenAPI-Specifications) | X-DocuSign-Signature-1 (HMAC-SHA256 Base64) | 5 : AP MK NG PD ZP | 104 | fort | C12 |
@@ -687,13 +687,13 @@ Cosmos DB (API propres à chaque produit, autres hôtes et autres autorisations)
 | 358 | Close | CRM, ventes, prospection | OAuth2 / clé/jeton | — | décl. AP 3, PD 4 | 4 : AP NG PD ZP | 105 | fort | lot P2 livré (close : 259 opérations) |
 | 359 | Postmark | Marketing, e-mailing, SMS | clé/jeton | [APIs.guru : postmarkapp.com:account](https://api.apis.guru/v2/specs/postmarkapp.com/account/0.9.0/swagger.json) | décl. N8, PD 4 | 5 : AP MK N8 NG PD |  | fort | C17 |
 | 360 | CallRail | Téléphonie, SMS, centre d'appels | clé/jeton | — | décl. PD 3 | 4 : MK NG PD ZP | 118 | fort | C17 |
-| 361 | Confluence | Fichiers, documents, GED | Basic / OAuth2 / personnalisée | [swagger-v3](https://developer.atlassian.com/cloud/confluence/swagger.v3.json) | décl. AP 5, PD 3 | 5 : AP MK N8 NG PD |  | fort | C17 (atlassian) |
+| 361 | Confluence | Fichiers, documents, GED | Basic / OAuth2 / personnalisée | [swagger-v3](https://developer.atlassian.com/cloud/confluence/swagger.v3.json) | décl. AP 5, PD 3 | 5 : AP MK N8 NG PD |  | fort | lot P5 livré (confluence : 204 opérations) |
 | 362 | Metabase | Analytique, BI | clé/jeton / personnalisée | — | — | 5 : AP MK N8 NG PD |  | fort | C17 (meta) |
 | 363 | Facebook Pages | Réseaux sociaux, publicité | OAuth2 | — | — | 4 : AP MK PD ZP | 60 | moyen | C17 (meta) |
 | 364 | Facebook Lead Ads | Réseaux sociaux, publicité | OAuth2 | — | X-Hub-Signature-256 + défi GET | 3 : MK N8 ZP | 14 | moyen | C17 (meta) |
 | 365 | Instagram for Business | Réseaux sociaux, publicité | OAuth2 | [APIs.guru : instagram.com](https://api.apis.guru/v2/specs/instagram.com/1.0.0/swagger.json) | — | 3 : AP MK ZP | 80 | moyen | C17 (meta) |
 | 366 | Facebook Conversions | Réseaux sociaux, publicité | — | — | — | 2 : MK ZP | 41 | moyen | C17 (meta) |
-| 367 | Jira | Projets, tâches, temps | Basic / OAuth2 / clé/jeton | [swagger-v3](https://developer.atlassian.com/cloud/jira/platform/swagger-v3.v3.json) | décl. N8, PD 4 ; webhooks (NG) | 3 : N8 NG PD |  | moyen | C17 (atlassian) |
+| 367 | Jira | Projets, tâches, temps | Basic / OAuth2 / clé/jeton | [swagger-v3](https://developer.atlassian.com/cloud/jira/platform/swagger-v3.v3.json) | décl. N8, PD 4 ; webhooks (NG) | 3 : N8 NG PD |  | moyen | lot P5 livré (jira : 271 opérations) |
 | 368 | Jira Data Center | Projets, tâches, temps | Basic / OAuth2 / clé/jeton / personnalisée | — | décl. AP 3 | 3 : AP NG PD |  | moyen | C17 (atlassian) |
 | 369 | Facebook | Réseaux sociaux, publicité | OAuth2 / clé/jeton | — | décl. N8 | 3 : MK N8 NG |  | moyen | C17 (meta) |
 | 370 | Facebook Messenger | Messagerie, chat, visio | — | — | — | 2 : MK ZP | 150 | moyen | C17 (meta) |
@@ -701,7 +701,7 @@ Cosmos DB (API propres à chaque produit, autres hôtes et autres autorisations)
 | 372 | Jira Service Management | Support client | Basic / personnalisée | [APIs.guru : atlassian.com:jira](https://api.apis.guru/v2/specs/atlassian.com/jira/1001.0.0-SNAPSHOT/openapi.json) | décl. AP 1 | 2 : AP ZP | 282 | moyen | C17 (atlassian) |
 | 373 | Metaview | Paie, RH, temps, recrutement | OAuth2 | — | — | 2 : NG ZP | 878 | moyen | C17 (meta) |
 | 374 | confluence-data-center | Projets, tâches, temps | — | — | décl. PD 4 | 2 : NG PD |  | moyen | C17 (atlassian) |
-| 375 | Bitbucket | Développement, hébergement, supervision | OAuth2 / clé/jeton | [APIs.guru : bitbucket.org](https://api.apis.guru/v2/specs/bitbucket.org/2.0/openapi.json) | décl. N8, PD 11 | 4 : MK N8 NG PD |  | faible | C17 (atlassian) |
+| 375 | Bitbucket | Développement, hébergement, supervision | OAuth2 / clé/jeton | [APIs.guru : bitbucket.org](https://api.apis.guru/v2/specs/bitbucket.org/2.0/openapi.json) | décl. N8, PD 11 | 4 : MK N8 NG PD |  | faible | lot P5 livré (bitbucket : 190 opérations) |
 | 376 | OpsGenie | Développement, hébergement, supervision | — | — | — | 3 : MK PD ZP | 971 | faible | C17 (atlassian) |
 | 377 | Statuspage | Développement, hébergement, supervision | — | — | décl. PD 2 | 2 : MK PD |  | faible | C17 (atlassian) |
 | 378 | Facebook Graph Api | Autre | OAuth2 / clé/jeton | — | — | 2 : N8 PD |  | faible | C17 (meta) |
@@ -898,7 +898,7 @@ Cosmos DB (API propres à chaque produit, autres hôtes et autres autorisations)
 | 569 | GoCardless | Paiement, encaissement | — | — | Webhook-Signature (HMAC-SHA256 hex) | 2 : MK ZP | 302 | fort | lot P3 livré (gocardless : 119 opérations) |
 | 570 | PagerDuty | Développement, hébergement, supervision | OAuth2 / clé/jeton | [api-schema](https://github.com/PagerDuty/api-schema) | décl. AP 3, PD 2 ; webhooks (NG) | 6 : AP MK N8 NG PD ZP | 275 | moyen | C30 |
 | 571 | Pushover | Messagerie, chat, visio | clé/jeton / personnalisée | — | — | 6 : AP MK N8 NG PD ZP | 176 | moyen | C30 |
-| 572 | GitLab | Développement, hébergement, supervision | OAuth2 / clé/jeton | [APIs.guru : gitlab.com](https://api.apis.guru/v2/specs/gitlab.com/v3/swagger.json) | décl. N8, AP 1, PD 10 ; webhooks (NG) | 6 : AP MK N8 NG PD ZP | 485 | moyen | C30 |
+| 572 | GitLab | Développement, hébergement, supervision | OAuth2 / clé/jeton | [APIs.guru : gitlab.com](https://api.apis.guru/v2/specs/gitlab.com/v3/swagger.json) | décl. N8, AP 1, PD 10 ; webhooks (NG) | 6 : AP MK N8 NG PD ZP | 485 | moyen | lot P5 livré (gitlab : 373 opérations) |
 | 573 | Quickbase | Développement, hébergement, supervision | clé/jeton / personnalisée | — | décl. AP 2, PD 1 | 6 : AP MK N8 NG PD ZP | 422 | moyen | C30 |
 | 574 | Bubble | Développement, hébergement, supervision | clé/jeton | — | — | 6 : AP MK N8 NG PD ZP | 479 | moyen | C30 |
 | 575 | Bannerbear | Fichiers, documents, GED | clé/jeton | — | décl. AP 1 | 6 : AP MK N8 NG PD ZP | 777 | moyen | C30 |
@@ -1087,7 +1087,7 @@ Cosmos DB (API propres à chaque produit, autres hôtes et autres autorisations)
 | 758 | Pumble | Messagerie, chat, visio | — | — | décl. PD 2 | 3 : MK PD ZP | 703 | moyen | C42 |
 | 759 | Laposta | Marketing, e-mailing, SMS | Basic | — | décl. PD 3 | 3 : NG PD ZP | 722 | moyen | C42 |
 | 760 | Rentman | Projets, tâches, temps | — | — | décl. PD 2 | 3 : MK PD ZP | 720 | moyen | C42 |
-| 761 | Miro | Bureautique, notes, tableurs, bases | OAuth2 / clé/jeton | — | — | 3 : MK NG ZP | 686 | moyen | C42 |
+| 761 | Miro | Bureautique, notes, tableurs, bases | OAuth2 / clé/jeton | — | — | 3 : MK NG ZP | 686 | moyen | lot P5 livré (miro : 80 opérations) |
 | 762 | Encharge | Marketing, e-mailing, SMS | — | — | décl. PD 3 | 3 : MK PD ZP | 750 | moyen | C42 |
 | 763 | Action Network | Marketing, e-mailing, SMS | — | — | — | 3 : MK PD ZP | 690 | moyen | C42 |
 | 764 | RepairShopr | Commerce en ligne, caisse, places de marché | — | — | décl. PD 3 | 3 : MK PD ZP | 775 | moyen | C42 |

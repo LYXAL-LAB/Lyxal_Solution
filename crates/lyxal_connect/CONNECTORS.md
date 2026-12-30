@@ -1603,6 +1603,12 @@ Sans compte, par la documentation et des appels anonymes en lecture. Le constat 
 | [`vosfactures`](connectors/vosfactures/) | 7 services (généré depuis une description écrite par Lyxal) | Code API en `Bearer` ; étiquette d'adresse `account` | 64 : 62 générées et 2 écrites à la main ; 9 exclues | `oid` et `oid_unique` contre les doublons ; déclencheur `documents_polled` |
 | [`myunisoft`](connectors/myunisoft/) | 12 services (généré depuis une description écrite par Lyxal) | Clé de dossier ou de cabinet (`composite_key`), ou compte de cabinet (`session`) ; clé de partenaire en en-tête | 153 : 151 générées et 2 écrites à la main ; 25 exclues | `society_id` avec un accès cabinet ; déclencheurs `events` et `entries_polled` |
 | [`sage_active`](connectors/sage_active/) | 10 services (écrit à la main, GraphQL) | OAuth 2.0 par code sans PKCE ; `subscription_key` en en-tête `x-api-key` ; région `fr`, `es` ou `de` | 202 | `organization_id` à chaque appel ; `errors` d'un `200` lu comme un refus ; déclencheur `records_polled` |
+| [`jira`](connectors/jira/) | 11 services (généré ; recopiée dans `specs/jira/`) | Jeton d'API à portées en `Basic`, ou OAuth 2.0 par code sans PKCE ; étiquette d'adresse `cloud_id` | 271 : 266 générées et 5 écrites à la main ; 366 exclues | Textes riches au format ADF ; déclencheurs `events` et `issues_polled` |
+| [`confluence`](connectors/confluence/) | 14 services (généré depuis les API v2 et v1 ; non recopiées) | Les mêmes que `jira` | 204 : 142 générées et 62 écrites à la main (dont 59 listes à curseur) ; 248 exclues | `body-format` choisit la forme du texte ; déclencheur `pages_polled` |
+| [`gitlab`](connectors/gitlab/) | 9 services (généré ; périmètre `[scope]` ; non recopiée) | Jeton en `Bearer`, ou OAuth 2.0 par code ; adresse saisie | 373 : 367 générées et 6 écrites à la main ; 1 620 exclues | gitlab.com ou site du client ; déclencheurs `events`, `events_token`, `issues_polled` et `merge_requests_polled` |
+| [`bitbucket`](connectors/bitbucket/) | 9 services (généré ; non recopiée) | Jeton d'API à portées en `Basic`, ou OAuth 2.0 par code sans PKCE | 190 : 183 générées et 7 écrites à la main ; 115 exclues | Portées cochées sur le consommateur OAuth ; déclencheur `events` |
+| [`miro`](connectors/miro/) | 8 services (généré ; non recopiée) | Jeton en `Bearer`, ou OAuth 2.0 par code sans PKCE | 80 : 72 générées et 8 écrites à la main ; 125 exclues | Webhooks retirés par Miro ; déclencheur `boards_polled` |
+| [`smartsheet`](connectors/smartsheet/) | 12 services (généré ; non recopiée) | Jeton en `Bearer`, ou OAuth 2.0 par code sans PKCE ; région `us`, `eu` ou `au` | 169 : 167 générées et 2 écrites à la main ; 22 exclues | Offre Business ou Enterprise ; déclencheur `row_changes` |
 | [`webhook`](connectors/webhook/) | aucun | aucune (réception seule) | aucune | Webhook entrant générique : déclencheurs `received` (HMAC-SHA256 horodaté) et `received_token` (jeton partagé) ; point d'arrivée de l'organisation, sans connexion |
 
 Déclencheurs de webhooks (§14) : `slack` → `events` (webhook d'application, signature `v0`,
@@ -1656,7 +1662,11 @@ génération, `X-Mollie-Signature`, préfixe `sha256=`) ; `square` → `events` 
 `x-square-hmacsha256-signature`, HMAC-SHA256 de l'adresse suivie du corps, en Base64) ; `chift` → `events` (webhook saisi,
 `x-chift-signature`, HMAC-SHA256 du corps en hexadécimal, type `/event`) ; `xero` → `events` (webhook saisi, lot
 `/events`, `x-xero-signature` en Base64, type `/eventCategory`) ; `myunisoft` → `events` (webhook saisi, tableau à
-la racine, en-tête `signature`, HMAC-SHA256 du corps suivi de l'en-tête `date` en millisecondes, type `/name`).
+la racine, en-tête `signature`, HMAC-SHA256 du corps suivi de l'en-tête `date` en millisecondes, type `/name`) ; `jira` → `events` (webhook saisi,
+`X-Hub-Signature`, préfixe `sha256=`, identifiant `X-Atlassian-Webhook-Identifier`, type `/webhookEvent`) ;
+`bitbucket` → `events` (webhook saisi, `X-Hub-Signature`, préfixe `sha256=`, identifiant `X-Request-UUID`, type
+`X-Event-Key`) ; `gitlab` → `events` (webhook saisi, « Standard Webhooks », secret `whsec_…`, GitLab 19.1) et
+`events_token` (jeton `X-Gitlab-Token` comparé, `shared_token`, pour les sites plus anciens).
 Déclencheurs par interrogation (§15) : `google` → `gmail_messages` (historique Gmail,
 curseur `historyId`), `calendar_changes` (Agenda, curseur `syncToken`) et `drive_changes` (Drive,
 curseur `pageToken` de `changes.getStartPageToken` puis `newStartPageToken`) ; `microsoft` →
@@ -1679,7 +1689,11 @@ curseur = plus grand `paid_at`) ; `stancer` → `payments_polled` (paiements cr�
 `sage_accounting` → `documents_polled` (une ressource, `updated_or_created_since`, curseur = plus grand
 `updated_at`) ; `vosfactures` → `documents_polled` (documents triés par date de modification, lus jusqu'au curseur) ;
 `myunisoft` → `entries_polled` (écritures enregistrées depuis le curseur, clé = identifiant de l'écriture) ;
-`sage_active` → `records_polled` (une ressource, curseur = plus grande `modificationDate`).
+`sage_active` → `records_polled` (une ressource, curseur = plus grande `modificationDate`) ; `jira` → `issues_polled` (recherche JQL triée par date de
+modification, filtre `jql` facultatif) ; `confluence` → `pages_polled` (pages triées par date de modification, lues
+jusqu'au curseur) ; `gitlab` → `issues_polled` et `merge_requests_polled` (un projet, `updated_after`, curseur = plus
+grand `updated_at`) ; `miro` → `boards_polled` (tableaux d'une équipe, lus jusqu'au curseur) ; `smartsheet` →
+`row_changes` (une feuille, `rowsModifiedSince`, curseur = plus grand `modifiedAt`).
 
 La complétion de ces connecteurs (services complets) et les nouveaux connecteurs viennent des
 lots suivants (`ROADMAP.md`).

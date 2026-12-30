@@ -55,8 +55,9 @@ PostHog), le **lot C11 b** (connecteurs Hunter, Freshservice, Baserow, Tally, Fa
 test** de quinze connecteurs (production par défaut), le **lot P1** (sept logiciels à l'adresse
 saisie : portails Opendatasoft et Data Fair, Odoo, PrestaShop, Dolibarr, WordPress, Magento), le
 **lot P2** (connecteurs Salesforce, Aircall, Crisp, noCRM.io, folk et Close), le **lot P3**
-(connecteurs GoCardless, Mollie, PayPal, PayPlug, Stancer et Square) et le **lot P4** (connecteurs
-Chift, Xero, Sage Accounting, Sage Active, MyUnisoft et VosFactures) ; la suite est dans
+(connecteurs GoCardless, Mollie, PayPal, PayPlug, Stancer et Square), le **lot P4** (connecteurs
+Chift, Xero, Sage Accounting, Sage Active, MyUnisoft et VosFactures) et le **lot P5** (connecteurs
+Jira, Confluence, GitLab, Bitbucket, Miro et Smartsheet) ; la suite est dans
 [`ROADMAP.md`](ROADMAP.md). Écrire ou publier un connecteur :
 [`CONNECTORS.md`](CONNECTORS.md).
 
@@ -2470,6 +2471,109 @@ pages par `tests/it/addresses.rs` (connecteur d'essai) et, pour `singlesend_sear
 `tests/connectors/sendgrid.test.surql` ; les cas enregistrés ne rejouent qu'une page. Trente-trois
 lectures en POST de `microsoft`, marquées paginées par la description sans que la documentation décrive
 une page suivante, rendent maintenant leur réponse sans suite.
+
+## Connecteurs du lot P5 : travail d'équipe et développement
+
+Six connecteurs, en version `0.1.0`, un cas enregistré par opération au moins. Aucun compte créé, aucune
+API appelée avec des identifiants : essais réels à l'étape finale.
+
+| Connecteur | Source | Moyens | Opérations |
+| :--- | :--- | :--- | :--- |
+| `jira` | OpenAPI de l'éditeur, recopiée compressée (`specs/jira/`) | adresse du compte et jeton d'API à portées (`basic`), ou OAuth 2.0 par code ; site désigné par `cloud_id` | 271, dont 151 lectures ; 5 écrites à la main ; 366 exclues |
+| `confluence` | OpenAPI des API v2 et v1, non recopiées (adresses et empreinte) | les mêmes que `jira` | 204, dont 122 lectures ; 62 écrites à la main ; 248 exclues |
+| `gitlab` | OpenAPI de l'éditeur, version 19.8, non recopiée (adresse et empreinte) | jeton d'accès en `Bearer`, ou OAuth 2.0 par code ; adresse saisie | 373, dont 182 lectures ; 6 écrites à la main ; 1 620 exclues |
+| `bitbucket` | Swagger 2.0 de l'éditeur, non recopiée (adresse et empreinte) | adresse du compte et jeton d'API à portées (`basic`), ou OAuth 2.0 par code | 190, dont 113 lectures ; 7 écrites à la main ; 115 exclues |
+| `miro` | OpenAPI de l'éditeur, non recopiée (adresse et empreinte) | jeton de l'application en `Bearer`, ou OAuth 2.0 par code | 80, dont 28 lectures ; 8 écrites à la main ; 125 exclues |
+| `smartsheet` | OpenAPI de l'éditeur, non recopiée (adresse et empreinte) | jeton d'API en `Bearer`, ou OAuth 2.0 par code ; région `us`, `eu` ou `au` | 169, dont 74 lectures ; 2 écrites à la main ; 22 exclues |
+
+**À savoir avant de proposer un connecteur à un client.**
+
+* `jira` et `confluence` : versions en ligne (« Cloud ») seulement. Le jeton d'API doit être créé **avec des
+  portées** ; un jeton sans portées est refusé à cette adresse. L'identifiant du site se lit sur
+  `https://<site>.atlassian.net/_edge/tenant_info`.
+* `jira` : descriptions et commentaires sont au format **ADF** (document JSON d'Atlassian), pas en texte simple.
+  Un paragraphe s'écrit `{"type":"doc","version":1,"content":[{"type":"paragraph","content":[{"type":"text","text":"…"}]}]}`.
+  Le début d'un temps passé s'écrit `2026-01-15T09:00:00.000+0000`, sans deux-points dans le décalage. La valeur
+  d'une propriété de ticket supprimée ou posée en masse doit être un objet ou une liste.
+* `gitlab` : même connecteur pour gitlab.com et pour un GitLab installé chez le client, dont on saisit l'adresse. Le
+  site doit être joignable depuis Internet. En OAuth 2.0, les portées se saisissent avec l'application : `read_api` pour
+  lire, `api` pour écrire.
+* `bitbucket` : les mots de passe d'application n'existent plus depuis le 28 juillet 2026 ; il faut un jeton d'API.
+* `smartsheet` : API réservée aux offres Business et Enterprise ; un jeton ne vaut que dans sa région.
+
+**GitLab : périmètre.** L'éditeur décrit 1 984 opérations. Le connecteur garde le travail quotidien d'une équipe :
+projets, groupes, tickets, demandes de fusion, dépôt, chaînes d'intégration, versions, personnes et recherche.
+Restent dehors, avec leur raison dans `coverage.md` : administration du site, registres de paquets, exécuteurs, jetons
+et variables secrètes, sécurité, intégrations, imports et IA.
+
+**Aucun de ces services n'offre de clé d'idempotence.** Une écriture d'issue inconnue n'est jamais rejouée : relire
+avant de recommencer.
+
+**Écritures sensibles.** Suppressions, droits et partages, fusions, déclenchements de pipelines, envois de courriels
+et opérations en masse ; listées dans le `coverage.md` de chaque connecteur.
+
+**Compte de la connexion.** La personne connectée, sans son adresse électronique ; pour `miro`, la personne et
+l'équipe du jeton.
+
+**Déclencheurs.** Toutes les interrogations passent toutes les 5 minutes, repartent du curseur et ne signalent rien au
+premier passage.
+
+| Connecteur | Déclencheur | Forme |
+| :--- | :--- | :--- |
+| `jira`, `bitbucket` | `events` | alerte signée (HMAC-SHA256), vérifiée ; secret saisi des deux côtés |
+| `gitlab` | `events` | alerte signée ; demande GitLab 19.1 ou plus récent |
+| `gitlab` | `events_token` | alerte portant un jeton secret comparé ; pour les sites plus anciens |
+| `jira` | `issues_polled` | tickets nouveaux ou modifiés, avec un filtre JQL facultatif |
+| `gitlab` | `issues_polled`, `merge_requests_polled` | tickets ou demandes de fusion d'un projet |
+| `confluence` | `pages_polled` | pages nouvelles ou modifiées, d'un espace ou du site ; les alertes sont réservées aux modules Connect d'Atlassian |
+| `miro` | `boards_polled` | tableaux nouveaux ou modifiés d'une équipe ; Miro a retiré ses alertes le 5 décembre 2025 |
+| `smartsheet` | `row_changes` | lignes nouvelles ou modifiées d'une feuille |
+
+| Connecteur | Opérations exclues |
+| :--- | :--- |
+| `jira` | administration du site, réservées aux modules Connect et Forge, expérimentales, dépréciées, lecture des adresses électroniques |
+| `confluence` | administration du site, modules Connect et Forge, offre Atlassian Guard, dépréciées |
+| `gitlab` | hors du périmètre ci-dessus, réservées à un administrateur, dépréciées |
+| `bitbucket` | clés d'accès, variables des pipelines, exécuteurs, alertes (secret en entrée), modules Connect et Forge, journaux des pipelines |
+| `miro` | administration de l'offre Enterprise, versions d'essai, SCIM, envoi de plusieurs fichiers |
+| `smartsheet` | alertes (défi non géré, secret rendu), demandes de jeton, fichiers en corps binaire brut |
+
+**Comparaison avec des projets ouverts** (n8n, Activepieces, Pipedream, Airbyte, Nango ; faits seulement) :
+
+| Connecteur | Ce qui a changé ou été confirmé |
+| :--- | :--- |
+| `jira`, `confluence` | n8n et Nango : même adresse `api.atlassian.com/ex/…/<cloudId>` en OAuth ; eux trouvent l'identifiant tout seuls, ici il est saisi. n8n note qu'un jeton échu y est refusé en `403` ou `404`, pas en `401` |
+| `confluence` | Airbyte : même curseur, extrait de l'adresse `_links.next` |
+| `gitlab` | n8n, Nango : adresse du site saisie, 100 éléments par page |
+| `bitbucket`, `miro` | Nango : mêmes adresses OAuth |
+| `smartsheet` | Nango : mêmes régions, plus `smartsheetgov.com` (administration américaine), non reprise |
+
+**Non confirmé sans compte réel** :
+
+* Jira et Confluence : jeton échu (`401`, `403` ou `404`) ; secret du client envoyé dans le formulaire ;
+* Confluence : portées anciennes et nouvelles demandées ensemble ; téléchargement d'une pièce jointe ; plus de 1 000
+  pages modifiées en cinq minutes (les plus anciennes ne seraient pas signalées) ;
+* GitLab : débit ; chemins de fichier à plusieurs dossiers ; artefacts servis par une redirection ; signature des alertes ;
+* Bitbucket : portées du jeton nécessaires à chaque opération ;
+* Miro : ordre de la liste des tableaux ; plus de 500 tableaux modifiés entre deux passages ;
+* Smartsheet : API ouverte pendant l'essai ; portées refusées.
+
+**Essais.** Cas rejoués (`recorded_cases_lot_p5_atlassian`, `recorded_cases_lot_p5`), un fichier SurrealQL par
+connecteur ; alertes de GitLab, signée et à jeton (`tests/it/webhook_forms.rs`) ; adresse saisie de GitLab
+(`tests/it/typed_address.rs`) ; compte extérieur des cinq autres (`tests/it/environments.rs`).
+
+## Décisions prises au lot P5, absentes du plan (à valider par le CTO)
+
+| Sujet | Décision |
+| :--- | :--- |
+| Jira et Confluence, adresse | Une seule adresse, `api.atlassian.com/ex/…/<cloud_id>`, pour le jeton et pour OAuth ; identifiant du site saisi. Le jeton sans portées n'est pas repris |
+| GitLab, périmètre | 373 opérations sur 1 984 |
+| GitLab, adresse | Saisie, gitlab.com compris ; application OAuth propre à la connexion |
+| GitLab, alertes | Deux déclencheurs : signature d'abord, jeton comparé pour les sites plus anciens |
+| Confluence, listes | 59 fonctions propres très courtes, faute d'un curseur lu dans une adresse |
+| Bitbucket | Jeton d'API seulement ; mots de passe d'application non repris |
+| Smartsheet, Miro, Confluence | Interrogation à la place d'alertes impossibles à recevoir |
+
 
 ## Connecteurs du lot P4 : comptabilité et facturation
 

@@ -5325,8 +5325,8 @@ Ce qui existe est décrit par le `README.md` (« Connecteurs du lot P4 », « D�
 moyen d'authentification, aucune dépendance nouveaux ; le format de paquet ne change pas ; `lyxal_core` et
 `lyxal_crypto` inchangés ; aucun compte créé, aucune API appelée avec des identifiants.
 
-**Pour reprendre.** Fait : les six connecteurs, leurs essais et les documents. Reste : les essais réels. Le lot
-P5 n'est pas commencé.
+**Pour reprendre.** Fait : les six connecteurs, leurs essais et les documents. Reste : les essais réels. La suite
+est le lot P5 (§17.49).
 
 Bilan : `chift` (237 opérations), `xero` (256), `sage_accounting` (286), `sage_active` (202), `myunisoft` (153) et
 `vosfactures` (64), un cas enregistré par opération au moins. Catalogue : 154 connecteurs dont 8 d'essai, 23 361
@@ -5396,6 +5396,88 @@ Xero (lot vide compris) et de MyUnisoft ; compte extérieur de Xero, de Sage Acc
 liste blanche. Rust : lot vide des alertes, constantes des paquets et listes d'essais. Erreurs : codes existants,
 aucun message du fournisseur recopié. Événements, cryptographie : inchangés. Zéro dette : versions `0.1.0`.
 Validation CTO : obtenue le 2026-12-30 (délégation).
+
+### 17.49. Lot P5 : Jira, Confluence, GitLab, Bitbucket, Miro et Smartsheet (fait) — décisions hors plan à valider par le CTO
+
+Ce qui existe est décrit par le `README.md` (« Connecteurs du lot P5 », « Décisions prises au lot P5 »),
+`CONNECTORS.md` (§13, §14) et `ROADMAP.md` (« Compléments du lot P5 »). Aucune table, aucun code d'erreur, aucun
+moyen d'authentification, aucune dépendance nouveaux ; ni le format de paquet, ni le Rust d'exécution, ni
+`lyxal_core`, ni `lyxal_crypto` ne changent ; aucun compte créé, aucune API appelée avec des identifiants.
+
+**Pour reprendre.** Fait : les six connecteurs, leurs essais et les documents. Reste : la validation des décisions
+ci-dessous, puis les essais réels. Le lot P6 n'est pas commencé.
+
+Bilan : `jira` (271 opérations), `confluence` (204), `gitlab` (373), `bitbucket` (190), `miro` (80) et `smartsheet`
+(169), soit 1 287, un cas enregistré par opération au moins. Catalogue : 160 connecteurs dont 8 d'essai, 24 648
+opérations déclarées.
+
+Décisions hors plan, **à valider par le CTO** :
+
+1. **Jira et Confluence, adresse** : `https://api.atlassian.com/ex/<produit>/<cloud_id>` pour les deux moyens. Atlassian y
+   sert les jetons OAuth et, depuis les jetons à portées, les jetons d'API. `cloud_id` est une étiquette d'adresse
+   saisie. Le jeton sans portées (`<site>.atlassian.net`) n'est pas repris. Les projets ouverts cherchent
+   l'identifiant après l'accord (`oauth/token/accessible-resources`) : il faudrait une étape nouvelle du moteur.
+2. **Jira, textes riches** : le corps ADF est reçu et rendu tel quel, borné ; aucune conversion depuis du texte simple.
+3. **GitLab, périmètre** : 373 opérations sur 1 984, par motifs de chemin (`[scope]`) ; le reste relève de
+   l'administration, des secrets ou de services annexes.
+4. **GitLab, adresse saisie** (`user_chosen`), pour gitlab.com comme pour un site installé ; OAuth par une application
+   propre à la connexion.
+5. **GitLab, alertes** : `events` (signature « Standard Webhooks », GitLab 19.1) et `events_token` (jeton comparé, moins
+   sûr, pour les sites plus anciens).
+6. **Confluence, listes** : 59 fonctions propres d'une ligne, qui appellent une même lecture, car `_links.next` est une
+   adresse relative d'où il faut extraire le curseur.
+7. **Bitbucket** : jeton d'API à portées ou OAuth ; mots de passe d'application non repris (retirés le 28 juillet 2026).
+   Jetons d'un dépôt ou d'un projet non offerts.
+8. **Interrogation** pour Confluence (alertes réservées aux modules Connect), Miro (alertes retirées) et Smartsheet
+   (défi non géré), et en plus des alertes pour Jira et GitLab. La limite part du curseur, jamais de l'heure ;
+   premier passage sans rien signaler ; 10 pages par passe.
+
+**Fonctions du Core réutilisées** : règles des catalogues pour toutes les entrées ; `fn::validation_required_string` et
+les lectures de dates dans les fonctions propres. **Manquante, déjà signalée** : un UUID reçu en texte (`cloud_id`) ;
+`regex` est utilisée à la place.
+
+| Fonction nouvelle (`$p: object`, pure, interne au connecteur) | Rôle |
+| :--- | :--- |
+| `fn::connect_op_<id>_v0_error` (`jira`, `confluence`, `gitlab`, `miro`, `smartsheet`) | erreur d'une réponse d'une fonction propre |
+| `fn::connect_op_<id>_v0_*_whoami_response` (les six) | « qui suis-je », sans adresse électronique |
+| `fn::connect_op_jira_v0_issue_changes_*`, `_confluence_v0_page_changes_*`, `_gitlab_v0_issue_changes_*`, `_gitlab_v0_merge_request_changes_*`, `_miro_v0_board_changes_*`, `_smartsheet_v0_sheet_row_changes_*` | interrogation : requête depuis le curseur, éléments réduits, nouveau curseur |
+| `fn::connect_op_confluence_v0_cursor`, `_page` et 59 `_response` | curseur lu dans `_links.next` |
+| `fn::connect_op_jira_v0_date`, `fn::connect_op_gitlab_v0_date`, `fn::connect_op_gitlab_v0_changes_*` | dates comparables ; partie commune des deux interrogations |
+| `fn::connect_op_bitbucket_v0_repo_file_commit_request` | formulaire d'un commit de fichier |
+
+**Comparaison avec des projets ouverts** : README, même section.
+
+**Signalé, rien d'écrit** :
+
+* **format** : curseur lu dans l'adresse de la page suivante (Confluence) ; défi `Smartsheet-Hook-Challenge` ; corps
+  binaire brut (Smartsheet, déjà signalé au lot P4) ;
+* **moteur** : recherche de l'identifiant du site Atlassian après l'accord OAuth ;
+* **`lyxal_core`** : règle pour un UUID reçu en texte (déjà signalée) ;
+* **`lyxal_crypto`** : aucun besoin.
+
+**Risques** : un identifiant de site est difficile à trouver pour un client non technique ; aucun service n'a de clé
+d'idempotence ; un jeton Atlassian échu pourrait être refusé en `403` ou `404`, que le moteur ne prend pas pour un
+jeton à renouveler (il renouvelle avant l'échéance) ; `events_token` compare un jeton sans vérifier le corps ;
+au-delà de 1 000 pages Confluence ou de 500 tableaux Miro modifiés entre deux passages, les plus anciens ne sont pas
+signalés.
+
+**Possibilités SurrealDB évaluées.**
+
+| Possibilité | Choix |
+| :--- | :--- |
+| Relations, vecteurs, séquences, vues, `LIVE`, `CHANGEFEED` | Non retenues : fonctions pures sur une requête ou une réponse, aucune donnée nouvelle |
+| Plein texte | Utilisé tel quel : les opérations nouvelles entrent dans l'index du catalogue |
+| Tables, index, événements, permissions, accès, transactions | Inchangés : paquets, curseurs et boîte d'arrivée passent par les tables existantes |
+| Objets imbriqués | Lus en entrée par les règles du Core (corps ADF compris) ; sorties réduites par les fonctions d'interrogation |
+
+**Essais.** Un fichier SurrealQL par connecteur ; cas rejoués (`recorded_cases_lot_p5_atlassian`,
+`recorded_cases_lot_p5`) ; alertes de GitLab ; adresse saisie de GitLab ; compte extérieur des cinq autres.
+
+**Checklist.** Architecture : tout reste dans `lyxal_connect`. SurrealQL : fonctions pures à `COMMENT`, sous la
+liste blanche. Rust : constantes des paquets et listes d'essais. Erreurs : codes existants, aucun message du
+fournisseur recopié. Événements, cryptographie : inchangés. Zéro dette : versions `0.1.0`. Validation CTO :
+**à obtenir** pour les décisions ci-dessus.
+
 
 ## Annexe A — Décisions L1 à L32 en vigueur
 

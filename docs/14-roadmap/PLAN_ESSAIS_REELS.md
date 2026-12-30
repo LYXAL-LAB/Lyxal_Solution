@@ -16,7 +16,7 @@ relevés le **25 décembre 2026** : ils peuvent changer, l'écran du service a t
 
 ## Mode d'emploi en une page
 
-**Ce qu'il y a à faire.** Lyxal sait parler à 146 services extérieurs (les « connecteurs »). Pour
+**Ce qu'il y a à faire.** Lyxal sait parler à 152 services extérieurs (les « connecteurs »). Pour
 vérifier que tout marche en vrai, il faut un compte d'essai chez chacun. 24 n'en demandent pas.
 
 **L'ordre.**
@@ -67,11 +67,11 @@ d'identité, RIB), et toute condition d'usage à signer au nom de l'entreprise.
 | :--- | :--- | :-: |
 | A — rien à créer | Claude seul | 24 |
 | B — compte gratuit, simple clé | apprenti | 35 |
-| C — compte gratuit, application à déclarer | apprenti | 20 |
+| C — compte gratuit, application à déclarer | apprenti | 25 |
 | D — bac à sable ou compte développeur | apprenti | 23 |
-| E — essai limité ⏳ | apprenti, sur ordre | 25 |
+| E — essai limité ⏳ | apprenti, sur ordre | 26 |
 | F — payant ou accès à demander 💶 ✉️ | apprenti pour les demandes, CTO pour le reste | 19 |
-| **Total** | | **146** |
+| **Total** | | **152** |
 
 En plus : **85 lignes d'accès** pour les prochains connecteurs (§7.H), dont 8 à la décision du CTO.
 
@@ -461,7 +461,7 @@ S'inscrire, créer la clé, la ranger. À faire dès que la vague 0 est finie.
 6. Ne pas relier de banque, ne pas activer la facturation électronique réelle.
 7. Vérifier : le coffre contient le nom du compte et le code.
 
-### 7.C Compte gratuit et application à déclarer (20)
+### 7.C Compte gratuit et application à déclarer (25)
 
 Une étape de plus : déclarer une application avec l'adresse de retour (§4). Ne jamais la publier ni la
 soumettre à validation : le mode « test », « brouillon » ou « privé » suffit. Quand une ligne cite un
@@ -488,6 +488,83 @@ jeton **et** une application, créer les deux.
 | C17 | **Klaviyo** `klaviyo` | Un compte [Klaviyo](https://www.klaviyo.com/sign-up), une clé privée et une application | `Private API Key` ; `Client ID`, `Client secret` | accès complet à la clé (compte vide) ; adresse de retour | 3 profils fictifs, 1 liste | non | gratuit | ✔ 25/12/2026 |
 | C18 | **Zoom** `zoom` | Un compte [Zoom](https://zoom.us/signup) Basic, puis une « General app » gérée par l'utilisateur sur le [Marketplace](https://marketplace.zoom.us/) ([aide](https://developers.zoom.us/docs/integrations/create/)), **sans la publier** | `Client ID`, `Client Secret` | `user:read:user`, réunions en lecture et écriture ; adresse de retour | 2 réunions futures sans invité | non | gratuit ; webinaires 💶 non testés | ✔ 25/12/2026 |
 | C19 | **Figma** `figma` | Un compte [Figma](https://www.figma.com/signup) Starter, un jeton personnel et une [application](https://www.figma.com/developers/apps) | `Personal access token` ; `Client ID`, `Client secret` | utilisateur, contenu de fichier et commentaires en lecture ; adresse de retour | 1 fichier avec 2 cadres et 1 commentaire | oui si l'offre le permet | gratuit, très peu d'appels permis | ✔ 25/12/2026 ; à vérifier : webhooks hors équipe payante |
+| C20 | **Jira** `jira` | Un site [Jira gratuit](https://www.atlassian.com/software/jira/free) nommé `lyxal-essais`, un jeton d'API **avec portées** et une application. Pas à pas ci-dessous | adresse du compte, `API token` ; identifiant du site (`cloudId`) ; `Client ID`, `Secret` ; secret du webhook | `read:jira-work`, `write:jira-work`, `read:jira-user` ; adresse de retour | 1 projet, 5 tickets, 1 commentaire | oui : adresse à coller chez le service | gratuit (10 personnes) | ✔ 30/12/2026 ; à vérifier : bouton de création du webhook |
+| C21 | **Confluence** `confluence` | Le même compte et le même site que C20 : ajouter [Confluence gratuit](https://www.atlassian.com/software/confluence/free). Pas à pas ci-dessous | un **deuxième** `API token` ; le même `cloudId`, le même `Client ID` et `Secret` | voir le pas à pas ; adresse de retour | 1 espace, 3 pages, 1 commentaire, 1 petite image | non : Lyxal relit la liste | gratuit (10 personnes) | ✔ 30/12/2026 ; à vérifier : noms exacts des portées à l'écran |
+| C22 | **Bitbucket** `bitbucket` | Avec le même compte Atlassian : un [espace Bitbucket](https://bitbucket.org/product), un jeton d'API et un « OAuth consumer ». Pas à pas ci-dessous | adresse du compte, `API token` ; `Key`, `Secret` ; secret du webhook | lecture et écriture : dépôts, demandes de fusion ; lecture : compte ; adresse de retour | 1 dépôt privé, 1 fichier, 1 branche, 1 demande de fusion | oui : adresse à coller chez le service | gratuit (5 personnes) | ✔ 30/12/2026 |
+| C23 | **GitLab** `gitlab` | Un compte [GitLab](https://gitlab.com/users/sign_up), un jeton personnel et une application. Pas à pas ci-dessous | adresse `https://gitlab.com` ; `Personal access token` ; `Application ID`, `Secret` ; secret du webhook | `api` ; adresse de retour | 1 projet privé, 3 tickets, 1 branche, 1 demande de fusion | oui : adresse à coller chez le service | gratuit, sans carte (5 personnes) | ✔ 30/12/2026 |
+| C24 | **Miro** `miro` | Un compte [Miro](https://miro.com/signup/), une équipe de développement et une application. Pas à pas ci-dessous | `Client ID`, `Client secret` ; `Access token` ; numéro de l'équipe | `boards:read`, `boards:write` ; adresse de retour | 2 tableaux, 3 notes, 1 étiquette | non : Lyxal relit la liste | gratuit (3 tableaux modifiables) | ✔ 30/12/2026 |
+
+#### Jira, Confluence et Bitbucket, pas à pas (C20 à C22)
+
+Les trois appartiennent à Atlassian : **un seul compte**, avec l'adresse d'essai. Activer la double authentification.
+
+**Jira (C20)**
+
+1. Ouvrir la page de la ligne, choisir l'offre gratuite. Nom du site : `lyxal-essais` (ou un nom proche s'il est pris). Si
+   une carte est demandée, s'arrêter.
+2. Créer un projet et 5 tickets fictifs, dont un avec un commentaire.
+3. **L'identifiant du site.** Ouvrir `https://lyxal-essais.atlassian.net/_edge/tenant_info` en remplaçant
+   `lyxal-essais` par le nom du site. Une ligne s'affiche : copier la valeur entre guillemets après `cloudId`. Elle fait 36
+   caractères, avec des tirets.
+4. **Le jeton.** Ouvrir la [page des jetons](https://id.atlassian.com/manage-profile/security/api-tokens) → « Create API
+   token **with scopes** » (pas l'autre bouton) → nom `lyxal-jira`, date de fin → **Jira** → cocher
+   `read:jira-work`, `write:jira-work` et `read:jira-user` → créer → copier. Il ne s'affiche **qu'une fois**.
+5. **L'application.** Ouvrir la [console](https://developer.atlassian.com/console/myapps/) → Create → **OAuth 2.0
+   integration** → nom `Lyxal essais`. Puis « Authorization » : coller l'adresse de retour (§4). Puis « Permissions » :
+   ajouter l'API Jira avec les trois mêmes droits. Puis « Settings » : copier `Client ID` et `Secret`.
+6. Plus tard, le webhook : Settings → System → WebHooks (rubrique « Advanced »). Coller l'adresse donnée par Claude,
+   cliquer sur « Generate secret », copier le secret **avant** d'enregistrer, cocher les tickets.
+
+**Confluence (C21)**
+
+1. Avec le même compte, ajouter Confluence au même site. L'identifiant du site ne change pas.
+2. Créer un espace, 3 pages, 1 commentaire et une petite image fictive.
+3. Créer un deuxième jeton comme au point 4 ci-dessus, nom `lyxal-confluence`, application **Confluence**. Droits :
+   lire et écrire les pages, les commentaires et les pièces jointes ; lire les espaces et les personnes ; rechercher.
+4. Dans l'application `Lyxal essais`, « Permissions » : ajouter l'API Confluence avec `read:confluence-user`,
+   `search:confluence`, `read:space:confluence`, `read:page:confluence`, `write:page:confluence`,
+   `read:comment:confluence`, `write:comment:confluence` et `read:attachment:confluence`.
+
+**Bitbucket (C22)**
+
+1. Se connecter à Bitbucket avec le même compte et créer un espace de travail (« workspace ») `lyxal-essais`.
+2. Créer un dépôt **privé** avec un fichier, une branche et une demande de fusion (« pull request »).
+3. Le jeton : image du profil → **Account settings** → **Security** → « Create and manage API tokens » → « Create API token
+   with scopes » → nom `lyxal-bitbucket`, date de fin → **Bitbucket** → cocher la lecture et l'écriture des dépôts et des
+   demandes de fusion, et la lecture du compte → « Create token » → copier. Il ne s'affiche **qu'une fois**.
+4. L'application : Workspace settings → **OAuth consumers** → « Add consumer » → nom, adresse de retour, mêmes droits →
+   enregistrer → copier `Key` et `Secret`.
+5. Plus tard, le webhook : Repository settings → **Webhooks** → « Add webhook » → titre, adresse donnée par Claude, secret
+   créé par le coffre, événements → « Save ».
+
+#### GitLab, pas à pas (C23)
+
+1. S'inscrire avec l'adresse d'essai. Si une carte est demandée pour lancer des calculs (« runners »), refuser : nous n'en
+   avons pas besoin.
+2. Créer un groupe **privé** `lyxal-essais`, puis un projet privé avec un fichier `README`, 3 tickets, une branche et
+   une demande de fusion.
+3. Le jeton : image du profil → **Edit profile** → **Access** → **Personal access tokens** → « Generate token » → « Legacy
+   token » → nom `lyxal-essais`, date de fin → cocher **`api`** → « Generate token » → copier. Il ne s'affiche **qu'une
+   fois**.
+4. L'application : **Edit profile** → **Access** → **Applications** → « Add new application » → nom, adresse de retour, cocher
+   `api` → « Save application » → copier `Application ID` et `Secret` tout de suite.
+5. Dans le formulaire de Lyxal, l'adresse du site est `https://gitlab.com`. Pour l'écran d'accord, trois adresses de plus :
+   `https://gitlab.com/oauth/authorize`, `https://gitlab.com/oauth/token` et `https://gitlab.com/oauth/revoke`. Portée : `api`.
+6. Plus tard, le webhook : projet → Settings → **Webhooks** → « Add new webhook » → adresse donnée par Claude → créer
+   une clé de signature (« signing token », elle commence par `whsec_`) et la copier → cocher tickets et demandes de
+   fusion → « Add webhook ».
+
+#### Miro, pas à pas (C24)
+
+1. S'inscrire avec l'adresse d'essai, offre gratuite.
+2. Image du profil → **Settings** → **Your apps** → « Create new app ». Accepter la création d'une équipe de développement (« Developer
+   team »).
+3. Nom `Lyxal essais`. Cocher « Expire user authorization token ». Créer.
+4. Copier `Client ID` et `Client secret`. Coller l'adresse de retour (§4). Dans « Permissions », cocher `boards:read` et
+   `boards:write`.
+5. Cliquer sur « Install app and get OAuth token », choisir l'équipe de développement, accepter, copier le jeton.
+6. Dans cette équipe, créer 2 tableaux, 3 notes et une étiquette. Copier le numéro de l'équipe : ce sont les chiffres
+   visibles dans l'adresse de la page des réglages de l'équipe (à vérifier à l'écran).
 
 ### 7.D Bac à sable ou compte développeur (23)
 
@@ -635,7 +712,7 @@ Xero est un logiciel de comptabilité néo-zélandais, en anglais. Tout se fait 
    enregistrer, copier « Webhooks key ». Xero contrôle l'adresse : l'état doit devenir « OK ».
 8. À l'écran d'accord, choisir **Demo Company** seulement.
 
-### 7.E ⏳ Essai limité dans le temps — seulement sur ordre du CTO (25)
+### 7.E ⏳ Essai limité dans le temps — seulement sur ordre du CTO (26)
 
 **Ne rien ouvrir maintenant.** Au signal du CTO, ouvrir les comptes **par petits groupes** (3 à 5 à la
 fois), le jour même où Claude est prêt. Noter dans le suivi la date de fin. **Ne pas donner de carte
@@ -668,6 +745,7 @@ bancaire** ; si elle est exigée, s'arrêter. Avant la fin de l'essai, vérifier
 | E23 | **Aircall** `aircall` | Un [essai gratuit](https://aircall.io/fr/), puis dans le tableau de bord (dashboard.aircall.io) : Integrations → API Keys → « Add a new API key ». Le jeton ne s'affiche **qu'une fois** | `API ID` **et** `API token` ; plus tard le `token` du webhook | aucun choix à faire | 2 contacts fictifs, 1 appel entre deux postes de l'entreprise. **Ne jamais lancer de campagne d'appels** | oui : adresse à coller chez le service | ⏳ durée à vérifier, puis payant 💶 | 26/12/2026 ; à vérifier : durée, API ouverte pendant l'essai |
 | E24 | **noCRM.io** `nocrm` | Un [essai de 15 jours](https://www.nocrm.io/fr/pricing) sans carte, puis Administration → « API » → créer une clé ([aide](https://www.nocrm.io/api)) | `Clé d'API`, sous-domaine : si l'adresse est `https://atelier.nocrm.io`, c'est `atelier` | compte administrateur | 3 pistes, 1 liste de prospection de 3 lignes | non | ⏳ 15 jours, puis payant 💶 | 26/12/2026 ; à vérifier : libellés des écrans |
 | E25 | **Sage Accounting** `sage_accounting` | **Service fermé aux entreprises françaises** (Royaume-Uni, Irlande et Canada seulement) : à ouvrir seulement si le CTO veut cet essai. Un compte développeur sur le [portail Sage](https://developerselfservice.sageone.com/), puis un essai du logiciel britannique. Pas à pas ci-dessous | `Client ID`, `Client Secret` | accès complet (`full_access`) ; adresse de retour | 2 clients, 1 facture brouillon | non : Lyxal relit la liste | ⏳ durée et prix à vérifier 💶 | portail développeur ✔ 30/12/2026 ; à vérifier : page de l'essai, que notre outil n'a pas pu ouvrir |
+| E26 | **Smartsheet** `smartsheet` | Un [essai de 30 jours](https://www.smartsheet.com/pricing) sans carte ; l'API n'est ouverte qu'aux offres **Business** et **Enterprise**. Pas à pas ci-dessous | `API access token`, région du compte (`us`, `eu` ou `au`) ; `App client id`, `App secret` | lecture et écriture ; adresse de retour | 1 feuille de 10 lignes, 1 dossier | non : Lyxal relit la liste | ⏳ 30 jours, puis payant 💶 | ✔ 30/12/2026 ; à vérifier : API ouverte pendant l'essai |
 
 #### Sage Accounting, pas à pas (E25)
 
@@ -683,6 +761,21 @@ société au Royaume-Uni, en Irlande ou au Canada.
 5. Créer 2 clients fictifs et 1 facture laissée en **brouillon**.
 6. Noter dans le suivi la date de fin de l'essai.
 7. Vérifier : l'écran d'accord propose bien « United Kingdom ».
+
+#### Smartsheet, pas à pas (E26)
+
+1. Attendre le signal du CTO, comme pour toute la vague E.
+2. Ouvrir l'essai de l'offre **Business** avec l'adresse d'essai, sans carte. Noter la date de fin dans le suivi.
+3. Regarder l'adresse une fois connecté : `app.smartsheet.com` donne la région `us`, `app.smartsheet.eu` donne `eu`,
+   `app.smartsheet.au` donne `au`. La noter.
+4. Créer une feuille de 10 lignes fictives et un dossier.
+5. Le jeton : image du profil, en bas à gauche → **Personal Settings** → **API Access** → « Generate new access token » → nom
+   `lyxal-essais` → copier. Il ne s'affiche **qu'une fois**. Si l'onglet manque, l'essai n'ouvre pas l'API : le noter
+   et s'arrêter.
+6. L'application : s'inscrire sur la [page des développeurs](https://developers.smartsheet.com/register) avec la même
+   adresse, puis Account → **Developer Tools** → « Create Developer Profile » → « Create New App » → nom, adresse de
+   retour → copier `App client id` et `App secret`. **Ne pas** la publier.
+
 
 ### 7.F 💶 ✉️ Payant, ou accès à demander à l'éditeur (19)
 
@@ -1140,6 +1233,12 @@ s'ajoutent au parcours commun)
 | Chift | signature des alertes ; débit ; création répétée sans doublon ; client et connexion fictifs |
 | MyUnisoft | **toute la description** ; clé refusée sans la clé de partenaire ; écriture retrouvée par son identifiant d'origine ; signature des alertes ; unité des dates |
 | Sage Active | **toute la description** ; clé d'abonnement ; tri et filtre par date de modification ; refus rendu dans une réponse réussie ; reconnexion mensuelle |
+| Jira | jeton à portées accepté ; jeton échu ; signature du webhook ; textes riches ; interrogation à la minute près |
+| Confluence | portées anciennes et nouvelles ensemble ; suite des listes ; téléchargement d'une pièce jointe |
+| Bitbucket | droits du jeton ; envoi d'un fichier ; signature du webhook |
+| GitLab | connexion par les adresses saisies ; signature et jeton du webhook ; fichiers dans des dossiers ; artefacts ; débit |
+| Miro | ordre de la liste des tableaux ; envoi d'un fichier ; renouvellement |
+| Smartsheet | API ouverte pendant l'essai ; région ; lignes modifiées ; renouvellement |
 
 ---
 
@@ -1268,6 +1367,11 @@ Déjà suivis plus haut avec leur compte commun : C2 Slack (ligne 2.7), C13 Disc
 | C17 Klaviyo `klaviyo` | ☐ | | ☐ | ☐ | ☐ |  |
 | C18 Zoom `zoom` | ☐ | | ☐ | ☐ | ☐ |  |
 | C19 Figma `figma` | ☐ | | ☐ | ☐ | ☐ |  |
+| C20 Jira `jira` | ☐ | | ☐ | ☐ | ☐ | `cloudId` noté : ☐ ; jeton **avec portées** : ☐ |
+| C21 Confluence `confluence` | ☐ | | ☐ | ☐ | ☐ | deuxième jeton : ☐ |
+| C22 Bitbucket `bitbucket` | ☐ | | ☐ | ☐ | ☐ |  |
+| C23 GitLab `gitlab` | ☐ | | ☐ | ☐ | ☐ |  |
+| C24 Miro `miro` | ☐ | | ☐ | ☐ | ☐ | numéro de l'équipe noté : ☐ |
 
 ### Vague D — bac à sable
 
@@ -1327,6 +1431,7 @@ Déjà suivis plus haut avec leur compte commun : E7 Twilio (ligne 2.5).
 | E23 Aircall `aircall` | ☐ | | ☐ | ☐ | ☐ | ouvert le … / fin le … ; API ouverte : ☐ |
 | E24 noCRM.io `nocrm` | ☐ | | ☐ | ☐ | ☐ | ouvert le … / fin le … |
 | E25 Sage Accounting `sage_accounting` | ☐ | | ☐ | ☐ | ☐ | ouvert le … / fin le … ; hors de France |
+| E26 Smartsheet `smartsheet` | ☐ | | ☐ | ☐ | ☐ | ouvert le … / fin le … ; région notée : ☐ ; API ouverte : ☐ |
 
 ### Vague F — 💶 ✉️ demandes à envoyer
 

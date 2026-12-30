@@ -1,6 +1,6 @@
 # Connecteurs par secteur d'activité
 
-Étude faite le 2026-12-25, pour que chaque métier français ait une réponse. Elle complète [`CONNECTEURS_A_VENIR.md`](CONNECTEURS_A_VENIR.md) (lots P5 à P24 ; P1 à P4 sont livrés) sans le remplacer : ce qui est déjà planifié y reste, ce document dit **ce qui manque encore, métier par métier**.
+Étude faite le 2026-12-25, pour que chaque métier français ait une réponse. Elle complète [`CONNECTEURS_A_VENIR.md`](CONNECTEURS_A_VENIR.md) (lots P6 à P24 ; P1 à P5 sont livrés) sans le remplacer : ce qui est déjà planifié y reste, ce document dit **ce qui manque encore, métier par métier**.
 
 **Marques.** **[V]** : page ou fichier ouvert pendant l'étude. **[S]** : supposé, vu seulement dans un résumé de recherche ou connu par ailleurs ; à confirmer avant d'écrire le connecteur.
 
@@ -504,7 +504,7 @@ Sans documentation publique trouvée, à ne traiter que si un client le demande 
 
 **Métiers** : agences web, éditeurs, infogérance, conseil en systèmes.
 
-C'est le secteur **le mieux couvert**. Livrés : github, linear, notion, scaleway, ovhcloud, infomaniak, posthog, asana, monday, freshservice. Planifiés : P5, P19, P21, P22, P24.
+C'est le secteur **le mieux couvert**. Livrés : github, linear, notion, scaleway, ovhcloud, infomaniak, posthog, asana, monday, freshservice, jira, confluence, gitlab, bitbucket, miro, smartsheet. Planifiés : P19, P21, P22, P24.
 
 - **Manquants** : OpenProject et Snipe-IT, déjà au §2. Rien d'autre d'indispensable.
 - **Données publiques** : fichiers de l'Arcep sur la couverture [V], par data.gouv.fr.
