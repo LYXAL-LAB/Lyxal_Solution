@@ -54,8 +54,7 @@ impl Vcard {
         edits: Vec<Edit>,
         limits: &Limits,
     ) -> Result<Parsed<Vcard>, DavFormatError> {
-        let plain = |entry: &Entry| entry.lines.is_none_or(|(first, last)| first == last);
-        if self.dialect == Dialect::Legacy || !self.entries.iter().all(plain) {
+        if self.needs_rewriting() {
             return Err(DavFormatError::Unwritable);
         }
         let text = self.source.edited(edits, limits, caret(self.dialect))?;
@@ -287,6 +286,7 @@ impl<'s> Reader<'s> {
     fn card(&mut self, begin: LineId) -> Result<Card, DavFormatError> {
         let dialect = self.dialect(begin)?;
         let mut entries: Vec<Entry> = Vec::new();
+        let mut has_invalid_line = false;
         let end = loop {
             let unterminated = self.malformed(MalformedReason::UnterminatedComponent, begin);
             let line = self.advance().ok_or(unterminated)?;
@@ -305,6 +305,7 @@ impl<'s> Reader<'s> {
             }
             let Some(entry) = self.entry(content, line, dialect)? else {
                 self.report(DiagnosticKind::InvalidLine, line);
+                has_invalid_line = true;
                 continue;
             };
             if entries.len() >= self.limits.max_entries_per_component {
@@ -312,6 +313,10 @@ impl<'s> Reader<'s> {
             }
             entries.push(entry);
         };
+        // Une ligne invalide que rien n'en sépare plus serait lue comme la suite d'un base64.
+        for entry in entries.iter_mut().filter(|_| has_invalid_line) {
+            entry.is_open |= Encoding::of(&entry.params) == Encoding::Base64;
+        }
         self.check(&entries, begin);
         Ok(Card {
             dialect,
@@ -387,8 +392,13 @@ impl<'s> Reader<'s> {
             self.count(1 + param.values().len())?;
         }
         let encoding = Encoding::of(&params);
+        let mut is_open = false;
         let (content, last) = match encoding {
-            Encoding::QuotedPrintable => self.quoted_lines(line)?,
+            Encoding::QuotedPrintable => {
+                let (content, last, cut) = self.quoted_lines(line)?;
+                is_open = cut;
+                (content, last)
+            }
             Encoding::Base64 => self.base64_lines(content.clone(), line)?,
             Encoding::None | Encoding::Unknown => (content.clone(), line),
         };
@@ -405,6 +415,7 @@ impl<'s> Reader<'s> {
                     params,
                     value,
                     lines: Some((line, last)),
+                    is_open,
                 }));
             }
         }
@@ -428,12 +439,16 @@ impl<'s> Reader<'s> {
             params,
             value,
             lines: Some((line, last)),
+            is_open,
         }))
     }
 
     /// Ligne QUOTED-PRINTABLE et sa suite : un `=` en fin de ligne la continue sur la suivante,
-    /// avec ou sans repli.
-    fn quoted_lines(&mut self, first: LineId) -> Result<(Cow<'s, str>, LineId), DavFormatError> {
+    /// avec ou sans repli. Rend aussi vrai si la dernière en attendait une autre.
+    fn quoted_lines(
+        &mut self,
+        first: LineId,
+    ) -> Result<(Cow<'s, str>, LineId, bool), DavFormatError> {
         let mut text = String::new();
         let mut line = first;
         let mut soft = true;
@@ -458,7 +473,7 @@ impl<'s> Reader<'s> {
             self.advance();
             line = next;
         }
-        Ok((Cow::Owned(text), line))
+        Ok((Cow::Owned(text), line, soft))
     }
 
     /// Ligne en base64 et sa suite : la 2.1 permet des lignes sans repli, jusqu'à une ligne vide.

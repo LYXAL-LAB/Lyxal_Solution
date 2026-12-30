@@ -8,7 +8,7 @@ rust-version.workspace = true
 # SOURCES.md.
 license = "AGPL-3.0-only"
 publish = false
-description = "Formats des agendas et des contacts de Lyxal OS, sans base ni logique métier (iCalendar, fuseaux, récurrences, vCard, XML borné, grammaire de WebDAV)"
+description = "Formats des agendas et des contacts de Lyxal OS, sans base ni logique métier (iCalendar, fuseaux, récurrences, vCard, XML borné, grammaire de WebDAV, JSContact)"
 
 [dependencies]
 # Contrat du magasin, donné au moteur en objet (MIT OR Apache-2.0 ; déjà dans l'arbre).
@@ -24,6 +24,10 @@ jiff = { version = "0.2", default-features = false, features = ["std", "tzdb-bun
 encoding_rs = "0.8"
 # Découpage du XML (MIT ; déjà dans l'arbre) ; ni entité, ni accès extérieur.
 quick-xml = "0.42"
+# Empreinte BLAKE3 des clés d'un objet JSON, seule primitive appelée (MIT OR Apache-2.0).
+lyxal_crypto.workspace = true
+# JSContact et JSCalendar (Apache-2.0 OR MIT ; déjà dans l'arbre).
+serde_json.workspace = true
 thiserror.workspace = true
 
 [dev-dependencies]

@@ -89,4 +89,10 @@ pub enum DiagnosticKind {
     GuessedCharset,
     /// Ligne convertie en UTF-8 depuis le jeu que nomme son `CHARSET` (import seulement).
     CharsetConverted,
+    /// Propriété dont le nom, contraire à la norme, ne peut pas être dit en JSON : gardée dans le
+    /// texte.
+    UnconvertedProperty,
+    /// `JSPROP` illisibles ou contradictoires : aucune n'est appliquée (signalées une fois par
+    /// carte).
+    InvalidExtensions,
 }

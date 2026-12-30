@@ -155,6 +155,11 @@ fn photos_logos_sounds_and_keys() {
         "PHOTO;TYPE=GIF;VALUE=uri:https://example.org/a",
         "PHOTO;MEDIATYPE=image/gif:https://example.org/a",
     );
+    // Hors d'un fichier, `MEDIATYPE` reste.
+    equivalent(
+        "URL;MEDIATYPE=text/html:https://example.org/",
+        "URL;MEDIATYPE=text/html:https://example.org/",
+    );
     // Une photo en `data:` dans une 3.0, et du base64 dans une 4.0.
     to4(
         "PHOTO:data:image/png;base64,AAAA",

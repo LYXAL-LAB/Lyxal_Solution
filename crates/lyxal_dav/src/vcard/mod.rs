@@ -19,6 +19,11 @@ mod projection;
 mod value;
 mod write;
 
+pub(crate) use convert::{downgrade, Surroundings, ANNIVERSARY_LABEL};
+pub(crate) use date::{basic_offset, PartialDate};
+pub(crate) use names::{Dialect, Shape, ValueType};
+pub(crate) use value::is_uri;
+
 pub use file::CardFile;
 pub use model::{Entry, Vcard, VcardVersion};
 pub use names::Property;
