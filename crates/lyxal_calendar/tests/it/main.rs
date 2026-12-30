@@ -5,6 +5,7 @@
 mod clients;
 mod dav;
 mod invitations;
+mod mailing;
 mod maintenance;
 mod measures;
 mod planning;

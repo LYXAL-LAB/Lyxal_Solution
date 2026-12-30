@@ -513,7 +513,6 @@ impl Outbound {
             forward: None,
             tenant: None,
             identity: None,
-            identity: None,
             account: None,
             idempotency_key: None,
             require_tls: None,

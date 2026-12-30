@@ -1701,7 +1701,11 @@ destinataire ; charge : `tenant`, `submission`, `recipient`, `rank`, `origin`,
 `client_reference`, `status`, `attempts`, `local`, `at`, et `outcome` ; ni adresse, ni domaine,
 ni texte distant ; aucun pour un avis). Appelant : session système d'un hôte, ou compte de
 service `mail.relay` (qui a aussi `storage.worker` pour clore) ; expéditeur parmi les
-`module_senders` d'un domaine actif ; 100 destinataires, `module_messages_per_hour`.
+`module_senders` d'un domaine actif ; 100 destinataires, `module_messages_per_hour`. Un module peut aussi
+envoyer **au nom d'une personne** (`identity` et `tenant` ensemble) : session système ou compte de service
+`mail.worker` seulement, jamais `mail.relay` ; compte actif, `mail.send` et adresses de cette personne,
+ses limites du jour. `idempotency_key` est facultative pour un module : le même dépôt refait rend l'envoi
+déjà en file.
 
 | Fonction | Rôle | Droit |
 | :--- | :--- | :--- |

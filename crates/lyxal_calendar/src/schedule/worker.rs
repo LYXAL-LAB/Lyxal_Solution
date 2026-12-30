@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 //! Worker `lyxal_calendar:calendar.scheduling` : applique les messages à l'agenda de chaque
-//! collègue, confie les autres au courrier, et note dans la réunion ceux qui ont échoué. Un par nœud ; le bail d'un message laissé par un nœud arrêté expire, un autre le
-//! reprend. L'objet et la remise sont écrits ensemble : un message rejoué ne change rien ; un
+//! collègue, confie les autres au courrier, et note dans la réunion ceux qui ont échoué. Un par
+//! nœud ; le bail d'un message laissé par un nœud arrêté expire, un autre le reprend. L'objet et la remise sont écrits ensemble : un message rejoué ne change rien ; un
 //! courrier rejoué retrouve l'envoi déjà en file.
 
 use super::{
@@ -39,7 +39,6 @@ const BATCH: i64 = 20;
 const LEASE_SECONDS: i64 = 300;
 /// Relectures d'un objet qu'une autre écriture change pendant ce temps.
 const ROUNDS: usize = 5;
-
 /// `SCHEDULE-STATUS` d'un courrier non parvenu.
 const FAILED: [&str; 4] = ["3.7", "3.8", "5.1", "5.2"];
 /// Échecs notés ensemble.
@@ -86,8 +85,7 @@ impl From<MailFailure> for Failure {
     }
 }
 
-/// Ce qu'un message change à l'objet rangé ; `None` : rien.
-/// Texte à ranger, et s'il n'apporte que des réponses d'invités.
+/// Ce qu'un message change à l'objet rangé ; `None` : rien. Texte à ranger, et s'il n'apporte que des réponses d'invités.
 type Outcome = Result<Option<(String, bool)>, ItipError>;
 
 impl CalendarScheduleWorker {

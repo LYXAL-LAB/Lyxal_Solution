@@ -370,8 +370,8 @@ impl Draft<'_> {
         let _ = write!(
             out,
             "To: {}\r\nSubject: {}\r\nAuto-Submitted: auto-generated\r\nMIME-Version: 1.0\r\n\
-             Content-Type: multipart/mixed; boundary=\"m_{boundary}\"\r\n\r\n\
-             --m_{boundary}\r\nContent-Type: multipart/alternative; boundary=\"a_{boundary}\"\r\n\r\n",
+             Content-Type: multipart/mixed;\r\n boundary=\"m_{boundary}\"\r\n\r\n\
+             --m_{boundary}\r\nContent-Type: multipart/alternative;\r\n boundary=\"a_{boundary}\"\r\n\r\n",
             self.recipient.as_str(),
             words(self.subject),
         );

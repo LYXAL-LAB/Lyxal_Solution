@@ -105,7 +105,6 @@ fn begin(from: &str, recipients: Vec<SubmissionRecipient>, size: usize) -> Submi
         forward: None,
         tenant: None,
         identity: None,
-        identity: None,
         account: None,
         idempotency_key: None,
         require_tls: None,

@@ -69,8 +69,9 @@ struct Compared {
 }
 
 impl Invitations {
-    /// Compare `old` à `new` pour le propriétaire de `calendar` ; `object` : celui des deux. `keep` : les réponses d'invités
-    /// rangées passent dans `new`, dont l'auteur ne les a peut-être pas lues (RFC 6638 §3.2.10.1).
+    /// Compare `old` à `new` pour le propriétaire de `calendar` ; `object` : celui des deux.
+    /// `keep` : les réponses d'invités rangées passent dans `new`, dont l'auteur ne les a
+    /// peut-être pas lues (RFC 6638 §3.2.10.1).
     /// Refus : l'objet ne peut pas être écrit ainsi.
     pub(crate) async fn plan(
         &self,
