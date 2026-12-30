@@ -552,7 +552,7 @@ Après accord, chaque sous-lot a son plan court (signatures exactes, essais Surr
 
 # Sous-lot 12b — types et syntaxe JMAP (`lyxal_mail_proto::jmap`)
 
-> **À valider par le CTO** (validation faite par le pilote).
+> **Validé par le CTO le 2026-12-30 (délégation).** Précisions : `queryChanges` élargi au 12j (J5) ; la taille décodée de chaque partie est rangée avec la structure du message au 12a, pour qu'`Email/get` n'ouvre pas le fichier ; mots-clés portés à 255 caractères au 12a, ici compris (J14).
 
 ## B1. Objet
 
