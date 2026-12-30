@@ -1002,7 +1002,7 @@ fn catalog_auth_modes_declare_their_parts_headers_service_and_region() {
         Box::new(|h| h["auth"][1]["region"] = json!("eu-west-3")),
     );
     refused(
-        "parts : moyens composite_key, session et OAuth 2.0 seulement",
+        "parts : moyens composite_key, body_key, session et OAuth 2.0 seulement",
         Box::new(|h| h["auth"][2]["parts"] = json!(["key", "token"])),
     );
     refused(
@@ -1324,7 +1324,7 @@ fn an_authorization_code_mode_needs_an_external_account_source() {
 }
 
 #[test]
-fn a_form_key_is_reserved_and_needs_forms() {
+fn body_keys_are_reserved_and_need_their_body() {
     let edited = |file: &str, edit: &dyn Fn(&mut Value)| {
         let mut files = files_from_bundle(TEST_AUTH.bundle).expect("liasse de test_auth");
         edit_json(&mut files, file, edit);
@@ -1367,11 +1367,46 @@ fn a_form_key_is_reserved_and_needs_forms() {
             "{violations:?}"
         );
     }
-    // Moyen : champ absent, autre façon de s'appliquer
-    for (field, value) in [("param", Value::Null), ("apply", json!("bearer"))] {
-        assert!(edited("connector.json", &|h| h["auth"][mode][field] =
-            value.clone())
-        .is_err());
+    // Objet JSON déclaré : même opération, corps JSON
+    let json_key = |h: &mut Value| h["auth"][mode]["body_key"]["format"] = json!("json");
+    let mut files = files_from_bundle(TEST_AUTH.bundle).expect("liasse de test_auth");
+    edit_json(&mut files, "connector.json", json_key);
+    let violations =
+        ConnectorPackage::check(files.clone(), Some("test_auth")).expect_err("formulaire refusé");
+    assert!(
+        has(&violations, "declaration", "objet JSON (json)"),
+        "{violations:?}"
+    );
+    edit_json(&mut files, service, |s: &mut Value| {
+        s["operations"][operation]["http"]["body"] = json!({ "json": { "text": "input.text" } });
+    });
+    ConnectorPackage::check(files, Some("test_auth")).expect("objet JSON");
+    // Moyen : champs absents ou incomplets, partie inutilisée, autre façon de s'appliquer
+    for (field, value) in [
+        ("body_key", Value::Null),
+        (
+            "body_key",
+            json!({ "format": "xml", "fields": { "wstoken": "token" } }),
+        ),
+        ("body_key", json!({ "format": "form", "fields": {} })),
+        (
+            "body_key",
+            json!({ "format": "form", "fields": { "ws token": "token" } }),
+        ),
+        (
+            "body_key",
+            json!({ "format": "form", "fields": { "a": "token", "b": "token" } }),
+        ),
+        ("parts", json!(["token", "autre"])),
+        ("param", json!("wstoken")),
+        ("apply", json!("bearer")),
+    ] {
+        assert!(
+            edited("connector.json", &|h| h["auth"][mode][field] =
+                value.clone())
+            .is_err(),
+            "{field} : {value}"
+        );
     }
     // Seul moyen du connecteur : toutes les opérations sont des formulaires
     let violations = edited("connector.json", &|h| {
@@ -1383,4 +1418,63 @@ fn a_form_key_is_reserved_and_needs_forms() {
         has(&violations, "declaration", "me_get : http.body"),
         "{violations:?}"
     );
+}
+
+#[test]
+fn a_get_login_has_no_body_and_no_secret_in_its_address() {
+    let index = |h: &Value| {
+        h["auth"]
+            .as_array()
+            .expect("moyens")
+            .iter()
+            .position(|auth| auth["kind"] == json!("session"))
+            .expect("moyen session")
+    };
+    let edited = |edit: &dyn Fn(&mut Value)| {
+        let mut files = files_from_bundle(TEST_AUTH.bundle).expect("liasse de test_auth");
+        edit_json(&mut files, "connector.json", |h: &mut Value| {
+            let at = index(h);
+            let login = &mut h["auth"][at]["login"];
+            login["method"] = json!("GET");
+            login.as_object_mut().expect("login").remove("body");
+            edit(&mut h["auth"][at]);
+        });
+        ConnectorPackage::check(files, Some("test_auth"))
+    };
+    let headers = |auth: &mut Value| {
+        let parts = auth["parts"].as_array().expect("parties").clone();
+        auth["login"]["headers"] = parts
+            .iter()
+            .enumerate()
+            .map(|(at, part)| {
+                json!({ "name": format!("x-part-{at}"),
+                        "template": format!("{{{}}}", part.as_str().expect("partie")) })
+            })
+            .collect();
+    };
+    edited(&headers).expect("GET à en-têtes");
+    type Edit<'a> = &'a dyn Fn(&mut Value);
+    let refused: [(&str, Edit); 4] = [
+        ("login.body : refusé en GET", &|auth| {
+            headers(auth);
+            auth["login"]["body"] = json!({ "form": { "a": "b" } });
+        }),
+        ("ni paramètre ni partie saisie en GET", &|auth| {
+            headers(auth);
+            let url = auth["login"]["url"].as_str().expect("adresse").to_string();
+            auth["login"]["url"] = json!(format!("{url}?a=b"));
+        }),
+        ("login.method : POST ou GET", &|auth| {
+            headers(auth);
+            auth["login"]["method"] = json!("PUT");
+        }),
+        ("login.body : un seul genre", &|auth| {
+            headers(auth);
+            auth["login"]["method"] = json!("POST");
+        }),
+    ];
+    for (detail, edit) in refused {
+        let violations = edited(edit).expect_err(detail);
+        assert!(has(&violations, "declaration", detail), "{violations:?}");
+    }
 }

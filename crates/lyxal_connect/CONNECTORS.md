@@ -557,30 +557,17 @@ publication à chaud.
 
 | Famille | Valeurs |
 | :--- | :--- |
-| Authentification (`kind`) | `none`, `api_key_header`, `api_key_query`, `api_key_form`, `basic`, `bearer`, `oauth2_code`, `oauth2_client_credentials`, `oauth2_jwt_bearer`, `github_app_installation`, `composite_key`, `aws_sigv4`, `session` |
-| Application des identifiants (`apply`) | `none`, `api_key_header`, `api_key_query`, `api_key_form`, `basic`, `bearer`, `composite_key`, `aws_sigv4` (un moyen OAuth, `github_app_installation` ou `session` s'applique en `bearer`, ou en `api_key_header` avec `header` quand le fournisseur attend le jeton dans un autre en-tête : Shopify, `X-Shopify-Access-Token`) |
+| Authentification (`kind`) | `none`, `api_key_header`, `api_key_query`, `basic`, `bearer`, `oauth2_code`, `oauth2_client_credentials`, `oauth2_jwt_bearer`, `github_app_installation`, `composite_key`, `body_key`, `aws_sigv4`, `session` |
+| Application des identifiants (`apply`) | `none`, `api_key_header`, `api_key_query`, `basic`, `bearer`, `composite_key`, `body_key`, `aws_sigv4` (un moyen OAuth, `github_app_installation` ou `session` s'applique en `bearer`, ou en `api_key_header` avec `header` quand le fournisseur attend le jeton dans un autre en-tête : Shopify, `X-Shopify-Access-Token`) |
 | Vérification d'un webhook | `hmac` (paramétré par `signature`, §14), `ed25519`, `rsa_sha256` (clé publique saisie), `shared_token` (aucune valeur « sans vérification ») |
 | Poignée de main | `POST` : `slack_url_verification`, `ms_graph_validation_token`, `google_channel_sync`, `zoom_url_validation`, `asana_hook_secret`, `notion_verification_token`, `webhook_id_ping` ; `GET` : `meta_hub_challenge`, `dropbox_challenge`, `twitter_crc` ; `HEAD` : `head_ok` |
 | Encodeur de corps | `mime_base64url` : `value: { from, to, cc, bcc, reply_to, subject, text, html, thread_id }` → message RFC 5322 fabriqué par `lettre`, corps JSON `{ raw, threadId }` (Gmail) ; `multipart_related` : `value: { metadata, content_base64, content_type }` → corps `multipart/related` (partie JSON des métadonnées sérialisée par Rust, contenu décodé) ; `form_brackets` : `value: { <nom>: valeur }` → corps `application/x-www-form-urlencoded` à crochets (Stripe : objets en `nom[clé]`, listes en `nom[0]`, valeurs absentes ou nulles omises, booléens `true` / `false` ; 8 niveaux et 4 096 champs au plus ; noms sans crochet ni caractère de contrôle) ; `multipart_form_data` : `value: { fields: { <nom>: texte }, file: { field, filename, content_type, content_base64 } }` → corps `multipart/form-data` (64 parties texte au plus, un fichier facultatif ; noms sans guillemet, barre oblique inverse ni caractère de contrôle). Séparations tirées par `OsRng` |
 | En-tête JSON | `json_headers` d'une déclaration ou d'une description : objet sérialisé par Rust (§5) |
 | Cycle de vie d'un abonnement | `google_watch`, `ms_graph_subscription`, `stripe_webhook_endpoint`, `github_hook` (forme confirmée en B1 sur la spécification de GitHub : `name: web`, `config { url, content_type, secret, insecure_ssl }`, `events`, `active`), `brevo_webhook` (forme confirmée en B2 sur la spécification de Brevo : `POST webhooks` `{ url, description, events, type, auth { type: bearer, token } }` → `201 { id }`, `PUT webhooks/<id>` sans `type` → `204`, `DELETE webhooks/<id>`), `qonto_webhook_subscription` (forme corrigée en B3 sur la spécification de Qonto : `POST v2/webhook_subscriptions` `{ callback_url, types }` → `{ id, secret }`, `DELETE v2/webhook_subscriptions/<id>`), `pennylane_webhook_subscription` (forme confirmée en B3 : `POST webhook_subscriptions` `{ callback_url, events }` → `201 { id, secret }`), `shopify_webhook_subscription` (forme corrigée en B3 sur le schéma `2026-10` : mutation `webhookSubscriptionCreate` avec `topic` et `webhookSubscription { uri }`, `callbackUrl` étant déprécié) (§14) |
 
-Clé dans un champ de formulaire (`api_key_form`) : pour un service qui lit sa clé dans l'adresse ou
-dans le corps, jamais dans un en-tête (Moodle, `wstoken`). À préférer à `api_key_query` dès que le
-service lit la clé dans le corps : une adresse reste dans les journaux d'accès.
-
-```json
-{ "kind": "api_key_form", "apply": "api_key_form", "param": "wstoken" }
-```
-
-Rust ajoute le champ `param` au corps `application/x-www-form-urlencoded` à l'envoi. Règles du paquet :
-`param` de 1 à 64 lettres, chiffres, `_`, `-` ou `.` ; ce nom est réservé (refusé dans les entrées, les
-paramètres, le corps et la pagination) ; une opération appelée avec ce moyen a un corps `form` ou un
-encodeur `form_brackets` (formulaire vide `"form": {}` quand elle n'a pas de paramètre). Une opération
-est appelée avec lui quand `http.auth` le nomme, ou quand elle ne nomme aucun moyen et qu'il est le seul
-du connecteur. Dans un connecteur à plusieurs moyens, les autres opérations ne partent pas avec une
-connexion `api_key_form`. Les mêmes règles sont appliquées à chaque requête, fonctions propres
-comprises (`CONNECT_REQUEST_INVALID`, rien n'est envoyé).
+Clé dans l'adresse (`api_key_query`) : seulement quand le service ne la lit nulle part ailleurs, car une
+adresse reste dans les journaux d'accès. Un service qui lit ses identifiants dans le corps prend `body_key`
+(§8.4).
 
 ### 8.1. Jeton de session (`session`, lot M1)
 
@@ -609,7 +596,8 @@ seul chez le fournisseur.
 | Clé | Règle |
 | :--- | :--- |
 | `parts` | 1 à 4 noms `snake_case` distincts : valeurs saisies (`credentials.parts` de la route de création), **toutes** rangées dans `lyxal_secrets`, aucune en base ; chacune sert au moins une fois (corps ou en-têtes de `login`, ou en-tête joint au jeton, §8.2) |
-| `login.url` | adresse HTTPS d'un hôte déclaré (`CONNECT_HOST_NOT_DECLARED`) ; étiquettes d'adresse de source `config` permises (préproduction), jamais de source `app` ni `token` ; méthode `POST` |
+| `login.url` | adresse HTTPS d'un hôte déclaré (`CONNECT_HOST_NOT_DECLARED`) ; étiquettes d'adresse de source `config` permises (préproduction), jamais de source `app` ni `token` |
+| `login.method` | facultatif : `POST` par défaut, ou `GET`, à écrire (Beds24). En `GET` : aucun `body`, au moins un en-tête, aucune étiquette d'adresse du nom d'une partie ; les secrets ne passent que par `login.headers`, jamais par l'adresse |
 | `login.body` | un seul genre : `{ "json": objet }` (6 niveaux au plus) ou `{ "form": { nom: valeur } }` ; 32 feuilles au plus ; feuille : littéral, `"secret.<partie>"`, `"config.<champ>"` (réglage non secret de la connexion, ou valeur d'une étiquette d'adresse de source `config`), ou `{ "$value": littéral }` pour un texte littéral qui commence par `secret.` ou `config.` ; pas de liste dans un formulaire |
 | `login.headers` | facultatif, 1 à 4 `{ name, template, encoding }` aux règles d'une clé composée (`authorization` permis ; `content-type` et `accept` fixés par Rust ; `encoding: "base64"` : §8.2) |
 | `headers` | facultatif : en-têtes secrets joints au jeton à chaque appel (§8.2) |
@@ -750,6 +738,41 @@ choisie (`CONNECT_AUTH_MODE_UNSUPPORTED` à la publication, règle `declaration`
 paquet ; paquet refusé d'essai : `tests/fixtures/packages_refused/jeton_champ_secret`). Contrôle
 en Rust : `src/token_params.rs` ; envoi : `lyxal_outbound::auth::oauth2::client_credentials`
 (paramètre `extra`, recontrôlé avant tout envoi).
+
+### 8.5. Champs secrets du corps (`body_key`)
+
+Pour un service qui lit ses identifiants dans le corps de chaque requête, jamais dans un en-tête (Mews,
+corps JSON ; Moodle, formulaire). Rust lit les valeurs saisies dans `lyxal_secrets` et les ajoute au
+corps à l'envoi : ni l'adresse, ni les fonctions du connecteur ne les voient.
+
+```json
+{
+  "kind": "body_key",
+  "apply": "body_key",
+  "parts": ["client_token", "access_token"],
+  "body_key": {
+    "format": "json",
+    "fields": { "ClientToken": "client_token", "AccessToken": "access_token" }
+  }
+}
+```
+
+| Clé | Règle |
+| :--- | :--- |
+| `parts` | 1 à 4 noms `snake_case` distincts, valeurs saisies (`credentials.parts`), toutes rangées dans `lyxal_secrets` |
+| `body_key.format` | `form` (`application/x-www-form-urlencoded`) ou `json` (objet) |
+| `body_key.fields` | nom du champ → partie ; champs de premier niveau seulement, chaque partie une fois ; nom de 1 à 64 lettres, chiffres, `_`, `-` ou `.` |
+
+* **Noms réservés** : ces champs sont refusés au contrôle du paquet dans les entrées, les paramètres, le
+  corps et la pagination ; à l'exécution, une requête (fonctions propres comprises) qui les pose n'est pas
+  envoyée (`CONNECT_REQUEST_INVALID`).
+* **Forme du corps** : une opération appelée avec ce moyen a un corps de la forme déclarée ; en `form`, un
+  corps `form` ou l'encodeur `form_brackets` ; un corps vide s'écrit `{}`. Sinon le paquet est refusé.
+* **Opérations concernées** : celles dont `http.auth` nomme le moyen, ou qui ne nomment rien quand il est
+  le seul du connecteur. Dans un connecteur à plusieurs moyens, les autres ne partent pas avec une
+  connexion `body_key`.
+* **Réponse** : une valeur que le service répéterait est remplacée par `[REDACTED]` avant toute lecture.
+  Le corps envoyé n'est jamais journalisé ni rendu dans une erreur.
 
 ## 9. Ce que fait l'exécution
 
@@ -1330,7 +1353,7 @@ l'éditeur) est écrite en commentaire. Un réglage jamais rencontré arrête la
 | :--- | :--- |
 | `[inputs.required]`, `[inputs.not_required]` | champs exigés, ou non, malgré la description |
 | `[inputs.values]` | valeurs admises d'un champ (sans « UNSPECIFIED » de Google) |
-| `[inputs.added."MÉTHODE /chemin"]`, `[inputs.fixed."…"]` | propriété du corps ajoutée (schéma OpenAPI) — nommée aussi par `[inputs.body_omitted]`, elle remplace celle de la description, exigence comprise —, ou fixée et jamais demandée à l'appelant |
+| `[inputs.added."MÉTHODE /chemin"]`, `[inputs.fixed."…"]` | propriété du corps ajoutée (schéma OpenAPI) — nommée aussi par `[inputs.body_omitted]`, elle remplace celle de la description, exigence comprise —, ou fixée et jamais demandée à l'appelant ; `[inputs.fixed."*"]` : fixée dans chaque opération qui décrit la propriété (`Client` de Mews) |
 | `[inputs.body_types]` | corps d'un type dérivé (`fileAttachment` d'une pièce jointe) : un seul, `@odata.type` fixé ; plusieurs, exigé parmi eux |
 | `[inputs.requires]` | champ → champs exigés avec lui (`input.requires`) |
 | `[inputs] free_bodies`, `[inputs.object_sizes]` | corps à clés libres ; taille permise d'un objet |
@@ -1659,7 +1682,7 @@ Sans compte, par la documentation et des appels anonymes en lecture. Le constat 
 | [`edusign`](connectors/edusign/) | 13 services (généré ; non recopiée) | Clé en `Bearer` | 240 : 239 générées et 1 écrite à la main ; 13 exclues | Anciennes routes à refus rendu dans un `200` ; déclencheur `events` |
 | [`wedof`](connectors/wedof/) | 10 services (généré ; non recopiée) | Clé dans `x-api-key` | 228 : 223 générées et 5 écrites à la main ; 20 exclues | Dossiers CPF ; déclencheurs `registration_folders_polled` et `certification_folders_polled` |
 | [`dendreo`](connectors/dendreo/) | 7 services (généré ; non recopiée) | Clé et identifiant du compte (`composite_key`) | 85 : 83 générées et 2 écrites à la main | API V2 ; déclencheurs `actions_de_formation_polled` et `participants_polled` |
-| [`moodle`](connectors/moodle/) | 7 services (écrit à la main) | Jeton de service web (`api_key_form`) ; adresse saisie | 55 | Une seule adresse, fonction dans `wsfunction`, paramètres en formulaire à crochets ; refus rendus dans un `200` (`errorcode`) ; déclencheur `submissions_polled` |
+| [`moodle`](connectors/moodle/) | 7 services (écrit à la main) | Jeton de service web (`body_key`) ; adresse saisie | 55 | Une seule adresse, fonction dans `wsfunction`, paramètres en formulaire à crochets ; refus rendus dans un `200` (`errorcode`) ; déclencheur `submissions_polled` |
 | [`welcome_to_the_jungle`](connectors/welcome_to_the_jungle/) | 3 services (généré ; non recopiée) | Jeton en `Bearer` | 33 : 32 générées et 1 écrite à la main ; 3 exclues | Déclencheur `candidates_polled` (une offre) |
 | [`teamtailor`](connectors/teamtailor/) | 9 services (généré ; non recopiée) | Clé sous le gabarit `Token token={token}` ; région `eu` ou `na` | 197 : 195 générées et 2 écrites à la main ; 2 exclues | JSON:API, en-tête `x-api-version` fixé ; déclencheur `job_applications_polled` |
 | [`personio`](connectors/personio/) | 10 services (généré ; non recopiée) | `oauth2_client_credentials` | 69 ; 6 exclues | API v2 ; déclencheur `events` |

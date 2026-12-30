@@ -3940,9 +3940,12 @@ class Generator:
         """Corps complété ou ouvert par les réglages (lot F6) sans toucher au schéma partagé :
         propriétés que le service lit et que la description tait (`[inputs.added]` : schéma OpenAPI,
         `required` facultatif), membres fixes jamais donnés par l'appelant (`[inputs.fixed]` :
-        « @odata.type » d'une pièce jointe), corps d'objet à clés libres (`[inputs] free_bodies` :
-        colonnes d'une liste SharePoint)."""
+        « @odata.type » d'une pièce jointe ; sous la clé `"*"`, à chaque opération qui décrit la
+        propriété : `Client` de Mews), corps d'objet à clés libres (`[inputs] free_bodies` :
+        colonnes d'une liste SharePoint). Champs secrets d'un moyen `body_key` : jamais une
+        entrée, posés par Rust."""
         key = operation.key
+        self.drop_secret_fields(operation)
         if key in self.free_bodies:
             self.extras_used.add(("[inputs] free_bodies", key))
             operation.body_schema, operation.body_example = {"type": "object"}, None
@@ -3950,7 +3953,11 @@ class Generator:
             return
         if key in self.body_types:
             self.derive_body(operation, self.body_types[key])
-        added, fixed = self.body_added.get(key, {}), self.body_fixed.get(key, {})
+        described = operation.body_schema.get("properties") if isinstance(operation.body_schema, dict) else None
+        shared = {k: v for k, v in self.body_fixed.get("*", {}).items() if k in (described or {})}
+        if shared:
+            self.extras_used.add(("[inputs.fixed]", "*"))
+        added, fixed = self.body_added.get(key, {}), {**shared, **self.body_fixed.get(key, {})}
         if not added and not fixed:
             return
         if not operation.body_media or not isinstance(operation.body_schema.get("properties"), dict):
@@ -3968,8 +3975,22 @@ class Generator:
         operation.fixed_body = {**operation.fixed_body, **fixed}
         for section, entries in (("[inputs.added]", added), ("[inputs.fixed]", fixed)):
             if entries:
-                self.extras_used.add((section, key))
+                if key in (self.body_added if section == "[inputs.added]" else self.body_fixed):
+                    self.extras_used.add((section, key))
                 self.ctx.note("inputs", f"{key} : {', '.join(sorted(entries))} (réglages {section})")
+
+    def drop_secret_fields(self, operation: Operation) -> None:
+        """Propriétés du corps où Rust pose les parties saisies d'un moyen `body_key`
+        (CONNECTORS.md §8.4) : retirées du schéma et de l'exemple, à l'insu du schéma partagé."""
+        names = {field for entry in self.settings.get("auth", {}).get("entries") or [] if entry.get("kind") == "body_key"
+                 for field in entry["body_key"]["fields"]}
+        known = operation.body_schema.get("properties") if isinstance(operation.body_schema, dict) else None
+        if not names or not isinstance(known, dict) or not names & set(known):
+            return
+        operation.body_schema = {**operation.body_schema, "properties": {k: v for k, v in known.items() if k not in names},
+                                 "required": [n for n in operation.body_schema.get("required") or [] if n not in names]}
+        if isinstance(operation.body_example, dict):
+            operation.body_example = {k: v for k, v in operation.body_example.items() if k not in names}
 
     def derive_body(self, operation: Operation, names: list[str]) -> None:
         """Corps d'un type dérivé (`[inputs.body_types]`, lot F6) : la description déclare le type
@@ -5465,7 +5486,7 @@ class Generator:
             model["body_kind"] = "graphql" if operation.graphql else "form_brackets" if brackets else "form" if form else "json"
             template: dict | str = {}
             self.ctx.empty_strings = bool((self.settings.get("inputs") or {}).get("empty_strings"))
-            if operation.graphql or operation.json_api or (schema.get("properties") and schema.get("type", "object") == "object"):
+            if operation.graphql or operation.json_api or operation.fixed_body or (schema.get("properties") and schema.get("type", "object") == "object"):
                 kept = self.keep_marked.get(operation.key, {})
                 missing = sorted(set(kept) - set(schema.get("properties") or {}))
                 if missing:
@@ -5991,7 +6012,8 @@ class Generator:
             secret = TEST_SECRET["session" if auth["kind"] == "session" else "bearer"]
             headers["authorization"] = (auth.get("token_template") or "Bearer {token}").replace("{token}", secret)
         elif auth["apply"] == "api_key_header":
-            headers[auth["header"]] = TEST_SECRET["api_key"]
+            # Moyen session appliqué dans un en-tête propre (token de Beds24) : jeton de session
+            headers[auth["header"]] = TEST_SECRET["session" if auth["kind"] == "session" else "api_key"]
         elif auth["apply"] == "basic":
             headers["authorization"] = "Basic " + base64.b64encode(":".join(TEST_BASIC).encode()).decode()
         if auth["apply"] != "none":
@@ -6033,6 +6055,13 @@ class Generator:
         elif model["body_kind"] == "form_brackets":
             headers["content-type"] = "application/x-www-form-urlencoded"
             request["body_form"] = bracket_pairs({k: values[f] for k, f in model["body"].items() if values.get(f) is not None})
+        if auth["apply"] == "body_key":
+            # Champs secrets posés par Rust au premier niveau du corps
+            parts = self.case_parts(auth)
+            kind = "body_json" if auth["body_key"]["format"] == "json" else "body_form"
+            if not isinstance(request.get(kind), dict):
+                raise GenerateError(f"[auth] body_key : {operation.key} sans corps {auth['body_key']['format']}")
+            request[kind].update({field: parts[part] for field, part in auth["body_key"]["fields"].items()})
         request["headers"] = headers
         if model["idempotency"]:
             request["headers_present"] = [model["idempotency"]]
@@ -6075,7 +6104,7 @@ class Generator:
 
     def case_auth(self, auth_entries: list[dict]) -> dict:
         preferred = self.settings.get("cases", {}).get("auth")
-        order = [preferred] if preferred else ["bearer", "api_key_header", "api_key_query", "oauth2_code", "session"]
+        order = [preferred] if preferred else ["bearer", "api_key_header", "api_key_query", "body_key", "oauth2_code", "session"]
         for kind in order:
             for entry in auth_entries:
                 if entry["kind"] == kind:
@@ -6183,17 +6212,21 @@ class Generator:
             return value
 
         body = login.get("body") or {}
+        get = login.get("method") == "GET"
         url = str(login.get("url") or "")
         path = urlparse(url).path or "/"
         for label, value in config.items():
             path = path.replace("{" + label + "}", quote(as_text(value), safe="-._~"))
         if "{" in path:
             raise GenerateError("[auth] session : étiquette de l'adresse de connexion à donner dans [cases] config")
-        request: dict = {"method": "POST", "path": path}
+        request: dict = {"method": "GET" if get else "POST", "path": path}
         headers = {}
         for header in login.get("headers") or []:
             headers[header["name"].lower()] = self.composed_header(header, parts)
-        if "json" in body:
+        if get and not body:
+            # Appel de connexion en GET : valeurs saisies dans les en-têtes seulement
+            request["headers"] = headers
+        elif "json" in body:
             headers["content-type"] = "application/json"
             request["headers"] = headers
             request["body_json"] = leaf(body["json"])
@@ -6304,8 +6337,8 @@ class Generator:
                 # En-tête secret joint au jeton délégué (developer-token de Google Ads) : parties
                 # rangées avec le secret client de l'application du cas
                 case["credentials"] = {"parts": self.case_parts(auth)}
-            if auth["kind"] == "composite_key" and not self.unauthenticated(operation):
-                # Clé composée : parties fictives saisies à la création de la connexion du cas
+            if auth["kind"] in ("composite_key", "body_key") and not self.unauthenticated(operation):
+                # Clé composée ou champs du corps : parties fictives saisies à la création de la connexion du cas
                 case["credentials"] = {"parts": self.case_parts(auth)}
             case["input"] = values
             case["request"] = self.expected_request(operation, model, values, auth)

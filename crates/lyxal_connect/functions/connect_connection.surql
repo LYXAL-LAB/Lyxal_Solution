@@ -90,7 +90,7 @@ DEFINE FUNCTION OVERWRITE fn::connect_connection_create($params: object) {
             tenant: { pipeline: [{ rule: "record", options: { expected_table: "auth_organization" } }], required: true },
             connector: { pipeline: [{ rule: "snake_case_name", options: { min_length: 1, max_length: 64 } }], required: true },
             major: { pipeline: [{ rule: "integer", options: { min_value: 0, max_value: 9999 } }] },
-            auth_mode: { pipeline: [{ rule: "enum", options: { allowed: ["none", "api_key_header", "api_key_query", "api_key_form", "basic", "bearer", "oauth2_client_credentials", "oauth2_jwt_bearer", "github_app_installation", "composite_key", "aws_sigv4", "session"], case_sensitive: true } }], required: true },
+            auth_mode: { pipeline: [{ rule: "enum", options: { allowed: ["none", "api_key_header", "api_key_query", "basic", "bearer", "oauth2_client_credentials", "oauth2_jwt_bearer", "github_app_installation", "composite_key", "body_key", "aws_sigv4", "session"], case_sensitive: true } }], required: true },
             label: { pipeline: [{ rule: "required_string", options: { min_length: 1, max_length: 120 } }], required: true },
             visibility: { pipeline: [{ rule: "enum", options: { allowed: ["private", "organization", "roles"], case_sensitive: true } }], default: "private" },
             roles: { pipeline: [{ rule: "array_of_strings", options: { allow_empty: true } }, { rule: "array_length", options: { max_length: 20 } }, { rule: "array_unique" }, { rule: "each", options: { pipeline: [{ rule: "snake_case_name", options: { min_length: 1, max_length: 64 } }] } }], default: [] },
@@ -219,7 +219,7 @@ DEFINE FUNCTION OVERWRITE fn::connect_service_account_check($p: object, $mode: a
 -- ----------------------------------------------------------------------------
 
 DEFINE FUNCTION OVERWRITE fn::connect_catalog_auth_check($p: object, $mode: any, $manage: bool, $params: object) -> object {
-    -- Parties saisies : clé composée, jeton de session, et tout moyen à jeton qui déclare des
+    -- Parties saisies : clé composée, champs du corps, jeton de session, et tout moyen à jeton qui déclare des
     -- parties jointes à son jeton (décision L49 : oauth2_client_credentials). Compte de service
     -- (lot F6) : facultatives, l'en-tête joint ne servant qu'à certains hôtes du connecteur ;
     -- clé composée : une partie que nomment les seuls en-têtes réservés à certains hôtes (jeton
@@ -227,7 +227,7 @@ DEFINE FUNCTION OVERWRITE fn::connect_catalog_auth_check($p: object, $mode: any,
     LET $declared = $mode.parts ?? [];
     LET $general = array::filter($mode.headers ?? [], |$h| $h.hosts IS NONE).template;
     LET $needed = IF $p.auth_mode = "composite_key" { array::filter($declared, |$part| array::any($general, |$template| string::contains($template, "{" + $part + "}"))) } ELSE { $declared };
-    LET $accepts_parts = $p.auth_mode IN ["composite_key", "session"] OR array::len($declared) > 0;
+    LET $accepts_parts = $p.auth_mode IN ["composite_key", "body_key", "session"] OR array::len($declared) > 0;
     LET $with_parts = $accepts_parts AND ($p.auth_mode != "oauth2_jwt_bearer" OR $p.credential_parts IS NOT NONE);
     LET $extra = array::filter([
         IF $p.app_installation IS NOT NONE AND $p.auth_mode != "github_app_installation" { "app_installation" } ELSE { NONE },
@@ -257,7 +257,7 @@ DEFINE FUNCTION OVERWRITE fn::connect_catalog_auth_check($p: object, $mode: any,
     }, 10);
     IF !$report.valid { RETURN { error: fn::error_result("CONNECT_APP_KEY_INVALID", $p.language, { fields: $report.by_field }) }; };
     RETURN { app_installation: { app_id: $report.value.app_id } };
-} COMMENT "Interne : authentifications du catalogue d'une nouvelle connexion ($p : paramètres validés de fn::connect_connection_create ; $mode : moyen des données ; $manage : droit connect.connection.manage). github_app_installation : droit connect.connection.manage exigé, app_installation ({ app_id } : numéro de l'application ou identifiant client Iv…, regex du Core ; CONNECT_APP_KEY_INVALID) ; composite_key, session et tout moyen qui déclare des parties jointes à son jeton (parts d'un moyen oauth2_client_credentials, décision L49 ; facultatives d'un compte de service oauth2_jwt_bearer, lot F6 : toutes ou aucune) : credential_parts exactement les parties déclarées par le moyen, sauf celles d'une clé composée que nomment les seuls en-têtes réservés à certains hôtes, facultatives (Core : longueur, liste fermée ; doublons refusés par array_unique) ; autre moyen : app_installation et credential_parts refusés. { app_installation } ou { error }";
+} COMMENT "Interne : authentifications du catalogue d'une nouvelle connexion ($p : paramètres validés de fn::connect_connection_create ; $mode : moyen des données ; $manage : droit connect.connection.manage). github_app_installation : droit connect.connection.manage exigé, app_installation ({ app_id } : numéro de l'application ou identifiant client Iv…, regex du Core ; CONNECT_APP_KEY_INVALID) ; composite_key, body_key, session et tout moyen qui déclare des parties jointes à son jeton (parts d'un moyen oauth2_client_credentials, décision L49 ; facultatives d'un compte de service oauth2_jwt_bearer, lot F6 : toutes ou aucune) : credential_parts exactement les parties déclarées par le moyen, sauf celles d'une clé composée que nomment les seuls en-têtes réservés à certains hôtes, facultatives (Core : longueur, liste fermée ; doublons refusés par array_unique) ; autre moyen : app_installation et credential_parts refusés. { app_installation } ou { error }";
 
 -- ----------------------------------------------------------------------------
 -- fn::connect_connection_activate

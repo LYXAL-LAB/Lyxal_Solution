@@ -61,6 +61,7 @@
 #![allow(clippy::result_large_err)]
 
 pub mod address;
+pub mod body_key;
 pub mod catalog;
 pub mod checker;
 pub mod client;
@@ -70,7 +71,6 @@ mod credentials;
 pub mod encoder;
 pub mod endpoints;
 pub mod error;
-pub mod form_key;
 pub mod health;
 pub mod installer;
 pub mod models;

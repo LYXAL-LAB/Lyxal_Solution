@@ -95,8 +95,7 @@ pub struct AuthEntry {
     pub issuer: Option<String>,
     /// En-tête de la clé (`api_key_header`).
     pub header: Option<String>,
-    /// Paramètre de la clé dans l'adresse (`api_key_query`) ou champ du formulaire
-    /// (`api_key_form`).
+    /// Paramètre de la clé dans l'adresse (`api_key_query`).
     pub param: Option<String>,
     /// Champ de la configuration d'une connexion qui choisit le nom de l'en-tête de la clé
     /// (`api_key_header` d'un connecteur à adresse choisie, plan §5.2).
@@ -115,6 +114,8 @@ pub struct AuthEntry {
     /// En-têtes composés des parties : ceux d'une clé composée, ou ceux qu'un moyen à jeton
     /// ([`crate::composite::JOINING`]) pose en plus de son jeton (décision L49).
     pub headers: Option<Vec<ComposedHeader>>,
+    /// Champs du corps où Rust pose les parties saisies (`body_key`).
+    pub body_key: Option<BodyKeyEntry>,
     /// Service signé (`aws_sigv4`).
     pub service: Option<String>,
     /// Région signée (`aws_sigv4`) : littérale ou étiquette d'adresse `{nom}`.
@@ -128,6 +129,16 @@ pub struct AuthEntry {
     pub test: Option<OperationRef>,
     /// Opération « qui suis-je » propre à ce moyen.
     pub whoami: Option<OperationRef>,
+}
+
+/// Champs secrets de premier niveau du corps d'un appel ([`crate::body_key`]).
+#[derive(Debug, Clone, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct BodyKeyEntry {
+    /// `form` (`application/x-www-form-urlencoded`) ou `json` (objet).
+    pub format: String,
+    /// Nom du champ → partie saisie (`parts`).
+    pub fields: BTreeMap<String, String>,
 }
 
 /// Champ supplémentaire d'une demande de jeton : nom du champ de formulaire et, au choix, source
@@ -192,8 +203,11 @@ pub struct ComposedHeader {
 pub struct SessionLoginEntry {
     /// Adresse HTTPS d'un hôte déclaré (étiquettes d'adresse permises).
     pub url: String,
-    /// Corps : JSON ou formulaire.
-    pub body: SessionBodyEntry,
+    /// `POST` (défaut) ou `GET` ; en `GET`, aucun corps : valeurs saisies dans les en-têtes
+    /// seulement, jamais dans l'adresse.
+    pub method: Option<String>,
+    /// Corps : JSON ou formulaire (exigé en `POST`, refusé en `GET`).
+    pub body: Option<SessionBodyEntry>,
     /// En-têtes composés des parties saisies (`{partie}`).
     pub headers: Option<Vec<ComposedHeader>>,
     /// Pointeur JSON du jeton dans la réponse.

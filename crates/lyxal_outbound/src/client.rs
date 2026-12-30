@@ -16,13 +16,15 @@
 //! * Réponse compressée : `gzip` décodé dans la même limite de taille, tout autre
 //!   `Content-Encoding` refusé ([`Failure::Unreadable`]).
 //! * Authentification appliquée à chaque essai ([`Auth`]) : en-têtes sensibles, clé en
-//!   paramètre ou en champ de formulaire, ou signature AWS SigV4 calculée sur l'adresse et le corps de l'essai.
+//!   paramètre, champs secrets du corps, ou signature AWS SigV4 calculée sur l'adresse et le
+//!   corps de l'essai.
 //! * Annulation : vérifiée avant chaque envoi et pendant les attentes ; une lecture en cours est
 //!   abandonnée ; une écriture partie est menée à son terme (son issue doit être connue).
 //! * Un statut HTTP reçu n'est pas une erreur : la réponse est rendue (dernier essai), classée
 //!   ([`OutboundResponse::class`]) ; l'appelant traduit en ses codes.
 
 use lyxal_crypto::rustls::ClientConfig;
+use lyxal_crypto::SecretString;
 use lyxal_crypto::{tls_client_config, TlsClientOptions, TlsServerVerification};
 use reqwest::header::{
     HeaderMap, HeaderName, HeaderValue, CONTENT_ENCODING, CONTENT_LENGTH, CONTENT_TYPE,
@@ -30,6 +32,8 @@ use reqwest::header::{
 };
 use reqwest::redirect::Policy;
 use reqwest::{Client, Method, Url};
+use serde::de::IgnoredAny;
+use std::collections::BTreeMap;
 use std::fmt;
 use std::net::SocketAddr;
 use std::sync::Arc;
@@ -146,6 +150,11 @@ fn carries(encoded: &[u8], name: &str) -> bool {
     form_urlencoded::parse(encoded).any(|(field, _)| field == name)
 }
 
+/// Refus d'un nom de champ secret déjà porté par la requête.
+fn field_taken() -> OutboundError {
+    OutboundError::invalid("champs secrets du corps : nom déjà pris")
+}
+
 /// Corps d'une requête, effacé de la mémoire à la libération.
 pub struct Body {
     content_type: HeaderValue,
@@ -186,49 +195,103 @@ impl Body {
         )
     }
 
-    /// Même formulaire avec le champ secret `name` à la fin ; refus si le corps n'est pas un
-    /// formulaire ou porte déjà ce champ.
-    fn with_form_secret(&self, name: &str, secret: &str) -> Result<Self, OutboundError> {
-        let form = self
+    /// Même corps avec les champs secrets `fields` : à la fin d'un formulaire, ou au début d'un
+    /// objet JSON. Refus si le corps n'est ni l'un ni l'autre, ou porte déjà un de ces noms au
+    /// premier niveau.
+    fn with_secret_fields(&self, fields: &[(&str, &SecretString)]) -> Result<Self, OutboundError> {
+        let kind = self
             .content_type
             .to_str()
             .ok()
             .and_then(|kind| kind.split(';').next())
-            .is_some_and(|kind| {
-                kind.trim()
-                    .eq_ignore_ascii_case("application/x-www-form-urlencoded")
-            });
-        if !form {
-            return Err(OutboundError::invalid("clé en formulaire : autre corps"));
+            .map(|kind| kind.trim().to_ascii_lowercase());
+        let bytes = match kind.as_deref() {
+            Some("application/x-www-form-urlencoded") => self.form_with(fields)?,
+            Some("application/json") => self.json_with(fields)?,
+            _ => {
+                return Err(OutboundError::invalid(
+                    "champs secrets du corps : formulaire ou objet JSON attendu",
+                ))
+            }
+        };
+        Ok(Self {
+            content_type: self.content_type.clone(),
+            bytes,
+        })
+    }
+
+    fn form_with(
+        &self,
+        fields: &[(&str, &SecretString)],
+    ) -> Result<Zeroizing<Vec<u8>>, OutboundError> {
+        if fields.iter().any(|(name, _)| carries(&self.bytes, name)) {
+            return Err(field_taken());
         }
-        if carries(&self.bytes, name) {
-            return Err(OutboundError::invalid("clé en formulaire : nom déjà pris"));
-        }
-        // Taille exacte réservée avant d'écrire : aucune copie du secret laissée par une
-        // réallocation
         let encoded_len = |text: &str| -> usize {
             form_urlencoded::byte_serialize(text.as_bytes())
                 .map(str::len)
                 .sum()
         };
-        let mut bytes = Zeroizing::new(Vec::with_capacity(
-            self.bytes.len() + encoded_len(name) + encoded_len(secret) + 2,
-        ));
+        // Taille exacte réservée avant d'écrire : aucune copie d'un secret laissée par une
+        // réallocation
+        let added: usize = fields
+            .iter()
+            .map(|(name, value)| encoded_len(name) + encoded_len(value.expose_secret()) + 2)
+            .sum();
+        let mut bytes = Zeroizing::new(Vec::with_capacity(self.bytes.len() + added));
         bytes.extend_from_slice(&self.bytes);
-        if !bytes.is_empty() {
-            bytes.push(b'&');
+        for (name, value) in fields {
+            if !bytes.is_empty() {
+                bytes.push(b'&');
+            }
+            for part in form_urlencoded::byte_serialize(name.as_bytes()) {
+                bytes.extend_from_slice(part.as_bytes());
+            }
+            bytes.push(b'=');
+            for part in form_urlencoded::byte_serialize(value.expose_secret().as_bytes()) {
+                bytes.extend_from_slice(part.as_bytes());
+            }
         }
-        for part in form_urlencoded::byte_serialize(name.as_bytes()) {
-            bytes.extend_from_slice(part.as_bytes());
+        Ok(bytes)
+    }
+
+    fn json_with(
+        &self,
+        fields: &[(&str, &SecretString)],
+    ) -> Result<Zeroizing<Vec<u8>>, OutboundError> {
+        let not_object = || OutboundError::invalid("champs secrets du corps : objet JSON attendu");
+        let members: BTreeMap<String, IgnoredAny> =
+            serde_json::from_slice(&self.bytes).map_err(|_| not_object())?;
+        if fields.iter().any(|(name, _)| members.contains_key(*name)) {
+            return Err(field_taken());
         }
-        bytes.push(b'=');
-        for part in form_urlencoded::byte_serialize(secret.as_bytes()) {
-            bytes.extend_from_slice(part.as_bytes());
+        // Le premier octet non blanc d'un objet JSON lisible est son accolade ouvrante
+        let open = self
+            .bytes
+            .iter()
+            .position(|byte| *byte == b'{')
+            .ok_or_else(not_object)?;
+        let rest = &self.bytes[open + 1..];
+        // Taille écrite au plus : un octet s'écrit en six au plus (`\u00XX`)
+        let added: usize = fields
+            .iter()
+            .map(|(name, value)| 6 * (name.len() + value.expose_secret().len()) + 6)
+            .sum();
+        let mut bytes = Zeroizing::new(Vec::with_capacity(rest.len() + 1 + added));
+        bytes.push(b'{');
+        for (index, (name, value)) in fields.iter().enumerate() {
+            if index > 0 {
+                bytes.push(b',');
+            }
+            serde_json::to_writer(&mut *bytes, name).map_err(|_| not_object())?;
+            bytes.push(b':');
+            serde_json::to_writer(&mut *bytes, value.expose_secret()).map_err(|_| not_object())?;
         }
-        Ok(Self {
-            content_type: self.content_type.clone(),
-            bytes,
-        })
+        if !members.is_empty() && !fields.is_empty() {
+            bytes.push(b',');
+        }
+        bytes.extend_from_slice(rest);
+        Ok(bytes)
     }
 
     /// Octets avec leur type.
@@ -706,17 +769,17 @@ impl OutboundClient {
             } => self.pinned(url, hosts, allowed_hosts).await?,
         };
         let mut builder_headers = request.headers.clone();
-        // Clé en champ de formulaire : corps de l'essai, avec la clé ; jamais dans l'adresse
+        // Champs secrets du corps : corps de l'essai avec eux, jamais dans l'adresse
         let keyed = match &request.auth {
-            Some(Auth::ApiKeyForm { name, key }) => {
-                if carries(url.query().unwrap_or_default().as_bytes(), name) {
-                    return Err(OutboundError::invalid("clé en formulaire : nom déjà pris"));
+            Some(Auth::BodyFields(fields)) => {
+                let query = url.query().unwrap_or_default().as_bytes();
+                if fields.iter().any(|(name, _)| carries(query, name)) {
+                    return Err(field_taken());
                 }
-                let body = request
-                    .body
-                    .as_ref()
-                    .ok_or_else(|| OutboundError::invalid("clé en formulaire : aucun corps"))?;
-                Some(body.with_form_secret(name, key.expose_secret())?)
+                let body = request.body.as_ref().ok_or_else(|| {
+                    OutboundError::invalid("champs secrets du corps : aucun corps")
+                })?;
+                Some(body.with_secret_fields(fields)?)
             }
             _ => None,
         };

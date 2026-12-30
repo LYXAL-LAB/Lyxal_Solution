@@ -357,7 +357,7 @@ impl ConnectorPackage {
                 &mut used,
                 &mut violations,
             );
-            for detail in crate::form_key::operation_problems(operation, &header.auth) {
+            for detail in crate::body_key::operation_problems(operation, &header.auth) {
                 violations.push(rule(
                     "declaration",
                     path,
@@ -465,7 +465,7 @@ impl ConnectorPackage {
             for detail in crate::composite::auth_problems(index, auth, &header.address_labels)
                 .into_iter()
                 .chain(crate::session::auth_problems(index, auth))
-                .chain(crate::form_key::auth_problems(index, auth))
+                .chain(crate::body_key::auth_problems(index, auth))
                 .chain(crate::signing::auth_problems(
                     index,
                     auth,

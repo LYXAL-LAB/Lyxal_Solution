@@ -5920,10 +5920,47 @@ des objets, et les trois opérations dont l'exemple est un texte (plans, `json-p
 | Relations | Non retenues : aucun parcours, une clé n'est lue que par son abonnement |
 | Durée de vie automatique d'une ligne | N'existe pas : purge par `connect.purge` |
 | Plein texte, vecteurs, séquences, vues, `LIVE`, `CHANGEFEED` | Sans objet |
-| Moyen `api_key_form`, écritures sensibles, générateur | Aucune donnée ni fonction SurrealQL nouvelle |
+| Moyen à champ secret, écritures sensibles, générateur | Aucune donnée ni fonction SurrealQL nouvelle |
 
 **Core réutilisé** : contrôles existants de `fn::connect_poll_commit` ; aucun besoin nouveau.
 
+### 17.55. Champs secrets du corps et connexion en `GET` (fait) — validé par le CTO le 2026-12-30 (délégation)
+
+Deux ajouts de moyens demandés par le lot P9. Forme et règles : `CONNECTORS.md`, §8.1 et §8.5.
+
+**1. `body_key` remplace `api_key_form`** (§17.54, point 2) : un seul mécanisme pour 1 à 4 valeurs posées au premier niveau du
+corps, en formulaire ou en objet JSON. `moodle` y passe ; `api_key_form` n'existe plus. Mews lit ses deux jetons dans le corps
+JSON de chacune de ses requêtes.
+
+| Garantie demandée | Où |
+| :--- | :--- |
+| Noms réservés refusés au contrôle du paquet | `src/body_key.rs` |
+| Noms réservés refusés à l'exécution, fonctions propres comprises | `src/request.rs` (`RequestRules::body_key`) |
+| Valeur jamais dans l'adresse ni vue d'une fonction | `lyxal_outbound` (`Auth::BodyFields`), ajoutée au dernier moment |
+| Corps jamais journalisé ni rendu dans une erreur | aucune erreur ne porte le corps ; `Debug` masqué |
+| Valeur retirée d'une réponse qui la répète | `src/redact.rs` (`hide`) |
+
+**2. Connexion d'un moyen `session` en `GET`** (Beds24) : `login.method` écrit en toutes lettres. Sans corps, au moins un
+en-tête, et une adresse sans paramètre ni partie saisie : le paquet est refusé sinon.
+
+**Générateur** : cas des deux formes ; champs secrets retirés des entrées ; `[inputs.fixed."*"]` pour une propriété fixée dans
+toutes les opérations qui la décrivent.
+
+**Core réutilisé** : contrôles de `fn::connect_definition_check` et des connexions ; aucun besoin nouveau. **Cryptographie** :
+aucune primitive ; valeurs en `SecretString`. **Contrat** : `Auth::ApiKeyForm` et `form_key` supprimés, tous les appelants mis à
+jour.
+
+**Possibilités SurrealDB évaluées.**
+
+| Possibilité | Choix |
+| :--- | :--- |
+| Tables, champs, index | Inchangés : parties rangées dans `lyxal_secrets`, déclaration dans l'objet du moyen |
+| Objets imbriqués | Utilisés : `body_key` et `login.method` dans la déclaration existante |
+| Permissions, transactions, événements | Inchangés : mêmes fonctions de création et de préparation |
+| Relations, plein texte, vecteurs, séquences, vues, `LIVE`, `CHANGEFEED` | Sans objet : aucune donnée nouvelle |
+
+**Essais.** `test_auth` (formulaire : valeur absente de l'adresse, des erreurs, du journal et de la réponse ; déclarations
+refusées) ; contrôle du paquet ; `lyxal_outbound` (JSON, formulaire, `GET`) ; cas rejoués de `mews` (JSON) et `beds24` (`GET`).
 
 ## Annexe A — Décisions L1 à L32 en vigueur
 

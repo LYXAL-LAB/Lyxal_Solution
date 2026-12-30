@@ -132,9 +132,9 @@ pub struct ConnectionCreateParams {
     pub connector: String,
     /// Version majeure (la plus haute en service si absente).
     pub major: Option<i64>,
-    /// Moyen : `none`, `api_key_header`, `api_key_query`, `api_key_form`, `basic`, `bearer`,
+    /// Moyen : `none`, `api_key_header`, `api_key_query`, `basic`, `bearer`,
     /// `oauth2_client_credentials`, `oauth2_jwt_bearer`, `github_app_installation`,
-    /// `composite_key`, `aws_sigv4`.
+    /// `composite_key`, `body_key`, `aws_sigv4`.
     pub auth_mode: String,
     /// Libellé.
     pub label: String,
@@ -154,7 +154,8 @@ pub struct ConnectionCreateParams {
     pub scopes: Option<Vec<String>>,
     /// Application GitHub (`github_app_installation` : identifiant saisi avec la clé).
     pub app_installation: Option<AppInstallationParams>,
-    /// Noms des parties saisies d'une clé composée (`composite_key`), comparés aux parties
+    /// Noms des parties saisies d'une clé composée (`composite_key`) ou de champs du corps
+    /// (`body_key`), comparés aux parties
     /// déclarées ; les valeurs restent en Rust puis dans `lyxal_secrets`.
     pub credential_parts: Option<Vec<String>>,
     /// Langue des messages d'erreur.

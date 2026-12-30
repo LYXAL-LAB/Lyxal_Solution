@@ -275,8 +275,11 @@ pub fn auth_problems(
     if kind != "composite_key" && !joining_kind(kind) && auth.headers.is_some() {
         refuse("headers : moyens composite_key, session et OAuth 2.0 seulement".to_string());
     }
-    if kind != "composite_key" && !joining_kind(kind) && auth.parts.is_some() {
-        refuse("parts : moyens composite_key, session et OAuth 2.0 seulement".to_string());
+    if !matches!(kind, "composite_key" | "body_key") && !joining_kind(kind) && auth.parts.is_some()
+    {
+        refuse(
+            "parts : moyens composite_key, body_key, session et OAuth 2.0 seulement".to_string(),
+        );
     }
     if kind != "aws_sigv4" && (auth.service.is_some() || auth.region.is_some()) {
         refuse("service et region : moyen aws_sigv4 seulement".to_string());

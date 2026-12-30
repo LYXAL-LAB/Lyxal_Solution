@@ -10,7 +10,7 @@
 {
     LET $pkg = fn::test_connector_moodle();
     LET $op = |$id: string| array::find($pkg.operations, |$o| $o.id = $id);
-    RETURN $pkg.header.destination = "user_chosen" AND $pkg.header.auth == [{ kind: "api_key_form", apply: "api_key_form", param: "wstoken" }]
+    RETURN $pkg.header.destination = "user_chosen" AND $pkg.header.auth == [{ kind: "body_key", apply: "body_key", parts: ["token"], body_key: { format: "form", fields: { wstoken: "token" } } }]
         AND array::len($pkg.operations) = 55
         AND array::all($pkg.operations, |$o| $o.input.fields.wstoken IS NONE AND $o.input.fields.password IS NONE)
         AND ($op("group_list")).output.redact == ["enrolmentkey"] AND ($op("quiz_list")).output.redact == ["password"];

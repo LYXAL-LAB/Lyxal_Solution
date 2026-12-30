@@ -2828,6 +2828,51 @@ class LotC7Sexies(unittest.TestCase):
         finally:
             workspace.close()
 
+    def test_body_key_fields_are_never_inputs(self):
+        """Moyen `body_key` : champs secrets retirés des entrées, posés au premier niveau du corps
+        attendu ; membre fixé sous la clé « * » dans l'opération qui le décrit."""
+        spec = copy.deepcopy(MINIMAL)
+        post = spec["paths"]["/v1/widgets"]["post"]
+        spec["paths"] = {"/v1/widgets": {"post": post}}
+        schema = {"type": "object", "required": ["Jeton", "name"], "properties": {
+            "Jeton": {"type": "string"}, "Client": {"type": "string"}, "name": {"type": "string"}}}
+        post["requestBody"] = {"content": {"application/json": {"schema": schema, "example": {
+            "Jeton": "a-ne-pas-reprendre", "Client": "exemple", "name": "Vis"}}}}
+        settings = SETTINGS.replace('widget_list = "Lister les widgets"\n', "").replace('widget_get = "Lire un widget"\n', "").replace(
+            "widget_list", "widget_create").replace(
+            "[test]", '[auth]\nentries = [\n    { kind = "body_key", apply = "body_key", parts = ["token"], '
+            'body_key = { format = "json", fields = { Jeton = "token" } } },\n]\n\n'
+            '[inputs.fixed."*"]\nClient = "Lyxal OS"\n\n[test]')
+        workspace = Workspace(spec, settings)
+        try:
+            self.assertEqual(workspace.run(), 0)
+            operation = workspace.operations()["widget_create"]
+            self.assertEqual(sorted(operation["input"]["fields"]), ["name"])
+            text = (workspace.cases / "widget_create.json").read_text(encoding="utf-8")
+            self.assertNotIn("a-ne-pas-reprendre", text)
+            case = json.loads(text)
+            self.assertEqual(case["credentials"], {"parts": {"token": "token-essai"}})
+            self.assertEqual(case["request"]["body_json"], {"Jeton": "token-essai", "Client": "Lyxal OS", "name": case["input"]["name"]})
+            self.assertEqual(workspace.run("--check"), 0)
+        finally:
+            workspace.close()
+
+    def test_get_login_has_no_body(self):
+        """Moyen `session` connecté en `GET` et jeton posé dans un en-tête propre (Beds24)."""
+        settings = SETTINGS.replace(
+            "[test]", '[auth]\nentries = [\n    { kind = "session", apply = "api_key_header", header = "token", parts = ["refresh_token"], '
+            'login = { method = "GET", url = "https://api.exemple.test/login", headers = [{ name = "refreshtoken", template = "{refresh_token}" }], '
+            'token = "/token", ttl_seconds = 1200 } },\n]\n\n[cases]\nauth = "session"\n\n[test]')
+        workspace = Workspace(MINIMAL, settings)
+        try:
+            self.assertEqual(workspace.run(), 0)
+            for path in sorted(workspace.cases.glob("*.json")):
+                case = json.loads(path.read_text(encoding="utf-8"))
+                self.assertEqual(case["login"]["request"], {"method": "GET", "path": "/login", "headers": {"refreshtoken": "refresh-token-essai"}}, path.name)
+                self.assertEqual(case["request"]["headers"]["token"], "jeton-session-essai", path.name)
+        finally:
+            workspace.close()
+
 
 class LotF3(unittest.TestCase):
     """Sortie d'une réponse à une seule liste et pagination sans liste désignée."""

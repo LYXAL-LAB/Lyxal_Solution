@@ -208,6 +208,7 @@ mod tests {
             "oauth2_jwt_bearer",
             "github_app_installation",
             "composite_key",
+            "body_key",
         ] {
             refused(
                 json!({ "kind": kind, "request_signature": signature() }),

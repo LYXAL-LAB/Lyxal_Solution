@@ -299,8 +299,8 @@ transaction, lire » (décision L27) :
    des données : noms exacts, suffixes « le nom et ses sous-noms ») ou **choisie** (connecteur
    HTTP générique : seul hôte de `config.base_url`, contrôle SSRF complet de `lyxal_outbound`) ;
    secret appliqué au dernier moment (`bearer`, `basic`, `api_key_header` avec l'en-tête déclaré
-   `header`, `api_key_query` avec le paramètre déclaré `param`, `api_key_form` avec le champ de
-   formulaire déclaré `param`) ; corps JSON (le type de contenu
+   `header`, `api_key_query` avec le paramètre déclaré `param`, `body_key` avec les
+   champs déclarés du corps) ; corps JSON (le type de contenu
    posé par la fonction est gardé), formulaire, texte, octets, ou encodeur nommé ;
 5. **Transport** (`lyxal_outbound`) : débit (seau par connexion, application ou connecteur, débit
    déclaré divisé par le nombre de nœuds vivants qui hébergent `lyxal_connect`, relu chaque
@@ -2727,7 +2727,7 @@ schéma ne se lit qu'avec un compte (`CONNECTEURS_A_VENIR.md`).
 | `edusign` | OpenAPI des pages de l'éditeur réunie, non recopiée (adresse et empreinte) | clé d'API en `Bearer` | 240, dont 83 lectures ; 1 écrite à la main ; 13 exclues |
 | `wedof` | OpenAPI de l'éditeur, non recopiée (adresse et empreinte) | clé d'API dans `x-api-key` | 228, dont 96 lectures ; 5 écrites à la main ; 20 exclues |
 | `dendreo` | OpenAPI de l'éditeur (API V2), non recopiée (adresse et empreinte) | clé d'API et identifiant du compte (`composite_key`, en-têtes `authorization` et `of`) | 85, dont 39 lectures ; 2 écrites à la main ; aucune exclue |
-| `moodle` | Écrit à la main d'après les fonctions que Moodle 4.5 déclare | jeton de service web (`api_key_form`) ; adresse du site saisie | 55, dont 27 lectures |
+| `moodle` | Écrit à la main d'après les fonctions que Moodle 4.5 déclare | jeton de service web (`body_key`) ; adresse du site saisie | 55, dont 27 lectures |
 
 **À savoir avant de proposer un connecteur à un client.**
 
@@ -2742,7 +2742,7 @@ schéma ne se lit qu'avec un compte (`CONNECTEURS_A_VENIR.md`).
   appeler. Une fonction non choisie est refusée. Le site doit être joignable en HTTPS et son hôte permis par l'installation.
 
 **Jeton de Moodle.** Moodle le lit dans l'adresse ou dans le corps, jamais dans un en-tête. Rust le prend dans le
-coffre-fort et le pose dans le corps du formulaire (moyen `api_key_form`) : il n'est ni dans l'adresse, ni dans le journal
+coffre-fort et le pose dans le corps du formulaire (moyen `body_key`) : il n'est ni dans l'adresse, ni dans le journal
 d'accès du serveur du client, ni dans les erreurs et le journal de Lyxal. Aucune opération ne le demande ni ne le voit.
 
 **Aucun de ces services n'offre de clé d'idempotence.** Une écriture d'issue inconnue n'est jamais rejouée : relire avant
@@ -2798,7 +2798,7 @@ documentation de l'éditeur fait foi.
 
 | Sujet | Décision |
 | :--- | :--- |
-| Moodle, jeton | Moyen `api_key_form` : posé par Rust dans le corps du formulaire, jamais dans l'adresse |
+| Moodle, jeton | Moyen `body_key` : posé par Rust dans le corps du formulaire, jamais dans l'adresse |
 | Moodle, paquet | Écrit à la main : une seule adresse pour toutes les fonctions, ce que le générateur ne sait pas distinguer |
 | Moodle, périmètre | 55 fonctions courantes ; un objet par appel, pour qu'un refus ne porte que sur lui |
 | Moodle, création d'une personne | Mot de passe créé et envoyé par Moodle, jamais saisi |
