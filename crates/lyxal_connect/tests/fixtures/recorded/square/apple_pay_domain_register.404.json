@@ -1,0 +1,34 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "domain_name": "example.com"
+  },
+  "request": {
+    "method": "POST",
+    "path": "/v2/apple-pay/domains",
+    "query": {},
+    "body_json": {
+      "domain_name": "example.com"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "square-version": "2026-12-16",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 404,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "errors": {
+        "0": {
+          "code": "not_found"
+        }
+      }
+    }
+  },
+  "error": "CONNECT_REMOTE_REJECTED"
+}

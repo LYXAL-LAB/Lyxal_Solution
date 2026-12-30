@@ -1,0 +1,66 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "idempotency_key": "8193148c-9586-11e6-99f9-28cfe92138cf",
+    "location_id": "S8GWD5R9QB376",
+    "plan_variation_id": "6JHXF3B2CW3YKHDV4XEM674H",
+    "customer_id": "CHFGVKYY8RSV93M5KCYTG4PN0G",
+    "start_date": "2023-06-20",
+    "card_id": "ccof:qy5x8hHGYsgLrp4Q4GB",
+    "timezone": "America/Los_Angeles",
+    "source": {
+      "name": "My Application"
+    },
+    "phases": [
+      {
+        "order_template_id": "U2NaowWxzXwpsZU697x7ZHOAnCNZY",
+        "ordinal": 0
+      }
+    ]
+  },
+  "request": {
+    "method": "POST",
+    "path": "/v2/subscriptions",
+    "query": {},
+    "body_json": {
+      "idempotency_key": "8193148c-9586-11e6-99f9-28cfe92138cf",
+      "location_id": "S8GWD5R9QB376",
+      "plan_variation_id": "6JHXF3B2CW3YKHDV4XEM674H",
+      "customer_id": "CHFGVKYY8RSV93M5KCYTG4PN0G",
+      "start_date": "2023-06-20",
+      "card_id": "ccof:qy5x8hHGYsgLrp4Q4GB",
+      "timezone": "America/Los_Angeles",
+      "source": {
+        "name": "My Application"
+      },
+      "phases": [
+        {
+          "order_template_id": "U2NaowWxzXwpsZU697x7ZHOAnCNZY",
+          "ordinal": 0
+        }
+      ]
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "square-version": "2026-12-16",
+      "content-type": "application/json"
+    }
+  },
+  "requests": 3,
+  "response": {
+    "status": 429,
+    "headers": {
+      "content-type": "application/json",
+      "retry-after": "0"
+    },
+    "body": {
+      "errors": {
+        "0": {
+          "code": "rate_limited"
+        }
+      }
+    }
+  },
+  "error": "CONNECT_REMOTE_RATE_LIMITED"
+}

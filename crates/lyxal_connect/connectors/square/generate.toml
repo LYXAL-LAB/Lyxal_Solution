@@ -1,0 +1,1085 @@
+# Réglages du générateur (scripts/connect/generate.py) du connecteur square (lot P3 ; plan
+# §17.47). API de Square, version 2026-12-16 : paiements, remboursements, commandes, catalogue,
+# clients, factures, abonnements, stocks, réservations, équipe et terminaux. Description OpenAPI
+# publiée par Square (dépôt square/connect-api-specification, licence Apache 2.0 déclarée par
+# info.license), puis relue (plan §6.3). Elle est recopiée compressée dans
+# crates/lyxal_connect/specs/square/ avec le texte de la licence ; jetons, secrets, clés et
+# identifiants d'application de ses exemples y sont remplacés par des textes fictifs, et le
+# paramètre de chemin oublié de PUT /v2/vendors/{vendor_id} y est ajouté.
+#
+# Montants : { amount: 1050, currency: "EUR" }, entier dans la plus petite unité (centimes).
+
+# Opération écrite à la main (functions/square.surql) : essai et « qui suis-je » (GET /v2/merchants)
+keep = ["merchant_whoami"]
+
+[connector]
+id = "square"
+version = "0.1.0"
+stability = "beta"
+categories = ["payment"]
+documentation = "https://developer.squareup.com/reference/square"
+base_url = "https://{environment.api}"
+max_pages = 50
+
+[source]
+path = "../../specs/square/api.json.gz"
+url = "https://raw.githubusercontent.com/square/connect-api-specification/master/api.json (description OpenAPI « Square » 2.0, version d'API 2026-12-16, lue en décembre 2026 ; recopiée compressée, jetons et secrets d'exemple remplacés)"
+license = "Apache License 2.0 (info.license de la description), recopiée avec le texte de la licence dans crates/lyxal_connect/specs/square/LICENSE"
+
+# Jeton d'accès de l'application (« Access Tokens »), ou OAuth 2.0 par code (« Create Redirect URL
+# and Authorization Page URL ») : jeton de 30 jours, renouvelé ; session=false exigé en
+# production ; le secret client remplace PKCE. La révocation de Square porte un en-tête propre
+# (« Client <secret> »), non déclarable.
+[auth]
+entries = [
+    { kind = "bearer", apply = "bearer" },
+    { kind = "oauth2_code", apply = "bearer", authorize_url = "https://{environment.api}/oauth2/authorize", token_url = "https://{environment.api}/oauth2/token", pkce = "none", client_auth = "client_secret_post", default_scopes = ["MERCHANT_PROFILE_READ"], authorize_params = { session = "false" } },
+]
+
+# « Versioning » : sans cet en-tête, Square prend la version par défaut de l'application
+[headers]
+"square-version" = "2026-12-16"
+
+[test]
+operation = "merchant_whoami"
+
+[whoami]
+operation = "merchant_whoami"
+
+# Débit non publié (« Handling Errors », RATE_LIMITED) : valeur prudente
+[rate_limit]
+level = "connection"
+per_second = 10
+
+# { errors: [{ category, code, detail, field }] }
+[errors]
+style = "json_pointer"
+code = "/errors/0/code"
+
+# « Pagination » : curseur rendu dans cursor, absent de la dernière page
+[pagination]
+default = { style = "cursor_param", param = "cursor", next = "/cursor" }
+
+# Recherches en POST : curseur rendu dans cursor, renvoyé dans le corps
+[pagination.operations]
+catalog_object_search = { style = "body_cursor", field = "cursor", next = "/cursor" }
+catalog_item_search = { style = "body_cursor", field = "cursor", next = "/cursor" }
+customer_search = { style = "body_cursor", field = "cursor", next = "/cursor" }
+event_search = { style = "body_cursor", field = "cursor", next = "/cursor" }
+invoice_search = { style = "body_cursor", field = "cursor", next = "/cursor" }
+scheduled_shift_search = { style = "body_cursor", field = "cursor", next = "/cursor" }
+timecard_search = { style = "body_cursor", field = "cursor", next = "/cursor" }
+loyalty_account_search = { style = "body_cursor", field = "cursor", next = "/cursor" }
+loyalty_event_search = { style = "body_cursor", field = "cursor", next = "/cursor" }
+loyalty_reward_search = { style = "body_cursor", field = "cursor", next = "/cursor" }
+order_search = { style = "body_cursor", field = "cursor", next = "/cursor" }
+subscription_search = { style = "body_cursor", field = "cursor", next = "/cursor" }
+team_member_search = { style = "body_cursor", field = "cursor", next = "/cursor" }
+terminal_action_search = { style = "body_cursor", field = "cursor", next = "/cursor" }
+terminal_checkout_search = { style = "body_cursor", field = "cursor", next = "/cursor" }
+terminal_refund_search = { style = "body_cursor", field = "cursor", next = "/cursor" }
+transfer_order_search = { style = "body_cursor", field = "cursor", next = "/cursor" }
+vendor_search = { style = "body_cursor", field = "cursor", next = "/cursor" }
+inventory_change_batch_get = { style = "body_cursor", field = "cursor", next = "/cursor" }
+inventory_count_batch_get = { style = "body_cursor", field = "cursor", next = "/cursor" }
+
+# Recherches, lectures groupées et calculs en POST : ils n'écrivent rien
+[effects]
+"POST /v2/bookings/availability/search" = "read"
+"POST /v2/bookings/bulk-retrieve" = "read"
+"POST /v2/bookings/team-member-booking-profiles/bulk-retrieve" = "read"
+"POST /v2/catalog/batch-retrieve" = "read"
+"POST /v2/catalog/search" = "read"
+"POST /v2/catalog/search-catalog-items" = "read"
+"POST /v2/channels/bulk-retrieve" = "read"
+"POST /v2/customers/bulk-retrieve" = "read"
+"POST /v2/customers/search" = "read"
+"POST /v2/events" = "read"
+"POST /v2/inventory/adjustment-reasons/retrieve" = "read"
+"POST /v2/inventory/changes/batch-retrieve" = "read"
+"POST /v2/inventory/counts/batch-retrieve" = "read"
+"POST /v2/invoices/search" = "read"
+"POST /v2/labor/scheduled-shifts/search" = "read"
+"POST /v2/labor/timecards/search" = "read"
+"POST /v2/loyalty/accounts/search" = "read"
+"POST /v2/loyalty/events/search" = "read"
+"POST /v2/loyalty/programs/{program_id}/calculate" = "read"
+"POST /v2/loyalty/rewards/search" = "read"
+"POST /v2/orders/batch-retrieve" = "read"
+"POST /v2/orders/calculate" = "read"
+"POST /v2/orders/search" = "read"
+"POST /v2/subscriptions/search" = "read"
+"POST /v2/team-members/search" = "read"
+"POST /v2/terminals/actions/search" = "read"
+"POST /v2/terminals/checkouts/search" = "read"
+"POST /v2/terminals/refunds/search" = "read"
+"POST /v2/transfer-orders/search" = "read"
+"POST /v2/vendors/bulk-retrieve" = "read"
+"POST /v2/vendors/search" = "read"
+
+# Listes : { <liste>, cursor, errors } ; errors n'accompagne que les refus
+[output.operations]
+bank_account_list = { pointer = "/bank_accounts", key = "bank_accounts" }
+booking_list = { pointer = "/bookings", key = "bookings" }
+availability_search = { pointer = "/availabilities", key = "availabilities" }
+booking_custom_attribute_definition_list = { pointer = "/custom_attribute_definitions", key = "custom_attribute_definitions" }
+location_booking_profile_list = { pointer = "/location_booking_profiles", key = "location_booking_profiles" }
+team_member_booking_profile_list = { pointer = "/team_member_booking_profiles", key = "team_member_booking_profiles" }
+booking_custom_attribute_list = { pointer = "/custom_attributes", key = "custom_attributes" }
+card_list = { pointer = "/cards", key = "cards" }
+cash_drawer_shift_list = { pointer = "/cash_drawer_shifts", key = "cash_drawer_shifts" }
+cash_drawer_shift_event_list = { pointer = "/cash_drawer_shift_events", key = "cash_drawer_shift_events" }
+catalog_object_list = { pointer = "/objects", key = "objects" }
+channel_list = { pointer = "/channels", key = "channels" }
+customer_custom_attribute_definition_list = { pointer = "/custom_attribute_definitions", key = "custom_attribute_definitions" }
+customer_group_list = { pointer = "/groups", key = "groups" }
+customer_segment_list = { pointer = "/segments", key = "segments" }
+customer_custom_attribute_list = { pointer = "/custom_attributes", key = "custom_attributes" }
+device_list = { pointer = "/devices", key = "devices" }
+dispute_list = { pointer = "/disputes", key = "disputes" }
+dispute_evidence_list = { pointer = "/evidence", key = "evidence" }
+gift_card_list = { pointer = "/gift_cards", key = "gift_cards" }
+gift_card_activity_list = { pointer = "/gift_card_activities", key = "gift_card_activities" }
+inventory_adjustment_reason_list = { pointer = "/adjustment_reasons", key = "adjustment_reasons" }
+inventory_change_batch_get = { pointer = "/changes", key = "changes" }
+inventory_count_batch_get = { pointer = "/counts", key = "counts" }
+inventory_count_get = { pointer = "/counts", key = "counts" }
+invoice_list = { pointer = "/invoices", key = "invoices" }
+invoice_search = { pointer = "/invoices", key = "invoices" }
+break_type_list = { pointer = "/break_types", key = "break_types" }
+scheduled_shift_search = { pointer = "/scheduled_shifts", key = "scheduled_shifts" }
+team_member_wage_list = { pointer = "/team_member_wages", key = "team_member_wages" }
+timecard_search = { pointer = "/timecards", key = "timecards" }
+workweek_config_list = { pointer = "/workweek_configs", key = "workweek_configs" }
+location_list = { pointer = "/locations", key = "locations" }
+location_custom_attribute_definition_list = { pointer = "/custom_attribute_definitions", key = "custom_attribute_definitions" }
+location_custom_attribute_list = { pointer = "/custom_attributes", key = "custom_attributes" }
+loyalty_account_search = { pointer = "/loyalty_accounts", key = "loyalty_accounts" }
+loyalty_event_search = { pointer = "/events", key = "events" }
+loyalty_promotion_list = { pointer = "/loyalty_promotions", key = "loyalty_promotions" }
+loyalty_reward_search = { pointer = "/rewards", key = "rewards" }
+merchant_list = { pointer = "/merchant", key = "merchant" }
+merchant_custom_attribute_definition_list = { pointer = "/custom_attribute_definitions", key = "custom_attribute_definitions" }
+merchant_custom_attribute_list = { pointer = "/custom_attributes", key = "custom_attributes" }
+payment_link_list = { pointer = "/payment_links", key = "payment_links" }
+order_batch_get = { pointer = "/orders", key = "orders" }
+order_custom_attribute_definition_list = { pointer = "/custom_attribute_definitions", key = "custom_attribute_definitions" }
+order_custom_attribute_list = { pointer = "/custom_attributes", key = "custom_attributes" }
+payment_list = { pointer = "/payments", key = "payments" }
+payout_list = { pointer = "/payouts", key = "payouts" }
+payout_entry_list = { pointer = "/payout_entries", key = "payout_entries" }
+refund_list = { pointer = "/refunds", key = "refunds" }
+site_list = { pointer = "/sites", key = "sites" }
+subscription_search = { pointer = "/subscriptions", key = "subscriptions" }
+subscription_event_list = { pointer = "/subscription_events", key = "subscription_events" }
+job_list = { pointer = "/jobs", key = "jobs" }
+team_member_search = { pointer = "/team_members", key = "team_members" }
+terminal_action_search = { pointer = "/action", key = "action" }
+terminal_checkout_search = { pointer = "/checkouts", key = "checkouts" }
+terminal_refund_search = { pointer = "/refunds", key = "refunds" }
+transfer_order_search = { pointer = "/transfer_orders", key = "transfer_orders" }
+vendor_search = { pointer = "/vendors", key = "vendors" }
+webhook_subscription_list = { pointer = "/subscriptions", key = "subscriptions" }
+
+# Clé d'idempotence (« Idempotency ») : champ idempotency_key du corps, donné par l'appelant ;
+# obligatoire pour encaisser et rembourser
+[writes]
+# Mouvement d'argent, engagement, suppression groupée ou script posé sur un site
+sensitive = [
+    "bank_account_disable",
+    "booking_custom_attribute_bulk_delete",
+    "card_create",
+    "card_disable",
+    "catalog_object_batch_delete",
+    "checkout_location_settings_update",
+    "checkout_merchant_settings_update",
+    "customer_bulk_delete",
+    "dispute_accept",
+    "dispute_evidence_submit",
+    "gift_card_activity_create",
+    "gift_card_create",
+    "invoice_cancel",
+    "invoice_publish",
+    "location_custom_attribute_bulk_delete",
+    "loyalty_point_adjust",
+    "loyalty_reward_redeem",
+    "merchant_custom_attribute_bulk_delete",
+    "order_custom_attribute_bulk_delete",
+    "order_pay",
+    "payment_cancel",
+    "payment_cancel_by_idempotency_key",
+    "payment_complete",
+    "payment_create",
+    "payment_link_create",
+    "payment_link_update",
+    "payment_update",
+    "refund_create",
+    "site_snippet_upsert",
+    "subscription_billing_anchor_change",
+    "subscription_cancel",
+    "subscription_create",
+    "subscription_pause",
+    "subscription_plan_bulk_swap",
+    "subscription_plan_swap",
+    "subscription_resume",
+    "subscription_update",
+    "team_member_bulk_update",
+    "terminal_checkout_create",
+    "terminal_refund_create",
+    "wage_setting_update",
+]
+
+# Numéros de téléphone écrits librement par le commerce (« +1-212-555-4240 »)
+[inputs]
+plain = ["phone_number", "courier_support_phone_number", "buyer_phone_number"]
+untyped_values = true
+
+# Jamais une donnée de carte : jeton de vérification de la page de paiement, date d'expiration,
+# numéro d'une carte cadeau ; bloc en lecture seule non demandé
+[inputs.body_omitted]
+"POST /v2/payments" = ["source_id", "verification_token", "offline_payment_details"]
+"POST /v2/refunds" = ["destination_id"]
+"POST /v2/cards" = ["source_id", "verification_token", "card/exp_month", "card/exp_year"]
+"POST /v2/gift-cards" = ["gift_card/gan", "gift_card/gan_source"]
+
+# Moyen de paiement par identifiant durable seulement (carte, compte ou carte cadeau enregistrés,
+# espèces, encaissement extérieur), ou paiement passé dont on garde la carte ; un jeton à usage
+# unique de la page de paiement (« cnon: », « wnon: ») est refusé
+[inputs.added."POST /v2/payments"]
+source_id = { type = "string", pattern = "^(CASH|EXTERNAL|(ccof|gftc|bact):[A-Za-z0-9_-]{1,190})$" , example = "EXTERNAL" }
+
+[inputs.added."POST /v2/refunds"]
+destination_id = { type = "string", pattern = "^(CASH|EXTERNAL|(ccof|gftc|bact):[A-Za-z0-9_-]{1,190})$" , example = "CASH" }
+
+[inputs.added."POST /v2/cards"]
+source_id = { type = "string", pattern = "^[A-Za-z0-9_-]{1,192}$" , example = "paiement-1" }
+
+# Exemples de la description : personnes, adresses électroniques, téléphones, curseurs, jetons de
+# version et empreintes de carte remplacés par des valeurs fictives
+[cases.replace]
+"+1 650-354-7217" = "+33199000000"
+"+1-212-444-4240" = "+33199000000"
+"+1-212-555-4240" = "+33199000000"
+"+1-212-555-4250" = "+33199000000"
+"+1-212-555-9238" = "+33199000000"
+"+14155551234" = "+33199000000"
+"+14155552671" = "+33199000000"
+"+14159223334" = "+33199000000"
+"+14159283333" = "+33199000000"
+"1-212-555-4240" = "01 99 00 00 00"
+"1-212-555-4250" = "01 99 00 00 00"
+"2fofTniCgT0yIPAq26kmk0YyFQJZfbWkh73OOnlTHmTAx13NgED" = "jeton-exemple"
+"56pRkL3slrzet2iQrTp9n0bdJVYTB9YEWdTNjQfZOPV6o" = "jeton-exemple"
+"5evquW1YswHoT4EoyUhzMmTsCnsSXBU9U0WJ4FU4623nrMQcocH0RGU6Up1YkwfiMcF59ood58EBTEGgzMTGHQJpocic7ExOL0NtrTXCeWcv0UJIJNk8eXb" = "jeton-exemple"
+"Amelia" = "Camille"
+"Amelia Earhart" = "Camille Exemple"
+"Amelia.Earhart@example.com" = "client@exemple.test"
+"Annie Thomas" = "Camille Exemple"
+"Bond" = "Exemple"
+"ChoIDhIWVm54ZVRhLXhySFBOejBBM2xJb2daUQoFCI4IGAE" = "jeton-exemple"
+"Curie" = "Exemple"
+"EMPCyStibo64hS8wLayZPp3oedR3AeEUNd3z7u6zphi72LQZFIEMbkKVvot9eefpU" = "jeton-exemple"
+"Earhart" = "Exemple"
+"Elton" = "Camille"
+"G1aSTRm48CLjJsg6Sg3hQN1b1OMaoVuG" = "jeton-exemple"
+"GcXjlV2iaizH7R0fMT6wUDbw6l4otigjzx8XOOspUKHo9EPLRByM" = "jeton-exemple"
+"ImfNzWVSiAYyiAR4gEcxDJ75KZAOSjX8H2BVHUTR0ofCtp4SdYvrUKbwYY2aCH2WqZ2FsfAuylEVUlTfaINg3ecIlFpP9Y5Ie66w9NSg9nqdI5fCJ6qdH2s0za5m2plFonsjIuFaoN89j78ROUwuSOzD6mFZPcJHhJ0CxEKc0SBH" = "jeton-exemple"
+"Jane Doe" = "Camille Exemple"
+"JbFmyvUpaNKsfC1hoLSA4WlqkgkZXTWeKuStajR5BkP7OE0ETAbeWSi6U6u7sH" = "jeton-exemple"
+"Joe Burrow" = "Camille Exemple"
+"Johnny" = "Camille"
+"Lombard" = "Camille"
+"Marie.Curie@example.com" = "client@exemple.test"
+"N8AGYgEjCiY9Q57Jw7aVHEpBq8bzGCDCQMRX8Vs56N06o" = "jeton-exemple"
+"N:9UglUjOXQ13-hMFypCft" = "jeton-exemple"
+"New.Amelia.Earhart@example.com" = "client@exemple.test"
+"Nicola Snow" = "Camille Exemple"
+"ODhwVQ35xwlzRuoZEwKXucfu7583sPTzK48c5zoGd0g6o" = "jeton-exemple"
+"RiTJqBoTuXlbLmmrPvEkX9iG7XnQ4W4RjGnH" = "jeton-exemple"
+"Simpson" = "Exemple"
+"TPtNEOBOa6Qq6E3C3IjckSVOM6b3hMbfhjvTxHBQUsB6o" = "jeton-exemple"
+"TbfI80z98Xc2LdApCyZ2NvCYLpkPurYLR16GRIttpMJ55mrSIMzHgtkcRQdT0mOnTtfHO" = "jeton-exemple"
+"YEk4UPbUEsu8MUV0xouO5hCiFcD9T5ztB6UWEJq5vZnqBFmoBEi0j1j6HWYTFGMRre4p7T5wAQBj3Th1NX3XgBFcQVEVsIxUQ2NsbwjRitfoEZDml9uxxQXepowyRvCuSThHPbJSn7M7wInl3x8XypQF9ahVVQXegJ0CxEKc0SBH" = "jeton-exemple"
+"amelia.earhart@example.com" = "client@exemple.test"
+"annie@annieshotsauce.com" = "client@exemple.test"
+"asimpson@example.com" = "client@exemple.test"
+"ex-p-cs80EK9Flz7LsCMv-szbptQ_ssAGrhemzSTsPFgt9nzyE6t7okiLIQc-qw_quqKX4Q" = "empreinte-exemple"
+"fake-email@squareup.com" = "client@exemple.test"
+"james.bond@example.com" = "client@exemple.test"
+"jane_smith@example.com" = "client@exemple.test"
+"jane_smith@gmail.com" = "client@exemple.test"
+"joe@joesfreshseafood.com" = "client@exemple.test"
+"joe_doe@example.com" = "client@exemple.test"
+"joe_doe@gmail.com" = "client@exemple.test"
+"john_smith@example.com" = "client@exemple.test"
+"johnny_cash@squareup.com" = "client@exemple.test"
+"rDrXnqiS7fJgexccgdpzmwqTiXui1aIKCp9EchZ7trE6o" = "jeton-exemple"
+"r_wen@example.com" = "client@exemple.test"
+"sq-1-B1fP9MNNmZgVVaPKRND6oDKYbz25S2cTvg9Mzwg3RMTK1zT1PiGRT-AE3nTA8vSmmw" = "empreinte-exemple"
+"sq-1-ElNeDpZZqUBNDI7yNghyKO-o0yLXASp3qQDGIPtxnFvTTWoqdfdP6TV9gLsSxoztXA" = "empreinte-exemple"
+"sq-1-ElNeDpZZqUBNDI7yNghyKO-o0yLXASp4qQDGIPtxnFvTTWoqdfdP6TV8gLsSxoztXA" = "empreinte-exemple"
+"sq-1-Hxim77tbdcbGejOejnoAklBVJed2YFLTmirfl8Q5XZzObTc8qY_U8RkwzoNL8dCEcQ" = "empreinte-exemple"
+"sq-1-Poacr0bohmds1N--OseZUsG5kPwfCGxqYKlb-Q1Rxwsk0lxd1JLs4yaPDuMqIae7Qg" = "empreinte-exemple"
+"sq-1-mO3XNctJpTLL8uYowOWpioS8nQyTc838gcBo90254XonoEJ_c7Uw6yqL6qihFNY8fA" = "empreinte-exemple"
+"sq-1-n_BL15KP87ClDa4-h2nXOI0fp5VnxNH6hfhzqhptTfAgxgLuGFcg6jIPngDz4IkkTQ" = "empreinte-exemple"
+"thahn-70e75c10-47f7-4ab6-88cc-aaa4076d065e" = "cle-exemple"
+"vguW2km0KpVCdAXZcNTZ438qg5LlVPTP4HO5OpiHNfa6o" = "jeton-exemple"
+
+# Exemples de la description qui ne suivent pas son schéma (nombres pour des textes, ancien nom
+# d'un filtre, objet exigé absent)
+[cases.input.card_create]
+idempotency_key = "cle-1"
+source_id = "paiement-1"
+card = { customer_id = "client-1", cardholder_name = "Camille Exemple", reference_id = "carte-1" }
+
+[cases.input.catalog_item_search]
+text_filter = "rouge"
+custom_attribute_filters = [{ key = "MILLESIME", number_filter = { min = "2017", max = "2018" } }]
+limit = 100
+
+[cases.input.inventory_adjustment_update]
+idempotency_key = "8fc6a5b0-9fe8-4b46-b46b-2ef95793abbe"
+adjustment = { id = "ajustement-1", reference_id = "CMD-1" }
+
+[cases.input.order_update]
+order_id = "commande-1"
+order = { location_id = "etablissement-1", version = 1, line_items = [{ uid = "ligne-1", name = "Cookie", quantity = "2", base_price_money = { amount = 200, currency = "EUR" } }] }
+fields_to_clear = ["discounts"]
+idempotency_key = "cle-1"
+
+[cases.input.scheduled_shift_bulk_publish]
+scheduled_shifts = { "horaire-1" = { version = 1 } }
+scheduled_shift_notification_audience = "AFFECTED"
+
+[cases.input.scheduled_shift_search]
+query = { filter = { assignment_status = "ASSIGNED", scheduled_shift_statuses = ["PUBLISHED", "DRAFT"] }, sort = { field = "CREATED_AT", order = "ASC" } }
+limit = 2
+
+[cases.input.vendor_create]
+idempotency_key = "cle-1"
+vendor = { name = "Poissonnerie Exemple", contacts = [{ name = "Camille Exemple", email_address = "camille@exemple.test", phone_number = "01 99 00 00 00", ordinal = 1 }] }
+
+[services.map]
+"Payments" = "payments"
+"Refunds" = "payments"
+"Payouts" = "payments"
+"Cards" = "payments"
+"Disputes" = "payments"
+"BankAccounts" = "payments"
+"ApplePay" = "payments"
+"Checkout" = "checkout"
+"Orders" = "orders"
+"OrderCustomAttributes" = "orders"
+"Transactions" = "orders"
+"V1Transactions" = "orders"
+"Customers" = "customers"
+"CustomerCustomAttributes" = "customers"
+"CustomerGroups" = "customers"
+"CustomerSegments" = "customers"
+"Catalog" = "catalog"
+"Inventory" = "inventory"
+"TransferOrder" = "inventory"
+"Vendors" = "inventory"
+"Invoices" = "invoices"
+"Subscriptions" = "subscriptions"
+"Loyalty" = "loyalty"
+"GiftCards" = "gift_cards"
+"GiftCardActivities" = "gift_cards"
+"Bookings" = "bookings"
+"BookingCustomAttributes" = "bookings"
+"Team" = "team"
+"Labor" = "team"
+"Employees" = "team"
+"Merchants" = "merchant"
+"Locations" = "merchant"
+"MerchantCustomAttributes" = "merchant"
+"LocationCustomAttributes" = "merchant"
+"Channels" = "merchant"
+"Sites" = "merchant"
+"Snippets" = "merchant"
+"OAuth" = "merchant"
+"Terminal" = "terminal"
+"Devices" = "terminal"
+"CashDrawers" = "terminal"
+"WebhookSubscriptions" = "events"
+"Events" = "events"
+
+[services.labels.payments]
+fr = "Paiements, remboursements, versements et litiges"
+en = "Payments, refunds, payouts and disputes"
+
+[services.labels.checkout]
+fr = "Liens de paiement"
+en = "Payment links"
+
+[services.labels.orders]
+fr = "Commandes"
+en = "Orders"
+
+[services.labels.customers]
+fr = "Clients, groupes et segments"
+en = "Customers, groups and segments"
+
+[services.labels.catalog]
+fr = "Catalogue d'articles"
+en = "Item catalog"
+
+[services.labels.inventory]
+fr = "Stocks, transferts et fournisseurs"
+en = "Inventory, transfers and vendors"
+
+[services.labels.invoices]
+fr = "Factures"
+en = "Invoices"
+
+[services.labels.subscriptions]
+fr = "Abonnements"
+en = "Subscriptions"
+
+[services.labels.loyalty]
+fr = "Fidélité"
+en = "Loyalty"
+
+[services.labels.gift_cards]
+fr = "Cartes cadeaux"
+en = "Gift cards"
+
+[services.labels.bookings]
+fr = "Réservations"
+en = "Bookings"
+
+[services.labels.team]
+fr = "Équipe, plannings et pointages"
+en = "Team, schedules and timecards"
+
+[services.labels.merchant]
+fr = "Commerce, établissements et sites"
+en = "Merchant, locations and sites"
+
+[services.labels.terminal]
+fr = "Terminaux, appareils et caisses"
+en = "Terminals, devices and cash drawers"
+
+[services.labels.events]
+fr = "Alertes et événements"
+en = "Webhook subscriptions and events"
+
+[exclude]
+"POST /oauth2/revoke" = "demande d'un en-tête propre portant le secret de l'application ; jamais par une opération"
+"POST /oauth2/token" = "point de jeton : la connexion OAuth 2.0 s'en charge"
+"POST /oauth2/token/status" = "état du jeton : la connexion s'en charge"
+"POST /v2/bank-accounts" = "reçoit un jeton de compte bancaire à usage unique tiré par la page de paiement"
+"POST /v2/catalog/images" = "envoi en deux parties dont une en JSON, non offert"
+"PUT /v2/catalog/images/{image_id}" = "envoi en deux parties dont une en JSON, non offert"
+"POST /v2/disputes/{dispute_id}/evidence-files" = "envoi en deux parties dont une en JSON, non offert"
+"POST /v2/invoices/{invoice_id}/attachments" = "envoi en deux parties dont une en JSON, non offert"
+"POST /v2/gift-cards/from-gan" = "reçoit le numéro d'une carte cadeau, moyen de paiement au porteur"
+"POST /v2/gift-cards/from-nonce" = "reçoit un jeton de carte à usage unique tiré par la page de paiement"
+"POST /v2/devices/codes" = "rend le code qui ouvre une session sur un terminal"
+"GET /v2/devices/codes" = "rend les codes qui ouvrent une session sur un terminal"
+"GET /v2/devices/codes/{id}" = "rend le code qui ouvre une session sur un terminal"
+"POST /v2/webhooks/subscriptions" = "rend la clé de signature des alertes ; l'alerte se crée dans la console de Square"
+"POST /v2/webhooks/subscriptions/{subscription_id}/signature-key" = "rend la nouvelle clé de signature des alertes"
+
+[secrets]
+redact = ["signature_key", "gan", "gift_card_gan", "payment_source_token"]
+
+[secrets.operations]
+terminal_refund_dismiss = ["token"]
+
+[secrets.exceptions]
+"merchant_token" = "identifiant public du commerce qui possède le terminal, pas un jeton d'accès"
+"version_token" = "numéro de version du paiement, exigé pour le modifier ou l'encaisser sans écraser un changement ; ne donne aucun accès"
+"public_url" = "page de la facture chez Square, faite pour être envoyée au client"
+
+# Libellés français relus
+[labels_fr]
+apple_pay_domain_register = "Déclarer un domaine pour Apple Pay"
+bank_account_list = "Lister les comptes bancaires"
+bank_account_by_v1_id_get = "Lire un compte bancaire par son ancien identifiant"
+bank_account_get = "Lire un compte bancaire"
+bank_account_disable = "Désactiver un compte bancaire"
+booking_list = "Lister les réservations"
+booking_create = "Créer une réservation"
+availability_search = "Rechercher les créneaux libres"
+booking_bulk_get = "Lire plusieurs réservations"
+business_booking_profile_get = "Lire les réglages de réservation du commerce"
+booking_custom_attribute_definition_list = "Lister les champs personnalisés des réservations"
+booking_custom_attribute_definition_create = "Créer un champ personnalisé des réservations"
+booking_custom_attribute_definition_delete = "Supprimer un champ personnalisé des réservations"
+booking_custom_attribute_definition_get = "Lire un champ personnalisé des réservations"
+booking_custom_attribute_definition_update = "Modifier un champ personnalisé des réservations"
+booking_custom_attribute_bulk_delete = "Supprimer plusieurs valeurs de champs personnalisés des réservations"
+booking_custom_attribute_bulk_upsert = "Enregistrer plusieurs valeurs de champs personnalisés des réservations"
+location_booking_profile_list = "Lister les profils de réservation des établissements"
+location_booking_profile_get = "Lire le profil de réservation d'un établissement"
+team_member_booking_profile_list = "Lister les profils de réservation de l'équipe"
+team_member_booking_profile_bulk_get = "Lire plusieurs profils de réservation de l'équipe"
+team_member_booking_profile_get = "Lire le profil de réservation d'un membre de l'équipe"
+booking_get = "Lire une réservation"
+booking_update = "Modifier une réservation"
+booking_cancel = "Annuler une réservation"
+booking_custom_attribute_list = "Lister les valeurs des champs personnalisés d'une réservation"
+booking_custom_attribute_delete = "Supprimer la valeur d'un champ personnalisé d'une réservation"
+booking_custom_attribute_get = "Lire la valeur d'un champ personnalisé d'une réservation"
+booking_custom_attribute_upsert = "Enregistrer la valeur d'un champ personnalisé d'une réservation"
+card_list = "Lister les cartes enregistrées"
+card_create = "Enregistrer la carte d'un paiement passé"
+card_get = "Lire une carte enregistrée"
+card_disable = "Désactiver une carte enregistrée"
+cash_drawer_shift_list = "Lister les ouvertures de caisse"
+cash_drawer_shift_get = "Lire une ouverture de caisse"
+cash_drawer_shift_event_list = "Lister les mouvements d'une ouverture de caisse"
+catalog_object_batch_delete = "Supprimer plusieurs objets du catalogue"
+catalog_object_batch_get = "Lire plusieurs objets du catalogue"
+catalog_object_batch_upsert = "Enregistrer plusieurs objets du catalogue"
+catalog_info_get = "Lire les limites du catalogue"
+catalog_object_list = "Lister les objets du catalogue"
+catalog_object_upsert = "Enregistrer un objet du catalogue"
+catalog_object_delete = "Supprimer un objet du catalogue"
+catalog_object_get = "Lire un objet du catalogue"
+catalog_object_search = "Rechercher des objets du catalogue"
+catalog_item_search = "Rechercher des articles"
+item_modifier_list_update = "Modifier les options de plusieurs articles"
+item_tax_update = "Modifier les taxes de plusieurs articles"
+channel_list = "Lister les canaux de vente"
+channel_bulk_get = "Lire plusieurs canaux de vente"
+channel_get = "Lire un canal de vente"
+customer_list = "Lister les clients"
+customer_create = "Créer un client"
+customer_bulk_create = "Créer plusieurs clients"
+customer_bulk_delete = "Supprimer plusieurs clients"
+customer_bulk_get = "Lire plusieurs clients"
+customer_bulk_update = "Modifier plusieurs clients"
+customer_custom_attribute_definition_list = "Lister les champs personnalisés des clients"
+customer_custom_attribute_definition_create = "Créer un champ personnalisé des clients"
+customer_custom_attribute_definition_delete = "Supprimer un champ personnalisé des clients"
+customer_custom_attribute_definition_get = "Lire un champ personnalisé des clients"
+customer_custom_attribute_definition_update = "Modifier un champ personnalisé des clients"
+customer_custom_attribute_bulk_upsert = "Enregistrer plusieurs valeurs de champs personnalisés des clients"
+customer_group_list = "Lister les groupes de clients"
+customer_group_create = "Créer un groupe de clients"
+customer_group_delete = "Supprimer un groupe de clients"
+customer_group_get = "Lire un groupe de clients"
+customer_group_update = "Modifier un groupe de clients"
+customer_search = "Rechercher des clients"
+customer_segment_list = "Lister les segments de clients"
+customer_segment_get = "Lire un segment de clients"
+customer_delete = "Supprimer un client"
+customer_get = "Lire un client"
+customer_update = "Modifier un client"
+customer_custom_attribute_list = "Lister les valeurs des champs personnalisés d'un client"
+customer_custom_attribute_delete = "Supprimer la valeur d'un champ personnalisé d'un client"
+customer_custom_attribute_get = "Lire la valeur d'un champ personnalisé d'un client"
+customer_custom_attribute_upsert = "Enregistrer la valeur d'un champ personnalisé d'un client"
+customer_group_remove = "Retirer un client d'un groupe"
+customer_group_add = "Ajouter un client à un groupe"
+device_list = "Lister les appareils"
+device_get = "Lire un appareil"
+dispute_list = "Lister les litiges"
+dispute_get = "Lire un litige"
+dispute_accept = "Accepter un litige"
+dispute_evidence_list = "Lister les preuves d'un litige"
+dispute_evidence_text_create = "Ajouter une preuve écrite à un litige"
+dispute_evidence_delete = "Supprimer une preuve d'un litige"
+dispute_evidence_get = "Lire une preuve d'un litige"
+dispute_evidence_submit = "Envoyer les preuves d'un litige à la banque"
+event_search = "Rechercher des événements"
+event_disable = "Désactiver la recherche d'événements"
+event_enable = "Activer la recherche d'événements"
+event_type_list = "Lister les types d'événements"
+gift_card_list = "Lister les cartes cadeaux"
+gift_card_create = "Créer une carte cadeau"
+gift_card_activity_list = "Lister les mouvements des cartes cadeaux"
+gift_card_activity_create = "Créer un mouvement sur une carte cadeau"
+gift_card_customer_link = "Rattacher un client à une carte cadeau"
+gift_card_customer_unlink = "Détacher un client d'une carte cadeau"
+gift_card_get = "Lire une carte cadeau"
+inventory_adjustment_reason_list = "Lister les motifs d'ajustement de stock"
+inventory_adjustment_reason_create = "Créer un motif d'ajustement de stock"
+inventory_adjustment_reason_delete = "Supprimer un motif d'ajustement de stock"
+inventory_adjustment_reason_restore = "Rétablir un motif d'ajustement de stock"
+inventory_adjustment_reason_get = "Lire un motif d'ajustement de stock"
+inventory_adjustment_reason_update = "Modifier un motif d'ajustement de stock"
+inventory_adjustment_update = "Modifier un ajustement de stock"
+inventory_adjustment_get = "Lire un ajustement de stock"
+inventory_batch_change = "Enregistrer des mouvements de stock"
+inventory_change_batch_get = "Lire les mouvements de stock de plusieurs articles"
+inventory_count_batch_get = "Lire les quantités en stock de plusieurs articles"
+inventory_physical_count_get = "Lire un comptage de stock"
+inventory_count_get = "Lire la quantité en stock d'un article"
+invoice_list = "Lister les factures"
+invoice_create = "Créer une facture"
+invoice_search = "Rechercher des factures"
+invoice_delete = "Supprimer une facture"
+invoice_get = "Lire une facture"
+invoice_update = "Modifier une facture"
+invoice_attachment_delete = "Supprimer une pièce jointe d'une facture"
+invoice_cancel = "Annuler une facture"
+invoice_publish = "Envoyer une facture au client"
+break_type_list = "Lister les types de pause"
+break_type_create = "Créer un type de pause"
+break_type_delete = "Supprimer un type de pause"
+break_type_get = "Lire un type de pause"
+break_type_update = "Modifier un type de pause"
+scheduled_shift_create = "Créer un horaire prévu"
+scheduled_shift_bulk_publish = "Publier plusieurs horaires prévus"
+scheduled_shift_search = "Rechercher des horaires prévus"
+scheduled_shift_get = "Lire un horaire prévu"
+scheduled_shift_update = "Modifier un horaire prévu"
+scheduled_shift_publish = "Publier un horaire prévu"
+team_member_wage_list = "Lister les taux de rémunération de l'équipe"
+team_member_wage_get = "Lire un taux de rémunération d'un membre"
+timecard_create = "Créer un pointage"
+timecard_search = "Rechercher des pointages"
+timecard_delete = "Supprimer un pointage"
+timecard_get = "Lire un pointage"
+timecard_update = "Modifier un pointage"
+workweek_config_list = "Lister les réglages de la semaine de travail"
+workweek_config_update = "Modifier les réglages de la semaine de travail"
+location_list = "Lister les établissements"
+location_create = "Créer un établissement"
+location_custom_attribute_definition_list = "Lister les champs personnalisés des établissements"
+location_custom_attribute_definition_create = "Créer un champ personnalisé des établissements"
+location_custom_attribute_definition_delete = "Supprimer un champ personnalisé des établissements"
+location_custom_attribute_definition_get = "Lire un champ personnalisé des établissements"
+location_custom_attribute_definition_update = "Modifier un champ personnalisé des établissements"
+location_custom_attribute_bulk_delete = "Supprimer plusieurs valeurs de champs personnalisés des établissements"
+location_custom_attribute_bulk_upsert = "Enregistrer plusieurs valeurs de champs personnalisés des établissements"
+location_get = "Lire un établissement"
+location_update = "Modifier un établissement"
+location_custom_attribute_list = "Lister les valeurs des champs personnalisés d'un établissement"
+location_custom_attribute_delete = "Supprimer la valeur d'un champ personnalisé d'un établissement"
+location_custom_attribute_get = "Lire la valeur d'un champ personnalisé d'un établissement"
+location_custom_attribute_upsert = "Enregistrer la valeur d'un champ personnalisé d'un établissement"
+loyalty_account_create = "Créer un compte de fidélité"
+loyalty_account_search = "Rechercher des comptes de fidélité"
+loyalty_account_get = "Lire un compte de fidélité"
+loyalty_point_accumulate = "Ajouter les points de fidélité d'un achat"
+loyalty_point_adjust = "Corriger les points de fidélité d'un compte"
+loyalty_event_search = "Rechercher des mouvements de fidélité"
+loyalty_program_get = "Lire un programme de fidélité"
+loyalty_point_calculate = "Calculer les points de fidélité d'un achat"
+loyalty_promotion_list = "Lister les promotions d'un programme de fidélité"
+loyalty_promotion_create = "Créer une promotion de fidélité"
+loyalty_promotion_get = "Lire une promotion de fidélité"
+loyalty_promotion_cancel = "Annuler une promotion de fidélité"
+loyalty_reward_create = "Créer une récompense de fidélité"
+loyalty_reward_search = "Rechercher des récompenses de fidélité"
+loyalty_reward_delete = "Supprimer une récompense de fidélité"
+loyalty_reward_get = "Lire une récompense de fidélité"
+loyalty_reward_redeem = "Utiliser une récompense de fidélité"
+merchant_list = "Lister les commerces du jeton"
+merchant_custom_attribute_definition_list = "Lister les champs personnalisés du commerce"
+merchant_custom_attribute_definition_create = "Créer un champ personnalisé du commerce"
+merchant_custom_attribute_definition_delete = "Supprimer un champ personnalisé du commerce"
+merchant_custom_attribute_definition_get = "Lire un champ personnalisé du commerce"
+merchant_custom_attribute_definition_update = "Modifier un champ personnalisé du commerce"
+merchant_custom_attribute_bulk_delete = "Supprimer plusieurs valeurs de champs personnalisés du commerce"
+merchant_custom_attribute_bulk_upsert = "Enregistrer plusieurs valeurs de champs personnalisés du commerce"
+merchant_get = "Lire un commerce"
+merchant_custom_attribute_list = "Lister les valeurs des champs personnalisés du commerce"
+merchant_custom_attribute_delete = "Supprimer la valeur d'un champ personnalisé du commerce"
+merchant_custom_attribute_get = "Lire la valeur d'un champ personnalisé du commerce"
+merchant_custom_attribute_upsert = "Enregistrer la valeur d'un champ personnalisé du commerce"
+checkout_location_settings_get = "Lire les réglages de paiement en ligne d'un établissement"
+checkout_location_settings_update = "Modifier les réglages de paiement en ligne d'un établissement"
+checkout_merchant_settings_get = "Lire les réglages de paiement en ligne du commerce"
+checkout_merchant_settings_update = "Modifier les réglages de paiement en ligne du commerce"
+payment_link_list = "Lister les liens de paiement"
+payment_link_create = "Créer un lien de paiement"
+payment_link_delete = "Supprimer un lien de paiement"
+payment_link_get = "Lire un lien de paiement"
+payment_link_update = "Modifier un lien de paiement"
+order_create = "Créer une commande"
+order_batch_get = "Lire plusieurs commandes"
+order_calculate = "Calculer le total d'une commande"
+order_clone = "Copier une commande"
+order_custom_attribute_definition_list = "Lister les champs personnalisés des commandes"
+order_custom_attribute_definition_create = "Créer un champ personnalisé des commandes"
+order_custom_attribute_definition_delete = "Supprimer un champ personnalisé des commandes"
+order_custom_attribute_definition_get = "Lire un champ personnalisé des commandes"
+order_custom_attribute_definition_update = "Modifier un champ personnalisé des commandes"
+order_custom_attribute_bulk_delete = "Supprimer plusieurs valeurs de champs personnalisés des commandes"
+order_custom_attribute_bulk_upsert = "Enregistrer plusieurs valeurs de champs personnalisés des commandes"
+order_search = "Rechercher des commandes"
+order_get = "Lire une commande"
+order_update = "Modifier une commande"
+order_custom_attribute_list = "Lister les valeurs des champs personnalisés d'une commande"
+order_custom_attribute_delete = "Supprimer la valeur d'un champ personnalisé d'une commande"
+order_custom_attribute_get = "Lire la valeur d'un champ personnalisé d'une commande"
+order_custom_attribute_upsert = "Enregistrer la valeur d'un champ personnalisé d'une commande"
+order_pay = "Régler une commande"
+payment_list = "Lister les paiements"
+payment_create = "Créer un paiement"
+payment_cancel_by_idempotency_key = "Annuler un paiement par sa clé d'idempotence"
+payment_get = "Lire un paiement"
+payment_update = "Modifier un paiement"
+payment_cancel = "Annuler un paiement"
+payment_complete = "Encaisser un paiement autorisé"
+payout_list = "Lister les versements"
+payout_get = "Lire un versement"
+payout_entry_list = "Lister les opérations d'un versement"
+refund_list = "Lister les remboursements"
+refund_create = "Créer un remboursement"
+refund_get = "Lire un remboursement"
+site_list = "Lister les sites en ligne"
+site_snippet_delete = "Supprimer le script d'un site"
+site_snippet_get = "Lire le script d'un site"
+site_snippet_upsert = "Enregistrer le script d'un site"
+subscription_create = "Créer un abonnement"
+subscription_plan_bulk_swap = "Changer la formule de plusieurs abonnements"
+subscription_search = "Rechercher des abonnements"
+subscription_get = "Lire un abonnement"
+subscription_update = "Modifier un abonnement"
+subscription_action_delete = "Supprimer une action prévue sur un abonnement"
+subscription_billing_anchor_change = "Changer le jour de facturation d'un abonnement"
+subscription_cancel = "Résilier un abonnement"
+subscription_event_list = "Lister l'historique d'un abonnement"
+subscription_pause = "Suspendre un abonnement"
+subscription_resume = "Reprendre un abonnement"
+subscription_plan_swap = "Changer la formule d'un abonnement"
+team_member_create = "Créer un membre de l'équipe"
+team_member_bulk_create = "Créer plusieurs membres de l'équipe"
+team_member_bulk_update = "Modifier plusieurs membres de l'équipe"
+job_list = "Lister les postes"
+job_create = "Créer un poste"
+job_get = "Lire un poste"
+job_update = "Modifier un poste"
+team_member_search = "Rechercher des membres de l'équipe"
+team_member_get = "Lire un membre de l'équipe"
+team_member_update = "Modifier un membre de l'équipe"
+wage_setting_get = "Lire la rémunération d'un membre de l'équipe"
+wage_setting_update = "Modifier la rémunération d'un membre de l'équipe"
+terminal_action_create = "Créer une action sur un terminal"
+terminal_action_search = "Rechercher des actions sur un terminal"
+terminal_action_get = "Lire une action sur un terminal"
+terminal_action_cancel = "Annuler une action sur un terminal"
+terminal_action_dismiss = "Fermer une action affichée sur un terminal"
+terminal_checkout_create = "Créer un encaissement sur un terminal"
+terminal_checkout_search = "Rechercher des encaissements sur un terminal"
+terminal_checkout_get = "Lire un encaissement sur un terminal"
+terminal_checkout_cancel = "Annuler un encaissement sur un terminal"
+terminal_checkout_dismiss = "Fermer un encaissement affiché sur un terminal"
+terminal_refund_create = "Créer un remboursement sur un terminal"
+terminal_refund_search = "Rechercher des remboursements sur un terminal"
+terminal_refund_get = "Lire un remboursement sur un terminal"
+terminal_refund_cancel = "Annuler un remboursement sur un terminal"
+terminal_refund_dismiss = "Fermer un remboursement affiché sur un terminal"
+transfer_order_create = "Créer un transfert de stock"
+transfer_order_search = "Rechercher des transferts de stock"
+transfer_order_delete = "Supprimer un transfert de stock"
+transfer_order_get = "Lire un transfert de stock"
+transfer_order_update = "Modifier un transfert de stock"
+transfer_order_cancel = "Annuler un transfert de stock"
+transfer_order_receive = "Réceptionner un transfert de stock"
+transfer_order_start = "Démarrer un transfert de stock"
+vendor_bulk_create = "Créer plusieurs fournisseurs"
+vendor_bulk_get = "Lire plusieurs fournisseurs"
+vendor_bulk_update = "Modifier plusieurs fournisseurs"
+vendor_create = "Créer un fournisseur"
+vendor_search = "Rechercher des fournisseurs"
+vendor_get = "Lire un fournisseur"
+vendor_update = "Modifier un fournisseur"
+webhook_event_type_list = "Lister les types d'événements des alertes"
+webhook_subscription_list = "Lister les alertes"
+webhook_subscription_delete = "Supprimer une alerte"
+webhook_subscription_get = "Lire une alerte"
+webhook_subscription_update = "Modifier une alerte"
+webhook_subscription_test = "Envoyer un événement d'essai à une alerte"
+
+# --- Noms stables : table tenue par generate.py (dernière table du fichier) ---
+[names]
+"DELETE /v2/bookings/custom-attribute-definitions/{key}" = "booking_custom_attribute_definition_delete"
+"DELETE /v2/bookings/{booking_id}/custom-attributes/{key}" = "booking_custom_attribute_delete"
+"DELETE /v2/catalog/object/{object_id}" = "catalog_object_delete"
+"DELETE /v2/customers/custom-attribute-definitions/{key}" = "customer_custom_attribute_definition_delete"
+"DELETE /v2/customers/groups/{group_id}" = "customer_group_delete"
+"DELETE /v2/customers/{customer_id}" = "customer_delete"
+"DELETE /v2/customers/{customer_id}/custom-attributes/{key}" = "customer_custom_attribute_delete"
+"DELETE /v2/customers/{customer_id}/groups/{group_id}" = "customer_group_remove"
+"DELETE /v2/disputes/{dispute_id}/evidence/{evidence_id}" = "dispute_evidence_delete"
+"DELETE /v2/invoices/{invoice_id}" = "invoice_delete"
+"DELETE /v2/invoices/{invoice_id}/attachments/{attachment_id}" = "invoice_attachment_delete"
+"DELETE /v2/labor/break-types/{id}" = "break_type_delete"
+"DELETE /v2/labor/timecards/{id}" = "timecard_delete"
+"DELETE /v2/locations/custom-attribute-definitions/{key}" = "location_custom_attribute_definition_delete"
+"DELETE /v2/locations/{location_id}/custom-attributes/{key}" = "location_custom_attribute_delete"
+"DELETE /v2/loyalty/rewards/{reward_id}" = "loyalty_reward_delete"
+"DELETE /v2/merchants/custom-attribute-definitions/{key}" = "merchant_custom_attribute_definition_delete"
+"DELETE /v2/merchants/{merchant_id}/custom-attributes/{key}" = "merchant_custom_attribute_delete"
+"DELETE /v2/online-checkout/payment-links/{id}" = "payment_link_delete"
+"DELETE /v2/orders/custom-attribute-definitions/{key}" = "order_custom_attribute_definition_delete"
+"DELETE /v2/orders/{order_id}/custom-attributes/{custom_attribute_key}" = "order_custom_attribute_delete"
+"DELETE /v2/sites/{site_id}/snippet" = "site_snippet_delete"
+"DELETE /v2/subscriptions/{subscription_id}/actions/{action_id}" = "subscription_action_delete"
+"DELETE /v2/transfer-orders/{transfer_order_id}" = "transfer_order_delete"
+"DELETE /v2/webhooks/subscriptions/{subscription_id}" = "webhook_subscription_delete"
+"GET /v2/bank-accounts" = "bank_account_list"
+"GET /v2/bank-accounts/by-v1-id/{v1_bank_account_id}" = "bank_account_by_v1_id_get"
+"GET /v2/bank-accounts/{bank_account_id}" = "bank_account_get"
+"GET /v2/bookings" = "booking_list"
+"GET /v2/bookings/business-booking-profile" = "business_booking_profile_get"
+"GET /v2/bookings/custom-attribute-definitions" = "booking_custom_attribute_definition_list"
+"GET /v2/bookings/custom-attribute-definitions/{key}" = "booking_custom_attribute_definition_get"
+"GET /v2/bookings/location-booking-profiles" = "location_booking_profile_list"
+"GET /v2/bookings/location-booking-profiles/{location_id}" = "location_booking_profile_get"
+"GET /v2/bookings/team-member-booking-profiles" = "team_member_booking_profile_list"
+"GET /v2/bookings/team-member-booking-profiles/{team_member_id}" = "team_member_booking_profile_get"
+"GET /v2/bookings/{booking_id}" = "booking_get"
+"GET /v2/bookings/{booking_id}/custom-attributes" = "booking_custom_attribute_list"
+"GET /v2/bookings/{booking_id}/custom-attributes/{key}" = "booking_custom_attribute_get"
+"GET /v2/cards" = "card_list"
+"GET /v2/cards/{card_id}" = "card_get"
+"GET /v2/cash-drawers/shifts" = "cash_drawer_shift_list"
+"GET /v2/cash-drawers/shifts/{shift_id}" = "cash_drawer_shift_get"
+"GET /v2/cash-drawers/shifts/{shift_id}/events" = "cash_drawer_shift_event_list"
+"GET /v2/catalog/info" = "catalog_info_get"
+"GET /v2/catalog/list" = "catalog_object_list"
+"GET /v2/catalog/object/{object_id}" = "catalog_object_get"
+"GET /v2/channels" = "channel_list"
+"GET /v2/channels/{channel_id}" = "channel_get"
+"GET /v2/customers" = "customer_list"
+"GET /v2/customers/custom-attribute-definitions" = "customer_custom_attribute_definition_list"
+"GET /v2/customers/custom-attribute-definitions/{key}" = "customer_custom_attribute_definition_get"
+"GET /v2/customers/groups" = "customer_group_list"
+"GET /v2/customers/groups/{group_id}" = "customer_group_get"
+"GET /v2/customers/segments" = "customer_segment_list"
+"GET /v2/customers/segments/{segment_id}" = "customer_segment_get"
+"GET /v2/customers/{customer_id}" = "customer_get"
+"GET /v2/customers/{customer_id}/custom-attributes" = "customer_custom_attribute_list"
+"GET /v2/customers/{customer_id}/custom-attributes/{key}" = "customer_custom_attribute_get"
+"GET /v2/devices" = "device_list"
+"GET /v2/devices/{device_id}" = "device_get"
+"GET /v2/disputes" = "dispute_list"
+"GET /v2/disputes/{dispute_id}" = "dispute_get"
+"GET /v2/disputes/{dispute_id}/evidence" = "dispute_evidence_list"
+"GET /v2/disputes/{dispute_id}/evidence/{evidence_id}" = "dispute_evidence_get"
+"GET /v2/events/types" = "event_type_list"
+"GET /v2/gift-cards" = "gift_card_list"
+"GET /v2/gift-cards/activities" = "gift_card_activity_list"
+"GET /v2/gift-cards/{id}" = "gift_card_get"
+"GET /v2/inventory/adjustment-reasons" = "inventory_adjustment_reason_list"
+"GET /v2/inventory/adjustments/{adjustment_id}" = "inventory_adjustment_get"
+"GET /v2/inventory/physical-counts/{physical_count_id}" = "inventory_physical_count_get"
+"GET /v2/inventory/{catalog_object_id}" = "inventory_count_get"
+"GET /v2/invoices" = "invoice_list"
+"GET /v2/invoices/{invoice_id}" = "invoice_get"
+"GET /v2/labor/break-types" = "break_type_list"
+"GET /v2/labor/break-types/{id}" = "break_type_get"
+"GET /v2/labor/scheduled-shifts/{id}" = "scheduled_shift_get"
+"GET /v2/labor/team-member-wages" = "team_member_wage_list"
+"GET /v2/labor/team-member-wages/{id}" = "team_member_wage_get"
+"GET /v2/labor/timecards/{id}" = "timecard_get"
+"GET /v2/labor/workweek-configs" = "workweek_config_list"
+"GET /v2/locations" = "location_list"
+"GET /v2/locations/custom-attribute-definitions" = "location_custom_attribute_definition_list"
+"GET /v2/locations/custom-attribute-definitions/{key}" = "location_custom_attribute_definition_get"
+"GET /v2/locations/{location_id}" = "location_get"
+"GET /v2/locations/{location_id}/custom-attributes" = "location_custom_attribute_list"
+"GET /v2/locations/{location_id}/custom-attributes/{key}" = "location_custom_attribute_get"
+"GET /v2/loyalty/accounts/{account_id}" = "loyalty_account_get"
+"GET /v2/loyalty/programs/{program_id}" = "loyalty_program_get"
+"GET /v2/loyalty/programs/{program_id}/promotions" = "loyalty_promotion_list"
+"GET /v2/loyalty/programs/{program_id}/promotions/{promotion_id}" = "loyalty_promotion_get"
+"GET /v2/loyalty/rewards/{reward_id}" = "loyalty_reward_get"
+"GET /v2/merchants" = "merchant_list"
+"GET /v2/merchants/custom-attribute-definitions" = "merchant_custom_attribute_definition_list"
+"GET /v2/merchants/custom-attribute-definitions/{key}" = "merchant_custom_attribute_definition_get"
+"GET /v2/merchants/{merchant_id}" = "merchant_get"
+"GET /v2/merchants/{merchant_id}/custom-attributes" = "merchant_custom_attribute_list"
+"GET /v2/merchants/{merchant_id}/custom-attributes/{key}" = "merchant_custom_attribute_get"
+"GET /v2/online-checkout/location-settings/{location_id}" = "checkout_location_settings_get"
+"GET /v2/online-checkout/merchant-settings" = "checkout_merchant_settings_get"
+"GET /v2/online-checkout/payment-links" = "payment_link_list"
+"GET /v2/online-checkout/payment-links/{id}" = "payment_link_get"
+"GET /v2/orders/custom-attribute-definitions" = "order_custom_attribute_definition_list"
+"GET /v2/orders/custom-attribute-definitions/{key}" = "order_custom_attribute_definition_get"
+"GET /v2/orders/{order_id}" = "order_get"
+"GET /v2/orders/{order_id}/custom-attributes" = "order_custom_attribute_list"
+"GET /v2/orders/{order_id}/custom-attributes/{custom_attribute_key}" = "order_custom_attribute_get"
+"GET /v2/payments" = "payment_list"
+"GET /v2/payments/{payment_id}" = "payment_get"
+"GET /v2/payouts" = "payout_list"
+"GET /v2/payouts/{payout_id}" = "payout_get"
+"GET /v2/payouts/{payout_id}/payout-entries" = "payout_entry_list"
+"GET /v2/refunds" = "refund_list"
+"GET /v2/refunds/{refund_id}" = "refund_get"
+"GET /v2/sites" = "site_list"
+"GET /v2/sites/{site_id}/snippet" = "site_snippet_get"
+"GET /v2/subscriptions/{subscription_id}" = "subscription_get"
+"GET /v2/subscriptions/{subscription_id}/events" = "subscription_event_list"
+"GET /v2/team-members/jobs" = "job_list"
+"GET /v2/team-members/jobs/{job_id}" = "job_get"
+"GET /v2/team-members/{team_member_id}" = "team_member_get"
+"GET /v2/team-members/{team_member_id}/wage-setting" = "wage_setting_get"
+"GET /v2/terminals/actions/{action_id}" = "terminal_action_get"
+"GET /v2/terminals/checkouts/{checkout_id}" = "terminal_checkout_get"
+"GET /v2/terminals/refunds/{terminal_refund_id}" = "terminal_refund_get"
+"GET /v2/transfer-orders/{transfer_order_id}" = "transfer_order_get"
+"GET /v2/vendors/{vendor_id}" = "vendor_get"
+"GET /v2/webhooks/event-types" = "webhook_event_type_list"
+"GET /v2/webhooks/subscriptions" = "webhook_subscription_list"
+"GET /v2/webhooks/subscriptions/{subscription_id}" = "webhook_subscription_get"
+"POST /v2/apple-pay/domains" = "apple_pay_domain_register"
+"POST /v2/bank-accounts/{bank_account_id}/disable" = "bank_account_disable"
+"POST /v2/bookings" = "booking_create"
+"POST /v2/bookings/availability/search" = "availability_search"
+"POST /v2/bookings/bulk-retrieve" = "booking_bulk_get"
+"POST /v2/bookings/custom-attribute-definitions" = "booking_custom_attribute_definition_create"
+"POST /v2/bookings/custom-attributes/bulk-delete" = "booking_custom_attribute_bulk_delete"
+"POST /v2/bookings/custom-attributes/bulk-upsert" = "booking_custom_attribute_bulk_upsert"
+"POST /v2/bookings/team-member-booking-profiles/bulk-retrieve" = "team_member_booking_profile_bulk_get"
+"POST /v2/bookings/{booking_id}/cancel" = "booking_cancel"
+"POST /v2/cards" = "card_create"
+"POST /v2/cards/{card_id}/disable" = "card_disable"
+"POST /v2/catalog/batch-delete" = "catalog_object_batch_delete"
+"POST /v2/catalog/batch-retrieve" = "catalog_object_batch_get"
+"POST /v2/catalog/batch-upsert" = "catalog_object_batch_upsert"
+"POST /v2/catalog/object" = "catalog_object_upsert"
+"POST /v2/catalog/search" = "catalog_object_search"
+"POST /v2/catalog/search-catalog-items" = "catalog_item_search"
+"POST /v2/catalog/update-item-modifier-lists" = "item_modifier_list_update"
+"POST /v2/catalog/update-item-taxes" = "item_tax_update"
+"POST /v2/channels/bulk-retrieve" = "channel_bulk_get"
+"POST /v2/customers" = "customer_create"
+"POST /v2/customers/bulk-create" = "customer_bulk_create"
+"POST /v2/customers/bulk-delete" = "customer_bulk_delete"
+"POST /v2/customers/bulk-retrieve" = "customer_bulk_get"
+"POST /v2/customers/bulk-update" = "customer_bulk_update"
+"POST /v2/customers/custom-attribute-definitions" = "customer_custom_attribute_definition_create"
+"POST /v2/customers/custom-attributes/bulk-upsert" = "customer_custom_attribute_bulk_upsert"
+"POST /v2/customers/groups" = "customer_group_create"
+"POST /v2/customers/search" = "customer_search"
+"POST /v2/customers/{customer_id}/custom-attributes/{key}" = "customer_custom_attribute_upsert"
+"POST /v2/disputes/{dispute_id}/accept" = "dispute_accept"
+"POST /v2/disputes/{dispute_id}/evidence-text" = "dispute_evidence_text_create"
+"POST /v2/disputes/{dispute_id}/submit-evidence" = "dispute_evidence_submit"
+"POST /v2/events" = "event_search"
+"POST /v2/gift-cards" = "gift_card_create"
+"POST /v2/gift-cards/activities" = "gift_card_activity_create"
+"POST /v2/gift-cards/{gift_card_id}/link-customer" = "gift_card_customer_link"
+"POST /v2/gift-cards/{gift_card_id}/unlink-customer" = "gift_card_customer_unlink"
+"POST /v2/inventory/adjustment-reasons/create" = "inventory_adjustment_reason_create"
+"POST /v2/inventory/adjustment-reasons/delete" = "inventory_adjustment_reason_delete"
+"POST /v2/inventory/adjustment-reasons/restore" = "inventory_adjustment_reason_restore"
+"POST /v2/inventory/adjustment-reasons/retrieve" = "inventory_adjustment_reason_get"
+"POST /v2/inventory/changes/batch-create" = "inventory_batch_change"
+"POST /v2/inventory/changes/batch-retrieve" = "inventory_change_batch_get"
+"POST /v2/inventory/counts/batch-retrieve" = "inventory_count_batch_get"
+"POST /v2/invoices" = "invoice_create"
+"POST /v2/invoices/search" = "invoice_search"
+"POST /v2/invoices/{invoice_id}/cancel" = "invoice_cancel"
+"POST /v2/invoices/{invoice_id}/publish" = "invoice_publish"
+"POST /v2/labor/break-types" = "break_type_create"
+"POST /v2/labor/scheduled-shifts" = "scheduled_shift_create"
+"POST /v2/labor/scheduled-shifts/bulk-publish" = "scheduled_shift_bulk_publish"
+"POST /v2/labor/scheduled-shifts/search" = "scheduled_shift_search"
+"POST /v2/labor/scheduled-shifts/{id}/publish" = "scheduled_shift_publish"
+"POST /v2/labor/timecards" = "timecard_create"
+"POST /v2/labor/timecards/search" = "timecard_search"
+"POST /v2/locations" = "location_create"
+"POST /v2/locations/custom-attribute-definitions" = "location_custom_attribute_definition_create"
+"POST /v2/locations/custom-attributes/bulk-delete" = "location_custom_attribute_bulk_delete"
+"POST /v2/locations/custom-attributes/bulk-upsert" = "location_custom_attribute_bulk_upsert"
+"POST /v2/locations/{location_id}/custom-attributes/{key}" = "location_custom_attribute_upsert"
+"POST /v2/loyalty/accounts" = "loyalty_account_create"
+"POST /v2/loyalty/accounts/search" = "loyalty_account_search"
+"POST /v2/loyalty/accounts/{account_id}/accumulate" = "loyalty_point_accumulate"
+"POST /v2/loyalty/accounts/{account_id}/adjust" = "loyalty_point_adjust"
+"POST /v2/loyalty/events/search" = "loyalty_event_search"
+"POST /v2/loyalty/programs/{program_id}/calculate" = "loyalty_point_calculate"
+"POST /v2/loyalty/programs/{program_id}/promotions" = "loyalty_promotion_create"
+"POST /v2/loyalty/programs/{program_id}/promotions/{promotion_id}/cancel" = "loyalty_promotion_cancel"
+"POST /v2/loyalty/rewards" = "loyalty_reward_create"
+"POST /v2/loyalty/rewards/search" = "loyalty_reward_search"
+"POST /v2/loyalty/rewards/{reward_id}/redeem" = "loyalty_reward_redeem"
+"POST /v2/merchants/custom-attribute-definitions" = "merchant_custom_attribute_definition_create"
+"POST /v2/merchants/custom-attributes/bulk-delete" = "merchant_custom_attribute_bulk_delete"
+"POST /v2/merchants/custom-attributes/bulk-upsert" = "merchant_custom_attribute_bulk_upsert"
+"POST /v2/merchants/{merchant_id}/custom-attributes/{key}" = "merchant_custom_attribute_upsert"
+"POST /v2/online-checkout/payment-links" = "payment_link_create"
+"POST /v2/orders" = "order_create"
+"POST /v2/orders/batch-retrieve" = "order_batch_get"
+"POST /v2/orders/calculate" = "order_calculate"
+"POST /v2/orders/clone" = "order_clone"
+"POST /v2/orders/custom-attribute-definitions" = "order_custom_attribute_definition_create"
+"POST /v2/orders/custom-attributes/bulk-delete" = "order_custom_attribute_bulk_delete"
+"POST /v2/orders/custom-attributes/bulk-upsert" = "order_custom_attribute_bulk_upsert"
+"POST /v2/orders/search" = "order_search"
+"POST /v2/orders/{order_id}/custom-attributes/{custom_attribute_key}" = "order_custom_attribute_upsert"
+"POST /v2/orders/{order_id}/pay" = "order_pay"
+"POST /v2/payments" = "payment_create"
+"POST /v2/payments/cancel" = "payment_cancel_by_idempotency_key"
+"POST /v2/payments/{payment_id}/cancel" = "payment_cancel"
+"POST /v2/payments/{payment_id}/complete" = "payment_complete"
+"POST /v2/refunds" = "refund_create"
+"POST /v2/sites/{site_id}/snippet" = "site_snippet_upsert"
+"POST /v2/subscriptions" = "subscription_create"
+"POST /v2/subscriptions/bulk-swap-plan" = "subscription_plan_bulk_swap"
+"POST /v2/subscriptions/search" = "subscription_search"
+"POST /v2/subscriptions/{subscription_id}/billing-anchor" = "subscription_billing_anchor_change"
+"POST /v2/subscriptions/{subscription_id}/cancel" = "subscription_cancel"
+"POST /v2/subscriptions/{subscription_id}/pause" = "subscription_pause"
+"POST /v2/subscriptions/{subscription_id}/resume" = "subscription_resume"
+"POST /v2/subscriptions/{subscription_id}/swap-plan" = "subscription_plan_swap"
+"POST /v2/team-members" = "team_member_create"
+"POST /v2/team-members/bulk-create" = "team_member_bulk_create"
+"POST /v2/team-members/bulk-update" = "team_member_bulk_update"
+"POST /v2/team-members/jobs" = "job_create"
+"POST /v2/team-members/search" = "team_member_search"
+"POST /v2/terminals/actions" = "terminal_action_create"
+"POST /v2/terminals/actions/search" = "terminal_action_search"
+"POST /v2/terminals/actions/{action_id}/cancel" = "terminal_action_cancel"
+"POST /v2/terminals/actions/{action_id}/dismiss" = "terminal_action_dismiss"
+"POST /v2/terminals/checkouts" = "terminal_checkout_create"
+"POST /v2/terminals/checkouts/search" = "terminal_checkout_search"
+"POST /v2/terminals/checkouts/{checkout_id}/cancel" = "terminal_checkout_cancel"
+"POST /v2/terminals/checkouts/{checkout_id}/dismiss" = "terminal_checkout_dismiss"
+"POST /v2/terminals/refunds" = "terminal_refund_create"
+"POST /v2/terminals/refunds/search" = "terminal_refund_search"
+"POST /v2/terminals/refunds/{terminal_refund_id}/cancel" = "terminal_refund_cancel"
+"POST /v2/terminals/refunds/{terminal_refund_id}/dismiss" = "terminal_refund_dismiss"
+"POST /v2/transfer-orders" = "transfer_order_create"
+"POST /v2/transfer-orders/search" = "transfer_order_search"
+"POST /v2/transfer-orders/{transfer_order_id}/cancel" = "transfer_order_cancel"
+"POST /v2/transfer-orders/{transfer_order_id}/receive" = "transfer_order_receive"
+"POST /v2/transfer-orders/{transfer_order_id}/start" = "transfer_order_start"
+"POST /v2/vendors/bulk-create" = "vendor_bulk_create"
+"POST /v2/vendors/bulk-retrieve" = "vendor_bulk_get"
+"POST /v2/vendors/create" = "vendor_create"
+"POST /v2/vendors/search" = "vendor_search"
+"POST /v2/webhooks/subscriptions/{subscription_id}/test" = "webhook_subscription_test"
+"PUT /v2/bookings/custom-attribute-definitions/{key}" = "booking_custom_attribute_definition_update"
+"PUT /v2/bookings/{booking_id}" = "booking_update"
+"PUT /v2/bookings/{booking_id}/custom-attributes/{key}" = "booking_custom_attribute_upsert"
+"PUT /v2/customers/custom-attribute-definitions/{key}" = "customer_custom_attribute_definition_update"
+"PUT /v2/customers/groups/{group_id}" = "customer_group_update"
+"PUT /v2/customers/{customer_id}" = "customer_update"
+"PUT /v2/customers/{customer_id}/groups/{group_id}" = "customer_group_add"
+"PUT /v2/events/disable" = "event_disable"
+"PUT /v2/events/enable" = "event_enable"
+"PUT /v2/inventory/adjustment-reasons/update" = "inventory_adjustment_reason_update"
+"PUT /v2/inventory/adjustments/update" = "inventory_adjustment_update"
+"PUT /v2/invoices/{invoice_id}" = "invoice_update"
+"PUT /v2/labor/break-types/{id}" = "break_type_update"
+"PUT /v2/labor/scheduled-shifts/{id}" = "scheduled_shift_update"
+"PUT /v2/labor/timecards/{id}" = "timecard_update"
+"PUT /v2/labor/workweek-configs/{id}" = "workweek_config_update"
+"PUT /v2/locations/custom-attribute-definitions/{key}" = "location_custom_attribute_definition_update"
+"PUT /v2/locations/{location_id}" = "location_update"
+"PUT /v2/merchants/custom-attribute-definitions/{key}" = "merchant_custom_attribute_definition_update"
+"PUT /v2/online-checkout/location-settings/{location_id}" = "checkout_location_settings_update"
+"PUT /v2/online-checkout/merchant-settings" = "checkout_merchant_settings_update"
+"PUT /v2/online-checkout/payment-links/{id}" = "payment_link_update"
+"PUT /v2/orders/custom-attribute-definitions/{key}" = "order_custom_attribute_definition_update"
+"PUT /v2/orders/{order_id}" = "order_update"
+"PUT /v2/payments/{payment_id}" = "payment_update"
+"PUT /v2/subscriptions/{subscription_id}" = "subscription_update"
+"PUT /v2/team-members/jobs/{job_id}" = "job_update"
+"PUT /v2/team-members/{team_member_id}" = "team_member_update"
+"PUT /v2/team-members/{team_member_id}/wage-setting" = "wage_setting_update"
+"PUT /v2/transfer-orders/{transfer_order_id}" = "transfer_order_update"
+"PUT /v2/vendors/bulk-update" = "vendor_bulk_update"
+"PUT /v2/vendors/{vendor_id}" = "vendor_update"
+"PUT /v2/webhooks/subscriptions/{subscription_id}" = "webhook_subscription_update"

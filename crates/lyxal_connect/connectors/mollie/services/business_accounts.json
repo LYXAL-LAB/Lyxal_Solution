@@ -1,0 +1,542 @@
+{
+  "operations": [
+    {
+      "id": "draft_transfer_list",
+      "effect": "read",
+      "scopes": [
+        "business-account-draft-transfers.read"
+      ],
+      "labels": {
+        "fr": "Lister les brouillons de virement",
+        "en": "List draft transfers"
+      },
+      "input": {
+        "fields": {
+          "from": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 250
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "status": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "pending-review",
+                    "approved",
+                    "declined"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "testmode": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v2",
+          "business-accounts",
+          "draft-transfers"
+        ],
+        "query": {
+          "from": "input.from",
+          "limit": "input.limit",
+          "status": "input.status",
+          "testmode": "input.testmode"
+        }
+      },
+      "pagination": {
+        "style": "next_url",
+        "next": "/_links/next/href"
+      },
+      "max_pages": 50,
+      "errors": {
+        "style": "json_pointer",
+        "code": "/field"
+      }
+    },
+    {
+      "id": "draft_transfer_create",
+      "effect": "write",
+      "scopes": [
+        "business-account-draft-transfers.write"
+      ],
+      "labels": {
+        "fr": "Créer un brouillon de virement",
+        "en": "Create draft transfer"
+      },
+      "input": {
+        "fields": {
+          "debtor_iban": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[A-Z]{2}[0-9]{2}[A-Z0-9 ]+$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "creditor": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "fullName": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 70
+                            }
+                          }
+                        ],
+                        "required": true
+                      },
+                      "account": {
+                        "pipeline": [
+                          {
+                            "rule": "is_object"
+                          },
+                          {
+                            "rule": "object",
+                            "options": {
+                              "schema": {
+                                "fields": {
+                                  "iban": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "iban"
+                                      },
+                                      {
+                                        "rule": "regex",
+                                        "options": {
+                                          "pattern": "^[A-Z]{2}[0-9]{2}[A-Z0-9]+$"
+                                        }
+                                      }
+                                    ],
+                                    "required": true
+                                  }
+                                },
+                                "unknown_keys": "reject"
+                              }
+                            }
+                          }
+                        ],
+                        "required": true
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ],
+            "required": true
+          },
+          "amount": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "currency": {
+                        "pipeline": [
+                          {
+                            "rule": "currency_code"
+                          }
+                        ],
+                        "required": true
+                      },
+                      "value": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "required": true
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ],
+            "required": true
+          },
+          "description": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 140
+                }
+              }
+            ],
+            "required": true,
+            "nullable": true
+          },
+          "scheduled_execution_date": {
+            "pipeline": [
+              {
+                "rule": "date_string"
+              }
+            ],
+            "nullable": true
+          },
+          "testmode": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "v2",
+          "business-accounts",
+          "draft-transfers"
+        ],
+        "body": {
+          "json": {
+            "debtorIban": "input.debtor_iban",
+            "creditor": "input.creditor",
+            "amount": "input.amount",
+            "description": "input.description",
+            "scheduledExecutionDate": "input.scheduled_execution_date",
+            "testmode": "input.testmode"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/field"
+      },
+      "idempotency_header": "idempotency-key"
+    },
+    {
+      "id": "draft_transfer_get",
+      "effect": "read",
+      "scopes": [
+        "business-account-draft-transfers.read"
+      ],
+      "labels": {
+        "fr": "Lire un brouillon de virement",
+        "en": "Get draft transfer"
+      },
+      "input": {
+        "fields": {
+          "draft_transfer_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^badrt_.+$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "testmode": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v2",
+          "business-accounts",
+          "draft-transfers",
+          "input.draft_transfer_id"
+        ],
+        "query": {
+          "testmode": "input.testmode"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/field"
+      }
+    },
+    {
+      "id": "draft_transfer_cancel",
+      "effect": "write",
+      "scopes": [
+        "business-account-draft-transfers.write"
+      ],
+      "labels": {
+        "fr": "Annuler un brouillon de virement",
+        "en": "Cancel draft transfer"
+      },
+      "input": {
+        "fields": {
+          "draft_transfer_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^badrt_.+$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "testmode": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "v2",
+          "business-accounts",
+          "draft-transfers",
+          "input.draft_transfer_id"
+        ],
+        "body": {
+          "json": {
+            "testmode": "input.testmode"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/field"
+      },
+      "idempotency_header": "idempotency-key"
+    },
+    {
+      "id": "payee_verify",
+      "effect": "write",
+      "labels": {
+        "fr": "Vérifier le nom d'un bénéficiaire",
+        "en": "Verify Payee"
+      },
+      "input": {
+        "fields": {
+          "creditor_bank_account": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "accountHolderName": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "required": true
+                      },
+                      "format": {
+                        "pipeline": [
+                          {
+                            "rule": "enum",
+                            "options": {
+                              "allowed": [
+                                "iban"
+                              ],
+                              "case_sensitive": true
+                            }
+                          }
+                        ],
+                        "required": true
+                      },
+                      "accountNumber": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "required": true
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ],
+            "required": true
+          },
+          "testmode": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "v2",
+          "business-accounts",
+          "payee-verifications"
+        ],
+        "body": {
+          "json": {
+            "creditorBankAccount": "input.creditor_bank_account",
+            "testmode": "input.testmode"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/field"
+      },
+      "idempotency_header": "idempotency-key"
+    },
+    {
+      "id": "transfer_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire un virement d'un compte professionnel",
+        "en": "Get transfer"
+      },
+      "input": {
+        "fields": {
+          "business_accounts_transfer_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^batrf_.+$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "testmode": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v2",
+          "business-accounts",
+          "transfers",
+          "input.business_accounts_transfer_id"
+        ],
+        "query": {
+          "testmode": "input.testmode"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/field"
+      }
+    }
+  ]
+}

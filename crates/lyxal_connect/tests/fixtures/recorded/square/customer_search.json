@@ -1,0 +1,209 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "limit": 2,
+    "query": {
+      "filter": {
+        "created_at": {
+          "end_at": "2018-02-01T00:00:00-00:00",
+          "start_at": "2018-01-01T00:00:00-00:00"
+        },
+        "creation_source": {
+          "rule": "INCLUDE",
+          "values": [
+            "THIRD_PARTY"
+          ]
+        },
+        "email_address": {
+          "fuzzy": "example.com"
+        },
+        "group_ids": {
+          "all": [
+            "545AXB44B4XXWMVQ4W8SBT3HHF"
+          ]
+        }
+      },
+      "sort": {
+        "field": "CREATED_AT",
+        "order": "ASC"
+      }
+    }
+  },
+  "request": {
+    "method": "POST",
+    "path": "/v2/customers/search",
+    "query": {},
+    "body_json": {
+      "limit": 2,
+      "query": {
+        "filter": {
+          "created_at": {
+            "end_at": "2018-02-01T00:00:00-00:00",
+            "start_at": "2018-01-01T00:00:00-00:00"
+          },
+          "creation_source": {
+            "rule": "INCLUDE",
+            "values": [
+              "THIRD_PARTY"
+            ]
+          },
+          "email_address": {
+            "fuzzy": "example.com"
+          },
+          "group_ids": {
+            "all": [
+              "545AXB44B4XXWMVQ4W8SBT3HHF"
+            ]
+          }
+        },
+        "sort": {
+          "field": "CREATED_AT",
+          "order": "ASC"
+        }
+      }
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "square-version": "2026-12-16",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "cursor": "9dpS093Uy12AzeE",
+      "customers": [
+        {
+          "address": {
+            "address_line_1": "505 Electric Ave",
+            "address_line_2": "Suite 600",
+            "administrative_district_level_1": "NY",
+            "country": "US",
+            "locality": "New York",
+            "postal_code": "10003"
+          },
+          "created_at": "2018-01-23T20:21:54.859Z",
+          "creation_source": "DIRECTORY",
+          "email_address": "client@exemple.test",
+          "family_name": "Exemple",
+          "given_name": "James",
+          "group_ids": [
+            "545AXB44B4XXWMVQ4W8SBT3HHF"
+          ],
+          "id": "JDKYHBWT1D4F8MFH63DBMEN8Y4",
+          "phone_number": "+33199000000",
+          "preferences": {
+            "email_unsubscribed": false
+          },
+          "reference_id": "YOUR_REFERENCE_ID_2",
+          "segment_ids": [
+            "1KB9JE5EGJXCW.REACHABLE"
+          ],
+          "updated_at": "2020-04-20T10:02:43.083Z",
+          "version": 7
+        },
+        {
+          "address": {
+            "address_line_1": "500 Electric Ave",
+            "address_line_2": "Suite 600",
+            "administrative_district_level_1": "NY",
+            "country": "US",
+            "locality": "New York",
+            "postal_code": "10003"
+          },
+          "created_at": "2018-01-30T14:10:54.859Z",
+          "creation_source": "THIRD_PARTY",
+          "email_address": "client@exemple.test",
+          "family_name": "Exemple",
+          "given_name": "Camille",
+          "group_ids": [
+            "545AXB44B4XXWMVQ4W8SBT3HHF"
+          ],
+          "id": "A9641GZW2H7Z56YYSD41Q12HDW",
+          "note": "a customer",
+          "phone_number": "+33199000000",
+          "preferences": {
+            "email_unsubscribed": false
+          },
+          "reference_id": "YOUR_REFERENCE_ID_1",
+          "segment_ids": [
+            "1KB9JE5EGJXCW.REACHABLE"
+          ],
+          "updated_at": "2018-03-08T18:25:21.342Z",
+          "version": 1
+        }
+      ]
+    }
+  },
+  "output": {
+    "cursor": "9dpS093Uy12AzeE",
+    "customers": [
+      {
+        "address": {
+          "address_line_1": "505 Electric Ave",
+          "address_line_2": "Suite 600",
+          "administrative_district_level_1": "NY",
+          "country": "US",
+          "locality": "New York",
+          "postal_code": "10003"
+        },
+        "created_at": "2018-01-23T20:21:54.859Z",
+        "creation_source": "DIRECTORY",
+        "email_address": "client@exemple.test",
+        "family_name": "Exemple",
+        "given_name": "James",
+        "group_ids": [
+          "545AXB44B4XXWMVQ4W8SBT3HHF"
+        ],
+        "id": "JDKYHBWT1D4F8MFH63DBMEN8Y4",
+        "phone_number": "+33199000000",
+        "preferences": {
+          "email_unsubscribed": false
+        },
+        "reference_id": "YOUR_REFERENCE_ID_2",
+        "segment_ids": [
+          "1KB9JE5EGJXCW.REACHABLE"
+        ],
+        "updated_at": "2020-04-20T10:02:43.083Z",
+        "version": 7
+      },
+      {
+        "address": {
+          "address_line_1": "500 Electric Ave",
+          "address_line_2": "Suite 600",
+          "administrative_district_level_1": "NY",
+          "country": "US",
+          "locality": "New York",
+          "postal_code": "10003"
+        },
+        "created_at": "2018-01-30T14:10:54.859Z",
+        "creation_source": "THIRD_PARTY",
+        "email_address": "client@exemple.test",
+        "family_name": "Exemple",
+        "given_name": "Camille",
+        "group_ids": [
+          "545AXB44B4XXWMVQ4W8SBT3HHF"
+        ],
+        "id": "A9641GZW2H7Z56YYSD41Q12HDW",
+        "note": "a customer",
+        "phone_number": "+33199000000",
+        "preferences": {
+          "email_unsubscribed": false
+        },
+        "reference_id": "YOUR_REFERENCE_ID_1",
+        "segment_ids": [
+          "1KB9JE5EGJXCW.REACHABLE"
+        ],
+        "updated_at": "2018-03-08T18:25:21.342Z",
+        "version": 1
+      }
+    ]
+  },
+  "next": {
+    "cursor": "9dpS093Uy12AzeE"
+  }
+}

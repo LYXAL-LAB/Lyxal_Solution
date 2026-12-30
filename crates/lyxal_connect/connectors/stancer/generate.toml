@@ -1,0 +1,299 @@
+# Réglages du générateur (scripts/connect/generate.py) du connecteur stancer (lot P3 ; plan
+# §17.47). API de Stancer, version 2 : paiements, intentions de paiement, remboursements, mandats
+# et prélèvements SEPA, versements. Description OpenAPI publiée par Stancer, puis relue (plan §6.3).
+#
+# Montants : entiers en centimes. Mode test : clé stest_…, même adresse que la production.
+
+# Opération écrite à la main (functions/stancer.surql) : paiements arrivés, déclencheur
+keep = ["payment_changes"]
+
+[connector]
+id = "stancer"
+version = "0.1.0"
+stability = "beta"
+categories = ["payment"]
+documentation = "https://docs.stancer.com/en/API.html"
+base_url = "https://api.stancer.com"
+max_pages = 50
+
+[source]
+download = "https://docs.stancer.com/api/openapi.json"
+license = "aucune licence déclarée : non recopiée dans le dépôt (sha256 2df509c38ebd9c18007840b2da27350009e45ce34f7f2ea531fb2a8329331bb8, relevée en décembre 2026), lue pour les noms, chemins et schémas"
+
+# « Key concepts » : la clé d'API est le nom d'utilisateur de l'authentification Basic, mot de passe
+# vide. Stancer n'a aucune opération qui nomme le compte : pas de « qui suis-je ».
+[auth]
+entries = [{ kind = "basic", apply = "basic" }]
+
+[test]
+operation = "service_check"
+
+# Débit non publié : valeur prudente
+[rate_limit]
+level = "connection"
+per_second = 5
+
+# Refus : { error } ou { detail } en texte libre, sans code ; seul le statut est repris
+[errors]
+style = "http_status"
+
+# « range » de la réponse : rang du premier élément, 100 par page au plus
+[pagination.operations]
+address_list = { style = "offset_limit", param = "start", size = "input.limit", items = "/addresses", has_more = "/range/has_more" }
+customer_list = { style = "offset_limit", param = "start", size = "input.limit", items = "/customers", has_more = "/range/has_more" }
+customer_payment_intent_list = { style = "offset_limit", param = "start", size = "input.limit", items = "/payment_intents", has_more = "/range/has_more" }
+customer_subscription_list = { style = "offset_limit", param = "start", size = "input.limit", items = "/subscriptions", has_more = "/range/has_more" }
+card_list = { style = "offset_limit", param = "start", size = "input.limit", items = "/cards", has_more = "/range/has_more" }
+sepa_list = { style = "offset_limit", param = "start", size = "input.limit", items = "/sepa", has_more = "/range/has_more" }
+mandate_list = { style = "offset_limit", param = "start", size = "input.limit", items = "/mandates", has_more = "/range/has_more" }
+payment_list = { style = "offset_limit", param = "start", size = "input.limit", items = "/payments", has_more = "/range/has_more" }
+payment_intent_list = { style = "offset_limit", param = "start", size = "input.limit", items = "/payment_intents", has_more = "/range/has_more" }
+payment_intent_payment_list = { style = "offset_limit", param = "start", size = "input.limit", items = "/payments", has_more = "/range/has_more" }
+payment_intent_refund_list = { style = "offset_limit", param = "start", size = "input.limit", items = "/refunds", has_more = "/range/has_more" }
+payment_intent_dispute_list = { style = "offset_limit", param = "start", size = "input.limit", items = "/disputes", has_more = "/range/has_more" }
+refund_list = { style = "offset_limit", param = "start", size = "input.limit", items = "/refunds", has_more = "/range/has_more" }
+disbursement_list = { style = "offset_limit", param = "start", size = "input.limit", items = "/disbursements", has_more = "/range/has_more" }
+dispute_list = { style = "offset_limit", param = "start", size = "input.limit", items = "/disputes", has_more = "/range/has_more" }
+payout_list = { style = "offset_limit", param = "start", size = "input.limit", items = "/payouts", has_more = "/range/has_more" }
+payout_payment_list = { style = "offset_limit", param = "start", size = "input.limit", items = "/payments", has_more = "/range/has_more" }
+payout_refund_list = { style = "offset_limit", param = "start", size = "input.limit", items = "/refunds", has_more = "/range/has_more" }
+payout_dispute_list = { style = "offset_limit", param = "start", size = "input.limit", items = "/disputes", has_more = "/range/has_more" }
+webhook_list = { style = "offset_limit", param = "start", size = "input.limit", items = "/webhook_endpoints", has_more = "/range/has_more" }
+
+# « Idempotency of requests » : clé gardée 24 heures, toutes les écritures
+[writes]
+idempotency_header = "idempotency-key"
+# Mouvement d'argent ou moyen de prélever
+sensitive = [
+    "payment_create",
+    "payment_refund",
+    "payment_capture",
+    "payment_intent_create",
+    "payment_intent_capture",
+    "payment_intent_refund",
+    "refund_create",
+    "disbursement_create",
+    "payout_create",
+    "mandate_create",
+    "mandate_update",
+    "mandate_delete",
+    "sepa_create",
+    "card_delete",
+    "sepa_delete",
+]
+
+[paths]
+trailing_slash = true
+
+[inputs]
+plain = ["phone", "mobile"]
+
+# Données de carte et jeton Apple Pay : jamais une entrée. Une carte, un mandat ou un client déjà
+# enregistrés se désignent par leur identifiant (la description admet aussi l'objet entier).
+[inputs.body_omitted]
+"POST /v2/payments/" = ["wallet", "card", "sepa", "customer", "order_id"]
+"PATCH /v2/mandates/{id}" = ["pdf"]
+"PATCH /v2/payments/{id}" = ["wallet", "card", "sepa", "customer"]
+"POST /v2/disbursements/" = ["cvc"]
+
+[inputs.added."POST /v2/payments/"]
+card = { type = "string", pattern = "^card_[a-zA-Z0-9]{24}$" }
+sepa = { type = "string", pattern = "^sepa_[a-zA-Z0-9]{24}$" }
+customer = { type = "string", pattern = "^cust_[a-zA-Z0-9]{24}$" }
+order_id = { type = "string", minLength = 1, maxLength = 36 }
+
+[inputs.added."PATCH /v2/payments/{id}"]
+card = { type = "string", pattern = "^card_[a-zA-Z0-9]{24}$" }
+sepa = { type = "string", pattern = "^sepa_[a-zA-Z0-9]{24}$" }
+customer = { type = "string", pattern = "^cust_[a-zA-Z0-9]{24}$" }
+
+[output]
+binary = ["mandate_pdf_download"]
+
+[cases]
+auth = "basic"
+
+[services.map]
+"payments" = "payments"
+"payment_intents" = "payments"
+"refunds" = "payments"
+"disputes" = "payments"
+"customers" = "customers"
+"addresses" = "customers"
+"cards" = "customers"
+"sepa" = "customers"
+"sepa_check" = "customers"
+"mandates" = "customers"
+"payouts" = "account"
+"webhooks" = "account"
+
+[services.labels.payments]
+fr = "Paiements et remboursements"
+en = "Payments and refunds"
+
+[services.labels.customers]
+fr = "Clients, moyens de paiement et mandats"
+en = "Customers, payment methods and mandates"
+
+[services.labels.account]
+fr = "Versements et alertes"
+en = "Payouts and webhooks"
+
+[services.labels.api]
+fr = "Vérification de la clé"
+en = "Key check"
+
+[exclude]
+"POST /v2/cards/" = "numéro et code de sécurité d'une carte en entrée"
+"POST /v2/webhooks/" = "rend le secret de signature de l'alerte, à usage d'une vérification non offerte (clé en hexadécimal)"
+"POST /v2/sepa/check/generate" = "produit un IBAN d'essai, mode test seulement"
+"GET /v2/sepa/ibanonly/{id}" = "point d'accès déprécié"
+"POST /v2/sepa/ibanonly" = "point d'accès déprécié"
+"GET /v2/checkout/" = "point d'accès déprécié, remplacé par /v2/payments"
+"POST /v2/checkout/" = "point d'accès déprécié, remplacé par /v2/payments"
+"GET /v2/checkout/{id}" = "point d'accès déprécié, remplacé par /v2/payments"
+"PATCH /v2/checkout/{id}" = "point d'accès déprécié, remplacé par /v2/payments"
+"GET /v2/checkout/{id}/refunds" = "point d'accès déprécié, remplacé par /v2/payments"
+"GET /v2/checkout/{id}/disputes" = "point d'accès déprécié, remplacé par /v2/payments"
+"POST /v2/checkout/{id}/capture" = "point d'accès déprécié, remplacé par /v2/payments"
+"POST /v2/checkout/{id}/refund" = "point d'accès déprécié, remplacé par /v2/payments"
+
+# Secrets rendus par les réponses (CONNECTORS.md §11.2)
+[secrets]
+redact = ["secret", "upload_url"]
+
+# Libellés français relus
+[labels_fr]
+payout_list = "Lister les versements"
+payout_create = "Créer un versement"
+payout_get = "Lire un versement"
+payout_dispute_list = "Lister les litiges d'un versement"
+payout_payment_list = "Lister les paiements d'un versement"
+payout_refund_list = "Lister les remboursements d'un versement"
+webhook_list = "Lister les alertes"
+webhook_get = "Lire une alerte"
+webhook_update = "Modifier une alerte"
+webhook_delete = "Supprimer une alerte"
+service_check = "Vérifier la clé d'API"
+address_list = "Lister les adresses"
+address_create = "Créer une adresse"
+address_get = "Lire une adresse"
+address_delete = "Supprimer une adresse"
+card_list = "Lister les cartes enregistrées"
+card_get = "Lire une carte enregistrée"
+card_update = "Modifier une carte enregistrée"
+card_delete = "Supprimer une carte enregistrée"
+customer_list = "Lister les clients"
+customer_create = "Créer un client"
+customer_get = "Lire un client"
+customer_update = "Modifier un client"
+customer_delete = "Supprimer un client"
+customer_payment_intent_list = "Lister les intentions de paiement d'un client"
+customer_subscription_list = "Lister les abonnements d'un client"
+mandate_list = "Lister les mandats de prélèvement"
+mandate_create = "Créer un mandat de prélèvement"
+mandate_get = "Lire un mandat de prélèvement"
+mandate_update = "Modifier un mandat de prélèvement"
+mandate_delete = "Supprimer un mandat de prélèvement"
+mandate_pdf_download = "Télécharger le document d'un mandat"
+sepa_list = "Lister les comptes bancaires SEPA"
+sepa_create = "Enregistrer un compte bancaire SEPA"
+sepa_check_create = "Vérifier le titulaire d'un IBAN"
+sepa_check_get = "Lire la vérification d'un IBAN"
+sepa_get = "Lire un compte bancaire SEPA"
+sepa_update = "Modifier un compte bancaire SEPA"
+sepa_delete = "Supprimer un compte bancaire SEPA"
+disbursement_list = "Lister les envois d'argent vers une carte"
+disbursement_create = "Envoyer de l'argent vers une carte enregistrée"
+disbursement_get = "Lire un envoi d'argent vers une carte"
+dispute_list = "Lister les litiges"
+dispute_get = "Lire un litige"
+payment_intent_list = "Lister les intentions de paiement"
+payment_intent_create = "Créer une intention de paiement"
+payment_intent_get = "Lire une intention de paiement"
+payment_intent_update = "Modifier une intention de paiement"
+payment_intent_cancel = "Annuler une intention de paiement"
+payment_intent_capture = "Capturer une intention de paiement"
+payment_intent_dispute_list = "Lister les litiges d'une intention de paiement"
+payment_intent_payment_list = "Lister les paiements d'une intention"
+payment_intent_refund = "Rembourser une intention de paiement"
+payment_intent_refund_list = "Lister les remboursements d'une intention de paiement"
+payment_list = "Lister les paiements"
+payment_create = "Créer un paiement"
+payment_get = "Lire un paiement"
+payment_update = "Modifier un paiement"
+payment_capture = "Capturer un paiement autorisé"
+payment_dispute_list = "Lister les litiges d'un paiement"
+payment_refund = "Rembourser un paiement"
+payment_refund_list = "Lister les remboursements d'un paiement"
+refund_list = "Lister les remboursements"
+refund_create = "Créer un remboursement"
+refund_get = "Lire un remboursement"
+
+# --- Noms stables : table tenue par generate.py (dernière table du fichier) ---
+[names]
+"DELETE /v2/addresses/{id}" = "address_delete"
+"DELETE /v2/cards/{id}" = "card_delete"
+"DELETE /v2/customers/{id}" = "customer_delete"
+"DELETE /v2/mandates/{id}" = "mandate_delete"
+"DELETE /v2/payment_intents/{id}" = "payment_intent_cancel"
+"DELETE /v2/sepa/{id}" = "sepa_delete"
+"DELETE /v2/webhooks/{id}" = "webhook_delete"
+"GET /v2/addresses/" = "address_list"
+"GET /v2/addresses/{id}" = "address_get"
+"GET /v2/cards/" = "card_list"
+"GET /v2/cards/{id}" = "card_get"
+"GET /v2/customers/" = "customer_list"
+"GET /v2/customers/{id}" = "customer_get"
+"GET /v2/customers/{id}/payment_intents" = "customer_payment_intent_list"
+"GET /v2/customers/{id}/subscriptions" = "customer_subscription_list"
+"GET /v2/disbursements/" = "disbursement_list"
+"GET /v2/disbursements/{id}" = "disbursement_get"
+"GET /v2/disputes/" = "dispute_list"
+"GET /v2/disputes/{id}" = "dispute_get"
+"GET /v2/mandates/" = "mandate_list"
+"GET /v2/mandates/{id}" = "mandate_get"
+"GET /v2/mandates/{id}.pdf" = "mandate_pdf_download"
+"GET /v2/payment_intents/" = "payment_intent_list"
+"GET /v2/payment_intents/{id}" = "payment_intent_get"
+"GET /v2/payment_intents/{id}/disputes" = "payment_intent_dispute_list"
+"GET /v2/payment_intents/{id}/payments" = "payment_intent_payment_list"
+"GET /v2/payment_intents/{id}/refunds" = "payment_intent_refund_list"
+"GET /v2/payments/" = "payment_list"
+"GET /v2/payments/{id}" = "payment_get"
+"GET /v2/payments/{id}/disputes" = "payment_dispute_list"
+"GET /v2/payments/{id}/refunds" = "payment_refund_list"
+"GET /v2/payouts/" = "payout_list"
+"GET /v2/payouts/{id}" = "payout_get"
+"GET /v2/payouts/{id}/disputes" = "payout_dispute_list"
+"GET /v2/payouts/{id}/payments" = "payout_payment_list"
+"GET /v2/payouts/{id}/refunds" = "payout_refund_list"
+"GET /v2/ping" = "service_check"
+"GET /v2/refunds/" = "refund_list"
+"GET /v2/refunds/{id}" = "refund_get"
+"GET /v2/sepa/" = "sepa_list"
+"GET /v2/sepa/check/{id}" = "sepa_check_get"
+"GET /v2/sepa/{id}" = "sepa_get"
+"GET /v2/webhooks/" = "webhook_list"
+"GET /v2/webhooks/{id}" = "webhook_get"
+"PATCH /v2/cards/{id}" = "card_update"
+"PATCH /v2/customers/{id}" = "customer_update"
+"PATCH /v2/mandates/{id}" = "mandate_update"
+"PATCH /v2/payment_intents/{id}" = "payment_intent_update"
+"PATCH /v2/payments/{id}" = "payment_update"
+"PATCH /v2/sepa/{id}" = "sepa_update"
+"PATCH /v2/webhooks/{id}" = "webhook_update"
+"POST /v2/addresses/" = "address_create"
+"POST /v2/customers/" = "customer_create"
+"POST /v2/disbursements/" = "disbursement_create"
+"POST /v2/mandates/" = "mandate_create"
+"POST /v2/payment_intents/" = "payment_intent_create"
+"POST /v2/payment_intents/{id}/capture" = "payment_intent_capture"
+"POST /v2/payment_intents/{id}/refund" = "payment_intent_refund"
+"POST /v2/payments/" = "payment_create"
+"POST /v2/payments/{id}/capture" = "payment_capture"
+"POST /v2/payments/{id}/refund" = "payment_refund"
+"POST /v2/payouts/" = "payout_create"
+"POST /v2/refunds/" = "refund_create"
+"POST /v2/sepa/" = "sepa_create"
+"POST /v2/sepa/check/" = "sepa_check_create"

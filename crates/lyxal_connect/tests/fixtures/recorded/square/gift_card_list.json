@@ -1,0 +1,78 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {},
+  "request": {
+    "method": "GET",
+    "path": "/v2/gift-cards",
+    "query": {},
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "square-version": "2026-12-16"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "cursor": "jeton-exemple",
+      "gift_cards": [
+        {
+          "balance_money": {
+            "amount": 3900,
+            "currency": "USD"
+          },
+          "created_at": "2021-06-09T22:26:54.000Z",
+          "gan": "7783320008524605",
+          "gan_source": "SQUARE",
+          "id": "gftc:00113070ba5745f0b2377c1b9570cb03",
+          "state": "ACTIVE",
+          "type": "DIGITAL"
+        },
+        {
+          "balance_money": {
+            "amount": 2000,
+            "currency": "USD"
+          },
+          "created_at": "2021-05-20T22:26:54.000Z",
+          "gan": "7783320002692465",
+          "gan_source": "SQUARE",
+          "id": "gftc:00128a12725b41e58e0de1d20497a9dd",
+          "state": "ACTIVE",
+          "type": "DIGITAL"
+        }
+      ]
+    }
+  },
+  "output": {
+    "gift_cards": [
+      {
+        "balance_money": {
+          "amount": 3900,
+          "currency": "USD"
+        },
+        "created_at": "2021-06-09T22:26:54.000Z",
+        "gan_source": "SQUARE",
+        "id": "gftc:00113070ba5745f0b2377c1b9570cb03",
+        "state": "ACTIVE",
+        "type": "DIGITAL"
+      },
+      {
+        "balance_money": {
+          "amount": 2000,
+          "currency": "USD"
+        },
+        "created_at": "2021-05-20T22:26:54.000Z",
+        "gan_source": "SQUARE",
+        "id": "gftc:00128a12725b41e58e0de1d20497a9dd",
+        "state": "ACTIVE",
+        "type": "DIGITAL"
+      }
+    ]
+  },
+  "next": {
+    "cursor": "jeton-exemple"
+  }
+}

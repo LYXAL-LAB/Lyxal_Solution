@@ -1,0 +1,89 @@
+{
+  "connection": "static",
+  "auth_mode": "basic",
+  "input": {
+    "payment": "paym_yWYfCSzsUUhr9KwMv7vuLZHX",
+    "limit": 1
+  },
+  "request": {
+    "method": "GET",
+    "path": "/v2/payouts/",
+    "query": {
+      "payment": "paym_yWYfCSzsUUhr9KwMv7vuLZHX",
+      "limit": "1"
+    },
+    "headers": {
+      "authorization": "Basic aWRlbnRpZmlhbnQtZXNzYWk6bW90LWRlLXBhc3NlLWVzc2Fp"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "range": {
+        "start": 42,
+        "end": 52,
+        "limit": 10,
+        "count": 1337,
+        "has_more": true
+      },
+      "payouts": [
+        {
+          "id": "pout_yWYfCSzsUUhr9KwMv7vuLZHX",
+          "reference": "exemple",
+          "currency": "EUR",
+          "payments": {
+            "amount": 1,
+            "method": {}
+          },
+          "refunds": {
+            "amount": 1,
+            "method": {}
+          },
+          "disputes": {
+            "amount": 1,
+            "method": {}
+          },
+          "amount": 1,
+          "fees": 1,
+          "fees_vat": 1,
+          "status": "pending",
+          "date": "2026-01-15T10:00:00Z",
+          "date_bank": "2026-01-15"
+        }
+      ]
+    }
+  },
+  "output": {
+    "payouts": [
+      {
+        "id": "pout_yWYfCSzsUUhr9KwMv7vuLZHX",
+        "reference": "exemple",
+        "currency": "EUR",
+        "payments": {
+          "amount": 1,
+          "method": {}
+        },
+        "refunds": {
+          "amount": 1,
+          "method": {}
+        },
+        "disputes": {
+          "amount": 1,
+          "method": {}
+        },
+        "amount": 1,
+        "fees": 1,
+        "fees_vat": 1,
+        "status": "pending",
+        "date": "2026-01-15T10:00:00Z",
+        "date_bank": "2026-01-15"
+      }
+    ]
+  },
+  "next": {
+    "start": 1
+  }
+}

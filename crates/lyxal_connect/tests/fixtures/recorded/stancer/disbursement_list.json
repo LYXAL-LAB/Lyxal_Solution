@@ -1,0 +1,65 @@
+{
+  "connection": "static",
+  "auth_mode": "basic",
+  "input": {
+    "limit": 1
+  },
+  "request": {
+    "method": "GET",
+    "path": "/v2/disbursements/",
+    "query": {
+      "limit": "1"
+    },
+    "headers": {
+      "authorization": "Basic aWRlbnRpZmlhbnQtZXNzYWk6bW90LWRlLXBhc3NlLWVzc2Fp"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "range": {
+        "start": 42,
+        "end": 52,
+        "limit": 10,
+        "count": 1337,
+        "has_more": true
+      },
+      "disbursements": [
+        {
+          "id": "dsbm_yWYfCSzsUUhr9KwMv7vuLZHX",
+          "amount": 50,
+          "currency": "eur",
+          "date_bank": "2023-08-16",
+          "date_disbursement": "2023-08-15",
+          "card": "card_yWYfCSzsUUhr9KwMv7vuLZHX",
+          "created": "1512518400",
+          "response": "exemple",
+          "status": "to_disburse",
+          "payout": "pout_yWYfCSzsUUhr9KwMv7vuLZHX"
+        }
+      ]
+    }
+  },
+  "output": {
+    "disbursements": [
+      {
+        "id": "dsbm_yWYfCSzsUUhr9KwMv7vuLZHX",
+        "amount": 50,
+        "currency": "eur",
+        "date_bank": "2023-08-16",
+        "date_disbursement": "2023-08-15",
+        "card": "card_yWYfCSzsUUhr9KwMv7vuLZHX",
+        "created": "1512518400",
+        "response": "exemple",
+        "status": "to_disburse",
+        "payout": "pout_yWYfCSzsUUhr9KwMv7vuLZHX"
+      }
+    ]
+  },
+  "next": {
+    "start": 1
+  }
+}

@@ -1,0 +1,219 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "per_page": 1,
+    "page": 0
+  },
+  "request": {
+    "method": "GET",
+    "path": "/v1/payments",
+    "query": {
+      "per_page": "1",
+      "page": "0"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "payplug-version": "2019-08-06"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "object": "list",
+      "page": 0,
+      "per_page": 10,
+      "has_more": true,
+      "data": [
+        {
+          "id": "pay_exemple1",
+          "object": "payment",
+          "is_live": false,
+          "amount": 3300,
+          "amount_refunded": 0,
+          "authorization": {
+            "authorized_amount": 3300,
+            "authorized_at": 1767225600,
+            "expires_at": 1767830400
+          },
+          "currency": "EUR",
+          "created_at": 1767225600,
+          "refundable_after": 1767312000,
+          "refundable_until": 1782864000,
+          "installment_plan_id": "exemple",
+          "integration": "exemple",
+          "is_paid": true,
+          "paid_at": 1767225660,
+          "is_refunded": false,
+          "is_3ds": true,
+          "save_card": false,
+          "allow_save_card": false,
+          "card": {
+            "last4": "1800",
+            "country": "FR",
+            "exp_month": 9,
+            "exp_year": 2030,
+            "brand": "Mastercard",
+            "id": "exemple"
+          },
+          "billing": {
+            "title": "mrs",
+            "first_name": "Camille",
+            "last_name": "Exemple",
+            "email": "client@exemple.test",
+            "mobile_phone_number": "+33600000000",
+            "landline_phone_number": "+33100000000",
+            "address1": "1 rue Exemple",
+            "address2": "Bâtiment A",
+            "company_name": "Atelier Exemple",
+            "postcode": "75000",
+            "city": "Villexemple",
+            "state": "Exemple",
+            "country": "FR",
+            "language": "fr",
+            "delivery_type": "BILLING"
+          },
+          "shipping": {
+            "title": "mrs",
+            "first_name": "Camille",
+            "last_name": "Exemple",
+            "email": "client@exemple.test",
+            "mobile_phone_number": "+33600000000",
+            "landline_phone_number": "+33100000000",
+            "address1": "1 rue Exemple",
+            "address2": "Bâtiment A",
+            "company_name": "Atelier Exemple",
+            "postcode": "75000",
+            "city": "Villexemple",
+            "state": "Exemple",
+            "country": "FR",
+            "language": "fr",
+            "delivery_type": "BILLING"
+          },
+          "hosted_payment": {
+            "payment_url": "https://exemple.test/paiement",
+            "return_url": "https://exemple.test/retour",
+            "cancel_url": "https://exemple.test/annulation",
+            "paid_at": 1,
+            "sent_by": "exemple"
+          },
+          "notification": {
+            "url": "https://exemple.test/alertes",
+            "response_code": 200
+          },
+          "failure": {
+            "code": "card_declined",
+            "message": "texte"
+          },
+          "description": "Commande 1",
+          "metadata": {
+            "commande": "CMD-1"
+          },
+          "payment_method": {
+            "type": "oney_x3_with_fees",
+            "is_pending": false
+          }
+        }
+      ]
+    }
+  },
+  "output": {
+    "payments": [
+      {
+        "id": "pay_exemple1",
+        "object": "payment",
+        "is_live": false,
+        "amount": 3300,
+        "amount_refunded": 0,
+        "authorization": {
+          "authorized_amount": 3300,
+          "authorized_at": 1767225600,
+          "expires_at": 1767830400
+        },
+        "currency": "EUR",
+        "created_at": 1767225600,
+        "refundable_after": 1767312000,
+        "refundable_until": 1782864000,
+        "installment_plan_id": "exemple",
+        "integration": "exemple",
+        "is_paid": true,
+        "paid_at": 1767225660,
+        "is_refunded": false,
+        "is_3ds": true,
+        "save_card": false,
+        "allow_save_card": false,
+        "card": {
+          "last4": "1800",
+          "country": "FR",
+          "exp_month": 9,
+          "exp_year": 2030,
+          "brand": "Mastercard",
+          "id": "exemple"
+        },
+        "billing": {
+          "title": "mrs",
+          "first_name": "Camille",
+          "last_name": "Exemple",
+          "email": "client@exemple.test",
+          "mobile_phone_number": "+33600000000",
+          "landline_phone_number": "+33100000000",
+          "address1": "1 rue Exemple",
+          "address2": "Bâtiment A",
+          "company_name": "Atelier Exemple",
+          "postcode": "75000",
+          "city": "Villexemple",
+          "state": "Exemple",
+          "country": "FR",
+          "language": "fr",
+          "delivery_type": "BILLING"
+        },
+        "shipping": {
+          "title": "mrs",
+          "first_name": "Camille",
+          "last_name": "Exemple",
+          "email": "client@exemple.test",
+          "mobile_phone_number": "+33600000000",
+          "landline_phone_number": "+33100000000",
+          "address1": "1 rue Exemple",
+          "address2": "Bâtiment A",
+          "company_name": "Atelier Exemple",
+          "postcode": "75000",
+          "city": "Villexemple",
+          "state": "Exemple",
+          "country": "FR",
+          "language": "fr",
+          "delivery_type": "BILLING"
+        },
+        "hosted_payment": {
+          "payment_url": "https://exemple.test/paiement",
+          "return_url": "https://exemple.test/retour",
+          "cancel_url": "https://exemple.test/annulation",
+          "paid_at": 1,
+          "sent_by": "exemple"
+        },
+        "notification": {
+          "url": "https://exemple.test/alertes",
+          "response_code": 200
+        },
+        "failure": {
+          "code": "card_declined",
+          "message": "texte"
+        },
+        "description": "Commande 1",
+        "metadata": {
+          "commande": "CMD-1"
+        },
+        "payment_method": {
+          "type": "oney_x3_with_fees",
+          "is_pending": false
+        }
+      }
+    ]
+  },
+  "next": {
+    "page": 1
+  }
+}

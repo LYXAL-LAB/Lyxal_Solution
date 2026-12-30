@@ -1,0 +1,2174 @@
+{
+  "operations": [
+    {
+      "id": "bank_account_holder_verification_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Vérifier le titulaire d'un compte bancaire",
+        "en": "Create a bank account holder verification."
+      },
+      "input": {
+        "fields": {
+          "bank_account_holder_verifications": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "type": {
+                        "pipeline": [
+                          {
+                            "rule": "enum",
+                            "options": {
+                              "allowed": [
+                                "confirmation_of_payee"
+                              ],
+                              "case_sensitive": true
+                            }
+                          }
+                        ],
+                        "required": true
+                      },
+                      "reference": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "links": {
+                        "pipeline": [
+                          {
+                            "rule": "is_object"
+                          },
+                          {
+                            "rule": "object",
+                            "options": {
+                              "schema": {
+                                "fields": {
+                                  "bank_account": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "required_string",
+                                        "options": {
+                                          "min_length": 1,
+                                          "max_length": 4096
+                                        }
+                                      }
+                                    ],
+                                    "required": true
+                                  }
+                                },
+                                "unknown_keys": "reject"
+                              }
+                            }
+                          }
+                        ],
+                        "required": true
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "bank_account_holder_verifications"
+        ],
+        "headers": {
+          "gocardless-version": "2015-07-06"
+        },
+        "body": {
+          "json": {
+            "bank_account_holder_verifications": "input.bank_account_holder_verifications"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/errors/0/reason"
+      },
+      "idempotency_header": "idempotency-key"
+    },
+    {
+      "id": "bank_account_holder_verification_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire la vérification du titulaire d'un compte bancaire",
+        "en": "Get a bank account holder verification."
+      },
+      "input": {
+        "fields": {
+          "bank_account_holder_verification_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "bank_account_holder_verifications",
+          "input.bank_account_holder_verification_id"
+        ],
+        "headers": {
+          "gocardless-version": "2015-07-06"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/errors/0/reason"
+      }
+    },
+    {
+      "id": "bank_details_lookup",
+      "effect": "write",
+      "labels": {
+        "fr": "Contrôler des coordonnées bancaires",
+        "en": "Perform a bank details lookup"
+      },
+      "input": {
+        "fields": {
+          "bank_details_lookups": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "iban": {
+                        "pipeline": [
+                          {
+                            "rule": "iban"
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "account_number": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "bank_code": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "branch_code": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "country_code": {
+                        "pipeline": [
+                          {
+                            "rule": "country_code_iso2"
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "account_holder_name": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "bank_details_lookups"
+        ],
+        "headers": {
+          "gocardless-version": "2015-07-06"
+        },
+        "body": {
+          "json": {
+            "bank_details_lookups": "input.bank_details_lookups"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/errors/0/reason"
+      }
+    },
+    {
+      "id": "block_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les blocages",
+        "en": "List multiple blocks"
+      },
+      "input": {
+        "fields": {
+          "after": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 500
+                }
+              }
+            ]
+          },
+          "created_at_gt": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              }
+            ]
+          },
+          "created_at_lt": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              }
+            ]
+          },
+          "created_at_gte": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              }
+            ]
+          },
+          "created_at_lte": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              }
+            ]
+          },
+          "block_type": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "email",
+                    "email_domain",
+                    "bank_account",
+                    "bank_name"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "reason_type": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "identity_fraud",
+                    "no_intent_to_pay",
+                    "unfair_chargeback",
+                    "other"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "blocks"
+        ],
+        "query": {
+          "after": "input.after",
+          "limit": "input.limit",
+          "created_at[gt]": "input.created_at_gt",
+          "created_at[lt]": "input.created_at_lt",
+          "created_at[gte]": "input.created_at_gte",
+          "created_at[lte]": "input.created_at_lte",
+          "block_type": "input.block_type",
+          "reason_type": "input.reason_type"
+        },
+        "headers": {
+          "gocardless-version": "2015-07-06"
+        }
+      },
+      "pagination": {
+        "style": "cursor_param",
+        "param": "after",
+        "next": "/meta/cursors/after",
+        "stop_on_empty": true
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/blocks",
+        "key": "blocks"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/errors/0/reason"
+      }
+    },
+    {
+      "id": "block_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Bloquer un client, une adresse ou un compte",
+        "en": "Create a block"
+      },
+      "input": {
+        "fields": {
+          "blocks": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "block_type": {
+                        "pipeline": [
+                          {
+                            "rule": "enum",
+                            "options": {
+                              "allowed": [
+                                "email",
+                                "email_domain",
+                                "bank_account",
+                                "bank_name"
+                              ],
+                              "case_sensitive": true
+                            }
+                          }
+                        ]
+                      },
+                      "reason_type": {
+                        "pipeline": [
+                          {
+                            "rule": "enum",
+                            "options": {
+                              "allowed": [
+                                "identity_fraud",
+                                "no_intent_to_pay",
+                                "unfair_chargeback",
+                                "other"
+                              ],
+                              "case_sensitive": true
+                            }
+                          }
+                        ]
+                      },
+                      "reason_description": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "resource_reference": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ]
+                      },
+                      "active": {
+                        "pipeline": [
+                          {
+                            "rule": "boolean"
+                          }
+                        ],
+                        "nullable": true
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "blocks"
+        ],
+        "headers": {
+          "gocardless-version": "2015-07-06"
+        },
+        "body": {
+          "json": {
+            "blocks": "input.blocks"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/errors/0/reason"
+      },
+      "idempotency_header": "idempotency-key"
+    },
+    {
+      "id": "block_create_by_reference",
+      "effect": "write",
+      "labels": {
+        "fr": "Bloquer d'après un client ou un mandat",
+        "en": "Create blocks by reference"
+      },
+      "input": {
+        "fields": {
+          "blocks": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "reference_type": {
+                        "pipeline": [
+                          {
+                            "rule": "enum",
+                            "options": {
+                              "allowed": [
+                                "customer",
+                                "mandate"
+                              ],
+                              "case_sensitive": true
+                            }
+                          }
+                        ]
+                      },
+                      "reference_value": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ]
+                      },
+                      "reason_type": {
+                        "pipeline": [
+                          {
+                            "rule": "enum",
+                            "options": {
+                              "allowed": [
+                                "identity_fraud",
+                                "no_intent_to_pay",
+                                "unfair_chargeback",
+                                "other"
+                              ],
+                              "case_sensitive": true
+                            }
+                          }
+                        ]
+                      },
+                      "reason_description": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "active": {
+                        "pipeline": [
+                          {
+                            "rule": "boolean"
+                          }
+                        ],
+                        "nullable": true
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "blocks",
+          "block_by_ref"
+        ],
+        "headers": {
+          "gocardless-version": "2015-07-06"
+        },
+        "body": {
+          "json": {
+            "blocks": "input.blocks"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/errors/0/reason"
+      }
+    },
+    {
+      "id": "block_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire un blocage",
+        "en": "Get a single block"
+      },
+      "input": {
+        "fields": {
+          "block_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "blocks",
+          "input.block_id"
+        ],
+        "headers": {
+          "gocardless-version": "2015-07-06"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/errors/0/reason"
+      }
+    },
+    {
+      "id": "block_disable",
+      "effect": "write",
+      "labels": {
+        "fr": "Désactiver un blocage",
+        "en": "Disable a block"
+      },
+      "input": {
+        "fields": {
+          "block_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "blocks",
+          "input.block_id",
+          "actions",
+          "disable"
+        ],
+        "headers": {
+          "gocardless-version": "2015-07-06"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/errors/0/reason"
+      }
+    },
+    {
+      "id": "block_enable",
+      "effect": "write",
+      "labels": {
+        "fr": "Réactiver un blocage",
+        "en": "Enable a block"
+      },
+      "input": {
+        "fields": {
+          "block_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "blocks",
+          "input.block_id",
+          "actions",
+          "enable"
+        ],
+        "headers": {
+          "gocardless-version": "2015-07-06"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/errors/0/reason"
+      }
+    },
+    {
+      "id": "customer_bank_account_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les comptes bancaires des clients",
+        "en": "List customer bank accounts"
+      },
+      "input": {
+        "fields": {
+          "after": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 500
+                }
+              }
+            ]
+          },
+          "created_at_gt": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              }
+            ]
+          },
+          "created_at_lt": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              }
+            ]
+          },
+          "created_at_gte": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              }
+            ]
+          },
+          "created_at_lte": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              }
+            ]
+          },
+          "customer": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "enabled": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "customer_bank_accounts"
+        ],
+        "query": {
+          "after": "input.after",
+          "limit": "input.limit",
+          "created_at[gt]": "input.created_at_gt",
+          "created_at[lt]": "input.created_at_lt",
+          "created_at[gte]": "input.created_at_gte",
+          "created_at[lte]": "input.created_at_lte",
+          "customer": "input.customer",
+          "enabled": "input.enabled"
+        },
+        "headers": {
+          "gocardless-version": "2015-07-06"
+        }
+      },
+      "pagination": {
+        "style": "cursor_param",
+        "param": "after",
+        "next": "/meta/cursors/after",
+        "stop_on_empty": true
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/customer_bank_accounts",
+        "key": "customer_bank_accounts",
+        "redact": [
+          "bank_account_token"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/errors/0/reason"
+      }
+    },
+    {
+      "id": "customer_bank_account_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Ajouter un compte bancaire à un client",
+        "en": "Create a customer bank account"
+      },
+      "input": {
+        "fields": {
+          "customer_bank_accounts": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "account_number": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "bank_code": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "branch_code": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "iban": {
+                        "pipeline": [
+                          {
+                            "rule": "iban"
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "country_code": {
+                        "pipeline": [
+                          {
+                            "rule": "country_code_iso2"
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "currency": {
+                        "pipeline": [
+                          {
+                            "rule": "currency_code"
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "account_holder_name": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ]
+                      },
+                      "account_type": {
+                        "pipeline": [
+                          {
+                            "rule": "enum",
+                            "options": {
+                              "allowed": [
+                                "savings",
+                                "checking"
+                              ],
+                              "case_sensitive": true
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "metadata": {
+                        "pipeline": [
+                          {
+                            "rule": "is_object"
+                          },
+                          {
+                            "rule": "max_serialized_length",
+                            "options": {
+                              "max_length": 65536
+                            }
+                          }
+                        ]
+                      },
+                      "links": {
+                        "pipeline": [
+                          {
+                            "rule": "is_object"
+                          },
+                          {
+                            "rule": "object",
+                            "options": {
+                              "schema": {
+                                "fields": {
+                                  "customer": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "required_string",
+                                        "options": {
+                                          "min_length": 1,
+                                          "max_length": 4096
+                                        }
+                                      }
+                                    ],
+                                    "required": true
+                                  },
+                                  "customer_bank_account_token": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "required_string",
+                                        "options": {
+                                          "min_length": 1,
+                                          "max_length": 4096
+                                        }
+                                      }
+                                    ]
+                                  }
+                                },
+                                "unknown_keys": "reject"
+                              }
+                            }
+                          }
+                        ],
+                        "required": true
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "customer_bank_accounts"
+        ],
+        "headers": {
+          "gocardless-version": "2015-07-06"
+        },
+        "body": {
+          "json": {
+            "customer_bank_accounts": "input.customer_bank_accounts"
+          }
+        }
+      },
+      "output": {
+        "redact": [
+          "bank_account_token"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/errors/0/reason"
+      },
+      "idempotency_header": "idempotency-key"
+    },
+    {
+      "id": "customer_bank_account_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire un compte bancaire d'un client",
+        "en": "Get a single customer bank account"
+      },
+      "input": {
+        "fields": {
+          "customer_bank_account_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "customer_bank_accounts",
+          "input.customer_bank_account_id"
+        ],
+        "headers": {
+          "gocardless-version": "2015-07-06"
+        }
+      },
+      "output": {
+        "redact": [
+          "bank_account_token"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/errors/0/reason"
+      }
+    },
+    {
+      "id": "customer_bank_account_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier un compte bancaire d'un client",
+        "en": "Update a customer bank account"
+      },
+      "input": {
+        "fields": {
+          "customer_bank_account_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "customer_bank_accounts": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "metadata": {
+                        "pipeline": [
+                          {
+                            "rule": "is_object"
+                          },
+                          {
+                            "rule": "max_serialized_length",
+                            "options": {
+                              "max_length": 65536
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PUT",
+        "path": [
+          "customer_bank_accounts",
+          "input.customer_bank_account_id"
+        ],
+        "headers": {
+          "gocardless-version": "2015-07-06"
+        },
+        "body": {
+          "json": {
+            "customer_bank_accounts": "input.customer_bank_accounts"
+          }
+        }
+      },
+      "output": {
+        "redact": [
+          "bank_account_token"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/errors/0/reason"
+      }
+    },
+    {
+      "id": "customer_bank_account_disable",
+      "effect": "write",
+      "labels": {
+        "fr": "Désactiver un compte bancaire d'un client",
+        "en": "Disable a customer bank account"
+      },
+      "input": {
+        "fields": {
+          "customer_bank_account_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "customer_bank_accounts",
+          "input.customer_bank_account_id",
+          "actions",
+          "disable"
+        ],
+        "headers": {
+          "gocardless-version": "2015-07-06"
+        }
+      },
+      "output": {
+        "redact": [
+          "bank_account_token"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/errors/0/reason"
+      }
+    },
+    {
+      "id": "customer_notification_handle",
+      "effect": "write",
+      "labels": {
+        "fr": "Marquer un avis au client comme déjà envoyé",
+        "en": "Handle a notification"
+      },
+      "input": {
+        "fields": {
+          "customer_notification_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "customer_notifications": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "max_serialized_length",
+                "options": {
+                  "max_length": 65536
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "customer_notifications",
+          "input.customer_notification_id",
+          "actions",
+          "handle"
+        ],
+        "headers": {
+          "gocardless-version": "2015-07-06"
+        },
+        "body": {
+          "json": {
+            "customer_notifications": "input.customer_notifications"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/errors/0/reason"
+      }
+    },
+    {
+      "id": "customer_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les clients",
+        "en": "List customers"
+      },
+      "input": {
+        "fields": {
+          "after": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 500
+                }
+              }
+            ]
+          },
+          "created_at_gt": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              }
+            ]
+          },
+          "created_at_lt": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              }
+            ]
+          },
+          "created_at_gte": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              }
+            ]
+          },
+          "created_at_lte": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              }
+            ]
+          },
+          "sort_field": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "name",
+                    "company_name",
+                    "created_at"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "sort_direction": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "asc",
+                    "desc"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "currency": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "AUD",
+                    "CAD",
+                    "DKK",
+                    "EUR",
+                    "GBP",
+                    "NZD",
+                    "SEK",
+                    "USD"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "action_required": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "true",
+                    "false"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "customers"
+        ],
+        "query": {
+          "after": "input.after",
+          "limit": "input.limit",
+          "created_at[gt]": "input.created_at_gt",
+          "created_at[lt]": "input.created_at_lt",
+          "created_at[gte]": "input.created_at_gte",
+          "created_at[lte]": "input.created_at_lte",
+          "sort_field": "input.sort_field",
+          "sort_direction": "input.sort_direction",
+          "currency": "input.currency",
+          "action_required": "input.action_required"
+        },
+        "headers": {
+          "gocardless-version": "2015-07-06"
+        }
+      },
+      "pagination": {
+        "style": "cursor_param",
+        "param": "after",
+        "next": "/meta/cursors/after",
+        "stop_on_empty": true
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/customers",
+        "key": "customers"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/errors/0/reason"
+      }
+    },
+    {
+      "id": "customer_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Créer un client",
+        "en": "Create a customer"
+      },
+      "input": {
+        "fields": {
+          "customers": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "email": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 255
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "given_name": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 255
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "family_name": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 255
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "company_name": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 255
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "address_line1": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 255
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "address_line2": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 255
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "address_line3": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 255
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "city": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 255
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "region": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 255
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "postal_code": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 20
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "country_code": {
+                        "pipeline": [
+                          {
+                            "rule": "country_code_iso2"
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "language": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 2
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "phone_number": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 30
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "swedish_identity_number": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 12
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "danish_identity_number": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 10
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "metadata": {
+                        "pipeline": [
+                          {
+                            "rule": "is_object"
+                          },
+                          {
+                            "rule": "max_serialized_length",
+                            "options": {
+                              "max_length": 65536
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "customers"
+        ],
+        "headers": {
+          "gocardless-version": "2015-07-06"
+        },
+        "body": {
+          "json": {
+            "customers": "input.customers"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/errors/0/reason"
+      },
+      "idempotency_header": "idempotency-key"
+    },
+    {
+      "id": "customer_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire un client",
+        "en": "Get a single customer"
+      },
+      "input": {
+        "fields": {
+          "customer_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "customers",
+          "input.customer_id"
+        ],
+        "headers": {
+          "gocardless-version": "2015-07-06"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/errors/0/reason"
+      }
+    },
+    {
+      "id": "customer_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier un client",
+        "en": "Update a customer"
+      },
+      "input": {
+        "fields": {
+          "customer_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "customers": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "email": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 255
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "given_name": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 255
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "family_name": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 255
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "company_name": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 255
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "address_line1": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 255
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "address_line2": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 255
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "address_line3": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 255
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "city": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 255
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "region": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 255
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "postal_code": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 20
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "country_code": {
+                        "pipeline": [
+                          {
+                            "rule": "country_code_iso2"
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "language": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 2
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "phone_number": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 30
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "swedish_identity_number": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 12
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "danish_identity_number": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 10
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "metadata": {
+                        "pipeline": [
+                          {
+                            "rule": "is_object"
+                          },
+                          {
+                            "rule": "max_serialized_length",
+                            "options": {
+                              "max_length": 65536
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PUT",
+        "path": [
+          "customers",
+          "input.customer_id"
+        ],
+        "headers": {
+          "gocardless-version": "2015-07-06"
+        },
+        "body": {
+          "json": {
+            "customers": "input.customers"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/errors/0/reason"
+      }
+    },
+    {
+      "id": "customer_delete",
+      "effect": "write",
+      "labels": {
+        "fr": "Supprimer un client",
+        "en": "Remove a customer"
+      },
+      "input": {
+        "fields": {
+          "customer_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "body": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "max_serialized_length",
+                "options": {
+                  "max_length": 65536
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "customers",
+          "input.customer_id"
+        ],
+        "headers": {
+          "gocardless-version": "2015-07-06"
+        },
+        "body": {
+          "json": "input.body"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/errors/0/reason"
+      }
+    },
+    {
+      "id": "customer_date_of_birth_submit",
+      "effect": "write",
+      "labels": {
+        "fr": "Enregistrer la date de naissance d'un client",
+        "en": "Submit date of birth"
+      },
+      "input": {
+        "fields": {
+          "customer_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "customers": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "date_of_birth": {
+                        "pipeline": [
+                          {
+                            "rule": "date_string"
+                          }
+                        ],
+                        "required": true
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "customers",
+          "input.customer_id",
+          "date_of_birth"
+        ],
+        "headers": {
+          "gocardless-version": "2015-07-06"
+        },
+        "body": {
+          "json": {
+            "customers": "input.customers"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/errors/0/reason"
+      }
+    },
+    {
+      "id": "transferred_mandate_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire les nouvelles coordonnées bancaires d'un mandat transféré",
+        "en": "Get updated customer bank details"
+      },
+      "input": {
+        "fields": {
+          "mandate_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "transferred_mandates",
+          "input.mandate_id"
+        ],
+        "headers": {
+          "gocardless-version": "2015-07-06"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/errors/0/reason"
+      }
+    }
+  ]
+}

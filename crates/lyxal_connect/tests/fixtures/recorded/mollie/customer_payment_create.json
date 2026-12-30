@@ -1,0 +1,147 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "customer_id": "cst_5B8cwPMGnU",
+    "description": "Chess Board",
+    "amount": {
+      "currency": "EUR",
+      "value": "10.00"
+    },
+    "redirect_url": "https://example.org/redirect",
+    "cancel_url": "https://example.org/cancel",
+    "webhook_url": "https://example.org/webhooks",
+    "locale": "en_US",
+    "issuer": "ideal_INGBNL2A",
+    "restrict_payment_methods_to_country": "NL",
+    "capture_mode": "manual",
+    "capture_delay": "8 hours",
+    "sequence_type": "oneoff",
+    "profile_id": "pfl_5B8cwPMGnU",
+    "due_date": "2025-12-08",
+    "store_credentials": true,
+    "testmode": false,
+    "consumer_date_of_birth": "2000-01-01",
+    "session_id": "...",
+    "digital_goods": true,
+    "customer_reference": "1234567890",
+    "terminal_id": "term_1234567890"
+  },
+  "request": {
+    "method": "POST",
+    "path": "/v2/customers/cst_5B8cwPMGnU/payments",
+    "query": {},
+    "body_json": {
+      "description": "Chess Board",
+      "amount": {
+        "currency": "EUR",
+        "value": "10.00"
+      },
+      "redirectUrl": "https://example.org/redirect",
+      "cancelUrl": "https://example.org/cancel",
+      "webhookUrl": "https://example.org/webhooks",
+      "locale": "en_US",
+      "issuer": "ideal_INGBNL2A",
+      "restrictPaymentMethodsToCountry": "NL",
+      "captureMode": "manual",
+      "captureDelay": "8 hours",
+      "sequenceType": "oneoff",
+      "profileId": "pfl_5B8cwPMGnU",
+      "dueDate": "2025-12-08",
+      "storeCredentials": true,
+      "testmode": false,
+      "consumerDateOfBirth": "2000-01-01",
+      "sessionId": "...",
+      "digitalGoods": true,
+      "customerReference": "1234567890",
+      "terminalId": "term_1234567890"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/json"
+    },
+    "headers_present": [
+      "idempotency-key"
+    ]
+  },
+  "response": {
+    "status": 201,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "resource": "payment",
+      "id": "tr_5B8cwPMGnU6qLbRvo7qEZo",
+      "mode": "live",
+      "amount": {
+        "value": "10.00",
+        "currency": "EUR"
+      },
+      "description": "Order #12345",
+      "sequenceType": "oneoff",
+      "redirectUrl": "https://webshop.example.org/order/12345/",
+      "webhookUrl": "https://webshop.example.org/payments/webhook/",
+      "metadata": "{\"order_id\":12345}",
+      "profileId": "pfl_QkEhN94Ba",
+      "status": "open",
+      "isCancelable": false,
+      "createdAt": "2024-03-20T09:13:37+00:00",
+      "expiresAt": "2024-03-20T09:28:37+00:00",
+      "_links": {
+        "self": {
+          "href": "...",
+          "type": "application/hal+json"
+        },
+        "checkout": {
+          "href": "https://www.mollie.com/checkout/select-method/7UhSN1zuXS",
+          "type": "text/html"
+        },
+        "dashboard": {
+          "href": "https://www.mollie.com/dashboard/org_12345678/payments/tr_5B8cwPMGnU6qLbRvo7qEZo",
+          "type": "text/html"
+        },
+        "documentation": {
+          "href": "...",
+          "type": "text/html"
+        }
+      }
+    }
+  },
+  "output": {
+    "resource": "payment",
+    "id": "tr_5B8cwPMGnU6qLbRvo7qEZo",
+    "mode": "live",
+    "amount": {
+      "value": "10.00",
+      "currency": "EUR"
+    },
+    "description": "Order #12345",
+    "sequenceType": "oneoff",
+    "redirectUrl": "https://webshop.example.org/order/12345/",
+    "webhookUrl": "https://webshop.example.org/payments/webhook/",
+    "metadata": "{\"order_id\":12345}",
+    "profileId": "pfl_QkEhN94Ba",
+    "status": "open",
+    "isCancelable": false,
+    "createdAt": "2024-03-20T09:13:37+00:00",
+    "expiresAt": "2024-03-20T09:28:37+00:00",
+    "_links": {
+      "self": {
+        "href": "...",
+        "type": "application/hal+json"
+      },
+      "checkout": {
+        "href": "https://www.mollie.com/checkout/select-method/7UhSN1zuXS",
+        "type": "text/html"
+      },
+      "dashboard": {
+        "href": "https://www.mollie.com/dashboard/org_12345678/payments/tr_5B8cwPMGnU6qLbRvo7qEZo",
+        "type": "text/html"
+      },
+      "documentation": {
+        "href": "...",
+        "type": "text/html"
+      }
+    }
+  }
+}

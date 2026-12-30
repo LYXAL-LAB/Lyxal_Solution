@@ -1,0 +1,79 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "pricing_segment_id": "rpst_y27tcqhafthxeHYn5g9AH",
+    "from": "org_12345678",
+    "limit": 50
+  },
+  "request": {
+    "method": "GET",
+    "path": "/v2/connect/pricing-segments/rpst_y27tcqhafthxeHYn5g9AH/clients",
+    "query": {
+      "from": "org_12345678",
+      "limit": "50"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "count": 1,
+      "_embedded": {
+        "clients": [
+          {
+            "resource": "client",
+            "id": "org_12345678"
+          }
+        ]
+      },
+      "_links": {
+        "self": {
+          "href": "https://api.mollie.com/v2/connect/pricing-segments/rpst_y27tcqhafthxeHYn5g9AH/clients?limit=5",
+          "type": "application/hal+json"
+        },
+        "previous": null,
+        "next": {
+          "href": "https://api.mollie.com/page-2"
+        },
+        "documentation": {
+          "href": "https://docs.mollie.com/reference/list-segment-clients",
+          "type": "text/html"
+        }
+      }
+    }
+  },
+  "output": {
+    "count": 1,
+    "_embedded": {
+      "clients": [
+        {
+          "resource": "client",
+          "id": "org_12345678"
+        }
+      ]
+    },
+    "_links": {
+      "self": {
+        "href": "https://api.mollie.com/v2/connect/pricing-segments/rpst_y27tcqhafthxeHYn5g9AH/clients?limit=5",
+        "type": "application/hal+json"
+      },
+      "previous": null,
+      "next": {
+        "href": "https://api.mollie.com/page-2"
+      },
+      "documentation": {
+        "href": "https://docs.mollie.com/reference/list-segment-clients",
+        "type": "text/html"
+      }
+    }
+  },
+  "next": {
+    "url": "https://api.mollie.com/page-2"
+  }
+}

@@ -1,0 +1,2119 @@
+{
+  "operations": [
+    {
+      "id": "address_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les adresses",
+        "en": "List Addresses"
+      },
+      "input": {
+        "fields": {
+          "start": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 0
+                }
+              }
+            ]
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 100
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v2",
+          "addresses"
+        ],
+        "trailing_slash": true,
+        "query": {
+          "start": "input.start",
+          "limit": "input.limit"
+        }
+      },
+      "pagination": {
+        "style": "offset_limit",
+        "param": "start",
+        "size": "input.limit",
+        "items": "/addresses",
+        "has_more": "/range/has_more"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/addresses",
+        "key": "addresses"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "address_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Créer une adresse",
+        "en": "Create Address"
+      },
+      "input": {
+        "fields": {
+          "line1": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 50
+                }
+              }
+            ]
+          },
+          "line2": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 50
+                }
+              }
+            ]
+          },
+          "line3": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 50
+                }
+              }
+            ]
+          },
+          "zip_code": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 2,
+                  "max_length": 16
+                }
+              }
+            ],
+            "required": true
+          },
+          "city": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 50
+                }
+              }
+            ],
+            "required": true
+          },
+          "state": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 3
+                }
+              }
+            ]
+          },
+          "country": {
+            "pipeline": [
+              {
+                "rule": "country_code_iso2"
+              }
+            ],
+            "required": true
+          },
+          "metadata": {
+            "pipeline": [
+              {
+                "rule": "max_serialized_length",
+                "options": {
+                  "max_length": 65536
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "v2",
+          "addresses"
+        ],
+        "trailing_slash": true,
+        "body": {
+          "json": {
+            "line1": "input.line1",
+            "line2": "input.line2",
+            "line3": "input.line3",
+            "zip_code": "input.zip_code",
+            "city": "input.city",
+            "state": "input.state",
+            "country": "input.country",
+            "metadata": "input.metadata"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      },
+      "idempotency_header": "idempotency-key"
+    },
+    {
+      "id": "address_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire une adresse",
+        "en": "Get Address"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^addr_[a-zA-Z0-9]{24}$"
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v2",
+          "addresses",
+          "input.id"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "address_delete",
+      "effect": "write",
+      "labels": {
+        "fr": "Supprimer une adresse",
+        "en": "Delete Address"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^addr_[a-zA-Z0-9]{24}$"
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "v2",
+          "addresses",
+          "input.id"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      },
+      "idempotency_header": "idempotency-key"
+    },
+    {
+      "id": "card_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les cartes enregistrées",
+        "en": "List Cards"
+      },
+      "input": {
+        "fields": {
+          "customer": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^cust_[a-zA-Z0-9]{24}$"
+                }
+              }
+            ]
+          },
+          "start": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 0
+                }
+              }
+            ]
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 100
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v2",
+          "cards"
+        ],
+        "trailing_slash": true,
+        "query": {
+          "customer": "input.customer",
+          "start": "input.start",
+          "limit": "input.limit"
+        }
+      },
+      "pagination": {
+        "style": "offset_limit",
+        "param": "start",
+        "size": "input.limit",
+        "items": "/cards",
+        "has_more": "/range/has_more"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/cards",
+        "key": "cards"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "card_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire une carte enregistrée",
+        "en": "Get Card"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^card_[a-zA-Z0-9]{24}$"
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v2",
+          "cards",
+          "input.id"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "card_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier une carte enregistrée",
+        "en": "Update Card"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^card_[a-zA-Z0-9]{24}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "exp_month": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 12
+                }
+              }
+            ]
+          },
+          "exp_year": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 2019,
+                  "max_value": 2099
+                }
+              }
+            ]
+          },
+          "external_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 36
+                }
+              }
+            ]
+          },
+          "zip_code": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 2,
+                  "max_length": 16
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PATCH",
+        "path": [
+          "v2",
+          "cards",
+          "input.id"
+        ],
+        "body": {
+          "json": {
+            "exp_month": "input.exp_month",
+            "exp_year": "input.exp_year",
+            "external_id": "input.external_id",
+            "zip_code": "input.zip_code"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      },
+      "idempotency_header": "idempotency-key"
+    },
+    {
+      "id": "card_delete",
+      "effect": "write",
+      "labels": {
+        "fr": "Supprimer une carte enregistrée",
+        "en": "Delete Card"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^card_[a-zA-Z0-9]{24}$"
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "v2",
+          "cards",
+          "input.id"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      },
+      "idempotency_header": "idempotency-key"
+    },
+    {
+      "id": "customer_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les clients",
+        "en": "List Customers"
+      },
+      "input": {
+        "fields": {
+          "created": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              }
+            ]
+          },
+          "external_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 36
+                }
+              }
+            ]
+          },
+          "email": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 64
+                }
+              }
+            ]
+          },
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 3,
+                  "max_length": 64
+                }
+              }
+            ]
+          },
+          "country": {
+            "pipeline": [
+              {
+                "rule": "country_code_iso2"
+              }
+            ]
+          },
+          "legal_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 16
+                }
+              }
+            ]
+          },
+          "start": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 0
+                }
+              }
+            ]
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 100
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v2",
+          "customers"
+        ],
+        "trailing_slash": true,
+        "query": {
+          "created": "input.created",
+          "external_id": "input.external_id",
+          "email": "input.email",
+          "name": "input.name",
+          "country": "input.country",
+          "legal_id": "input.legal_id",
+          "start": "input.start",
+          "limit": "input.limit"
+        }
+      },
+      "pagination": {
+        "style": "offset_limit",
+        "param": "start",
+        "size": "input.limit",
+        "items": "/customers",
+        "has_more": "/range/has_more"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/customers",
+        "key": "customers"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "customer_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Créer un client",
+        "en": "Create Customer"
+      },
+      "input": {
+        "fields": {
+          "email": {
+            "pipeline": [
+              {
+                "rule": "email",
+                "options": {
+                  "max_length": 254
+                }
+              }
+            ]
+          },
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 3,
+                  "max_length": 64
+                }
+              }
+            ]
+          },
+          "mobile": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 16
+                }
+              }
+            ]
+          },
+          "date_birth": {
+            "pipeline": [
+              {
+                "rule": "date_string"
+              }
+            ]
+          },
+          "legal_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 16
+                }
+              }
+            ]
+          },
+          "country": {
+            "pipeline": [
+              {
+                "rule": "country_code_iso2"
+              }
+            ]
+          },
+          "external_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 36
+                }
+              }
+            ]
+          },
+          "billing_address": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^addr_[a-zA-Z0-9]{24}$"
+                }
+              }
+            ]
+          },
+          "shipping_address": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^addr_[a-zA-Z0-9]{24}$"
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "v2",
+          "customers"
+        ],
+        "trailing_slash": true,
+        "body": {
+          "json": {
+            "email": "input.email",
+            "name": "input.name",
+            "mobile": "input.mobile",
+            "date_birth": "input.date_birth",
+            "legal_id": "input.legal_id",
+            "country": "input.country",
+            "external_id": "input.external_id",
+            "billing_address": "input.billing_address",
+            "shipping_address": "input.shipping_address"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      },
+      "idempotency_header": "idempotency-key"
+    },
+    {
+      "id": "customer_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire un client",
+        "en": "Get Customer"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^cust_[a-zA-Z0-9]{24}$"
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v2",
+          "customers",
+          "input.id"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "customer_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier un client",
+        "en": "Update Customer"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^cust_[a-zA-Z0-9]{24}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "email": {
+            "pipeline": [
+              {
+                "rule": "email",
+                "options": {
+                  "max_length": 254
+                }
+              }
+            ]
+          },
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 3,
+                  "max_length": 64
+                }
+              }
+            ]
+          },
+          "mobile": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 16
+                }
+              }
+            ]
+          },
+          "date_birth": {
+            "pipeline": [
+              {
+                "rule": "date_string"
+              }
+            ]
+          },
+          "legal_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 16
+                }
+              }
+            ]
+          },
+          "country": {
+            "pipeline": [
+              {
+                "rule": "country_code_iso2"
+              }
+            ]
+          },
+          "external_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 36
+                }
+              }
+            ]
+          },
+          "billing_address": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^addr_[a-zA-Z0-9]{24}$"
+                }
+              }
+            ]
+          },
+          "shipping_address": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^addr_[a-zA-Z0-9]{24}$"
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PATCH",
+        "path": [
+          "v2",
+          "customers",
+          "input.id"
+        ],
+        "body": {
+          "json": {
+            "email": "input.email",
+            "name": "input.name",
+            "mobile": "input.mobile",
+            "date_birth": "input.date_birth",
+            "legal_id": "input.legal_id",
+            "country": "input.country",
+            "external_id": "input.external_id",
+            "billing_address": "input.billing_address",
+            "shipping_address": "input.shipping_address"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      },
+      "idempotency_header": "idempotency-key"
+    },
+    {
+      "id": "customer_delete",
+      "effect": "write",
+      "labels": {
+        "fr": "Supprimer un client",
+        "en": "Customer Delete"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^cust_[a-zA-Z0-9]{24}$"
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "v2",
+          "customers",
+          "input.id"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      },
+      "idempotency_header": "idempotency-key"
+    },
+    {
+      "id": "customer_payment_intent_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les intentions de paiement d'un client",
+        "en": "Customer Payment Intents"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^cust_[a-zA-Z0-9]{24}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "start": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 0
+                }
+              }
+            ]
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 100
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v2",
+          "customers",
+          "input.id",
+          "payment_intents"
+        ],
+        "query": {
+          "start": "input.start",
+          "limit": "input.limit"
+        }
+      },
+      "pagination": {
+        "style": "offset_limit",
+        "param": "start",
+        "size": "input.limit",
+        "items": "/payment_intents",
+        "has_more": "/range/has_more"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/payment_intents",
+        "key": "payment_intents"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "customer_subscription_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les abonnements d'un client",
+        "en": "Customer Subscriptions"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^cust_[a-zA-Z0-9]{24}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "start": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 0
+                }
+              }
+            ]
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 100
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v2",
+          "customers",
+          "input.id",
+          "subscriptions"
+        ],
+        "query": {
+          "start": "input.start",
+          "limit": "input.limit"
+        }
+      },
+      "pagination": {
+        "style": "offset_limit",
+        "param": "start",
+        "size": "input.limit",
+        "items": "/subscriptions",
+        "has_more": "/range/has_more"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/subscriptions",
+        "key": "subscriptions"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "mandate_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les mandats de prélèvement",
+        "en": "List Mandates"
+      },
+      "input": {
+        "fields": {
+          "customer": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^cust_[a-zA-Z0-9]{24}$"
+                }
+              }
+            ]
+          },
+          "sepa": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^sepa_[a-zA-Z0-9]{24}$"
+                }
+              }
+            ]
+          },
+          "rum": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 24
+                }
+              }
+            ]
+          },
+          "start": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 0
+                }
+              }
+            ]
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 100
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v2",
+          "mandates"
+        ],
+        "trailing_slash": true,
+        "query": {
+          "customer": "input.customer",
+          "sepa": "input.sepa",
+          "rum": "input.rum",
+          "start": "input.start",
+          "limit": "input.limit"
+        }
+      },
+      "pagination": {
+        "style": "offset_limit",
+        "param": "start",
+        "size": "input.limit",
+        "items": "/mandates",
+        "has_more": "/range/has_more"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/mandates",
+        "key": "mandates",
+        "redact": [
+          "upload_url"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "mandate_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Créer un mandat de prélèvement",
+        "en": "Create Mandate"
+      },
+      "input": {
+        "fields": {
+          "sepa": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^sepa_[a-zA-Z0-9]{24}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "rum": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 24
+                }
+              }
+            ]
+          },
+          "signed_at": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "v2",
+          "mandates"
+        ],
+        "trailing_slash": true,
+        "body": {
+          "json": {
+            "sepa": "input.sepa",
+            "rum": "input.rum",
+            "signed_at": "input.signed_at"
+          }
+        }
+      },
+      "output": {
+        "redact": [
+          "upload_url"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      },
+      "idempotency_header": "idempotency-key"
+    },
+    {
+      "id": "mandate_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire un mandat de prélèvement",
+        "en": "Get Mandate"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^mndt_[a-zA-Z0-9]{24}$"
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v2",
+          "mandates",
+          "input.id"
+        ]
+      },
+      "output": {
+        "redact": [
+          "upload_url"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "mandate_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier un mandat de prélèvement",
+        "en": "Update Mandate"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^mndt_[a-zA-Z0-9]{24}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "rum": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 24
+                }
+              }
+            ]
+          },
+          "signed_at": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PATCH",
+        "path": [
+          "v2",
+          "mandates",
+          "input.id"
+        ],
+        "body": {
+          "json": {
+            "rum": "input.rum",
+            "signed_at": "input.signed_at"
+          }
+        }
+      },
+      "output": {
+        "redact": [
+          "upload_url"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      },
+      "idempotency_header": "idempotency-key"
+    },
+    {
+      "id": "mandate_delete",
+      "effect": "write",
+      "labels": {
+        "fr": "Supprimer un mandat de prélèvement",
+        "en": "Delete Mandate"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^mndt_[a-zA-Z0-9]{24}$"
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "v2",
+          "mandates",
+          "input.id"
+        ]
+      },
+      "output": {
+        "redact": [
+          "upload_url"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      },
+      "idempotency_header": "idempotency-key"
+    },
+    {
+      "id": "mandate_pdf_download",
+      "effect": "read",
+      "labels": {
+        "fr": "Télécharger le document d'un mandat",
+        "en": "Get Mandate Pdf"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^mndt_[a-zA-Z0-9]{24}$"
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v2",
+          "mandates",
+          {
+            "join": [
+              "input.id",
+              ".pdf"
+            ]
+          }
+        ]
+      },
+      "output": {
+        "format": "any"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "sepa_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les comptes bancaires SEPA",
+        "en": "List Sepa"
+      },
+      "input": {
+        "fields": {
+          "start": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 0
+                }
+              }
+            ]
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 100
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v2",
+          "sepa"
+        ],
+        "trailing_slash": true,
+        "query": {
+          "start": "input.start",
+          "limit": "input.limit"
+        }
+      },
+      "pagination": {
+        "style": "offset_limit",
+        "param": "start",
+        "size": "input.limit",
+        "items": "/sepa",
+        "has_more": "/range/has_more"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/sepa",
+        "key": "sepa"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "sepa_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Enregistrer un compte bancaire SEPA",
+        "en": "Create Sepa"
+      },
+      "input": {
+        "fields": {
+          "bic": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "mandate": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 35
+                }
+              }
+            ]
+          },
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 3,
+                  "max_length": 64
+                }
+              }
+            ],
+            "required": true
+          },
+          "date_mandate": {
+            "pipeline": [
+              {
+                "rule": "date_string"
+              }
+            ]
+          },
+          "iban": {
+            "pipeline": [
+              {
+                "rule": "iban"
+              }
+            ],
+            "required": true
+          },
+          "body_bic": {
+            "pipeline": [
+              {
+                "rule": "bic"
+              }
+            ]
+          },
+          "customer": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^cust_[a-zA-Z0-9]{24}$"
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "v2",
+          "sepa"
+        ],
+        "trailing_slash": true,
+        "query": {
+          "bic": "input.bic"
+        },
+        "body": {
+          "json": {
+            "mandate": "input.mandate",
+            "name": "input.name",
+            "date_mandate": "input.date_mandate",
+            "iban": "input.iban",
+            "bic": "input.body_bic",
+            "customer": "input.customer"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      },
+      "idempotency_header": "idempotency-key"
+    },
+    {
+      "id": "sepa_check_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Vérifier le titulaire d'un IBAN",
+        "en": "Create Sepa Check"
+      },
+      "input": {
+        "fields": {
+          "person": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "first_name": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "required": true
+                      },
+                      "last_name": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "required": true
+                      },
+                      "date_birth": {
+                        "pipeline": [
+                          {
+                            "rule": "date_string"
+                          }
+                        ],
+                        "required": true
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ]
+          },
+          "company": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "country_code": {
+                        "pipeline": [
+                          {
+                            "rule": "enum",
+                            "options": {
+                              "allowed": [
+                                "FR",
+                                "IT"
+                              ],
+                              "case_sensitive": true
+                            }
+                          }
+                        ]
+                      },
+                      "identifier": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "required": true
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ]
+          },
+          "iban": {
+            "pipeline": [
+              {
+                "rule": "iban"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "v2",
+          "sepa",
+          "check"
+        ],
+        "trailing_slash": true,
+        "body": {
+          "json": {
+            "person": "input.person",
+            "company": "input.company",
+            "iban": "input.iban"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      },
+      "idempotency_header": "idempotency-key"
+    },
+    {
+      "id": "sepa_check_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire la vérification d'un IBAN",
+        "en": "Get Sepa Check"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^chck_[a-zA-Z0-9]{24}$"
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v2",
+          "sepa",
+          "check",
+          "input.id"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "sepa_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire un compte bancaire SEPA",
+        "en": "Get Sepa"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^sepa_[a-zA-Z0-9]{24}$"
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v2",
+          "sepa",
+          "input.id"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "sepa_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier un compte bancaire SEPA",
+        "en": "Update Sepa"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^sepa_[a-zA-Z0-9]{24}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "mandate": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 35
+                }
+              }
+            ]
+          },
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 3,
+                  "max_length": 64
+                }
+              }
+            ]
+          },
+          "date_mandate": {
+            "pipeline": [
+              {
+                "rule": "date_string"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PATCH",
+        "path": [
+          "v2",
+          "sepa",
+          "input.id"
+        ],
+        "body": {
+          "json": {
+            "mandate": "input.mandate",
+            "name": "input.name",
+            "date_mandate": "input.date_mandate"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      },
+      "idempotency_header": "idempotency-key"
+    },
+    {
+      "id": "sepa_delete",
+      "effect": "write",
+      "labels": {
+        "fr": "Supprimer un compte bancaire SEPA",
+        "en": "Delete Sepa"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^sepa_[a-zA-Z0-9]{24}$"
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "v2",
+          "sepa",
+          "input.id"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      },
+      "idempotency_header": "idempotency-key"
+    }
+  ]
+}

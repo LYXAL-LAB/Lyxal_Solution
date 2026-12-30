@@ -3228,6 +3228,23 @@ class LotC9A(unittest.TestCase):
         self.assertEqual(steps[0]["rule"], "array")
         self.assertEqual(steps[2]["options"]["pipeline"], [{"rule": "allowed_types", "options": {"allowed_types": ["object", "string"]}}])
 
+    def test_typed_texts_reads_the_typed_form_only(self):
+        """[inputs] typed_texts (GoCardless, lot P3) : montant en entier, ou le même en texte."""
+        spec = copy.deepcopy(MINIMAL)
+        properties = spec["paths"]["/v1/widgets"]["post"]["requestBody"]["content"]["application/json"]["schema"]["properties"]
+        properties["amount"] = {"oneOf": [{"type": "string"}, {"type": "integer"}], "example": "1000"}
+        properties["live"] = {"anyOf": [{"type": "string", "enum": ["true", "false"]}, {"type": "boolean"}]}
+        properties["kind"] = {"oneOf": [{"type": "string", "enum": ["auto"]}, {"type": "integer"}]}
+        properties["states"] = {"oneOf": [{"type": "array"}, {"type": "string"}]}
+        _, operations, _ = self.generated(spec, SETTINGS)
+        self.assertEqual(operations["widget_create"]["input"]["fields"]["amount"]["pipeline"][0]["rule"], "allowed_types")
+        _, operations, _ = self.generated(spec, SETTINGS.replace("[test]", "[inputs]\ntyped_texts = true\n\n[test]"))
+        fields = operations["widget_create"]["input"]["fields"]
+        self.assertEqual([fields[name]["pipeline"][0]["rule"] for name in ("amount", "live", "kind", "states")],
+                         ["integer", "boolean", "allowed_types", "required_string"])
+        with self.assertRaises(AssertionError):
+            self.generated(spec, SETTINGS.replace("[test]", "[inputs]\ntyped_texts = 1\n\n[test]"))
+
     def test_merge_alternatives_all_reads_untyped_constraints(self):
         """Formes sans type qui n'exigent ou ne décrivent que des propriétés de l'objet (Intercom)."""
         spec = copy.deepcopy(MINIMAL)
@@ -3416,6 +3433,32 @@ required = true
                            ("start = [", "inconnu = [")):
             self.assertIn(old, extra)
             self.assertIn("jamais rencontrés", self.refused(spec, self.with_settings(extra.replace(old, stale))))
+
+    def test_an_omitted_required_property_may_be_redeclared(self):
+        """Propriété exigée retirée puis redécrite : exigence gardée ; sans remplaçante, refus (lot P3)."""
+        body = {"type": "object", "required": ["source"], "properties": {"source": {"type": "string"}, "note": {"type": "string"}}}
+        spec = self.with_body({"application/json": {"schema": body}})
+        omitted = '[inputs.body_omitted]\n"POST /v1/widgets" = ["source"]\n'
+        added = '\n[inputs.added."POST /v1/widgets"]\nsource = { type = "string", required = true, pattern = "^carte:[a-z]+$" }\n'
+        _, operations, _ = self.generated(spec, self.with_settings(omitted + added))
+        source = operations["widget_create"]["input"]["fields"]["source"]
+        self.assertTrue(source["required"])
+        self.assertIn("^carte:[a-z]+$", str(source["pipeline"]))
+        self.assertIn("propriétés exigées par la spécification", self.refused(spec, self.with_settings(omitted)))
+
+    def test_openapi_3_2_is_read_and_its_unread_forms_are_refused(self):
+        """OpenAPI 3.2 lue comme 3.1 ; une forme nouvelle que le générateur ne lit pas l'arrête (lot P3)."""
+        spec = copy.deepcopy(MINIMAL)
+        _, expected, _ = self.generated(spec)
+        spec["openapi"] = "3.2.0"
+        _, operations, _ = self.generated(spec)
+        self.assertEqual(sorted(operations), sorted(expected))
+        extra = copy.deepcopy(spec)
+        extra["paths"]["/v1/widgets"]["query"] = {"responses": {}}
+        self.assertIn("forme OpenAPI 3.2 non lue : query", self.refused(extra, self.with_settings("")))
+        extra = copy.deepcopy(spec)
+        extra["paths"]["/v1/widgets"]["get"]["parameters"].append({"name": "q", "in": "querystring"})
+        self.assertIn("querystring", self.refused(extra, self.with_settings("")))
 
     def test_a_base_type_without_fields_stays_open(self):
         """Objet réduit à « @odata.type » (type abstrait de Graph) : types dérivés admis."""

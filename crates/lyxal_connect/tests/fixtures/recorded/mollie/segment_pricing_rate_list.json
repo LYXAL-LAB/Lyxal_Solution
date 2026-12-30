@@ -1,0 +1,123 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "pricing_segment_id": "rpst_y27tcqhafthxeHYn5g9AH",
+    "from": "rpr_A3DsqetQiPs3DeYlteqpN",
+    "limit": 50
+  },
+  "request": {
+    "method": "GET",
+    "path": "/v2/connect/pricing-segments/rpst_y27tcqhafthxeHYn5g9AH/rates",
+    "query": {
+      "from": "rpr_A3DsqetQiPs3DeYlteqpN",
+      "limit": "50"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "count": 1,
+      "_embedded": {
+        "pricingRates": [
+          {
+            "resource": "pricing-rate",
+            "id": "rpr_A3DsqetQiPs3DeYlteqpN",
+            "productVariantId": "bvar_F7HzswwWiPa7BdUhzehoH",
+            "name": "Cards - Online - European Visa Consumer Debit",
+            "source": "segment",
+            "fixedRate": {
+              "value": "1.25",
+              "currency": "EUR"
+            },
+            "variableRate": "0.10",
+            "_embedded": {
+              "productVariant": {
+                "resource": "product-variant",
+                "id": "bvar_F7HzswwWiPa7BdUhzehoH",
+                "description": "Cards - Online - European Visa Consumer Debit",
+                "type": "payment-method",
+                "taxCategory": "transaction-fees",
+                "dimensions": {
+                  "paymentMethod": "cards",
+                  "channel": "online",
+                  "transactionType": "payment"
+                }
+              }
+            }
+          }
+        ]
+      },
+      "_links": {
+        "self": {
+          "href": "https://api.mollie.com/v2/connect/pricing-segments/rpst_y27tcqhafthxeHYn5g9AH/rates?limit=5",
+          "type": "application/hal+json"
+        },
+        "previous": null,
+        "next": {
+          "href": "https://api.mollie.com/page-2"
+        },
+        "documentation": {
+          "href": "https://docs.mollie.com/reference/list-segment-pricing-rates",
+          "type": "text/html"
+        }
+      }
+    }
+  },
+  "output": {
+    "count": 1,
+    "_embedded": {
+      "pricingRates": [
+        {
+          "resource": "pricing-rate",
+          "id": "rpr_A3DsqetQiPs3DeYlteqpN",
+          "productVariantId": "bvar_F7HzswwWiPa7BdUhzehoH",
+          "name": "Cards - Online - European Visa Consumer Debit",
+          "source": "segment",
+          "fixedRate": {
+            "value": "1.25",
+            "currency": "EUR"
+          },
+          "variableRate": "0.10",
+          "_embedded": {
+            "productVariant": {
+              "resource": "product-variant",
+              "id": "bvar_F7HzswwWiPa7BdUhzehoH",
+              "description": "Cards - Online - European Visa Consumer Debit",
+              "type": "payment-method",
+              "taxCategory": "transaction-fees",
+              "dimensions": {
+                "paymentMethod": "cards",
+                "channel": "online",
+                "transactionType": "payment"
+              }
+            }
+          }
+        }
+      ]
+    },
+    "_links": {
+      "self": {
+        "href": "https://api.mollie.com/v2/connect/pricing-segments/rpst_y27tcqhafthxeHYn5g9AH/rates?limit=5",
+        "type": "application/hal+json"
+      },
+      "previous": null,
+      "next": {
+        "href": "https://api.mollie.com/page-2"
+      },
+      "documentation": {
+        "href": "https://docs.mollie.com/reference/list-segment-pricing-rates",
+        "type": "text/html"
+      }
+    }
+  },
+  "next": {
+    "url": "https://api.mollie.com/page-2"
+  }
+}

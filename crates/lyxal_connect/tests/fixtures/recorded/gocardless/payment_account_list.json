@@ -1,0 +1,60 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {},
+  "request": {
+    "method": "GET",
+    "path": "/payment_accounts",
+    "query": {},
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "gocardless-version": "2015-07-06"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "payment_accounts": [
+        {
+          "id": "BA123",
+          "account_holder_name": "Billie Jean",
+          "account_number_ending": "1234",
+          "currency": "EUR",
+          "bank_name": "BARCLAYS BANK PLC",
+          "links": {
+            "creditor": "CR123"
+          },
+          "account_balance": 1000
+        }
+      ],
+      "meta": {
+        "limit": 50,
+        "cursors": {
+          "before": "exemple",
+          "after": "exemple"
+        }
+      }
+    }
+  },
+  "output": {
+    "payment_accounts": [
+      {
+        "id": "BA123",
+        "account_holder_name": "Billie Jean",
+        "account_number_ending": "1234",
+        "currency": "EUR",
+        "bank_name": "BARCLAYS BANK PLC",
+        "links": {
+          "creditor": "CR123"
+        },
+        "account_balance": 1000
+      }
+    ]
+  },
+  "next": {
+    "after": "exemple"
+  }
+}

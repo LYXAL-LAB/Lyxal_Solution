@@ -1,0 +1,130 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "amount": {
+      "currency": "EUR",
+      "value": "10.00"
+    },
+    "source": {
+      "type": "organization",
+      "id": "org_1234567",
+      "description": "Invoice fee"
+    },
+    "destination": {
+      "type": "organization",
+      "id": "org_1234567",
+      "description": "Invoice fee"
+    },
+    "description": "Invoice fee",
+    "category": "invoice_collection",
+    "metadata": {
+      "order_id": 12345,
+      "customer_id": 9876
+    },
+    "testmode": false
+  },
+  "request": {
+    "method": "POST",
+    "path": "/v2/connect/balance-transfers",
+    "query": {},
+    "body_json": {
+      "amount": {
+        "currency": "EUR",
+        "value": "10.00"
+      },
+      "source": {
+        "type": "organization",
+        "id": "org_1234567",
+        "description": "Invoice fee"
+      },
+      "destination": {
+        "type": "organization",
+        "id": "org_1234567",
+        "description": "Invoice fee"
+      },
+      "description": "Invoice fee",
+      "category": "invoice_collection",
+      "metadata": {
+        "order_id": 12345,
+        "customer_id": 9876
+      },
+      "testmode": false
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/json"
+    },
+    "headers_present": [
+      "idempotency-key"
+    ]
+  },
+  "response": {
+    "status": 201,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "resource": "connect-balance-transfer",
+      "id": "cbtr_nBprRarXeqXi98AXSqCBJ",
+      "amount": {
+        "value": "12.34",
+        "currency": "EUR"
+      },
+      "source": {
+        "type": "organization",
+        "id": "org_1",
+        "description": "description for source"
+      },
+      "destination": {
+        "type": "organization",
+        "id": "org_2",
+        "description": "description for destination"
+      },
+      "description": "description for initiating party",
+      "status": "created",
+      "statusReason": {
+        "code": "request_created",
+        "message": "Balance transfer request created."
+      },
+      "category": "invoice_collection",
+      "metadata": {
+        "order_id": 12345,
+        "customer_id": 9876
+      },
+      "createdAt": "2025-05-01T10:00:00+00:00",
+      "mode": "live"
+    }
+  },
+  "output": {
+    "resource": "connect-balance-transfer",
+    "id": "cbtr_nBprRarXeqXi98AXSqCBJ",
+    "amount": {
+      "value": "12.34",
+      "currency": "EUR"
+    },
+    "source": {
+      "type": "organization",
+      "id": "org_1",
+      "description": "description for source"
+    },
+    "destination": {
+      "type": "organization",
+      "id": "org_2",
+      "description": "description for destination"
+    },
+    "description": "description for initiating party",
+    "status": "created",
+    "statusReason": {
+      "code": "request_created",
+      "message": "Balance transfer request created."
+    },
+    "category": "invoice_collection",
+    "metadata": {
+      "order_id": 12345,
+      "customer_id": 9876
+    },
+    "createdAt": "2025-05-01T10:00:00+00:00",
+    "mode": "live"
+  }
+}

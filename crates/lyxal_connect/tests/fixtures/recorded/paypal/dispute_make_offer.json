@@ -1,0 +1,54 @@
+{
+  "connection": "oauth",
+  "scopes": [],
+  "input": {
+    "id": "PP-000-000-651-454",
+    "note": "Offer refund with replacement item.",
+    "offer_amount": {
+      "currency_code": "USD",
+      "value": "23"
+    },
+    "offer_type": "REFUND_WITH_REPLACEMENT"
+  },
+  "request": {
+    "method": "POST",
+    "path": "/v1/customer/disputes/PP-000-000-651-454/make-offer",
+    "query": {},
+    "body_json": {
+      "note": "Offer refund with replacement item.",
+      "offer_amount": {
+        "currency_code": "USD",
+        "value": "23"
+      },
+      "offer_type": "REFUND_WITH_REPLACEMENT"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "links": [
+        {
+          "rel": "self",
+          "method": "GET",
+          "href": "https://api-m.sandbox.paypal.com/v1/customer/disputes/PP-000-000-651-454"
+        }
+      ]
+    }
+  },
+  "output": {
+    "links": [
+      {
+        "rel": "self",
+        "method": "GET",
+        "href": "https://api-m.sandbox.paypal.com/v1/customer/disputes/PP-000-000-651-454"
+      }
+    ]
+  }
+}

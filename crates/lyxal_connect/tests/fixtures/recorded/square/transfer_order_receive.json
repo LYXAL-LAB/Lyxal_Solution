@@ -1,0 +1,131 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "transfer_order_id": "exemple",
+    "idempotency_key": "EXAMPLE_IDEMPOTENCY_KEY_101",
+    "receipt": {
+      "line_items": [
+        {
+          "quantity_canceled": "1",
+          "quantity_damaged": "1",
+          "quantity_received": "3",
+          "transfer_order_line_uid": "1"
+        },
+        {
+          "quantity_canceled": "1",
+          "quantity_received": "2",
+          "transfer_order_line_uid": "2"
+        }
+      ]
+    },
+    "version": 1753118664873
+  },
+  "request": {
+    "method": "POST",
+    "path": "/v2/transfer-orders/exemple/receive",
+    "query": {},
+    "body_json": {
+      "idempotency_key": "EXAMPLE_IDEMPOTENCY_KEY_101",
+      "receipt": {
+        "line_items": [
+          {
+            "quantity_canceled": "1",
+            "quantity_damaged": "1",
+            "quantity_received": "3",
+            "transfer_order_line_uid": "1"
+          },
+          {
+            "quantity_canceled": "1",
+            "quantity_received": "2",
+            "transfer_order_line_uid": "2"
+          }
+        ]
+      },
+      "version": 1753118664873
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "square-version": "2026-12-16",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "transfer_order": {
+        "completed_at": "2025-01-15T10:55:00Z",
+        "created_at": "2025-01-15T10:30:00Z",
+        "created_by_team_member_id": "EXAMPLE_TEAM_MEMBER_ID_789",
+        "destination_location_id": "EXAMPLE_DEST_LOCATION_ID_456",
+        "expected_at": "2025-11-09T05:00:00Z",
+        "id": "EXAMPLE_TRANSFER_ORDER_ID_123",
+        "line_items": [
+          {
+            "item_variation_id": "EXAMPLE_ITEM_VARIATION_ID_001",
+            "quantity_canceled": "1",
+            "quantity_damaged": "1",
+            "quantity_ordered": "5",
+            "quantity_pending": "0",
+            "quantity_received": "3",
+            "uid": "1"
+          },
+          {
+            "item_variation_id": "EXAMPLE_ITEM_VARIATION_ID_002",
+            "quantity_canceled": "1",
+            "quantity_damaged": "0",
+            "quantity_ordered": "3",
+            "quantity_pending": "0",
+            "quantity_received": "2",
+            "uid": "2"
+          }
+        ],
+        "notes": "Example transfer order for inventory redistribution between locations",
+        "source_location_id": "EXAMPLE_SOURCE_LOCATION_ID_123",
+        "status": "COMPLETED",
+        "tracking_number": "TRACK123456789",
+        "updated_at": "2025-01-15T10:55:00Z",
+        "version": 1753118667248
+      }
+    }
+  },
+  "output": {
+    "transfer_order": {
+      "completed_at": "2025-01-15T10:55:00Z",
+      "created_at": "2025-01-15T10:30:00Z",
+      "created_by_team_member_id": "EXAMPLE_TEAM_MEMBER_ID_789",
+      "destination_location_id": "EXAMPLE_DEST_LOCATION_ID_456",
+      "expected_at": "2025-11-09T05:00:00Z",
+      "id": "EXAMPLE_TRANSFER_ORDER_ID_123",
+      "line_items": [
+        {
+          "item_variation_id": "EXAMPLE_ITEM_VARIATION_ID_001",
+          "quantity_canceled": "1",
+          "quantity_damaged": "1",
+          "quantity_ordered": "5",
+          "quantity_pending": "0",
+          "quantity_received": "3",
+          "uid": "1"
+        },
+        {
+          "item_variation_id": "EXAMPLE_ITEM_VARIATION_ID_002",
+          "quantity_canceled": "1",
+          "quantity_damaged": "0",
+          "quantity_ordered": "3",
+          "quantity_pending": "0",
+          "quantity_received": "2",
+          "uid": "2"
+        }
+      ],
+      "notes": "Example transfer order for inventory redistribution between locations",
+      "source_location_id": "EXAMPLE_SOURCE_LOCATION_ID_123",
+      "status": "COMPLETED",
+      "tracking_number": "TRACK123456789",
+      "updated_at": "2025-01-15T10:55:00Z",
+      "version": 1753118667248
+    }
+  }
+}

@@ -1,0 +1,277 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "billing_request_with_actions": {}
+  },
+  "request": {
+    "method": "POST",
+    "path": "/billing_requests/create_with_actions",
+    "query": {},
+    "body_json": {
+      "billing_request_with_actions": {}
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "gocardless-version": "2015-07-06",
+      "content-type": "application/json"
+    },
+    "headers_present": [
+      "idempotency-key"
+    ]
+  },
+  "response": {
+    "status": 201,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "billing_request_with_actions": {
+        "billing_requests": {
+          "id": "BRQ123",
+          "purpose_code": "mortgage",
+          "payment_purpose_code": "exemple",
+          "payment_context_code": "billing_goods_and_services_in_advance",
+          "created_at": "2015-01-01T12:00:00.000Z",
+          "status": "pending",
+          "metadata": {},
+          "account_information_request": {
+            "country_code": "GB",
+            "scopes": []
+          },
+          "mandate_request": {
+            "description": "Top-up Payment",
+            "currency": "GBP",
+            "scheme": "bacs",
+            "sweeping": false,
+            "verify": "minimum",
+            "links": {},
+            "metadata": {},
+            "consent_type": "exemple",
+            "constraints": {},
+            "payer_requested_dual_signature": false,
+            "authorisation_source": "web",
+            "funds_settlement": "managed"
+          },
+          "payment_request": {
+            "description": "Top-up Payment",
+            "currency": "GBP",
+            "scheme": "faster_payments",
+            "amount": 1000,
+            "links": {},
+            "app_fee": 100,
+            "metadata": {},
+            "reference": "some-custom-ref",
+            "funds_settlement": "managed",
+            "retry_if_possible": false
+          },
+          "subscription_request": {
+            "amount": 1000,
+            "currency": "USD",
+            "interval_unit": "monthly",
+            "interval": 1,
+            "app_fee": 100,
+            "count": 5,
+            "day_of_month": 28,
+            "metadata": {},
+            "links": {},
+            "month": "january",
+            "name": "12 month subscription",
+            "payment_reference": "GOLDPLAN",
+            "start_date": "2014-10-21",
+            "retry_if_possible": false
+          },
+          "instalment_schedule_request": {
+            "name": "Invoice 4404",
+            "currency": "USD",
+            "total_amount": 1000,
+            "payment_reference": "GOLDPLAN",
+            "app_fee": 100,
+            "instalments_with_dates": [
+              {
+                "amount": 250,
+                "charge_date": "2020-11-03"
+              }
+            ],
+            "instalments_with_schedule": {
+              "interval": 1,
+              "interval_unit": "monthly",
+              "amounts": []
+            },
+            "metadata": {},
+            "links": {},
+            "retry_if_possible": false
+          },
+          "actions": [
+            {}
+          ],
+          "resources": {
+            "customer": {},
+            "customer_billing_detail": {},
+            "customer_bank_account": {},
+            "mandate": {}
+          },
+          "links": {
+            "customer": "CU123",
+            "customer_billing_detail": "exemple",
+            "creditor": "CR123",
+            "organisation": "OR123",
+            "customer_bank_account": "BA123",
+            "bank_authorisation": "exemple",
+            "account_information_request": "AIR123",
+            "payment_request": "PRQ123",
+            "payment_request_payment": "PM123",
+            "mandate_request": "MRQ123",
+            "mandate_request_mandate": "MD123",
+            "subscription_request": "SBR123",
+            "subscription_request_subscription": "SB123",
+            "instalment_schedule_request": "ISR123",
+            "instalment_schedule_request_instalment_schedule": "IS123",
+            "payment_provider": "PP123"
+          },
+          "fallback_enabled": false,
+          "fallback_occurred": false
+        },
+        "bank_authorisations": {
+          "id": "BAU123",
+          "redirect_uri": "https://my-website.com/abc/callback",
+          "url": "https://pay.gocardless.com/obauth/BAU123",
+          "qr_code_url": "https://pay.gocardless.com/obauth/BAU123/qr_code",
+          "authorisation_type": "mandate",
+          "created_at": "2026-01-15T10:00:00Z",
+          "expires_at": "2026-01-15T10:00:00Z",
+          "last_visited_at": "2020-01-01T12:00:00.000Z",
+          "authorised_at": "2020-01-01T12:00:00.000Z",
+          "links": {
+            "billing_request": "BRQ123",
+            "institution": "monzo"
+          }
+        }
+      }
+    }
+  },
+  "output": {
+    "billing_request_with_actions": {
+      "billing_requests": {
+        "id": "BRQ123",
+        "purpose_code": "mortgage",
+        "payment_purpose_code": "exemple",
+        "payment_context_code": "billing_goods_and_services_in_advance",
+        "created_at": "2015-01-01T12:00:00.000Z",
+        "status": "pending",
+        "metadata": {},
+        "account_information_request": {
+          "country_code": "GB",
+          "scopes": []
+        },
+        "mandate_request": {
+          "description": "Top-up Payment",
+          "currency": "GBP",
+          "scheme": "bacs",
+          "sweeping": false,
+          "verify": "minimum",
+          "links": {},
+          "metadata": {},
+          "consent_type": "exemple",
+          "constraints": {},
+          "payer_requested_dual_signature": false,
+          "authorisation_source": "web",
+          "funds_settlement": "managed"
+        },
+        "payment_request": {
+          "description": "Top-up Payment",
+          "currency": "GBP",
+          "scheme": "faster_payments",
+          "amount": 1000,
+          "links": {},
+          "app_fee": 100,
+          "metadata": {},
+          "reference": "some-custom-ref",
+          "funds_settlement": "managed",
+          "retry_if_possible": false
+        },
+        "subscription_request": {
+          "amount": 1000,
+          "currency": "USD",
+          "interval_unit": "monthly",
+          "interval": 1,
+          "app_fee": 100,
+          "count": 5,
+          "day_of_month": 28,
+          "metadata": {},
+          "links": {},
+          "month": "january",
+          "name": "12 month subscription",
+          "payment_reference": "GOLDPLAN",
+          "start_date": "2014-10-21",
+          "retry_if_possible": false
+        },
+        "instalment_schedule_request": {
+          "name": "Invoice 4404",
+          "currency": "USD",
+          "total_amount": 1000,
+          "payment_reference": "GOLDPLAN",
+          "app_fee": 100,
+          "instalments_with_dates": [
+            {
+              "amount": 250,
+              "charge_date": "2020-11-03"
+            }
+          ],
+          "instalments_with_schedule": {
+            "interval": 1,
+            "interval_unit": "monthly",
+            "amounts": []
+          },
+          "metadata": {},
+          "links": {},
+          "retry_if_possible": false
+        },
+        "actions": [
+          {}
+        ],
+        "resources": {
+          "customer": {},
+          "customer_billing_detail": {},
+          "customer_bank_account": {},
+          "mandate": {}
+        },
+        "links": {
+          "customer": "CU123",
+          "customer_billing_detail": "exemple",
+          "creditor": "CR123",
+          "organisation": "OR123",
+          "customer_bank_account": "BA123",
+          "bank_authorisation": "exemple",
+          "account_information_request": "AIR123",
+          "payment_request": "PRQ123",
+          "payment_request_payment": "PM123",
+          "mandate_request": "MRQ123",
+          "mandate_request_mandate": "MD123",
+          "subscription_request": "SBR123",
+          "subscription_request_subscription": "SB123",
+          "instalment_schedule_request": "ISR123",
+          "instalment_schedule_request_instalment_schedule": "IS123",
+          "payment_provider": "PP123"
+        },
+        "fallback_enabled": false,
+        "fallback_occurred": false
+      },
+      "bank_authorisations": {
+        "id": "BAU123",
+        "redirect_uri": "https://my-website.com/abc/callback",
+        "url": "https://pay.gocardless.com/obauth/BAU123",
+        "qr_code_url": "https://pay.gocardless.com/obauth/BAU123/qr_code",
+        "authorisation_type": "mandate",
+        "created_at": "2026-01-15T10:00:00Z",
+        "expires_at": "2026-01-15T10:00:00Z",
+        "last_visited_at": "2020-01-01T12:00:00.000Z",
+        "authorised_at": "2020-01-01T12:00:00.000Z",
+        "links": {
+          "billing_request": "BRQ123",
+          "institution": "monzo"
+        }
+      }
+    }
+  }
+}

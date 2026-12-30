@@ -1,0 +1,119 @@
+{
+  "id": "mollie",
+  "version": "0.1.0",
+  "labels": {
+    "name": "connect.mollie.name",
+    "description": "connect.mollie.description"
+  },
+  "categories": [
+    "payment"
+  ],
+  "stability": "beta",
+  "documentation": "https://docs.mollie.com/reference/overview",
+  "hosts": {
+    "exact": [
+      "api.mollie.com",
+      "my.mollie.com"
+    ],
+    "suffixes": []
+  },
+  "base_url": "https://api.mollie.com",
+  "auth": [
+    {
+      "kind": "bearer",
+      "apply": "bearer"
+    },
+    {
+      "kind": "oauth2_code",
+      "apply": "bearer",
+      "authorize_url": "https://my.mollie.com/oauth2/authorize",
+      "token_url": "https://api.mollie.com/oauth2/tokens",
+      "pkce": "none",
+      "client_auth": "client_secret_basic",
+      "default_scopes": [
+        "organizations.read"
+      ],
+      "whoami": {
+        "operation": "organization_whoami"
+      }
+    }
+  ],
+  "rate_limit": {
+    "level": "connection",
+    "per_second": 5
+  },
+  "test": {
+    "operation": "account_whoami"
+  },
+  "whoami": {
+    "operation": "account_whoami"
+  },
+  "services": [
+    {
+      "id": "payments",
+      "labels": {
+        "fr": "Paiements et remboursements",
+        "en": "Payments and refunds"
+      }
+    },
+    {
+      "id": "payment_pages",
+      "labels": {
+        "fr": "Liens de paiement, moyens et terminaux",
+        "en": "Payment links, methods and terminals"
+      }
+    },
+    {
+      "id": "customers",
+      "labels": {
+        "fr": "Clients, mandats et abonnements",
+        "en": "Customers, mandates and subscriptions"
+      }
+    },
+    {
+      "id": "accounting",
+      "labels": {
+        "fr": "Soldes, versements et factures",
+        "en": "Balances, settlements and invoices"
+      }
+    },
+    {
+      "id": "organization",
+      "labels": {
+        "fr": "Organisation, profils et alertes",
+        "en": "Organization, profiles and webhooks"
+      }
+    },
+    {
+      "id": "partners",
+      "labels": {
+        "fr": "Clients et tarifs des partenaires",
+        "en": "Partner clients and pricing"
+      }
+    },
+    {
+      "id": "business_accounts",
+      "labels": {
+        "fr": "Comptes professionnels Mollie",
+        "en": "Mollie business accounts"
+      }
+    }
+  ],
+  "triggers": [
+    {
+      "id": "events",
+      "kind": "webhook_manual",
+      "verification": "hmac",
+      "signature": {
+        "header": "x-mollie-signature",
+        "prefix": "sha256="
+      },
+      "secret": "supplied",
+      "event_id": "/id",
+      "event_type": "/type",
+      "labels": {
+        "name": "connect.mollie.events"
+      }
+    }
+  ]
+}

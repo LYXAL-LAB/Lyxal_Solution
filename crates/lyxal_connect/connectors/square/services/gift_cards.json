@@ -1,0 +1,2593 @@
+{
+  "operations": [
+    {
+      "id": "gift_card_list",
+      "effect": "read",
+      "scopes": [
+        "GIFTCARDS_READ"
+      ],
+      "labels": {
+        "fr": "Lister les cartes cadeaux",
+        "en": "ListGiftCards"
+      },
+      "input": {
+        "fields": {
+          "type": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "state": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "cursor": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "customer_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v2",
+          "gift-cards"
+        ],
+        "query": {
+          "type": "input.type",
+          "state": "input.state",
+          "limit": "input.limit",
+          "cursor": "input.cursor",
+          "customer_id": "input.customer_id"
+        },
+        "headers": {
+          "square-version": "2026-12-16"
+        }
+      },
+      "pagination": {
+        "style": "cursor_param",
+        "param": "cursor",
+        "next": "/cursor"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/gift_cards",
+        "key": "gift_cards",
+        "redact": [
+          "gan"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/code"
+      }
+    },
+    {
+      "id": "gift_card_create",
+      "effect": "write",
+      "scopes": [
+        "GIFTCARDS_WRITE"
+      ],
+      "labels": {
+        "fr": "Créer une carte cadeau",
+        "en": "CreateGiftCard"
+      },
+      "input": {
+        "fields": {
+          "idempotency_key": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 128
+                }
+              }
+            ],
+            "required": true
+          },
+          "location_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "gift_card": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "type": {
+                        "pipeline": [
+                          {
+                            "rule": "enum",
+                            "options": {
+                              "allowed": [
+                                "PHYSICAL",
+                                "DIGITAL"
+                              ],
+                              "case_sensitive": true
+                            }
+                          }
+                        ],
+                        "required": true
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "v2",
+          "gift-cards"
+        ],
+        "headers": {
+          "square-version": "2026-12-16"
+        },
+        "body": {
+          "json": {
+            "idempotency_key": "input.idempotency_key",
+            "location_id": "input.location_id",
+            "gift_card": "input.gift_card"
+          }
+        }
+      },
+      "output": {
+        "redact": [
+          "gan"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/code"
+      }
+    },
+    {
+      "id": "gift_card_activity_list",
+      "effect": "read",
+      "scopes": [
+        "GIFTCARDS_READ"
+      ],
+      "labels": {
+        "fr": "Lister les mouvements des cartes cadeaux",
+        "en": "ListGiftCardActivities"
+      },
+      "input": {
+        "fields": {
+          "gift_card_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "type": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "location_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "begin_time": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "end_time": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "cursor": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "sort_order": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v2",
+          "gift-cards",
+          "activities"
+        ],
+        "query": {
+          "gift_card_id": "input.gift_card_id",
+          "type": "input.type",
+          "location_id": "input.location_id",
+          "begin_time": "input.begin_time",
+          "end_time": "input.end_time",
+          "limit": "input.limit",
+          "cursor": "input.cursor",
+          "sort_order": "input.sort_order"
+        },
+        "headers": {
+          "square-version": "2026-12-16"
+        }
+      },
+      "pagination": {
+        "style": "cursor_param",
+        "param": "cursor",
+        "next": "/cursor"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/gift_card_activities",
+        "key": "gift_card_activities",
+        "redact": [
+          "gift_card_gan"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/code"
+      }
+    },
+    {
+      "id": "gift_card_activity_create",
+      "effect": "write",
+      "scopes": [
+        "GIFTCARDS_WRITE"
+      ],
+      "labels": {
+        "fr": "Créer un mouvement sur une carte cadeau",
+        "en": "CreateGiftCardActivity"
+      },
+      "input": {
+        "fields": {
+          "idempotency_key": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 128
+                }
+              }
+            ],
+            "required": true
+          },
+          "gift_card_activity": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "type": {
+                        "pipeline": [
+                          {
+                            "rule": "enum",
+                            "options": {
+                              "allowed": [
+                                "ACTIVATE",
+                                "LOAD",
+                                "REDEEM",
+                                "CLEAR_BALANCE",
+                                "DEACTIVATE",
+                                "ADJUST_INCREMENT",
+                                "ADJUST_DECREMENT",
+                                "REFUND",
+                                "UNLINKED_ACTIVITY_REFUND",
+                                "IMPORT",
+                                "BLOCK",
+                                "UNBLOCK",
+                                "IMPORT_REVERSAL",
+                                "TRANSFER_BALANCE_FROM",
+                                "TRANSFER_BALANCE_TO"
+                              ],
+                              "case_sensitive": true
+                            }
+                          }
+                        ],
+                        "required": true
+                      },
+                      "location_id": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "required": true
+                      },
+                      "gift_card_id": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "gift_card_gan": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "load_activity_details": {
+                        "pipeline": [
+                          {
+                            "rule": "is_object"
+                          },
+                          {
+                            "rule": "object",
+                            "options": {
+                              "schema": {
+                                "fields": {
+                                  "amount_money": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "is_object"
+                                      },
+                                      {
+                                        "rule": "object",
+                                        "options": {
+                                          "schema": {
+                                            "fields": {
+                                              "amount": {
+                                                "pipeline": [
+                                                  {
+                                                    "rule": "integer"
+                                                  }
+                                                ],
+                                                "nullable": true
+                                              },
+                                              "currency": {
+                                                "pipeline": [
+                                                  {
+                                                    "rule": "enum",
+                                                    "options": {
+                                                      "allowed": [
+                                                        "UNKNOWN_CURRENCY",
+                                                        "AED",
+                                                        "AFN",
+                                                        "ALL",
+                                                        "AMD",
+                                                        "ANG",
+                                                        "AOA",
+                                                        "ARS",
+                                                        "AUD",
+                                                        "AWG",
+                                                        "AZN",
+                                                        "BAM",
+                                                        "BBD",
+                                                        "BDT",
+                                                        "BGN",
+                                                        "BHD",
+                                                        "BIF",
+                                                        "BMD",
+                                                        "BND",
+                                                        "BOB",
+                                                        "BOV",
+                                                        "BRL",
+                                                        "BSD",
+                                                        "BTN",
+                                                        "BWP",
+                                                        "BYR",
+                                                        "BZD",
+                                                        "CAD",
+                                                        "CDF",
+                                                        "CHE",
+                                                        "CHF",
+                                                        "CHW",
+                                                        "CLF",
+                                                        "CLP",
+                                                        "CNY",
+                                                        "COP",
+                                                        "COU",
+                                                        "CRC",
+                                                        "CUC",
+                                                        "CUP",
+                                                        "CVE",
+                                                        "CZK",
+                                                        "DJF",
+                                                        "DKK",
+                                                        "DOP",
+                                                        "DZD",
+                                                        "EGP",
+                                                        "ERN",
+                                                        "ETB",
+                                                        "EUR",
+                                                        "FJD",
+                                                        "FKP",
+                                                        "GBP",
+                                                        "GEL",
+                                                        "GHS",
+                                                        "GIP",
+                                                        "GMD",
+                                                        "GNF",
+                                                        "GTQ",
+                                                        "GYD",
+                                                        "HKD",
+                                                        "HNL",
+                                                        "HRK",
+                                                        "HTG",
+                                                        "HUF",
+                                                        "IDR",
+                                                        "ILS",
+                                                        "INR",
+                                                        "IQD",
+                                                        "IRR",
+                                                        "ISK",
+                                                        "JMD",
+                                                        "JOD",
+                                                        "JPY",
+                                                        "KES",
+                                                        "KGS",
+                                                        "KHR",
+                                                        "KMF",
+                                                        "KPW",
+                                                        "KRW",
+                                                        "KWD",
+                                                        "KYD",
+                                                        "KZT",
+                                                        "LAK",
+                                                        "LBP",
+                                                        "LKR",
+                                                        "LRD",
+                                                        "LSL",
+                                                        "LTL",
+                                                        "LVL",
+                                                        "LYD",
+                                                        "MAD",
+                                                        "MDL",
+                                                        "MGA",
+                                                        "MKD",
+                                                        "MMK",
+                                                        "MNT",
+                                                        "MOP",
+                                                        "MRO",
+                                                        "MUR",
+                                                        "MVR",
+                                                        "MWK",
+                                                        "MXN",
+                                                        "MXV",
+                                                        "MYR",
+                                                        "MZN",
+                                                        "NAD",
+                                                        "NGN",
+                                                        "NIO",
+                                                        "NOK",
+                                                        "NPR",
+                                                        "NZD",
+                                                        "OMR",
+                                                        "PAB",
+                                                        "PEN",
+                                                        "PGK",
+                                                        "PHP",
+                                                        "PKR",
+                                                        "PLN",
+                                                        "PYG",
+                                                        "QAR",
+                                                        "RON",
+                                                        "RSD",
+                                                        "RUB",
+                                                        "RWF",
+                                                        "SAR",
+                                                        "SBD",
+                                                        "SCR",
+                                                        "SDG",
+                                                        "SEK",
+                                                        "SGD",
+                                                        "SHP",
+                                                        "SLL",
+                                                        "SLE",
+                                                        "SOS",
+                                                        "SRD",
+                                                        "SSP",
+                                                        "STD",
+                                                        "SVC",
+                                                        "SYP",
+                                                        "SZL",
+                                                        "THB",
+                                                        "TJS",
+                                                        "TMT",
+                                                        "TND",
+                                                        "TOP",
+                                                        "TRY",
+                                                        "TTD",
+                                                        "TWD",
+                                                        "TZS",
+                                                        "UAH",
+                                                        "UGX",
+                                                        "USD",
+                                                        "USN",
+                                                        "USS",
+                                                        "UYI",
+                                                        "UYU",
+                                                        "UZS",
+                                                        "VEF",
+                                                        "VND",
+                                                        "VUV",
+                                                        "WST",
+                                                        "XAF",
+                                                        "XAG",
+                                                        "XAU",
+                                                        "XBA",
+                                                        "XBB",
+                                                        "XBC",
+                                                        "XBD",
+                                                        "XCD",
+                                                        "XDR",
+                                                        "XOF",
+                                                        "XPD",
+                                                        "XPF",
+                                                        "XPT",
+                                                        "XTS",
+                                                        "XXX",
+                                                        "YER",
+                                                        "ZAR",
+                                                        "ZMK",
+                                                        "ZMW",
+                                                        "BTC",
+                                                        "XUS"
+                                                      ],
+                                                      "case_sensitive": true
+                                                    }
+                                                  }
+                                                ],
+                                                "nullable": true
+                                              }
+                                            },
+                                            "unknown_keys": "reject"
+                                          }
+                                        }
+                                      }
+                                    ],
+                                    "nullable": true
+                                  },
+                                  "order_id": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "required_string",
+                                        "options": {
+                                          "min_length": 1,
+                                          "max_length": 4096
+                                        }
+                                      }
+                                    ],
+                                    "nullable": true
+                                  },
+                                  "line_item_uid": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "required_string",
+                                        "options": {
+                                          "min_length": 1,
+                                          "max_length": 4096
+                                        }
+                                      }
+                                    ],
+                                    "nullable": true
+                                  },
+                                  "reference_id": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "required_string",
+                                        "options": {
+                                          "min_length": 1,
+                                          "max_length": 4096
+                                        }
+                                      }
+                                    ],
+                                    "nullable": true
+                                  },
+                                  "buyer_payment_instrument_ids": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "array_of_strings",
+                                        "options": {
+                                          "allow_empty": true
+                                        }
+                                      },
+                                      {
+                                        "rule": "array_length",
+                                        "options": {
+                                          "max_length": 1000
+                                        }
+                                      }
+                                    ],
+                                    "nullable": true
+                                  }
+                                },
+                                "unknown_keys": "reject"
+                              }
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "activate_activity_details": {
+                        "pipeline": [
+                          {
+                            "rule": "is_object"
+                          },
+                          {
+                            "rule": "object",
+                            "options": {
+                              "schema": {
+                                "fields": {
+                                  "amount_money": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "is_object"
+                                      },
+                                      {
+                                        "rule": "object",
+                                        "options": {
+                                          "schema": {
+                                            "fields": {
+                                              "amount": {
+                                                "pipeline": [
+                                                  {
+                                                    "rule": "integer"
+                                                  }
+                                                ],
+                                                "nullable": true
+                                              },
+                                              "currency": {
+                                                "pipeline": [
+                                                  {
+                                                    "rule": "enum",
+                                                    "options": {
+                                                      "allowed": [
+                                                        "UNKNOWN_CURRENCY",
+                                                        "AED",
+                                                        "AFN",
+                                                        "ALL",
+                                                        "AMD",
+                                                        "ANG",
+                                                        "AOA",
+                                                        "ARS",
+                                                        "AUD",
+                                                        "AWG",
+                                                        "AZN",
+                                                        "BAM",
+                                                        "BBD",
+                                                        "BDT",
+                                                        "BGN",
+                                                        "BHD",
+                                                        "BIF",
+                                                        "BMD",
+                                                        "BND",
+                                                        "BOB",
+                                                        "BOV",
+                                                        "BRL",
+                                                        "BSD",
+                                                        "BTN",
+                                                        "BWP",
+                                                        "BYR",
+                                                        "BZD",
+                                                        "CAD",
+                                                        "CDF",
+                                                        "CHE",
+                                                        "CHF",
+                                                        "CHW",
+                                                        "CLF",
+                                                        "CLP",
+                                                        "CNY",
+                                                        "COP",
+                                                        "COU",
+                                                        "CRC",
+                                                        "CUC",
+                                                        "CUP",
+                                                        "CVE",
+                                                        "CZK",
+                                                        "DJF",
+                                                        "DKK",
+                                                        "DOP",
+                                                        "DZD",
+                                                        "EGP",
+                                                        "ERN",
+                                                        "ETB",
+                                                        "EUR",
+                                                        "FJD",
+                                                        "FKP",
+                                                        "GBP",
+                                                        "GEL",
+                                                        "GHS",
+                                                        "GIP",
+                                                        "GMD",
+                                                        "GNF",
+                                                        "GTQ",
+                                                        "GYD",
+                                                        "HKD",
+                                                        "HNL",
+                                                        "HRK",
+                                                        "HTG",
+                                                        "HUF",
+                                                        "IDR",
+                                                        "ILS",
+                                                        "INR",
+                                                        "IQD",
+                                                        "IRR",
+                                                        "ISK",
+                                                        "JMD",
+                                                        "JOD",
+                                                        "JPY",
+                                                        "KES",
+                                                        "KGS",
+                                                        "KHR",
+                                                        "KMF",
+                                                        "KPW",
+                                                        "KRW",
+                                                        "KWD",
+                                                        "KYD",
+                                                        "KZT",
+                                                        "LAK",
+                                                        "LBP",
+                                                        "LKR",
+                                                        "LRD",
+                                                        "LSL",
+                                                        "LTL",
+                                                        "LVL",
+                                                        "LYD",
+                                                        "MAD",
+                                                        "MDL",
+                                                        "MGA",
+                                                        "MKD",
+                                                        "MMK",
+                                                        "MNT",
+                                                        "MOP",
+                                                        "MRO",
+                                                        "MUR",
+                                                        "MVR",
+                                                        "MWK",
+                                                        "MXN",
+                                                        "MXV",
+                                                        "MYR",
+                                                        "MZN",
+                                                        "NAD",
+                                                        "NGN",
+                                                        "NIO",
+                                                        "NOK",
+                                                        "NPR",
+                                                        "NZD",
+                                                        "OMR",
+                                                        "PAB",
+                                                        "PEN",
+                                                        "PGK",
+                                                        "PHP",
+                                                        "PKR",
+                                                        "PLN",
+                                                        "PYG",
+                                                        "QAR",
+                                                        "RON",
+                                                        "RSD",
+                                                        "RUB",
+                                                        "RWF",
+                                                        "SAR",
+                                                        "SBD",
+                                                        "SCR",
+                                                        "SDG",
+                                                        "SEK",
+                                                        "SGD",
+                                                        "SHP",
+                                                        "SLL",
+                                                        "SLE",
+                                                        "SOS",
+                                                        "SRD",
+                                                        "SSP",
+                                                        "STD",
+                                                        "SVC",
+                                                        "SYP",
+                                                        "SZL",
+                                                        "THB",
+                                                        "TJS",
+                                                        "TMT",
+                                                        "TND",
+                                                        "TOP",
+                                                        "TRY",
+                                                        "TTD",
+                                                        "TWD",
+                                                        "TZS",
+                                                        "UAH",
+                                                        "UGX",
+                                                        "USD",
+                                                        "USN",
+                                                        "USS",
+                                                        "UYI",
+                                                        "UYU",
+                                                        "UZS",
+                                                        "VEF",
+                                                        "VND",
+                                                        "VUV",
+                                                        "WST",
+                                                        "XAF",
+                                                        "XAG",
+                                                        "XAU",
+                                                        "XBA",
+                                                        "XBB",
+                                                        "XBC",
+                                                        "XBD",
+                                                        "XCD",
+                                                        "XDR",
+                                                        "XOF",
+                                                        "XPD",
+                                                        "XPF",
+                                                        "XPT",
+                                                        "XTS",
+                                                        "XXX",
+                                                        "YER",
+                                                        "ZAR",
+                                                        "ZMK",
+                                                        "ZMW",
+                                                        "BTC",
+                                                        "XUS"
+                                                      ],
+                                                      "case_sensitive": true
+                                                    }
+                                                  }
+                                                ],
+                                                "nullable": true
+                                              }
+                                            },
+                                            "unknown_keys": "reject"
+                                          }
+                                        }
+                                      }
+                                    ],
+                                    "nullable": true
+                                  },
+                                  "order_id": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "required_string",
+                                        "options": {
+                                          "min_length": 1,
+                                          "max_length": 4096
+                                        }
+                                      }
+                                    ],
+                                    "nullable": true
+                                  },
+                                  "line_item_uid": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "required_string",
+                                        "options": {
+                                          "min_length": 1,
+                                          "max_length": 4096
+                                        }
+                                      }
+                                    ],
+                                    "nullable": true
+                                  },
+                                  "reference_id": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "required_string",
+                                        "options": {
+                                          "min_length": 1,
+                                          "max_length": 4096
+                                        }
+                                      }
+                                    ],
+                                    "nullable": true
+                                  },
+                                  "buyer_payment_instrument_ids": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "array_of_strings",
+                                        "options": {
+                                          "allow_empty": true
+                                        }
+                                      },
+                                      {
+                                        "rule": "array_length",
+                                        "options": {
+                                          "max_length": 1000
+                                        }
+                                      }
+                                    ],
+                                    "nullable": true
+                                  }
+                                },
+                                "unknown_keys": "reject"
+                              }
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "redeem_activity_details": {
+                        "pipeline": [
+                          {
+                            "rule": "is_object"
+                          },
+                          {
+                            "rule": "object",
+                            "options": {
+                              "schema": {
+                                "fields": {
+                                  "amount_money": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "is_object"
+                                      },
+                                      {
+                                        "rule": "object",
+                                        "options": {
+                                          "schema": {
+                                            "fields": {
+                                              "amount": {
+                                                "pipeline": [
+                                                  {
+                                                    "rule": "integer"
+                                                  }
+                                                ],
+                                                "nullable": true
+                                              },
+                                              "currency": {
+                                                "pipeline": [
+                                                  {
+                                                    "rule": "enum",
+                                                    "options": {
+                                                      "allowed": [
+                                                        "UNKNOWN_CURRENCY",
+                                                        "AED",
+                                                        "AFN",
+                                                        "ALL",
+                                                        "AMD",
+                                                        "ANG",
+                                                        "AOA",
+                                                        "ARS",
+                                                        "AUD",
+                                                        "AWG",
+                                                        "AZN",
+                                                        "BAM",
+                                                        "BBD",
+                                                        "BDT",
+                                                        "BGN",
+                                                        "BHD",
+                                                        "BIF",
+                                                        "BMD",
+                                                        "BND",
+                                                        "BOB",
+                                                        "BOV",
+                                                        "BRL",
+                                                        "BSD",
+                                                        "BTN",
+                                                        "BWP",
+                                                        "BYR",
+                                                        "BZD",
+                                                        "CAD",
+                                                        "CDF",
+                                                        "CHE",
+                                                        "CHF",
+                                                        "CHW",
+                                                        "CLF",
+                                                        "CLP",
+                                                        "CNY",
+                                                        "COP",
+                                                        "COU",
+                                                        "CRC",
+                                                        "CUC",
+                                                        "CUP",
+                                                        "CVE",
+                                                        "CZK",
+                                                        "DJF",
+                                                        "DKK",
+                                                        "DOP",
+                                                        "DZD",
+                                                        "EGP",
+                                                        "ERN",
+                                                        "ETB",
+                                                        "EUR",
+                                                        "FJD",
+                                                        "FKP",
+                                                        "GBP",
+                                                        "GEL",
+                                                        "GHS",
+                                                        "GIP",
+                                                        "GMD",
+                                                        "GNF",
+                                                        "GTQ",
+                                                        "GYD",
+                                                        "HKD",
+                                                        "HNL",
+                                                        "HRK",
+                                                        "HTG",
+                                                        "HUF",
+                                                        "IDR",
+                                                        "ILS",
+                                                        "INR",
+                                                        "IQD",
+                                                        "IRR",
+                                                        "ISK",
+                                                        "JMD",
+                                                        "JOD",
+                                                        "JPY",
+                                                        "KES",
+                                                        "KGS",
+                                                        "KHR",
+                                                        "KMF",
+                                                        "KPW",
+                                                        "KRW",
+                                                        "KWD",
+                                                        "KYD",
+                                                        "KZT",
+                                                        "LAK",
+                                                        "LBP",
+                                                        "LKR",
+                                                        "LRD",
+                                                        "LSL",
+                                                        "LTL",
+                                                        "LVL",
+                                                        "LYD",
+                                                        "MAD",
+                                                        "MDL",
+                                                        "MGA",
+                                                        "MKD",
+                                                        "MMK",
+                                                        "MNT",
+                                                        "MOP",
+                                                        "MRO",
+                                                        "MUR",
+                                                        "MVR",
+                                                        "MWK",
+                                                        "MXN",
+                                                        "MXV",
+                                                        "MYR",
+                                                        "MZN",
+                                                        "NAD",
+                                                        "NGN",
+                                                        "NIO",
+                                                        "NOK",
+                                                        "NPR",
+                                                        "NZD",
+                                                        "OMR",
+                                                        "PAB",
+                                                        "PEN",
+                                                        "PGK",
+                                                        "PHP",
+                                                        "PKR",
+                                                        "PLN",
+                                                        "PYG",
+                                                        "QAR",
+                                                        "RON",
+                                                        "RSD",
+                                                        "RUB",
+                                                        "RWF",
+                                                        "SAR",
+                                                        "SBD",
+                                                        "SCR",
+                                                        "SDG",
+                                                        "SEK",
+                                                        "SGD",
+                                                        "SHP",
+                                                        "SLL",
+                                                        "SLE",
+                                                        "SOS",
+                                                        "SRD",
+                                                        "SSP",
+                                                        "STD",
+                                                        "SVC",
+                                                        "SYP",
+                                                        "SZL",
+                                                        "THB",
+                                                        "TJS",
+                                                        "TMT",
+                                                        "TND",
+                                                        "TOP",
+                                                        "TRY",
+                                                        "TTD",
+                                                        "TWD",
+                                                        "TZS",
+                                                        "UAH",
+                                                        "UGX",
+                                                        "USD",
+                                                        "USN",
+                                                        "USS",
+                                                        "UYI",
+                                                        "UYU",
+                                                        "UZS",
+                                                        "VEF",
+                                                        "VND",
+                                                        "VUV",
+                                                        "WST",
+                                                        "XAF",
+                                                        "XAG",
+                                                        "XAU",
+                                                        "XBA",
+                                                        "XBB",
+                                                        "XBC",
+                                                        "XBD",
+                                                        "XCD",
+                                                        "XDR",
+                                                        "XOF",
+                                                        "XPD",
+                                                        "XPF",
+                                                        "XPT",
+                                                        "XTS",
+                                                        "XXX",
+                                                        "YER",
+                                                        "ZAR",
+                                                        "ZMK",
+                                                        "ZMW",
+                                                        "BTC",
+                                                        "XUS"
+                                                      ],
+                                                      "case_sensitive": true
+                                                    }
+                                                  }
+                                                ],
+                                                "nullable": true
+                                              }
+                                            },
+                                            "unknown_keys": "reject"
+                                          }
+                                        }
+                                      }
+                                    ],
+                                    "required": true
+                                  },
+                                  "reference_id": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "required_string",
+                                        "options": {
+                                          "min_length": 1,
+                                          "max_length": 4096
+                                        }
+                                      }
+                                    ],
+                                    "nullable": true
+                                  }
+                                },
+                                "unknown_keys": "reject"
+                              }
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "clear_balance_activity_details": {
+                        "pipeline": [
+                          {
+                            "rule": "is_object"
+                          },
+                          {
+                            "rule": "object",
+                            "options": {
+                              "schema": {
+                                "fields": {
+                                  "reason": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "enum",
+                                        "options": {
+                                          "allowed": [
+                                            "SUSPICIOUS_ACTIVITY",
+                                            "REUSE_GIFTCARD",
+                                            "UNKNOWN_REASON"
+                                          ],
+                                          "case_sensitive": true
+                                        }
+                                      }
+                                    ],
+                                    "required": true
+                                  }
+                                },
+                                "unknown_keys": "reject"
+                              }
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "deactivate_activity_details": {
+                        "pipeline": [
+                          {
+                            "rule": "is_object"
+                          },
+                          {
+                            "rule": "object",
+                            "options": {
+                              "schema": {
+                                "fields": {
+                                  "reason": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "enum",
+                                        "options": {
+                                          "allowed": [
+                                            "SUSPICIOUS_ACTIVITY",
+                                            "UNKNOWN_REASON",
+                                            "CHARGEBACK_DEACTIVATE"
+                                          ],
+                                          "case_sensitive": true
+                                        }
+                                      }
+                                    ],
+                                    "required": true
+                                  }
+                                },
+                                "unknown_keys": "reject"
+                              }
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "adjust_increment_activity_details": {
+                        "pipeline": [
+                          {
+                            "rule": "is_object"
+                          },
+                          {
+                            "rule": "object",
+                            "options": {
+                              "schema": {
+                                "fields": {
+                                  "amount_money": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "is_object"
+                                      },
+                                      {
+                                        "rule": "object",
+                                        "options": {
+                                          "schema": {
+                                            "fields": {
+                                              "amount": {
+                                                "pipeline": [
+                                                  {
+                                                    "rule": "integer"
+                                                  }
+                                                ],
+                                                "nullable": true
+                                              },
+                                              "currency": {
+                                                "pipeline": [
+                                                  {
+                                                    "rule": "enum",
+                                                    "options": {
+                                                      "allowed": [
+                                                        "UNKNOWN_CURRENCY",
+                                                        "AED",
+                                                        "AFN",
+                                                        "ALL",
+                                                        "AMD",
+                                                        "ANG",
+                                                        "AOA",
+                                                        "ARS",
+                                                        "AUD",
+                                                        "AWG",
+                                                        "AZN",
+                                                        "BAM",
+                                                        "BBD",
+                                                        "BDT",
+                                                        "BGN",
+                                                        "BHD",
+                                                        "BIF",
+                                                        "BMD",
+                                                        "BND",
+                                                        "BOB",
+                                                        "BOV",
+                                                        "BRL",
+                                                        "BSD",
+                                                        "BTN",
+                                                        "BWP",
+                                                        "BYR",
+                                                        "BZD",
+                                                        "CAD",
+                                                        "CDF",
+                                                        "CHE",
+                                                        "CHF",
+                                                        "CHW",
+                                                        "CLF",
+                                                        "CLP",
+                                                        "CNY",
+                                                        "COP",
+                                                        "COU",
+                                                        "CRC",
+                                                        "CUC",
+                                                        "CUP",
+                                                        "CVE",
+                                                        "CZK",
+                                                        "DJF",
+                                                        "DKK",
+                                                        "DOP",
+                                                        "DZD",
+                                                        "EGP",
+                                                        "ERN",
+                                                        "ETB",
+                                                        "EUR",
+                                                        "FJD",
+                                                        "FKP",
+                                                        "GBP",
+                                                        "GEL",
+                                                        "GHS",
+                                                        "GIP",
+                                                        "GMD",
+                                                        "GNF",
+                                                        "GTQ",
+                                                        "GYD",
+                                                        "HKD",
+                                                        "HNL",
+                                                        "HRK",
+                                                        "HTG",
+                                                        "HUF",
+                                                        "IDR",
+                                                        "ILS",
+                                                        "INR",
+                                                        "IQD",
+                                                        "IRR",
+                                                        "ISK",
+                                                        "JMD",
+                                                        "JOD",
+                                                        "JPY",
+                                                        "KES",
+                                                        "KGS",
+                                                        "KHR",
+                                                        "KMF",
+                                                        "KPW",
+                                                        "KRW",
+                                                        "KWD",
+                                                        "KYD",
+                                                        "KZT",
+                                                        "LAK",
+                                                        "LBP",
+                                                        "LKR",
+                                                        "LRD",
+                                                        "LSL",
+                                                        "LTL",
+                                                        "LVL",
+                                                        "LYD",
+                                                        "MAD",
+                                                        "MDL",
+                                                        "MGA",
+                                                        "MKD",
+                                                        "MMK",
+                                                        "MNT",
+                                                        "MOP",
+                                                        "MRO",
+                                                        "MUR",
+                                                        "MVR",
+                                                        "MWK",
+                                                        "MXN",
+                                                        "MXV",
+                                                        "MYR",
+                                                        "MZN",
+                                                        "NAD",
+                                                        "NGN",
+                                                        "NIO",
+                                                        "NOK",
+                                                        "NPR",
+                                                        "NZD",
+                                                        "OMR",
+                                                        "PAB",
+                                                        "PEN",
+                                                        "PGK",
+                                                        "PHP",
+                                                        "PKR",
+                                                        "PLN",
+                                                        "PYG",
+                                                        "QAR",
+                                                        "RON",
+                                                        "RSD",
+                                                        "RUB",
+                                                        "RWF",
+                                                        "SAR",
+                                                        "SBD",
+                                                        "SCR",
+                                                        "SDG",
+                                                        "SEK",
+                                                        "SGD",
+                                                        "SHP",
+                                                        "SLL",
+                                                        "SLE",
+                                                        "SOS",
+                                                        "SRD",
+                                                        "SSP",
+                                                        "STD",
+                                                        "SVC",
+                                                        "SYP",
+                                                        "SZL",
+                                                        "THB",
+                                                        "TJS",
+                                                        "TMT",
+                                                        "TND",
+                                                        "TOP",
+                                                        "TRY",
+                                                        "TTD",
+                                                        "TWD",
+                                                        "TZS",
+                                                        "UAH",
+                                                        "UGX",
+                                                        "USD",
+                                                        "USN",
+                                                        "USS",
+                                                        "UYI",
+                                                        "UYU",
+                                                        "UZS",
+                                                        "VEF",
+                                                        "VND",
+                                                        "VUV",
+                                                        "WST",
+                                                        "XAF",
+                                                        "XAG",
+                                                        "XAU",
+                                                        "XBA",
+                                                        "XBB",
+                                                        "XBC",
+                                                        "XBD",
+                                                        "XCD",
+                                                        "XDR",
+                                                        "XOF",
+                                                        "XPD",
+                                                        "XPF",
+                                                        "XPT",
+                                                        "XTS",
+                                                        "XXX",
+                                                        "YER",
+                                                        "ZAR",
+                                                        "ZMK",
+                                                        "ZMW",
+                                                        "BTC",
+                                                        "XUS"
+                                                      ],
+                                                      "case_sensitive": true
+                                                    }
+                                                  }
+                                                ],
+                                                "nullable": true
+                                              }
+                                            },
+                                            "unknown_keys": "reject"
+                                          }
+                                        }
+                                      }
+                                    ],
+                                    "required": true
+                                  },
+                                  "reason": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "enum",
+                                        "options": {
+                                          "allowed": [
+                                            "COMPLIMENTARY",
+                                            "SUPPORT_ISSUE",
+                                            "TRANSACTION_VOIDED"
+                                          ],
+                                          "case_sensitive": true
+                                        }
+                                      }
+                                    ],
+                                    "required": true
+                                  }
+                                },
+                                "unknown_keys": "reject"
+                              }
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "adjust_decrement_activity_details": {
+                        "pipeline": [
+                          {
+                            "rule": "is_object"
+                          },
+                          {
+                            "rule": "object",
+                            "options": {
+                              "schema": {
+                                "fields": {
+                                  "amount_money": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "is_object"
+                                      },
+                                      {
+                                        "rule": "object",
+                                        "options": {
+                                          "schema": {
+                                            "fields": {
+                                              "amount": {
+                                                "pipeline": [
+                                                  {
+                                                    "rule": "integer"
+                                                  }
+                                                ],
+                                                "nullable": true
+                                              },
+                                              "currency": {
+                                                "pipeline": [
+                                                  {
+                                                    "rule": "enum",
+                                                    "options": {
+                                                      "allowed": [
+                                                        "UNKNOWN_CURRENCY",
+                                                        "AED",
+                                                        "AFN",
+                                                        "ALL",
+                                                        "AMD",
+                                                        "ANG",
+                                                        "AOA",
+                                                        "ARS",
+                                                        "AUD",
+                                                        "AWG",
+                                                        "AZN",
+                                                        "BAM",
+                                                        "BBD",
+                                                        "BDT",
+                                                        "BGN",
+                                                        "BHD",
+                                                        "BIF",
+                                                        "BMD",
+                                                        "BND",
+                                                        "BOB",
+                                                        "BOV",
+                                                        "BRL",
+                                                        "BSD",
+                                                        "BTN",
+                                                        "BWP",
+                                                        "BYR",
+                                                        "BZD",
+                                                        "CAD",
+                                                        "CDF",
+                                                        "CHE",
+                                                        "CHF",
+                                                        "CHW",
+                                                        "CLF",
+                                                        "CLP",
+                                                        "CNY",
+                                                        "COP",
+                                                        "COU",
+                                                        "CRC",
+                                                        "CUC",
+                                                        "CUP",
+                                                        "CVE",
+                                                        "CZK",
+                                                        "DJF",
+                                                        "DKK",
+                                                        "DOP",
+                                                        "DZD",
+                                                        "EGP",
+                                                        "ERN",
+                                                        "ETB",
+                                                        "EUR",
+                                                        "FJD",
+                                                        "FKP",
+                                                        "GBP",
+                                                        "GEL",
+                                                        "GHS",
+                                                        "GIP",
+                                                        "GMD",
+                                                        "GNF",
+                                                        "GTQ",
+                                                        "GYD",
+                                                        "HKD",
+                                                        "HNL",
+                                                        "HRK",
+                                                        "HTG",
+                                                        "HUF",
+                                                        "IDR",
+                                                        "ILS",
+                                                        "INR",
+                                                        "IQD",
+                                                        "IRR",
+                                                        "ISK",
+                                                        "JMD",
+                                                        "JOD",
+                                                        "JPY",
+                                                        "KES",
+                                                        "KGS",
+                                                        "KHR",
+                                                        "KMF",
+                                                        "KPW",
+                                                        "KRW",
+                                                        "KWD",
+                                                        "KYD",
+                                                        "KZT",
+                                                        "LAK",
+                                                        "LBP",
+                                                        "LKR",
+                                                        "LRD",
+                                                        "LSL",
+                                                        "LTL",
+                                                        "LVL",
+                                                        "LYD",
+                                                        "MAD",
+                                                        "MDL",
+                                                        "MGA",
+                                                        "MKD",
+                                                        "MMK",
+                                                        "MNT",
+                                                        "MOP",
+                                                        "MRO",
+                                                        "MUR",
+                                                        "MVR",
+                                                        "MWK",
+                                                        "MXN",
+                                                        "MXV",
+                                                        "MYR",
+                                                        "MZN",
+                                                        "NAD",
+                                                        "NGN",
+                                                        "NIO",
+                                                        "NOK",
+                                                        "NPR",
+                                                        "NZD",
+                                                        "OMR",
+                                                        "PAB",
+                                                        "PEN",
+                                                        "PGK",
+                                                        "PHP",
+                                                        "PKR",
+                                                        "PLN",
+                                                        "PYG",
+                                                        "QAR",
+                                                        "RON",
+                                                        "RSD",
+                                                        "RUB",
+                                                        "RWF",
+                                                        "SAR",
+                                                        "SBD",
+                                                        "SCR",
+                                                        "SDG",
+                                                        "SEK",
+                                                        "SGD",
+                                                        "SHP",
+                                                        "SLL",
+                                                        "SLE",
+                                                        "SOS",
+                                                        "SRD",
+                                                        "SSP",
+                                                        "STD",
+                                                        "SVC",
+                                                        "SYP",
+                                                        "SZL",
+                                                        "THB",
+                                                        "TJS",
+                                                        "TMT",
+                                                        "TND",
+                                                        "TOP",
+                                                        "TRY",
+                                                        "TTD",
+                                                        "TWD",
+                                                        "TZS",
+                                                        "UAH",
+                                                        "UGX",
+                                                        "USD",
+                                                        "USN",
+                                                        "USS",
+                                                        "UYI",
+                                                        "UYU",
+                                                        "UZS",
+                                                        "VEF",
+                                                        "VND",
+                                                        "VUV",
+                                                        "WST",
+                                                        "XAF",
+                                                        "XAG",
+                                                        "XAU",
+                                                        "XBA",
+                                                        "XBB",
+                                                        "XBC",
+                                                        "XBD",
+                                                        "XCD",
+                                                        "XDR",
+                                                        "XOF",
+                                                        "XPD",
+                                                        "XPF",
+                                                        "XPT",
+                                                        "XTS",
+                                                        "XXX",
+                                                        "YER",
+                                                        "ZAR",
+                                                        "ZMK",
+                                                        "ZMW",
+                                                        "BTC",
+                                                        "XUS"
+                                                      ],
+                                                      "case_sensitive": true
+                                                    }
+                                                  }
+                                                ],
+                                                "nullable": true
+                                              }
+                                            },
+                                            "unknown_keys": "reject"
+                                          }
+                                        }
+                                      }
+                                    ],
+                                    "required": true
+                                  },
+                                  "reason": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "enum",
+                                        "options": {
+                                          "allowed": [
+                                            "SUSPICIOUS_ACTIVITY",
+                                            "BALANCE_ACCIDENTALLY_INCREASED",
+                                            "SUPPORT_ISSUE",
+                                            "PURCHASE_WAS_REFUNDED"
+                                          ],
+                                          "case_sensitive": true
+                                        }
+                                      }
+                                    ],
+                                    "required": true
+                                  }
+                                },
+                                "unknown_keys": "reject"
+                              }
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "refund_activity_details": {
+                        "pipeline": [
+                          {
+                            "rule": "is_object"
+                          },
+                          {
+                            "rule": "object",
+                            "options": {
+                              "schema": {
+                                "fields": {
+                                  "redeem_activity_id": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "required_string",
+                                        "options": {
+                                          "min_length": 1,
+                                          "max_length": 4096
+                                        }
+                                      }
+                                    ],
+                                    "nullable": true
+                                  },
+                                  "amount_money": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "is_object"
+                                      },
+                                      {
+                                        "rule": "object",
+                                        "options": {
+                                          "schema": {
+                                            "fields": {
+                                              "amount": {
+                                                "pipeline": [
+                                                  {
+                                                    "rule": "integer"
+                                                  }
+                                                ],
+                                                "nullable": true
+                                              },
+                                              "currency": {
+                                                "pipeline": [
+                                                  {
+                                                    "rule": "enum",
+                                                    "options": {
+                                                      "allowed": [
+                                                        "UNKNOWN_CURRENCY",
+                                                        "AED",
+                                                        "AFN",
+                                                        "ALL",
+                                                        "AMD",
+                                                        "ANG",
+                                                        "AOA",
+                                                        "ARS",
+                                                        "AUD",
+                                                        "AWG",
+                                                        "AZN",
+                                                        "BAM",
+                                                        "BBD",
+                                                        "BDT",
+                                                        "BGN",
+                                                        "BHD",
+                                                        "BIF",
+                                                        "BMD",
+                                                        "BND",
+                                                        "BOB",
+                                                        "BOV",
+                                                        "BRL",
+                                                        "BSD",
+                                                        "BTN",
+                                                        "BWP",
+                                                        "BYR",
+                                                        "BZD",
+                                                        "CAD",
+                                                        "CDF",
+                                                        "CHE",
+                                                        "CHF",
+                                                        "CHW",
+                                                        "CLF",
+                                                        "CLP",
+                                                        "CNY",
+                                                        "COP",
+                                                        "COU",
+                                                        "CRC",
+                                                        "CUC",
+                                                        "CUP",
+                                                        "CVE",
+                                                        "CZK",
+                                                        "DJF",
+                                                        "DKK",
+                                                        "DOP",
+                                                        "DZD",
+                                                        "EGP",
+                                                        "ERN",
+                                                        "ETB",
+                                                        "EUR",
+                                                        "FJD",
+                                                        "FKP",
+                                                        "GBP",
+                                                        "GEL",
+                                                        "GHS",
+                                                        "GIP",
+                                                        "GMD",
+                                                        "GNF",
+                                                        "GTQ",
+                                                        "GYD",
+                                                        "HKD",
+                                                        "HNL",
+                                                        "HRK",
+                                                        "HTG",
+                                                        "HUF",
+                                                        "IDR",
+                                                        "ILS",
+                                                        "INR",
+                                                        "IQD",
+                                                        "IRR",
+                                                        "ISK",
+                                                        "JMD",
+                                                        "JOD",
+                                                        "JPY",
+                                                        "KES",
+                                                        "KGS",
+                                                        "KHR",
+                                                        "KMF",
+                                                        "KPW",
+                                                        "KRW",
+                                                        "KWD",
+                                                        "KYD",
+                                                        "KZT",
+                                                        "LAK",
+                                                        "LBP",
+                                                        "LKR",
+                                                        "LRD",
+                                                        "LSL",
+                                                        "LTL",
+                                                        "LVL",
+                                                        "LYD",
+                                                        "MAD",
+                                                        "MDL",
+                                                        "MGA",
+                                                        "MKD",
+                                                        "MMK",
+                                                        "MNT",
+                                                        "MOP",
+                                                        "MRO",
+                                                        "MUR",
+                                                        "MVR",
+                                                        "MWK",
+                                                        "MXN",
+                                                        "MXV",
+                                                        "MYR",
+                                                        "MZN",
+                                                        "NAD",
+                                                        "NGN",
+                                                        "NIO",
+                                                        "NOK",
+                                                        "NPR",
+                                                        "NZD",
+                                                        "OMR",
+                                                        "PAB",
+                                                        "PEN",
+                                                        "PGK",
+                                                        "PHP",
+                                                        "PKR",
+                                                        "PLN",
+                                                        "PYG",
+                                                        "QAR",
+                                                        "RON",
+                                                        "RSD",
+                                                        "RUB",
+                                                        "RWF",
+                                                        "SAR",
+                                                        "SBD",
+                                                        "SCR",
+                                                        "SDG",
+                                                        "SEK",
+                                                        "SGD",
+                                                        "SHP",
+                                                        "SLL",
+                                                        "SLE",
+                                                        "SOS",
+                                                        "SRD",
+                                                        "SSP",
+                                                        "STD",
+                                                        "SVC",
+                                                        "SYP",
+                                                        "SZL",
+                                                        "THB",
+                                                        "TJS",
+                                                        "TMT",
+                                                        "TND",
+                                                        "TOP",
+                                                        "TRY",
+                                                        "TTD",
+                                                        "TWD",
+                                                        "TZS",
+                                                        "UAH",
+                                                        "UGX",
+                                                        "USD",
+                                                        "USN",
+                                                        "USS",
+                                                        "UYI",
+                                                        "UYU",
+                                                        "UZS",
+                                                        "VEF",
+                                                        "VND",
+                                                        "VUV",
+                                                        "WST",
+                                                        "XAF",
+                                                        "XAG",
+                                                        "XAU",
+                                                        "XBA",
+                                                        "XBB",
+                                                        "XBC",
+                                                        "XBD",
+                                                        "XCD",
+                                                        "XDR",
+                                                        "XOF",
+                                                        "XPD",
+                                                        "XPF",
+                                                        "XPT",
+                                                        "XTS",
+                                                        "XXX",
+                                                        "YER",
+                                                        "ZAR",
+                                                        "ZMK",
+                                                        "ZMW",
+                                                        "BTC",
+                                                        "XUS"
+                                                      ],
+                                                      "case_sensitive": true
+                                                    }
+                                                  }
+                                                ],
+                                                "nullable": true
+                                              }
+                                            },
+                                            "unknown_keys": "reject"
+                                          }
+                                        }
+                                      }
+                                    ],
+                                    "nullable": true
+                                  },
+                                  "reference_id": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "required_string",
+                                        "options": {
+                                          "min_length": 1,
+                                          "max_length": 4096
+                                        }
+                                      }
+                                    ],
+                                    "nullable": true
+                                  }
+                                },
+                                "unknown_keys": "reject"
+                              }
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "unlinked_activity_refund_activity_details": {
+                        "pipeline": [
+                          {
+                            "rule": "is_object"
+                          },
+                          {
+                            "rule": "object",
+                            "options": {
+                              "schema": {
+                                "fields": {
+                                  "amount_money": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "is_object"
+                                      },
+                                      {
+                                        "rule": "object",
+                                        "options": {
+                                          "schema": {
+                                            "fields": {
+                                              "amount": {
+                                                "pipeline": [
+                                                  {
+                                                    "rule": "integer"
+                                                  }
+                                                ],
+                                                "nullable": true
+                                              },
+                                              "currency": {
+                                                "pipeline": [
+                                                  {
+                                                    "rule": "enum",
+                                                    "options": {
+                                                      "allowed": [
+                                                        "UNKNOWN_CURRENCY",
+                                                        "AED",
+                                                        "AFN",
+                                                        "ALL",
+                                                        "AMD",
+                                                        "ANG",
+                                                        "AOA",
+                                                        "ARS",
+                                                        "AUD",
+                                                        "AWG",
+                                                        "AZN",
+                                                        "BAM",
+                                                        "BBD",
+                                                        "BDT",
+                                                        "BGN",
+                                                        "BHD",
+                                                        "BIF",
+                                                        "BMD",
+                                                        "BND",
+                                                        "BOB",
+                                                        "BOV",
+                                                        "BRL",
+                                                        "BSD",
+                                                        "BTN",
+                                                        "BWP",
+                                                        "BYR",
+                                                        "BZD",
+                                                        "CAD",
+                                                        "CDF",
+                                                        "CHE",
+                                                        "CHF",
+                                                        "CHW",
+                                                        "CLF",
+                                                        "CLP",
+                                                        "CNY",
+                                                        "COP",
+                                                        "COU",
+                                                        "CRC",
+                                                        "CUC",
+                                                        "CUP",
+                                                        "CVE",
+                                                        "CZK",
+                                                        "DJF",
+                                                        "DKK",
+                                                        "DOP",
+                                                        "DZD",
+                                                        "EGP",
+                                                        "ERN",
+                                                        "ETB",
+                                                        "EUR",
+                                                        "FJD",
+                                                        "FKP",
+                                                        "GBP",
+                                                        "GEL",
+                                                        "GHS",
+                                                        "GIP",
+                                                        "GMD",
+                                                        "GNF",
+                                                        "GTQ",
+                                                        "GYD",
+                                                        "HKD",
+                                                        "HNL",
+                                                        "HRK",
+                                                        "HTG",
+                                                        "HUF",
+                                                        "IDR",
+                                                        "ILS",
+                                                        "INR",
+                                                        "IQD",
+                                                        "IRR",
+                                                        "ISK",
+                                                        "JMD",
+                                                        "JOD",
+                                                        "JPY",
+                                                        "KES",
+                                                        "KGS",
+                                                        "KHR",
+                                                        "KMF",
+                                                        "KPW",
+                                                        "KRW",
+                                                        "KWD",
+                                                        "KYD",
+                                                        "KZT",
+                                                        "LAK",
+                                                        "LBP",
+                                                        "LKR",
+                                                        "LRD",
+                                                        "LSL",
+                                                        "LTL",
+                                                        "LVL",
+                                                        "LYD",
+                                                        "MAD",
+                                                        "MDL",
+                                                        "MGA",
+                                                        "MKD",
+                                                        "MMK",
+                                                        "MNT",
+                                                        "MOP",
+                                                        "MRO",
+                                                        "MUR",
+                                                        "MVR",
+                                                        "MWK",
+                                                        "MXN",
+                                                        "MXV",
+                                                        "MYR",
+                                                        "MZN",
+                                                        "NAD",
+                                                        "NGN",
+                                                        "NIO",
+                                                        "NOK",
+                                                        "NPR",
+                                                        "NZD",
+                                                        "OMR",
+                                                        "PAB",
+                                                        "PEN",
+                                                        "PGK",
+                                                        "PHP",
+                                                        "PKR",
+                                                        "PLN",
+                                                        "PYG",
+                                                        "QAR",
+                                                        "RON",
+                                                        "RSD",
+                                                        "RUB",
+                                                        "RWF",
+                                                        "SAR",
+                                                        "SBD",
+                                                        "SCR",
+                                                        "SDG",
+                                                        "SEK",
+                                                        "SGD",
+                                                        "SHP",
+                                                        "SLL",
+                                                        "SLE",
+                                                        "SOS",
+                                                        "SRD",
+                                                        "SSP",
+                                                        "STD",
+                                                        "SVC",
+                                                        "SYP",
+                                                        "SZL",
+                                                        "THB",
+                                                        "TJS",
+                                                        "TMT",
+                                                        "TND",
+                                                        "TOP",
+                                                        "TRY",
+                                                        "TTD",
+                                                        "TWD",
+                                                        "TZS",
+                                                        "UAH",
+                                                        "UGX",
+                                                        "USD",
+                                                        "USN",
+                                                        "USS",
+                                                        "UYI",
+                                                        "UYU",
+                                                        "UZS",
+                                                        "VEF",
+                                                        "VND",
+                                                        "VUV",
+                                                        "WST",
+                                                        "XAF",
+                                                        "XAG",
+                                                        "XAU",
+                                                        "XBA",
+                                                        "XBB",
+                                                        "XBC",
+                                                        "XBD",
+                                                        "XCD",
+                                                        "XDR",
+                                                        "XOF",
+                                                        "XPD",
+                                                        "XPF",
+                                                        "XPT",
+                                                        "XTS",
+                                                        "XXX",
+                                                        "YER",
+                                                        "ZAR",
+                                                        "ZMK",
+                                                        "ZMW",
+                                                        "BTC",
+                                                        "XUS"
+                                                      ],
+                                                      "case_sensitive": true
+                                                    }
+                                                  }
+                                                ],
+                                                "nullable": true
+                                              }
+                                            },
+                                            "unknown_keys": "reject"
+                                          }
+                                        }
+                                      }
+                                    ],
+                                    "required": true
+                                  },
+                                  "reference_id": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "required_string",
+                                        "options": {
+                                          "min_length": 1,
+                                          "max_length": 4096
+                                        }
+                                      }
+                                    ],
+                                    "nullable": true
+                                  }
+                                },
+                                "unknown_keys": "reject"
+                              }
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "v2",
+          "gift-cards",
+          "activities"
+        ],
+        "headers": {
+          "square-version": "2026-12-16"
+        },
+        "body": {
+          "json": {
+            "idempotency_key": "input.idempotency_key",
+            "gift_card_activity": "input.gift_card_activity"
+          }
+        }
+      },
+      "output": {
+        "redact": [
+          "gift_card_gan"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/code"
+      }
+    },
+    {
+      "id": "gift_card_customer_link",
+      "effect": "write",
+      "scopes": [
+        "GIFTCARDS_WRITE"
+      ],
+      "labels": {
+        "fr": "Rattacher un client à une carte cadeau",
+        "en": "LinkCustomerToGiftCard"
+      },
+      "input": {
+        "fields": {
+          "gift_card_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "customer_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 191
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "v2",
+          "gift-cards",
+          "input.gift_card_id",
+          "link-customer"
+        ],
+        "headers": {
+          "square-version": "2026-12-16"
+        },
+        "body": {
+          "json": {
+            "customer_id": "input.customer_id"
+          }
+        }
+      },
+      "output": {
+        "redact": [
+          "gan"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/code"
+      }
+    },
+    {
+      "id": "gift_card_customer_unlink",
+      "effect": "write",
+      "scopes": [
+        "GIFTCARDS_WRITE"
+      ],
+      "labels": {
+        "fr": "Détacher un client d'une carte cadeau",
+        "en": "UnlinkCustomerFromGiftCard"
+      },
+      "input": {
+        "fields": {
+          "gift_card_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "customer_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 191
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "v2",
+          "gift-cards",
+          "input.gift_card_id",
+          "unlink-customer"
+        ],
+        "headers": {
+          "square-version": "2026-12-16"
+        },
+        "body": {
+          "json": {
+            "customer_id": "input.customer_id"
+          }
+        }
+      },
+      "output": {
+        "redact": [
+          "gan"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/code"
+      }
+    },
+    {
+      "id": "gift_card_get",
+      "effect": "read",
+      "scopes": [
+        "GIFTCARDS_READ"
+      ],
+      "labels": {
+        "fr": "Lire une carte cadeau",
+        "en": "RetrieveGiftCard"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v2",
+          "gift-cards",
+          "input.id"
+        ],
+        "headers": {
+          "square-version": "2026-12-16"
+        }
+      },
+      "output": {
+        "redact": [
+          "gan"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/code"
+      }
+    }
+  ]
+}

@@ -1,0 +1,160 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "team_members": {
+      "idempotency-key-1": {
+        "team_member": {
+          "assigned_locations": {
+            "assignment_type": "EXPLICIT_LOCATIONS",
+            "location_ids": [
+              "YSGH2WBKG94QZ",
+              "GA2Y9HSJ8KRYT"
+            ]
+          },
+          "email_address": "client@exemple.test",
+          "family_name": "Doe",
+          "given_name": "Joe",
+          "phone_number": "+33199000000",
+          "reference_id": "reference_id_1"
+        }
+      },
+      "idempotency-key-2": {
+        "team_member": {
+          "assigned_locations": {
+            "assignment_type": "ALL_CURRENT_AND_FUTURE_LOCATIONS"
+          },
+          "email_address": "client@exemple.test",
+          "family_name": "Smith",
+          "given_name": "Jane",
+          "phone_number": "+33199000000",
+          "reference_id": "reference_id_2"
+        }
+      }
+    }
+  },
+  "request": {
+    "method": "POST",
+    "path": "/v2/team-members/bulk-create",
+    "query": {},
+    "body_json": {
+      "team_members": {
+        "idempotency-key-1": {
+          "team_member": {
+            "assigned_locations": {
+              "assignment_type": "EXPLICIT_LOCATIONS",
+              "location_ids": [
+                "YSGH2WBKG94QZ",
+                "GA2Y9HSJ8KRYT"
+              ]
+            },
+            "email_address": "client@exemple.test",
+            "family_name": "Doe",
+            "given_name": "Joe",
+            "phone_number": "+33199000000",
+            "reference_id": "reference_id_1"
+          }
+        },
+        "idempotency-key-2": {
+          "team_member": {
+            "assigned_locations": {
+              "assignment_type": "ALL_CURRENT_AND_FUTURE_LOCATIONS"
+            },
+            "email_address": "client@exemple.test",
+            "family_name": "Smith",
+            "given_name": "Jane",
+            "phone_number": "+33199000000",
+            "reference_id": "reference_id_2"
+          }
+        }
+      }
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "square-version": "2026-12-16",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "team_members": {
+        "idempotency-key-1": {
+          "team_member": {
+            "assigned_locations": {
+              "assignment_type": "EXPLICIT_LOCATIONS",
+              "location_ids": [
+                "GA2Y9HSJ8KRYT",
+                "YSGH2WBKG94QZ"
+              ]
+            },
+            "email_address": "client@exemple.test",
+            "family_name": "Doe",
+            "given_name": "Joe",
+            "id": "ywhG1qfIOoqsHfVRubFV",
+            "is_owner": false,
+            "phone_number": "+33199000000",
+            "reference_id": "reference_id_1",
+            "status": "ACTIVE"
+          }
+        },
+        "idempotency-key-2": {
+          "team_member": {
+            "assigned_locations": {
+              "assignment_type": "ALL_CURRENT_AND_FUTURE_LOCATIONS"
+            },
+            "email_address": "client@exemple.test",
+            "family_name": "Smith",
+            "given_name": "Jane",
+            "id": "IF_Ncrg7fHhCqxVI9T6R",
+            "is_owner": false,
+            "phone_number": "+33199000000",
+            "reference_id": "reference_id_2",
+            "status": "ACTIVE"
+          }
+        }
+      }
+    }
+  },
+  "output": {
+    "team_members": {
+      "idempotency-key-1": {
+        "team_member": {
+          "assigned_locations": {
+            "assignment_type": "EXPLICIT_LOCATIONS",
+            "location_ids": [
+              "GA2Y9HSJ8KRYT",
+              "YSGH2WBKG94QZ"
+            ]
+          },
+          "email_address": "client@exemple.test",
+          "family_name": "Doe",
+          "given_name": "Joe",
+          "id": "ywhG1qfIOoqsHfVRubFV",
+          "is_owner": false,
+          "phone_number": "+33199000000",
+          "reference_id": "reference_id_1",
+          "status": "ACTIVE"
+        }
+      },
+      "idempotency-key-2": {
+        "team_member": {
+          "assigned_locations": {
+            "assignment_type": "ALL_CURRENT_AND_FUTURE_LOCATIONS"
+          },
+          "email_address": "client@exemple.test",
+          "family_name": "Smith",
+          "given_name": "Jane",
+          "id": "IF_Ncrg7fHhCqxVI9T6R",
+          "is_owner": false,
+          "phone_number": "+33199000000",
+          "reference_id": "reference_id_2",
+          "status": "ACTIVE"
+        }
+      }
+    }
+  }
+}

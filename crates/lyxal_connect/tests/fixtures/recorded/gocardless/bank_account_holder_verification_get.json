@@ -1,0 +1,40 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "bank_account_holder_verification_id": "exemple"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/bank_account_holder_verifications/exemple",
+    "query": {},
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "gocardless-version": "2015-07-06"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "bank_account_holder_verifications": {
+        "id": "BAHV123",
+        "type": "confirmation_of_payee",
+        "result": "partial_match",
+        "actual_account_name": "Jo Doe",
+        "status": "pending"
+      }
+    }
+  },
+  "output": {
+    "bank_account_holder_verifications": {
+      "id": "BAHV123",
+      "type": "confirmation_of_payee",
+      "result": "partial_match",
+      "actual_account_name": "Jo Doe",
+      "status": "pending"
+    }
+  }
+}

@@ -1,0 +1,64 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "billing_request_id": "exemple",
+    "search": "monzo",
+    "ids": "monzo,revolut,barclays",
+    "country_code": "GB",
+    "include_disabled": "true"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/billing_requests/exemple/institutions",
+    "query": {
+      "search": "monzo",
+      "ids": "monzo,revolut,barclays",
+      "country_code": "GB",
+      "include_disabled": "true"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "gocardless-version": "2015-07-06"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "institutions": [
+        {
+          "id": "monzo",
+          "name": "VAT",
+          "icon_url": "https://gocardless/assets/icons/monzo",
+          "logo_url": "https://gocardless/assets/logos/monzo",
+          "country_code": "GB",
+          "autocompletes_collect_bank_account": true,
+          "status": "enabled"
+        }
+      ],
+      "meta": {
+        "limit": 50,
+        "cursors": {
+          "before": "exemple",
+          "after": "exemple"
+        }
+      }
+    }
+  },
+  "output": {
+    "institutions": [
+      {
+        "id": "monzo",
+        "name": "VAT",
+        "icon_url": "https://gocardless/assets/icons/monzo",
+        "logo_url": "https://gocardless/assets/logos/monzo",
+        "country_code": "GB",
+        "autocompletes_collect_bank_account": true,
+        "status": "enabled"
+      }
+    ]
+  }
+}

@@ -1,0 +1,42 @@
+{
+  "connection": "oauth",
+  "scopes": [],
+  "input": {
+    "invoice_id": "INV2-Z56S-5LLA-Q52L-CPZ5",
+    "payment_date": "2018-05-01",
+    "method": "BANK_TRANSFER",
+    "amount": {
+      "currency_code": "USD",
+      "value": "10.00"
+    }
+  },
+  "request": {
+    "method": "POST",
+    "path": "/v2/invoicing/invoices/INV2-Z56S-5LLA-Q52L-CPZ5/payments",
+    "query": {},
+    "body_json": {
+      "payment_date": "2018-05-01",
+      "method": "BANK_TRANSFER",
+      "amount": {
+        "currency_code": "USD",
+        "value": "10.00"
+      }
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "payment_id": "EXTR-86F38350LX4353815"
+    }
+  },
+  "output": {
+    "payment_id": "EXTR-86F38350LX4353815"
+  }
+}

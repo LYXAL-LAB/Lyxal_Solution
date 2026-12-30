@@ -1,0 +1,113 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "location_ids": [
+      "057P5VYJ4A5X1",
+      "18YC4JDH91E1H"
+    ],
+    "query": {
+      "filter": {
+        "date_time_filter": {
+          "closed_at": {
+            "end_at": "2019-03-04T21:54:45+00:00",
+            "start_at": "2018-03-03T20:00:00+00:00"
+          }
+        },
+        "state_filter": {
+          "states": [
+            "COMPLETED"
+          ]
+        }
+      },
+      "sort": {
+        "sort_field": "CLOSED_AT",
+        "sort_order": "DESC"
+      }
+    },
+    "limit": 3,
+    "return_entries": true
+  },
+  "request": {
+    "method": "POST",
+    "path": "/v2/orders/search",
+    "query": {},
+    "body_json": {
+      "location_ids": [
+        "057P5VYJ4A5X1",
+        "18YC4JDH91E1H"
+      ],
+      "query": {
+        "filter": {
+          "date_time_filter": {
+            "closed_at": {
+              "end_at": "2019-03-04T21:54:45+00:00",
+              "start_at": "2018-03-03T20:00:00+00:00"
+            }
+          },
+          "state_filter": {
+            "states": [
+              "COMPLETED"
+            ]
+          }
+        },
+        "sort": {
+          "sort_field": "CLOSED_AT",
+          "sort_order": "DESC"
+        }
+      },
+      "limit": 3,
+      "return_entries": true
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "square-version": "2026-12-16",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "cursor": "123",
+      "order_entries": [
+        {
+          "location_id": "057P5VYJ4A5X1",
+          "order_id": "CAISEM82RcpmcFBM0TfOyiHV3es",
+          "version": 1
+        },
+        {
+          "location_id": "18YC4JDH91E1H",
+          "order_id": "CAISENgvlJ6jLWAzERDzjyHVybY"
+        },
+        {
+          "location_id": "057P5VYJ4A5X1",
+          "order_id": "CAISEM52YcpmcWAzERDOyiWS3ty"
+        }
+      ]
+    }
+  },
+  "output": {
+    "cursor": "123",
+    "order_entries": [
+      {
+        "location_id": "057P5VYJ4A5X1",
+        "order_id": "CAISEM82RcpmcFBM0TfOyiHV3es",
+        "version": 1
+      },
+      {
+        "location_id": "18YC4JDH91E1H",
+        "order_id": "CAISENgvlJ6jLWAzERDzjyHVybY"
+      },
+      {
+        "location_id": "057P5VYJ4A5X1",
+        "order_id": "CAISEM52YcpmcWAzERDOyiWS3ty"
+      }
+    ]
+  },
+  "next": {
+    "cursor": "123"
+  }
+}

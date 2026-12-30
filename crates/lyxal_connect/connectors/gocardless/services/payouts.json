@@ -1,0 +1,686 @@
+{
+  "operations": [
+    {
+      "id": "balance_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les soldes d'un créancier",
+        "en": "List balances"
+      },
+      "input": {
+        "fields": {
+          "after": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 500
+                }
+              }
+            ]
+          },
+          "creditor": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "balances"
+        ],
+        "query": {
+          "after": "input.after",
+          "limit": "input.limit",
+          "creditor": "input.creditor"
+        },
+        "headers": {
+          "gocardless-version": "2015-07-06"
+        }
+      },
+      "pagination": {
+        "style": "cursor_param",
+        "param": "after",
+        "next": "/meta/cursors/after",
+        "stop_on_empty": true
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/balances",
+        "key": "balances"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/errors/0/reason"
+      }
+    },
+    {
+      "id": "currency_exchange_rate_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les taux de change",
+        "en": "List exchange rates"
+      },
+      "input": {
+        "fields": {
+          "after": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 500
+                }
+              }
+            ]
+          },
+          "source": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "target": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "currency_exchange_rates"
+        ],
+        "query": {
+          "after": "input.after",
+          "limit": "input.limit",
+          "source": "input.source",
+          "target": "input.target"
+        },
+        "headers": {
+          "gocardless-version": "2015-07-06"
+        }
+      },
+      "pagination": {
+        "style": "cursor_param",
+        "param": "after",
+        "next": "/meta/cursors/after",
+        "stop_on_empty": true
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/currency_exchange_rates",
+        "key": "currency_exchange_rates"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/errors/0/reason"
+      }
+    },
+    {
+      "id": "payout_item_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister le détail d'un virement reçu",
+        "en": "Get all payout items in a single payout"
+      },
+      "input": {
+        "fields": {
+          "after": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 500
+                }
+              }
+            ]
+          },
+          "payout": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "include2020_tax_cutover": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "true",
+                    "false"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "payout_items"
+        ],
+        "query": {
+          "after": "input.after",
+          "limit": "input.limit",
+          "payout": "input.payout",
+          "include_2020_tax_cutover": "input.include2020_tax_cutover"
+        },
+        "headers": {
+          "gocardless-version": "2015-07-06"
+        }
+      },
+      "pagination": {
+        "style": "cursor_param",
+        "param": "after",
+        "next": "/meta/cursors/after",
+        "stop_on_empty": true
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/payout_items",
+        "key": "payout_items"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/errors/0/reason"
+      }
+    },
+    {
+      "id": "payout_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les virements reçus",
+        "en": "List payouts"
+      },
+      "input": {
+        "fields": {
+          "after": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 500
+                }
+              }
+            ]
+          },
+          "created_at_gt": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              }
+            ]
+          },
+          "created_at_lt": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              }
+            ]
+          },
+          "created_at_gte": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              }
+            ]
+          },
+          "created_at_lte": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              }
+            ]
+          },
+          "creditor": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "creditor_bank_account": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "currency": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "AUD",
+                    "CAD",
+                    "DKK",
+                    "EUR",
+                    "GBP",
+                    "NZD",
+                    "SEK",
+                    "USD"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "status": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "pending",
+                    "paid",
+                    "bounced"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "reference": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "payout_type": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "merchant",
+                    "partner"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "payouts"
+        ],
+        "query": {
+          "after": "input.after",
+          "limit": "input.limit",
+          "created_at[gt]": "input.created_at_gt",
+          "created_at[lt]": "input.created_at_lt",
+          "created_at[gte]": "input.created_at_gte",
+          "created_at[lte]": "input.created_at_lte",
+          "creditor": "input.creditor",
+          "creditor_bank_account": "input.creditor_bank_account",
+          "currency": "input.currency",
+          "status": "input.status",
+          "reference": "input.reference",
+          "payout_type": "input.payout_type"
+        },
+        "headers": {
+          "gocardless-version": "2015-07-06"
+        }
+      },
+      "pagination": {
+        "style": "cursor_param",
+        "param": "after",
+        "next": "/meta/cursors/after",
+        "stop_on_empty": true
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/payouts",
+        "key": "payouts"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/errors/0/reason"
+      }
+    },
+    {
+      "id": "payout_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire un virement reçu",
+        "en": "Get a single payout"
+      },
+      "input": {
+        "fields": {
+          "payout_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "payouts",
+          "input.payout_id"
+        ],
+        "headers": {
+          "gocardless-version": "2015-07-06"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/errors/0/reason"
+      }
+    },
+    {
+      "id": "payout_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier un virement reçu",
+        "en": "Update a payout"
+      },
+      "input": {
+        "fields": {
+          "payout_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "payouts": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "metadata": {
+                        "pipeline": [
+                          {
+                            "rule": "is_object"
+                          },
+                          {
+                            "rule": "max_serialized_length",
+                            "options": {
+                              "max_length": 65536
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PUT",
+        "path": [
+          "payouts",
+          "input.payout_id"
+        ],
+        "headers": {
+          "gocardless-version": "2015-07-06"
+        },
+        "body": {
+          "json": {
+            "payouts": "input.payouts"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/errors/0/reason"
+      }
+    },
+    {
+      "id": "tax_rate_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les taux de taxe",
+        "en": "List tax rates"
+      },
+      "input": {
+        "fields": {
+          "after": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 500
+                }
+              }
+            ]
+          },
+          "jurisdiction": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "tax_rates"
+        ],
+        "query": {
+          "after": "input.after",
+          "limit": "input.limit",
+          "jurisdiction": "input.jurisdiction"
+        },
+        "headers": {
+          "gocardless-version": "2015-07-06"
+        }
+      },
+      "pagination": {
+        "style": "cursor_param",
+        "param": "after",
+        "next": "/meta/cursors/after",
+        "stop_on_empty": true
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/tax_rates",
+        "key": "tax_rates"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/errors/0/reason"
+      }
+    },
+    {
+      "id": "tax_rate_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire un taux de taxe",
+        "en": "Get a single tax rate"
+      },
+      "input": {
+        "fields": {
+          "tax_rate_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "tax_rates",
+          "input.tax_rate_id"
+        ],
+        "headers": {
+          "gocardless-version": "2015-07-06"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/errors/0/reason"
+      }
+    }
+  ]
+}

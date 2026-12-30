@@ -1,0 +1,34 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "outbound_payment_import": "IM123"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/outbound_payment_import_entries",
+    "query": {
+      "outbound_payment_import": "IM123"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "gocardless-version": "2015-07-06"
+    }
+  },
+  "response": {
+    "status": 404,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "error": {
+        "errors": {
+          "0": {
+            "reason": "not_found"
+          }
+        }
+      }
+    }
+  },
+  "error": "CONNECT_REMOTE_REJECTED"
+}

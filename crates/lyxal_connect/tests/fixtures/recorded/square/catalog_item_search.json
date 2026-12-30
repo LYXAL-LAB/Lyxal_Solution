@@ -1,0 +1,209 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "text_filter": "rouge",
+    "category_ids": [
+      "WINE_CATEGORY_ID"
+    ],
+    "stock_levels": [
+      "OUT",
+      "LOW"
+    ],
+    "enabled_location_ids": [
+      "ATL_LOCATION_ID"
+    ],
+    "limit": 100,
+    "sort_order": "ASC",
+    "product_types": [
+      "REGULAR"
+    ],
+    "custom_attribute_filters": [
+      {
+        "key": "MILLESIME",
+        "number_filter": {
+          "min": "2017",
+          "max": "2018"
+        }
+      }
+    ]
+  },
+  "request": {
+    "method": "POST",
+    "path": "/v2/catalog/search-catalog-items",
+    "query": {},
+    "body_json": {
+      "text_filter": "rouge",
+      "category_ids": [
+        "WINE_CATEGORY_ID"
+      ],
+      "stock_levels": [
+        "OUT",
+        "LOW"
+      ],
+      "enabled_location_ids": [
+        "ATL_LOCATION_ID"
+      ],
+      "limit": 100,
+      "sort_order": "ASC",
+      "product_types": [
+        "REGULAR"
+      ],
+      "custom_attribute_filters": [
+        {
+          "key": "MILLESIME",
+          "number_filter": {
+            "min": "2017",
+            "max": "2018"
+          }
+        }
+      ]
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "square-version": "2026-12-16",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "items": [
+        {
+          "custom_attribute_values": {
+            "BRAND": {
+              "custom_attribute_definition_id": "BRAND_DEFINITION_ID",
+              "key": "BRAND",
+              "name": "Brand",
+              "string_value": "Dark Horse",
+              "type": "STRING"
+            },
+            "VARIETAL": {
+              "custom_attribute_definition_id": "VARIETAL_DEFINITION_ID",
+              "key": "VARIETAL",
+              "name": "Varietal",
+              "selection_uid_values": [
+                "MERLOT_SELECTION_ID",
+                null
+              ],
+              "type": "SELECTION"
+            },
+            "VINTAGE": {
+              "custom_attribute_definition_id": "EI7IJQDUKYSHULREPIPH6HNU",
+              "key": "VINTAGE",
+              "name": "Vintage",
+              "number_value": 2018,
+              "type": "NUMBER"
+            }
+          },
+          "id": "GPOKJPTV2KDLVKCADJ7I77EZ",
+          "is_deleted": false,
+          "item_data": {
+            "description": "A nice red wine",
+            "is_archived": false,
+            "name": "Dark Horse Merlot 2018",
+            "product_type": "REGULAR",
+            "variations": [
+              {
+                "id": "VBJNPHCOKDFECR6VU25WRJUD",
+                "is_deleted": false,
+                "item_variation_data": {
+                  "item_id": "GPOKJPTV2KDLVKCADJ7I77EZ",
+                  "name": "750 mL",
+                  "ordinal": 0,
+                  "price_money": {
+                    "amount": 1000,
+                    "currency": "USD"
+                  },
+                  "pricing_type": "FIXED_PRICING"
+                },
+                "present_at_all_locations": true,
+                "type": "ITEM_VARIATION",
+                "updated_at": "2020-06-18T17:55:56.646Z",
+                "version": 1592502956646
+              }
+            ]
+          },
+          "present_at_all_locations": true,
+          "type": "ITEM",
+          "updated_at": "2020-06-18T17:55:56.646Z",
+          "version": 1592502956646
+        }
+      ],
+      "matched_variation_ids": [
+        "VBJNPHCOKDFECR6VU25WRJUD"
+      ],
+      "cursor": "c2"
+    }
+  },
+  "output": {
+    "search_catalog_items": [
+      {
+        "custom_attribute_values": {
+          "BRAND": {
+            "custom_attribute_definition_id": "BRAND_DEFINITION_ID",
+            "key": "BRAND",
+            "name": "Brand",
+            "string_value": "Dark Horse",
+            "type": "STRING"
+          },
+          "VARIETAL": {
+            "custom_attribute_definition_id": "VARIETAL_DEFINITION_ID",
+            "key": "VARIETAL",
+            "name": "Varietal",
+            "selection_uid_values": [
+              "MERLOT_SELECTION_ID",
+              null
+            ],
+            "type": "SELECTION"
+          },
+          "VINTAGE": {
+            "custom_attribute_definition_id": "EI7IJQDUKYSHULREPIPH6HNU",
+            "key": "VINTAGE",
+            "name": "Vintage",
+            "number_value": 2018,
+            "type": "NUMBER"
+          }
+        },
+        "id": "GPOKJPTV2KDLVKCADJ7I77EZ",
+        "is_deleted": false,
+        "item_data": {
+          "description": "A nice red wine",
+          "is_archived": false,
+          "name": "Dark Horse Merlot 2018",
+          "product_type": "REGULAR",
+          "variations": [
+            {
+              "id": "VBJNPHCOKDFECR6VU25WRJUD",
+              "is_deleted": false,
+              "item_variation_data": {
+                "item_id": "GPOKJPTV2KDLVKCADJ7I77EZ",
+                "name": "750 mL",
+                "ordinal": 0,
+                "price_money": {
+                  "amount": 1000,
+                  "currency": "USD"
+                },
+                "pricing_type": "FIXED_PRICING"
+              },
+              "present_at_all_locations": true,
+              "type": "ITEM_VARIATION",
+              "updated_at": "2020-06-18T17:55:56.646Z",
+              "version": 1592502956646
+            }
+          ]
+        },
+        "present_at_all_locations": true,
+        "type": "ITEM",
+        "updated_at": "2020-06-18T17:55:56.646Z",
+        "version": 1592502956646
+      }
+    ]
+  },
+  "next": {
+    "cursor": "c2"
+  }
+}
