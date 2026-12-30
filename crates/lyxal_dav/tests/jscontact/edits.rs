@@ -1,0 +1,519 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+
+//! Modifications ciblées : les lignes écrites, et celles qui ne bougent pas.
+
+use super::*;
+use lyxal_dav::{
+    jscontact::apply_patch,
+    json::{Blob, Blobs, JsonLimit, JsonLimits},
+};
+
+/// Applique un patch au JSON de la carte et rend ses lignes, sans `BEGIN`, `VERSION` ni `END`.
+fn patched(card: &Vcard, patch: Value) -> Result<Vec<String>, ConvertError> {
+    let view = view(card);
+    let mut wanted = view.object().clone();
+    apply_patch(&mut wanted, &object(patch))?;
+    let card = edited(&view, &wanted)?;
+    let text = card.source().as_str().replace("\r\n ", "");
+    let kept = |line: &&str| {
+        !["BEGIN", "VERSION", "END"]
+            .iter()
+            .any(|name| line.starts_with(name))
+    };
+    Ok(text.lines().filter(kept).map(str::to_string).collect())
+}
+
+fn v3(lines: &str) -> Vcard {
+    card(&format!(
+        "BEGIN:VCARD\r\nVERSION:3.0\r\n{}\r\nEND:VCARD\r\n",
+        crlf(lines)
+    ))
+}
+
+/// Clé du seul élément d'une collection.
+fn key(card: &Vcard, collection: &str) -> String {
+    let view = view(card);
+    let elements = view.object()[collection].as_object().unwrap();
+    assert_eq!(elements.len(), 1);
+    elements.keys().next().unwrap().clone()
+}
+
+#[test]
+fn only_the_aimed_line_changes() {
+    let card = v4("UID:u\nFN;X-A=1:Léa\ntel;type=HOME;X-B=2:01\nEMAIL:lea@example.com\nX-C:d");
+    let phone = key(&card, "phones");
+    assert_eq!(
+        patched(&card, json!({ (format!("phones/{phone}/number")): "02" })).unwrap(),
+        [
+            "UID:u",
+            "FN;X-A=1:Léa",
+            &format!("TEL;TYPE=home;X-B=2;PROP-ID={phone}:02"),
+            "EMAIL:lea@example.com",
+            "X-C:d"
+        ]
+    );
+    let lines = patched(
+        &card,
+        json!({
+            "name/full": "Zoé",
+            "emails": null,
+            "phones/new": { "number": "tel:+33", "features": { "mobile": true }, "label": "Mer" },
+            "keywords": { "ami": true }
+        }),
+    );
+    assert_eq!(
+        lines.unwrap(),
+        [
+            "UID:u",
+            "FN;X-A=1:Zoé",
+            "tel;type=HOME;X-B=2:01",
+            "X-C:d",
+            "item1.TEL;TYPE=cell;PROP-ID=new;VALUE=uri:tel:+33",
+            "item1.X-ABLABEL:Mer",
+            "CATEGORIES:ami",
+        ]
+    );
+}
+
+#[test]
+fn a_missing_uid_is_stable_then_written() {
+    let card = v4("FN:x");
+    let uid = view(&card).object()["uid"].as_str().unwrap().to_string();
+    assert!(uid.starts_with("urn:uuid:") && uid.len() == 45, "{uid}");
+    assert_eq!(uid, view(&card).object()["uid"]);
+    let lines = patched(&card, json!({ "language": "fr" })).unwrap();
+    assert_eq!(lines, ["FN:x", &format!("UID:{uid}"), "LANGUAGE:fr"]);
+}
+
+#[test]
+fn keys_are_stable() {
+    let two = v4("UID:u\nTEL:1\nTEL:1\nTEL:2\nBDAY:20000101");
+    let view_ = view(&two);
+    let phones = view_.object()["phones"].as_object().unwrap();
+    assert_eq!(phones.len(), 3);
+    let base = phones
+        .keys()
+        .find(|key| phones.contains_key(&format!("{key}-2")))
+        .unwrap();
+    // Le premier des deux numéros égaux part : le second garde sa clé.
+    let lines = patched(&two, json!({ (format!("phones/{base}")): null })).unwrap();
+    assert_eq!(lines[1], format!("TEL;PROP-ID={base}-2:1"));
+    // Un anniversaire corrigé ailleurs garde la sienne.
+    let corrected = v4("UID:u\nBDAY:20000102");
+    assert_eq!(
+        key(&corrected, "anniversaries"),
+        key(&v4("BDAY:20000101"), "anniversaries")
+    );
+}
+
+#[test]
+fn several_names_on_a_line_become_several_lines() {
+    let card = v4("UID:u\nNICKNAME;TYPE=work:Léo,Lou");
+    let view = view(&card);
+    let names = view.object()["nicknames"].as_object().unwrap();
+    let (key, _) = names
+        .iter()
+        .find(|(_, nickname)| nickname["name"] == "Lou")
+        .unwrap();
+    assert_eq!(
+        patched(&card, json!({ (format!("nicknames/{key}/name")): "Lulu" })).unwrap(),
+        [
+            "UID:u",
+            "NICKNAME;TYPE=work:Léo",
+            &format!("NICKNAME;TYPE=work;PROP-ID={key}:Lulu")
+        ]
+    );
+}
+
+#[test]
+fn a_phone_card_stays_in_its_version() {
+    let card = v3(
+        "N:Doe;Jo;;;\nFN:Jo Doe\nUID:u\nitem1.TEL;type=CELL:06\nitem1.X-ABLabel:_$!<Mobile>!$_\n\
+         ADR;TYPE=HOME:;;1 rue A;Lyon;;;\nLABEL;TYPE=HOME:1 rue A\\nLyon",
+    );
+    let view = view(&card);
+    let phone = key(&card, "phones");
+    let address = key(&card, "addresses");
+    assert_eq!(view.object()["phones"][&phone]["label"], "Mobile");
+    assert_eq!(
+        view.object()["addresses"][&address]["full"],
+        "1 rue A\nLyon"
+    );
+    assert_eq!(
+        patched(
+            &card,
+            json!({
+                (format!("phones/{phone}/label")): "Bateau",
+                (format!("addresses/{address}/full")): "Chez Jo",
+                "anniversaries": { "w": { "kind": "wedding", "date": { "month": 2, "day": 3 } } },
+                "relatedTo": { "urn:uuid:7": { "relation": { "child": true } } }
+            })
+        )
+        .unwrap(),
+        [
+            "N:Doe;Jo;;;",
+            "FN:Jo Doe",
+            "UID:u",
+            &format!("item1.TEL;type=CELL;PROP-ID={phone}:06"),
+            "item1.X-ABLABEL:Bateau",
+            &format!("ADR;TYPE=home;PROP-ID={address}:;;1 rue A;Lyon;;;"),
+            "LABEL;TYPE=home:Chez Jo",
+            "X-ANNIVERSARY;PROP-ID=w;X-APPLE-OMIT-YEAR=1604:1604-02-03",
+            "item2.X-ABDATE;PROP-ID=w;X-APPLE-OMIT-YEAR=1604:1604-02-03",
+            "item2.X-ABLabel:_$!<Anniversary>!$_",
+            "RELATED;TYPE=child:urn:uuid:7",
+        ]
+    );
+}
+
+#[test]
+fn an_old_card_is_converted_first() {
+    let card = card("BEGIN:VCARD\r\nVERSION:2.1\r\nN:Doe;Jo\r\nTEL;HOME:1\r\nEND:VCARD\r\n");
+    let lines = patched(&card, json!({ "language": "fr" })).unwrap();
+    assert!(
+        lines.contains(&"TEL;TYPE=home:1".to_string())
+            || lines.contains(&"TEL;TYPE=HOME:1".to_string()),
+        "{lines:?}"
+    );
+    assert!(lines.contains(&"LANGUAGE:fr".to_string()));
+}
+
+#[test]
+fn a_computed_name_follows_its_components() {
+    let card = v4("UID:u\nN:Doe;Jo;;;\nFN;DERIVED=TRUE:Jo Doe");
+    assert!(view(&card).object()["name"].get("full").is_none());
+    assert_eq!(
+        patched(&card, json!({ "name/components/1/value": "Lou" })).unwrap(),
+        ["UID:u", "N:Doe;Lou;;;", "FN;DERIVED=TRUE:Lou Doe"]
+    );
+    // Écrit par une personne, il ne bouge pas.
+    let written = v4("UID:u\nN:Doe;Jo;;;\nFN:Tonton Jo");
+    assert_eq!(
+        patched(&written, json!({ "name/components/1/value": "Lou" })).unwrap(),
+        ["UID:u", "N:Doe;Lou;;;", "FN:Tonton Jo"]
+    );
+    assert_eq!(
+        patched(&written, json!({ "name/full": null })).unwrap(),
+        ["UID:u", "N:Doe;Jo;;;", "FN;DERIVED=TRUE:Jo Doe"]
+    );
+}
+
+#[test]
+fn groups_follow_what_they_link() {
+    let card = v4("UID:u\nORG;PROP-ID=o:ACME\nTITLE;PROP-ID=t:Chef");
+    let linked = [
+        "UID:u",
+        "item1.ORG;PROP-ID=o:ACME",
+        "item1.TITLE;PROP-ID=t:Chef",
+    ];
+    assert_eq!(
+        patched(&card, json!({ "titles/t/organizationId": "o" })).unwrap(),
+        linked
+    );
+    let grouped = v4(&linked.join("\n"));
+    assert_eq!(
+        view(&grouped).object()["titles"]["t"]["organizationId"],
+        "o"
+    );
+    assert_eq!(
+        patched(&grouped, json!({ "titles/t/organizationId": null })).unwrap(),
+        ["UID:u", "item1.ORG;PROP-ID=o:ACME", "TITLE;PROP-ID=t:Chef"]
+    );
+    // Retirer un membre d'un groupe ne bloque pas, même si le libellé passe à l'autre.
+    let shared = v4("UID:u\ng.TEL;PROP-ID=a:1\ng.EMAIL;PROP-ID=b:x@y.fr\ng.X-ABLABEL:Mer");
+    assert_eq!(
+        patched(&shared, json!({ "phones": null })).unwrap(),
+        ["UID:u", "g.EMAIL;PROP-ID=b:x@y.fr", "g.X-ABLABEL:Mer"]
+    );
+}
+
+#[test]
+fn a_place_stays_with_its_address() {
+    let card = v4("UID:u\nADR;PROP-ID=a:;;A;Lyon;;;\nGEO:geo:1,2");
+    assert_eq!(
+        view(&card).object()["addresses"]["a"]["coordinates"],
+        "geo:1,2"
+    );
+    let lines = patched(
+        &card,
+        json!({ "addresses/b": { "components": [{ "kind": "locality", "value": "Metz" }] } }),
+    );
+    assert_eq!(
+        lines.unwrap(),
+        [
+            "UID:u",
+            "item1.ADR;PROP-ID=a:;;A;Lyon;;;",
+            "item1.GEO:geo:1,2",
+            "ADR;PROP-ID=b:;;;Metz;;;"
+        ]
+    );
+    let two = v4("UID:u\nADR;PROP-ID=a:;;A;Lyon;;;\nADR;PROP-ID=b:;;;Metz;;;\nGEO:geo:1,2");
+    assert_eq!(
+        patched(&two, json!({ "addresses/b": null })).unwrap()[..2],
+        ["UID:u", "ADR;PROP-ID=a:;;A;Lyon;;;"]
+    );
+    assert_eq!(
+        view(&v4("TZ;VALUE=utc-offset:-0500")).object()["addresses"]
+            .as_object()
+            .unwrap()
+            .len(),
+        1
+    );
+}
+
+#[test]
+fn what_a_line_cannot_say_goes_beside_it() {
+    let card = v4("UID:u\nTEL;PROP-ID=p:1\nN:Doe;Jo;;;\nFN:Jo");
+    let lines = patched(
+        &card,
+        json!({
+            "example.com:x": { "a": [1, "b,c;\\ \n"] },
+            "phones/p/example.com:y": "z",
+            "phones/p/contexts": { "example.com:boat": true },
+            "titles": { "t": { "name": "Chef" } },
+            "localizations": { "de": {
+                "titles/t/name": "Chefin", "titles/t/example.com:z": 1, "name/full": "Jo D."
+            } },
+            "links": { "l": { "kind": "example.com:k", "uri": "https://a.example/" } }
+        }),
+    );
+    let lines = lines.unwrap();
+    let beside: Vec<&String> = lines
+        .iter()
+        .filter(|line| line.starts_with("JSPROP"))
+        .collect();
+    assert_eq!(beside.len(), 6, "{lines:#?}");
+    assert!(lines.contains(&"FN;LANGUAGE=de:Jo D.".to_string()));
+    // Retirée, une telle propriété ne laisse rien.
+    let again = v4(&lines.join("\n"));
+    let lines = patched(&again, json!({ "example.com:x": null, "links": null })).unwrap();
+    assert_eq!(
+        lines
+            .iter()
+            .filter(|line| line.starts_with("JSPROP"))
+            .count(),
+        4
+    );
+}
+
+#[test]
+fn a_broken_extension_never_blocks() {
+    let card = v4("UID:u\nFN:x\nJSPROP;JSPTR=\"a/b\":1\nJSPROP;JSPTR=\"c\":2");
+    assert!(view(&card).object().get("c").is_none());
+    let kinds: Vec<DiagnosticKind> = diagnostics(&card).iter().map(|d| d.kind).collect();
+    assert_eq!(kinds, [DiagnosticKind::InvalidExtensions]);
+    let lines = patched(&card, json!({ "name/full": "y" })).unwrap();
+    assert_eq!(lines.len(), 4);
+    // Une propriété neuve demande un ensemble juste.
+    let lines = patched(&card, json!({ "d": 3 })).unwrap();
+    assert_eq!(lines, ["UID:u", "FN:x", "JSPROP;JSPTR=d:3"]);
+}
+
+#[test]
+fn text_only_lines_are_said_and_edited() {
+    let card = v4("UID:u\nGENDER:F\nX-A;X-P=1:a\\,b\nBDAY:--04\nX_B:c");
+    let view_ = view(&card);
+    assert_eq!(
+        view_.object()["vCardProps"],
+        json!([
+            ["gender", {}, "text", "F"],
+            ["x-a", { "x-p": "1" }, "unknown", "a\\,b"],
+            ["bday", {}, "date-and-or-time", "--04"]
+        ])
+    );
+    assert!(!view_.public_object().contains_key("vCardProps"));
+    let kinds: Vec<DiagnosticKind> = diagnostics(&card).iter().map(|d| d.kind).collect();
+    assert_eq!(kinds, [DiagnosticKind::UnconvertedProperty]);
+    let lines = patched(
+        &card,
+        json!({ "vCardProps": [["x-z", {}, "unknown", "1"]] }),
+    )
+    .unwrap();
+    assert_eq!(lines, ["UID:u", "X_B:c", "X-Z:1"]);
+    // Une ligne qui a un équivalent ne se dit pas ainsi.
+    let twice = patched(&card, json!({ "vCardProps": [["tel", {}, "text", "1"]] }));
+    assert!(
+        matches!(twice, Err(ConvertError::Unwritable(_))),
+        "{twice:?}"
+    );
+}
+
+#[test]
+fn a_nested_card_survives_an_edit() {
+    let card = v3(
+        "N:x;;;;\nFN:x\nUID:u\nAGENT:\nBEGIN:VCARD\nVERSION:3.0\nN:y;;;;\nFN:Adjoint\nEND:VCARD",
+    );
+    let lines = patched(&card, json!({ "language": "fr" }))
+        .unwrap()
+        .join("\n");
+    assert!(lines.contains("Adjoint"), "{lines}");
+}
+
+struct Store;
+
+impl Blobs for Store {
+    fn id(&self, content: &[u8], _media_type: Option<&str>) -> Option<String> {
+        Some(format!("B{}", content.len()))
+    }
+
+    fn content(&self, id: &str) -> Option<Blob> {
+        (id == "B3").then(|| Blob {
+            content: b"foo".to_vec(),
+            media_type: Some("image/png".into()),
+        })
+    }
+}
+
+#[test]
+fn photos_are_named_by_the_store() {
+    let options = ReadOptions {
+        blobs: &Store,
+        ..ReadOptions::default()
+    };
+    let card = v4("UID:u\nFN:x\nPHOTO;PROP-ID=p:data:image/gif;base64,Zm9vYmE=");
+    let view = CardView::read(&card, &options).unwrap().value;
+    let photo =
+        json!({ "@type": "Media", "kind": "photo", "blobId": "B5", "mediaType": "image/gif" });
+    assert_eq!(view.object()["media"]["p"], photo);
+    let mut wanted = view.object().clone();
+    wanted["media"]["p"] = json!({ "kind": "photo", "blobId": "B3", "mediaType": "image/png" });
+    let edits = view.edits(&wanted).unwrap();
+    let text = card.apply(edits, &Limits::default()).unwrap().value;
+    assert!(text
+        .source()
+        .as_str()
+        .contains("PHOTO;PROP-ID=p:data:image/png;base64,Zm9v\r\n"));
+    // Une photo inchangée n'est jamais redemandée au magasin.
+    let mut renamed = view.object().clone();
+    renamed["name"]["full"] = json!("y");
+    assert!(view.edits(&renamed).is_ok());
+    wanted["media"]["p"]["blobId"] = json!("inconnu");
+    assert!(matches!(
+        view.edits(&wanted),
+        Err(ConvertError::UnknownBlob(_))
+    ));
+}
+
+#[test]
+fn invalid_objects_are_refused_by_name() {
+    let card = v4("UID:u\nFN:x\nTEL;PROP-ID=p:1");
+    let refused = |patch: Value| match patched(&card, patch.clone()) {
+        Err(ConvertError::Invalid(rejected)) => rejected.property().to_string(),
+        other => panic!("{patch} : {other:?}"),
+    };
+    for (patch, name) in [
+        (json!({ "uid": null }), "uid"),
+        (json!({ "uid": "" }), "uid"),
+        (json!({ "version": "2.0" }), "version"),
+        (json!({ "@type": "Event" }), "@type"),
+        (json!({ "phones/p/number": 1 }), "phones"),
+        (json!({ "phones/p/number": null }), "phones"),
+        (json!({ "phones/p/pref": 101 }), "phones"),
+        (json!({ "phones/p/contexts": { "work": false } }), "phones"),
+        (json!({ "phones/p/@type": "Email" }), "phones"),
+        (json!({ "phones/a b": { "number": "1" } }), "phones"),
+        (json!({ "updated": "2020-01-01T00:00:00+01:00" }), "updated"),
+        (json!({ "updated": "2020-02-30T00:00:00Z" }), "updated"),
+        (json!({ "keywords": { "a": 1 } }), "keywords"),
+        (json!({ "name/components": [{ "kind": "given" }] }), "name"),
+        (
+            json!({ "name": { "components": [{ "kind": "separator", "value": " " }] } }),
+            "name",
+        ),
+        (
+            json!({ "name": { "defaultSeparator": " ", "components": [] } }),
+            "name",
+        ),
+        (
+            json!({ "localizations": { "fr": { "name/a/b": 1 } } }),
+            "localizations",
+        ),
+        (json!({ "localizations": { "f r": {} } }), "localizations"),
+        (
+            json!({ "localizations": { "fr": { "phones/p/number": 2 } } }),
+            "localizations",
+        ),
+        (json!({ "links": { "l": { "uri": 1 } } }), "links"),
+        (json!({ "a": {}, "phones/q/r": 1 }), "phones"),
+    ] {
+        assert_eq!(refused(patch.clone()), name, "{patch}");
+    }
+}
+
+#[test]
+fn impossible_values_are_refused_by_name() {
+    let card = v4("UID:u\nFN:x\nORG;PROP-ID=o:A;B");
+    for (patch, name) in [
+        (
+            json!({ "name": { "components": [
+            { "kind": "given", "value": "a", "x": 1 }] } }),
+            "name",
+        ),
+        (
+            json!({ "name": { "components": [{ "kind": "clan", "value": "a" }] } }),
+            "name",
+        ),
+        (json!({ "organizations/o/units/0/x": 1 }), "organizations"),
+        (json!({ "language": "a\u{1}" }), "language"),
+        (
+            json!({ "organizations/o/vCardParams": { "a b": "1" } }),
+            "organizations",
+        ),
+    ] {
+        match patched(&card, patch.clone()) {
+            Err(error @ ConvertError::Unwritable(_)) => assert_eq!(property(&error), name),
+            other => panic!("{patch} : {other:?}"),
+        }
+    }
+    let card3 = v3("N:x;;;;\nFN:x\nUID:u\nTEL;PROP-ID=p:1");
+    let error = patched(&card3, json!({ "phones/p/vCardParams": { "x-a": "\"" } })).unwrap_err();
+    assert_eq!(property(&error), "phones");
+    // Ni l'erreur ni la vue n'écrivent ce que le client a mis.
+    assert!(!format!("{error:?} {error}").contains("phones"));
+}
+
+#[test]
+fn every_bound_is_an_error() {
+    let card = v4("UID:u\nFN:x");
+    let view = view(&card);
+    let too_large = |name: &str, value: Value| {
+        let mut wanted = view.object().clone();
+        wanted.insert(name.into(), value);
+        match view.edits(&wanted) {
+            Err(ConvertError::TooLarge { limit }) => limit,
+            other => panic!("{other:?}"),
+        }
+    };
+    let mut deep = json!(1);
+    for _ in 0..200 {
+        deep = json!([deep]);
+    }
+    assert_eq!(too_large("a", deep), JsonLimit::Depth);
+    assert_eq!(too_large("a", json!(vec![0; 200_001])), JsonLimit::Nodes);
+    assert_eq!(too_large("a", json!("x".repeat(2 << 20))), JsonLimit::Bytes);
+    let limits = JsonLimits {
+        max_rendered_bytes: 10,
+        ..JsonLimits::default()
+    };
+    let options = ReadOptions {
+        limits: &limits,
+        ..ReadOptions::default()
+    };
+    let read = CardView::read(&card, &options);
+    assert!(matches!(
+        read,
+        Err(ConvertError::TooLarge {
+            limit: JsonLimit::Bytes
+        })
+    ));
+    // Un long texte ne se multiplie pas par ses paramètres.
+    let names = vec!["a"; 1_500].join(",");
+    let heavy = v4(&format!("NICKNAME;X-A={}:{names}", "p".repeat(8_000)));
+    let read = CardView::read(&heavy, &ReadOptions::default());
+    assert!(matches!(
+        read,
+        Err(ConvertError::TooLarge {
+            limit: JsonLimit::Bytes
+        })
+    ));
+}

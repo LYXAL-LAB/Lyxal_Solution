@@ -1,0 +1,177 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+
+//! JSContact et vCard (sous-lot 20e).
+
+mod corpus;
+mod edits;
+mod random;
+mod rfc9555;
+
+use lyxal_dav::{
+    jscontact::{write_card, CardView, ReadOptions, WriteOptions},
+    json::ConvertError,
+    vcard::{parse_vcards, Vcard},
+    Diagnostic, DiagnosticKind, Limits,
+};
+use serde_json::{json, Map, Value};
+
+type Object = Map<String, Value>;
+
+fn object(value: Value) -> Object {
+    match value {
+        Value::Object(object) => object,
+        _ => panic!("un objet est attendu"),
+    }
+}
+
+fn card(text: &str) -> Vcard {
+    let mut cards = parse_vcards(text.as_bytes(), &Limits::default())
+        .unwrap()
+        .value;
+    assert_eq!(cards.len(), 1);
+    cards.remove(0)
+}
+
+/// Carte 4.0 de ces lignes.
+fn v4(lines: &str) -> Vcard {
+    card(&format!(
+        "BEGIN:VCARD\r\nVERSION:4.0\r\n{}\r\nEND:VCARD\r\n",
+        crlf(lines)
+    ))
+}
+
+fn crlf(lines: &str) -> String {
+    lines.replace("\r\n", "\n").replace('\n', "\r\n")
+}
+
+fn view(card: &Vcard) -> CardView<'static> {
+    CardView::read(card, &ReadOptions::default()).unwrap().value
+}
+
+fn diagnostics(card: &Vcard) -> Vec<Diagnostic> {
+    CardView::read(card, &ReadOptions::default())
+        .unwrap()
+        .diagnostics
+}
+
+/// Texte de la carte devenue `wanted`, déjà relu par la conversion ; relu encore ici.
+fn edited(view: &CardView, wanted: &Object) -> Result<Vcard, ConvertError> {
+    let edits = view.edits(wanted)?;
+    let card = view.card().apply(edits, &Limits::default()).unwrap().value;
+    let mut same = wanted.clone();
+    same.entry("uid").or_insert_with(|| json!(""));
+    let options = ReadOptions {
+        fallback_uid: wanted.get("uid").and_then(Value::as_str),
+        ..ReadOptions::default()
+    };
+    let again = CardView::read(&card, &options).unwrap().value;
+    // Le voisinage d'une ligne groupée change ce qu'elle dit : la conversion en tient compte.
+    let grouped = |object: &Object| {
+        serde_json::to_string(object)
+            .unwrap()
+            .contains("\"group\":")
+    };
+    let labels = |view: &CardView| {
+        view.card()
+            .source()
+            .as_str()
+            .to_uppercase()
+            .contains("X-ABLABEL")
+    };
+    assert!(
+        grouped(wanted) || labels(view) || again.edits(wanted).unwrap().is_empty(),
+        "la relecture diffère :\n{}\n{}\n{:#?}",
+        card.source().as_str(),
+        serde_json::to_string_pretty(wanted).unwrap(),
+        again.object()
+    );
+    Ok(card)
+}
+
+fn created(wanted: &Object) -> Result<String, ConvertError> {
+    write_card(wanted, &WriteOptions::default())
+}
+
+/// Ce qui doit tenir pour toute carte, si bizarre soit-elle.
+fn check(card: &Vcard) {
+    let view = view(card);
+    let text = card.source().as_str();
+    assert!(view.edits(view.object()).unwrap().is_empty(), "{text}");
+    // Une ligne que le JSON ne sait pas dire peut en changer une autre.
+    let is_whole = |d: &Diagnostic| d.kind != DiagnosticKind::UnconvertedProperty;
+    if diagnostics(card).iter().all(is_whole) {
+        recreate(&view);
+    }
+    for name in [
+        json!({ "full": "Zoé Neuve" }),
+        json!({ "components": [
+            { "kind": "surname", "value": "Neuve" }, { "kind": "given", "value": "Zoé" }
+        ] }),
+    ] {
+        let mut wanted = view.object().clone();
+        wanted.insert("name".into(), name);
+        rename(&view, &wanted);
+    }
+    // Un client qui ne change que le nom affiché laisse le reste du nom en place.
+    let mut wanted = view.object().clone();
+    let name = wanted.entry("name").or_insert_with(|| json!({}));
+    name["full"] = json!("Zoé Neuve");
+    rename(&view, &wanted);
+}
+
+/// Une carte neuve dit le même objet.
+fn recreate(view: &CardView) {
+    let text = view.card().source().as_str();
+    let again = created(view.object()).unwrap_or_else(|error| {
+        panic!(
+            "{error:?} : {}\n{text}\n{:#?}",
+            property(&error),
+            view.object()
+        )
+    });
+    let again = self::view(&self::card(&again));
+    assert!(
+        again
+            .edits(view.object())
+            .is_ok_and(|edits| edits.is_empty()),
+        "la carte neuve diffère :\n{text}\n{}\n{:#?}\n{:#?}",
+        again.card().source().as_str(),
+        view.object(),
+        again.object()
+    );
+}
+
+/// Changer le nom réussit, et ne touche que ses lignes.
+fn rename(view: &CardView, wanted: &Object) {
+    let renamed = edited(view, wanted).unwrap_or_else(|error| {
+        panic!(
+            "{error:?} : {}\n{}\n{wanted:#?}",
+            property(&error),
+            view.card().source().as_str()
+        )
+    });
+    let rest = |card: &Vcard| -> Vec<String> {
+        let text = card
+            .source()
+            .as_str()
+            .replace("\r\n ", "")
+            .replace("\r\n\t", "");
+        let is_name = |line: &&str| {
+            let name = line.split([':', ';']).next().unwrap().to_ascii_uppercase();
+            let name = name.rsplit('.').next().unwrap().to_string();
+            !["FN", "N", "UID", "JSPROP", ""].contains(&name.as_str())
+        };
+        let lines = text.split("\r\n").flat_map(|line| line.split('\n'));
+        lines.filter(is_name).map(str::to_string).collect()
+    };
+    assert_eq!(rest(view.card()), rest(&renamed));
+}
+
+fn property(error: &ConvertError) -> String {
+    match error {
+        ConvertError::Invalid(rejected)
+        | ConvertError::Unwritable(rejected)
+        | ConvertError::UnknownBlob(rejected) => rejected.property().to_string(),
+        _ => String::new(),
+    }
+}

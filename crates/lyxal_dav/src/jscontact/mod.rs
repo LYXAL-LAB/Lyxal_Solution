@@ -1,0 +1,404 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+
+//! JSContact (RFC 9553) et vCard, selon la RFC 9555 (écrit pour Lyxal).
+//!
+//! Le texte vCard fait foi : une carte modifiée en JSON garde toutes les lignes que la modification
+//! ne vise pas. Toute écriture est relue ; elle n'est rendue que si le texte dit l'objet voulu.
+
+mod components;
+mod derive;
+mod element;
+mod jcard;
+mod normal;
+mod read;
+mod render;
+mod spec;
+mod validate;
+mod write;
+
+use crate::{
+    json::{self, check_received, Blobs, ConvertError, JsonLimits, NoBlobs, Object},
+    text::Edit,
+    vcard::{parse_vcards, Vcard},
+    Limits, Parsed,
+};
+use normal::{additions, normal};
+use read::{Reading, Role, NAME};
+use serde_json::{json, Value};
+use write::{Plan, Planner};
+
+/// Réglages d'une lecture.
+#[derive(Clone, Copy)]
+pub struct ReadOptions<'a> {
+    /// `uid` d'une carte qui n'en a pas ; `None` pour une valeur tirée du texte.
+    pub fallback_uid: Option<&'a str>,
+    /// Magasin des photos et des clés.
+    pub blobs: &'a dyn Blobs,
+    /// Bornes du JSON.
+    pub limits: &'a JsonLimits,
+}
+
+/// Réglages d'une création.
+#[derive(Clone, Copy)]
+pub struct WriteOptions<'a> {
+    /// Magasin des photos et des clés.
+    pub blobs: &'a dyn Blobs,
+    /// Bornes du JSON.
+    pub limits: &'a JsonLimits,
+}
+
+/// Carte vue en JSContact.
+pub struct CardView<'a> {
+    card: Vcard,
+    reading: Reading,
+    options: ReadOptions<'a>,
+}
+
+impl std::fmt::Debug for CardView<'_> {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("CardView")
+            .field("card", &self.card)
+            .finish_non_exhaustive()
+    }
+}
+
+/// Propriétés qui décrivent le texte vCard plutôt que le contact.
+const VCARD_PROPERTIES: [&str; 3] = ["vCardProps", "vCardParams", "vCardName"];
+
+/// Bornes d'un texte à modifier ou produit.
+fn text_limits() -> Limits {
+    Limits::default()
+}
+
+impl<'a> CardView<'a> {
+    /// Lit une carte.
+    pub fn read(card: &Vcard, options: &ReadOptions<'a>) -> Result<Parsed<Self>, ConvertError> {
+        let mut diagnostics = Vec::new();
+        let options = *options;
+        let card = if card.needs_rewriting() {
+            single(&card.rewritten())?
+        } else {
+            card.clone()
+        };
+        let reading = read::read(&card, &options, &mut diagnostics)?;
+        Ok(Parsed {
+            value: Self {
+                card,
+                reading,
+                options,
+            },
+            diagnostics,
+        })
+    }
+
+    /// Carte sur laquelle portent les éditions : celle lue, ou sa conversion en 4.0 si elle est en
+    /// 2.1 ou contient une valeur que des lignes non repliées continuent.
+    pub fn card(&self) -> &Vcard {
+        &self.card
+    }
+
+    /// Objet `Card` complet.
+    pub fn object(&self) -> &Object {
+        &self.reading.object
+    }
+
+    /// Objet sans ce qui ne décrit que le texte vCard.
+    pub fn public_object(&self) -> Object {
+        let object = self.object().iter();
+        let object = object.filter(|(name, _)| !VCARD_PROPERTIES.contains(&name.as_str()));
+        object
+            .map(|(name, value)| (name.clone(), public(value)))
+            .collect()
+    }
+
+    /// Éditions de [`Self::card`] qui lui font dire `wanted`, l'objet complet modifié. Vide si rien
+    /// ne change. L'objet doit se relire à l'identique dans le texte produit ; sinon la propriété
+    /// en cause est refusée.
+    pub fn edits(&self, wanted: &Object) -> Result<Vec<Edit>, ConvertError> {
+        check_received(wanted, &widened(self.options.limits, self.object()))?;
+        validate::validate(wanted, self.object(), self.options.limits)?;
+        let mut wanted = wanted.clone();
+        // Les paramètres d'un `N` disparaissent avec lui.
+        if let Some(Value::Object(name)) = wanted.get_mut(NAME) {
+            if name.get("components").is_none() {
+                name.remove("vCardParams");
+            }
+        }
+        self.remove_repeated(&mut wanted);
+        if normal(&wanted) == normal(self.object()) {
+            return Ok(Vec::new());
+        }
+        match self.attempt(&wanted, false) {
+            // Un ensemble de `JSPROP` cassé ne dit rien, mais pourrait se remettre à dire autre
+            // chose, ou casser les nouveaux.
+            Err(ConvertError::Unwritable(_)) if !self.reading.broken_extensions.is_empty() => {
+                self.attempt(&wanted, true)
+            }
+            result => result,
+        }
+    }
+
+    /// Une propriété simple retirée emporte les lignes qui la répètent : l'une d'elles prendrait sa
+    /// place.
+    fn remove_repeated(&self, wanted: &mut Object) {
+        for (name, property) in read::SCALARS {
+            let path: &[&str] = match name {
+                "grammaticalGender" => &["speakToAs", name],
+                _ => &[name],
+            };
+            if json::find(self.object(), path).is_none() || json::find(wanted, path).is_some() {
+                continue;
+            }
+            if let Some(Value::Array(lines)) = wanted.get_mut("vCardProps") {
+                lines.retain(|line| {
+                    let name = line.get(0).and_then(Value::as_str).unwrap_or_default();
+                    !name.eq_ignore_ascii_case(property.as_str())
+                });
+            }
+        }
+    }
+
+    fn attempt(&self, wanted: &Object, drop_broken: bool) -> Result<Vec<Edit>, ConvertError> {
+        let mut target = wanted.clone();
+        let mut dropped = Vec::new();
+        for (place, path, value) in &self.reading.extensions {
+            if json::find(wanted, path) == Some(value) {
+                let base = json::find(&self.reading.lines_object, path);
+                json::set(&mut target, path, base.unwrap_or(&Value::Null));
+            } else {
+                dropped.push(*place);
+            }
+        }
+        if drop_broken {
+            dropped.extend(&self.reading.broken_extensions);
+        }
+        let planner = Planner {
+            card: &self.card,
+            reading: &self.reading,
+            options: &self.options,
+            wanted: &target,
+        };
+        let mut plan = planner.plan()?;
+        plan.remove(dropped);
+        let (edits, read) = self.reread(&plan, wanted)?;
+        let missing = missing(wanted, &read)?;
+        if missing.is_empty() {
+            return Ok(edits);
+        }
+        if !read.broken_extensions.is_empty() && !drop_broken {
+            return Err(ConvertError::unwritable(""));
+        }
+        self.identify(&mut plan, &missing);
+        plan.extend(&missing);
+        let (edits, read) = self.reread(&plan, wanted)?;
+        match self::missing(wanted, &read)?.first() {
+            None => Ok(edits),
+            Some((path, _)) => Err(ConvertError::unwritable(top(path))),
+        }
+    }
+
+    /// Fixe la clé des éléments dont parlent des `JSPROP`.
+    fn identify(&self, plan: &mut Plan, additions: &[(String, Value)]) {
+        for (path, _) in additions {
+            let tokens: Vec<&str> = path.split('/').collect();
+            let element = match tokens.as_slice() {
+                ["speakToAs", "pronouns", key, ..] => (spec::PRONOUNS, *key),
+                [collection, key, ..] => match spec::Spec::of_collection(collection).next() {
+                    Some(spec) if spec.collection != "relatedTo" => (spec.collection, *key),
+                    _ => continue,
+                },
+                _ => continue,
+            };
+            let lines = self
+                .reading
+                .elements
+                .get(&(element.0, element.1.to_string()));
+            let main = lines.and_then(|lines| {
+                let roles = [Role::Main, Role::Geo, Role::TimeZone];
+                roles.iter().find_map(|role| lines.roles.get(role))
+            });
+            if let Some(place) = main {
+                plan.identify(*place, element.1);
+            }
+        }
+    }
+
+    fn reread(&self, plan: &Plan, wanted: &Object) -> Result<(Vec<Edit>, Reading), ConvertError> {
+        let edits = if plan.is_empty() {
+            Vec::new()
+        } else {
+            plan.edits(&self.card, &self.reading)?
+        };
+        let card = self.card.apply(edits.clone(), &text_limits())?.value;
+        let options = ReadOptions {
+            fallback_uid: wanted.get("uid").and_then(Value::as_str),
+            ..self.options
+        };
+        Ok((edits, read::read(&card, &options, &mut Vec::new())?))
+    }
+}
+
+/// Une carte lue peut dire plus que ce qu'un client a le droit d'envoyer de neuf : elle ne bloque
+/// pas sa propre modification.
+fn widened(limits: &JsonLimits, read: &Object) -> JsonLimits {
+    let size: usize = read
+        .iter()
+        .map(|(name, value)| name.len() + bytes(value))
+        .sum();
+    JsonLimits {
+        max_received_bytes: limits
+            .max_received_bytes
+            .max(size + limits.max_received_bytes),
+        ..limits.clone()
+    }
+}
+
+/// Octets des textes et des clés ; l'imbrication d'un objet lu est bornée.
+fn bytes(value: &Value) -> usize {
+    match value {
+        Value::String(text) => text.len(),
+        Value::Array(items) => items.iter().map(bytes).sum(),
+        Value::Object(fields) => fields
+            .iter()
+            .map(|(name, value)| name.len() + bytes(value))
+            .sum(),
+        Value::Null | Value::Bool(_) | Value::Number(_) => 0,
+    }
+}
+
+fn top(path: &str) -> &str {
+    path.split('/').next().unwrap_or_default()
+}
+
+fn single(text: &str) -> Result<Vcard, ConvertError> {
+    let mut cards = parse_vcards(text.as_bytes(), &text_limits())?.value;
+    match (cards.pop(), cards.pop()) {
+        (Some(card), None) => Ok(card),
+        _ => Err(crate::DavFormatError::NotVcard.into()),
+    }
+}
+
+/// Ce que la relecture ne dit pas de l'objet voulu.
+fn missing(wanted: &Object, read: &Reading) -> Result<Vec<(String, Value)>, ConvertError> {
+    let (wanted, read) = settle(wanted, read);
+    additions(&wanted, &read).map_err(|name| {
+        if std::env::var_os("DBG").is_some() {
+            eprintln!(
+                "DBG {name}\nDBG W {:?}\nDBG R {:?}",
+                normal(&wanted).get(&name).map(|v| v.to_string()),
+                normal(&read).get(&name).map(|v| v.to_string())
+            );
+        }
+        ConvertError::unwritable(&name)
+    })
+}
+
+/// Met d'accord les deux objets sur ce que le voisinage d'une ligne change, et non elle : nom de
+/// groupe dit ou non, organisation d'un titre, libellé d'un groupe où il ne reste qu'un élément.
+fn settle(wanted: &Object, reading: &Reading) -> (Object, Object) {
+    let (mut wanted, mut read) = (wanted.clone(), reading.object.clone());
+    for ((collection, key), lines) in &reading.elements {
+        if *collection == NAME {
+            continue;
+        }
+        let path = spec::path_of(collection, key);
+        let at = |object: &Object, names: &[&str]| {
+            let path = path.iter().map(String::as_str).chain(names.iter().copied());
+            json::find(object, &path.collect::<Vec<_>>()).cloned()
+        };
+        let place = lines
+            .roles
+            .get(&Role::Main)
+            .or_else(|| lines.roles.values().next());
+        let entry = place.and_then(|place| reading.entries.get(*place));
+        let Some(group) = entry.and_then(|entry| entry.group()) else {
+            continue;
+        };
+        let group_path: Vec<&str> = path
+            .iter()
+            .map(String::as_str)
+            .chain(["vCardParams", "group"])
+            .collect();
+        let said = at(&wanted, &["vCardParams", "group"]);
+        let is_own = |said: &Value| said.as_str().is_some_and(|s| s.eq_ignore_ascii_case(group));
+        if said.as_ref().is_none_or(is_own) {
+            json::set(&mut read, &group_path, &Value::Null);
+            json::set(&mut wanted, &group_path, &Value::Null);
+        }
+        let put = |object: &mut Object, name: &str, value: &Value| {
+            let path = path.iter().map(String::as_str).chain([name]);
+            json::set(object, &path.collect::<Vec<_>>(), value);
+        };
+        if at(&wanted, &["organizationId"]).is_none() {
+            put(&mut read, "organizationId", &Value::Null);
+        }
+        let label = at(&read, &["label"]).filter(|_| at(&wanted, &["label"]).is_none());
+        if let Some(label) = label {
+            // Le libellé était dit à part : plusieurs éléments partageaient son groupe.
+            let Some(Value::Array(others)) = wanted.get_mut("vCardProps") else {
+                continue;
+            };
+            let is_label = |line: &Value| {
+                let own = line.pointer("/1/group").is_some_and(is_own);
+                own && line.get(0) == Some(&json!("x-ablabel"))
+            };
+            if let Some(place) = others.iter().position(is_label) {
+                others.remove(place);
+                put(&mut wanted, "label", &label);
+            }
+        }
+    }
+    (wanted, read)
+}
+
+/// Retire à tous les niveaux ce qui ne décrit que le texte vCard.
+fn public(value: &Value) -> Value {
+    match value {
+        Value::Object(fields) => fields
+            .iter()
+            .filter(|(name, _)| !VCARD_PROPERTIES.contains(&name.as_str()))
+            .map(|(name, value)| (name.clone(), public(value)))
+            .collect::<Object>()
+            .into(),
+        Value::Array(items) => items.iter().map(public).collect(),
+        other => other.clone(),
+    }
+}
+
+/// Texte d'une carte 4.0 neuve qui dit cet objet `Card`.
+pub fn write_card(wanted: &Object, options: &WriteOptions) -> Result<String, ConvertError> {
+    let empty = single("BEGIN:VCARD\r\nVERSION:4.0\r\nEND:VCARD\r\n")?;
+    let options = ReadOptions {
+        fallback_uid: Some(""),
+        blobs: options.blobs,
+        limits: options.limits,
+    };
+    let view = CardView::read(&empty, &options)?.value;
+    let edits = view.edits(wanted)?;
+    let card = view.card.apply(edits, &text_limits())?.value;
+    Ok(card.source().as_str().to_string())
+}
+
+/// Applique un `PatchObject` à un objet complet : tout ou rien.
+pub fn apply_patch(object: &mut Object, patch: &Object) -> Result<(), ConvertError> {
+    json::apply_patch(object, patch, &JsonLimits::default())
+}
+
+impl Default for ReadOptions<'_> {
+    fn default() -> Self {
+        Self {
+            fallback_uid: None,
+            blobs: &NoBlobs,
+            limits: JsonLimits::shared(),
+        }
+    }
+}
+
+impl Default for WriteOptions<'_> {
+    fn default() -> Self {
+        Self {
+            blobs: &NoBlobs,
+            limits: JsonLimits::shared(),
+        }
+    }
+}

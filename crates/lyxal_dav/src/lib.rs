@@ -15,6 +15,8 @@
 //! * [`recur`] : occurrences et alarmes d'une fenêtre, bornes d'une série ;
 //! * [`vcard`] : cartes 2.1, 3.0 et 4.0 lues, conversion vers la 3.0 ou la 4.0 à la lecture,
 //!   projection d'un contact ;
+//! * [`jscontact`] : une carte vue et modifiée en JSContact, chaque écriture relue ; [`json`] porte
+//!   les règles communes de ces objets JSON (bornes, erreurs, patchs, contenus joints) ;
 //! * [`itip`] : invitations (messages à envoyer, message reçu), sans réseau ni base ;
 //! * [`xml`] : lecteur et écrivain XML bornés ;
 //! * [`webdav`] : requêtes, en-têtes et réponses de WebDAV, lus et écrits sans rien exécuter.
@@ -53,6 +55,8 @@ mod diagnostic;
 mod error;
 pub mod ical;
 pub mod itip;
+pub mod jscontact;
+pub mod json;
 mod limits;
 mod names;
 mod percent;

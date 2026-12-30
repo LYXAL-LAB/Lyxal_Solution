@@ -14,13 +14,16 @@ use super::{
     media,
     model::{Entry, Vcard, VcardVersion},
     names::{Dialect, Property, ValueType},
-    parse::caret,
+    parse::{caret, parse_vcards},
     value::{is_uri, Value},
-    write::{binary_params, declared_type, is_media_param, value_param},
+    write::{binary_params, declared_type, value_param},
 };
-use crate::text::{escape_text, Caret, ContentLine, Head, Newline, Param};
-use crate::Limits;
-use std::{borrow::Cow, collections::HashMap};
+use crate::text::{escape_text, push_line, Caret, ContentLine, Head, Newline, Param};
+use crate::{DavFormatError, Limits};
+use std::{
+    borrow::Cow,
+    collections::{HashMap, HashSet},
+};
 
 /// Année donnée par Apple à une date qui n'en a pas.
 const OMITTED_YEAR: i16 = 1604;
@@ -43,14 +46,160 @@ impl Vcard {
         if self.version() == Some(version) {
             return Cow::Borrowed(self.source.as_str());
         }
-        let converter = Converter {
-            card: self,
-            to: version.dialect(),
-            groups: groups(&self.entries),
-            next_group: 1,
-        };
-        Cow::Owned(converter.run(version))
+        Cow::Owned(Converter::new(self, version).run(version))
     }
+
+    /// Carte 4.0 au même contenu, même si celle-ci l'est déjà : toute valeur y tient sur une ligne
+    /// logique, ce qu'une édition demande.
+    pub(crate) fn rewritten(&self) -> String {
+        Converter::new(self, VcardVersion::V4).run(VcardVersion::V4)
+    }
+
+    /// Vue 4.0 de la carte, ligne à ligne : rien n'est ajouté.
+    pub(crate) fn upgrade(&self) -> Result<Upgraded, DavFormatError> {
+        let first = self.upgrade_once()?;
+        let is_control = |c: char| c.is_ascii_control() && !matches!(c, '\t' | '\r' | '\n');
+        if !self.source.as_str().contains(is_control) {
+            return Ok(first);
+        }
+        // La conversion retire les caractères de contrôle : une ligne qu'ils rendaient illisible
+        // peut avoir pris un sens.
+        let second = first.card.upgrade_once()?;
+        let origin = |place: usize| first.origins.get(place).copied().flatten();
+        let origins = second.origins.iter();
+        let origins = origins.map(|place| place.and_then(origin)).collect();
+        let mut absorbed = first.absorbed.clone();
+        for (place, owner) in second.absorbed.iter().enumerate() {
+            let owner = owner.and_then(origin);
+            let place = origin(place).and_then(|place| absorbed.get_mut(place));
+            if let (Some(place), Some(owner)) = (place, owner) {
+                *place = Some(owner);
+            }
+        }
+        Ok(Upgraded {
+            card: second.card,
+            origins,
+            absorbed,
+        })
+    }
+
+    fn upgrade_once(&self) -> Result<Upgraded, DavFormatError> {
+        let converter = Converter::new(self, VcardVersion::V4);
+        let anniversary = converter.anniversary();
+        let mut text = String::with_capacity(self.source.as_str().len() + 64);
+        push(&mut text, fixed("BEGIN", "VCARD"), Dialect::V4);
+        push(&mut text, fixed("VERSION", "4.0"), Dialect::V4);
+        let mut absorbed = vec![None; self.entries.len()];
+        // Place de la propriété d'origine de chaque ligne, après `BEGIN` et `VERSION`.
+        let mut lines = Vec::with_capacity(self.entries.len());
+        for (index, entry) in self.entries.iter().enumerate() {
+            if entry.name == Property::Version {
+                continue;
+            }
+            if let Some(draft) = converter.upgraded(index, entry, anniversary.as_ref()) {
+                push(&mut text, draft, Dialect::V4);
+                lines.push(index);
+            } else if let Some(absorbed) = absorbed.get_mut(index) {
+                *absorbed = converter.absorber(index, entry, anniversary.as_ref());
+            }
+        }
+        push(&mut text, fixed("END", "VCARD"), Dialect::V4);
+        let mut cards = parse_vcards(text.as_bytes(), &converted_limits())?.value;
+        let mut card = cards.pop().ok_or(DavFormatError::NotVcard)?;
+        // Un fichier que la conversion vient de rendre lisible : son type est dans `data:`.
+        for entry in &mut card.entries {
+            if matches!(entry.value, Value::Binary(_)) {
+                take_media_types(&entry.name, &mut entry.params);
+            }
+        }
+        let origins = card.entries.iter().map(|entry| {
+            let line = usize::try_from(entry.line()?.0).ok()?;
+            lines.get(line.checked_sub(2)?).copied()
+        });
+        let origins = origins.collect();
+        Ok(Upgraded {
+            card,
+            origins,
+            absorbed,
+        })
+    }
+}
+
+/// Carte vue en 4.0.
+pub(crate) struct Upgraded {
+    pub card: Vcard,
+    /// Pour chaque propriété de `card`, sa place dans la carte d'origine.
+    pub origins: Vec<Option<usize>>,
+    /// Pour chaque propriété d'origine passée dans une autre, la place de celle-ci.
+    pub absorbed: Vec<Option<usize>>,
+}
+
+/// Une ligne convertie peut être plus longue que celle dont elle vient ; sa carte est déjà bornée.
+fn converted_limits() -> Limits {
+    let limits = Limits::default();
+    Limits {
+        max_input_bytes: 8 * limits.max_input_bytes,
+        max_line_bytes: 8 * limits.max_line_bytes,
+        max_text_line_bytes: 8 * limits.max_line_bytes,
+        max_lines: 2 * limits.max_lines,
+        max_params_per_entry: 2 * limits.max_params_per_entry,
+        max_total_values: 4 * limits.max_total_values,
+        ..limits
+    }
+}
+
+/// Ce que des lignes neuves doivent savoir de la carte 3.0 qui les reçoit.
+pub(crate) struct Surroundings<'c> {
+    /// Groupes déjà pris, en minuscules.
+    pub groups: &'c HashSet<String>,
+    /// La carte a déjà un anniversaire : la 3.0 n'a qu'une place pour ses formes d'Apple.
+    pub anniversary: bool,
+}
+
+/// Lignes 3.0 de chacune de ces propriétés 4.0. Refusées si la 3.0 ne sait pas les porter.
+pub(crate) fn downgrade(
+    entries: &[Entry],
+    surroundings: &Surroundings,
+) -> Result<Vec<Vec<ContentLine>>, DavFormatError> {
+    let mut text = String::from("BEGIN:VCARD\r\nVERSION:4.0\r\n");
+    for entry in entries {
+        push_line(
+            &mut text,
+            &entry.to_line(VcardVersion::V4)?,
+            &converted_limits(),
+        )?;
+    }
+    text.push_str("END:VCARD\r\n");
+    let mut cards = parse_vcards(text.as_bytes(), &converted_limits())?.value;
+    let card = cards.pop().ok_or(DavFormatError::NotVcard)?;
+    let mut converter = Converter::new(&card, VcardVersion::V3);
+    for group in surroundings.groups {
+        converter.groups.entry(group.clone()).or_default();
+    }
+    converter.has_anniversary = surroundings.anniversary;
+    if card.entries.len() != entries.len() + 1 {
+        return Err(DavFormatError::Unwritable);
+    }
+    let mut all = Vec::with_capacity(entries.len());
+    for (index, entry) in card.entries.iter().enumerate().skip(1) {
+        let mut lines = Vec::with_capacity(1);
+        for mut draft in converter.downgraded(index, entry) {
+            // Un `tel:` abrégé ne se relirait pas à l'identique.
+            if let (Property::Tel, Value::Uri(uri)) = (&entry.name, &entry.value) {
+                draft.value.clone_from(uri);
+                draft.params.retain(|param| !param.is("VALUE"));
+                draft.params.push(value_param(ValueType::Uri));
+            }
+            let line =
+                ContentLine::compose(&draft.name, &draft.params, &draft.value, caret(Dialect::V3))?;
+            lines.push(match &draft.group {
+                Some(group) => line.in_group(group)?,
+                None => line,
+            });
+        }
+        all.push(lines);
+    }
+    Ok(all)
 }
 
 /// Ligne à écrire : valeur déjà codée.
@@ -67,6 +216,8 @@ struct Converter<'c> {
     /// Places des propriétés de chaque groupe, dont le nom est en minuscules.
     groups: HashMap<String, Vec<usize>>,
     next_group: usize,
+    /// Un anniversaire existe hors de cette carte.
+    has_anniversary: bool,
 }
 
 fn groups(entries: &[Entry]) -> HashMap<String, Vec<usize>> {
@@ -83,6 +234,16 @@ fn groups(entries: &[Entry]) -> HashMap<String, Vec<usize>> {
 }
 
 impl<'c> Converter<'c> {
+    fn new(card: &'c Vcard, version: VcardVersion) -> Self {
+        Self {
+            card,
+            to: version.dialect(),
+            groups: groups(&card.entries),
+            next_group: 1,
+            has_anniversary: false,
+        }
+    }
+
     fn run(mut self, version: VcardVersion) -> String {
         let card = self.card;
         let mut out = String::with_capacity(card.source.as_str().len() + 64);
@@ -120,8 +281,13 @@ impl<'c> Converter<'c> {
     /// Règles communes aux deux sens : paramètres, type de la valeur, date, fichier.
     fn plain(&self, entry: &Entry, name: &Property, written: &str) -> Draft {
         let mut params: Vec<Param> = Vec::with_capacity(entry.params.len() + 2);
+        let is_file = entry.name.is_media() || matches!(entry.value, Value::Binary(_));
         for param in &entry.params {
-            if !(is_media_param(param) || param.is("CHARSET")) {
+            let rewritten = ["ENCODING", "VALUE", "CHARSET"]
+                .iter()
+                .any(|name| param.is(name))
+                || (is_file && param.is("MEDIATYPE"));
+            if !rewritten {
                 params.push(param.clone());
             }
         }
@@ -215,7 +381,9 @@ impl<'c> Converter<'c> {
         }
         let encoded = entry.params.iter().any(|param| param.is("ENCODING"));
         let source = &self.card.source;
-        let line = entry.line().filter(|_| !encoded);
+        // Une carte imbriquée (`AGENT`) tient sur les lignes qui suivent la sienne.
+        let single = entry.lines.is_some_and(|(first, last)| first == last);
+        let line = entry.line().filter(|_| !encoded && single);
         if let Some(content) = line.and_then(|line| source.unfolded(line)) {
             // La forme d'une propriété inconnue n'est pas devinée : ses `;` restent.
             if self.card.dialect != Dialect::Legacy || entry.name.is_extension() {
@@ -439,6 +607,24 @@ impl<'c> Converter<'c> {
         }
     }
 
+    /// Propriété où est passé le contenu d'une ligne que [`Self::upgraded`] ne rend pas.
+    fn absorber(
+        &self,
+        index: usize,
+        entry: &Entry,
+        anniversary: Option<&(usize, PartialDate)>,
+    ) -> Option<usize> {
+        let anniversary = anniversary.map(|(first, _)| *first);
+        match entry.name {
+            Property::Label => index.checked_sub(1),
+            Property::XAbLabel => match self.partner(entry)? {
+                (_, partner) if partner.name == Property::XAbDate => anniversary,
+                (position, _) => Some(position),
+            },
+            _ => anniversary,
+        }
+    }
+
     fn unchanged(&self, entry: &Entry) -> Draft {
         self.plain(entry, &entry.name, entry.name.as_str())
     }
@@ -457,11 +643,12 @@ impl<'c> Converter<'c> {
     /// La carte n'a pas déjà de quoi porter un anniversaire dans la forme de la 3.0.
     fn anniversary_is_alone(&self, index: usize) -> bool {
         let mut others = self.card.entries.iter().enumerate();
-        !others.any(|(position, other)| {
-            other.name == Property::XAnniversary
-                || (other.name == Property::Anniversary && position < index)
-                || (other.name == Property::XAbDate && self.anniversary_date(other).is_some())
-        })
+        !self.has_anniversary
+            && !others.any(|(position, other)| {
+                other.name == Property::XAnniversary
+                    || (other.name == Property::Anniversary && position < index)
+                    || (other.name == Property::XAbDate && self.anniversary_date(other).is_some())
+            })
     }
 
     /// Première date d'anniversaire lisible : la 4.0 n'en admet qu'une.

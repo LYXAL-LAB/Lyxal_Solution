@@ -54,8 +54,7 @@ impl Vcard {
         edits: Vec<Edit>,
         limits: &Limits,
     ) -> Result<Parsed<Vcard>, DavFormatError> {
-        let plain = |entry: &Entry| entry.lines.is_none_or(|(first, last)| first == last);
-        if self.dialect == Dialect::Legacy || !self.entries.iter().all(plain) {
+        if self.needs_rewriting() {
             return Err(DavFormatError::Unwritable);
         }
         let text = self.source.edited(edits, limits, caret(self.dialect))?;
@@ -387,8 +386,13 @@ impl<'s> Reader<'s> {
             self.count(1 + param.values().len())?;
         }
         let encoding = Encoding::of(&params);
+        let mut is_open = false;
         let (content, last) = match encoding {
-            Encoding::QuotedPrintable => self.quoted_lines(line)?,
+            Encoding::QuotedPrintable => {
+                let (content, last, cut) = self.quoted_lines(line)?;
+                is_open = cut;
+                (content, last)
+            }
             Encoding::Base64 => self.base64_lines(content.clone(), line)?,
             Encoding::None | Encoding::Unknown => (content.clone(), line),
         };
@@ -405,6 +409,7 @@ impl<'s> Reader<'s> {
                     params,
                     value,
                     lines: Some((line, last)),
+                    is_open,
                 }));
             }
         }
@@ -428,12 +433,16 @@ impl<'s> Reader<'s> {
             params,
             value,
             lines: Some((line, last)),
+            is_open,
         }))
     }
 
     /// Ligne QUOTED-PRINTABLE et sa suite : un `=` en fin de ligne la continue sur la suivante,
-    /// avec ou sans repli.
-    fn quoted_lines(&mut self, first: LineId) -> Result<(Cow<'s, str>, LineId), DavFormatError> {
+    /// avec ou sans repli. Rend aussi vrai si la dernière en attendait une autre.
+    fn quoted_lines(
+        &mut self,
+        first: LineId,
+    ) -> Result<(Cow<'s, str>, LineId, bool), DavFormatError> {
         let mut text = String::new();
         let mut line = first;
         let mut soft = true;
@@ -458,7 +467,7 @@ impl<'s> Reader<'s> {
             self.advance();
             line = next;
         }
-        Ok((Cow::Owned(text), line))
+        Ok((Cow::Owned(text), line, soft))
     }
 
     /// Ligne en base64 et sa suite : la 2.1 permet des lignes sans repli, jusqu'à une ligne vide.
