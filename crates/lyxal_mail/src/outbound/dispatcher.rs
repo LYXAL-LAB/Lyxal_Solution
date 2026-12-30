@@ -49,7 +49,7 @@ use lyxal_runtime::{ModuleId, RuntimeError};
 use lyxal_secrets::{ClientRead, SecretsClient};
 use lyxal_storage::StorageService;
 use lyxal_surreal::{LyxalSurrealError, ToSql};
-use std::collections::{BTreeMap, HashMap};
+use std::collections::{BTreeMap, HashMap, VecDeque};
 use std::future::Future;
 use std::net::IpAddr;
 use std::sync::{Arc, Mutex, PoisonError};
@@ -109,6 +109,12 @@ const RETRY_LATER: Duration = Duration::from_secs(300);
 /// Attente avant de réécrire un résultat que la base n'a pas pris : doublée à chaque échec.
 const RESULT_RETRY_FIRST: Duration = Duration::from_millis(250);
 const RESULT_RETRY_MAX: Duration = Duration::from_secs(10);
+/// Refus de suite d'un lot avant de chercher le résultat fautif.
+const REFUSAL_TRIES: u32 = 3;
+/// Résultats mis de côté encore refusés avant d'arrêter une passe, et nombre au-delà duquel le
+/// nœud ne réserve plus rien (mémoire bornée).
+const ASIDE_TRIES: usize = 10;
+const ASIDE_MAX: u64 = 10_000;
 /// Réponse de la base attendue au plus, rejeux compris.
 const STORE_TIMEOUT: Duration = Duration::from_secs(30);
 /// Arrêt propre : réservation en cours laissée finir, puis destinataires non envoyés rendus.
@@ -264,6 +270,9 @@ struct Inner {
     /// Réservations en cours : jeton → destinataires non encore écrits, et si leur résultat est
     /// connu (jamais rendus à la file : ils repartiraient).
     inflight: Mutex<HashMap<String, HashMap<String, bool>>>,
+    /// Résultats que la base refuse même réduits (jeton, forme réduite) : bail renouvelé,
+    /// réessayés à chaque renouvellement par la seule boucle du worker.
+    aside: Mutex<VecDeque<(String, Outcome)>>,
     /// Arrêt demandé : les résultats en attente sont réécrits tout de suite.
     closing: Notify,
     /// Contenus illisibles par envoi (nœud) : deux fois de suite → échec définitif `5.3.0`.
@@ -354,6 +363,7 @@ impl OutboundDispatcher {
                 dsn,
                 inflight: Mutex::new(HashMap::new()),
                 content_failures: Mutex::new(HashMap::new()),
+                aside: Mutex::new(VecDeque::new()),
                 closing: Notify::new(),
                 wake: Arc::new(Notify::new()),
                 sts,
@@ -405,13 +415,18 @@ impl LyxalWorker for OutboundDispatcher {
             if renewed.elapsed() >= renew_every {
                 tokio::select! {
                     _ = ctx.cancellation.cancelled() => break,
-                    done = inner.renew() => if done { renewed = Instant::now() },
+                    done = async { inner.renew().await && inner.retry_aside(ASIDE_TRIES).await } => {
+                        if done { renewed = Instant::now() }
+                    }
                 }
             }
             // Baux non renouvelés (base injoignable) : rien n'est réservé, ce nœud pourrait
             // reprendre et renvoyer ce qu'il a déjà envoyé
             let mut found = false;
-            if jobs.len() < max_jobs && renewed.elapsed() < renew_every {
+            if jobs.len() < max_jobs
+                && renewed.elapsed() < renew_every
+                && inner.metrics.aside() < ASIDE_MAX
+            {
                 let claimed = tokio::select! {
                     claimed = inner.claim() => claimed,
                     _ = async {
@@ -538,6 +553,74 @@ enum Written {
     Delivered(DeliveredItem),
     Failed(FailedItem),
     Released,
+}
+
+/// Résultats d'un même lot, écrits par un seul appel.
+#[derive(Clone)]
+enum Outcome {
+    Delivered(Vec<DeliveredItem>),
+    Failed(Vec<FailedItem>, Option<DestinationFailure>),
+}
+
+/// Ce que la base a écrit d'un lot.
+#[derive(Default)]
+struct Recorded {
+    done: Vec<String>,
+    lost: usize,
+    expired: usize,
+    dsn: Vec<DsnDue>,
+}
+
+impl Outcome {
+    fn recipients(&self) -> Vec<String> {
+        match self {
+            Self::Delivered(items) => items.iter().map(|item| item.recipient.clone()).collect(),
+            Self::Failed(items, _) => items.iter().map(|item| item.recipient.clone()).collect(),
+        }
+    }
+
+    /// Un lot par destinataire ; l'état de la destination reste avec le premier.
+    fn split(self) -> Vec<Self> {
+        match self {
+            Self::Delivered(items) => items
+                .into_iter()
+                .map(|item| Self::Delivered(vec![item]))
+                .collect(),
+            Self::Failed(items, mut destination) => items
+                .into_iter()
+                .map(|item| Self::Failed(vec![item], destination.take()))
+                .collect(),
+        }
+    }
+
+    /// Forme réduite : état et code, sans rien de ce que le serveur distant a écrit.
+    fn reduced(self) -> Self {
+        match self {
+            Self::Delivered(items) => Self::Delivered(
+                items
+                    .into_iter()
+                    .map(|item| DeliveredItem {
+                        host: None,
+                        enhanced: None,
+                        tls: None,
+                        ..item
+                    })
+                    .collect(),
+            ),
+            Self::Failed(items, _) => Self::Failed(
+                items
+                    .into_iter()
+                    .map(|item| FailedItem {
+                        enhanced: None,
+                        text: None,
+                        host: None,
+                        ..item
+                    })
+                    .collect(),
+                None,
+            ),
+        }
+    }
 }
 
 impl Inner {
@@ -1725,33 +1808,20 @@ impl Inner {
             .collect();
         self.settle(&job.claim, &settled);
         if !delivered.is_empty() {
-            let recipients: Vec<String> = delivered.iter().map(|d| d.recipient.clone()).collect();
             for item in &delivered {
                 match item.outcome {
                     QueueOutcome::Delivered => self.metrics.delivered(job.local),
                     QueueOutcome::Relayed => self.metrics.relayed(),
                 }
             }
-            for (items, recipients) in delivered
-                .chunks(WRITE_BATCH)
-                .zip(recipients.chunks(WRITE_BATCH))
-            {
-                let params = QueueCompleteParams {
-                    claim: job.claim.clone(),
-                    items: items.to_vec(),
-                };
-                let store = &self.services.store;
-                let write = || store.queue_complete(params.clone());
-                if let Some(result) = self.persist(job, recipients, write).await {
-                    self.metrics.lost(result.lost.len());
-                    dues.extend(result.dsn);
-                    done.extend_from_slice(recipients);
-                }
+            for items in delivered.chunks(WRITE_BATCH) {
+                let recorded = self.persist(job, Outcome::Delivered(items.to_vec())).await;
+                dues.extend(recorded.dsn);
+                done.extend(recorded.done);
             }
             self.count_sent(job, &done).await;
         }
         if !failed.is_empty() {
-            let recipients: Vec<String> = failed.iter().map(|f| f.recipient.clone()).collect();
             for item in &failed {
                 if item.permanent {
                     self.metrics.failed(item.stage);
@@ -1779,26 +1849,9 @@ impl Inner {
             };
             // Compteur de la destination tenu une seule fois par transaction (premier lot)
             let mut destination = destination;
-            for (items, recipients) in failed
-                .chunks(WRITE_BATCH)
-                .zip(recipients.chunks(WRITE_BATCH))
-            {
-                let params = QueueFailParams {
-                    claim: job.claim.clone(),
-                    items: items.to_vec(),
-                    destination: destination.take(),
-                };
-                let store = &self.services.store;
-                let write = || store.queue_fail(params.clone());
-                if let Some(result) = self.persist(job, recipients, write).await {
-                    self.metrics.lost(result.lost.len());
-                    for item in &result.items {
-                        if item.state == RecipientState::Expired {
-                            self.metrics.expired();
-                        }
-                    }
-                    dues.extend(result.dsn);
-                }
+            for items in failed.chunks(WRITE_BATCH) {
+                let outcome = Outcome::Failed(items.to_vec(), destination.take());
+                dues.extend(self.persist(job, outcome).await.dsn);
             }
         }
         if !released.is_empty() {
@@ -1821,34 +1874,118 @@ impl Inner {
         self.produce_dsn(&dues, &job.items).await;
     }
 
-    /// Écrit un résultat connu, repris tant que la base ne le prend pas : le message est parti,
-    /// son issue reste en mémoire, dans le travail qui l'a envoyé (`max_connections` travaux au
-    /// plus, qui bloquent alors toute réservation). `None` : réservation perdue pour tous.
-    async fn persist<T, F, Fut>(&self, job: &Job, recipients: &[String], write: F) -> Option<T>
-    where
-        F: Fn() -> Fut,
-        Fut: Future<Output = Result<T, LyxalSurrealError>>,
-    {
+    /// Un appel d'écriture, conflits rejoués.
+    async fn record(&self, claim: &str, outcome: &Outcome) -> MailResult<Recorded> {
+        let store = &self.services.store;
+        let sent = outcome.recipients();
+        let (dsn, lost, expired) = match outcome {
+            Outcome::Delivered(items) => {
+                let params = QueueCompleteParams {
+                    claim: claim.to_string(),
+                    items: items.clone(),
+                };
+                let result =
+                    in_time(WRITE_REPLAY.run(|| store.queue_complete(params.clone()))).await?;
+                (result.dsn, result.lost, 0)
+            }
+            Outcome::Failed(items, destination) => {
+                let params = QueueFailParams {
+                    claim: claim.to_string(),
+                    items: items.clone(),
+                    destination: destination.clone(),
+                };
+                let result = in_time(WRITE_REPLAY.run(|| store.queue_fail(params.clone()))).await?;
+                let expired = result
+                    .items
+                    .iter()
+                    .filter(|item| item.state == RecipientState::Expired)
+                    .count();
+                (result.dsn, result.lost, expired)
+            }
+        };
+        let lost: Vec<String> = lost.iter().map(ToSql::to_sql).collect();
+        Ok(Recorded {
+            lost: lost.len(),
+            done: sent.into_iter().filter(|r| !lost.contains(r)).collect(),
+            expired,
+            dsn,
+        })
+    }
+
+    /// Écrit des résultats connus : le message est parti, il ne doit pas repartir.
+    ///
+    /// * Panne : gardés en mémoire et réécrits tant que la base ne les prend pas, dans le travail
+    ///   qui les a envoyés (`max_connections` travaux au plus, qui bloquent alors toute
+    ///   réservation).
+    /// * Refus : lot repris un destinataire à la fois, puis celui qui est refusé sous sa forme
+    ///   réduite ; refusé encore, il est mis de côté et le travail finit.
+    async fn persist(&self, job: &Job, outcome: Outcome) -> Recorded {
+        let mut written = Recorded::default();
+        let mut queue = VecDeque::from([(outcome, false)]);
+        let mut tries = REFUSAL_TRIES;
+        while let Some((outcome, reduced)) = queue.pop_front() {
+            let recipients = outcome.recipients();
+            let result = self.insist(job, &outcome, tries).await;
+            tries = if result.is_ok() { tries } else { 1 };
+            match result {
+                Ok(recorded) => {
+                    self.metrics.recorded(recorded.lost, recorded.expired);
+                    self.untrack(&job.claim, &recipients);
+                    written.done.extend(recorded.done);
+                    written.dsn.extend(recorded.dsn);
+                }
+                Err(_) if recipients.len() > 1 => {
+                    for one in outcome.split().into_iter().rev() {
+                        queue.push_front((one, false));
+                    }
+                }
+                Err(_) if !reduced => queue.push_front((outcome.reduced(), true)),
+                Err(error) => {
+                    tracing::error!(code = %error.code(), "résultat d'envoi refusé par la base même réduit : mis de côté, le message ne repart pas tant que ce nœud vit");
+                    let mut aside = self.aside.lock().unwrap_or_else(PoisonError::into_inner);
+                    aside.push_back((job.claim.clone(), outcome));
+                    self.metrics.set_aside(aside.len());
+                    self.metrics.result_refused();
+                }
+            }
+        }
+        written
+    }
+
+    /// Écriture reprise tant que la base est en panne ; `Err` : refus rendu `tries` fois de suite.
+    async fn insist(&self, job: &Job, outcome: &Outcome, tries: u32) -> MailResult<Recorded> {
         let account = job.items.first().and_then(|item| item.account.as_ref());
         let mut pause = RESULT_RETRY_FIRST;
         let mut waiting = None;
-        let written = loop {
+        let mut refusals = 0;
+        loop {
             let error = {
                 let _turn = self.preparer.turns.take(account).await;
-                match in_time(WRITE_REPLAY.run(&write)).await {
-                    Ok(result) => break Some(result),
+                match self.record(&job.claim, outcome).await {
+                    Ok(recorded) => return Ok(recorded),
                     Err(error) => error,
                 }
             };
             self.metrics.result_write_failure();
             if error.code() == "MAIL_QUEUE_CLAIM_LOST" {
-                self.metrics.lost(recipients.len());
+                let lost = outcome.recipients().len();
                 if waiting.is_some() {
-                    tracing::warn!(recipients = recipients.len(), "résultat d'envoi déjà écrit, ou réservation reprise par un autre nœud pendant la panne : message peut-être envoyé deux fois");
+                    tracing::warn!(recipients = lost, "résultat d'envoi déjà écrit, ou réservation reprise par un autre nœud pendant la panne : message peut-être envoyé deux fois");
                 } else {
-                    tracing::warn!(recipients = recipients.len(), "réservation perdue avant l'écriture du résultat : message peut-être envoyé deux fois");
+                    tracing::warn!(recipients = lost, "réservation perdue avant l'écriture du résultat : message peut-être envoyé deux fois");
                 }
-                break None;
+                return Ok(Recorded {
+                    lost,
+                    ..Recorded::default()
+                });
+            }
+            if error.is_refusal() {
+                refusals += 1;
+                if refusals >= tries {
+                    return Err(error);
+                }
+            } else {
+                refusals = 0;
             }
             if waiting.is_none() {
                 tracing::warn!(code = %error.code(), "résultat d'envoi gardé en mémoire, réécrit au retour de la base");
@@ -1858,9 +1995,46 @@ impl Inner {
                 _ = tokio::time::sleep(pause) => pause = (pause * 2).min(RESULT_RETRY_MAX),
                 _ = self.closing.notified() => pause = RESULT_RETRY_FIRST,
             }
-        };
-        self.untrack(&job.claim, recipients);
-        written
+        }
+    }
+
+    /// Réessaie des résultats mis de côté, chacun une fois au plus, jusqu'à `refusals` refus ;
+    /// faux si la base est en panne. Un avis dû est repris par [`Self::recover_dsn`].
+    async fn retry_aside(&self, refusals: usize) -> bool {
+        let aside = || self.aside.lock().unwrap_or_else(PoisonError::into_inner);
+        let mut refused = 0;
+        let count = aside().len();
+        for _ in 0..count {
+            // Retiré après l'essai seulement : un arrêt pendant l'essai ne le perd pas
+            let Some((claim, outcome)) = aside().front().cloned() else {
+                break;
+            };
+            let again = match self.record(&claim, &outcome).await {
+                Ok(recorded) => {
+                    self.metrics.recorded(recorded.lost, recorded.expired);
+                    None
+                }
+                Err(error) if error.code() == "MAIL_QUEUE_CLAIM_LOST" => {
+                    self.metrics.recorded(outcome.recipients().len(), 0);
+                    None
+                }
+                Err(error) if error.is_refusal() => Some(outcome.clone()),
+                Err(_) => return false,
+            };
+            let mut aside = aside();
+            aside.pop_front();
+            if let Some(outcome) = again {
+                aside.push_back((claim, outcome));
+                refused += 1;
+            } else {
+                self.untrack(&claim, &outcome.recipients());
+            }
+            self.metrics.set_aside(aside.len());
+            if refused == refusals {
+                break;
+            }
+        }
+        true
     }
 
     async fn produce_dsn(&self, dues: &[DsnDue], items: &[ClaimedRecipient]) {
@@ -1991,6 +2165,8 @@ impl Inner {
     /// Arrêt propre : destinataires non envoyés rendus sans essai compté. Un résultat connu mais
     /// toujours pas écrit n'est pas rendu : son bail expirera, et le message repartira peut-être.
     async fn release_all(&self) {
+        let last = self.retry_aside(usize::MAX);
+        let _ = tokio::time::timeout(RELEASE_GRACE, last).await;
         let snapshot: Vec<(String, HashMap<String, bool>)> = {
             let inflight = self.inflight.lock().unwrap_or_else(PoisonError::into_inner);
             inflight

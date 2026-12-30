@@ -137,6 +137,8 @@ pub struct OutboundMetrics {
     returns_received: AtomicU64,
     result_write_failures: AtomicU64,
     results_waiting: Arc<AtomicU64>,
+    results_refused: AtomicU64,
+    results_aside: AtomicU64,
     sts_fetched: AtomicU64,
     sts_cache_hits: AtomicU64,
     sts_fetch_errors: AtomicU64,
@@ -430,6 +432,27 @@ impl OutboundMetrics {
         self.results_waiting.load(Ordering::Relaxed)
     }
 
+    /// Résultats écrits : destinataires perdus (réservation reprise) et expirés.
+    pub(super) fn recorded(&self, lost: usize, expired: usize) {
+        self.lost(lost);
+        add(&self.expired, u64::try_from(expired).unwrap_or(u64::MAX));
+    }
+
+    /// Résultat refusé par la base même sous sa forme réduite.
+    pub(super) fn result_refused(&self) {
+        add(&self.results_refused, 1);
+    }
+
+    pub(super) fn set_aside(&self, count: usize) {
+        let count = u64::try_from(count).unwrap_or(u64::MAX);
+        self.results_aside.store(count, Ordering::Relaxed);
+    }
+
+    /// Résultats refusés par la base, mis de côté et tenus par leur bail (sonde).
+    pub fn aside(&self) -> u64 {
+        self.results_aside.load(Ordering::Relaxed)
+    }
+
     /// Envois non signés depuis le démarrage (sonde).
     pub fn unsigned(&self) -> u64 {
         self.dkim_unsigned.load(Ordering::Relaxed)
@@ -480,6 +503,8 @@ impl OutboundMetrics {
             ("returns_received", &self.returns_received),
             ("result_write_failures", &self.result_write_failures),
             ("results_waiting", &self.results_waiting),
+            ("results_refused", &self.results_refused),
+            ("results_aside", &self.results_aside),
             ("sts_policies_fetched", &self.sts_fetched),
             ("sts_policies_cached", &self.sts_cache_hits),
             ("sts_fetch_errors", &self.sts_fetch_errors),

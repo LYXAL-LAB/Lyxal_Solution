@@ -114,6 +114,22 @@ impl MailError {
         }
     }
 
+    /// Vrai si la base a répondu par un refus, que la même écriture recevrait encore : code
+    /// métier non réessayable, contrôle de champ, `THROW`, permission. Faux pour une panne
+    /// (connexion, délai, conflit d'écriture).
+    pub(crate) fn is_refusal(&self) -> bool {
+        if self.is_retryable() {
+            return false;
+        }
+        match self {
+            Self::Surreal(error) => match error.as_ref() {
+                LyxalSurrealError::Database(error) => !error.is_connection() && !error.is_query(),
+                _ => true,
+            },
+            _ => true,
+        }
+    }
+
     /// Détail d'un refus rendu par une fonction SurrealQL.
     pub(crate) fn detail(&self, name: &str) -> Option<&serde_json::Value> {
         match self {

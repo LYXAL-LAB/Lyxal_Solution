@@ -1796,7 +1796,7 @@ Décisions E2 à E13, E18, E22, E24, E28. Rust : `src/outbound/`, `src/dkim.rs`,
 | `OutboundMetrics`, sonde | Compteurs nommés sans adresse ni domaine (`/metrics` de l'hôte) ; sonde « dégradé » si l'échéance la plus ancienne a plus de 15 minutes de retard, si une clé DKIM attend sa publication depuis plus de 24 heures, ou si un contenu a été illisible dans l'heure |
 
 **Résultat d'un envoi et panne de la base.** Quand le serveur distant a répondu, le message est
-parti : si la base ne prend pas le résultat (coupée, sans réponse après 30 s, ou en refus), le
+parti : si la base ne prend pas le résultat (coupée, sans réponse après 30 s, conflit qui dure), le
 travail d'envoi le garde en mémoire et le réécrit après 250 ms, puis en doublant jusqu'à 10 s, sans
 limite de durée. Aucun nœud ne renvoie un message dont il connaît le résultat :
 
@@ -1807,10 +1807,17 @@ limite de durée. Aucun nœud ne renvoie un message dont il connaît le résulta
   autre nœud, il est perdu, et la perte est comptée (`recipients_lost`) et journalisée ;
 * arrêt propre : les résultats sont réécrits aussitôt, dans le délai `drain_timeout`. Ceux que la base
   refuse encore ne sont pas rendus à la file, et leur nombre est journalisé en erreur ;
-* mesure `results_waiting` (lots en attente) et sonde à « dégradé » tant qu'elle n'est pas nulle.
+* refus définitif (contrôle, garde, permission), rendu trois fois : le lot est repris un destinataire
+  à la fois, puis le fautif est réécrit sous une forme réduite (état et code, sans texte ni nom du
+  serveur distant). Refusé encore, il est mis de côté : erreur au journal avec son seul code, place
+  rendue, bail renouvelé et nouvel essai à chaque renouvellement et à l'arrêt propre. Le nœud ne
+  renvoie jamais le message ; au-delà de 10 000 résultats mis de côté, il ne réserve plus rien ;
+* mesures `results_waiting` (lots en attente), `results_aside` (mis de côté) et `results_refused`
+  (total) ; sonde à « dégradé » tant que l'une des deux premières n'est pas nulle.
 
 **Limite (SMTP livre au moins une fois).** Un message peut partir deux fois si le nœud s'arrête
-pendant la panne, brutalement ou au bout de `drain_timeout`, ou si la panne dure plus que le bail et
+pendant la panne, brutalement ou au bout de `drain_timeout`, s'il s'arrête avec un résultat mis de
+côté que la base refuse toujours, ou si la panne dure plus que le bail et
 qu'un autre nœud retrouve la base le premier.
 
 Journal (décision E28) : une ligne par transaction (envoi, nombre de destinataires, destination

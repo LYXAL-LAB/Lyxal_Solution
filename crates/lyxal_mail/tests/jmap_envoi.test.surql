@@ -399,6 +399,13 @@ RETURN fn::essai_depot("delai", {}) != NONE;
     RETURN $gone.stopped AND $gone.failed == 2 AND $gone.dsn[0].action == "failed" AND $rows.enhanced == ["5.7.1", "5.7.1"];
 };
 
+-- test: organisation absente (AUTH_ORGANIZATION_NOT_FOUND) : refus définitif, pas une reprise
+{
+    LET $row = object::extend((SELECT * FROM ONLY type::record(fn::essai_id("organisation"))), { tenant: auth_organization:absente });
+    LET $read = fn::auth_organization_get({ organization: "auth_organization:absente" }).error.code;
+    RETURN [$read, fn::mail_submission_departure($row)] == ["AUTH_ORGANIZATION_NOT_FOUND", { refused: true }];
+};
+
 -- test: droit illisible par la session : une erreur, l'envoi est repris plus tard, jamais refusé
 -- en tant que: worker
 RETURN fn::mail_submission_departure((SELECT * FROM ONLY type::record(fn::essai_id("organisation")))) == { error: "AUTH_PERMISSION_DENIED" };

@@ -980,10 +980,10 @@ async fn a_crash_during_delivery_is_resumed_without_loss() {
     assert_eq!(mx.messages().len(), 1);
 }
 
-/// Base qui refuse toute écriture de la file : fonctions du module remplacées.
-const REFUSED: &str = "
-    DEFINE FUNCTION OVERWRITE fn::mail_queue_complete($params: object) { THROW 'panne' };
-    DEFINE FUNCTION OVERWRITE fn::mail_queue_release($params: object) { THROW 'panne' };";
+/// Base en panne pour toute écriture de la file (erreur réessayable) : fonctions remplacées.
+const DOWN: &str = "
+    DEFINE FUNCTION OVERWRITE fn::mail_queue_complete($params: object) { RETURN fn::error_result('MAIL_CONTENT_UNAVAILABLE', 'fr', {}); };
+    DEFINE FUNCTION OVERWRITE fn::mail_queue_release($params: object) { RETURN fn::error_result('MAIL_CONTENT_UNAVAILABLE', 'fr', {}); };";
 /// Base revenue : fonctions du module.
 const QUEUE: &str = include_str!("../../functions/mail_queue.surql");
 
@@ -1011,7 +1011,7 @@ async fn a_known_result_is_kept_until_the_database_takes_it() {
     };
 
     // Retour de la base, worker en marche
-    out.bench.run(REFUSED).await;
+    out.bench.run(DOWN).await;
     let first = out.module_send(&to, MESSAGE).await;
     let worker = out.worker(&mx, resolver.clone(), None);
     let metrics = worker.metrics();
@@ -1024,7 +1024,7 @@ async fn a_known_result_is_kept_until_the_database_takes_it() {
     until("résultat écrit", async || metrics.waiting() == 0).await;
 
     // Retour de la base juste avant l'arrêt : écrit avant de finir, sans attendre la reprise
-    out.bench.run(REFUSED).await;
+    out.bench.run(DOWN).await;
     let second = out.module_send(&to, MESSAGE).await;
     waiting(metrics.clone()).await;
     tokio::time::sleep(Duration::from_secs(4)).await;
@@ -1033,20 +1033,90 @@ async fn a_known_result_is_kept_until_the_database_takes_it() {
     assert_eq!(out.states(&second).await[0].1, RecipientState::Delivered);
 
     // Base toujours absente à l'arrêt : destinataires tenus jusqu'à la fin du bail, jamais rendus
-    out.bench.run(REFUSED).await;
+    out.bench.run(DOWN).await;
     let third = out.module_send(&to, MESSAGE).await;
     let worker = out.worker(&mx, resolver, None);
     let metrics = worker.metrics();
     let running = run(worker);
     waiting(metrics).await;
-    out.bench.run(QUEUE).await;
-    out.bench
-        .run(
-            "DEFINE FUNCTION OVERWRITE fn::mail_queue_complete($params: object) { THROW 'panne' };",
-        )
-        .await;
+    let release = DOWN.lines().last().unwrap();
+    out.bench.run(&DOWN.replace(release, "")).await;
     running.stop().await;
     assert_eq!(out.states(&third).await[0].1, RecipientState::Running);
+    assert_eq!(mx.messages().len(), 3, "une émission par message");
+}
+
+/// Un résultat refusé pour de bon n'arrête pas les autres : lot de 10 repris un par un, le
+/// fautif écrit sous forme réduite ; refusé encore, il est mis de côté, son bail est tenu, la
+/// file continue, et il est écrit dès que la base l'accepte.
+#[tokio::test]
+async fn a_refused_result_never_blocks_the_queue() {
+    let out = outbound().await;
+    let mx = FakeMx::start(MxScript::default()).await;
+    let resolver: Arc<dyn MailResolver> =
+        Arc::new(resolver("mx.ailleurs.test", &["ailleurs.test"]));
+    let to: Vec<String> = (0..10).map(|n| format!("p{n}@ailleurs.test")).collect();
+    let to: Vec<&str> = to.iter().map(String::as_str).collect();
+    let fields = "SELECT VALUE last_result.host FROM mail_queue_recipient WHERE submission =";
+    let refuse = |when: &str| {
+        format!("DEFINE FIELD OVERWRITE final_at ON TABLE mail_queue_recipient TYPE option<datetime> ASSERT $value IS NONE OR !({when});")
+    };
+    let states = |all: Vec<(String, RecipientState, Option<String>)>, wanted: RecipientState| {
+        all.iter().filter(|(_, state, _)| *state == wanted).count()
+    };
+
+    // Refusé avec le nom du serveur, accepté sans lui
+    out.bench
+        .run(&refuse("rank = 4 AND last_result.host IS NOT NONE"))
+        .await;
+    let first = out.module_send(&to, MESSAGE).await;
+    let worker = out.worker(&mx, resolver, None);
+    let metrics = worker.metrics();
+    let running = run(worker);
+    let written = out.wait_final(&first).await;
+    assert_eq!(states(written, RecipientState::Delivered), 10);
+    let hosts: Vec<lyxal_surreal::Value> = out.bench.values(&format!("{fields} {first};")).await;
+    assert_eq!(hosts.iter().filter(|host| host.is_none()).count(), 1);
+    assert_eq!((metrics.waiting(), metrics.aside()), (0, 0));
+
+    // Refus du serveur distant dont la base n'accepte pas le texte : échec écrit sans lui
+    out.bench.run(&refuse("last_result.text IS NOT NONE")).await;
+    let rules = HashMap::from([("nul".to_string(), RcptRule::Reject)]);
+    mx.script.lock().unwrap().rules = rules;
+    let failed = out.module_send(&["nul@ailleurs.test"], MESSAGE).await;
+    assert_eq!(out.wait_final(&failed).await[0].1, RecipientState::Failed);
+    assert_eq!((metrics.waiting(), metrics.aside()), (0, 0));
+
+    // Refusé sous toutes ses formes
+    out.bench.run(&refuse("rank = 4")).await;
+    let second = out.module_send(&to, MESSAGE).await;
+    until("résultat mis de côté", async || metrics.aside() == 1).await;
+    until("neuf écrits", async || {
+        states(out.states(&second).await, RecipientState::Delivered) == 9
+    })
+    .await;
+    assert_eq!(
+        states(out.states(&second).await, RecipientState::Running),
+        1
+    );
+    let third = out.module_send(&["paul@ailleurs.test"], MESSAGE).await;
+    assert_eq!(out.wait_final(&third).await[0].1, RecipientState::Delivered);
+    assert_eq!(metrics.snapshot()["results_refused"], 1);
+
+    // Bail renouvelé (60 s, au tiers) puis résultat accepté : écrit, aucune nouvelle émission
+    let until_lease =
+        "SELECT VALUE locked_until FROM mail_queue_recipient WHERE state = 'running';";
+    let lease: Vec<lyxal_surreal::Value> = out.bench.values(until_lease).await;
+    until("bail renouvelé", async || {
+        out.bench.values::<lyxal_surreal::Value>(until_lease).await != lease
+    })
+    .await;
+    assert_eq!(metrics.aside(), 1, "encore refusé");
+    out.bench.run(&refuse("false")).await;
+    let written = out.wait_final(&second).await;
+    assert_eq!(states(written, RecipientState::Delivered), 10);
+    until("plus rien de côté", async || metrics.aside() == 0).await;
+    running.stop().await;
     assert_eq!(mx.messages().len(), 3, "une émission par message");
 }
 
