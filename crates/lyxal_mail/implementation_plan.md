@@ -711,7 +711,7 @@ Lectures, compte de 5 000 messages et 100 dossiers, p95 côté base : `Email/cha
 
 # Sous-lot 12c — serveur JMAP en lecture
 
-> **À valider par le CTO.** Suit les décisions J1 à J16 et A-1 à A-6.
+> **Validé par le CTO le 2026-12-30 (délégation).** Suit les décisions J1 à J16 et A-1 à A-6.
 
 ## C1. Objet
 
