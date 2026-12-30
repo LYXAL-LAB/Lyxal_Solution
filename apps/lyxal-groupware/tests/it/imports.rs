@@ -342,7 +342,7 @@ fn memory(line: &str) -> u64 {
 #[ignore = "mesure, lancée à la main"]
 async fn measures() {
     let name = format!("imports{}", std::process::id());
-    let database = crate::two_hosts::remote("lyxal_groupware_imports", &name).await;
+    let database = crate::two_hosts::remote("lyxal_test", &name).await;
     let site = Site::start_on(database, &name, "").await;
     let jean = site.jean();
     let home = jean.agenda.replace("calendars", "contacts");

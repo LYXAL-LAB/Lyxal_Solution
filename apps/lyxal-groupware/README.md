@@ -622,6 +622,13 @@ et [`lyxal_contacts`](../../crates/lyxal_contacts/README.md#import-dun-fichier-v
   même fichier reprend sans doublon.
 * **Mesures** : `imports.done`, `.interrupted`, `.failed`, `.written`, `.refused`, `.micros`,
   `limited.imports` ; journal : issue, octets, comptes et durée. Ni nom, ni adresse, ni identifiant.
+* **Relevés** du 30 décembre 2026 (`imports::measures` : hôte non optimisé, serveur SurrealDB 3.3.4 sur la même
+  machine, très chargée ; éléments de 0,8 Kio) :
+
+| Fichier | Importé | Remis | Objectif | Mémoire de plus dans l'hôte |
+| :--- | -: | -: | -: | -: |
+| 1 000 événements | 17,7 s | 2,0 s | 20 s | 6 Mio |
+| 10 000 fiches | 174 s | 20 s | 180 s | 12 Mio (15 remis) ; objectif : 100 |
 
 ### Conformité
 

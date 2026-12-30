@@ -608,8 +608,9 @@ Ces objectifs sont des cibles proposées, non des mesures.
   bibliothèque cliente.
 * `Bearer` sur l'hôte : prévu avec le webmail par le lot 12 ; taille non étudiée.
 * Clé applicative commune aux deux hôtes, pour le secret d'un rappel : à vérifier.
-* Durées d'import et de rappel : calculées, pas mesurées.
-* Effet d'un grand import sur `calendar.object.changed` et sur les sessions en direct : à mesurer au 20b.
+* Durées de rappel : calculées, pas mesurées.
+* Grand import : un `calendar.object.changed` par objet écrit (1 000 pour 1 000), sans abonné aujourd'hui, donc aucune
+  livraison. L'effet sur les sessions en direct reste à mesurer avec elles (20d et suivants).
 * Le lot 20 dépend des lots 12, 18 et 19 dans le programme ; 20a à 20c, 20e et 20f s'en affranchissent (D1).
 
 ## 11. Sous-lot 20b : contrats à la réalisation
@@ -683,7 +684,7 @@ non remplacée), `_ATTENDEES` (trop d'invités pour y poser `SCHEDULE-AGENT`). `
 | Adresse : `GET /api/v1/imports/<id>` où l'identifiant nomme sa table (`calendar_import:…`, `contacts_import:…`) | une seule route pour les deux modules, sans table commune |
 | Options par l'adresse : `duplicates=skip\|replace`, `elsewhere=skip\|import`, `similar=import\|skip` | le corps est le fichier |
 | Silence de 2 minutes, et non 5, avant de dire un import interrompu | un lot dure moins de 10 s ; la personne attend moins pour recommencer |
-| Contrôle ordinaire (`fn::validation_fields_execute`) gardé pour les lots, D8 non retenue pour l'instant | mesuré : 250 à 300 ms par lot de 100, contre 91 à 134 ms par la forme directe, sur 0,95 à 1,68 s d'écriture. À reprendre si les objectifs du §5.2 doivent être tenus sur une petite machine |
+| Contrôle ordinaire (`fn::validation_fields_execute`) gardé pour les lots, D8 non retenue pour l'instant | mesuré : 250 à 300 ms par lot de 100, contre 91 à 134 ms par la forme directe, sur 0,95 à 1,68 s d'écriture. Les objectifs sont tenus de peu sans elle, hôte non optimisé et machine chargée : 1 000 événements en 17,7 s (20), 10 000 fiches en 174 s (180), 12 à 15 Mio de plus (100) |
 | Adresse électronique de plus de 320 caractères laissée dans le texte de la fiche, hors des champs de recherche | refuser la fiche perdrait un contact |
 | Élément dont l'`UID` est déjà dans le lot traité au lot suivant | la même règle « déjà là » décide pour lui |
 | `UID` absent tiré de l'empreinte BLAKE3 du texte (`lyxal_crypto`) | le même fichier remis n'ajoute rien |
