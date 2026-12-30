@@ -11,7 +11,7 @@ sous-lots 18a, 18b1 à 18b3, 18c et 18d ; le dernier y sera détaillé, fonction
 | 18b2 | Disponibilités des collègues par `POST` | réalisé |
 | 18b3 | `Schedule-Tag`, heures de travail, agenda par défaut choisi | réalisé |
 | 18c | Invitations envoyées par courrier | réalisé, validé par le CTO le 2026-12-30 (délégation) |
-| 18d | Invitations et réponses reçues par courrier | à valider par le CTO |
+| 18d | Invitations et réponses reçues par courrier | validé par le CTO le 2026-12-30 (délégation) |
 | 18e | Conformité RFC 6638, contre-propositions, logiciels simulés | à détailler |
 
 ## 18a — `lyxal_dav::itip`
@@ -461,7 +461,7 @@ serveur SMTP d'essai, refus et échec compris (`tests/it/imip.rs`).
 
 ## 18d — Invitations, réponses et annulations reçues par courrier
 
-**À valider par le CTO.**
+**Validé par le CTO le 2026-12-30 (délégation).**
 
 ### Déroulement
 
