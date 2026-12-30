@@ -13,7 +13,7 @@ autre : plan, registre mis à jour, validation du CTO (décision P14).
 
 | Source | Adresse | Commit figé | Licence | Usage pour ce crate |
 | :--- | :--- | :--- | :--- | :--- |
-| Stalwart 1.1.1 | <https://github.com/stalwartlabs/stalwart> | `3adead91f3c87e7415b58c9ed8e6ec05a5dda521` | `AGPL-3.0-only OR LicenseRef-SEL` (option AGPL retenue) | Source principale : `crates/smtp-proto`, `imap-proto`, `text-extract`, `pop3`, `sieve`, `managesieve`, `smtp-report`, `jmap-proto` |
+| Stalwart 1.1.1 | <https://github.com/stalwartlabs/stalwart> | `3adead91f3c87e7415b58c9ed8e6ec05a5dda521` | `AGPL-3.0-only OR LicenseRef-SEL` (option AGPL retenue) | Source principale : `crates/smtp-proto`, `imap-proto`, `text-extract`, `pop3`, `sieve`, `managesieve`, `smtp-report` |
 | Mox | <https://github.com/mjl-/mox> | `b32f0def9763b2644ad7bd1e8b3894786e80858b` | MIT | Complément : comportements, cas de test |
 | `mail-parser` | <https://crates.io/crates/mail-parser> | version 1.0.1 (dépendance ; commit du paquet `a56d5f1dc0050a9de123df926081e436334ba9e5`) ; corpus d'essai copié de la version 0.11.9 (commit `918cc0c891f5e2a0009ccab4e935e91f68c673be`) | Apache-2.0 OR MIT | Lecture des messages (lot 4) ; corpus d'essai (§3) |
 | Pigeonhole (Dovecot) | <https://github.com/dovecot/pigeonhole> | `1a57373a68439e323dcadc142d358515fe833e9e` (13 nov. 2026) | LGPL-2.1 | Suite de conformité de Sieve : 148 fichiers `.svtest` lus dans `.sources/pigeonhole` par le banc d'essai (§10), **jamais copiés** dans le dépôt (sous-lot 10a, question Q11) |
@@ -107,7 +107,7 @@ extrait `LicenseRef-SEL` n'a été lu ni porté ; `crates/imap` (extraits retir�
 La lecture MIME (lot 4) est écrite pour Lyxal OS autour de la dépendance `mail-parser`. La
 syntaxe SMTP (lots 5 et 6) et les avis de non-remise (lot 6) sont écrits pour Lyxal OS sur le
 **modèle** de Stalwart `smtp-proto` et de Mox : aucune ligne de code n'est recopiée (voir §4 et
-§5). La syntaxe IMAP (lot 8) est au contraire **portée** de Stalwart `imap-proto` (décision I1,
+§5), pas plus que dans la syntaxe JMAP (§17). La syntaxe IMAP (lot 8) est au contraire **portée** de Stalwart `imap-proto` (décision I1,
 voir §6), comme la syntaxe POP3 (sous-lot 9e) de Stalwart `pop3` (voir §9) et l'interprète Sieve
 (sous-lot 10a) de Stalwart `sieve` (voir §10). Chaque lot ajoute
 ses lignes. Les corrections du sous-lot 9f (clés de tri tirées de la première entrée d'un champ,
@@ -675,3 +675,14 @@ Les 16 écarts restants sont listés un à un dans ce fichier d'essai (`DEVIATIO
 raison : liste jetable figée plus récente que celle de Stalwart (`domain.com` y figure,
 `custom.disposable.org` fictif n'y figure pas), redirections non suivies et homographes guéris
 (J3, J27), listes d'empreintes écartées (J28), pyzor non porté.
+
+## 17. Syntaxe JMAP : écrite pour Lyxal (sous-lot 12b)
+
+`src/jmap/` est écrit pour Lyxal OS d'après les RFC 8620, 8621, 8887, 9425, 9661, 9749, 6901 et
+4865. Aucun fichier de Stalwart `jmap-proto` n'a été ouvert ni porté, les fichiers
+`LicenseRef-SEL` (§2) pas davantage, et la bibliothèque `jmap-tools` de Stalwart n'est pas reprise.
+Les essais rejouent les exemples de ces RFC ; l'algorithme de la RFC 8621 §4.1.4, un extrait de
+code de la RFC, n'est transposé que dans les essais.
+
+Le module se sert de deux éléments déjà dans le crate : les drapeaux d'IMAP (`imap::flag`, §6) et la
+lecture MIME (`mime`, §3). Aucune dépendance nouvelle.
