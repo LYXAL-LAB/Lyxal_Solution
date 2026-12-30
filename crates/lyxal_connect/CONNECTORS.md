@@ -1308,7 +1308,7 @@ l'éditeur) est écrite en commentaire. Un réglage jamais rencontré arrête la
 | :--- | :--- |
 | `[inputs.required]`, `[inputs.not_required]` | champs exigés, ou non, malgré la description |
 | `[inputs.values]` | valeurs admises d'un champ (sans « UNSPECIFIED » de Google) |
-| `[inputs.added."MÉTHODE /chemin"]`, `[inputs.fixed."…"]` | propriété du corps ajoutée (schéma OpenAPI), ou fixée et jamais demandée à l'appelant |
+| `[inputs.added."MÉTHODE /chemin"]`, `[inputs.fixed."…"]` | propriété du corps ajoutée (schéma OpenAPI) — nommée aussi par `[inputs.body_omitted]`, elle remplace celle de la description, exigence comprise —, ou fixée et jamais demandée à l'appelant |
 | `[inputs.body_types]` | corps d'un type dérivé (`fileAttachment` d'une pièce jointe) : un seul, `@odata.type` fixé ; plusieurs, exigé parmi eux |
 | `[inputs.requires]` | champ → champs exigés avec lui (`input.requires`) |
 | `[inputs] free_bodies`, `[inputs.object_sizes]` | corps à clés libres ; taille permise d'un objet |

@@ -1,0 +1,120 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "query": {
+      "filter": {
+        "created_at": {
+          "start_at": "2022-04-01T00:00:00.000Z"
+        }
+      },
+      "sort": {
+        "sort_order": "DESC"
+      }
+    },
+    "limit": 2
+  },
+  "request": {
+    "method": "POST",
+    "path": "/v2/terminals/actions/search",
+    "query": {},
+    "body_json": {
+      "query": {
+        "filter": {
+          "created_at": {
+            "start_at": "2022-04-01T00:00:00.000Z"
+          }
+        },
+        "sort": {
+          "sort_order": "DESC"
+        }
+      },
+      "limit": 2
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "square-version": "2026-12-16",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "action": [
+        {
+          "app_id": "APP_ID",
+          "created_at": "2022-04-08T15:14:04.895Z",
+          "deadline_duration": "PT5M",
+          "device_id": "DEVICE_ID",
+          "id": "termapia:oBGWlAats8xWCiCE",
+          "location_id": "LOCATION_ID",
+          "save_card_options": {
+            "customer_id": "CUSTOMER_ID",
+            "reference_id": "user-id-1"
+          },
+          "status": "IN_PROGRESS",
+          "type": "SAVE_CARD",
+          "updated_at": "2022-04-08T15:14:05.446Z"
+        },
+        {
+          "app_id": "APP_ID",
+          "created_at": "2022-04-08T15:14:01.210Z",
+          "deadline_duration": "PT5M",
+          "device_id": "DEVICE_ID",
+          "id": "termapia:K2NY2YSSml3lTiCE",
+          "location_id": "LOCATION_ID",
+          "save_card_options": {
+            "card_id": "ccof:CARD_ID",
+            "customer_id": "CUSTOMER_ID",
+            "reference_id": "user-id-1"
+          },
+          "status": "COMPLETED",
+          "type": "SAVE_CARD",
+          "updated_at": "2022-04-08T15:14:09.861Z"
+        }
+      ],
+      "cursor": "CURSOR"
+    }
+  },
+  "output": {
+    "action": [
+      {
+        "app_id": "APP_ID",
+        "created_at": "2022-04-08T15:14:04.895Z",
+        "deadline_duration": "PT5M",
+        "device_id": "DEVICE_ID",
+        "id": "termapia:oBGWlAats8xWCiCE",
+        "location_id": "LOCATION_ID",
+        "save_card_options": {
+          "customer_id": "CUSTOMER_ID",
+          "reference_id": "user-id-1"
+        },
+        "status": "IN_PROGRESS",
+        "type": "SAVE_CARD",
+        "updated_at": "2022-04-08T15:14:05.446Z"
+      },
+      {
+        "app_id": "APP_ID",
+        "created_at": "2022-04-08T15:14:01.210Z",
+        "deadline_duration": "PT5M",
+        "device_id": "DEVICE_ID",
+        "id": "termapia:K2NY2YSSml3lTiCE",
+        "location_id": "LOCATION_ID",
+        "save_card_options": {
+          "card_id": "ccof:CARD_ID",
+          "customer_id": "CUSTOMER_ID",
+          "reference_id": "user-id-1"
+        },
+        "status": "COMPLETED",
+        "type": "SAVE_CARD",
+        "updated_at": "2022-04-08T15:14:09.861Z"
+      }
+    ]
+  },
+  "next": {
+    "cursor": "CURSOR"
+  }
+}

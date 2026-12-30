@@ -3434,6 +3434,18 @@ required = true
             self.assertIn(old, extra)
             self.assertIn("jamais rencontrés", self.refused(spec, self.with_settings(extra.replace(old, stale))))
 
+    def test_an_omitted_required_property_may_be_redeclared(self):
+        """Propriété exigée retirée puis redécrite : exigence gardée ; sans remplaçante, refus (lot P3)."""
+        body = {"type": "object", "required": ["source"], "properties": {"source": {"type": "string"}, "note": {"type": "string"}}}
+        spec = self.with_body({"application/json": {"schema": body}})
+        omitted = '[inputs.body_omitted]\n"POST /v1/widgets" = ["source"]\n'
+        added = '\n[inputs.added."POST /v1/widgets"]\nsource = { type = "string", required = true, pattern = "^carte:[a-z]+$" }\n'
+        _, operations, _ = self.generated(spec, self.with_settings(omitted + added))
+        source = operations["widget_create"]["input"]["fields"]["source"]
+        self.assertTrue(source["required"])
+        self.assertIn("^carte:[a-z]+$", str(source["pipeline"]))
+        self.assertIn("propriétés exigées par la spécification", self.refused(spec, self.with_settings(omitted)))
+
     def test_a_base_type_without_fields_stays_open(self):
         """Objet réduit à « @odata.type » (type abstrait de Graph) : types dérivés admis."""
         base = {"type": "object", "properties": {"@odata.type": {"type": "string"}}}

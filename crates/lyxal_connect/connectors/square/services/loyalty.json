@@ -1,0 +1,2406 @@
+{
+  "operations": [
+    {
+      "id": "loyalty_account_create",
+      "effect": "write",
+      "scopes": [
+        "LOYALTY_WRITE"
+      ],
+      "labels": {
+        "fr": "Créer un compte de fidélité",
+        "en": "CreateLoyaltyAccount"
+      },
+      "input": {
+        "fields": {
+          "loyalty_account": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "program_id": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 36
+                            }
+                          }
+                        ],
+                        "required": true
+                      },
+                      "customer_id": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "enrolled_at": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "mapping": {
+                        "pipeline": [
+                          {
+                            "rule": "is_object"
+                          },
+                          {
+                            "rule": "object",
+                            "options": {
+                              "schema": {
+                                "fields": {
+                                  "phone_number": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "required_string",
+                                        "options": {
+                                          "min_length": 1,
+                                          "max_length": 4096
+                                        }
+                                      }
+                                    ],
+                                    "nullable": true
+                                  }
+                                },
+                                "unknown_keys": "reject"
+                              }
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "expiring_point_deadlines": {
+                        "pipeline": [
+                          {
+                            "rule": "array_objects",
+                            "options": {
+                              "allow_empty_objects": true
+                            }
+                          },
+                          {
+                            "rule": "array_length",
+                            "options": {
+                              "max_length": 1000
+                            }
+                          },
+                          {
+                            "rule": "each",
+                            "options": {
+                              "pipeline": [
+                                {
+                                  "rule": "is_object"
+                                },
+                                {
+                                  "rule": "object",
+                                  "options": {
+                                    "schema": {
+                                      "fields": {
+                                        "points": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "integer"
+                                            }
+                                          ],
+                                          "required": true
+                                        },
+                                        "expires_at": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "required_string",
+                                              "options": {
+                                                "min_length": 1,
+                                                "max_length": 4096
+                                              }
+                                            }
+                                          ],
+                                          "required": true
+                                        }
+                                      },
+                                      "unknown_keys": "reject"
+                                    }
+                                  }
+                                }
+                              ]
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ],
+            "required": true
+          },
+          "idempotency_key": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 128
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "v2",
+          "loyalty",
+          "accounts"
+        ],
+        "headers": {
+          "square-version": "2026-12-16"
+        },
+        "body": {
+          "json": {
+            "loyalty_account": "input.loyalty_account",
+            "idempotency_key": "input.idempotency_key"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/code"
+      }
+    },
+    {
+      "id": "loyalty_account_search",
+      "effect": "read",
+      "scopes": [
+        "LOYALTY_READ"
+      ],
+      "labels": {
+        "fr": "Rechercher des comptes de fidélité",
+        "en": "SearchLoyaltyAccounts"
+      },
+      "input": {
+        "fields": {
+          "query": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "mappings": {
+                        "pipeline": [
+                          {
+                            "rule": "array_objects",
+                            "options": {
+                              "allow_empty_objects": true
+                            }
+                          },
+                          {
+                            "rule": "array_length",
+                            "options": {
+                              "max_length": 1000
+                            }
+                          },
+                          {
+                            "rule": "each",
+                            "options": {
+                              "pipeline": [
+                                {
+                                  "rule": "is_object"
+                                },
+                                {
+                                  "rule": "object",
+                                  "options": {
+                                    "schema": {
+                                      "fields": {
+                                        "phone_number": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "required_string",
+                                              "options": {
+                                                "min_length": 1,
+                                                "max_length": 4096
+                                              }
+                                            }
+                                          ],
+                                          "nullable": true
+                                        }
+                                      },
+                                      "unknown_keys": "reject"
+                                    }
+                                  }
+                                }
+                              ]
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "customer_ids": {
+                        "pipeline": [
+                          {
+                            "rule": "array_of_strings",
+                            "options": {
+                              "allow_empty": true
+                            }
+                          },
+                          {
+                            "rule": "array_length",
+                            "options": {
+                              "max_length": 1000
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ]
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 200
+                }
+              }
+            ]
+          },
+          "cursor": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "v2",
+          "loyalty",
+          "accounts",
+          "search"
+        ],
+        "headers": {
+          "square-version": "2026-12-16"
+        },
+        "body": {
+          "json": {
+            "query": "input.query",
+            "limit": "input.limit",
+            "cursor": "input.cursor"
+          }
+        }
+      },
+      "pagination": {
+        "style": "body_cursor",
+        "field": "cursor",
+        "next": "/cursor"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/loyalty_accounts",
+        "key": "loyalty_accounts"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/code"
+      }
+    },
+    {
+      "id": "loyalty_account_get",
+      "effect": "read",
+      "scopes": [
+        "LOYALTY_READ"
+      ],
+      "labels": {
+        "fr": "Lire un compte de fidélité",
+        "en": "RetrieveLoyaltyAccount"
+      },
+      "input": {
+        "fields": {
+          "account_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v2",
+          "loyalty",
+          "accounts",
+          "input.account_id"
+        ],
+        "headers": {
+          "square-version": "2026-12-16"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/code"
+      }
+    },
+    {
+      "id": "loyalty_point_accumulate",
+      "effect": "write",
+      "scopes": [
+        "LOYALTY_WRITE"
+      ],
+      "labels": {
+        "fr": "Ajouter les points de fidélité d'un achat",
+        "en": "AccumulateLoyaltyPoints"
+      },
+      "input": {
+        "fields": {
+          "account_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "accumulate_points": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "points": {
+                        "pipeline": [
+                          {
+                            "rule": "integer",
+                            "options": {
+                              "min_value": 1
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "order_id": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ],
+            "required": true
+          },
+          "idempotency_key": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 128
+                }
+              }
+            ],
+            "required": true
+          },
+          "location_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "v2",
+          "loyalty",
+          "accounts",
+          "input.account_id",
+          "accumulate"
+        ],
+        "headers": {
+          "square-version": "2026-12-16"
+        },
+        "body": {
+          "json": {
+            "accumulate_points": "input.accumulate_points",
+            "idempotency_key": "input.idempotency_key",
+            "location_id": "input.location_id"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/code"
+      }
+    },
+    {
+      "id": "loyalty_point_adjust",
+      "effect": "write",
+      "scopes": [
+        "LOYALTY_WRITE"
+      ],
+      "labels": {
+        "fr": "Corriger les points de fidélité d'un compte",
+        "en": "AdjustLoyaltyPoints"
+      },
+      "input": {
+        "fields": {
+          "account_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "idempotency_key": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 128
+                }
+              }
+            ],
+            "required": true
+          },
+          "adjust_points": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "points": {
+                        "pipeline": [
+                          {
+                            "rule": "integer"
+                          }
+                        ],
+                        "required": true
+                      },
+                      "reason": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 3500
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ],
+            "required": true
+          },
+          "allow_negative_balance": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "v2",
+          "loyalty",
+          "accounts",
+          "input.account_id",
+          "adjust"
+        ],
+        "headers": {
+          "square-version": "2026-12-16"
+        },
+        "body": {
+          "json": {
+            "idempotency_key": "input.idempotency_key",
+            "adjust_points": "input.adjust_points",
+            "allow_negative_balance": "input.allow_negative_balance"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/code"
+      }
+    },
+    {
+      "id": "loyalty_event_search",
+      "effect": "read",
+      "scopes": [
+        "LOYALTY_READ"
+      ],
+      "labels": {
+        "fr": "Rechercher des mouvements de fidélité",
+        "en": "SearchLoyaltyEvents"
+      },
+      "input": {
+        "fields": {
+          "query": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "filter": {
+                        "pipeline": [
+                          {
+                            "rule": "is_object"
+                          },
+                          {
+                            "rule": "object",
+                            "options": {
+                              "schema": {
+                                "fields": {
+                                  "loyalty_account_filter": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "is_object"
+                                      },
+                                      {
+                                        "rule": "object",
+                                        "options": {
+                                          "schema": {
+                                            "fields": {
+                                              "loyalty_account_id": {
+                                                "pipeline": [
+                                                  {
+                                                    "rule": "required_string",
+                                                    "options": {
+                                                      "min_length": 1,
+                                                      "max_length": 4096
+                                                    }
+                                                  }
+                                                ],
+                                                "required": true
+                                              }
+                                            },
+                                            "unknown_keys": "reject"
+                                          }
+                                        }
+                                      }
+                                    ],
+                                    "nullable": true
+                                  },
+                                  "type_filter": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "is_object"
+                                      },
+                                      {
+                                        "rule": "object",
+                                        "options": {
+                                          "schema": {
+                                            "fields": {
+                                              "types": {
+                                                "pipeline": [
+                                                  {
+                                                    "rule": "array_of_strings",
+                                                    "options": {
+                                                      "allow_empty": true
+                                                    }
+                                                  },
+                                                  {
+                                                    "rule": "array_length",
+                                                    "options": {
+                                                      "max_length": 1000
+                                                    }
+                                                  },
+                                                  {
+                                                    "rule": "each",
+                                                    "options": {
+                                                      "pipeline": [
+                                                        {
+                                                          "rule": "enum",
+                                                          "options": {
+                                                            "allowed": [
+                                                              "ACCUMULATE_POINTS",
+                                                              "CREATE_REWARD",
+                                                              "REDEEM_REWARD",
+                                                              "DELETE_REWARD",
+                                                              "ADJUST_POINTS",
+                                                              "EXPIRE_POINTS",
+                                                              "OTHER",
+                                                              "ACCUMULATE_PROMOTION_POINTS"
+                                                            ],
+                                                            "case_sensitive": true
+                                                          }
+                                                        }
+                                                      ]
+                                                    }
+                                                  }
+                                                ],
+                                                "required": true
+                                              }
+                                            },
+                                            "unknown_keys": "reject"
+                                          }
+                                        }
+                                      }
+                                    ],
+                                    "nullable": true
+                                  },
+                                  "date_time_filter": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "is_object"
+                                      },
+                                      {
+                                        "rule": "object",
+                                        "options": {
+                                          "schema": {
+                                            "fields": {
+                                              "created_at": {
+                                                "pipeline": [
+                                                  {
+                                                    "rule": "is_object"
+                                                  },
+                                                  {
+                                                    "rule": "object",
+                                                    "options": {
+                                                      "schema": {
+                                                        "fields": {
+                                                          "start_at": {
+                                                            "pipeline": [
+                                                              {
+                                                                "rule": "required_string",
+                                                                "options": {
+                                                                  "min_length": 1,
+                                                                  "max_length": 4096
+                                                                }
+                                                              }
+                                                            ],
+                                                            "nullable": true
+                                                          },
+                                                          "end_at": {
+                                                            "pipeline": [
+                                                              {
+                                                                "rule": "required_string",
+                                                                "options": {
+                                                                  "min_length": 1,
+                                                                  "max_length": 4096
+                                                                }
+                                                              }
+                                                            ],
+                                                            "nullable": true
+                                                          }
+                                                        },
+                                                        "unknown_keys": "reject"
+                                                      }
+                                                    }
+                                                  }
+                                                ],
+                                                "required": true
+                                              }
+                                            },
+                                            "unknown_keys": "reject"
+                                          }
+                                        }
+                                      }
+                                    ],
+                                    "nullable": true
+                                  },
+                                  "location_filter": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "is_object"
+                                      },
+                                      {
+                                        "rule": "object",
+                                        "options": {
+                                          "schema": {
+                                            "fields": {
+                                              "location_ids": {
+                                                "pipeline": [
+                                                  {
+                                                    "rule": "array_of_strings",
+                                                    "options": {
+                                                      "allow_empty": true
+                                                    }
+                                                  },
+                                                  {
+                                                    "rule": "array_length",
+                                                    "options": {
+                                                      "max_length": 1000
+                                                    }
+                                                  }
+                                                ],
+                                                "required": true
+                                              }
+                                            },
+                                            "unknown_keys": "reject"
+                                          }
+                                        }
+                                      }
+                                    ],
+                                    "nullable": true
+                                  },
+                                  "order_filter": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "is_object"
+                                      },
+                                      {
+                                        "rule": "object",
+                                        "options": {
+                                          "schema": {
+                                            "fields": {
+                                              "order_id": {
+                                                "pipeline": [
+                                                  {
+                                                    "rule": "required_string",
+                                                    "options": {
+                                                      "min_length": 1,
+                                                      "max_length": 4096
+                                                    }
+                                                  }
+                                                ],
+                                                "required": true
+                                              }
+                                            },
+                                            "unknown_keys": "reject"
+                                          }
+                                        }
+                                      }
+                                    ],
+                                    "nullable": true
+                                  }
+                                },
+                                "unknown_keys": "reject"
+                              }
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ]
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 30
+                }
+              }
+            ]
+          },
+          "cursor": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "v2",
+          "loyalty",
+          "events",
+          "search"
+        ],
+        "headers": {
+          "square-version": "2026-12-16"
+        },
+        "body": {
+          "json": {
+            "query": "input.query",
+            "limit": "input.limit",
+            "cursor": "input.cursor"
+          }
+        }
+      },
+      "pagination": {
+        "style": "body_cursor",
+        "field": "cursor",
+        "next": "/cursor"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/events",
+        "key": "events"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/code"
+      }
+    },
+    {
+      "id": "loyalty_program_get",
+      "effect": "read",
+      "scopes": [
+        "LOYALTY_READ"
+      ],
+      "labels": {
+        "fr": "Lire un programme de fidélité",
+        "en": "RetrieveLoyaltyProgram"
+      },
+      "input": {
+        "fields": {
+          "program_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v2",
+          "loyalty",
+          "programs",
+          "input.program_id"
+        ],
+        "headers": {
+          "square-version": "2026-12-16"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/code"
+      }
+    },
+    {
+      "id": "loyalty_point_calculate",
+      "effect": "read",
+      "scopes": [
+        "LOYALTY_READ"
+      ],
+      "labels": {
+        "fr": "Calculer les points de fidélité d'un achat",
+        "en": "CalculateLoyaltyPoints"
+      },
+      "input": {
+        "fields": {
+          "program_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "order_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "transaction_amount_money": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "amount": {
+                        "pipeline": [
+                          {
+                            "rule": "integer"
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "currency": {
+                        "pipeline": [
+                          {
+                            "rule": "enum",
+                            "options": {
+                              "allowed": [
+                                "UNKNOWN_CURRENCY",
+                                "AED",
+                                "AFN",
+                                "ALL",
+                                "AMD",
+                                "ANG",
+                                "AOA",
+                                "ARS",
+                                "AUD",
+                                "AWG",
+                                "AZN",
+                                "BAM",
+                                "BBD",
+                                "BDT",
+                                "BGN",
+                                "BHD",
+                                "BIF",
+                                "BMD",
+                                "BND",
+                                "BOB",
+                                "BOV",
+                                "BRL",
+                                "BSD",
+                                "BTN",
+                                "BWP",
+                                "BYR",
+                                "BZD",
+                                "CAD",
+                                "CDF",
+                                "CHE",
+                                "CHF",
+                                "CHW",
+                                "CLF",
+                                "CLP",
+                                "CNY",
+                                "COP",
+                                "COU",
+                                "CRC",
+                                "CUC",
+                                "CUP",
+                                "CVE",
+                                "CZK",
+                                "DJF",
+                                "DKK",
+                                "DOP",
+                                "DZD",
+                                "EGP",
+                                "ERN",
+                                "ETB",
+                                "EUR",
+                                "FJD",
+                                "FKP",
+                                "GBP",
+                                "GEL",
+                                "GHS",
+                                "GIP",
+                                "GMD",
+                                "GNF",
+                                "GTQ",
+                                "GYD",
+                                "HKD",
+                                "HNL",
+                                "HRK",
+                                "HTG",
+                                "HUF",
+                                "IDR",
+                                "ILS",
+                                "INR",
+                                "IQD",
+                                "IRR",
+                                "ISK",
+                                "JMD",
+                                "JOD",
+                                "JPY",
+                                "KES",
+                                "KGS",
+                                "KHR",
+                                "KMF",
+                                "KPW",
+                                "KRW",
+                                "KWD",
+                                "KYD",
+                                "KZT",
+                                "LAK",
+                                "LBP",
+                                "LKR",
+                                "LRD",
+                                "LSL",
+                                "LTL",
+                                "LVL",
+                                "LYD",
+                                "MAD",
+                                "MDL",
+                                "MGA",
+                                "MKD",
+                                "MMK",
+                                "MNT",
+                                "MOP",
+                                "MRO",
+                                "MUR",
+                                "MVR",
+                                "MWK",
+                                "MXN",
+                                "MXV",
+                                "MYR",
+                                "MZN",
+                                "NAD",
+                                "NGN",
+                                "NIO",
+                                "NOK",
+                                "NPR",
+                                "NZD",
+                                "OMR",
+                                "PAB",
+                                "PEN",
+                                "PGK",
+                                "PHP",
+                                "PKR",
+                                "PLN",
+                                "PYG",
+                                "QAR",
+                                "RON",
+                                "RSD",
+                                "RUB",
+                                "RWF",
+                                "SAR",
+                                "SBD",
+                                "SCR",
+                                "SDG",
+                                "SEK",
+                                "SGD",
+                                "SHP",
+                                "SLL",
+                                "SLE",
+                                "SOS",
+                                "SRD",
+                                "SSP",
+                                "STD",
+                                "SVC",
+                                "SYP",
+                                "SZL",
+                                "THB",
+                                "TJS",
+                                "TMT",
+                                "TND",
+                                "TOP",
+                                "TRY",
+                                "TTD",
+                                "TWD",
+                                "TZS",
+                                "UAH",
+                                "UGX",
+                                "USD",
+                                "USN",
+                                "USS",
+                                "UYI",
+                                "UYU",
+                                "UZS",
+                                "VEF",
+                                "VND",
+                                "VUV",
+                                "WST",
+                                "XAF",
+                                "XAG",
+                                "XAU",
+                                "XBA",
+                                "XBB",
+                                "XBC",
+                                "XBD",
+                                "XCD",
+                                "XDR",
+                                "XOF",
+                                "XPD",
+                                "XPF",
+                                "XPT",
+                                "XTS",
+                                "XXX",
+                                "YER",
+                                "ZAR",
+                                "ZMK",
+                                "ZMW",
+                                "BTC",
+                                "XUS"
+                              ],
+                              "case_sensitive": true
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "loyalty_account_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 36
+                }
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "v2",
+          "loyalty",
+          "programs",
+          "input.program_id",
+          "calculate"
+        ],
+        "headers": {
+          "square-version": "2026-12-16"
+        },
+        "body": {
+          "json": {
+            "order_id": "input.order_id",
+            "transaction_amount_money": "input.transaction_amount_money",
+            "loyalty_account_id": "input.loyalty_account_id"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/code"
+      }
+    },
+    {
+      "id": "loyalty_promotion_list",
+      "effect": "read",
+      "scopes": [
+        "LOYALTY_READ"
+      ],
+      "labels": {
+        "fr": "Lister les promotions d'un programme de fidélité",
+        "en": "ListLoyaltyPromotions"
+      },
+      "input": {
+        "fields": {
+          "program_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "status": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "ACTIVE",
+                    "ENDED",
+                    "CANCELED",
+                    "SCHEDULED"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "cursor": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v2",
+          "loyalty",
+          "programs",
+          "input.program_id",
+          "promotions"
+        ],
+        "query": {
+          "status": "input.status",
+          "cursor": "input.cursor",
+          "limit": "input.limit"
+        },
+        "headers": {
+          "square-version": "2026-12-16"
+        }
+      },
+      "pagination": {
+        "style": "cursor_param",
+        "param": "cursor",
+        "next": "/cursor"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/loyalty_promotions",
+        "key": "loyalty_promotions"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/code"
+      }
+    },
+    {
+      "id": "loyalty_promotion_create",
+      "effect": "write",
+      "scopes": [
+        "LOYALTY_WRITE"
+      ],
+      "labels": {
+        "fr": "Créer une promotion de fidélité",
+        "en": "CreateLoyaltyPromotion"
+      },
+      "input": {
+        "fields": {
+          "program_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "loyalty_promotion": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "name": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 70
+                            }
+                          }
+                        ],
+                        "required": true
+                      },
+                      "incentive": {
+                        "pipeline": [
+                          {
+                            "rule": "is_object"
+                          },
+                          {
+                            "rule": "object",
+                            "options": {
+                              "schema": {
+                                "fields": {
+                                  "type": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "enum",
+                                        "options": {
+                                          "allowed": [
+                                            "POINTS_MULTIPLIER",
+                                            "POINTS_ADDITION"
+                                          ],
+                                          "case_sensitive": true
+                                        }
+                                      }
+                                    ],
+                                    "required": true
+                                  },
+                                  "points_multiplier_data": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "is_object"
+                                      },
+                                      {
+                                        "rule": "object",
+                                        "options": {
+                                          "schema": {
+                                            "fields": {
+                                              "points_multiplier": {
+                                                "pipeline": [
+                                                  {
+                                                    "rule": "integer",
+                                                    "options": {
+                                                      "min_value": 2,
+                                                      "max_value": 10
+                                                    }
+                                                  }
+                                                ],
+                                                "nullable": true
+                                              },
+                                              "multiplier": {
+                                                "pipeline": [
+                                                  {
+                                                    "rule": "required_string",
+                                                    "options": {
+                                                      "min_length": 1,
+                                                      "max_length": 5
+                                                    }
+                                                  }
+                                                ],
+                                                "nullable": true
+                                              }
+                                            },
+                                            "unknown_keys": "reject"
+                                          }
+                                        }
+                                      }
+                                    ],
+                                    "nullable": true
+                                  },
+                                  "points_addition_data": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "is_object"
+                                      },
+                                      {
+                                        "rule": "object",
+                                        "options": {
+                                          "schema": {
+                                            "fields": {
+                                              "points_addition": {
+                                                "pipeline": [
+                                                  {
+                                                    "rule": "integer",
+                                                    "options": {
+                                                      "min_value": 1
+                                                    }
+                                                  }
+                                                ],
+                                                "required": true
+                                              }
+                                            },
+                                            "unknown_keys": "reject"
+                                          }
+                                        }
+                                      }
+                                    ],
+                                    "nullable": true
+                                  }
+                                },
+                                "unknown_keys": "reject"
+                              }
+                            }
+                          }
+                        ],
+                        "required": true
+                      },
+                      "available_time": {
+                        "pipeline": [
+                          {
+                            "rule": "is_object"
+                          },
+                          {
+                            "rule": "object",
+                            "options": {
+                              "schema": {
+                                "fields": {
+                                  "time_periods": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "array_of_strings",
+                                        "options": {
+                                          "allow_empty": true
+                                        }
+                                      },
+                                      {
+                                        "rule": "array_length",
+                                        "options": {
+                                          "max_length": 1000
+                                        }
+                                      }
+                                    ],
+                                    "required": true
+                                  }
+                                },
+                                "unknown_keys": "reject"
+                              }
+                            }
+                          }
+                        ],
+                        "required": true
+                      },
+                      "trigger_limit": {
+                        "pipeline": [
+                          {
+                            "rule": "is_object"
+                          },
+                          {
+                            "rule": "object",
+                            "options": {
+                              "schema": {
+                                "fields": {
+                                  "times": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "integer",
+                                        "options": {
+                                          "min_value": 1,
+                                          "max_value": 30
+                                        }
+                                      }
+                                    ],
+                                    "required": true
+                                  },
+                                  "interval": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "enum",
+                                        "options": {
+                                          "allowed": [
+                                            "ALL_TIME",
+                                            "DAY"
+                                          ],
+                                          "case_sensitive": true
+                                        }
+                                      }
+                                    ],
+                                    "nullable": true
+                                  }
+                                },
+                                "unknown_keys": "reject"
+                              }
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "minimum_spend_amount_money": {
+                        "pipeline": [
+                          {
+                            "rule": "is_object"
+                          },
+                          {
+                            "rule": "object",
+                            "options": {
+                              "schema": {
+                                "fields": {
+                                  "amount": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "integer"
+                                      }
+                                    ],
+                                    "nullable": true
+                                  },
+                                  "currency": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "enum",
+                                        "options": {
+                                          "allowed": [
+                                            "UNKNOWN_CURRENCY",
+                                            "AED",
+                                            "AFN",
+                                            "ALL",
+                                            "AMD",
+                                            "ANG",
+                                            "AOA",
+                                            "ARS",
+                                            "AUD",
+                                            "AWG",
+                                            "AZN",
+                                            "BAM",
+                                            "BBD",
+                                            "BDT",
+                                            "BGN",
+                                            "BHD",
+                                            "BIF",
+                                            "BMD",
+                                            "BND",
+                                            "BOB",
+                                            "BOV",
+                                            "BRL",
+                                            "BSD",
+                                            "BTN",
+                                            "BWP",
+                                            "BYR",
+                                            "BZD",
+                                            "CAD",
+                                            "CDF",
+                                            "CHE",
+                                            "CHF",
+                                            "CHW",
+                                            "CLF",
+                                            "CLP",
+                                            "CNY",
+                                            "COP",
+                                            "COU",
+                                            "CRC",
+                                            "CUC",
+                                            "CUP",
+                                            "CVE",
+                                            "CZK",
+                                            "DJF",
+                                            "DKK",
+                                            "DOP",
+                                            "DZD",
+                                            "EGP",
+                                            "ERN",
+                                            "ETB",
+                                            "EUR",
+                                            "FJD",
+                                            "FKP",
+                                            "GBP",
+                                            "GEL",
+                                            "GHS",
+                                            "GIP",
+                                            "GMD",
+                                            "GNF",
+                                            "GTQ",
+                                            "GYD",
+                                            "HKD",
+                                            "HNL",
+                                            "HRK",
+                                            "HTG",
+                                            "HUF",
+                                            "IDR",
+                                            "ILS",
+                                            "INR",
+                                            "IQD",
+                                            "IRR",
+                                            "ISK",
+                                            "JMD",
+                                            "JOD",
+                                            "JPY",
+                                            "KES",
+                                            "KGS",
+                                            "KHR",
+                                            "KMF",
+                                            "KPW",
+                                            "KRW",
+                                            "KWD",
+                                            "KYD",
+                                            "KZT",
+                                            "LAK",
+                                            "LBP",
+                                            "LKR",
+                                            "LRD",
+                                            "LSL",
+                                            "LTL",
+                                            "LVL",
+                                            "LYD",
+                                            "MAD",
+                                            "MDL",
+                                            "MGA",
+                                            "MKD",
+                                            "MMK",
+                                            "MNT",
+                                            "MOP",
+                                            "MRO",
+                                            "MUR",
+                                            "MVR",
+                                            "MWK",
+                                            "MXN",
+                                            "MXV",
+                                            "MYR",
+                                            "MZN",
+                                            "NAD",
+                                            "NGN",
+                                            "NIO",
+                                            "NOK",
+                                            "NPR",
+                                            "NZD",
+                                            "OMR",
+                                            "PAB",
+                                            "PEN",
+                                            "PGK",
+                                            "PHP",
+                                            "PKR",
+                                            "PLN",
+                                            "PYG",
+                                            "QAR",
+                                            "RON",
+                                            "RSD",
+                                            "RUB",
+                                            "RWF",
+                                            "SAR",
+                                            "SBD",
+                                            "SCR",
+                                            "SDG",
+                                            "SEK",
+                                            "SGD",
+                                            "SHP",
+                                            "SLL",
+                                            "SLE",
+                                            "SOS",
+                                            "SRD",
+                                            "SSP",
+                                            "STD",
+                                            "SVC",
+                                            "SYP",
+                                            "SZL",
+                                            "THB",
+                                            "TJS",
+                                            "TMT",
+                                            "TND",
+                                            "TOP",
+                                            "TRY",
+                                            "TTD",
+                                            "TWD",
+                                            "TZS",
+                                            "UAH",
+                                            "UGX",
+                                            "USD",
+                                            "USN",
+                                            "USS",
+                                            "UYI",
+                                            "UYU",
+                                            "UZS",
+                                            "VEF",
+                                            "VND",
+                                            "VUV",
+                                            "WST",
+                                            "XAF",
+                                            "XAG",
+                                            "XAU",
+                                            "XBA",
+                                            "XBB",
+                                            "XBC",
+                                            "XBD",
+                                            "XCD",
+                                            "XDR",
+                                            "XOF",
+                                            "XPD",
+                                            "XPF",
+                                            "XPT",
+                                            "XTS",
+                                            "XXX",
+                                            "YER",
+                                            "ZAR",
+                                            "ZMK",
+                                            "ZMW",
+                                            "BTC",
+                                            "XUS"
+                                          ],
+                                          "case_sensitive": true
+                                        }
+                                      }
+                                    ],
+                                    "nullable": true
+                                  }
+                                },
+                                "unknown_keys": "reject"
+                              }
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "qualifying_item_variation_ids": {
+                        "pipeline": [
+                          {
+                            "rule": "array_of_strings",
+                            "options": {
+                              "allow_empty": true
+                            }
+                          },
+                          {
+                            "rule": "array_length",
+                            "options": {
+                              "max_length": 1000
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "qualifying_category_ids": {
+                        "pipeline": [
+                          {
+                            "rule": "array_of_strings",
+                            "options": {
+                              "allow_empty": true
+                            }
+                          },
+                          {
+                            "rule": "array_length",
+                            "options": {
+                              "max_length": 1000
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ],
+            "required": true
+          },
+          "idempotency_key": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 128
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "v2",
+          "loyalty",
+          "programs",
+          "input.program_id",
+          "promotions"
+        ],
+        "headers": {
+          "square-version": "2026-12-16"
+        },
+        "body": {
+          "json": {
+            "loyalty_promotion": "input.loyalty_promotion",
+            "idempotency_key": "input.idempotency_key"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/code"
+      }
+    },
+    {
+      "id": "loyalty_promotion_get",
+      "effect": "read",
+      "scopes": [
+        "LOYALTY_READ"
+      ],
+      "labels": {
+        "fr": "Lire une promotion de fidélité",
+        "en": "RetrieveLoyaltyPromotion"
+      },
+      "input": {
+        "fields": {
+          "promotion_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "program_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v2",
+          "loyalty",
+          "programs",
+          "input.program_id",
+          "promotions",
+          "input.promotion_id"
+        ],
+        "headers": {
+          "square-version": "2026-12-16"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/code"
+      }
+    },
+    {
+      "id": "loyalty_promotion_cancel",
+      "effect": "write",
+      "scopes": [
+        "LOYALTY_WRITE"
+      ],
+      "labels": {
+        "fr": "Annuler une promotion de fidélité",
+        "en": "CancelLoyaltyPromotion"
+      },
+      "input": {
+        "fields": {
+          "promotion_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "program_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "v2",
+          "loyalty",
+          "programs",
+          "input.program_id",
+          "promotions",
+          "input.promotion_id",
+          "cancel"
+        ],
+        "headers": {
+          "square-version": "2026-12-16"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/code"
+      }
+    },
+    {
+      "id": "loyalty_reward_create",
+      "effect": "write",
+      "scopes": [
+        "LOYALTY_WRITE"
+      ],
+      "labels": {
+        "fr": "Créer une récompense de fidélité",
+        "en": "CreateLoyaltyReward"
+      },
+      "input": {
+        "fields": {
+          "reward": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "loyalty_account_id": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 36
+                            }
+                          }
+                        ],
+                        "required": true
+                      },
+                      "reward_tier_id": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 36
+                            }
+                          }
+                        ],
+                        "required": true
+                      },
+                      "order_id": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ],
+            "required": true
+          },
+          "idempotency_key": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 128
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "v2",
+          "loyalty",
+          "rewards"
+        ],
+        "headers": {
+          "square-version": "2026-12-16"
+        },
+        "body": {
+          "json": {
+            "reward": "input.reward",
+            "idempotency_key": "input.idempotency_key"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/code"
+      }
+    },
+    {
+      "id": "loyalty_reward_search",
+      "effect": "read",
+      "scopes": [
+        "LOYALTY_READ"
+      ],
+      "labels": {
+        "fr": "Rechercher des récompenses de fidélité",
+        "en": "SearchLoyaltyRewards"
+      },
+      "input": {
+        "fields": {
+          "query": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "loyalty_account_id": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "required": true
+                      },
+                      "status": {
+                        "pipeline": [
+                          {
+                            "rule": "enum",
+                            "options": {
+                              "allowed": [
+                                "ISSUED",
+                                "REDEEMED",
+                                "DELETED"
+                              ],
+                              "case_sensitive": true
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ]
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 30
+                }
+              }
+            ]
+          },
+          "cursor": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "v2",
+          "loyalty",
+          "rewards",
+          "search"
+        ],
+        "headers": {
+          "square-version": "2026-12-16"
+        },
+        "body": {
+          "json": {
+            "query": "input.query",
+            "limit": "input.limit",
+            "cursor": "input.cursor"
+          }
+        }
+      },
+      "pagination": {
+        "style": "body_cursor",
+        "field": "cursor",
+        "next": "/cursor"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/rewards",
+        "key": "rewards"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/code"
+      }
+    },
+    {
+      "id": "loyalty_reward_get",
+      "effect": "read",
+      "scopes": [
+        "LOYALTY_READ"
+      ],
+      "labels": {
+        "fr": "Lire une récompense de fidélité",
+        "en": "RetrieveLoyaltyReward"
+      },
+      "input": {
+        "fields": {
+          "reward_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v2",
+          "loyalty",
+          "rewards",
+          "input.reward_id"
+        ],
+        "headers": {
+          "square-version": "2026-12-16"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/code"
+      }
+    },
+    {
+      "id": "loyalty_reward_delete",
+      "effect": "write",
+      "scopes": [
+        "LOYALTY_WRITE"
+      ],
+      "labels": {
+        "fr": "Supprimer une récompense de fidélité",
+        "en": "DeleteLoyaltyReward"
+      },
+      "input": {
+        "fields": {
+          "reward_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "v2",
+          "loyalty",
+          "rewards",
+          "input.reward_id"
+        ],
+        "headers": {
+          "square-version": "2026-12-16"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/code"
+      }
+    },
+    {
+      "id": "loyalty_reward_redeem",
+      "effect": "write",
+      "scopes": [
+        "LOYALTY_WRITE"
+      ],
+      "labels": {
+        "fr": "Utiliser une récompense de fidélité",
+        "en": "RedeemLoyaltyReward"
+      },
+      "input": {
+        "fields": {
+          "reward_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "idempotency_key": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 128
+                }
+              }
+            ],
+            "required": true
+          },
+          "location_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "v2",
+          "loyalty",
+          "rewards",
+          "input.reward_id",
+          "redeem"
+        ],
+        "headers": {
+          "square-version": "2026-12-16"
+        },
+        "body": {
+          "json": {
+            "idempotency_key": "input.idempotency_key",
+            "location_id": "input.location_id"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/code"
+      }
+    }
+  ]
+}

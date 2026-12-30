@@ -3752,3 +3752,33 @@ IF !record::exists(i18n_translation:["connect.stancer.payments_polled", "fr", "i
 IF !record::exists(i18n_translation:["connect.stancer.payments_polled", "en", "installation"]) THEN (
     CREATE i18n_translation:["connect.stancer.payments_polled", "en", "installation"] CONTENT { key: i18n_key:⟨connect.stancer.payments_polled⟩, locale: i18n_locale:⟨en⟩, text: "New Stancer payment", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Nouveau paiement Stancer"), created_at: time::now(), updated_at: time::now() }
 ) END;
+
+IF !record::exists(i18n_key:⟨connect.square.name⟩) THEN (
+    CREATE i18n_key:⟨connect.square.name⟩ CONTENT { namespace: i18n_namespace:connect, name: "square.name", full_key: "connect.square.name", description: "Nom du connecteur square", params: [], created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.square.name", "fr", "installation"]) THEN (
+    CREATE i18n_translation:["connect.square.name", "fr", "installation"] CONTENT { key: i18n_key:⟨connect.square.name⟩, locale: i18n_locale:⟨fr⟩, text: "Square", syntax: "plain", scope_key: "installation", is_source: true, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Square"), created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.square.name", "en", "installation"]) THEN (
+    CREATE i18n_translation:["connect.square.name", "en", "installation"] CONTENT { key: i18n_key:⟨connect.square.name⟩, locale: i18n_locale:⟨en⟩, text: "Square", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Square"), created_at: time::now(), updated_at: time::now() }
+) END;
+
+IF !record::exists(i18n_key:⟨connect.square.description⟩) THEN (
+    CREATE i18n_key:⟨connect.square.description⟩ CONTENT { namespace: i18n_namespace:connect, name: "square.description", full_key: "connect.square.description", description: "Description du connecteur square", params: [], created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.square.description", "fr", "installation"]) THEN (
+    CREATE i18n_translation:["connect.square.description", "fr", "installation"] CONTENT { key: i18n_key:⟨connect.square.description⟩, locale: i18n_locale:⟨fr⟩, text: "Commerce Square : paiements, remboursements, commandes, catalogue, clients, factures, stocks et équipe", syntax: "plain", scope_key: "installation", is_source: true, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Commerce Square : paiements, remboursements, commandes, catalogue, clients, factures, stocks et équipe"), created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.square.description", "en", "installation"]) THEN (
+    CREATE i18n_translation:["connect.square.description", "en", "installation"] CONTENT { key: i18n_key:⟨connect.square.description⟩, locale: i18n_locale:⟨en⟩, text: "Square commerce: payments, refunds, orders, catalog, customers, invoices, inventory and team", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Commerce Square : paiements, remboursements, commandes, catalogue, clients, factures, stocks et équipe"), created_at: time::now(), updated_at: time::now() }
+) END;
+
+IF !record::exists(i18n_key:⟨connect.square.events⟩) THEN (
+    CREATE i18n_key:⟨connect.square.events⟩ CONTENT { namespace: i18n_namespace:connect, name: "square.events", full_key: "connect.square.events", description: "Déclencheur d'un connecteur", params: [], created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.square.events", "fr", "installation"]) THEN (
+    CREATE i18n_translation:["connect.square.events", "fr", "installation"] CONTENT { key: i18n_key:⟨connect.square.events⟩, locale: i18n_locale:⟨fr⟩, text: "Événement Square (alerte signée)", syntax: "plain", scope_key: "installation", is_source: true, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Événement Square (alerte signée)"), created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.square.events", "en", "installation"]) THEN (
+    CREATE i18n_translation:["connect.square.events", "en", "installation"] CONTENT { key: i18n_key:⟨connect.square.events⟩, locale: i18n_locale:⟨en⟩, text: "Square event (signed webhook)", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Événement Square (alerte signée)"), created_at: time::now(), updated_at: time::now() }
+) END;

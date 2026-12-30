@@ -1,0 +1,90 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "team_member_ids": [
+      "exemple"
+    ]
+  },
+  "request": {
+    "method": "POST",
+    "path": "/v2/bookings/team-member-booking-profiles/bulk-retrieve",
+    "query": {},
+    "body_json": {
+      "team_member_ids": [
+        "exemple"
+      ]
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "square-version": "2026-12-16",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "errors": [],
+      "team_member_booking_profiles": {
+        "TMXUrsBWWcHTt79t": {
+          "errors": [
+            {
+              "category": "INVALID_REQUEST_ERROR",
+              "code": "NOT_FOUND",
+              "detail": "Resource not found."
+            }
+          ]
+        },
+        "TMaJcbiRqPIGZuS9": {
+          "errors": [],
+          "team_member_booking_profile": {
+            "display_name": "Sandbox Staff 1",
+            "is_bookable": true,
+            "team_member_id": "TMaJcbiRqPIGZuS9"
+          }
+        },
+        "TMtdegug1fqni3wh": {
+          "errors": [],
+          "team_member_booking_profile": {
+            "display_name": "Sandbox Staff 2",
+            "is_bookable": true,
+            "team_member_id": "TMtdegug1fqni3wh"
+          }
+        }
+      }
+    }
+  },
+  "output": {
+    "errors": [],
+    "team_member_booking_profiles": {
+      "TMXUrsBWWcHTt79t": {
+        "errors": [
+          {
+            "category": "INVALID_REQUEST_ERROR",
+            "code": "NOT_FOUND",
+            "detail": "Resource not found."
+          }
+        ]
+      },
+      "TMaJcbiRqPIGZuS9": {
+        "errors": [],
+        "team_member_booking_profile": {
+          "display_name": "Sandbox Staff 1",
+          "is_bookable": true,
+          "team_member_id": "TMaJcbiRqPIGZuS9"
+        }
+      },
+      "TMtdegug1fqni3wh": {
+        "errors": [],
+        "team_member_booking_profile": {
+          "display_name": "Sandbox Staff 2",
+          "is_bookable": true,
+          "team_member_id": "TMtdegug1fqni3wh"
+        }
+      }
+    }
+  }
+}

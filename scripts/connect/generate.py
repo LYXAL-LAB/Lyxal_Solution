@@ -4587,21 +4587,25 @@ class Generator:
             raise GenerateError(f"{where} : liste de noms de propriétés attendue")
         if not operation.body_media or not isinstance(operation.body_schema.get("properties"), dict):
             raise GenerateError(f"{where} : opération sans corps objet décrit")
-        operation.body_schema = self.omit_properties(operation.body_schema, [n.split("/") for n in omitted], where)
+        # Propriété redécrite par `[inputs.added]` : elle remplace celle de la spécification, exigence
+        # comprise (moyen de paiement réduit à un identifiant durable de Square, lot P3)
+        replaced = set((((self.settings.get("inputs") or {}).get("added") or {}).get(operation.key)) or {})
+        operation.body_schema = self.omit_properties(operation.body_schema, [n.split("/") for n in omitted], where, replaced)
         operation.body_example = omit_example(operation.body_example, [n.split("/") for n in omitted])
         self.body_omitted_used.add(operation.key)
         self.ctx.note("inputs", f"{operation.key} : propriétés du corps non reprises (réglages [inputs.body_omitted]) : {', '.join(sorted(omitted))}")
 
-    def omit_properties(self, schema: dict, paths: list[list[str]], where: str) -> dict:
+    def omit_properties(self, schema: dict, paths: list[list[str]], where: str, replaced: set[str] = frozenset()) -> dict:
         """Copie du schéma d'objet sans les propriétés désignées (chemins de noms) : une propriété
-        absente ou exigée, ou un objet parent sans propriétés décrites, arrêtent la génération."""
+        absente, ou exigée et sans remplaçante (`replaced`), ou un objet parent sans propriétés
+        décrites, arrêtent la génération."""
         properties = dict(schema["properties"])
         names = {path[0] for path in paths}
         missing = sorted(names - set(properties))
         if missing:
             raise GenerateError(f"{where} : propriétés absentes du corps : {', '.join(missing)}")
         whole = {path[0] for path in paths if len(path) == 1}
-        required = sorted(whole & set(schema.get("required") or []))
+        required = sorted((whole - replaced) & set(schema.get("required") or []))
         if required:
             raise GenerateError(f"{where} : propriétés exigées par la spécification : {', '.join(required)}")
         for name in names - whole:

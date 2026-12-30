@@ -457,6 +457,8 @@ pub const GOCARDLESS: EmbeddedPackage = embedded!("gocardless");
 pub const MOLLIE: EmbeddedPackage = embedded!("mollie");
 /// Connecteur Stancer (paiement par carte et prélèvement SEPA, lot P3).
 pub const STANCER: EmbeddedPackage = embedded!("stancer");
+/// Connecteur Square (encaissement en magasin et en ligne, lot P3).
+pub const SQUARE: EmbeddedPackage = embedded!("square");
 /// Webhook entrant générique (réception seule).
 pub const WEBHOOK: EmbeddedPackage = embedded!("webhook");
 
@@ -601,6 +603,7 @@ pub const RELEASE_CONNECTORS: &[EmbeddedPackage] = &[
     GOCARDLESS,
     MOLLIE,
     STANCER,
+    SQUARE,
 ];
 
 /// Module `lyxal_connect`.

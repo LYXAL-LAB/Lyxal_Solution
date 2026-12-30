@@ -541,6 +541,18 @@ async fn an_authorization_names_its_external_account() {
             ("CR123", "Atelier (+1)"),
         ),
         (
+            "square",
+            json!({ "environment": "sandbox" }),
+            "https://connect.squareupsandbox.com/oauth2/authorize?",
+            "/oauth2/token",
+            "MERCHANT_PROFILE_READ",
+            Some((
+                "/v2/merchants",
+                json!({ "merchant": [{ "id": "DM7VKY8Q63GNP", "business_name": "Boutique Exemple" }] }),
+            )),
+            ("DM7VKY8Q63GNP", "Boutique Exemple"),
+        ),
+        (
             "mollie",
             json!({}),
             "https://my.mollie.com/oauth2/authorize?",
@@ -580,6 +592,7 @@ async fn an_authorization_names_its_external_account() {
         "inqom",
         "gocardless",
         "mollie",
+        "square",
     ]
     .map(package)
     .to_vec();

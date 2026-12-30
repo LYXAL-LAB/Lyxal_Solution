@@ -1,0 +1,49 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "dispute_id": "exemple",
+    "idempotency_key": "ed3ee3933d946f1514d505d173c82648",
+    "evidence_type": "TRACKING_NUMBER",
+    "evidence_text": "1Z8888888888888888"
+  },
+  "request": {
+    "method": "POST",
+    "path": "/v2/disputes/exemple/evidence-text",
+    "query": {},
+    "body_json": {
+      "idempotency_key": "ed3ee3933d946f1514d505d173c82648",
+      "evidence_type": "TRACKING_NUMBER",
+      "evidence_text": "1Z8888888888888888"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "square-version": "2026-12-16",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "evidence": {
+        "dispute_id": "bVTprrwk0gygTLZ96VX1oB",
+        "evidence_text": "The customer purchased the item twice, on April 11 and April 28.",
+        "evidence_type": "REBUTTAL_EXPLANATION",
+        "id": "TOomLInj6iWmP3N8qfCXrB",
+        "uploaded_at": "2022-05-18T16:01:10.000Z"
+      }
+    }
+  },
+  "output": {
+    "evidence": {
+      "dispute_id": "bVTprrwk0gygTLZ96VX1oB",
+      "evidence_text": "The customer purchased the item twice, on April 11 and April 28.",
+      "evidence_type": "REBUTTAL_EXPLANATION",
+      "id": "TOomLInj6iWmP3N8qfCXrB",
+      "uploaded_at": "2022-05-18T16:01:10.000Z"
+    }
+  }
+}

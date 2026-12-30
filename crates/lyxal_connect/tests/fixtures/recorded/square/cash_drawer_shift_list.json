@@ -1,0 +1,76 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "location_id": "exemple"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/v2/cash-drawers/shifts",
+    "query": {
+      "location_id": "exemple"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "square-version": "2026-12-16"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "cash_drawer_shifts": [
+        {
+          "closed_at": "2019-11-22T00:44:49.000Z",
+          "closed_cash_money": {
+            "amount": 9970,
+            "currency": "USD"
+          },
+          "description": "Misplaced some change",
+          "ended_at": "2019-11-22T00:44:49.000Z",
+          "expected_cash_money": {
+            "amount": 10000,
+            "currency": "USD"
+          },
+          "id": "DCC99978-09A6-4926-849F-300BE9C5793A",
+          "opened_at": "2019-11-22T00:42:54.000Z",
+          "opened_cash_money": {
+            "amount": 10000,
+            "currency": "USD"
+          },
+          "state": "CLOSED"
+        }
+      ],
+      "cursor": "c2"
+    }
+  },
+  "output": {
+    "cash_drawer_shifts": [
+      {
+        "closed_at": "2019-11-22T00:44:49.000Z",
+        "closed_cash_money": {
+          "amount": 9970,
+          "currency": "USD"
+        },
+        "description": "Misplaced some change",
+        "ended_at": "2019-11-22T00:44:49.000Z",
+        "expected_cash_money": {
+          "amount": 10000,
+          "currency": "USD"
+        },
+        "id": "DCC99978-09A6-4926-849F-300BE9C5793A",
+        "opened_at": "2019-11-22T00:42:54.000Z",
+        "opened_cash_money": {
+          "amount": 10000,
+          "currency": "USD"
+        },
+        "state": "CLOSED"
+      }
+    ]
+  },
+  "next": {
+    "cursor": "c2"
+  }
+}
