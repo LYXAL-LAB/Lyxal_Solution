@@ -78,6 +78,7 @@ CASCADE`) : une organisation supprimée emporte tout son courrier. Seule la list
 | `mail_tombstone` | Effacements (message effacé ou déplacé hors d'un dossier, dossier supprimé) avec leur numéro de modification, l'`email_id` et le fil du message, pour `QRESYNC` et `Email/changes` |
 | `mail_thread` | Fils d'un compte vus par JMAP (sous-lot 12a) : voir « État actuel : synchronisation JMAP » |
 | `mail_upload` | Fichiers téléversés par JMAP et pas encore utilisés (sous-lot 12e) : voir « État actuel : JMAP en écriture » |
+| `mail_upload_account` | Une fiche par compte, écrite à chaque réservation d'un téléversement : deux réservations simultanées ne comptent jamais la même place |
 | `mail_submission`, `mail_queue_recipient`, `mail_queue_due`, `mail_queue_destination`, `mail_dkim_key`, `mail_send_counter` | Envoi (lot 6) : voir « État actuel : envoi » |
 | `mail_domain_dns` | Publication DNS d'un domaine par `lyxal_infra` : voir « État actuel : publication DNS » |
 | `mail_search_doc` | Index plein texte (lot 9) : voir « État actuel : index plein texte » |
@@ -2088,7 +2089,9 @@ Un logiciel téléverse, écrit un brouillon, range, étiquette et supprime. Pas
   compte : les plus anciens partent d'abord, sauf ceux de moins d'une heure ; retirés après un jour
   par `mail.maintenance`. Une place réservée et jamais remplie est rendue après une heure.
 * **Mémoire** prise avant chaque lecture et chaque calcul, dans la classe des dépôts : quatre fois
-  la taille d'un message au plus par appel, 16 Mio par téléversement.
+  la taille d'un message au plus par appel, et 2 Mio pour ses parties ; 16 Mio par téléversement.
+  Un message est écrit dans une place prise en une fois et arrêtée à cette taille : celui qui
+  tient dans la limite n'est jamais refusé.
 
 | Fonction | Contrat |
 | :--- | :--- |

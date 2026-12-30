@@ -34,8 +34,11 @@ DEFINE FUNCTION OVERWRITE fn::mail_upload_begin($params: object) {
     IF $quota IS NOT NONE AND $account.used_bytes + ($p.size ?? 0) > $quota { RETURN fn::error_result("MAIL_QUOTA_EXCEEDED", $p.language, { quota_bytes: $quota, used_bytes: $account.used_bytes }); };
     -- Taille inconnue : la plus grande est réservée jusqu'à la fin de l'écriture
     LET $reserved = $p.size ?? $max_size;
-    IF !fn::mail_upload_room($account.id, $reserved) { RETURN fn::error_result("MAIL_UPLOAD_QUOTA_EXCEEDED", $p.language, {}); };
     LET $key = <string> rand::uuid::v7();
+    -- Une réservation à la fois par compte : la place comptée ne peut pas être prise entre-temps
+    LET $turn = (UPSERT ONLY type::record("mail_upload_account", record::id($account.id)) SET account = $account.id, last_upload = $key);
+    IF $turn == NONE { RETURN fn::error_result("MAIL_WRITE_FORBIDDEN", $p.language, { table: "mail_upload_account" }); };
+    IF !fn::mail_upload_room($account.id, $reserved) { RETURN fn::error_result("MAIL_UPLOAD_QUOTA_EXCEEDED", $p.language, {}); };
     LET $created = (CREATE ONLY type::record("mail_upload", $key) CONTENT {
         tenant: $account.tenant, account: $account.id, key: string::concat(<string> record::id($account.id), "/upload/", $key),
         size: $reserved, media_type: $p.media_type, kept_until: time::now() + 1h, expires_at: time::now() + 1h

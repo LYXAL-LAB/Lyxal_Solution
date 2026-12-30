@@ -15,7 +15,7 @@ use lyxal_mail_proto::jmap::core::fields::Fields;
 use lyxal_mail_proto::jmap::core::method::{CopyArguments, CopyResponse, SetResponse};
 use lyxal_mail_proto::jmap::core::types::{Id, IdRef};
 use lyxal_mail_proto::jmap::mail::blob::{BlobRef, BlobSource, PartPath};
-use lyxal_mail_proto::jmap::mail::build::BuildOptions;
+use lyxal_mail_proto::jmap::mail::build::{BuildOptions, BUILD_OVERHEAD};
 use lyxal_mail_proto::jmap::mail::draft::EmailCreate;
 use lyxal_mail_proto::jmap::mail::email::{EmailCopy, EmailCreated, EmailImport, ImportArguments};
 use lyxal_mail_proto::jmap::mail::header;
@@ -37,8 +37,8 @@ use crate::net::MemoryClass;
 
 /// Message qui ne se lit pas (RFC 8621 §4.8).
 const INVALID_EMAIL: &str = "invalidEmail";
-/// Mémoire d'un message en préparation, en tailles de message au plus : ses pièces, puis le
-/// message écrit, dont le tampon double en grandissant.
+/// Mémoire d'un message en préparation, en tailles de message au plus : ses pièces, relues d'un
+/// message rangé, puis le message écrit et sa structure. S'y ajoute [`BUILD_OVERHEAD`].
 const COMPOSE_FACTOR: u64 = 4;
 
 /// Message prêt à ranger.
@@ -109,7 +109,7 @@ fn boundary() -> Result<String, MethodError> {
 impl MailScope {
     /// Réserve d'un message en préparation.
     pub(super) fn compose_meter(&self) -> Meter {
-        let limit = COMPOSE_FACTOR * self.grant.max_message_bytes();
+        let limit = COMPOSE_FACTOR * self.grant.max_message_bytes() + BUILD_OVERHEAD;
         let budget = &self.mail.memory;
         Meter::new(budget.reservation(MemoryClass::Inbound, limit))
     }
@@ -177,7 +177,7 @@ impl MailScope {
         }
         let size = |id: &Id| blobs.get(id).map_or(0, |bytes| bytes.len() as u64);
         meter
-            .take(draft.build_memory(size))
+            .take(draft.build_memory(self.grant.max_message_bytes(), size))
             .map_err(|error| self.not_ready(error))?;
         let boundary = boundary().map_err(|error| self.not_ready(error))?;
         let domain = self.grant.name().and_then(|name| name.rsplit('@').next());
@@ -198,24 +198,12 @@ impl MailScope {
             Ok::<_, SetError>((raw, parsed))
         };
         let (raw, parsed) = meter.blocking(0, work).await??;
-        let message = self.held(raw, parsed, &mut meter)?;
-        self.inscribe(message, filing, writer, call).await
-    }
-
-    /// Message écrit, dont la place reste comptée.
-    fn held(
-        &self,
-        raw: Vec<u8>,
-        parsed: ParsedMessage,
-        meter: &mut Meter,
-    ) -> Result<Message, Failure> {
-        // Sa structure ne pèse jamais plus que lui
-        let bytes = 2 * raw.capacity() as u64;
-        meter.take(bytes).map_err(|error| self.not_ready(error))?;
-        Ok(Message {
+        // Le message et sa structure sont déjà comptés
+        let message = Message {
             raw: raw.into(),
             parsed,
-        })
+        };
+        self.inscribe(message, filing, writer, call).await
     }
 
     /// Lit un contenu rangé comme un message. `None` s'il n'existe pas.
@@ -233,8 +221,9 @@ impl MailScope {
         if raw.len() as u64 > self.grant.max_message_bytes() {
             return Err(self.too_large().into());
         }
+        // Sa structure ; ses octets sont comptés depuis leur lecture
         meter
-            .take(raw.len() as u64)
+            .take(raw.len() as u64 + BUILD_OVERHEAD)
             .map_err(|error| self.not_ready(error))?;
         let work = move || parse_deposit(&raw, &MimeLimits::default()).map(|parsed| (raw, parsed));
         let (raw, parsed) = meter
@@ -244,7 +233,10 @@ impl MailScope {
                 MimeError::TooLarge { .. } => self.too_large(),
                 _ => SetError::new(INVALID_EMAIL),
             })?;
-        self.held(raw, parsed, meter).map(Some)
+        Ok(Some(Message {
+            raw: raw.into(),
+            parsed,
+        }))
     }
 
     /// Range un message, puis l'inscrit : la seule écriture que le client peut voir.
