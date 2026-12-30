@@ -5,8 +5,9 @@ conformité Pigeonhole ; lot 9 réalisé) ; lot 7a réalisé (lecture des rappor
 reçus) ; sous-lot 7b réalisé (syntaxe des politiques MTA-STS) ; sous-lot 7c réalisé (écriture des
 rapports émis, découverte TLS-RPT) ; sous-lot 7f réalisé (paramètre et annonce `REQUIRETLS`) ;
 lot 7 réalisé (conformité : cas de Mox transposés, § « Conformité du lot 7 ») ; lot 11 réalisé
-(moteur d'analyse anti-spam, classifieur, conformité sur corpus).** Crate Rust membre du workspace,
-sous licence `AGPL-3.0-only`. Il contient treize modules : `mime`, la lecture d'un
+(moteur d'analyse anti-spam, classifieur, conformité sur corpus) ; sous-lot 12b réalisé (syntaxe
+JMAP).** Crate Rust membre du workspace,
+sous licence `AGPL-3.0-only`. Il contient quatorze modules : `mime`, la lecture d'un
 message (lot 4) ; `smtp`, la syntaxe SMTP côté serveur (lot 5, `AUTH` au lot 6) et côté client
 (lot 6) ; `dsn`, l'écriture et la lecture des avis de non-remise (lot 6) ; `imap`, la syntaxe
 IMAP4rev2 et IMAP4rev1 côté serveur, portée de Stalwart `imap-proto` (lot 8) ; `sasl`, la
@@ -20,7 +21,8 @@ lecture des rapports DMARC agrégés et TLS SMTP reçus, portée de Stalwart `sm
 7a), et l'écriture des rapports émis, écrite pour Lyxal (sous-lot 7c) ; `tls_policy`, la syntaxe
 des politiques MTA-STS (sous-lot 7b) et la découverte TLS-RPT (sous-lot 7c) ; `spam`, l'analyse
 anti-spam sans entrée-sortie, portée de Stalwart `spam-filter` avec le jeu de règles
-`stalwartlabs/spam-filter` embarqué (sous-lot 11a). Les sessions
+`stalwartlabs/spam-filter` embarqué (sous-lot 11a) ; `jmap`, la syntaxe JMAP, écrite pour Lyxal
+(sous-lot 12b). Les sessions
 qui s'en servent sont `lyxal_mail::imap`, `lyxal_mail::pop3` et `lyxal_mail::managesieve`. Les
 syntaxes des autres protocoles arrivent avec les lots qui les servent (voir
 [`ROADMAP.md`](ROADMAP.md)).
@@ -788,6 +790,53 @@ par `scripts/sources/fetch_sources.sh --spam-corpus` : règles seules, puis avec
 appris sur une moitié et éprouvé sur l'autre. Résultats et limites : README de `lyxal_mail`,
 « Lot 11 : conformité et mesures ».
 
+## Syntaxe JMAP (`lyxal_mail_proto::jmap`, sous-lot 12b)
+
+Lecture et écriture de JMAP, **sans base, réseau ni horloge**, écrites d'après les RFC. L'exécution
+des méthodes appartient à `lyxal_mail`. Deux sous-modules :
+
+* **`jmap::core`** (RFC 8620, 8887, 9749) ne sait rien du courrier, pour servir aussi les agendas et
+  les contacts : JSON sous bornes (`json`), requête et réponse (`request`), références `#x` et
+  pointeurs (`pointer`), erreurs de requête, de méthode et d'objet (`error`), arguments communs des
+  méthodes (`method`), `PatchObject` (`patch`), filtre postfixe (`filter`), objet session
+  (`session`), notifications (`push`), trames WebSocket (`websocket`) ;
+* **`jmap::mail`** (RFC 8621, 9425, 9661) : noms et capacités des 34 méthodes (`method`), objets
+  (`mailbox`, `thread`, `identity`, `submission`, `vacation`, `sieve`, `quota`, `snippet`),
+  propriétés d'un message (`email`), formes des champs d'en-tête (`header`, `address`), découpage du
+  corps (`body`), filtre et tri d'`Email/query` (`search`), message à créer (`draft`, `build`),
+  identifiants de blob (`blob`).
+
+Règles à connaître pour s'en servir :
+
+* `Fields` lit un objet membre par membre et réunit les noms faux. Un argument ou une propriété
+  inconnus sont refusés, jamais ignorés ;
+* un message est dans **un seul dossier** (décision J1) : deux `mailboxIds` donnent
+  `tooManyMailboxes` ;
+* un `blobId` porte sa source : `M<message>`, `U<téléversement>`, `P<1-2>_M<message>` pour une partie ;
+* `BodyStructure::property` rend `ContentNeeded` quand il lui faut des octets que la structure
+  rangée n'a pas : taille décodée d'une partie en base64 ou quoted-printable, champs d'en-tête d'une
+  partie. L'appelant lit alors le fichier ;
+* le découpage `textBody` / `htmlBody` / `attachments` suit l'algorithme de la RFC 8621 §4.1.4 sans
+  récursion. Les parties que ce code laisserait de côté vont dans `attachments` : aucune ne se perd ;
+* `SearchProgram` a la forme du programme de `fn::mail_message_search` de `lyxal_mail` (nœuds postfixes,
+  `and` et `or` à deux opérandes). Les critères de dossier, de fil et de pièce jointe sont propres à
+  JMAP : la recherche de `lyxal_mail` doit les apprendre avant de l'exécuter ;
+* `Draft::build` reçoit de l'appelant l'identifiant du message, la date et le début des séparateurs
+  de parties, **tiré au sort pour chaque message**. Un blob est écrit en base64, à l'octet près ; un
+  message joint reste tel quel s'il est transportable (lignes de 998 octets, CRLF, pas d'octet nul).
+
+| Borne | Valeur |
+| :--- | :--- |
+| Requête (`CoreLimits`) | 10 000 000 octets, 16 appels, 500 objets par appel |
+| JSON | 32 niveaux, 200 000 valeurs, membre répété refusé |
+| Référence de résultat | 5 000 éléments, 20 000 valeurs parcourues, 512 Kio ; 8 par appel |
+| Pointeur | 32 segments |
+| Filtre d'`Email/query` | 1 000 nœuds, 32 niveaux, 32 critères de texte, texte de 1 024 octets, 32 mots |
+| Tri | 16 critères |
+| Propriétés demandées | 256 |
+| Mots-clés d'un message | 1 000 |
+| Message à créer | 1 000 parties, 20 niveaux, taille donnée par l'appelant |
+
 ## SASL commun (`lyxal_mail_proto::sasl`, lot 8)
 
 `decode_element` (Base64, `=` réponse vide, `*` annulation, 1 024 octets encodés au plus),
@@ -892,7 +941,12 @@ session POP3 pour `USER` / `PASS` et `AUTH PLAIN` (sous-lot 9e).
   que soit le découpage, littéraux gardés ou refusés, réponse SASL, réponses d'erreur d'une
   seule ligne), `spam_analyze` (sous-lot 11a : message, entrée et réponses aux questions tirés
   des octets, analyse toujours terminée, questions bornées) et `spam_expr` (expressions
-  quelconques compilées et évaluées sans arrêt), paquet hors du workspace ;
+  quelconques compilées et évaluées sans arrêt), `jmap_request` (requête lue, réécrite et relue à
+  l'identique, trames WebSocket, identifiants de blob), `jmap_reference` (résultat dans les bornes),
+  `jmap_patch` (seules les propriétés nommées changent, une seconde application ne change rien),
+  `jmap_filter` (programme borné, même réponse que le filtre d'origine) et `jmap_message` (message
+  créé puis relu, sujet et texte gardés ; message quelconque lu avec toutes ses propriétés)
+  (sous-lot 12b, dictionnaire `fuzz/jmap.dict`), paquet hors du workspace ;
   lancées par la CI (`scripts/ci/groupware_fuzz.sh lyxal_mail_proto`) : 30 s par cible sur une
   demande qui touche le crate, 600 s chaque semaine ; une heure par cible au lot 21
   (`cargo +nightly-2026-10-20 fuzz run <cible>`). Au lot 8, `imap_receiver` a trouvé une
@@ -906,7 +960,11 @@ session POP3 pour `USER` / `PASS` et `AUTH PLAIN` (sous-lot 9e).
   587 716 exécutions en 60 s, aucun arrêt (un premier passage a trouvé une boucle de la cible
   elle-même, qui relisait le récepteur fermé après une erreur fatale ; cible corrigée).
   Sous-lot 11a (60 s par cible) : `spam_analyze` 144 452 exécutions, `spam_expr` 2 642 825
-  exécutions, aucun arrêt.
+  exécutions, aucun arrêt. Sous-lot 12b (60 s par cible,
+  300 s pour `jmap_message`, graines tirées des exemples des RFC) : `jmap_request` 1 402 167
+  exécutions, `jmap_reference` 3 392 580, `jmap_patch` 2 503 026, `jmap_filter` 2 937 280,
+  `jmap_message` 518 539, aucun arrêt (l'assertion de `jmap_patch` était fausse au premier
+  passage : cible corrigée).
 * `tests/sieve.rs` (sous-lot 10a) : exemples des RFC 5228, 5229, 5230, 5231, 5232, 3894, 5173,
   5233, 5235, 5293, 5429, 5490, 6609 et 7352 ; extensions refusées et `include :global` ;
   position des erreurs ; borne de la taille du script ; bornes d'instructions, de mémoire,
@@ -916,6 +974,10 @@ session POP3 pour `USER` / `PASS` et `AUTH PLAIN` (sous-lot 9e).
   refusée ; sous-adressage coupé ; demandes `Include`, `MailboxExists`, `Seen` ; octets
   quelconques compilés sans arrêt ; paramètres DSN et `deliverby` refusés, `extracttext` hors
   de `foreverypart` ou sans `variables` refusé (sous-lot 10e) ;
+* JMAP (sous-lot 12b, essais dans `src/jmap/`) : exemples des RFC 8620, 8621, 8887, 9425, 9661 et
+  6901 rejoués ; découpage du corps comparé, sur des arbres tirés au hasard, à l'algorithme récursif
+  de la RFC 8621 §4.1.4 transposé ligne à ligne ; brouillons de la RFC construits puis relus par
+  `mime::parse` ; chaque refus et chaque borne ;
 * suite Pigeonhole (fonctionnalité `sieve-testsuite`) et mesures de l'interprète : section
   « Interprète Sieve » ci-dessus.
 * anti-spam (sous-lot 11a) : corpus de Stalwart 0.15.5 et déclenchement de chaque règle
@@ -969,10 +1031,10 @@ par `imaptest` (scripts `sort`, `thread`, `esort` et voisins, passage du sous-lo
 `license = "AGPL-3.0-only"` dans son propre `Cargo.toml` (décision P2), et non la licence
 `MIT OR Apache-2.0` du workspace : le crate reçoit le code écrit sur le modèle des crates de
 Stalwart (`smtp-proto` au lot 5 ; `imap-proto`, `text-extract`, `pop3`, `sieve` (sous-lot 10a),
-`managesieve` (sous-lot 10d), `smtp-report` (sous-lot 7a) ensuite, `jmap-proto` à venir,
+`managesieve` (sous-lot 10d), `smtp-report` (sous-lot 7a) ensuite,
 publiés sous `AGPL-3.0-only OR LicenseRef-SEL`, option AGPL retenue) et de Mox (MIT). Les
 parties de Stalwart sous `LicenseRef-SEL` seule ne sont jamais utilisées (décision F5). La
-syntaxe SMTP ne recopie aucune ligne de Stalwart (`SOURCES.md` §4) ; la syntaxe IMAP est portée
+syntaxe SMTP (`SOURCES.md` §4) et la syntaxe JMAP (§17) ne recopient aucune ligne de Stalwart ; la syntaxe IMAP est portée
 de `imap-proto`, chaque fichier gardant la mention de droit d'auteur de Stalwart et l'option
 `AGPL-3.0-only` (`SOURCES.md` §6), comme `text-extract` (§8), `pop3` (§9), `sieve` (§10) et
 `managesieve` (§11), `smtp-report` (§12) et `spam-filter` (§16) ; le jeu de règles
@@ -989,14 +1051,14 @@ permissive ne dépend de ce crate (`scripts/ci/check_agpl_isolation.py`).
 
 `mail-parser` 1.0.1 (`Apache-2.0 OR MIT` ; dépendances `encodify`, `hashify`, `memchr`,
 `simdutf8`, `encoding_rs`), `memchr` 2 (`Unlicense OR MIT`, syntaxe SMTP), `base64` 0.22
-(`MIT OR Apache-2.0`, `AUTH` et avis), `zeroize` 1 (`Apache-2.0 OR MIT`, effacement des mots de
+(`MIT OR Apache-2.0`, `AUTH`, avis et clés push de JMAP), `zeroize` 1 (`Apache-2.0 OR MIT`, effacement des mots de
 passe lus), `encodify` 1.0.2 (`Apache-2.0 OR MIT`, UTF-7 modifié des noms de dossiers IMAP ;
 déjà dans l'arbre par `mail-parser`), `unicode-segmentation`, `unicode-normalization`,
 `rust-stemmers` (déjà dans l'arbre) et `whatlang` 0.18 (MIT, index plein texte, lot 9b), `time`,
 `thiserror` ; pour l'interprète Sieve (sous-lot 10a) : `bumpalo` (arène bornée), `ahash`,
 `smallvec`, `hashbrown`, `regex` (sans références arrière) et `mail-builder` 2.0.1 (réponse
-d'absence, `Message-ID`), tous `MIT OR Apache-2.0` ou `Apache-2.0 OR MIT` ; pour les rapports
-reçus (sous-lot 7a) : `quick-xml` 0.42 (MIT), `serde` et `serde_json` (`MIT OR Apache-2.0`) ;
+d'absence, `Message-ID`, message créé par JMAP), tous `MIT OR Apache-2.0` ou `Apache-2.0 OR MIT` ; pour les rapports
+reçus (sous-lot 7a) : `quick-xml` 0.42 (MIT), `serde` et `serde_json` (`MIT OR Apache-2.0`, aussi JMAP) ;
 pour l'anti-spam (sous-lot 11a) : `decancer` 4.0.0 (MIT) et `unicode-security` 0.1.3
 (`MIT OR Apache-2.0`, avec `unicode-script`), paquets nouveaux, `psl` 2.1, `idna` 1.1, `http` 1,
 `infer` 0.22 (sans fonctionnalité par défaut) et `toml` (lecture des règles), déjà dans l'arbre ; en essai,

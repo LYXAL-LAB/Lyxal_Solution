@@ -568,7 +568,7 @@ Tout ce que JMAP demande de lire et d'écrire **sans base, réseau ni horloge** 
 | Module | Contenu |
 | :--- | :--- |
 | `core::json` | `parse_json`, `JsonLimits`, `JsonError` : valeur JSON sous bornes, membres en double refusés (I-JSON) |
-| `core::types` | `Id`, `IdRef` (`#création`), `UtcDate`, `Date`, `UnsignedInt`, `Int` |
+| `core::types` | `Id`, `IdRef` (`#création`), `UtcDate`, `Date` |
 | `core::fields` | `Fields` : lecture typée des arguments et des objets, propriétés fausses réunies |
 | `core::request` | `Request`, `Invocation`, `Response`, `CreatedIds`, `CoreLimits` |
 | `core::pointer` | `Pointer` (RFC 6901, et `*` de RFC 8620 §3.7), `resolve_references` |
@@ -581,7 +581,8 @@ Tout ce que JMAP demande de lire et d'écrire **sans base, réseau ni horloge** 
 | `core::websocket` | trames RFC 8887 |
 | `mail::method` | `MailMethod` : nom, type et capacité de chaque méthode du plan |
 | `mail::{mailbox, thread, identity, submission, vacation, sieve, quota, snippet}` | objets, arguments propres, filtres et tris |
-| `mail::email` | arguments d'`Email/*`, propriétés demandées, formes d'en-têtes, corps |
+| `mail::email` | arguments d'`Email/*`, propriétés demandées, modification |
+| `mail::{header, address}` | propriétés `header:…`, formes lues et écrites, adresses |
 | `mail::body` | découpage `textBody` / `htmlBody` / `attachments` (§4.1.4), valeurs de corps |
 | `mail::search` | filtre d'`Email/query` → programme postfixe de critères, tris |
 | `mail::draft`, `mail::build` | création d'un Email contrôlée (§4.6), message écrit par `mail-builder` |
@@ -593,10 +594,10 @@ Tout ce que JMAP demande de lire et d'écrire **sans base, réseau ni horloge** 
 | :--- | :--- |
 | Corps d'une requête, appels, objets par appel | `CoreLimits` : 10 000 000 octets, 16, 500 |
 | JSON | 32 niveaux, 200 000 valeurs |
-| Référence de résultat | 5 000 valeurs, 512 Kio, 32 niveaux ; 8 références par appel ; pointeur de 32 segments |
-| Filtre | 1 000 pas une fois traduit, borne du programme de `fn::mail_search` |
-| Mot-clé, identifiant | 255 caractères |
-| Message construit | 1 000 parties, 20 niveaux (`MimeLimits`) ; 1 000 en-têtes |
+| Référence de résultat | 5 000 éléments, 20 000 valeurs parcourues, 512 Kio, 32 niveaux ; 8 références par appel ; pointeur de 32 segments |
+| Filtre | 1 000 nœuds une fois traduit, borne du programme de `fn::mail_message_search` ; 32 critères de texte |
+| Mot-clé, identifiant | 128 (borne de `lyxal_mail`), 255 caractères |
+| Message construit | 1 000 parties, 20 niveaux (`MimeLimits`) ; taille donnée par l'appelant |
 
 ## B4. Essais
 

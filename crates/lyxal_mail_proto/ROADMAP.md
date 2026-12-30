@@ -15,9 +15,19 @@ avant toute ligne de code (`.agents/AGENTS.md` §3).
 
 | Lot | Contenu pour ce crate | Source | Prérequis |
 | :- | :--- | :--- | :--- |
-| 12 — JMAP courrier | Types JMAP (cœur, courrier) | Stalwart `jmap-proto` | lots 6, 8 |
 | 21 — Durcissement et conformité | Fuzzing des analyseurs, corrections | Bancs de Mox transposés | lots 12, 20 |
 | 22 — Essais réels et clôture | Audit `lyxal-audit`, `README.md` et `SOURCES.md` définitifs | — | lot 21, moyens P11 |
+
+## Syntaxe JMAP : points ouverts (sous-lot 12b)
+
+* **Ordre en arbre des dossiers** (`sortAsTree`, `filterAsTree`), mise en valeur des extraits de
+  recherche et aperçu d'un message : écrits avec les méthodes qui les servent (sous-lots 12c, 12d
+  et 12g).
+* **Tris `allInThreadHaveKeyword` et `someInThreadHaveKeyword`** d'`Email/query` : refusés
+  (`unsupportedSort`), à ajouter si un client les demande.
+* **Cœur pour les agendas et les contacts** (lot 20) : `jmap::core` est prêt, leurs types restent à
+  écrire.
+* **Fuzzing** : cibles `jmap_*` lancées brièvement à leur création, longuement au lot 21.
 
 ## Rapports et politiques TLS : points ouverts (lot 7, réalisé)
 
