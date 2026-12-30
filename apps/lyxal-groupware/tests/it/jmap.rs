@@ -1283,7 +1283,8 @@ async fn jmap_measures() {
     for number in 0..messages {
         let raw = format!(
             "{}{}",
-            short(number, number / 3),
+            // Fils de trois messages
+            short(number, number - number % 3),
             "Une ligne de texte.\r\n".repeat(100)
         );
         emails.push(host.deliver(&store, &inbox, raw).await);

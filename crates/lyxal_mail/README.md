@@ -157,7 +157,7 @@ compte actif de son organisation. Le domaine de `lyxal_auth` est lu par son cont
 | Dossiers | `mail_mailbox_create` (par nom et parent, ou par chemin complet : parents manquants créés dans la transaction, 16 niveaux, rôle sur le dernier ; `CREATE` d'IMAP), `_get`, `_list` (`deleted_count`, `keywords`, `keywords_full`), `_update` (renommage, déplacement, par chemin complet avec parents créés ; sous-dossiers réécrits et abonnements déplacés ; `INBOX` jamais renommée), `_delete` (abonnement gardé) |
 | Abonnements | `mail_subscription_list` (`{ items: [{ path, exists }], next }`, page par chemin : `after`, `limit` de 1 000, 2 000 au plus ; les abonnements des dossiers créés dépassent la limite des abonnements demandés, rien n'est tronqué), `mail_subscription_set` (idempotente, nom existant ou non) |
 | Messages | `mail_message_create`, `_get`, `_list` (curseur de date, plage d'UID ou liste d'UID épars ; projections `uid` (50 000 par page), `flags` (5 000), `summary`, `full`), `_keys` (lecture propre des clés, sous-lot 9f : projections `size` (UID et taille, photographie de POP3, 50 000 par appel), `sort` et `thread` (clés de `SORT` et de `THREAD`, 5 000 par appel) ; plage d'UID avec `limit`, ou liste de 5 000 UID ; une lecture bornée par appel ; session système de l'hôte seulement, après le contrôle du titulaire par `mail_mailbox_scope` ; § « Lot 9 : décisions du CTO et bilan »), `_changes` (depuis un numéro de modification, effacements compris), `_flags_set` (`CONDSTORE` ; état après l'appel rendu), `_move` (nouvelle fiche dans le dossier cible, ancienne retirée, même `email_id` ; un message déjà dans le dossier cible reste inchangé), `_copy` (`_move` et `_copy` : `uid_validity` de la cible pour `COPYUID`), `_expunge` (messages nommés, UID `\Deleted`, ou tous les messages du dossier par lots de 500) ; messages désignés par identifiants (`messages`) ou par UID d'un dossier (`mailbox` et `uids`, décision I32, UID absents ignorés) ; `mail_thread_get` |
-| JMAP | `mail_account_scope`, `mail_jmap_mailboxes`, `mail_email_get`, `mail_thread_get`, `mail_jmap_states`, `mail_email_changes`, `mail_thread_changes`, `mail_mailbox_changes` (§ « État actuel : synchronisation JMAP », « JMAP en lecture ») |
+| JMAP | `mail_account_scope`, `mail_jmap_mailboxes`, `mail_email_get`, `mail_thread_get`, `mail_jmap_states`, `mail_email_changes`, `mail_thread_changes`, `mail_mailbox_changes`, `mail_email_query`, `mail_email_query_changes`, `mail_search_account_resolve` (§ « État actuel : synchronisation JMAP », « JMAP en lecture », « recherche JMAP ») |
 | Recherche | `mail_message_search` : critères de `SEARCH` sur les métadonnées (drapeaux, mots-clés, tailles, dates, `MODSEQ`, `EMAILID`, `THREADID`, enveloppe) et feuille `text` de l'index plein texte (lot 9, § « État actuel : index plein texte »), programme en notation postfixe évalué par une pile (SurrealDB 3.3.4 refuse une fonction récursive au-delà d'une dizaine de niveaux), une fenêtre de 1 000 à 50 000 messages par appel (`next_uid`), aucun fichier lu ; `{ uids, scanned, next_uid, unindexed }` ; `MAIL_SEARCH_LIMIT` au-delà de 5 000 000 évaluations par appel |
 | Anti-spam | `mail_spam_feedback`, `mail_spam_sender_list`, `_sender_add`, `_sender_remove`, `mail_spam_model_status`, `_model_reset` ; compte de service : `mail_spam_prepare`, `_key_set`, `_sample_claim`, `_sample_record`, `_model_claim`, `_model_commit`, `_model_open`, `_sample_page`, `_retrain_due`, `_training_backlog`, `_sent_record` ; quarantaine : `mail_quarantine_list`, `_release`, `_delete` (titulaire), `_summary` (administrateur) (§ « État actuel : anti-spam, socle SurrealQL ») |
 | Index plein texte | `mail_search_key_get`, `_key_set`, `_index_write`, `_pending`, `_failed`, `_reindex`, `_status` (§ « État actuel : index plein texte ») |
@@ -1979,23 +1979,18 @@ exécute une requête sans rien savoir du courrier et servira aussi aux agendas 
 
 **Mesures** (`jmap_measures` de l'hôte, 30 décembre 2026 : client en HTTPS sur une connexion gardée,
 hôte non optimisé, serveur SurrealDB 3.3.4 en mémoire, machine de 4 cœurs partagée avec d'autres
-compilations ; boîte de 5 000 messages de 2 Kio, 96 dossiers). Deux objectifs sur six sont
-tenus, quatre sont manqués ; une boîte de 100 000 messages n'a pas été mesurée.
+compilations ; boîte de 5 000 messages de 2 Kio en fils de trois, 96 dossiers). Seul l'aperçu à
+froid manque son objectif ; une boîte de 100 000 messages n'a pas été mesurée.
 
 | Requête | Médiane | 95ᵉ centile | Objectif |
 | :--- | ---: | ---: | ---: |
-| Session | 64 ms | 75 ms | 50 ms |
-| `Email/get` de 50, métadonnées | 82 ms | 96 ms | 100 ms |
-| la même avec aperçu, à froid | 529 ms | 590 ms | 300 ms |
-| la même avec aperçu, en cache | 89 ms | 106 ms | 120 ms |
-| `Email/changes` de 100 changements | 76 ms | 90 ms | 60 ms |
-| `Mailbox/get` de 96 dossiers | 74 ms | 88 ms | 50 ms |
-| `Email/get` de 50 fils, puis `Thread/get` | 205 ms | 222 ms | |
-
-Un socle d'environ 60 ms est commun à toute requête : ouvrir la session SurrealDB de la personne en
-prend 47, l'authentification 4 et le contrôle du compte 12. La moitié environ de ces 47 ms vient du
-SDK, qui rejoue la connexion du compte système sur chaque session clonée (24 ms par clone, 0,5 ms sur
-une connexion sans compte ; [`ROADMAP.md`](ROADMAP.md)).
+| Session | 17 ms | 20 ms | 50 ms |
+| `Email/get` de 50, métadonnées | 35 ms | 40 ms | 100 ms |
+| la même avec aperçu, à froid | 414 ms | 450 ms | 300 ms |
+| la même avec aperçu, en cache | 41 ms | 52 ms | 120 ms |
+| `Email/changes` de 100 changements | 28 ms | 32 ms | 60 ms |
+| `Mailbox/get` de 96 dossiers | 27 ms | 35 ms | 50 ms |
+| `Email/get` de 50, puis `Thread/get` | 52 ms | 59 ms | |
 
 ## État actuel : recherche JMAP (sous-lot 12d du lot 12)
 
@@ -2040,6 +2035,22 @@ une connexion sans compte ; [`ROADMAP.md`](ROADMAP.md)).
 `queryChanges` pendant les suites aléatoires, comparées à chaque fois à la requête relancée ;
 `jmap_search.rs` et `jmap.rs` de l'hôte, en HTTPS.
 
+**Mesures** (mêmes conditions que la lecture) :
+
+| Requête | Médiane | 95ᵉ centile | Objectif |
+| :--- | ---: | ---: | ---: |
+| `Email/query` de 50 puis `Email/get` métadonnées, un dossier | 48 ms | 53 ms | 100 ms |
+| la même, tout le compte | 60 ms | 72 ms | 120 ms |
+| la même, un dossier, 50 fils et leur total | 76 ms | 86 ms | |
+| non lus d'un dossier | 35 ms | 38 ms | |
+| texte rare (un message) | 36 ms | 40 ms | |
+| texte présent dans les 5 000 messages | 766 ms | 841 ms | |
+| tout le compte trié par sujet | 605 ms | 650 ms | |
+| tous les fils du compte, avec leur total | 199 ms | 212 ms | |
+| mot-clé dans le fil, trop rare pour remplir la page | 803 ms | 861 ms | |
+| `Email/queryChanges` de 100 drapeaux | 29 ms | 32 ms | |
+| `Mailbox/query` de 96 dossiers en arbre | 26 ms | 28 ms | |
+| `SearchSnippet/get` de 50 | 461 ms | 497 ms | |
 
 ## Mesures (`scripts/bench/mailbox/bench_mail_module.py`)
 

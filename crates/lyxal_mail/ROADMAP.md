@@ -212,7 +212,7 @@ Mesures et essais détaillés dans [`RECHERCHE_SOURCES.md`](RECHERCHE_SOURCES.md
 
 * **Recherche (lot 9).** Moteur retenu (R1) : index plein texte de SurrealDB sur des jetons
   opaques par compte (sous-lot 9a, mesures du README) ; le tri par date d'un mot fréquent reste
-  cher et sera repris au lot 12 pour `Email/query` (plan du lot 9, §3.2).
+  cher : l'index rend tous les messages trouvés avant le tri (JMAP : 0,8 s pour 5 000).
 * **Liste des suffixes publics (décision S4).** Embarquée par la crate `psl` à version figée
   (`EmbeddedSuffixList`) : la liste vieillit avec la version ; sa mise à jour (changement de
   version, par plan, décision P14) est à inscrire dans les procédures d'exploitation. La crate
@@ -242,16 +242,14 @@ Mesures : [`README.md`](README.md), section « Mesures ».
 
 * **`Email/queryChanges` élargi (sous-lot 12j).** Servi sans autre filtre que le dossier, trié par
   réception ; à élargir selon ce que demandent les vrais clients (décision J5).
+* **Recherches qui lisent tout le compte (sous-lot 12d).** Tri par sujet, texte présent partout ou
+  mot-clé de fil trop rare pour remplir la page : 0,6 à 0,9 s pour 5 000 messages, en proportion de
+  la taille ; `METHOD_TIMEOUT` (30 s) arrête les autres. À mesurer sur 100 000 messages.
 * **Suites de mots (sous-lot 12d).** `"toiture nord"` trouve les messages qui ont les deux mots, même
   séparés : l'index n'a pas les positions.
-* **Ouverture de la session d'une personne à chaque requête JMAP (lot 12).** 47 ms par requête, dont
-  la moitié pour rejouer la connexion du compte système sur la session clonée : quatre objectifs du
-  lot sont manqués (`README.md`, « JMAP en lecture »). DAV et IMAP paient le même prix, IMAP une fois
-  par connexion. Piste, à décider car elle touche `lyxal_host` et tous les protocoles : une connexion
-  sans compte, réservée aux sessions des personnes.
-* **Aperçu à froid (lot 12).** 590 ms au 95ᵉ centile pour 50 messages (objectif 300 ms) : une
-  ouverture de fichier par message, huit à la fois. À revoir hôte optimisé, ou aperçu rangé à la
-  remise.
+* **Aperçu à froid (lot 12).** 450 ms au 95ᵉ centile pour 50 messages (objectif 300 ms), et
+  500 ms pour 50 extraits de recherche : une ouverture de fichier par message, huit à la fois. À
+  revoir hôte optimisé, ou aperçu rangé à la remise.
 * **Coût d'un déplacement et d'un effacement (lot 12).** Le socle JMAP ajoute 27 % à un déplacement
   par lot de 100 (13,4 à 17,1 ms par message) et environ un tiers à un effacement, `\Deleted` posé
   compris (10,3 à 13,8 ms) : fil, vue par date et compteurs y sont tenus fiche par fiche. Même

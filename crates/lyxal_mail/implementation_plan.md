@@ -904,3 +904,5 @@ Essais sur le binaire 3.3.4 (RocksDB, 50 000 messages, 20 000 fils), machine par
 ## D7. Essais et mesures
 
 `tests/jmap_requetes.test.surql` (chaque fonction, bornes, isolement) ; modèle aléatoire de `queryChanges` (`tests/it/jmap_sync.rs`) : le client n'applique que `removed` et `added`, sa liste est comparée à une requête neuve ; recherches d'IMAP (`imap.test.surql`, `recherche_*.test.surql`, `imap_index`) inchangées ; `apps/lyxal-groupware/tests/it/jmap_search.rs` et `jmap.rs` en HTTPS réel, sous autre personne, administrateur et autre organisation. Mesures du §14, et de nouveau celles du 12c.
+
+**Résultat** (30 décembre 2026, 5 000 messages et non 100 000 ; tableaux dans le `README.md`) : `Email/query` tient ses deux objectifs. Celles du 12c, sessions ouvertes sur la connexion sans compte : cinq objectifs sur six tenus ; l'aperçu à froid manque encore le sien (450 ms au lieu de 300).
