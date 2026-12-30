@@ -221,12 +221,26 @@ fn::calendar_collection_create({ calendar: "cede" }).ok AND fn::calendar_inbox_s
     RETURN fn::calendar_inbox_default($marie, "VEVENT").id == fn::essai_agenda("agenda") AND fn::essai_open("VEVENT") == fn::essai_agenda("agenda");
 };
 
--- test: personne partie : ses réglages s'effacent avec ses agendas
+-- test: personne partie, sans agenda : ses réglages datés, rendus si elle revient, effacés après le délai
 {
+    CREATE calendar_inbox:jean CONTENT { tenant: auth_organization:alpha, identity: auth_identity:jean };
+    LET $step = |$after: any| fn::calendar_purge({ step: "settings", limit: 1, after: $after }).data;
+    LET $quiet = fn::calendar_purge({ step: "settings" }).data;
+    LET $member = (SELECT * FROM ONLY auth_member_of WHERE in = auth_identity:marie LIMIT 1);
+    DELETE $member.id;
+    DELETE calendar_collection WHERE owner = auth_identity:marie;
+    LET $first = $step(NONE);
+    LET $noted = $step(<string> $first.after);
+    LET $dated = (SELECT VALUE departed_at FROM ONLY calendar_inbox:marie);
+    LET $again = fn::calendar_purge({ step: "settings" }).data;
+    RELATE auth_identity:marie->auth_member_of->auth_organization:alpha;
+    LET $back = fn::calendar_purge({ step: "settings" }).data;
+    LET $free = (SELECT VALUE departed_at FROM ONLY calendar_inbox:marie);
     DELETE auth_member_of WHERE in = auth_identity:marie;
-    fn::calendar_purge({ step: "departed" });
-    LET $kept = record::exists(calendar_inbox:marie);
-    UPDATE calendar_collection SET departed_at = time::now() - 40d WHERE owner = auth_identity:marie;
-    fn::calendar_purge({ step: "departed" });
-    RETURN $kept AND !record::exists(calendar_inbox:marie);
+    fn::calendar_purge({ step: "settings" });
+    UPDATE calendar_inbox:marie SET departed_at = time::now() - 40d;
+    LET $gone = fn::calendar_purge({ step: "settings" }).data;
+    RETURN $quiet.done == 0 AND $first.more AND $first.done == 0 AND $noted.done == 1 AND $dated IS NOT NONE AND $again.done == 0
+        AND $back.done == 1 AND $free IS NONE AND $gone.done == 1 AND !record::exists(calendar_inbox:marie) AND record::exists(calendar_inbox:jean)
+        AND fn::calendar_purge({ step: "settings", after: "calendar_collection:x" }).error.code == "CALENDAR_INVALID_PARAMETERS";
 };

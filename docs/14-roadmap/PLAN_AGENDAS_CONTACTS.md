@@ -77,8 +77,8 @@ Ce sont des estimations. Chaque sous-lot est une demande de fusion qui compile e
 | **18a** (réalisé) | moteur iTIP pur : différence de deux versions, messages, application d'un message | 16c | L |
 | **18b** (18b1 réalisé : boîtes, invitations internes ; 18b2 réalisé : disponibilités ; 18b3 réalisé : `Schedule-Tag`, heures de travail, agenda par défaut) | boîtes d'arrivée et de départ, invitations internes, `Schedule-Tag`, disponibilités par `POST` (niveau `freebusy` compris), heures de travail (`VAVAILABILITY` : la RFC 7953 les range sur la boîte d'arrivée, qui naît ici) | 17c, 18a | L |
 | **18c** (réalisé) | invitations envoyées par courrier (iMIP) | 18b, lot 6 | M |
-| **18d** | invitations et réponses reçues par courrier | 18c, lot 5 | M |
-| **18e** | conformité RFC 6638, contre-propositions, logiciels réels simulés | 18d | M |
+| **18d** (réalisé) | invitations et réponses reçues par courrier | 18c, lot 5 | M |
+| **18e** (réalisé) | conformité RFC 6638, contre-propositions, logiciels réels simulés | 18d | M |
 
 Après 16e, le service d'agendas est complet pour une personne seule ; après 19c, contacts compris ;
 après 17c, pour une équipe. On peut s'arrêter à chacun de ces points.
@@ -551,6 +551,7 @@ code : des classes, que chaque appelant traduit.
   Sinon rien ne change et le message reste dans la boîte.
 * **Une invitation reçue d'un inconnu n'est pas ajoutée seule à l'agenda** (AG20) : c'est la voie
   du courrier indésirable d'agenda. Un correspondant connu l'est, en « provisoire ».
+* **Contre-proposition** (18e) : montrée à l'organisateur dans sa boîte d'arrivée, jamais appliquée seule.
 * `SCHEDULE-AGENT=CLIENT` respecté : Outlook envoie alors lui-même et le serveur se tait.
 * Une même invitation traitée deux fois ne change rien (livraison au moins une fois).
 * La lecture d'un message se fait dans un handler de `mail.message.received`, qui regarde d'abord

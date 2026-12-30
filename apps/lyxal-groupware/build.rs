@@ -10,7 +10,8 @@ use std::path::PathBuf;
 /// planificateur qui exécute sa maintenance (`lyxal_scheduler`), ajoutés au lot 4 (écart E5,
 /// décision M13), `lyxal_infra` (fichiers SurrealQL seulement : contrat public de la publication
 /// DNS appelé par le courrier, décision I13 ; son code et ses tâches restent dans `lyxal-server`),
-/// `lyxal_i18n` (langue et textes des invitations envoyées par courrier), puis `lyxal_mail`, `lyxal_calendar` et `lyxal_contacts`.
+/// `lyxal_i18n` (langue et textes des invitations envoyées par courrier), puis `lyxal_mail`,
+/// `lyxal_contacts` et `lyxal_calendar`, qui lit les deux.
 const MODULES: &[(&str, Option<&str>)] = &[
     ("lyxal_core", None),
     ("lyxal_error", None),
@@ -22,8 +23,8 @@ const MODULES: &[(&str, Option<&str>)] = &[
     ("lyxal_scheduler", None),
     ("lyxal_infra", None),
     ("lyxal_mail", None),
-    ("lyxal_calendar", None),
     ("lyxal_contacts", None),
+    ("lyxal_calendar", None),
 ];
 
 fn main() {

@@ -4,8 +4,9 @@
 //! modifie d'autre reste chez lui.
 
 use super::{
+    answers::{IGNORED, STATUS},
     render::{self, Draft},
-    view::{dated, Instance, Origin, View, DECLINED, NEEDS_ACTION},
+    view::{self, dated, Instance, Origin, View, DECLINED, NEEDS_ACTION},
     Changes, ItipError, Message, Method, Scheduling,
 };
 use crate::{
@@ -32,11 +33,14 @@ impl Scheduling<'_> {
             let mut edits = Vec::new();
             for part in new.parts.values() {
                 for entry in part.component.entries_named(&Property::Organizer) {
-                    if let (Some(_), Some(line)) =
-                        (entry.param("SCHEDULE-FORCE-SEND"), entry.line())
+                    if let (Some(understood), Some(line)) =
+                        (view::forced(entry, Method::Reply), entry.line())
                     {
-                        forced = true;
+                        forced |= understood;
                         edits.push(Edit::remove_param(line, "SCHEDULE-FORCE-SEND"));
+                        if !understood {
+                            edits.push(Edit::set_param(line, Param::new(STATUS, IGNORED)));
+                        }
                     }
                 }
             }
@@ -183,6 +187,9 @@ impl Scheduling<'_> {
                 }
             }
             draft.entry(calendar, &me)?;
+            for comment in comments(views, *instance) {
+                draft.entry(calendar, comment)?;
+            }
             draft.boundary("END", kind)?;
             sender = Some(guest.address.clone());
         }
@@ -192,6 +199,22 @@ impl Scheduling<'_> {
         let text = draft.finish(calendar, Some(Method::Reply), &[calendar])?;
         Ok(Some((sender, text)))
     }
+}
+
+/// Commentaires que l'invité vient d'écrire : l'organisateur les lit avec sa réponse.
+fn comments<'v>(views: &'v [Option<&'v View<'_>>], instance: Instance) -> Vec<&'v Entry> {
+    let [Some(new), Some(old)] = views else {
+        return Vec::new();
+    };
+    let written = |view: &'v View<'_>| {
+        let part = view.parts.get(&instance).or(view.parts.get(&None));
+        let entries = part.map(|part| part.component.entries());
+        let entries = entries.unwrap_or_default().iter();
+        entries.filter(|entry| *entry.name() == Property::Comment)
+    };
+    let known: Vec<_> = written(old).filter_map(Entry::text).collect();
+    let fresh = written(new).filter(|entry| entry.text().is_some_and(|one| !known.contains(&one)));
+    fresh.collect()
 }
 
 /// Date d'une occurrence que la copie ne décrit pas : celle qui la retire ou la décrivait.

@@ -230,6 +230,12 @@ pub(crate) fn structure(part: &BodyPart) -> Value {
     Value::Object(object)
 }
 
+/// Corps d'une partie, sans son encodage de transfert (`transfer_encoding` de la structure
+/// rangée) ; `None` : encodage inconnu.
+pub fn decode_transfer(encoding: Option<&str>, body: &[u8]) -> Option<Vec<u8>> {
+    crate::imap::structure::TransferEncoding::named(encoding).map(|encoding| encoding.decode(body))
+}
+
 /// Clés de tri d'un message lu (calculées par `lyxal_mail_proto`, bornées à 64 octets).
 fn sort_keys(parsed: &ParsedMessage) -> SortKeyFields {
     let keys = &parsed.sort;

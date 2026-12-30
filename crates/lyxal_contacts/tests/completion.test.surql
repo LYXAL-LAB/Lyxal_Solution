@@ -145,3 +145,17 @@ fn::auth_organization_directory({ organization: "auth_organization:alpha", searc
     RETURN fn::contacts_book_search($book, ["elo", "mar"], 5).display_name == ["Élodie Martin"] AND fn::contacts_book_search($book, ["elo"], 0) == []
         AND $big.more AND $big.members.display_name == ["Élodie Martin"];
 };
+
+-- test: adresse connue : égalité exacte sans casse, carnets de la personne seuls, pas l'annuaire
+{
+    LET $known = |$who: string, $address: string| fn::contacts_known({ person: { identity: string::concat("auth_identity:", $who), tenant: "auth_organization:alpha" }, address: $address }).data.known;
+    LET $jean = { identity: auth_identity:jean, tenant: auth_organization:alpha };
+    RETURN $known("jean", "E.Martin@Chantier.test") AND $known("jean", "paul@exemple.test") AND !$known("jean", "martin@chantier.test") AND !$known("jean", "e.martin@chantier.tes")
+        AND !$known("marie", "e.martin@chantier.test") AND !$known("jean", "marie.leroy@lyxal.test") AND !$known("jean", "a@b")
+        AND array::len(fn::contacts_visible_books($jean)) >= 2
+        AND fn::contacts_book_words(contacts_book:abc, ["elo", "mar"]) == "abc elo mar";
+};
+
+-- test: adresse connue d'une personne, sans être l'hôte
+-- en tant que: marie
+fn::contacts_known({ person: { identity: "auth_identity:jean", tenant: "auth_organization:alpha" }, address: "paul@exemple.test" }).error.code == "CONTACTS_PERMISSION_DENIED";

@@ -3,9 +3,8 @@
 **État : modèle de données et règles (sous-lot 16a), magasin WebDAV et maintenance (16b), recherches et
 création CalDAV (16c), requêtes des logiciels rejouées (16d), export, restauration et conformité (16e), servis par `lyxal-groupware`, qui annonce
 `calendar-access`.** Aucun logiciel d'agenda réel n'a encore été essayé ; partage et temps occupé servis (17) ; invitations entre collègues (18b1), disponibilités (18b2), `Schedule-Tag`, heures de travail et agenda par
-défaut (18b3), invitations envoyées par courrier (18c) servis ; suite : invitations et réponses reçues par
-courrier (18d)
-([`ROADMAP.md`](ROADMAP.md)).
+défaut (18b3), invitations envoyées (18c) et reçues (18d) par courrier, contre-propositions (18e) servies ; suite : JMAP
+(lot 20) ([`ROADMAP.md`](ROADMAP.md)).
 
 Le programme courrier, agendas et contacts (architecture, 23 lots, décisions F1 à F5 et P1 à P15
 du CTO) est décrit par `implementation_plan.md` à la racine du dépôt.
@@ -38,7 +37,7 @@ deux restent séparés. La couche de protocole (XML DAV, iCalendar) est dans
 | `calendar_object` | événement, tâche ou note : nom, UID, sorte, numéro, taille, bornes de temps |
 | `calendar_body` | texte iCalendar chiffré par `lyxal_crypto` et sa clé scellée ; la base ne lit ni titre ni lieu |
 | `calendar_tombstone` | objets supprimés, pour la synchronisation |
-| `calendar_message` | invitation, réponse ou annulation : destinataire (aucun pour un courrier, dont l'adresse est dans le texte chiffré), sorte, texte chiffré, état de la remise |
+| `calendar_message` | invitation, réponse ou annulation : destinataire (aucun pour un courrier à envoyer, dont l'adresse est dans le texte chiffré), reçu par courrier ou non, sorte, texte chiffré, état de la remise |
 | `calendar_inbox` | réglages de la boîte d'arrivée d'une personne : agenda par défaut, heures de travail chiffrées |
 | `calendar_message_day` | messages envoyés par une personne en un jour |
 | `calendar_settings` | limites de l'installation et des organisations, disponibilités ouvertes ou non |
@@ -109,9 +108,15 @@ l'organisation ; le meilleur niveau reçu l'emporte.
   partent toujours.
 - Une session de personne ne peut pas ranger de message : seul l'hôte le fait, au nom de la personne,
   droit jugé dans la transaction.
-- Déplacer un objet ou supprimer un agenda entier ne prévient personne.
+- Déplacer un objet ne prévient personne. Supprimer un agenda à soi annule ou refuse d'abord, une à une, ses
+  réunions à venir ou en cours ; celles qui sont passées partent sans message. Si la limite du jour est atteinte
+  en route, `507` : l'agenda reste, les réunions déjà traitées sont parties.
+- L'organisateur ne répond pas pour un invité nouveau : sa réponse est remise à `NEEDS-ACTION`. `SEQUENCE` ne
+  recule jamais, même si un logiciel qui n'a pas relu renvoie l'ancienne.
+- `SCHEDULE-AGENT` : confier un invité au logiciel annule ce que le serveur lui avait remis ; le rendre au
+  serveur l'invite.
 - Bornes : 200 messages par changement, 1 000 par personne et par jour UTC (`507`), effacés compris.
-- Boîte de départ : vide ; elle répond aux questions de disponibilités (`POST`, RFC 6638 §5), 200
+- Boîte de départ : vide ; elle prend les contre-propositions (ci-dessous) et répond aux questions de disponibilités (`POST`, RFC 6638 §5), 200
   personnes et 366 jours au plus. Chaque collègue répond pour tous ses agendas d'événements, sauf ceux
   qu'il a mis hors de ses disponibilités ; ses propres réponses comptent (refusé : libre ; sans réponse
   ou peut-être : `BUSY-TENTATIVE`). Des périodes seulement, jamais un titre. Un agenda qui n'a pas pu
@@ -119,6 +124,22 @@ l'organisation ; le meilleur niveau reçu l'emporte.
   interroger rendent la même réponse (`3.7`).
 - `freebusy_open` de `calendar_settings` (oui sans réglage, par installation ou par organisation) : les
   collègues voient quand chacun est occupé. Fermé, il faut un partage, au niveau `freebusy` au moins.
+
+### Contre-propositions (`COUNTER`, `DECLINECOUNTER`)
+
+- **Reçue** d'un collègue ou par courrier, d'un invité de la réunion seulement : elle entre dans la boîte
+  d'arrivée de l'organisateur et ne change rien d'autre, ni la date ni la réponse de l'invité. La suivante du
+  même invité pour la même occurrence la remplace. Arrivée après un changement de dates, elle est écartée.
+- **Acceptée** : l'organisateur change sa réunion, tous en sont prévenus. Nouvelle date, annulation ou
+  suppression retirent les propositions de cette réunion.
+- **Refusée** : `POST` d'un `METHOD:DECLINECOUNTER` sur la boîte de départ ; l'invité le reçoit, la proposition est
+  retirée. L'effacer de la boîte d'arrivée la retire sans prévenir.
+- **Envoyée** : `POST` d'un `METHOD:COUNTER`, sauf si l'organisateur l'interdit
+  (`X-MICROSOFT-DISALLOW-COUNTER:TRUE`). De la demande, on ne prend que l'`UID`, l'occurrence, les dates, le lieu,
+  le commentaire et la réponse ; le reste vient de la copie rangée.
+- Ce `POST` est une **extension Lyxal** pour nos interfaces : la RFC 6638 n'y prévoit que les disponibilités.
+  Outlook et Thunderbird passent par le courrier. `400` demande invalide ou interdite, `403` au nom d'un autre,
+  `404` réunion inconnue, `507` limite du jour.
 
 ### Par courrier (iMIP, RFC 6047)
 
@@ -128,9 +149,11 @@ l'organisation ; le meilleur niveau reçu l'emporte.
   dépose par `MailIngest::queue_submission`, au nom de l'organisateur ou de l'invité qui répond.
   `lyxal_mail` contrôle son compte, son droit `mail.send` et son adresse, et compte l'envoi dans ses
   limites. Repris après un arrêt, le message retrouve l'envoi déjà en file.
-- **Forme** : un courrier par destinataire, `multipart/alternative` (texte simple, puis `text/calendar;
-  method=…`), et la pièce `invite.ics` sauf pour une réponse. Titre, lieu et noms sont encodés
-  (RFC 2047) : aucun texte ne peut ajouter un en-tête. `Auto-Submitted: auto-generated`.
+- **Forme** : un courrier par destinataire, `multipart/alternative` (texte, page HTML de même contenu, puis
+  `text/calendar; method=…`) ; pour une invitation ou une annulation, la pièce `invite.ics` à côté. Textes en
+  `quoted-printable` ; objet et noms en clair s'ils sont en ASCII ordinaire, encodés sinon (RFC 2047) : aucun
+  texte ne peut ajouter un en-tête. `Auto-Submitted: auto-generated`. Notre anti-spam leur donne un score
+  négatif (`our_mails_are_not_junk`).
 - **Langue** : celle de l'auteur, sinon de l'organisation, sinon de l'installation (français, anglais ;
   clés `calendar.mail.*` de `lyxal_i18n`, que l'organisation peut remplacer). Dates dans le fuseau de
   l'événement, dix au plus.
@@ -146,6 +169,30 @@ l'organisation ; le meilleur niveau reçu l'emporte.
 
   Jamais `1.2` : un serveur accepte un message sans dire que l'invité l'a reçu.
 - Une nouvelle invitation au même invité remplace la précédente, échec compris.
+- Un échec qui ne peut pas être noté dans l'événement est repris plus tard, après les autres.
+
+### Reçues par courrier
+
+Le handler `calendar.mail_received` lit `mail.message.received` après la remise, qui n'attend rien. Il ne lit
+que la partie `text/calendar`, et la range chiffrée dans la même file que les messages des collègues.
+
+- **Agit** : un message dont l'unique adresse `From` a passé DMARC, ni indésirable, ni retenu en quarantaine
+  (même libéré ensuite).
+  - `REPLY` : de l'invité, à l'organisateur, pour une réunion de ses agendas ;
+  - `COUNTER` : de même ; `DECLINECOUNTER` : de l'organisateur ; montrés, sans effet sur la réunion ;
+  - `REQUEST`, `CANCEL` : de l'organisateur. Une réunion nouvelle n'entre que s'il est **connu** : son
+    adresse est dans un carnet que la personne voit, ou c'est un collègue ;
+  - `SEQUENCE` et `DTSTAMP` plus anciens que ceux de l'agenda : sans effet.
+- **Réponse de la personne** : jamais celle que le courrier lui prête. Une réunion nouvelle est `NEEDS-ACTION`,
+  créneau provisoire (`BUSY-TENTATIVE`) ; une mise à jour garde sa réponse, ou la redemande si les dates
+  changent.
+- **N'agit pas** : le message reste dans la boîte aux lettres, rien n'est répondu, la raison est au journal
+  avec l'identifiant du message seulement. `ADD`, `REFRESH` et `PUBLISH` sont ignorées.
+- Une autre organisation de l'installation est contrôlée de même : son domaine doit signer (DKIM) et publier
+  DMARC.
+- **Bornes** : une seule partie à lire, 1 Mio, 200 participants, 1 000 messages par personne et par jour UTC.
+- **Limites** : un message déplacé avant sa lecture n'agit pas ; ni une invitation dont le `From` n'est pas
+  l'organisateur (service qui invite pour un autre).
 
 ### `Schedule-Tag`
 
@@ -181,6 +228,8 @@ l'organisation ; le meilleur niveau reçu l'emporte.
 | `fn::calendar_schedule_context`, `_people` | adresses et fuseau du propriétaire ; collègues parmi des adresses |
 | `fn::calendar_message_claim`, `_fail`, `fn::calendar_schedule_open`, `_apply` | remise des messages (worker) |
 | `fn::calendar_message_sent`, `_outcome` | courrier déposé ; son échec, rapporté par `lyxal_mail` (worker) |
+| `fn::calendar_mail_receive` | message d'agenda reçu par courrier, mis dans la file (session système) |
+| `fn::calendar_proposal_open`, `_send` | contre-proposition ou refus : réunion visée, mise en file (session système) |
 | `fn::calendar_status_open`, `_apply` | événements où noter un échec ; son écriture (worker) |
 | `fn::calendar_inbox_list`, `_get`, `_delete` | boîte d'arrivée |
 | `fn::calendar_changes` | changements depuis un numéro |
@@ -219,10 +268,11 @@ fermeture par ligne coûte cinq fois plus.
 | `CalendarStore` | appels typés des fonctions `fn::calendar_*` |
 | `CalendarDav` | magasin du moteur de `lyxal_dav` pour une personne |
 | `sealed_texts` | chiffrement des textes par `lyxal_secrets::SealedTexts` |
-| `CalendarMaintenance` | suppressions, agendas des personnes parties, textes rescellés après une rotation puis ancienne clé libérée |
+| `CalendarMaintenance` | suppressions, agendas et réglages des personnes parties, textes rescellés après une rotation puis ancienne clé libérée |
 | `CalendarScheduleWorker`, `ScheduleSignal` | remise des invitations ; son réveil |
 | `InvitationMail` | compose un courrier et le dépose dans la file de `lyxal_mail` |
 | `MailOutcomeConsumer`, `MAIL_SUBSCRIPTIONS` | échecs d'envoi, par `lyxal_event` |
+| `ReceivedMailConsumer`, `MAIL_RECEIVED_SUBSCRIPTION` | invitations et réponses reçues par courrier, par `lyxal_event` |
 | `CalendarModule` | module pour `lyxal_runtime` |
 
 * **Deux sessions.** Chaque opération passe d'abord par la session de la personne, où la base juge son
@@ -282,7 +332,7 @@ l'hôte complet. Relevé du 28 décembre 2026, avec 1 500 objets : 113 fonctions
 
 | Fonction | Raison |
 | :--- | :--- |
-| disponibilités d'un collègue, heures de travail | réalisées aux 18b2 et 18b3, relevé à refaire au 18e |
+| disponibilités d'un collègue, heures de travail | réalisées depuis (18b2, 18b3), relevé à refaire au lot 21 |
 | recherche de personnes | personne n'est trouvé avant l'annuaire du lot 17 |
 | couleur donnée par son nom (`blue`) | refusée : seuls `#RRGGBB` et `#RRGGBBAA` sont gardés |
 | agenda créé en y accédant | jamais : `MKCALENDAR` |
@@ -292,7 +342,56 @@ l'hôte complet. Relevé du 28 décembre 2026, avec 1 500 objets : 113 fonctions
 
 L'outil dépasse la limite d'un compte (600 requêtes par minute) : le serveur d'essai la relève.
 **Non passé** : la suite de requêtes de CalDAVTester, écrite pour Python 2 et pour les comptes du
-serveur d'Apple (lot 21). Ses fichiers sont lus par les essais de `lyxal_dav`.
+serveur d'Apple (lot 21). Ses fichiers sont lus par les essais de `lyxal_dav` ; ses cas de planification sont
+transposés à travers l'hôte (`apps/lyxal-groupware/tests/it/scheduling.rs`).
+
+### Revue des RFC 6638, 5546 et 6047
+
+Essais : (d) `crates/lyxal_dav/tests`, (c) `tests/it` de ce crate, (h) `apps/lyxal-groupware/tests/it`. **Corrigée** :
+par le 18e.
+
+| Exigence (RFC 6638) | État | Essai |
+| :--- | :--- | :--- |
+| §2.1 à 2.4 boîtes, adresses et propriétés de la personne | tenue | `software_finds_the_boxes` (c) |
+| §3.1 organisateur ou invité reconnu par ses adresses | tenue | `only_a_meeting_of_the_owner_concerns_them` (d) |
+| §3.2.1 nul ne répond pour un invité | **corrigée** à l'invitation ; ensuite l'organisateur peut noter une réponse reçue autrement (SHOULD) | `an_answer_written_for_a_new_guest_is_forgotten` (d), `the_server_asks_and_the_guest_answers` (h) |
+| §3.2.1.1 à 3.2.1.3 créer, changer, supprimer ; tables de `SCHEDULE-AGENT` | tenue ; **corrigée** : passages entre `SERVER`, `CLIENT` et `NONE` | `the_organizer_may_take_over_or_let_go` (d), `a_guest_may_leave_and_software_may_write_itself` (h) |
+| §3.2.2.1 refuser ce qu'un invité n'a pas à changer | non prise : gardé chez lui sans prévenir personne, écrasé à la mise à jour suivante ; un refus bloquerait des logiciels qui réécrivent tout | — |
+| §3.2.2.2 à 3.2.2.4 réponse, date retirée, copie supprimée, `Schedule-Reply` | tenue | `an_answer_goes_to_the_organizer`, `a_date_removed_by_a_guest_is_declined` (d) |
+| §3.2.3.2 supprimer un agenda, c'est supprimer chaque réunion | **corrigée**, sauf réunions passées : personne n'attend leur annulation | `what_is_cancelled_is_cancelled_for_the_guest` (h) |
+| §3.2.3.1, 3.2.3.3, 3.2.3.4 `PUT`, `COPY`, `MOVE` | tenue | `a_meeting_has_one_place_and_one_organizer` (c) |
+| §3.2.4 conditions de refus | tenue, sauf `allowed-attendee-scheduling-object-change` (ci-dessus) | `a_meeting_has_one_place_and_one_organizer` (c) |
+| §3.2.6 un invité ne voit que ses occurrences | tenue | `a_guest_only_gets_the_dates_he_is_invited_to` (d) |
+| §3.2.8 dates changées : réponse redemandée | tenue ; **corrigée** : `SEQUENCE` ne recule plus | `a_new_time_asks_everyone_again`, `a_sequence_never_goes_back` (d) |
+| §3.2.9, 7.3 `SCHEDULE-STATUS` | tenue ; **corrigée** : noté aussi à la réponse d'un invité | `an_answer_says_how_it_was_received` (d) |
+| §3.2.10, 8.2, 8.3 `Schedule-Tag` | tenue | `schedule_tag.rs` (d), `planning.rs` (c) |
+| §4.1 invitation remise à l'agenda et à la boîte | tenue | `a_meeting_lives_in_both_calendars` (c) |
+| §4.2 réponse appliquée | tenue | `an_answer_changes_only_its_line` (d) |
+| §4.2 prévenir les autres invités de chaque réponse (SHOULD) | non prise : 200 invités feraient 40 000 messages ; ils la voient à la mise à jour suivante | — |
+| §4.3 refuser la suppression de l'agenda par défaut | non prise : le suivant prend la place ; le refus bloquerait qui range ses agendas | `invitations_arrive_in_the_chosen_calendar` (c) |
+| §5 disponibilités par `POST` | tenue | `busy_people.rs` (d) |
+| §6 privilèges ; §11 sécurité | tenue | `software_finds_the_boxes` (c), `sharing.rs` (c) |
+| §7.1 agent inconnu traité comme `NONE` ; §7.2 `SCHEDULE-FORCE-SEND` | tenue ; **corrigée** : valeur inconnue ignorée et notée `2.3` | `a_forced_message_it_does_not_know_is_ignored_and_said` (d) |
+| §9.1 `schedule-calendar-transp` | tenue | `each_person_answers_for_all_their_calendars` (d) |
+
+| RFC 5546, 6047, 7953 | État | Essai |
+| :--- | :--- | :--- |
+| `REQUEST`, `CANCEL`, `REPLY` ; ordre par `SEQUENCE` puis `DTSTAMP` | tenue ; **corrigée** : réunion annulée puis recréée avec une `SEQUENCE` plus basse acceptée si elle est plus récente | `a_cancellation_marks_the_copy` (d) |
+| `REPLY` sans `ORGANIZER`, contraire à la norme mais forme d'Outlook | **corrigée** : acceptée (ces réponses étaient toutes perdues) | `imip_software.rs` (h) |
+| `COMMENT` de l'invité dans sa réponse | **corrigée** | `a_comment_goes_with_the_answer` (d) |
+| `COUNTER`, `DECLINECOUNTER` | faite au 18e | `proposals.rs` (c, h) |
+| `ADD`, `REFRESH`, `PUBLISH` ; réponse d'un délégué ou d'un non-invité | non prises : aucun logiciel étudié n'en a besoin ; une invitation transférée ne donne pas une place | `a_message_from_someone_else_is_refused` (d) |
+| RFC 6047 : `method` et `charset`, une partie par courrier, expéditeur vérifié | tenue ; DMARC remplace S/MIME, qu'aucun logiciel étudié n'envoie | `imip.rs`, `imip_received.rs` (h) |
+| RFC 7953 §7.2.4 un seul `VAVAILABILITY` | jusqu'à 64 : sans cela les priorités n'ont pas d'objet ; ceux rangés dans les agendas ne sont pas lus | `availability.rs` (d) |
+
+### Logiciels simulés
+
+`apps/lyxal-groupware/tests/it/imip_software.rs` échange, dans les deux sens, des courriers à la forme
+d'Exchange et d'Outlook, de Gmail, de Thunderbird et d'Apple, prise dans des sources publiques citées en tête
+du fichier. **Non établi**, faute de source : les parties MIME d'un courrier d'Apple, la forme des réponses et
+contre-propositions de Google, ce que fait Calendrier d'Apple d'une contre-proposition. Outlook reçoit un
+`DECLINECOUNTER` comme une simple publication ([MS-OXCICAL]) : l'invité lit le refus dans le courrier. À voir en
+vrai au lot 22.
 
 ## Licence
 
@@ -323,7 +422,8 @@ le lot 18 exige le courrier (lots 5 et 6). Les lots 16 et 17 ne dépendent pas d
 | Vers | Usage |
 | :--- | :--- |
 | `lyxal_dav` | XML DAV, iCalendar, récurrences bornées, fuseaux |
-| `lyxal_mail` | Invitations par courrier : envoi par son contrat public de dépôt ; réception, plus tard, en s'abonnant à `mail.message.received` |
+| `lyxal_mail` | Invitations par courrier : envoi par son contrat public de dépôt ; réception par l'événement `mail.message.received`, puis `MailStore` et `MailContent` |
+| `lyxal_contacts` | Correspondants connus : `fn::contacts_known` (manifeste seulement, sans crate Rust) |
 | `lyxal_i18n` | Textes et dates des courriers |
 | `lyxal_core`, `lyxal_error`, `lyxal_surreal` | Entrées validées par le Core (§5.7.8), erreurs `CALENDAR_*`, wrappers `store.call_fn` |
 | `lyxal_crypto` | Chiffrement au repos (niveau A), empreintes |

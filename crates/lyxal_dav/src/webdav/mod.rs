@@ -42,8 +42,8 @@ pub use engine::{
     BusyCalendar, BusyPage, BusyPerson, Collection, Content, ContentRead, DavBody, DavCall,
     DavContext, DavEngine, DavFailure, DavKind, DavListing, DavMemory, DavMethod, DavProperty,
     DavReply, DavResource, DavStore, ExpectedState, MemberPage, NewCollection, Object, Privilege,
-    PropertyRefusal, PropertyValue, Relocation, RelocationMode, ResourceState, Rights, Stored,
-    SyncChange, SyncPage, WriteRefusal, METHODS,
+    PropertyRefusal, PropertyValue, Proposed, Relocation, RelocationMode, ResourceState, Rights,
+    Stored, SyncChange, SyncPage, WriteRefusal, METHODS,
 };
 pub use error::{DavHeader, DavLimit, DavRequestError};
 pub use etag::{ETag, ETagCondition, ETagOutcome};

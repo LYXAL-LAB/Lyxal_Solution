@@ -72,3 +72,32 @@ async fn texts_survive_a_rotation_and_free_the_old_key() {
         (before.body.as_str(), before.header("etag"))
     );
 }
+
+/// Réglages d'une personne partie sans agenda, page après page.
+#[tokio::test]
+async fn settings_of_people_gone_are_erased() {
+    let bench = bench().await;
+    bench.person("jean").await;
+    bench
+        .run(
+            "CREATE calendar_inbox:jean CONTENT { tenant: auth_organization:alpha, identity: auth_identity:jean };
+             DELETE auth_member_of WHERE in = auth_identity:jean;",
+        )
+        .await;
+    let stop = CancellationToken::new();
+    let changed = MaintenanceReport {
+        settings: 1,
+        ..MaintenanceReport::default()
+    };
+    // Datés, puis effacés après le délai
+    assert_eq!(bench.maintenance.run(&stop).await.unwrap(), changed);
+    let quiet = bench.maintenance.run(&stop).await.unwrap();
+    assert_eq!(quiet, MaintenanceReport::default());
+    bench
+        .run("UPDATE calendar_inbox SET departed_at = time::now() - 40d;")
+        .await;
+    assert_eq!(bench.maintenance.run(&stop).await.unwrap(), changed);
+    let left: Vec<surrealdb::types::RecordId> =
+        bench.values("SELECT VALUE id FROM calendar_inbox;").await;
+    assert!(left.is_empty());
+}

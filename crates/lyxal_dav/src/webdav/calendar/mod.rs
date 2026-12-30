@@ -18,4 +18,4 @@ pub(super) use busy::{BusyAnswer, BusyError, BusyTimes};
 pub(super) use data::Rendered;
 pub(super) use query::closed_period;
 pub use query::{CalendarData, CalendarFilter, CalendarQuery, CalendarScope, TimeRange};
-pub(super) use question::BusyQuestion;
+pub(super) use question::{BusyQuestion, Posted};

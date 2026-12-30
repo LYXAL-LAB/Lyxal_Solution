@@ -90,6 +90,26 @@ IF !record::exists(i18n_translation:["calendar.mail.subject_answered", "en", "in
     CREATE i18n_translation:["calendar.mail.subject_answered", "en", "installation"] CONTENT { key: i18n_key:⟨calendar.mail.subject_answered⟩, locale: i18n_locale:⟨en⟩, text: "Reply: {title}", syntax: "icu_mf1", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Réponse : {title}"), created_at: time::now(), updated_at: time::now() }
 ) END;
 
+IF !record::exists(i18n_key:⟨calendar.mail.subject_countered⟩) THEN (
+    CREATE i18n_key:⟨calendar.mail.subject_countered⟩ CONTENT { namespace: i18n_namespace:calendar, name: "mail.subject_countered", full_key: "calendar.mail.subject_countered", description: "Objet d'une contre-proposition", params: [{ name: "title", type: "string" }], created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["calendar.mail.subject_countered", "fr", "installation"]) THEN (
+    CREATE i18n_translation:["calendar.mail.subject_countered", "fr", "installation"] CONTENT { key: i18n_key:⟨calendar.mail.subject_countered⟩, locale: i18n_locale:⟨fr⟩, text: "Autre date proposée : {title}", syntax: "icu_mf1", scope_key: "installation", is_source: true, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Autre date proposée : {title}"), created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["calendar.mail.subject_countered", "en", "installation"]) THEN (
+    CREATE i18n_translation:["calendar.mail.subject_countered", "en", "installation"] CONTENT { key: i18n_key:⟨calendar.mail.subject_countered⟩, locale: i18n_locale:⟨en⟩, text: "New time proposed: {title}", syntax: "icu_mf1", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Autre date proposée : {title}"), created_at: time::now(), updated_at: time::now() }
+) END;
+
+IF !record::exists(i18n_key:⟨calendar.mail.subject_kept⟩) THEN (
+    CREATE i18n_key:⟨calendar.mail.subject_kept⟩ CONTENT { namespace: i18n_namespace:calendar, name: "mail.subject_kept", full_key: "calendar.mail.subject_kept", description: "Objet du refus d'une contre-proposition", params: [{ name: "title", type: "string" }], created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["calendar.mail.subject_kept", "fr", "installation"]) THEN (
+    CREATE i18n_translation:["calendar.mail.subject_kept", "fr", "installation"] CONTENT { key: i18n_key:⟨calendar.mail.subject_kept⟩, locale: i18n_locale:⟨fr⟩, text: "Date maintenue : {title}", syntax: "icu_mf1", scope_key: "installation", is_source: true, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Date maintenue : {title}"), created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["calendar.mail.subject_kept", "en", "installation"]) THEN (
+    CREATE i18n_translation:["calendar.mail.subject_kept", "en", "installation"] CONTENT { key: i18n_key:⟨calendar.mail.subject_kept⟩, locale: i18n_locale:⟨en⟩, text: "Time kept: {title}", syntax: "icu_mf1", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Date maintenue : {title}"), created_at: time::now(), updated_at: time::now() }
+) END;
+
 IF !record::exists(i18n_key:⟨calendar.mail.intro_invitation⟩) THEN (
     CREATE i18n_key:⟨calendar.mail.intro_invitation⟩ CONTENT { namespace: i18n_namespace:calendar, name: "mail.intro_invitation", full_key: "calendar.mail.intro_invitation", description: "Première invitation", params: [{ name: "person", type: "string" }], created_at: time::now(), updated_at: time::now() }
 ) END;
@@ -168,6 +188,26 @@ IF !record::exists(i18n_translation:["calendar.mail.intro_answered", "fr", "inst
 ) END;
 IF !record::exists(i18n_translation:["calendar.mail.intro_answered", "en", "installation"]) THEN (
     CREATE i18n_translation:["calendar.mail.intro_answered", "en", "installation"] CONTENT { key: i18n_key:⟨calendar.mail.intro_answered⟩, locale: i18n_locale:⟨en⟩, text: "{person} has replied to your invitation. See the calendar part for details.", syntax: "icu_mf1", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("{person} a répondu à votre invitation. Le détail est dans la pièce d'agenda."), created_at: time::now(), updated_at: time::now() }
+) END;
+
+IF !record::exists(i18n_key:⟨calendar.mail.intro_countered⟩) THEN (
+    CREATE i18n_key:⟨calendar.mail.intro_countered⟩ CONTENT { namespace: i18n_namespace:calendar, name: "mail.intro_countered", full_key: "calendar.mail.intro_countered", description: "Contre-proposition d'un invité", params: [{ name: "person", type: "string" }], created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["calendar.mail.intro_countered", "fr", "installation"]) THEN (
+    CREATE i18n_translation:["calendar.mail.intro_countered", "fr", "installation"] CONTENT { key: i18n_key:⟨calendar.mail.intro_countered⟩, locale: i18n_locale:⟨fr⟩, text: "{person} propose une autre date.", syntax: "icu_mf1", scope_key: "installation", is_source: true, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("{person} propose une autre date."), created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["calendar.mail.intro_countered", "en", "installation"]) THEN (
+    CREATE i18n_translation:["calendar.mail.intro_countered", "en", "installation"] CONTENT { key: i18n_key:⟨calendar.mail.intro_countered⟩, locale: i18n_locale:⟨en⟩, text: "{person} has proposed another time.", syntax: "icu_mf1", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("{person} propose une autre date."), created_at: time::now(), updated_at: time::now() }
+) END;
+
+IF !record::exists(i18n_key:⟨calendar.mail.intro_kept⟩) THEN (
+    CREATE i18n_key:⟨calendar.mail.intro_kept⟩ CONTENT { namespace: i18n_namespace:calendar, name: "mail.intro_kept", full_key: "calendar.mail.intro_kept", description: "Refus d'une contre-proposition", params: [{ name: "person", type: "string" }], created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["calendar.mail.intro_kept", "fr", "installation"]) THEN (
+    CREATE i18n_translation:["calendar.mail.intro_kept", "fr", "installation"] CONTENT { key: i18n_key:⟨calendar.mail.intro_kept⟩, locale: i18n_locale:⟨fr⟩, text: "{person} n'a pas retenu la date que vous proposiez.", syntax: "icu_mf1", scope_key: "installation", is_source: true, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("{person} n'a pas retenu la date que vous proposiez."), created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["calendar.mail.intro_kept", "en", "installation"]) THEN (
+    CREATE i18n_translation:["calendar.mail.intro_kept", "en", "installation"] CONTENT { key: i18n_key:⟨calendar.mail.intro_kept⟩, locale: i18n_locale:⟨en⟩, text: "{person} has declined the time you proposed.", syntax: "icu_mf1", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("{person} n'a pas retenu la date que vous proposiez."), created_at: time::now(), updated_at: time::now() }
 ) END;
 
 IF !record::exists(i18n_key:⟨calendar.mail.date⟩) THEN (
