@@ -4,13 +4,13 @@
 //! et texte des parties (RFC 8621 §4.1.4).
 //!
 //! Le `partId` est le numéro de section d'IMAP, écrit avec des tirets (`2-1`). La structure rangée
-//! avec le message suffit à tout sauf à ce qui se lit dans ses octets : champs d'en-tête, taille
-//! décodée d'une partie encodée, texte.
+//! avec le message suffit à tout sauf à ce qui se lit dans ses octets : champs d'en-tête
+//! et texte.
 
 use std::borrow::Cow;
 use std::collections::BTreeSet;
 
-use mail_parser::{Charset, Encoding};
+use mail_parser::Charset;
 use serde::Serialize;
 use serde_json::{json, Map, Value};
 
@@ -358,7 +358,7 @@ fn part_json(
                 .then(|| part_blob(container, &node.path))
                 .flatten()
                 .into(),
-            BodyProperty::Size => decoded_size(part, raw.body)?.into(),
+            BodyProperty::Size => part.decoded_size.into(),
             BodyProperty::Name => part.file_name.clone().into(),
             BodyProperty::Type => format!("{}/{}", part.media_type, part.media_subtype).into(),
             BodyProperty::Charset => charset(part).map(Cow::into_owned).into(),
@@ -402,25 +402,6 @@ fn charset(part: &BodyPart) -> Option<Cow<'_, str>> {
     }
 }
 
-/// Encodage de transfert, et vrai s'il est connu.
-fn encoding(part: &BodyPart) -> (Encoding, bool) {
-    match part.transfer_encoding.as_deref() {
-        None | Some("7bit" | "8bit" | "binary") => (Encoding::None, true),
-        Some("base64") => (Encoding::Base64, true),
-        Some("quoted-printable") => (Encoding::QuotedPrintable, true),
-        Some(_) => (Encoding::None, false),
-    }
-}
-
-fn decoded_size(part: &BodyPart, body: Option<&[u8]>) -> Result<u64, ContentNeeded> {
-    match encoding(part) {
-        (Encoding::None, _) => Ok(part.size),
-        (encoding, _) => body
-            .map(|body| encoding.decoded_len(body) as u64)
-            .ok_or(ContentNeeded),
-    }
-}
-
 /// Contenu décodé de la partie `path` d'un message : ce que désigne un `blobId` de partie. `None`
 /// si le message n'a pas cette partie, ou si c'est un `multipart`.
 ///
@@ -434,7 +415,7 @@ pub fn part_content<'m>(
 ) -> Option<Cow<'m, [u8]>> {
     let part = find(structure, path.numbers()).filter(|part| part.media_type != "multipart")?;
     if part.position.is_some() {
-        return Some(encoding(part).0.decode(RawPart::of(message, part).body?));
+        return Some(part.encoding().0.decode(RawPart::of(message, part).body?));
     }
     let mut numbers = path.numbers();
     let mut content: Option<Vec<u8>> = None;
@@ -447,7 +428,8 @@ pub fn part_content<'m>(
             part.position.is_some().then_some((part, length))
         })?;
         let held = content.as_deref().unwrap_or(message);
-        let decoded = encoding(part)
+        let decoded = part
+            .encoding()
             .0
             .decode(RawPart::of(held, part).body?)
             .into_owned();
@@ -505,7 +487,7 @@ impl std::fmt::Debug for BodyValue {
 
 /// Décode le texte d'une partie `text/*` et le coupe à `max` octets.
 pub fn body_value(part: &BodyPart, body: &[u8], max: Option<u64>) -> BodyValue {
-    let (encoding, known) = encoding(part);
+    let (encoding, known) = part.encoding();
     let (bytes, malformed) = encoding.decode_checked(body);
     let declared = charset(part).unwrap_or(Cow::Borrowed("us-ascii"));
     let is_ascii = declared.trim().eq_ignore_ascii_case("us-ascii");
@@ -586,6 +568,7 @@ mod tests {
             transfer_encoding: None,
             position: None,
             size: 0,
+            decoded_size: 0,
             lines: None,
             is_attachment: false,
             malformed: false,
@@ -915,11 +898,15 @@ mod tests {
             })
         );
         assert_eq!(property("bodyStructure", asked, false), Err(ContentNeeded));
-        // Sans taille ni champ d'en-tête, la structure rangée suffit
-        let light = json!({"bodyProperties": ["partId", "name", "cid", "language"]});
+        // Sans champ d'en-tête, la structure rangée suffit, taille décodée comprise
+        let light = json!({"bodyProperties": ["partId", "name", "cid", "language", "size"]});
         assert_eq!(
             property("attachments", light, false).unwrap(),
-            json!([{"partId": "2", "name": null, "cid": null, "language": null}])
+            json!([{"partId": "2", "name": null, "cid": null, "language": null, "size": 27}])
+        );
+        assert_eq!(
+            property("htmlBody", json!({"bodyProperties": ["size"]}), false).unwrap(),
+            json!([{"size": 24}, {"size": 27}])
         );
     }
 
