@@ -4,6 +4,7 @@
 
 mod clients;
 mod dav;
+mod import;
 mod invitations;
 mod mailing;
 mod maintenance;

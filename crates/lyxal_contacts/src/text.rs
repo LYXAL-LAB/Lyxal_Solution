@@ -4,9 +4,13 @@
 
 use crate::models::ContactsDatetime;
 use jiff::Timestamp;
+use lyxal_crypto::blake3;
 use lyxal_dav::{
     text::Edit,
-    vcard::{parse_vcards, CardKind, Entry, MemberRef, Property, Value, Vcard, VcardVersion},
+    vcard::{
+        parse_vcards, parse_vcards_import, CardKind, Entry, MemberRef, Property, Value, Vcard,
+        VcardVersion,
+    },
     webdav::{CardCondition, DavCondition},
     DavFormatError, Limits,
 };
@@ -17,6 +21,7 @@ const INLINE_BYTES: usize = 64 * 1024;
 /// Bornes de `fn::contacts_card_put` : le reste n'est que dans le texte.
 const MAX_CHARS: usize = 255;
 const MAX_EMAILS: usize = 50;
+const MAX_EMAIL: usize = 320;
 const MAX_MEMBERS: usize = 5_000;
 const MAX_UID: usize = 1_024;
 
@@ -45,12 +50,31 @@ impl CardText {
     }
 
     fn parse(text: Vec<u8>) -> Result<Self, CardCondition> {
-        let mut card = one(&text)?;
+        let cards = parse_vcards(&text, &Limits::default()).map_err(refuse)?;
+        Self::of(only(cards.value)?, text, Uuid::now_v7)
+    }
+
+    /// Lit une carte d'un fichier : jeu de caractères de chaque ligne compris. Sans `UID`, il est
+    /// tiré de son texte, le même à chaque remise.
+    pub(crate) fn import(text: &[u8]) -> Result<Self, CardCondition> {
+        let cards = parse_vcards_import(text, &Limits::default()).map_err(refuse)?;
+        let card = only(cards.value)?;
+        let read = card.source().as_str().as_bytes().to_vec();
+        Self::of(card, read, || content_uid(blake3(text)))
+    }
+
+    /// `text` : celui de `card`.
+    fn of(
+        mut card: Vcard,
+        text: Vec<u8>,
+        uid: impl FnOnce() -> Uuid,
+    ) -> Result<Self, CardCondition> {
         let mut unchanged = true;
         // La 2.1 n'est pas une version de CardDAV
         if card.version().is_none() {
             let converted = card.render(VcardVersion::V3).into_owned();
-            card = one(converted.as_bytes())?;
+            let cards = parse_vcards(converted.as_bytes(), &Limits::default()).map_err(refuse)?;
+            card = only(cards.value)?;
             unchanged = false;
         }
         // Des logiciels oublient l'`UID`, obligatoire : il est ajouté plutôt que de perdre la fiche
@@ -59,7 +83,7 @@ impl CardText {
             .uid
             .is_none_or(|uid| uid.trim().is_empty())
         {
-            card = identified(&card)?;
+            card = identified(&card, uid())?;
             unchanged = false;
         }
         let found = card.projection();
@@ -79,8 +103,9 @@ impl CardText {
             display_name: cut(&found.display_name),
             organization: found.organization.as_deref().map(cut),
             emails: {
-                let emails = found.emails.iter().map(|one| one.as_str().to_string());
-                emails.take(MAX_EMAILS).collect()
+                let emails = found.emails.iter().map(|one| one.as_str());
+                let emails = emails.filter(|one| one.chars().count() <= MAX_EMAIL);
+                emails.take(MAX_EMAILS).map(str::to_string).collect()
             },
             members: members.take(if group { MAX_MEMBERS } else { 0 }).collect(),
             text: if unchanged {
@@ -100,19 +125,26 @@ fn refuse(error: DavFormatError) -> CardCondition {
     }
 }
 
-/// La seule carte de `text` : une fiche n'en contient qu'une (RFC 6352 §5.1).
-fn one(text: &[u8]) -> Result<Vcard, CardCondition> {
-    let cards = parse_vcards(text, &Limits::default()).map_err(refuse)?;
-    let mut cards = cards.value.into_iter();
+/// La seule carte d'un texte : une fiche n'en contient qu'une (RFC 6352 §5.1).
+fn only(cards: Vec<Vcard>) -> Result<Vcard, CardCondition> {
+    let mut cards = cards.into_iter();
     match (cards.next(), cards.next()) {
         (Some(card), None) => Ok(card),
         _ => Err(CardCondition::ValidAddressData),
     }
 }
 
-fn identified(card: &Vcard) -> Result<Vcard, CardCondition> {
+/// UUID (version 8) d'une empreinte.
+fn content_uid(hash: [u8; 32]) -> Uuid {
+    let mut bytes = [0; 16];
+    for (to, from) in bytes.iter_mut().zip(hash) {
+        *to = from;
+    }
+    uuid::Builder::from_custom_bytes(bytes).into_uuid()
+}
+
+fn identified(card: &Vcard, uid: Uuid) -> Result<Vcard, CardCondition> {
     let version = card.version().unwrap_or(VcardVersion::V3);
-    let uid = Uuid::now_v7();
     let uid = match version {
         VcardVersion::V3 => Value::Text(uid.to_string()),
         VcardVersion::V4 => Value::Uri(format!("urn:uuid:{uid}")),

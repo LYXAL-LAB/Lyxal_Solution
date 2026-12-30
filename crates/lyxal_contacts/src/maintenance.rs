@@ -19,6 +19,8 @@ pub struct MaintenanceReport {
     pub tombstones: u64,
     /// Carnets de personnes parties : datés, rendus ou supprimés.
     pub departed: u64,
+    /// Imports : interrompus, ou suivis de plus de 30 jours effacés.
+    pub imports: u64,
     /// Textes rescellés.
     pub keys_resealed: u64,
     /// Clés « fichiers » retirées, libérées.
@@ -55,6 +57,7 @@ impl ContactsMaintenance {
             ("departed", &mut report.departed),
             ("deleting", &mut report.deleting),
             ("tombstones", &mut report.tombstones),
+            ("imports", &mut report.imports),
         ] {
             *count = self.purge(step, cancellation).await?;
         }
