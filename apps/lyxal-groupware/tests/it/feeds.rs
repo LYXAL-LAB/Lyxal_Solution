@@ -499,19 +499,28 @@ async fn an_operator_sees_that_events_are_missing() {
     let site = Site::start(name).await;
     details(&site).await;
     let (bearer, _) = signed_in(&site, name, "jean").await;
-    let long = format!("DESCRIPTION:{}\r\nEND:VEVENT", "x".repeat(900_000));
-    for n in 0..12 {
-        let text = tomorrow(&site, &format!("n{n}"), "Dalle").await;
-        site.put(&format!("n{n}"), &text.replace("END:VEVENT", &long))
-            .await;
+    // Quatorze séries, chacune de quinze dates longuement décrites : 12 Mio
+    let days = "RETURN array::range(1..=15).map(|$n| time::format(time::now() + duration::from_days($n), '%Y%m%d')).join(' ')";
+    let days: String = value(&site.client, days).await;
+    let long = "x".repeat(58_000);
+    let first = &days[..8];
+    let mut series = format!("BEGIN:VEVENT\r\nUID:nUID\r\nDTSTAMP:20260101T000000Z\r\nDTSTART:{first}T080000Z\r\nDURATION:PT1H\r\nRRULE:FREQ=DAILY;COUNT=15\r\nSUMMARY:Dalle\r\nEND:VEVENT\r\n");
+    for day in days.split(' ') {
+        series += &*format!("BEGIN:VEVENT\r\nUID:nUID\r\nDTSTAMP:20260101T000000Z\r\nRECURRENCE-ID:{day}T080000Z\r\nDTSTART:{day}T090000Z\r\nDURATION:PT1H\r\nSUMMARY:Dalle\r\nDESCRIPTION:{long}\r\nEND:VEVENT\r\n");
+    }
+    for n in 0..14 {
+        let events = series.replace("nUID", &format!("n{n}"));
+        let text =
+            format!("BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:x\r\n{events}END:VCALENDAR\r\n");
+        site.put(&format!("n{n}"), &text).await;
     }
     let asked = json!({ "label": "Bureau", "level": "details" });
     let (address, _) = created(&create(&site, &bearer, FEEDS, asked).await);
     let feed = read(&site, &address, "").await;
     assert_eq!(feed.status, 200);
     assert!(feed.body.len() <= 10 * 1024 * 1024 && feed.body.ends_with("END:VCALENDAR\r\n"));
-    let shown = feed.body.matches("END:VEVENT").count();
-    assert!((9..12).contains(&shown), "{shown}");
+    let shown = feed.body.matches("RRULE:").count();
+    assert!((9..14).contains(&shown), "{shown}");
     assert_eq!(metric(&site, "feeds.cut"), 1);
     let logs = logs.text();
     assert!(logs.contains("ses derniers événements manquent"), "{logs}");
