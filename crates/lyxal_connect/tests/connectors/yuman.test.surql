@@ -53,6 +53,8 @@
         AND ($call($given, NONE, 9, [$new])).data.next == { page: 2, top: "2024-03-01T08:00:00Z" }
         AND ($call($given, NONE, 9, [$new])).data.output.cursor IS NONE
         AND ($call($given, { page: 9, top: "2024-03-05T00:00:00Z" }, 9, [$new])).data.output.cursor = "2024-03-05T00:00:00Z"
+        -- Modifiée pendant la lecture (plus récente que top) : laissée à la passe d'après
+        AND ($call($given, { page: 9, top: "2024-03-01T00:00:00Z" }, 9, [$new])).data.output == { items: [], cursor: "2024-03-01T00:00:00Z" }
         AND ($call($given, NONE, 1, [])).data.output == { items: [], cursor: "2024-02-29T23:59:59Z" }
         AND ($call($given, NONE, 1, [{ id: 1 }])).error.code = "CONNECT_RESPONSE_INVALID";
 };

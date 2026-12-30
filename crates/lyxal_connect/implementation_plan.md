@@ -5487,21 +5487,21 @@ fournisseur recopié. Événements, cryptographie : inchangés. Zéro dette : ve
 obtenue le 2026-12-30 (délégation).
 
 
-### 17.50. Lot P6 : Kizeo Forms, Yuman, Synchroteam, Dashdoc, Mapotempo et Samsara (fait) — décisions hors plan à valider par le CTO
+### 17.50. Lot P6 : Kizeo Forms, Yuman, Synchroteam, Dashdoc, Mapotempo et Samsara (fait) — décisions hors plan validées par le CTO le 2026-12-30 (délégation)
 
 Ce qui existe est décrit par le `README.md` (« Connecteurs du lot P6 », « Décisions prises au lot P6 »),
 `CONNECTORS.md` (§11, §13, §14) et `ROADMAP.md` (« Compléments du lot P6 »). Aucune table, aucun code d'erreur, aucun
 moyen d'authentification, aucune dépendance nouveaux ; ni le format de paquet, ni le Rust d'exécution, ni
 `lyxal_core`, ni `lyxal_crypto` ne changent ; aucun compte créé, aucune API appelée avec des identifiants.
 
-**Pour reprendre.** Fait : les six connecteurs, leurs essais et les documents. Reste : la validation des décisions,
+**Pour reprendre.** Fait : les six connecteurs, leurs essais et les documents. Reste :
 les essais réels. La suite est le lot P7.
 
 Bilan : `kizeo_forms` (50 opérations), `yuman` (152), `synchroteam` (107), `dashdoc` (169), `mapotempo` (182) et
 `samsara` (268), soit 928, un cas enregistré par opération au moins. Catalogue : 166 connecteurs dont 8 d'essai,
 25 548 opérations déclarées.
 
-Décisions hors plan, **à valider par le CTO** :
+Décisions hors plan, validées par le CTO le 2026-12-30 (délégation) :
 
 1. **Kizeo Forms et Synchroteam, description écrite par Lyxal** (`specs/`) d'après la documentation publique, comme pour
    MyUnisoft et VosFactures. La description que Kizeo publie n'a ni entrées ni réponses exploitables ; Synchroteam
@@ -5542,8 +5542,10 @@ Décisions hors plan, **à valider par le CTO** :
 * **`lyxal_crypto`** : aucun besoin.
 
 **Risques** : les descriptions de Kizeo Forms et de Synchroteam viennent de textes parfois contradictoires ; aucun service n'a
-de clé d'idempotence ; le repère de Yuman et de Synchroteam est au jour, relu depuis la veille : plus de 1 000
-interventions modifiées entre deux passages dépasseraient les 10 pages d'une passe ; l'adresse de Mapotempo peut
+de clé d'idempotence ; Yuman et Synchroteam sont relus depuis la veille du repère. Au-delà de 10 pages, la page suivante est
+gardée et la passe d'après reprend là ; une intervention modifiée entre-temps remonte en tête et est lue ensuite (essai
+`yuman_passes_resume_past_ten_pages_without_losing_a_modified_workorder`). Reste un cas : une intervention supprimée chez
+le service pendant la lecture décale les pages d'un rang, et une autre peut ne pas être lue. L'adresse de Mapotempo peut
 changer avec la reprise du produit par Woop ; le nom du fichier de description de Dashdoc change à chaque version.
 
 **Possibilités SurrealDB évaluées.**
@@ -5561,7 +5563,7 @@ trois essais du générateur.
 **Checklist.** Architecture : tout reste dans `lyxal_connect`. SurrealQL : fonctions pures à `COMMENT`, sous la
 liste blanche. Rust : constantes des paquets et listes d'essais. Erreurs : codes existants, aucun message du
 fournisseur recopié. Événements, cryptographie : inchangés. Zéro dette : versions neuves en `0.1.0`. Validation CTO :
-**à obtenir**.
+obtenue le 2026-12-30 (délégation).
 
 
 ## Annexe A — Décisions L1 à L32 en vigueur

@@ -1296,7 +1296,7 @@ Lyxal en marche, ne traduit rien et n'appelle ni réseau ni IA.
 * **CI** (`scripts/ci/check_connectors.py`) : génération reproduite à l'identique
   (`generate.py --check` ; non rejouée si la spécification n'est pas dans le dépôt), aucun point
   non coché, aucun libellé « (à traduire) », chaque opération avec au moins un cas, aucun cas
-  d'une opération inconnue. Essais du générateur : `scripts/connect/tests/test_generate.py`,
+  d'une opération inconnue, aucune adresse hors de `hosts` (hôtes absents compris). Essais du générateur : `scripts/connect/tests/test_generate.py`,
   `test_graphql.py`, `test_discovery.py`, `test_stone.py`, `test_secrets.py`.
 
 Preuve de bout en bout : `connectors/test_openapi/` (connecteur d'essai, hôte

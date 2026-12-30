@@ -17,6 +17,9 @@ ce script lance le binaire `lyxal-connect-check` et vérifie que
 1 quater. aucune opération paginée, de connecteur généré ou écrit à la main, n'offre un paramètre
    contraire à son curseur de page (`scripts/connect/paging_names.py`, lot C9 a) ; toute liste
    suivie page par page déclare `max_pages` (absent, il vaut 1 : une seule page rendue) ;
+1 quinquies. tout paquet à destination déclarée nomme ses hôtes, et chacune de ses adresses (base,
+   autorisation, jeton, révocation, connexion, déconnexion, hôtes d'un choix fermé) est sur l'un
+   d'eux : sinon son installation serait refusée par `fn::connect_definition_check` ;
 2. chaque fichier SurrealQL de `crates/lyxal_connect/tests/fixtures/connectors_refused/` est
    refusé avec la règle annoncée par sa ligne `-- refus attendu : <règle>` ;
 3. chaque fichier de `crates/lyxal_connect/tests/fixtures/connectors_accepted/` est accepté
@@ -236,6 +239,45 @@ def missing_max_pages(directory: Path) -> list[str]:
                  or ((operation.get("functions") or {}).get("response") and FOLLOWED.search(operation["id"])))]
 
 
+def possible_hosts(url: str, labels: dict) -> list[str | None]:
+    """Hôtes que peut donner une adresse : un par valeur d'un choix fermé (`{region.api}`), sinon
+    celui de l'adresse dont chaque étiquette (`{shop}`, `{instance.*}`) reçoit une valeur d'exemple."""
+    host = url.removeprefix("https://").split("/", 1)[0]
+    hosts: list[str | None] = [host]
+    if choice := re.search(r"\{([a-z0-9_]+)\.([a-z0-9_]+)\}", host):
+        values = ((labels.get(choice[1]) or {}).get("hosts") or {}).values()
+        hosts = [host.replace(choice[0], texts[choice[2]]) if choice[2] in texts else None for texts in values] or [None]
+    return [h and re.sub(r"\{[^}]*\}", "exemple", h) for h in hosts]
+
+
+def undeclared_hosts(directory: Path) -> list[str]:
+    """Adresses d'un paquet hors des hôtes déclarés (`hosts`), ou hôtes absents (lot P6 : Dashdoc et
+    Samsara, dont l'installation était refusée)."""
+    header = json.loads((directory / "connector.json").read_text(encoding="utf-8"))
+    if header.get("destination", "declared") != "declared":
+        return []
+    exact = {h.lower() for h in header.get("hosts", {}).get("exact") or []}
+    suffixes = [s.lower() for s in header.get("hosts", {}).get("suffixes") or []]
+    if not exact and not suffixes:
+        return [f"{directory.name} : aucun hôte déclaré (hosts)"]
+    labels = header.get("address_labels") or {}
+    urls = {"base_url": header.get("base_url")}
+    for index, entry in enumerate(header.get("auth") or []):
+        for key in ("authorize_url", "token_url", "revoke_url"):
+            urls[f"auth[{index}].{key}"] = entry.get(key)
+        for key in ("login", "logout"):
+            urls[f"auth[{index}].{key}.url"] = (entry.get(key) or {}).get("url")
+    for service in sorted((directory / "services").glob("*.json")):
+        for operation in json.loads(service.read_text(encoding="utf-8"))["operations"]:
+            urls[f"opération {operation['id']}"] = (operation.get("http") or {}).get("base_url")
+    failures = []
+    for place, url in urls.items():
+        for host in possible_hosts(url, labels) if url else []:
+            if host is None or not (host.lower() in exact or any(host.lower() == s or host.lower().endswith("." + s) for s in suffixes)):
+                failures.append(f"{directory.name} : {place} : hôte {host or 'absent du choix'} non déclaré (hosts)")
+    return failures
+
+
 def main() -> int:
     failures: list[str] = []
     connectors = sorted(d for d in (CONNECT / "connectors").iterdir() if d.is_dir())
@@ -247,6 +289,7 @@ def main() -> int:
         failures += secret_inputs(directory)
         failures += contrary_filters(directory)
         failures += missing_max_pages(directory)
+        failures += undeclared_hosts(directory)
     refused = sorted((CONNECT / "tests" / "fixtures" / "connectors_refused").glob("*.surql"))
     accepted = sorted((CONNECT / "tests" / "fixtures" / "connectors_accepted").glob("*.surql"))
     packages_refused = sorted(d for d in (CONNECT / "tests" / "fixtures" / "packages_refused").iterdir() if d.is_dir())
