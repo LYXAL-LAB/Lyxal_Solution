@@ -922,7 +922,7 @@ n'est gardé que le nom des fuseaux, compté aussi.
 | Réponse écrite entière en mémoire avant le premier octet | une panne rend `503` : un fichier coupé effacerait des événements chez l'abonné |
 | Adresse d'un nœud à l'autre : débits comptés par nœud, en mémoire | §5.1 ; aucune écriture en base par lecture |
 | `HEAD` sans `Content-Length` | la longueur demanderait d'écrire tout le fichier |
-| Dix adresses : simple compte ; deux créations simultanées peuvent dépasser d'une | aucun effet sur la sécurité |
+| Dix adresses, 200 partages, agendas d'une personne : comptés après avoir pris le tour (`calendar_turn`) | des créations simultanées écrivent la même ligne : une seule est validée, les autres sont rejouées et recomptent |
 | Aucune route HTTP pour lister et révoquer : fonctions SurrealQL sous la session de la personne | le plan n'en prévoit pas ; l'interface les appelle comme les autres fonctions |
 
 ## 14. Sous-lot 20e : JSContact ↔ vCard, validé par le CTO le 2026-12-30 (délégation)

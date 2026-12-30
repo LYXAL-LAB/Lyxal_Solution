@@ -45,6 +45,7 @@ deux restent séparés. La couche de protocole (XML DAV, iCalendar) est dans
 | `calendar_feed` | adresse `.ics` secrète d'un agenda : empreinte du jeton, niveau, échéance, révocation, jour de dernière lecture ; jamais l'adresse |
 | `calendar_alarm` | objets qui ont une alarme : prochain examen, ce qui a déjà sonné, génération ; au worker seul |
 | `calendar_reminder_count` | rappels d'une personne par heure, deux jours |
+| `calendar_turn` | tour de création par personne (agendas) ou par agenda (partages, adresses) : des créations simultanées s'y heurtent, donc un plafond compté n'est jamais dépassé |
 | `calendar_settings` | limites de l'installation et des organisations, disponibilités, rappels et adresses `.ics` permis ou non |
 
 * **Numéros.** Chaque écriture d'un objet avance d'un le numéro (`seq`) de son agenda, que l'objet
