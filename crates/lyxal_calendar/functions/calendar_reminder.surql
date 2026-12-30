@@ -128,7 +128,7 @@ DEFINE FUNCTION OVERWRITE fn::calendar_alarm_publish($row: object, $one: object)
         producer: "lyxal_calendar",
         source: $row.object,
         payload: {
-            alarm_id: $one.alarm_id, identity: <string> $one.identity, tenant: <string> $row.tenant, calendar_id: <string> $row.collection, object_id: <string> $row.object,
+            alarm_id: $one.alarm_id, identity: <string> $one.identity, tenant: <string> record::id($row.tenant), calendar_id: <string> $row.collection, object_id: <string> $row.object,
             occurrence: $one.occurrence, trigger_at: $one.trigger_at, starts_at: $one.starts_at, all_day: $one.all_day, timezone: $one.timezone, expires_at: $one.expires_at, secret: $one.secret
         },
         metadata: {}

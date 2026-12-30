@@ -173,6 +173,61 @@ IF !record::exists(notification_template:auth_security_alert_email) THEN (
 ) END;
 
 -- ----------------------------------------------------------------------------
+-- Rappel d'agenda (événement calendar.alarm.due), au choix de la personne : fil et push allumés,
+-- e-mail éteint. Le titre et le lieu, secrets, ne paraissent que dans l'e-mail
+-- ----------------------------------------------------------------------------
+
+IF !record::exists(notification_workflow:calendar_reminder) THEN (
+    CREATE notification_workflow:calendar_reminder CONTENT {
+        scope_key: "installation",
+        key: "calendar_reminder",
+        name: "Rappel d'agenda",
+        status: "active",
+        critical: false,
+        sensitive: false,
+        preferences: { channels: { email: false }, enforced: [] },
+        payload_schema: { fields: {
+            calendar_id: { pipeline: [{ rule: "required_string", options: { min_length: 1, max_length: 128 } }], required: true },
+            object_id: { pipeline: [{ rule: "required_string", options: { min_length: 1, max_length: 128 } }], required: true },
+            occurrence: { pipeline: [{ rule: "optional_string", options: { max_length: 40 } }] },
+            starts_at: { pipeline: [{ rule: "optional_string", options: { max_length: 40 } }] },
+            all_day: { pipeline: [{ rule: "boolean" }], required: true },
+            timezone: { pipeline: [{ rule: "timezone", options: { allow_utc: true } }], required: true }
+        }, unknown_keys: "reject" },
+        steps: [{ key: "in_app", type: "in_app" }, { key: "email", type: "email" }, { key: "push", type: "push" }],
+        severity: "medium",
+        tags: ["calendar"]
+    }
+) END;
+IF !record::exists(notification_template:calendar_reminder_in_app) THEN (
+    CREATE notification_template:calendar_reminder_in_app CONTENT {
+        workflow: notification_workflow:calendar_reminder, step_key: "in_app",
+        subject: "{{ t(\"notification.calendar_reminder.title\") }}",
+        text_body: "{% if payload.starts_at %}{% if payload.all_day %}{{ t(\"notification.calendar_reminder.when\", date=payload.starts_at | format_date(\"long\", payload.timezone)) }}{% else %}{{ t(\"notification.calendar_reminder.when_at\", date=payload.starts_at | format_date(\"long\", payload.timezone), time=payload.starts_at | format_date(\"time\", payload.timezone)) }}{% endif %}{% else %}{{ t(\"notification.calendar_reminder.due\") }}{% endif %}",
+        data: { calendar: "{{ payload.calendar_id }}", object: "{{ payload.object_id }}", occurrence: "{% if payload.occurrence %}{{ payload.occurrence }}{% endif %}" },
+        keys: ["notification.calendar_reminder.title", "notification.calendar_reminder.when", "notification.calendar_reminder.when_at", "notification.calendar_reminder.due"]
+    }
+) END;
+IF !record::exists(notification_template:calendar_reminder_email) THEN (
+    CREATE notification_template:calendar_reminder_email CONTENT {
+        workflow: notification_workflow:calendar_reminder, step_key: "email", layout: notification_layout:default,
+        subject: "{% if secret.title %}{{ t(\"notification.calendar_reminder.subject\", title=secret.title) }}{% else %}{{ t(\"notification.calendar_reminder.title\") }}{% endif %}",
+        html_body: "<p>{% if recipient.name %}{{ t(\"notification.common.greeting_named\", name=recipient.name) }}{% else %}{{ t(\"notification.common.greeting\") }}{% endif %}</p>\n<p><strong>{% if secret.title %}{{ secret.title }}{% else %}{{ t(\"notification.calendar_reminder.title\") }}{% endif %}</strong></p>\n<p>{% if payload.starts_at %}{% if payload.all_day %}{{ t(\"notification.calendar_reminder.when\", date=payload.starts_at | format_date(\"long\", payload.timezone)) }}{% else %}{{ t(\"notification.calendar_reminder.when_at\", date=payload.starts_at | format_date(\"long\", payload.timezone), time=payload.starts_at | format_date(\"time\", payload.timezone)) }}{% endif %}{% else %}{{ t(\"notification.calendar_reminder.due\") }}{% endif %}</p>\n<p>{% if secret.place %}{{ t(\"notification.calendar_reminder.place\", place=secret.place) }}{% endif %}</p>",
+        text_body: "{% if recipient.name %}{{ t(\"notification.common.greeting_named\", name=recipient.name) }}{% else %}{{ t(\"notification.common.greeting\") }}{% endif %}\n\n{% if secret.title %}{{ secret.title }}{% else %}{{ t(\"notification.calendar_reminder.title\") }}{% endif %}\n{% if payload.starts_at %}{% if payload.all_day %}{{ t(\"notification.calendar_reminder.when\", date=payload.starts_at | format_date(\"long\", payload.timezone)) }}{% else %}{{ t(\"notification.calendar_reminder.when_at\", date=payload.starts_at | format_date(\"long\", payload.timezone), time=payload.starts_at | format_date(\"time\", payload.timezone)) }}{% endif %}{% else %}{{ t(\"notification.calendar_reminder.due\") }}{% endif %}\n{% if secret.place %}{{ t(\"notification.calendar_reminder.place\", place=secret.place) }}{% endif %}\n",
+        keys: ["notification.common.greeting", "notification.common.greeting_named", "notification.calendar_reminder.title", "notification.calendar_reminder.when", "notification.calendar_reminder.when_at", "notification.calendar_reminder.due", "notification.calendar_reminder.subject", "notification.calendar_reminder.place"]
+    }
+) END;
+IF !record::exists(notification_template:calendar_reminder_push) THEN (
+    CREATE notification_template:calendar_reminder_push CONTENT {
+        workflow: notification_workflow:calendar_reminder, step_key: "push",
+        subject: "{{ t(\"notification.calendar_reminder.title\") }}",
+        text_body: "{% if payload.starts_at %}{% if payload.all_day %}{{ t(\"notification.calendar_reminder.when\", date=payload.starts_at | format_date(\"long\", payload.timezone)) }}{% else %}{{ t(\"notification.calendar_reminder.when_at\", date=payload.starts_at | format_date(\"long\", payload.timezone), time=payload.starts_at | format_date(\"time\", payload.timezone)) }}{% endif %}{% else %}{{ t(\"notification.calendar_reminder.due\") }}{% endif %}",
+        data: { calendar: "{{ payload.calendar_id }}", object: "{{ payload.object_id }}", occurrence: "{% if payload.occurrence %}{{ payload.occurrence }}{% endif %}" },
+        keys: ["notification.calendar_reminder.title", "notification.calendar_reminder.when", "notification.calendar_reminder.when_at", "notification.calendar_reminder.due"]
+    }
+) END;
+
+-- ----------------------------------------------------------------------------
 -- Tâches de lyxal_scheduler (contrat public des tâches déclarées par le seed d'un module)
 -- ----------------------------------------------------------------------------
 -- Exécuteur `function` : le moteur du planificateur appelle, en session système,

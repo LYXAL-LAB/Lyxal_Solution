@@ -271,7 +271,8 @@ impl Examination<'_> {
         let end = occurrence.as_ref().map_or(trigger, |one| one.end.timestamp);
         let expires = end.min(later(trigger, LATE)).max(later(trigger, HOUR));
         let zone = match start.map(|start| &start.zone) {
-            Some(zone @ (Zone::Iana(_) | Zone::Utc)) => zone,
+            Some(zone @ Zone::Iana(_)) => zone,
+            // « Z » dit un instant, pas une heure à lire
             _ => &self.zone,
         };
         let key = format!("{}\n{origin:?}\n{trigger}", self.object);

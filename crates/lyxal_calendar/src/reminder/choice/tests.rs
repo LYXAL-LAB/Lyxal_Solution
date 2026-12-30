@@ -60,7 +60,8 @@ fn an_alarm_rings_once_with_what_it_reminds() {
         (one.title.as_deref(), one.place.as_deref(), one.all_day),
         (Some("Chantier"), None, false)
     );
-    assert_eq!(one.timezone.as_deref(), Some("UTC"));
+    // « Z » dit un instant : l'heure se lit dans le fuseau de l'agenda
+    assert_eq!(one.timezone.as_deref(), Some("Europe/Paris"));
     assert_eq!(
         timestamp(&one.starts_at.unwrap()),
         Some(at("2027-01-10T09:00:00Z"))

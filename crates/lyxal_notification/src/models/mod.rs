@@ -48,9 +48,9 @@ pub use queue::{
     PurgeParams, PurgeResult, Settings, SettingsGetParams, UnsubscribeTarget,
 };
 pub use subscriber::{
-    Deleted, ImportRejection, Subscriber, SubscriberImportParams, SubscriberImportResult,
-    SubscriberInput, SubscriberListParams, SubscriberRefParams, SubscriberUpsertParams,
-    SubscriberUpsertResult,
+    Deleted, ImportRejection, MemberContactParams, MemberContactResult, Subscriber,
+    SubscriberImportParams, SubscriberImportResult, SubscriberInput, SubscriberListParams,
+    SubscriberRefParams, SubscriberUpsertParams, SubscriberUpsertResult,
 };
 pub use topic::{
     Category, CategoryRefParams, CategorySaveParams, ScopeParams, Topic, TopicListParams,

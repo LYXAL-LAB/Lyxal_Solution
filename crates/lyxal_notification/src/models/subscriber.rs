@@ -205,3 +205,19 @@ pub struct SubscriberImportResult {
     /// Lignes refusées.
     pub rejected: Vec<ImportRejection>,
 }
+
+/// Paramètres de `fn::notification_member_contact`.
+#[derive(Debug, Clone, SurrealValue)]
+pub struct MemberContactParams {
+    /// Organisation (`auth_organization:<clé>`).
+    pub tenant: String,
+    /// Compte (`auth_identity:<clé>`).
+    pub identity: String,
+}
+
+/// Résultat de `fn::notification_member_contact`.
+#[derive(Debug, Clone, SurrealValue)]
+pub struct MemberContactResult {
+    /// Absent : ce n'est pas un membre actif de l'organisation.
+    pub contact: Option<SubscriberInput>,
+}

@@ -3,7 +3,8 @@
 //! alertes de sécurité du double facteur (`auth.mfa.*`, `auth.passkey.clone_detected`,
 //! `auth.password.changed`) et des mots de passe d'application (`auth.app_password.created`,
 //! `auth.app_password.revoked` sauf révocation par le titulaire), sans secret, envoyées par le
-//! parcours `auth_security_alert`.
+//! parcours `auth_security_alert` ; et du rappel d'agenda `calendar.alarm.due`, envoyé par le
+//! parcours `calendar_reminder`.
 //!
 //! Pour chaque événement : ouverture du secret sous le contexte du producteur (lié à
 //! l'événement), rescellement sous le contexte de la file, puis `fn::notification_trigger`
@@ -22,7 +23,9 @@ use serde::{Deserialize, Serialize};
 use std::str::FromStr;
 
 use crate::error::{NotificationError, NotificationResult};
-use crate::models::{NotificationDatetime, SubscriberInput, TriggerParams, TriggerTarget};
+use crate::models::{
+    MemberContactParams, NotificationDatetime, SubscriberInput, TriggerParams, TriggerTarget,
+};
 use crate::secret::SecretCodec;
 use crate::store::NotificationStore;
 
@@ -30,6 +33,15 @@ use crate::store::NotificationStore;
 pub const AUTH_PRODUCER: &str = "lyxal_auth";
 /// Nom du handler (abonnements persistants).
 pub const AUTH_HANDLER: &str = "notification.auth_messages";
+/// Producteur des rappels d'agenda.
+pub const CALENDAR_PRODUCER: &str = "lyxal_calendar";
+/// Handler des rappels d'agenda.
+pub const CALENDAR_HANDLER: &str = "notification.calendar_reminders";
+/// Abonnement des rappels d'agenda : (nom, type d'événement).
+pub const CALENDAR_SUBSCRIPTION: (&str, &str) =
+    ("notification_calendar_alarm", CalendarAlarmDue::EVENT_TYPE);
+/// Parcours des rappels d'agenda.
+pub const CALENDAR_REMINDER_WORKFLOW: &str = "calendar_reminder";
 /// Module consommateur.
 pub const CONSUMER_MODULE: &str = "lyxal_notification";
 /// Abonnements persistants : (nom, type d'événement).
@@ -517,7 +529,140 @@ where
     }
 }
 
-/// Consommateur des événements `auth.*` (enregistré par l'hôte quand la clé applicative est
+/// `calendar.alarm.due` : une alarme sonne pour une personne.
+#[derive(Clone, Serialize, Deserialize)]
+pub struct CalendarAlarmDue {
+    /// Rappel : le même s'il est publié deux fois.
+    pub alarm_id: String,
+    /// Personne (`auth_identity:<clé>`).
+    pub identity: String,
+    /// Clé de l'organisation.
+    pub tenant: String,
+    /// Agenda.
+    pub calendar_id: String,
+    /// Événement ou tâche.
+    pub object_id: String,
+    /// Date de la série.
+    pub occurrence: Option<String>,
+    /// Instant de l'alarme.
+    pub trigger_at: String,
+    /// Début de l'événement.
+    pub starts_at: Option<String>,
+    /// Journée entière.
+    pub all_day: bool,
+    /// Fuseau de l'événement.
+    pub timezone: Option<String>,
+    /// Au-delà, le rappel n'est plus utile.
+    pub expires_at: String,
+    /// Titre et lieu scellés (`enc:v2`).
+    pub secret: String,
+}
+
+impl std::fmt::Debug for CalendarAlarmDue {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("CalendarAlarmDue")
+            .field("alarm_id", &self.alarm_id)
+            .field("tenant", &self.tenant)
+            .field("expires_at", &self.expires_at)
+            .field("secret", &"[REDACTED]")
+            .finish_non_exhaustive()
+    }
+}
+
+impl Event for CalendarAlarmDue {
+    const EVENT_TYPE: &'static str = "calendar.alarm.due";
+}
+
+/// Handler des rappels d'agenda : parcours `calendar_reminder` de la personne, une fois par
+/// rappel et par personne.
+pub struct CalendarReminderHandler<R: KeyResolver> {
+    store: NotificationStore,
+    codec: SecretCodec<R>,
+}
+
+impl<R: KeyResolver> CalendarReminderHandler<R> {
+    /// Handler sur le store de la session système de l'hôte et le trousseau applicatif.
+    pub fn new(store: NotificationStore, codec: SecretCodec<R>) -> Self {
+        Self { store, codec }
+    }
+
+    /// Déclenche le parcours ; rien pour un rappel expiré ni pour une personne partie.
+    pub async fn deliver(&self, due: &CalendarAlarmDue, event_id: &str) -> NotificationResult<()> {
+        let expires_at = NotificationDatetime::from_str(&due.expires_at)
+            .map_err(|_| NotificationError::Secret("expires_at invalide".to_string()))?;
+        if expires_at <= NotificationDatetime::now() {
+            return Ok(());
+        }
+        let organization = format!("auth_organization:{}", due.tenant);
+        let params = MemberContactParams {
+            tenant: organization.clone(),
+            identity: due.identity.clone(),
+        };
+        let Some(contact) = self.store.member_contact(params).await?.contact else {
+            return Ok(());
+        };
+        let tenant = Some(due.tenant.as_str());
+        let event_type = CalendarAlarmDue::EVENT_TYPE;
+        let opened = self.codec.open_event_secret(
+            &due.secret,
+            tenant,
+            CALENDAR_PRODUCER,
+            event_type,
+            event_id,
+        )?;
+        let key = format!("calendar:{}:{}", due.alarm_id, contact.subscriber_id);
+        let sealed = self.codec.seal_for_queue(&opened, tenant, &key)?;
+        drop(opened);
+        // Une journée est la même partout ; une heure se lit dans le fuseau de la personne
+        let own = contact.timezone.clone().filter(|_| !due.all_day);
+        let payload = serde_json::json!({
+            "calendar_id": due.calendar_id,
+            "object_id": due.object_id,
+            "occurrence": due.occurrence,
+            "starts_at": due.starts_at,
+            "all_day": due.all_day,
+            "timezone": own.or_else(|| due.timezone.clone()).unwrap_or_else(|| "UTC".to_string()),
+        });
+        self.store
+            .trigger(TriggerParams {
+                tenant: Some(organization),
+                workflow_key: Some(CALENDAR_REMINDER_WORKFLOW.to_string()),
+                trigger_event: None,
+                idempotency_key: key,
+                event_id: Some(event_id.to_string()),
+                to: TriggerTarget::Subscriber(contact),
+                actor: None,
+                exclude_actor: None,
+                overrides: None,
+                payload: compact(payload),
+                secret: Some(sealed),
+                expires_at: Some(expires_at),
+            })
+            .await?;
+        Ok(())
+    }
+}
+
+#[async_trait]
+impl<R: KeyResolver + 'static> Handler<CalendarAlarmDue> for CalendarReminderHandler<R> {
+    async fn handle(
+        &self,
+        event: CalendarAlarmDue,
+        ctx: &HandlerContext,
+    ) -> Result<(), LyxalEventError> {
+        let event_id = ctx.event_id.0.to_string();
+        self.deliver(&event, &event_id)
+            .await
+            .map_err(|error| LyxalEventError::HandlerFailed {
+                event_id: ctx.event_id.0,
+                event_type: CalendarAlarmDue::EVENT_TYPE.to_string(),
+                error: format!("{} : {error}", error.code()),
+                terminal: !error.is_retryable(),
+            })
+    }
+}
+
+/// Consommateur des événements `auth.*` et des rappels d'agenda (enregistré par l'hôte quand la clé applicative est
 /// configurée).
 pub struct NotificationConsumer<R: KeyResolver> {
     store: NotificationStore,
@@ -578,6 +723,12 @@ impl<R: KeyResolver + 'static> EventConsumerModule for NotificationConsumer<R> {
             .map_err(error)?;
         registry
             .register::<AppPasswordRevoked, _>(alerts())
+            .map_err(error)?;
+        registry
+            .register::<CalendarAlarmDue, _>(CalendarReminderHandler::new(
+                self.store.clone(),
+                self.codec.clone(),
+            ))
             .map_err(error)?;
         Ok(())
     }
