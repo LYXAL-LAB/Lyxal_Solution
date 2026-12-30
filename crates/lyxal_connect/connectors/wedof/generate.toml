@@ -190,9 +190,57 @@ registration_folder_cancel = { description = "Report de la session" }
 registration_folder_refuse = { description = "Session complète" }
 registration_folder_validate = { indicative_duration = 70, weekly_duration = 35 }
 
-# Déclarations au financeur ou au certificateur, factures et messages envoyés
+# État officiel d'un dossier (financeur, certificateur, jury), présence déclarée, notes et partenariats,
+# factures et messages envoyés, envoi des données des apprenants vers une adresse libre (webhooks)
 [writes]
-sensitive = ["registration_folder_accept", "registration_folder_refuse", "registration_folder_cancel", "registration_folder_reject", "registration_folder_declare_service_done", "registration_folder_bill", "certification_folder_success", "certification_folder_fail", "partner_invoice_generate", "message_send", "jury_session_signature_request"]
+sensitive = [
+  "registration_folder_accept",
+  "registration_folder_refuse",
+  "registration_folder_cancel",
+  "registration_folder_reject",
+  "registration_folder_validate",
+  "registration_folder_wait",
+  "registration_folder_attendee_cancel",
+  "registration_folder_attendee_refuse",
+  "registration_folder_start_training",
+  "registration_folder_terminate",
+  "registration_folder_declare_service_done",
+  "registration_folder_bill",
+  "registration_folder_mark_paid",
+  "registration_folder_update",
+  "registration_folder_attendance_declare",
+  "attendance_slot_update",
+  "certification_folder_register",
+  "certification_folder_to_register",
+  "certification_folder_take",
+  "certification_folder_control",
+  "certification_folder_retake",
+  "certification_folder_success",
+  "certification_folder_fail",
+  "certification_folder_abort",
+  "certification_folder_refuse",
+  "certification_folder_grade_create",
+  "certification_folder_grade_update",
+  "certification_folder_grade_bulk_update",
+  "certification_folder_price_bulk_update",
+  "certification_partner_update",
+  "certification_partner_reinitialize",
+  "jury_session_schedule",
+  "jury_session_start",
+  "jury_session_terminate",
+  "jury_session_cancel",
+  "jury_session_signature_request",
+  "jury_session_signature_request_cancel",
+  "partner_invoice_generate",
+  "message_send",
+  "message_template_create",
+  "message_template_update",
+  "message_template_enable",
+  "webhook_create",
+  "webhook_update",
+  "webhook_enable",
+  "webhook_delivery_retry",
+]
 
 [exclude]
 "GET /proposals/{id}" = "même lecture que GET /proposals/{code}"

@@ -284,9 +284,40 @@ en = "Surveys"
 fr = "Formations"
 en = "Trainings"
 
-# Signatures effacées, courriels envoyés aux apprenants, comptes d'administration
+# Présence et absences déclarées, signatures effacées ou feuille rouverte, envois aux apprenants et aux
+# signataires, comptes et réglages, envoi des données vers une adresse libre (webhooks)
 [writes]
-sensitive = ["course_signature_reset", "message_announcement_send", "user_create", "user_permission_update"]
+sensitive = [
+  "course_signature_reset",
+  "course_signature_email_send",
+  "course_lock",
+  "course_unlock",
+  "course_absences_sent_set",
+  "presence_present_set",
+  "presence_absent_set",
+  "presence_delay_set",
+  "presence_early_departure_set",
+  "presence_exclusion_set",
+  "justified_absence_create",
+  "justified_absence_range_create",
+  "justified_absence_update",
+  "student_attendance_report_send",
+  "message_announcement_send",
+  "news_feed_publication_create",
+  "survey_create",
+  "survey_reminder_send",
+  "document_create",
+  "document_from_template_create",
+  "document_to_sign_regenerate",
+  "document_to_sign_remind",
+  "document_to_sign_cancel",
+  "user_create",
+  "user_update",
+  "user_permission_update",
+  "school_setting_update",
+  "webhook_create",
+  "webhook_update",
+]
 
 # Identifiants d'exemple conformes aux motifs, champs que l'exemple de la page oublie ou laisse vides
 [cases.input]
