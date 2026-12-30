@@ -154,15 +154,18 @@ fn rename(view: &CardView, wanted: &Object) {
         let text = card
             .source()
             .as_str()
-            .replace("\r\n ", "")
-            .replace("\r\n\t", "");
+            .replace("\r\n", "\n")
+            .replace("\n ", "")
+            .replace("\n\t", "");
         let is_name = |line: &&str| {
             let name = line.split([':', ';']).next().unwrap().to_ascii_uppercase();
             let name = name.rsplit('.').next().unwrap().to_string();
             !["FN", "N", "UID", "JSPROP", ""].contains(&name.as_str())
         };
-        let lines = text.split("\r\n").flat_map(|line| line.split('\n'));
-        lines.filter(is_name).map(str::to_string).collect()
+        text.split('\n')
+            .filter(is_name)
+            .map(str::to_string)
+            .collect()
     };
     assert_eq!(rest(view.card()), rest(&renamed));
 }
