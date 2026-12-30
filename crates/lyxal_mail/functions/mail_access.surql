@@ -120,6 +120,8 @@ DEFINE FUNCTION OVERWRITE fn::mail_settings_effective($params: object) -> object
         reports_per_domain_per_day: math::min([$own.reports_per_domain_per_day ?? 100000, $base.reports_per_domain_per_day ?? 500]),
         -- Rapports émis (sous-lot 7c) : messages par jour UTC, de l'installation
         report_messages_per_day: $base.report_messages_per_day ?? 5000,
+        -- Envoi JMAP (sous-lot 12f) : délai d'annulation de l'organisation, sinon de l'installation
+        send_undo_seconds: $own.send_undo_seconds ?? $base.send_undo_seconds ?? 0,
         -- Dérogation DMARC par ARC (sous-lot 7d, décision Q12) : scelleurs de confiance de
         -- l'installation, aucun par défaut
         arc_trusted_sealers: $base.arc_trusted_sealers ?? [],

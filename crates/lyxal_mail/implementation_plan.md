@@ -1212,9 +1212,9 @@ Hors du sous-lot : réponse d'absence (12g), temps réel (12h), différé aux po
 * **Différé** : 30 jours au plus (J12), par `HOLDFOR` ou `HOLDUNTIL`, un seul des deux. `sendAt` est la date demandée ; sans demande, c'est la date de création, même si un délai d'annulation s'applique (§7). Expiration et avis de retard se comptent depuis `sendAt`, et non depuis la mise en file. Un avis de non-remise porte `Arrival-Date` et `Future-Release-Request` (RFC 4865 §5.1.2).
 * **Quota du différé** (RFC 4865 §6) : 100 envois en attente par compte ; au-delà, `overQuota`.
 * **Délai d'annulation** : réglage d'organisation `send_undo_seconds`, 0 par défaut, 120 au plus, pour les envois JMAP seulement. Il retarde le premier essai.
-* **`undoStatus`** : `pending` tant que le worker n'a pas préparé l'envoi (`prepared_at` absent, aucun retour en arrière possible), puis `final` ; `canceled` si tout a été annulé.
-* **Annulation tout ou rien** : `fn::mail_submission_cancel` exige que tous les destinataires soient en attente et sans essai. Sinon rien n'est écrit : `MAIL_SUBMISSION_NOT_CANCELABLE`, `cannotUnsend`. Contre une réservation simultanée, la transaction tranche : une seule des deux passe.
-* **Au départ d'un différé**, `fn::mail_queue_prepare` contrôle de nouveau compte actif, organisation active et droit d'expéditeur. Droit perdu : échec définitif `5.7.1` pour tous, avec l'avis habituel à la personne. La signature DKIM est faite à ce moment, donc avec la clé du jour.
+* **`undoStatus` et annulation** : une seule condition, `fn::mail_submission_undo` — envoi en file et pas encore préparé (`prepared_at` absent). Elle vaut `pending` jusqu'à la préparation, qui précède toute connexion et ne revient jamais en arrière, puis `final` ; `canceled` si l'envoi a été annulé.
+* **Annulation tout ou rien** : tous les destinataires passent à `canceled`, même réservés par le worker ; il l'apprend à la préparation (`MAIL_SUBMISSION_STATE_INVALID`) et n'envoie rien. Sinon rien n'est écrit : `MAIL_SUBMISSION_NOT_CANCELABLE`, `cannotUnsend`. Annulation et préparation écrivent la même fiche d'envoi : une seule des deux passe.
+* **Au départ d'un différé**, `fn::mail_queue_prepare` contrôle de nouveau compte actif, organisation active, identité non détruite et droit d'expéditeur. Droit perdu, compte suspendu compris : échec définitif `5.7.1` pour tous, avec l'avis habituel à la personne. La signature DKIM est faite à ce moment, donc avec la clé du jour.
 
 ## F4. SurrealQL
 
@@ -1222,9 +1222,9 @@ Hors du sous-lot : réponse d'absence (12g), temps réel (12h), différé aux po
 
 | Table | Contenu |
 | :--- | :--- |
-| `35_mail_identity` (nouvelle) | `tenant`, `account` (cascade), `owner`, `key` (UUID v7, unique), `address` (fixe), `name`, `reply_to`, `bcc`, `text_signature`, `html_signature`, `automatic`, `modseq`, `create_modseq`, `destroyed_at` ; index `(account, modseq)`. Lue et écrite par la session système seule |
-| `38_mail_submission_state` (nouvelle) | une fiche par compte, clé = celle du compte : compteurs `identity` et `submission`, planchers des changements perdus |
-| `mail_submission` | en plus : `email_id`, `thread`, `sender_identity`, `send_at`, `hold` (demande d'origine, pour l'avis), `modseq`, `create_modseq`, `destroyed_at` ; tous absents hors JMAP. Index `(account, modseq)`, `(account, send_at)` |
+| `35_mail_identity` (nouvelle) | clé `i<UUID v7 en hexadécimal>` : c'est l'identifiant JMAP ; `tenant`, `account` (cascade), `owner`, `address` (fixe), `name`, `reply_to`, `bcc`, `text_signature`, `html_signature`, `automatic`, `modseq`, `create_modseq`, `destroyed_at` ; index `(account, modseq)`. Lue par le titulaire, écrite par la session système seule |
+| `38_mail_submission_state` (nouvelle) | une fiche par compte, clé = celle du compte : compteurs `identity` et `submission`, planchers des changements perdus ; `tenant` et `owner` recopiés du compte : le titulaire la lit |
+| `mail_submission` | en plus : `email_id`, `thread`, `sender_identity`, `send_at`, `hold` (demande d'origine, pour l'avis ; absente si la date est déjà passée), `parameters` (paramètres de `MAIL FROM`), `prepared_at`, `canceled_at`, `modseq`, `create_modseq`, `destroyed_at` ; tous absents hors JMAP. Index `(account, modseq)` |
 | `mail_settings` | en plus : `send_undo_seconds` |
 
 **Pourquoi un compteur à part.** L'issue de chaque destinataire change `deliveryStatus`. Avec le numéro du compte (`mail_account.modseq`), chaque résultat du worker entrerait en conflit avec les remises et les drapeaux de la boîte, et réveillerait les clients IMAP pour rien. Seuls les envois JMAP touchent ce compteur ; ceux des ports 587 et 465 ne paient rien.
@@ -1242,26 +1242,29 @@ Session système après `AccountGrant` pour toutes les nouvelles ; chacune filtr
 | `fn::mail_identity_list` (nouvelle) | `{ account, identities (500 au plus ; absent : toutes) }` → `{ identities, missing, state }` |
 | `fn::mail_identity_changes` (nouvelle) | `{ account, since, limit }` → `{ created, updated, destroyed, state, more }` |
 | `fn::mail_identity_create`, `_update`, `_delete` (nouvelles) | `{ account, if_state, … }` → `{ identity, old_state, new_state }` ; adresse contrôlée par `fn::mail_sender_allowed` |
-| `fn::mail_jmap_submission_list` (nouvelle) | `{ account, submissions (500 au plus ; absent : les plus récents) }` → `{ submissions: [{ …, recipients }], missing, state }` |
+| `fn::mail_jmap_submission_list` (nouvelle) | `{ account, submissions (500 au plus ; absent : toutes, jusqu'à limit) }` → `{ submissions: [{ …, undo, recipient_count }], missing, state }` ; sans destinataires, pour que la mémoire soit réservée avant de les lire |
+| `fn::mail_jmap_submission_recipients` (nouvelle) | `{ account, submissions }`, 5 000 destinataires au plus par appel → `{ submissions: [{ id, recipients }] }` |
 | `fn::mail_jmap_submission_changes` (nouvelle) | comme les identités |
-| `fn::mail_jmap_submission_query` (nouvelle) | `{ account, identities, emails, threads, undo, before, after, sort, ascending, offset, limit }` → `{ ids, total, state }` ; 10 000 envois parcourus au plus, au-delà `MAIL_SEARCH_LIMIT` |
+| `fn::mail_jmap_submission_query` (nouvelle) | `{ account }` → `{ submissions: [{ id, email_id, thread, sender_identity, send_at, undo }], state }` : critères et clés de tri ; filtre (`AND`, `OR`, `NOT`) et tri faits en Rust comme pour `Mailbox/query` ; 10 000 envois au plus, au-delà `MAIL_SEARCH_LIMIT` |
 | `fn::mail_jmap_submission_delete` (nouvelle) | `{ account, if_state, submission }` : l'historique disparaît, l'envoi continue (§7) |
-| `fn::mail_submission_begin` | accepte `jmap: { email_id, sender_identity, hold }`, pour l'origine `submission` ; vérifie que message et identité sont du compte de la session |
+| `fn::mail_submission_begin` | accepte `jmap: { email_id, sender_identity, parameters, hold: { request, seconds ou until } }`, pour l'origine `submission` ; vérifie que message et identité sont du compte de la session |
 | `fn::mail_submission_commit` | accepte `if_state` ; premier essai à `send_at`, ou après le délai d'annulation ; rend `old_state`, `new_state` |
-| `fn::mail_submission_cancel` | tout ou rien (rupture : rend `{ canceled }` ou une erreur, jamais une annulation partielle). Contrat public des modules : aucun autre module du dépôt ne l'appelle |
-| `fn::mail_queue_prepare`, `fn::mail_queue_fail_item`, `fn::mail_queue_purge` | droit recontrôlé au départ d'un différé ; retard compté depuis `send_at` ; envois JMAP marqués puis retirés |
+| `fn::mail_submission_cancel` | `{ submission, account, if_state }` → `{ canceled, old_state, new_state }`, tout ou rien (rupture : jamais une annulation partielle) ; déjà annulé : `canceled: 0`. Contrat public des modules : aucun autre module du dépôt ne l'appelle |
+| `fn::mail_queue_prepare`, `fn::mail_queue_fail_item`, `fn::mail_queue_purge` | droit recontrôlé au départ d'un différé (`stopped` : échec déjà écrit, avis dû) ; retard compté depuis `send_at` ; envois JMAP marqués puis retirés |
+| `fn::mail_delivery_begin`, `_commit` | `notice: true` (avis du serveur) : admis aussi dans un compte suspendu, sinon l'avis d'un différé refusé serait perdu |
+| `fn::mail_jmap_states`, `fn::mail_settings_set` | `identity` et `submission` ; `send_undo_seconds` |
 
-Internes : `fn::mail_submission_state_next($account, $kind)`, `fn::mail_identity_sync($account)` (garde des adresses), `fn::mail_submission_undo($row)`.
+Internes : `fn::mail_submission_state_key`, `_state_next`, `fn::mail_jmap_type_state`, `fn::mail_sending_changes`, `fn::mail_identity_sync($previous, $next)` (garde des adresses), `_write`, `_find`, `_view`, `_address_check`, `_fields`, `fn::mail_submission_undo($row)`, `fn::mail_submission_jmap`, `fn::mail_submission_departure($row)`, `fn::mail_jmap_submission_find`.
 
 **`lyxal_core`** : `fn::validation_fields_execute`, `_record`, `_email`, `_integer`, `_boolean`, `_enum`, `_max_length`, `_array_length`, `_array_unique`, `_datetime`, `_language_code`, `fn::sanitize_trim`, `fn::sanitize_lowercase`. Aucun manque connu. **Cryptographie** : aucun besoin.
 
-**Erreurs** (`error/envoi/`, `error/jmap/`) : `MAIL_IDENTITY_NOT_FOUND`, `MAIL_IDENTITY_LIMIT_REACHED`, `MAIL_SEND_AT_INVALID`, `MAIL_SEND_DELAYED_LIMIT_EXCEEDED`, `MAIL_SUBMISSION_NOT_CANCELABLE`. Réutilisées : `MAIL_SENDER_FORBIDDEN`, `MAIL_SEND_LIMIT_EXCEEDED`, `MAIL_SUBMISSION_TOO_MANY_RECIPIENTS`, `MAIL_MESSAGE_TOO_LARGE`, `MAIL_STATE_MISMATCH`, `MAIL_CHANGES_TOO_OLD`.
+**Erreurs** (`error/envoi/`, `error/jmap/`) : `MAIL_IDENTITY_NOT_FOUND`, `MAIL_IDENTITY_LIMIT_REACHED`, `MAIL_IDENTITY_PROTECTED` (identité automatique), `MAIL_SEND_AT_INVALID`, `MAIL_SEND_DELAYED_LIMIT_EXCEEDED`, `MAIL_SUBMISSION_NOT_CANCELABLE`. Réutilisées : `MAIL_SENDER_FORBIDDEN`, `MAIL_SEND_LIMIT_EXCEEDED`, `MAIL_SUBMISSION_TOO_MANY_RECIPIENTS`, `MAIL_MESSAGE_TOO_LARGE`, `MAIL_STATE_MISMATCH`, `MAIL_CHANGES_TOO_OLD`.
 
 ## F5. Rust
 
 | Module | Rôle |
 | :--- | :--- |
-| `lyxal_mail::submit` (nouveau) | tronc commun extrait de `smtp/session/submission.rs` : `Submitter::submit(message, demande, mémoire)` → `Queued` ou `SubmitRefusal`. Aucun code SMTP ni JMAP dedans |
+| `lyxal_mail::submission::submit` (nouveau) | tronc commun extrait de `smtp/session/submission.rs` : `Submitter::submit(message, demande, mémoire)` → `Queued` ou `SubmitRefusal`. Aucun code SMTP ni JMAP dedans |
 | `smtp::session::submission` | traduit `SubmitRefusal` en réponses SMTP : mêmes codes et mêmes textes qu'aujourd'hui |
 | `lyxal_mail::jmap::identity` | `Identity/*` |
 | `lyxal_mail::jmap::submission` | `EmailSubmission/*`, enveloppe et paramètres, `deliveryStatus`, `Email/set` implicite par `jmap::email_set` |
@@ -1283,17 +1286,17 @@ Paramètres et résultats : `IdentityListParams` / `IdentityRows`, `IdentityCrea
 | Transaction d'une fonction et `THROW` | **utilisés** : annulation tout ou rien ; état comparé et mise en file ensemble |
 | Événements (`DEFINE EVENT`) | **utilisés** : identités automatiques tenues par la garde des adresses ; numéro de l'envoi avancé par l'événement des destinataires |
 | Index composé `(account, modseq)` | **utilisé** : changements, une seule borne suivie, ce qui suffit ici |
-| Index `(account, send_at)` | **utilisé** : égalité sur le compte, puis tri ; critères filtrés sur 14 jours d'envois au plus |
+| Index `(account, send_at)` | **non retenu** : la requête lit tous les envois du compte (14 jours, 10 000 au plus) par `(account, modseq)` et trie en Rust |
 | Champ `COMPUTED` | **non retenu** pour `undoStatus` : il dépend des destinataires, donc d'une autre table, relue à chaque accès à la fiche |
 | `REFERENCE ON DELETE CASCADE` | **utilisé** : `account` et `tenant` ; l'Email est gardé en texte, car l'envoi doit lui survivre |
 | Tables de relation | **non retenues** : envoi, message et identité sont liés un à un ; une arête de plus serait un `DELETE` de plus |
 | Séquences (`DEFINE SEQUENCE`) | **non retenues** : un numéro tiré par une transaction annulée ferait un trou, et une transaction lente publierait un numéro déjà dépassé ; un compteur par compte dans la transaction n'a pas ce défaut |
 | `CHANGEFEED` | **non retenu** : fiches entières, sans filtre par compte ni par droit, durée fixe |
 | `LIVE SELECT` | au 12h |
-| Objets imbriqués | **utilisés** : `reply_to`, `bcc` et `hold`, jamais cherchés |
-| Plein texte, `HNSW`, vues `AS SELECT`, index `COUNT`, `FLEXIBLE`, `DEFINE ACCESS` | sans objet |
+| Objets imbriqués, `FLEXIBLE` | **utilisés** : `reply_to`, `bcc`, et `parameters` (souple : la forme est celle du client), jamais cherchés |
+| Plein texte, `HNSW`, vues `AS SELECT`, index `COUNT`, `DEFINE ACCESS` | sans objet |
 
-À vérifier sur le binaire 3.3.4 avant le code : conflit entre annulation et réservation simultanées ; coût du numéro d'envoi quand 50 résultats d'un même compte arrivent ensemble.
+Vérifié sur le binaire 3.3.4 : annulation et préparation lancées ensemble 40 fois, une seule des deux passe à chaque fois, et `undoStatus` dit la même chose que l'issue. 100 résultats d'un même compte écrits en un lot (le cas du worker) : 0,7 s, aucun conflit ; écrits par 100 appels simultanés, presque tous entrent en conflit : le worker doit garder l'écriture par lots.
 
 ## F7. Décisions à prendre
 
@@ -1314,3 +1317,12 @@ Paramètres et résultats : `IdentityListParams` / `IdentityRows`, `IdentityCrea
 * **SurrealQL** : `tests/jmap_envoi.test.surql`, `tests/identites.test.surql` — chaque fonction, bornes, refus ; compte d'autrui, autre organisation, administrateur ; alias donné puis retiré ; annulation avant, pendant et après une réservation ; différé dont le droit a été retiré.
 * **Rust** : dépôt SMTP inchangé (essais existants des ports 587 et 465 sans modification) ; modèle aléatoire étendu aux envois et identités ; `apps/lyxal-groupware/tests/it/jmap_submission.rs` en HTTPS réel : brouillon envoyé et rangé dans « Envoyés » par `onSuccessUpdateEmail`, `Bcc` absent du message remis, différé, annulation, coupure pendant la mise en file, réception par une seconde boîte.
 * **Mesures** : envoi d'un message de 10 Kio et de 25 Mio, annulation, `EmailSubmission/get` de 500 envois, 50 résultats simultanés pour un compte, sur RocksDB et SurrealKV.
+
+## F9. Précisions du CTO à la validation
+
+1. `undoStatus: "pending"` et la réussite de l'annulation reposent sur la même fonction (F3).
+2. Au départ d'un différé : identité détruite, adresse retirée et compte suspendu sont refusés avec avis, sans attente sans fin.
+3. Coupure entre la mise en file et `onSuccessUpdateEmail` : l'envoi est lisible par `EmailSubmission/get`, il est unique, et le brouillon est intact.
+4. `Bcc` : absent du message remis, gardé dans la copie « Envoyés » de la personne.
+5. Permission `mail.send` retirée en cours de session : `forbiddenToSend`.
+6. Essais de veille IMAP : ordre et arrivée dans la suite, durées dans un banc à part.

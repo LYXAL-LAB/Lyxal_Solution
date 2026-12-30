@@ -22,7 +22,7 @@ DEFINE TABLE OVERWRITE mail_queue_recipient
     PERMISSIONS
         FOR select WHERE fn::mail_can({ action: "submission", tenant: tenant, owner: owner, origin: origin })
         FOR create WHERE fn::mail_can({ action: "worker" }) OR (origin = "module" AND fn::mail_can({ action: "relay" }))
-        FOR update WHERE fn::mail_can({ action: "submission", tenant: tenant, owner: owner, origin: origin })
+        FOR update WHERE fn::mail_can({ action: "worker" })
         FOR delete WHERE fn::mail_can({ action: "worker" })
     COMMENT "Destinataire en file d'un envoi : état, essais, échéance, bail, dernier résultat";
 
@@ -60,7 +60,7 @@ DEFINE FIELD OVERWRITE claimed_by ON TABLE mail_queue_recipient
 DEFINE FIELD OVERWRITE last_result ON TABLE mail_queue_recipient
     TYPE option<object>
     COMMENT "Dernier résultat : { stage, code, enhanced, text (assaini, 512 octets), host, tls { version, verified, policy }, at }";
-DEFINE FIELD OVERWRITE last_result.stage ON TABLE mail_queue_recipient TYPE option<string> ASSERT $value IS NONE OR $value IN ["dns", "connect", "tls", "greeting", "mail", "rcpt", "data", "local", "content", "expired", "canceled", "bounce"] COMMENT "Étape";
+DEFINE FIELD OVERWRITE last_result.stage ON TABLE mail_queue_recipient TYPE option<string> ASSERT $value IS NONE OR $value IN ["dns", "connect", "tls", "greeting", "mail", "rcpt", "data", "local", "content", "sender", "expired", "canceled", "bounce"] COMMENT "Étape";
 DEFINE FIELD OVERWRITE last_result.code ON TABLE mail_queue_recipient TYPE option<int> ASSERT $value IS NONE OR ($value >= 200 AND $value <= 599) COMMENT "Code de réponse SMTP";
 DEFINE FIELD OVERWRITE last_result.enhanced ON TABLE mail_queue_recipient TYPE option<string> ASSERT $value IS NONE OR string::len($value) <= 16 COMMENT "Code étendu (RFC 3463)";
 DEFINE FIELD OVERWRITE last_result.text ON TABLE mail_queue_recipient TYPE option<string> ASSERT $value IS NONE OR string::len($value) <= 512 COMMENT "Texte de la réponse distante, assaini (jamais dans un événement)";

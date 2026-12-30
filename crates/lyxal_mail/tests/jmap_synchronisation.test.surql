@@ -93,8 +93,8 @@
     fn::essai_noter({ etats0: fn::essai_etats("jean"), modseq0: (SELECT VALUE modseq FROM ONLY type::record(fn::essai_id("jean"))) });
 };
 
--- test: compte neuf : ses dossiers seuls ont un état
-RETURN (SELECT VALUE etats0 FROM ONLY passe:ids) == { mailbox: (SELECT VALUE modseq0 FROM ONLY passe:ids), email: 0, thread: 0, delivery: 0 };
+-- test: compte neuf : ses dossiers et son identité automatique seuls ont un état
+RETURN (SELECT VALUE etats0 FROM ONLY passe:ids) == { mailbox: (SELECT VALUE modseq0 FROM ONLY passe:ids), email: 0, thread: 0, delivery: 0, identity: 1, submission: 0 };
 
 -- préparation: m1 et m2 (réponse) dans INBOX, m3 (réponse, lu) dans Archive, m4 seul
 {
@@ -110,7 +110,7 @@ RETURN (SELECT VALUE etats0 FROM ONLY passe:ids) == { mailbox: (SELECT VALUE mod
 {
     LET $modseq = (SELECT VALUE modseq FROM ONLY type::record(fn::essai_id("jean")));
     LET $p = (SELECT * FROM ONLY passe:ids);
-    RETURN $p.etats1 == { mailbox: $modseq, email: $modseq, thread: $modseq, delivery: 0 }
+    RETURN $p.etats1 == { mailbox: $modseq, email: $modseq, thread: $modseq, delivery: 0, identity: 1, submission: 0 }
         AND fn::essai_boite("jean_inbox") == { visible_total: 3, unread: 2, total_threads: 2, unread_threads: 1 }
         AND fn::essai_boite("jean_archive") == { visible_total: 1, unread: 0, total_threads: 1, unread_threads: 1 }
         AND (SELECT VALUE visible_modseq FROM ONLY type::record(fn::essai_id("m1"))) == $p.modseq0 + 1;
@@ -380,7 +380,7 @@ RETURN [{}, { since: -1 }, { since: 1, base: 2 }, { since: 1, limit: 0 }, { sinc
             account: type::record($p.jean), since: $states.email, base: $states.email, limit: 500, top: $states.email, bounds: [], language: "fr"
         }
         AND fn::mail_changes_open({ account: "mail_account:absent", since: 0 }, "email").error.error.code == "MAIL_ACCOUNT_NOT_FOUND"
-        AND fn::mail_changes_account(type::record($p.jean)).account.states == $states
+        AND fn::mail_changes_account(type::record($p.jean)).account.states == object::remove($states, ["identity", "submission"])
         AND fn::mail_changes_account(NONE) == { code: "MAIL_ACCOUNT_NOT_FOUND" };
 };
 

@@ -257,10 +257,10 @@ DEFINE FUNCTION OVERWRITE fn::mail_queue_prepare($params: object) {
     };
     LET $p = $report.value;
     IF !fn::mail_can({ action: "worker" }) { RETURN fn::error_result("MAIL_PERMISSION_DENIED", $p.language, {}); };
-    LET $row = (SELECT id, origin, sender, notify, forward, state, prepared_at, expires_at FROM ONLY $p.submission);
+    LET $row = (SELECT id, tenant, account, origin, sender, header_from, sender_identity, hold, forward, state, prepared_at, canceled_at, expires_at FROM ONLY $p.submission);
     IF $row == NONE { RETURN fn::error_result("MAIL_SUBMISSION_NOT_FOUND", $p.language, { submission: <string> $p.submission }); };
-    IF $row.origin NOTINSIDE ["submission", "module", "report", "forward", "redirect"] OR $row.state != "queued" OR $row.prepared_at IS NOT NONE {
-        RETURN fn::error_result("MAIL_SUBMISSION_STATE_INVALID", $p.language, { state: $row.state, prepared: $row.prepared_at IS NOT NONE });
+    IF $row.origin NOTINSIDE ["submission", "module", "report", "forward", "redirect"] OR fn::mail_submission_undo($row) != "pending" {
+        RETURN fn::error_result("MAIL_SUBMISSION_STATE_INVALID", $p.language, { state: $row.state, prepared: $row.prepared_at IS NOT NONE, canceled: $row.canceled_at IS NOT NONE });
     };
     -- Transfert, redirection (sous-lot 7d) : sceau ARC seul, adresse de retour posée au dépôt
     LET $sealed = $row.origin IN ["forward", "redirect"];
@@ -277,6 +277,9 @@ DEFINE FUNCTION OVERWRITE fn::mail_queue_prepare($params: object) {
     IF array::len(SELECT VALUE id FROM type::record("mail_queue_recipient", fn::mail_queue_recipient_key_text($row.id, 0)..fn::mail_queue_recipient_key_text($row.id, 1000)) WHERE state = "running" AND claim = $claim AND locked_until > $now LIMIT 1) = 0 {
         RETURN fn::error_result("MAIL_QUEUE_CLAIM_LOST", $p.language, {});
     };
+    -- Départ différé (sous-lot 12f) : droit d'envoyer relu, il a pu être retiré depuis le dépôt
+    LET $departure = IF $row.hold IS NONE OR $p.malformed { {} } ELSE { fn::mail_submission_departure($row) };
+    IF $departure.error IS NOT NONE { RETURN fn::error_result($departure.error, $p.language, {}); };
     LET $updated = IF $sealed {
         (UPDATE ONLY $row.id SET prepared_at = $now, prefix = $p.prefix)
     } ELSE {
@@ -285,16 +288,27 @@ DEFINE FUNCTION OVERWRITE fn::mail_queue_prepare($params: object) {
             return_expires_at = IF $p.return_token IS NONE { NONE } ELSE { $row.expires_at + 14d })
     };
     IF $updated == NONE OR $updated.prepared_at IS NONE { RETURN fn::error_result("MAIL_WRITE_FORBIDDEN", $p.language, { table: "mail_submission" }); };
-    -- Message illisible (§12.3) : ses destinataires en attente ou tenus par cette réservation échouent (5.6.0)
-    LET $failed = IF $p.malformed {
+    -- Message illisible (§12.3, 5.6.0) ou départ refusé (5.7.1) : ses destinataires en attente ou tenus
+    -- par cette réservation échouent
+    LET $stopped = $p.malformed OR ($departure.refused ?? false);
+    LET $failed = IF $stopped {
         (UPDATE type::record("mail_queue_recipient", fn::mail_queue_recipient_key_text($row.id, 0)..fn::mail_queue_recipient_key_text($row.id, 1000)) SET state = "failed", final_at = $now, claim = NONE, locked_until = NONE, claimed_by = NONE,
-            last_result = { stage: "content", code: 554, enhanced: "5.6.0", at: $now }
+            last_result = IF $p.malformed { { stage: "content", code: 554, enhanced: "5.6.0", at: $now } } ELSE { { stage: "sender", code: 550, enhanced: "5.7.1", at: $now } }
             WHERE state = "scheduled" OR (state = "running" AND claim = $claim))
     } ELSE { [] };
     LET $submission = (SELECT id, origin, sender, forward FROM ONLY $row.id);
     LET $due = array::filter(array::map($failed, |$r| IF fn::mail_queue_dsn_wanted($submission, $r, "failed") { { submission: $row.id, action: "failed", recipient: $r.id } } ELSE { NONE }), |$d| $d IS NOT NONE);
-    RETURN fn::result_ok({ prepared: true, envelope_from: $updated.envelope_from, failed: array::len($failed), dsn: fn::mail_queue_dsn_groups(fn::mail_queue_dsn_owe($due)) });
-} COMMENT "Prépare un envoi à sa première réservation ({ claim, submission, return_token (26 caractères en base 32 de Crockford, tiré par OsRng ; exigé sauf pour un expéditeur vide), prefix (en-têtes DKIM-Signature et ensemble ARC à placer devant le fichier, 16 Kio au plus), malformed (message illisible) }) : dépôt authentifié, module ou rapport émis (sous-lot 7c), transfert ou redirection (sous-lot 7d : préfixe seul, sceau ARC ; adresse de retour posée au dépôt, return_token et malformed refusés en MAIL_INVALID_PARAMETERS), en file, pas encore préparé (sinon MAIL_SUBMISSION_STATE_INVALID), au moins un destinataire tenu par la réservation (sinon MAIL_QUEUE_CLAIM_LOST) ; adresse de retour rp=<jeton>@<domaine de l'expéditeur>, valable 14 jours après la fin de vie de l'envoi ; message illisible : destinataires en attente ou tenus en échec définitif (5.6.0) ; { prepared, envelope_from, failed, dsn : avis dus [{ submission, action, recipients }] }. Droit : compte de service, session système";
+    RETURN fn::result_ok({ prepared: true, stopped: $stopped, envelope_from: $updated.envelope_from, failed: array::len($failed), dsn: fn::mail_queue_dsn_groups(fn::mail_queue_dsn_owe($due)) });
+} COMMENT "Prépare un envoi à sa première réservation ({ claim, submission, return_token (26 caractères en base 32 de Crockford, tiré par OsRng ; exigé sauf pour un expéditeur vide), prefix (en-têtes DKIM-Signature et ensemble ARC à placer devant le fichier, 16 Kio au plus), malformed (message illisible) }) : dépôt authentifié, module ou rapport émis (sous-lot 7c), transfert ou redirection (sous-lot 7d : préfixe seul, sceau ARC ; adresse de retour posée au dépôt, return_token et malformed refusés en MAIL_INVALID_PARAMETERS), en file, ni préparé ni annulé (sinon MAIL_SUBMISSION_STATE_INVALID), au moins un destinataire tenu par la réservation (sinon MAIL_QUEUE_CLAIM_LOST) ; adresse de retour rp=<jeton>@<domaine de l'expéditeur>, valable 14 jours après la fin de vie de l'envoi ; message illisible (5.6.0), ou envoi différé dont la personne a perdu le droit d'envoyer (5.7.1, fn::mail_submission_departure) : destinataires en attente ou tenus en échec définitif ; { prepared, stopped (rien à envoyer), envelope_from, failed, dsn : avis dus [{ submission, action, recipients }] }. Droit : compte de service, session système";
+
+DEFINE FUNCTION OVERWRITE fn::mail_submission_departure($row: object) -> object {
+    LET $account = (SELECT tenant, identity, state, tenant.state AS tenant_state FROM ONLY $row.account);
+    IF $account == NONE OR $account.state != "active" OR $account.identity IS NONE OR ($account.tenant_state ?? "active") != "active"
+        OR fn::mail_identity_find($row.account, $row.sender_identity) IS NONE
+        OR !array::all(fn::mail_sender_allowed($row.tenant, $row.account, array::concat([$row.sender ?? ""], $row.header_from)), |$ok| $ok) { RETURN { refused: true }; };
+    LET $able = fn::auth_members_permitted({ organization: <string> $row.tenant, permission: "mail.send", identities: [<string> $account.identity] });
+    RETURN IF $able.ok { { refused: !($able.data CONTAINS $account.identity) } } ELSE { { error: $able.error.code } };
+} COMMENT "Interne : droit d'envoyer relu au départ d'un envoi différé ($row : { tenant, account, sender, header_from, sender_identity }) : compte et organisation actifs, identité d'envoi vivante, adresses toujours permises, membre actif qui a mail.send : { refused }, ou { error } si le droit n'a pas pu être lu (l'envoi est repris plus tard)";
 
 -- ----------------------------------------------------------------------------
 -- fn::mail_queue_complete
@@ -376,15 +390,15 @@ DEFINE FUNCTION OVERWRITE fn::mail_queue_expired_status($expired: bool, $enhance
 DEFINE FUNCTION OVERWRITE fn::mail_queue_fail_item($item: object, $claim: string, $now: datetime, $settings: object, $suspended_until: option<datetime>) -> option<object> {
     LET $row = fn::mail_queue_held($item.recipient, $claim, $now);
     IF $row IS NONE { RETURN NONE; };
-    LET $submission = (SELECT id, origin, sender, forward, created_at, queued_at, expires_at FROM ONLY $row.submission);
+    LET $submission = (SELECT id, origin, sender, forward, created_at, queued_at, send_at, expires_at FROM ONLY $row.submission);
     LET $attempts = $row.attempts + 1;
     LET $expired = !$item.permanent AND $now >= $submission.expires_at;
     LET $state = IF $item.permanent { "failed" } ELSE IF $expired { "expired" } ELSE { "scheduled" };
     LET $computed = fn::mail_queue_next_attempt($attempts, $settings, $now);
     LET $later = IF $suspended_until IS NOT NONE AND $suspended_until > $computed { $suspended_until } ELSE { $computed };
     LET $next = IF $later > $submission.expires_at { $submission.expires_at } ELSE { $later };
-    -- Toujours en file après delay_notice_hours depuis sa mise en file : avis de retard, une fois
-    LET $delayed = $state = "scheduled" AND $row.delayed_at IS NONE AND $now >= ($submission.queued_at ?? $submission.created_at) + duration::from_hours($settings.delay_notice_hours);
+    -- Toujours en file après delay_notice_hours depuis son départ demandé, sinon sa mise en file : avis de retard, une fois
+    LET $delayed = $state = "scheduled" AND $row.delayed_at IS NONE AND $now >= ($submission.send_at ?? $submission.queued_at ?? $submission.created_at) + duration::from_hours($settings.delay_notice_hours);
     LET $updated = (UPDATE ONLY $row.id SET state = $state, attempts = $attempts, claim = NONE, locked_until = NONE, claimed_by = NONE,
         next_attempt_at = IF $state = "scheduled" { $next } ELSE { next_attempt_at },
         final_at = IF $state = "scheduled" { NONE } ELSE { $now },
@@ -527,15 +541,25 @@ DEFINE FUNCTION OVERWRITE fn::mail_queue_purge($params: object) {
         UPDATE $row.id SET content.removed_at = $now;
     };
     -- Envois finis depuis 14 jours (destinataires emportés), dépôts abandonnés ou jamais clos avec leur fichier
-    LET $old = (SELECT VALUE id FROM mail_submission WHERE state = "done" AND done_at < $now - 14d ORDER BY done_at LIMIT $p.limit);
+    -- Envoi JMAP : retiré de l'historique au même moment, supprimé 30 jours après son retrait
+    LET $listed = (SELECT VALUE id FROM mail_submission WHERE state = "done" AND done_at < $now - 14d AND modseq IS NOT NONE AND destroyed_at IS NONE ORDER BY done_at LIMIT $p.limit);
+    FOR $one IN $listed { UPDATE $one SET destroyed_at = $now; };
+    LET $old = (SELECT VALUE id FROM mail_submission WHERE state = "done" AND done_at < $now - 14d AND (modseq IS NONE OR (destroyed_at IS NOT NONE AND destroyed_at < $now - 30d)) ORDER BY done_at LIMIT $p.limit);
     LET $abandoned = (SELECT id, tenant, content FROM mail_submission WHERE state = "pending" AND (aborted_at IS NOT NONE OR pending_expires_at < $now) ORDER BY pending_expires_at LIMIT $p.limit);
     FOR $row IN $abandoned { fn::mail_submission_file_remove($row); };
     LET $removed = (DELETE array::concat($old, $abandoned.id) RETURN BEFORE);
+    -- Identités retirées depuis 30 jours ; les changements plus anciens que ce qui est supprimé ne se calculent plus
+    -- (deux bornes : NONE, plus petit que toute date, désigne une identité vivante)
+    LET $identities = (DELETE (SELECT VALUE id FROM mail_identity WHERE destroyed_at > d"1970-01-01T00:00:00Z" AND destroyed_at < $now - 30d LIMIT $p.limit) RETURN BEFORE);
+    FOR $row IN array::filter($removed, |$r| $r.modseq IS NOT NONE AND record::exists($r.account)) {
+        UPDATE fn::mail_submission_state_key($row.account) SET submission_floor = math::max([submission_floor, $row.modseq]);
+    };
+    FOR $row IN $identities { UPDATE fn::mail_submission_state_key($row.account) SET identity_floor = math::max([identity_floor, $row.modseq]); };
     -- Adresses de retour échues, compteurs d'envoi dont la fenêtre est passée
     LET $tokens = (UPDATE mail_submission SET return_token = NONE WHERE return_token IS NOT NONE AND return_expires_at < $now);
     LET $counters = (DELETE mail_send_counter WHERE expires_at < $now RETURN BEFORE);
-    RETURN fn::result_ok({ submissions: array::len($removed), contents: array::len($finished) + array::len($abandoned), tokens: array::len($tokens), counters: array::len($counters) });
-} COMMENT "Maintenance de la file ({ limit : 100 }) : fichiers des envois finis supprimés (gardés 3 jours au plus tant qu'un avis final reste dû) ; envois finis depuis 14 jours retirés avec leurs destinataires ; dépôts abandonnés ou non clos dans l'heure retirés avec leur fichier (compteurs rendus) ; jetons de retour échus effacés ; compteurs d'envoi échus retirés ; { submissions, contents, tokens, counters }. Droit : session système, ou compte de service qui gère aussi les fichiers (storage.worker)";
+    RETURN fn::result_ok({ submissions: array::len($removed), contents: array::len($finished) + array::len($abandoned), tokens: array::len($tokens), counters: array::len($counters), identities: array::len($identities) });
+} COMMENT "Maintenance de la file ({ limit : 100 }) : fichiers des envois finis supprimés (gardés 3 jours au plus tant qu'un avis final reste dû) ; envois finis depuis 14 jours retirés avec leurs destinataires (envoi JMAP : retiré de l'historique, supprimé 30 jours après) ; identités retirées depuis 30 jours supprimées ; dépôts abandonnés ou non clos dans l'heure retirés avec leur fichier (compteurs rendus) ; jetons de retour échus effacés ; compteurs d'envoi échus retirés ; { submissions, contents, tokens, counters, identities }. Droit : session système, ou compte de service qui gère aussi les fichiers (storage.worker)";
 
 DEFINE FUNCTION OVERWRITE fn::mail_submission_file_remove($row: object) -> bool {
     LET $object = IF $row.content.object IS NOT NONE {

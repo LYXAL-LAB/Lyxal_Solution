@@ -265,10 +265,14 @@ RETURN fn::mail_submission_get({ submission: fn::essai_id("depot") }).error.code
 -- en tant que: relais
 RETURN fn::mail_submission_get({ submission: fn::essai_id("depot") }).error.code == "MAIL_SUBMISSION_NOT_FOUND";
 
--- test: écritures directes du titulaire refusées par la garde : destinataire passé à delivered
+-- test: écritures directes du titulaire sur un destinataire filtrées par les permissions : ni remis, ni annulé seul
 -- en tant que: jean
+RETURN (UPDATE fn::mail_queue_recipient_key(type::record(fn::essai_id("depot")), 0) SET state = "delivered") == []
+    AND (UPDATE fn::mail_queue_recipient_key(type::record(fn::essai_id("depot")), 0) SET state = "canceled") == [];
+
+-- test: annulation d'un seul destinataire refusée même au compte de service : un envoi s'annule en entier
 -- attendu-erreur: MAIL_WRITE_FORBIDDEN
-UPDATE fn::mail_queue_recipient_key(type::record(fn::essai_id("depot")), 0) SET state = "delivered";
+UPDATE fn::mail_queue_recipient_key(type::record(fn::essai_id("depot")), 0) SET state = "canceled";
 
 -- test: création directe d'un destinataire par le titulaire filtrée par les permissions ; champs réservés non écrits
 -- en tant que: jean
@@ -291,13 +295,13 @@ UPDATE fn::mail_queue_recipient_key(type::record(fn::essai_id("depot")), 0) SET 
     };
 };
 
--- test: annulation par le titulaire : destinataires en attente annulés, envoi fini, aucun événement ; seconde annulation refusée
+-- test: annulation par le titulaire : tous les destinataires annulés, envoi fini ; seconde annulation sans effet
 -- en tant que: jean
 {
     LET $canceled = fn::mail_submission_cancel({ submission: fn::essai_id("depot") });
     LET $read = fn::mail_submission_get({ submission: fn::essai_id("depot") }).data;
-    RETURN $canceled.data == { canceled: 2 } AND $read.state == "done" AND $read.open_count == 0 AND $read.recipients.state == ["canceled", "canceled"]
-        AND fn::mail_submission_cancel({ submission: fn::essai_id("depot") }).error.code == "MAIL_SUBMISSION_STATE_INVALID";
+    RETURN $canceled.data.canceled == 2 AND $read.state == "done" AND $read.open_count == 0 AND $read.recipients.state == ["canceled", "canceled"]
+        AND fn::mail_submission_cancel({ submission: fn::essai_id("depot") }).data.canceled == 0;
 };
 
 -- test: annulation : échéancier vidé, aucun événement

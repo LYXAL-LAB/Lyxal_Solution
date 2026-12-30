@@ -154,7 +154,7 @@ RETURN fn::essai_echeancier()
     LET $row = (SELECT envelope_from, return_token, prefix, prepared_at, return_expires_at, expires_at FROM ONLY type::record($submission));
     RETURN $missing.error.details == { fields: { return_token: ["required"] } } AND $stranger.error.code == "MAIL_QUEUE_CLAIM_LOST"
         AND $badtoken.error.code == "MAIL_INVALID_PARAMETERS"
-        AND $prepared.data == { prepared: true, envelope_from: "rp=0123456789abcdefghjkmnpqrs@alpha.test", failed: 0, dsn: [] }
+        AND $prepared.data == { prepared: true, stopped: false, envelope_from: "rp=0123456789abcdefghjkmnpqrs@alpha.test", failed: 0, dsn: [] }
         AND $again.error.code == "MAIL_SUBMISSION_STATE_INVALID"
         AND $row.return_token == "0123456789abcdefghjkmnpqrs" AND $row.prefix == "DKIM-Signature: v=1; a=ed25519-sha256\r\n" AND $row.return_expires_at == $row.expires_at + 14d;
 };
