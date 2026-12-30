@@ -178,6 +178,11 @@ pub(super) fn translate(
         results.push(result);
     }
     let (selection, textless) = results.pop().ok_or_else(unsupported)?;
+    // La simplification a pu retirer tous les textes : la recherche est alors sans texte
+    let mut nodes = selection.iter().flat_map(|selection| &selection.nodes);
+    if !nodes.any(|node| matches!(node, SearchNode::Text { .. })) {
+        texts.clear();
+    }
     if texts.len() > MAX_TEXTS {
         return Err(unsupported());
     }
@@ -481,6 +486,11 @@ mod tests {
         ] {
             assert_eq!(indexed(filter.clone()).selection, expected, "{filter}");
         }
+        // Un texte qui ne décide plus de rien n'est pas cherché
+        let all = json!({"operator": "OR", "conditions": [{}, {"text": "toiture"}]});
+        let all = indexed(all);
+        assert_eq!(all.selection, selection(None, vec![]));
+        assert!(all.texts.is_empty());
     }
 
     #[test]
