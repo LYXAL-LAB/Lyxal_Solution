@@ -327,6 +327,8 @@ repository_blob_get = "json"
 [inputs]
 max_depth = 1
 comma_lists = true
+# Jeton d’un travail d’intégration continue : un secret ne passe jamais par une opération déclarée
+query_omitted = ["job_token"]
 
 # Textes de Markdown et contenu d’un fichier : 1 000 000 de caractères au plus (format du paquet ;
 # GitLab en admet 1 048 576 dans un texte, et davantage dans un fichier)
@@ -336,6 +338,12 @@ description = 1000000
 note = 1000000
 text = 1000000
 content = 1000000
+
+# Un secret ne passe jamais par une opération déclarée (lot P5, CONNECTORS.md §11.2)
+[inputs.body_omitted]
+"POST /api/v4/projects" = ["import_url"]
+"PUT /api/v4/projects/{id}" = ["import_url"]
+"POST /api/v4/projects/{id}/merge_requests/{merge_request_iid}/approve" = ["approval_password"]
 
 # Jetons des exécuteurs et des invitations
 [secrets]
@@ -750,6 +758,9 @@ user_status_get = "Lire son statut"
 user_status_update = "Modifier son statut"
 user_whoami = "Lire la personne connectée (essai de la connexion)"
 version_get = "Lire la version de GitLab"
+
+[secrets.inputs]
+ci_id_token_sub_claim_components = "liste de champs qui composent l'identité du jeton d'un travail, jamais un jeton"
 
 # --- Noms stables : table tenue par generate.py (dernière table du fichier) ---
 [names]

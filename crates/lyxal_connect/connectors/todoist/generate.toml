@@ -168,6 +168,10 @@ label_id = 2147509004
 "POST /api/v1/usage_billing/top_up" = "rend l'adresse d'une page de paiement à usage unique"
 "POST /api/v1/payments/cancel_plan_with_redirect_to_stripe" = "rend l'adresse du portail de facturation, ouverte sans authentification"
 
+# Un secret ne passe jamais par une opération déclarée (lot P5, CONNECTORS.md §11.2)
+[inputs.body_omitted]
+"POST /api/v1/workspaces/{workspace_id}" = ["invite_code"]
+
 # Code d'invitation d'un espace de travail (qui le connaît y entre), clé d'accès d'un projet partagé
 # par lien (qui la connaît le lit), adresses à usage unique du portail de facturation
 [secrets]

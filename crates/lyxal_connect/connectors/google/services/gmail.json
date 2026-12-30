@@ -5978,166 +5978,6 @@
       }
     },
     {
-      "id": "gmail_user_setting_cse_keypair_create",
-      "effect": "write",
-      "scopes": [
-        "https://www.googleapis.com/auth/gmail.settings.basic"
-      ],
-      "scopes_any": [
-        [
-          "https://www.googleapis.com/auth/gmail.settings.basic"
-        ],
-        [
-          "https://www.googleapis.com/auth/gmail.settings.sharing"
-        ]
-      ],
-      "labels": {
-        "fr": "Déposer une paire de clés de chiffrement côté client",
-        "en": "Creates and uploads a client-side encryption S/MIME public key certificate chain and private key metadata for the authenticated user"
-      },
-      "input": {
-        "fields": {
-          "chain_validation": {
-            "pipeline": [
-              {
-                "rule": "enum",
-                "options": {
-                  "allowed": [
-                    "all",
-                    "none"
-                  ],
-                  "case_sensitive": true
-                }
-              }
-            ]
-          },
-          "user_id": {
-            "pipeline": [
-              {
-                "rule": "required_string",
-                "options": {
-                  "min_length": 1,
-                  "max_length": 4096
-                }
-              }
-            ],
-            "required": true
-          },
-          "fields": {
-            "pipeline": [
-              {
-                "rule": "required_string",
-                "options": {
-                  "min_length": 1,
-                  "max_length": 4096
-                }
-              }
-            ]
-          },
-          "pkcs7": {
-            "pipeline": [
-              {
-                "rule": "required_string",
-                "options": {
-                  "min_length": 1,
-                  "max_length": 4096
-                }
-              }
-            ]
-          },
-          "private_key_metadata": {
-            "pipeline": [
-              {
-                "rule": "array_objects",
-                "options": {
-                  "allow_empty_objects": true
-                }
-              },
-              {
-                "rule": "array_length",
-                "options": {
-                  "max_length": 1000
-                }
-              },
-              {
-                "rule": "each",
-                "options": {
-                  "pipeline": [
-                    {
-                      "rule": "is_object"
-                    },
-                    {
-                      "rule": "object",
-                      "options": {
-                        "schema": {
-                          "fields": {
-                            "hardwareKeyMetadata": {
-                              "pipeline": [
-                                {
-                                  "rule": "is_object"
-                                },
-                                {
-                                  "rule": "max_serialized_length",
-                                  "options": {
-                                    "max_length": 65536
-                                  }
-                                }
-                              ]
-                            },
-                            "kaclsKeyMetadata": {
-                              "pipeline": [
-                                {
-                                  "rule": "is_object"
-                                },
-                                {
-                                  "rule": "max_serialized_length",
-                                  "options": {
-                                    "max_length": 65536
-                                  }
-                                }
-                              ]
-                            }
-                          },
-                          "unknown_keys": "reject"
-                        }
-                      }
-                    }
-                  ]
-                }
-              }
-            ]
-          }
-        },
-        "unknown_keys": "reject"
-      },
-      "http": {
-        "method": "POST",
-        "base_url": "https://gmail.googleapis.com",
-        "path": [
-          "gmail",
-          "v1",
-          "users",
-          "input.user_id",
-          "settings",
-          "cse",
-          "keypairs"
-        ],
-        "query": {
-          "chainValidation": "input.chain_validation",
-          "fields": "input.fields"
-        },
-        "body": {
-          "json": {
-            "pkcs7": "input.pkcs7",
-            "privateKeyMetadata": "input.private_key_metadata"
-          }
-        }
-      },
-      "errors": {
-        "style": "google"
-      }
-    },
-    {
       "id": "gmail_user_setting_cse_keypair_get",
       "effect": "read",
       "scopes": [
@@ -8346,17 +8186,6 @@
                           }
                         ]
                       },
-                      "password": {
-                        "pipeline": [
-                          {
-                            "rule": "required_string",
-                            "options": {
-                              "min_length": 1,
-                              "max_length": 4096
-                            }
-                          }
-                        ]
-                      },
                       "port": {
                         "pipeline": [
                           {
@@ -8376,17 +8205,6 @@
                                 "starttls"
                               ],
                               "case_sensitive": true
-                            }
-                          }
-                        ]
-                      },
-                      "username": {
-                        "pipeline": [
-                          {
-                            "rule": "required_string",
-                            "options": {
-                              "min_length": 1,
-                              "max_length": 4096
                             }
                           }
                         ]
@@ -8683,17 +8501,6 @@
                           }
                         ]
                       },
-                      "password": {
-                        "pipeline": [
-                          {
-                            "rule": "required_string",
-                            "options": {
-                              "min_length": 1,
-                              "max_length": 4096
-                            }
-                          }
-                        ]
-                      },
                       "port": {
                         "pipeline": [
                           {
@@ -8713,17 +8520,6 @@
                                 "starttls"
                               ],
                               "case_sensitive": true
-                            }
-                          }
-                        ]
-                      },
-                      "username": {
-                        "pipeline": [
-                          {
-                            "rule": "required_string",
-                            "options": {
-                              "min_length": 1,
-                              "max_length": 4096
                             }
                           }
                         ]
@@ -8932,17 +8728,6 @@
                           }
                         ]
                       },
-                      "password": {
-                        "pipeline": [
-                          {
-                            "rule": "required_string",
-                            "options": {
-                              "min_length": 1,
-                              "max_length": 4096
-                            }
-                          }
-                        ]
-                      },
                       "port": {
                         "pipeline": [
                           {
@@ -8962,17 +8747,6 @@
                                 "starttls"
                               ],
                               "case_sensitive": true
-                            }
-                          }
-                        ]
-                      },
-                      "username": {
-                        "pipeline": [
-                          {
-                            "rule": "required_string",
-                            "options": {
-                              "min_length": 1,
-                              "max_length": 4096
                             }
                           }
                         ]
@@ -9205,185 +8979,6 @@
         "pointer": "/smimeInfo",
         "key": "smime_info",
         "empty": [],
-        "redact": [
-          "encryptedKeyPassword"
-        ]
-      },
-      "errors": {
-        "style": "google"
-      }
-    },
-    {
-      "id": "gmail_user_setting_send_as_smime_info_insert",
-      "effect": "write",
-      "scopes": [
-        "https://www.googleapis.com/auth/gmail.settings.basic"
-      ],
-      "scopes_any": [
-        [
-          "https://www.googleapis.com/auth/gmail.settings.basic"
-        ],
-        [
-          "https://www.googleapis.com/auth/gmail.settings.sharing"
-        ]
-      ],
-      "labels": {
-        "fr": "Déposer une configuration S/MIME d'une adresse d'envoi",
-        "en": "Insert (upload) the given S/MIME config for the specified send-as alias"
-      },
-      "input": {
-        "fields": {
-          "send_as_email": {
-            "pipeline": [
-              {
-                "rule": "required_string",
-                "options": {
-                  "min_length": 1,
-                  "max_length": 4096
-                }
-              }
-            ],
-            "required": true
-          },
-          "user_id": {
-            "pipeline": [
-              {
-                "rule": "required_string",
-                "options": {
-                  "min_length": 1,
-                  "max_length": 4096
-                }
-              }
-            ],
-            "required": true
-          },
-          "fields": {
-            "pipeline": [
-              {
-                "rule": "required_string",
-                "options": {
-                  "min_length": 1,
-                  "max_length": 4096
-                }
-              }
-            ]
-          },
-          "encrypted_key_password": {
-            "pipeline": [
-              {
-                "rule": "required_string",
-                "options": {
-                  "min_length": 1,
-                  "max_length": 4096
-                }
-              }
-            ]
-          },
-          "expiration": {
-            "pipeline": [
-              {
-                "rule": "required_string",
-                "options": {
-                  "min_length": 1,
-                  "max_length": 4096
-                }
-              },
-              {
-                "rule": "regex",
-                "options": {
-                  "pattern": "^-?[0-9]+$"
-                }
-              }
-            ]
-          },
-          "id": {
-            "pipeline": [
-              {
-                "rule": "required_string",
-                "options": {
-                  "min_length": 1,
-                  "max_length": 4096
-                }
-              }
-            ]
-          },
-          "is_default": {
-            "pipeline": [
-              {
-                "rule": "boolean"
-              }
-            ]
-          },
-          "issuer_cn": {
-            "pipeline": [
-              {
-                "rule": "required_string",
-                "options": {
-                  "min_length": 1,
-                  "max_length": 4096
-                }
-              }
-            ]
-          },
-          "pem": {
-            "pipeline": [
-              {
-                "rule": "required_string",
-                "options": {
-                  "min_length": 1,
-                  "max_length": 4096
-                }
-              }
-            ]
-          },
-          "pkcs12": {
-            "pipeline": [
-              {
-                "rule": "max_length",
-                "options": {
-                  "max_length": 4000000
-                }
-              },
-              {
-                "rule": "regex",
-                "options": {
-                  "pattern": "^[A-Za-z0-9+/_-]*={0,2}$"
-                }
-              }
-            ]
-          }
-        },
-        "unknown_keys": "reject"
-      },
-      "http": {
-        "method": "POST",
-        "base_url": "https://gmail.googleapis.com",
-        "path": [
-          "gmail",
-          "v1",
-          "users",
-          "input.user_id",
-          "settings",
-          "sendAs",
-          "input.send_as_email",
-          "smimeInfo"
-        ],
-        "query": {
-          "fields": "input.fields"
-        },
-        "body": {
-          "json": {
-            "encryptedKeyPassword": "input.encrypted_key_password",
-            "expiration": "input.expiration",
-            "id": "input.id",
-            "isDefault": "input.is_default",
-            "issuerCn": "input.issuer_cn",
-            "pem": "input.pem",
-            "pkcs12": "input.pkcs12"
-          }
-        }
-      },
-      "output": {
         "redact": [
           "encryptedKeyPassword"
         ]

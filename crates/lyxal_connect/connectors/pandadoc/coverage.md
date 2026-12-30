@@ -160,7 +160,7 @@ les cases des points à relire (`[x]` une fois le point relu ; la CI refuse un p
 
 ## Écarts depuis la génération précédente
 
-Version `0.1.1` (spécification `9.5.0`) : ajouts ou modifications compatibles.
+Version `0.1.0` (spécification `9.5.0`) : ajouts ou modifications compatibles.
 * Modifiées : `catalog_item_search`, `document_list`, `notarization_request_list`, `template_create`, `template_list`
 
 ## Points à relire
@@ -176,5 +176,5 @@ Version `0.1.1` (spécification `9.5.0`) : ajouts ou modifications compatibles.
 - [x] `pagination` : 1 listes sans maximum connu de taille de page, terminées sur une page vide : catalog_item_search ; contact_list : liste sans pagination reconnue (none) ; document_auto_reminder_status_list : liste sans pagination reconnue (none) ; document_field_list : liste sans pagination reconnue (none) ; document_linked_object_list : liste sans pagination reconnue (none) ; document_section_list : liste sans pagination reconnue (none) ; member_list : liste sans pagination reconnue (none) ; sms_opt_out_list : liste sans pagination reconnue (none) ; template_share_list : liste sans pagination reconnue (none) ; webhook_list : liste sans pagination reconnue (none)
 - [x] `polling` : déclencheurs polling proposés (opération de liste à réponse propre { items, cursor }, CONNECTORS.md §15) : document_list (created_from, modified_from); webhook_event_list (since)
 - [x] `rate_limit` : débit déclaré : {"level": "connection", "per_second": 5} (documentation du service) et limites des réponses (4 Mio)
-- [x] `secrets` : champs secrets retirés des réponses (output.redact) : /fields/*/value/*/url (4), /fields/*/value/url (4), /items/*/url (1), /recording/url (1), /signed_documents/*/url (1), /url (1), notarization_link (1), passcode (1), shared_key (2), shared_link (2)
+- [x] `secrets` : champs secrets retirés des réponses (output.redact) : /fields/*/value/*/url (4), /fields/*/value/url (4), /items/*/url (1), /recording/url (1), /signed_documents/*/url (1), /url (1), notarization_link (1), passcode (1), shared_key (2), shared_link (2) ; entrées au nom secret acceptées avec leur raison ([secrets.inputs]) : tokens
 - [x] `sensitive` : écritures sensibles (portées distinctes, désactivables, idempotence) : catalog_item_delete, contact_delete, document_attachment_delete, document_delete, document_linked_object_delete, document_ownership_transfer, document_ownership_transfer_all, document_recipient_delete, document_recipient_reassign, document_section_delete, document_send, document_status_update, notarization_request_create, notarization_request_delete, organization_user_create, template_delete, template_share_update, webhook_delete, workspace_create, workspace_deactivate, workspace_member_create, workspace_member_delete, workspace_member_role_update

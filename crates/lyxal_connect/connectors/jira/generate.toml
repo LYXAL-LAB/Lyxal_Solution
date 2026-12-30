@@ -341,6 +341,10 @@ sensitive = [
     "worklog_delete",
 ]
 
+# Un secret ne passe jamais par une opération déclarée (lot P5, CONNECTORS.md §11.2)
+[inputs.body_omitted]
+"POST /rest/api/3/user" = ["password"]
+
 [cases]
 config = { cloud_id = "0b2a4c1e-0000-4000-8000-000000000001" }
 

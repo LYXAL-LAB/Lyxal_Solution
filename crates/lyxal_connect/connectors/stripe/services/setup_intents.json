@@ -3965,17 +3965,6 @@
       },
       "input": {
         "fields": {
-          "client_secret": {
-            "pipeline": [
-              {
-                "rule": "required_string",
-                "options": {
-                  "min_length": 1,
-                  "max_length": 5000
-                }
-              }
-            ]
-          },
           "expand": {
             "pipeline": [
               {
@@ -4028,7 +4017,6 @@
           "input.intent"
         ],
         "query": {
-          "client_secret": "input.client_secret",
           "expand[]": "input.expand"
         },
         "headers": {
@@ -7519,16 +7507,6 @@
               }
             ]
           },
-          "client_secret": {
-            "pipeline": [
-              {
-                "rule": "max_length",
-                "options": {
-                  "max_length": 5000
-                }
-              }
-            ]
-          },
           "confirmation_token": {
             "pipeline": [
               {
@@ -10623,7 +10601,6 @@
           "encoder": "form_brackets",
           "value": {
             "allowed_payment_method_types": "input.allowed_payment_method_types",
-            "client_secret": "input.client_secret",
             "confirmation_token": "input.confirmation_token",
             "expand": "input.expand",
             "mandate_data": "input.mandate_data",
@@ -10678,16 +10655,6 @@
                 "rule": "array_length",
                 "options": {
                   "max_length": 1000
-                }
-              }
-            ]
-          },
-          "client_secret": {
-            "pipeline": [
-              {
-                "rule": "max_length",
-                "options": {
-                  "max_length": 5000
                 }
               }
             ]
@@ -10749,7 +10716,6 @@
           "encoder": "form_brackets",
           "value": {
             "amounts": "input.amounts",
-            "client_secret": "input.client_secret",
             "descriptor_code": "input.descriptor_code",
             "expand": "input.expand"
           }

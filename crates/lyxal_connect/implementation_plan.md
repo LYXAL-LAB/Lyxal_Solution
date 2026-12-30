@@ -5397,21 +5397,21 @@ liste blanche. Rust : lot vide des alertes, constantes des paquets et listes d'e
 aucun message du fournisseur recopié. Événements, cryptographie : inchangés. Zéro dette : versions `0.1.0`.
 Validation CTO : obtenue le 2026-12-30 (délégation).
 
-### 17.49. Lot P5 : Jira, Confluence, GitLab, Bitbucket, Miro et Smartsheet (fait) — décisions hors plan à valider par le CTO
+### 17.49. Lot P5 : Jira, Confluence, GitLab, Bitbucket, Miro et Smartsheet (fait) — décisions hors plan validées par le CTO le 2026-12-30 (délégation)
 
 Ce qui existe est décrit par le `README.md` (« Connecteurs du lot P5 », « Décisions prises au lot P5 »),
 `CONNECTORS.md` (§13, §14) et `ROADMAP.md` (« Compléments du lot P5 »). Aucune table, aucun code d'erreur, aucun
 moyen d'authentification, aucune dépendance nouveaux ; ni le format de paquet, ni le Rust d'exécution, ni
 `lyxal_core`, ni `lyxal_crypto` ne changent ; aucun compte créé, aucune API appelée avec des identifiants.
 
-**Pour reprendre.** Fait : les six connecteurs, leurs essais et les documents. Reste : la validation des décisions
-ci-dessous, puis les essais réels. Le lot P6 n'est pas commencé.
+**Pour reprendre.** Fait : les six connecteurs, leurs essais et les documents. Reste : les essais
+réels. La suite est le lot P6.
 
 Bilan : `jira` (271 opérations), `confluence` (204), `gitlab` (373), `bitbucket` (190), `miro` (80) et `smartsheet`
-(169), soit 1 287, un cas enregistré par opération au moins. Catalogue : 160 connecteurs dont 8 d'essai, 24 648
-opérations déclarées.
+(169), soit 1 287, un cas enregistré par opération au moins. Catalogue : 160 connecteurs dont 8 d'essai, 24 620
+opérations déclarées (28 retirées des lots précédents, point 9).
 
-Décisions hors plan, **à valider par le CTO** :
+Décisions hors plan, validées par le CTO le 2026-12-30 (délégation), avec les corrections du point 9 :
 
 1. **Jira et Confluence, adresse** : `https://api.atlassian.com/ex/<produit>/<cloud_id>` pour les deux moyens. Atlassian y
    sert les jetons OAuth et, depuis les jetons à portées, les jetons d'API. `cloud_id` est une étiquette d'adresse
@@ -5431,6 +5431,14 @@ Décisions hors plan, **à valider par le CTO** :
 8. **Interrogation** pour Confluence (alertes réservées aux modules Connect), Miro (alertes retirées) et Smartsheet
    (défi non géré), et en plus des alertes pour Jira et GitLab. La limite part du curseur, jamais de l'heure ;
    premier passage sans rien signaler ; 10 pages par passe.
+9. **Secrets en entrée** (correction demandée à la validation) : un secret ne passe jamais par une opération
+   déclarée. `user_create.password` (Jira), `approval_password`, `job_token` et `import_url` (GitLab) sont retirés ;
+   `X-Atlassian-Token` (Confluence) est fixé à `no-check`. Le contrôle est durable : `secret_names.in_inputs`, lu par
+   le générateur, qui s'arrête sans choix (`[secrets.inputs]`), et par la CI sur les 160 paquets. Il a trouvé des
+   fuites dans 15 connecteurs plus anciens. En tout, dans 18 connecteurs, 132 opérations perdent des entrées et 28
+   sont exclues ; 58 exceptions portent leur raison ; liste au `README.md`, « Secrets en entrée ».
+   Générateur : un secret exigé par la description peut être retiré (HubSpot) ; un corps entièrement retiré disparaît
+   (WhatsApp). `hubspot` et `shopify` : descriptions changées depuis, corrigés sans régénération.
 
 **Fonctions du Core réutilisées** : règles des catalogues pour toutes les entrées ; `fn::validation_required_string` et
 les lectures de dates dans les fonctions propres. **Manquante, déjà signalée** : un UUID reçu en texte (`cloud_id`) ;
@@ -5475,8 +5483,8 @@ signalés.
 
 **Checklist.** Architecture : tout reste dans `lyxal_connect`. SurrealQL : fonctions pures à `COMMENT`, sous la
 liste blanche. Rust : constantes des paquets et listes d'essais. Erreurs : codes existants, aucun message du
-fournisseur recopié. Événements, cryptographie : inchangés. Zéro dette : versions `0.1.0`. Validation CTO :
-**à obtenir** pour les décisions ci-dessus.
+fournisseur recopié. Événements, cryptographie : inchangés. Zéro dette : versions gardées. Validation CTO :
+obtenue le 2026-12-30 (délégation).
 
 
 ## Annexe A — Décisions L1 à L32 en vigueur

@@ -3708,7 +3708,7 @@ class Generator:
         # champs retirés d'une opération (noms ou pointeurs), champs que la description ne dit pas
         # (retirés partout où la réponse porte le champ témoin donné), exceptions avec leur raison
         secrets = settings.get("secrets") or {}
-        unknown = sorted(set(secrets) - {"redact", "operations", "undeclared", "exceptions"})
+        unknown = sorted(set(secrets) - {"redact", "operations", "undeclared", "exceptions", "inputs"})
         if unknown:
             raise GenerateError(f"[secrets] : clés inconnues : {', '.join(unknown)}")
         self.secret_redact: list[str] = secrets.get("redact", [])
@@ -3719,6 +3719,8 @@ class Generator:
                 raise GenerateError("[secrets] redact et [secrets.operations] : listes non vides de noms de propriétés (ou de pointeurs, par opération)")
         try:
             self.secret_exceptions: dict[str, str] = secret_names.exceptions_of(settings)
+            # Entrées au nom secret acceptées avec leur raison (lot P5)
+            self.secret_inputs: dict[str, str] = secret_names.exceptions_of(settings, "inputs")
         except ValueError as error:
             raise GenerateError(str(error)) from error
         self.secret_used: set[str] = set()
@@ -4610,6 +4612,10 @@ class Generator:
         replaced = set((((self.settings.get("inputs") or {}).get("added") or {}).get(operation.key)) or {})
         operation.body_schema = self.omit_properties(operation.body_schema, [n.split("/") for n in omitted], where, replaced)
         operation.body_example = omit_example(operation.body_example, [n.split("/") for n in omitted])
+        fixed = ((self.settings.get("inputs") or {}).get("fixed") or {}).get(operation.key)
+        if not operation.body_schema["properties"] and not replaced and not fixed:
+            # Tout le corps est écarté : requête sans corps, jamais une entrée `body` libre
+            operation.body_media, operation.body_schema, operation.body_example = None, {}, None
         self.body_omitted_used.add(operation.key)
         self.ctx.note("inputs", f"{operation.key} : propriétés du corps non reprises (réglages [inputs.body_omitted]) : {', '.join(sorted(omitted))}")
 
@@ -4623,7 +4629,9 @@ class Generator:
         if missing:
             raise GenerateError(f"{where} : propriétés absentes du corps : {', '.join(missing)}")
         whole = {path[0] for path in paths if len(path) == 1}
-        required = sorted((whole - replaced) & set(schema.get("required") or []))
+        # Un secret n'est jamais une entrée, même exigé par la description (HubSpot : mot de passe
+        # d'une page, comme toutes ses propriétés) ; une opération qui ne sert à rien sans lui est exclue
+        required = sorted(n for n in (whole - replaced) & set(schema.get("required") or []) if not secret_names.secret_name(n))
         if required:
             raise GenerateError(f"{where} : propriétés exigées par la spécification : {', '.join(required)}")
         for name in names - whole:
@@ -5672,6 +5680,20 @@ class Generator:
         if useless:
             raise GenerateError(f"[secrets] : champs ou opérations jamais rencontrés : {', '.join(useless)}")
 
+    def check_secret_inputs(self, operations: list[dict]) -> None:
+        """Choix fait pour chaque entrée au nom secret (lot P5), opérations écrites à la main
+        comprises : un secret ne passe jamais par une opération déclarée."""
+        left, used = secret_names.undecided_inputs(operations, self.secret_inputs)
+        if left:
+            lines = [f"  {path} : {len(ids)} opération(s), {', '.join(sorted(ids)[:5])}{'…' if len(ids) > 5 else ''}" for path, ids in sorted(left.items())]
+            raise GenerateError("entrées au nom secret, sans choix :\n" + "\n".join(lines)
+                                + "\nPour chacune : la retirer ([inputs] query_omitted ou headers_omitted, [inputs.body_omitted]),"
+                                  " exclure l'opération qui ne sert à rien sans elle ([exclude]), ou l'accepter avec sa raison"
+                                  " ([secrets.inputs] \"<entrée>\" ou \"<opération>:<entrée>\" = \"raison\")")
+        useless = sorted(set(self.secret_inputs) - used)
+        if useless:
+            raise GenerateError(f"[secrets.inputs] : entrées jamais rencontrées : {', '.join(useless)}")
+
     # -- cas enregistrés ----------------------------------------------------
 
     def example_input(self, operation: Operation, model: dict) -> dict:
@@ -6433,6 +6455,7 @@ class Generator:
             files[f"services/{service}.json"] = dump(service_files[service])
         cases = self.cases(names, models, operations, auth_entries)
         self.check_secrets(cases, models, {op["id"] for ops in kept_ops.values() for op in ops})
+        self.check_secret_inputs([op for ops in services.values() for op in ops])
         cases = {name: dump(case) for name, case in cases.items()}
         self.review(operations, names, models, header, auth_entries)
         declared = {d["id"]: d for ops in services.values() for d in ops}
@@ -6466,6 +6489,8 @@ class Generator:
             self.ctx.note("secrets", "champs secrets retirés des réponses (output.redact) : " + ", ".join(f"{f} ({n})" for f, n in sorted(redacted.items())))
         if self.secret_exceptions:
             self.ctx.note("secrets", "champs au nom secret acceptés avec leur raison ([secrets.exceptions]) : " + ", ".join(sorted(self.secret_exceptions)))
+        if self.secret_inputs:
+            self.ctx.note("secrets", "entrées au nom secret acceptées avec leur raison ([secrets.inputs]) : " + ", ".join(sorted(self.secret_inputs)))
         self.ctx.note("i18n", f"clés lyxal_i18n connect.{self.id}.name, connect.{self.id}.description et des catégories dans seeds/connect_i18n.surql (connecteur publié)")
         sensitive = sorted(names[o.key] for o in operations if o.effect == "write" and
                            (o.method == "delete" or re.search(r"pay|refund|transfer|charge|virement|paiement|remboursement|payout",

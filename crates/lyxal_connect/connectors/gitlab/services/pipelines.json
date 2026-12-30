@@ -448,18 +448,6 @@
             ],
             "nullable": true
           },
-          "job_token": {
-            "pipeline": [
-              {
-                "rule": "required_string",
-                "options": {
-                  "min_length": 1,
-                  "max_length": 4096
-                }
-              }
-            ],
-            "nullable": true
-          },
           "download_mode": {
             "pipeline": [
               {
@@ -491,7 +479,6 @@
         ],
         "query": {
           "file_type": "input.file_type",
-          "job_token": "input.job_token",
           "download_mode": "input.download_mode"
         }
       },
@@ -654,18 +641,6 @@
             ],
             "nullable": true
           },
-          "job_token": {
-            "pipeline": [
-              {
-                "rule": "required_string",
-                "options": {
-                  "min_length": 1,
-                  "max_length": 4096
-                }
-              }
-            ],
-            "nullable": true
-          },
           "page": {
             "pipeline": [
               {
@@ -703,7 +678,6 @@
         "query": {
           "path": "input.path",
           "recursive": "input.recursive",
-          "job_token": "input.job_token",
           "page": "input.page",
           "per_page": "input.per_page"
         }
@@ -760,18 +734,6 @@
               }
             ],
             "required": true
-          },
-          "job_token": {
-            "pipeline": [
-              {
-                "rule": "required_string",
-                "options": {
-                  "min_length": 1,
-                  "max_length": 4096
-                }
-              }
-            ],
-            "nullable": true
           }
         },
         "unknown_keys": "reject"
@@ -787,10 +749,7 @@
           "input.job_id",
           "artifacts",
           "input.artifact_path"
-        ],
-        "query": {
-          "job_token": "input.job_token"
-        }
+        ]
       },
       "output": {
         "format": "binary"

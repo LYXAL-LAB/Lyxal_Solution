@@ -10588,17 +10588,6 @@
       },
       "input": {
         "fields": {
-          "client_secret": {
-            "pipeline": [
-              {
-                "rule": "required_string",
-                "options": {
-                  "min_length": 1,
-                  "max_length": 5000
-                }
-              }
-            ]
-          },
           "expand": {
             "pipeline": [
               {
@@ -10651,7 +10640,6 @@
           "input.source"
         ],
         "query": {
-          "client_secret": "input.client_secret",
           "expand[]": "input.expand"
         },
         "headers": {

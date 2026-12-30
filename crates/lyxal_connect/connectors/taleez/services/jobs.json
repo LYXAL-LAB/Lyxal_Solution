@@ -207,17 +207,6 @@
               }
             ]
           },
-          "visibility_token": {
-            "pipeline": [
-              {
-                "rule": "required_string",
-                "options": {
-                  "min_length": 1,
-                  "max_length": 4096
-                }
-              }
-            ]
-          },
           "with_details": {
             "pipeline": [
               {
@@ -270,7 +259,6 @@
           "companyLabel": "input.company_label",
           "tag": "input.tag",
           "visibility": "input.visibility",
-          "visibilityToken": "input.visibility_token",
           "withDetails": "input.with_details",
           "withProps": "input.with_props",
           "sort": "input.sort"
@@ -609,17 +597,6 @@
               }
             ],
             "required": true
-          },
-          "visibility_token": {
-            "pipeline": [
-              {
-                "rule": "required_string",
-                "options": {
-                  "min_length": 1,
-                  "max_length": 4096
-                }
-              }
-            ]
           }
         },
         "unknown_keys": "reject"
@@ -629,10 +606,7 @@
         "path": [
           "jobs",
           "input.id"
-        ],
-        "query": {
-          "visibilityToken": "input.visibility_token"
-        }
+        ]
       },
       "errors": {
         "style": "http_status"
