@@ -10,8 +10,10 @@
 -- tout l'agenda quand elles sont lues dans un objet qui porte des octets (0,4 s pour 10 000 objets).
 
 DEFINE FUNCTION OVERWRITE fn::calendar_object_store($collection: object, $previous: any, $p: object) -> object {
+    LET $seq = $collection.seq + 1;
     LET $next = {
-        tenant: $collection.tenant, collection: $collection.id, name: $p.name, uid: $p.uid, component: $p.component, seq: $collection.seq + 1,
+        tenant: $collection.tenant, collection: $collection.id, name: $p.name, uid: $p.uid, component: $p.component, seq: $seq,
+        schedule_seq: IF !$p.scheduling { NONE } ELSE IF $p.answers == true { $previous.schedule_seq ?? $seq } ELSE { $seq },
         size: $p.size, starts_at: $p.starts_at, ends_at: $p.ends_at, recurring: $p.recurring
     };
     LET $refusal = fn::calendar_object_refusal($previous, $next);
@@ -22,8 +24,8 @@ DEFINE FUNCTION OVERWRITE fn::calendar_object_store($collection: object, $previo
     IF $saved == NONE { RETURN { code: "CALENDAR_WRITE_FORBIDDEN", details: { table: "calendar_object" } }; };
     LET $stored = IF $previous == NONE { (CREATE ONLY $body CONTENT $content) } ELSE { (UPDATE ONLY $body MERGE $content) };
     IF $stored == NONE { THROW "CALENDAR_WRITE_FORBIDDEN"; };
-    RETURN { seq: $saved.seq };
-} COMMENT "Interne : écrit la fiche et le texte d'un objet ($collection, $previous : la fiche remplacée ou NONE, $p : { object, name, uid, component, size, starts_at, ends_at, recurring, content, sealed_key }) : { seq }, ou { code, details }";
+    RETURN { seq: $saved.seq, schedule_seq: $saved.schedule_seq };
+} COMMENT "Interne : écrit la fiche et le texte d'un objet ($collection, $previous : la fiche remplacée ou NONE, $p : { object, name, uid, component, size, starts_at, ends_at, recurring, content, sealed_key, scheduling (réunion), answers (rien que des réponses d'invités) }) : { seq, schedule_seq }, ou { code, details }";
 
 DEFINE FUNCTION OVERWRITE fn::calendar_object_put($params: object) {
     LET $report = fn::validation_fields_execute($params, {
@@ -75,8 +77,8 @@ DEFINE FUNCTION OVERWRITE fn::calendar_object_put($params: object) {
     LET $stored = fn::calendar_object_store($collection, $previous, $p);
     IF $stored.code IS NOT NONE { RETURN fn::error_result($stored.code, $p.language, $stored.details); };
     fn::calendar_messages_insert($person, $p.messages);
-    RETURN fn::result_ok({ created: $previous == NONE, epoch: $collection.epoch, seq: $stored.seq });
-} COMMENT "Écrit un objet ({ calendar, name, object (identifiant lié à la clé du texte : celui de la fiche, ou un nouveau), uid, component, size (avant chiffrement), starts_at, ends_at, recurring, content (texte chiffré), sealed_key, expected, scheduling (réunion : son UID ne sert qu'une fois chez son propriétaire), messages (invitations écrites avec lui, fn::calendar_message_check ; session système), person (session système) }) : { created, epoch, seq } (ETag). CALENDAR_CHANGED si un état attendu ne vaut plus ; CALENDAR_UID_CONFLICT ({ name } : l'objet qui porte l'UID, ou l'objet remplacé s'il en porte un autre, RFC 4791 §5.3.2.1) ; CALENDAR_SCHEDULE_CONFLICT ({ calendar, name }) ; CALENDAR_MESSAGE_LIMIT ; CALENDAR_COMPONENT_NOT_SUPPORTED, CALENDAR_OBJECT_TOO_LARGE, CALENDAR_OBJECT_LIMIT, CALENDAR_QUOTA_EXCEEDED. Droit : écrire dans l'agenda";
+    RETURN fn::result_ok({ created: $previous == NONE, epoch: $collection.epoch, seq: $stored.seq, schedule_seq: $stored.schedule_seq });
+} COMMENT "Écrit un objet ({ calendar, name, object (identifiant lié à la clé du texte : celui de la fiche, ou un nouveau), uid, component, size (avant chiffrement), starts_at, ends_at, recurring, content (texte chiffré), sealed_key, expected, scheduling (réunion : son UID ne sert qu'une fois chez son propriétaire), messages (invitations écrites avec lui, fn::calendar_message_check ; session système), person (session système) }) : { created, epoch, seq (ETag), schedule_seq (Schedule-Tag, d'une réunion) }. CALENDAR_CHANGED si un état attendu ne vaut plus ; CALENDAR_UID_CONFLICT ({ name } : l'objet qui porte l'UID, ou l'objet remplacé s'il en porte un autre, RFC 4791 §5.3.2.1) ; CALENDAR_SCHEDULE_CONFLICT ({ calendar, name }) ; CALENDAR_MESSAGE_LIMIT ; CALENDAR_COMPONENT_NOT_SUPPORTED, CALENDAR_OBJECT_TOO_LARGE, CALENDAR_OBJECT_LIMIT, CALENDAR_QUOTA_EXCEEDED. Droit : écrire dans l'agenda";
 
 DEFINE FUNCTION OVERWRITE fn::calendar_object_delete($params: object) {
     LET $report = fn::validation_fields_execute($params, {
@@ -142,12 +144,14 @@ DEFINE FUNCTION OVERWRITE fn::calendar_object_move($params: object) {
     IF $holder != NONE AND $holder.id != $object.id AND $holder.id != $target { RETURN fn::error_result("CALENDAR_UID_CONFLICT", $p.language, { name: $holder.name }); };
     LET $draft = object::extend($object, { collection: $to.collection.id, name: $p.to_name });
     LET $count = $to.collection.seq + IF $target IS NONE { 1 } ELSE { 2 };
+    LET $tag = IF $object.schedule_seq IS NONE { NONE } ELSE { $count };
     -- Règles jugées avant d'effacer la destination : rien n'est écrit en cas de refus
-    LET $refusal = IF $target IS NOT NONE AND $object.component IN $to.collection.components { NONE } ELSE { fn::calendar_object_refusal($object, object::extend($draft, { seq: $to.collection.seq + 1 })) };
+    LET $early = $to.collection.seq + 1;
+    LET $refusal = IF $target IS NOT NONE AND $object.component IN $to.collection.components { NONE } ELSE { fn::calendar_object_refusal($object, object::extend($draft, { seq: $early, schedule_seq: IF $tag IS NONE { NONE } ELSE { $early } })) };
     IF $refusal IS NOT NONE { RETURN fn::error_result($refusal, $p.language, {}); };
     IF $target IS NOT NONE { DELETE $target; };
-    LET $moved = (UPDATE ONLY $object.id SET collection = $to.collection.id, name = $p.to_name, seq = $count);
+    LET $moved = (UPDATE ONLY $object.id SET collection = $to.collection.id, name = $p.to_name, seq = $count, schedule_seq = $tag);
     IF $moved == NONE { THROW "CALENDAR_WRITE_FORBIDDEN"; };
     UPDATE type::record("calendar_body", record::id($object.id)) SET collection = $to.collection.id;
-    RETURN fn::result_ok({ created: $target IS NONE, epoch: $to.collection.epoch, seq: $moved.seq });
-} COMMENT "Déplace ou renomme un objet ({ calendar, name, to_calendar, to_name, overwrite, expected }), sans toucher à son texte : { created, epoch, seq }. Une pierre tombale reste à l'ancienne adresse. CALENDAR_NAME_EXISTS sans overwrite, CALENDAR_UID_CONFLICT, et les refus d'une écriture. Droit : écrire dans l'agenda des deux agendas";
+    RETURN fn::result_ok({ created: $target IS NONE, epoch: $to.collection.epoch, seq: $moved.seq, schedule_seq: $moved.schedule_seq });
+} COMMENT "Déplace ou renomme un objet ({ calendar, name, to_calendar, to_name, overwrite, expected }), sans toucher à son texte : { created, epoch, seq, schedule_seq }. Une pierre tombale reste à l'ancienne adresse. CALENDAR_NAME_EXISTS sans overwrite, CALENDAR_UID_CONFLICT, et les refus d'une écriture. Droit : écrire dans l'agenda des deux agendas";

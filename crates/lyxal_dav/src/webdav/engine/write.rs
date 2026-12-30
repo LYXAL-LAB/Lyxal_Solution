@@ -235,6 +235,7 @@ impl DavEngine {
             done.map(|()| Stored {
                 created,
                 etag: None,
+                schedule_tag: None,
             })
         };
         Ok(match write {
@@ -314,11 +315,13 @@ fn done(
         return updated(path, headers, changes, Vec::new());
     }
     // `204` et non `200` : Evolution refuse le second.
-    let reply = DavReply::status(if stored.created { 201 } else { 204 });
-    Ok(match stored.etag {
-        Some(tag) => reply.with("etag", tag),
-        None => reply,
-    })
+    let mut reply = DavReply::status(if stored.created { 201 } else { 204 });
+    for (name, tag) in [("etag", stored.etag), ("schedule-tag", stored.schedule_tag)] {
+        if let Some(tag) = tag {
+            reply = reply.with(name, tag);
+        }
+    }
+    Ok(reply)
 }
 
 /// Réponse à un `PROPPATCH` : tout, ou rien (RFC 4918 §9.2.1).

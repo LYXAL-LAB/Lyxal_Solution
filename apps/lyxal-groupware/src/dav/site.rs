@@ -9,12 +9,15 @@ use super::metrics::Route;
 use super::{DavOwner, DavService};
 use crate::login::UserSession;
 use async_trait::async_trait;
+use jiff::Timestamp;
 use lyxal_dav::webdav::{
-    CalendarScope, Collection, ContentRead, DavFailure, DavKind, DavProperty, DavResource,
-    DavStore, ExpectedState, MemberPage, NewCollection, PrincipalSearch, Privilege, PropertyChange,
-    PropertyQuery, PropertyValue, Relocation, ResourcePath, Rights, Stored, SyncPage, WriteRefusal,
+    BusyPage, BusyPerson, CalendarScope, Collection, ContentRead, DavFailure, DavKind, DavProperty,
+    DavResource, DavStore, ExpectedState, MemberPage, NewCollection, PrincipalSearch, Privilege,
+    PropertyChange, PropertyQuery, PropertyValue, Relocation, ResourcePath, Rights, Stored,
+    SyncPage, WriteRefusal,
 };
 use lyxal_dav::xml::{XmlName, XmlNamespace};
+use lyxal_dav::Address;
 use std::sync::Arc;
 use surrealdb::types::{RecordId, RecordIdKey};
 use tokio::sync::Mutex;
@@ -284,6 +287,38 @@ impl DavStore for Site {
                 more: false,
             }),
         }
+    }
+
+    async fn busy_people(
+        &self,
+        outbox: &ResourcePath,
+        organizer: &Address,
+        guests: &[Address],
+    ) -> Result<Option<Vec<Option<BusyPerson>>>, DavFailure> {
+        let store = self.service(outbox).await?.ok_or(DavFailure::Store)?;
+        store.busy_people(outbox, organizer, guests).await
+    }
+
+    async fn busy_texts(
+        &self,
+        outbox: &ResourcePath,
+        calendar: &str,
+        period: (Timestamp, Timestamp),
+        after: Option<&str>,
+        max_bytes: usize,
+    ) -> Result<BusyPage, DavFailure> {
+        let store = self.service(outbox).await?.ok_or(DavFailure::Store)?;
+        let page = store.busy_texts(outbox, calendar, period, after, max_bytes);
+        page.await
+    }
+
+    async fn busy_availability(
+        &self,
+        outbox: &ResourcePath,
+        availability: &str,
+    ) -> Result<Option<String>, DavFailure> {
+        let store = self.service(outbox).await?.ok_or(DavFailure::Store)?;
+        store.busy_availability(outbox, availability).await
     }
 
     async fn compute(&self, work: Box<dyn FnOnce() + Send>) -> Result<(), DavFailure> {

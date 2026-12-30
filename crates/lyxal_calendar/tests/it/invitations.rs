@@ -6,10 +6,10 @@ use crate::support::{bench, event, Bench, Person, Reply};
 use lyxal_calendar::models::{AccessGrantParams, AccessLevel, SharedListParams};
 use std::time::Instant;
 
-const DEPTH: &[(&str, &str)] = &[("depth", "1")];
+pub const DEPTH: &[(&str, &str)] = &[("depth", "1")];
 
 /// Réunion d'Anne, avec `guests`.
-fn meeting(guests: &[&str]) -> String {
+pub fn meeting(guests: &[&str]) -> String {
     let mut lines = String::from(
         "SUMMARY:Chantier\r\nORGANIZER:mailto:anne@lyxal.test\r\n\
          ATTENDEE;PARTSTAT=ACCEPTED:mailto:anne@lyxal.test\r\n",
@@ -20,7 +20,7 @@ fn meeting(guests: &[&str]) -> String {
     event("reunion", "x").replace("SUMMARY:x\r\n", &lines)
 }
 
-async fn team() -> (Bench, Person, Person) {
+pub async fn team() -> (Bench, Person, Person) {
     let bench = bench().await;
     let anne = bench.colleague("anne").await;
     let bruno = bench.colleague("bruno").await;
@@ -31,7 +31,7 @@ async fn team() -> (Bench, Person, Person) {
 }
 
 /// Texte déplié d'un objet.
-async fn read(person: &Person, address: &str) -> String {
+pub async fn read(person: &Person, address: &str) -> String {
     let reply = person.send("GET", address, &[], "").await;
     assert_eq!(reply.status, 200, "{}", reply.body);
     reply.body.replace("\r\n ", "")
@@ -44,7 +44,7 @@ fn members(reply: &Reply) -> Vec<String> {
     all.filter(|one| one.ends_with(".ics")).collect()
 }
 
-async fn listed(person: &Person, address: &str) -> Vec<String> {
+pub async fn listed(person: &Person, address: &str) -> Vec<String> {
     members(&person.send("PROPFIND", address, DEPTH, "").await)
 }
 
@@ -269,4 +269,95 @@ async fn measures_of_a_large_meeting() {
     let alone = anne.put("agenda/seul.ics", &event("seul", "Seul")).await;
     assert_eq!(alone.status, 201);
     println!("rendez-vous sans invité : {:.1?}", start.elapsed());
+}
+
+/// Demande d'Anne sur la journée des essais.
+pub fn question(guests: &[&str]) -> String {
+    let guests = guests
+        .iter()
+        .map(|one| format!("ATTENDEE:mailto:{one}\r\n"));
+    let guests: String = guests.collect();
+    format!(
+        "BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//Essai//FR\r\nMETHOD:REQUEST\r\n\
+         BEGIN:VFREEBUSY\r\nUID:question\r\nDTSTAMP:20270101T000000Z\r\n\
+         DTSTART:20270110T000000Z\r\nDTEND:20270111T000000Z\r\n\
+         ORGANIZER:mailto:anne@lyxal.test\r\n{guests}END:VFREEBUSY\r\nEND:VCALENDAR\r\n"
+    )
+}
+
+pub const CALENDAR: &[(&str, &str)] = &[("content-type", "text/calendar; charset=utf-8")];
+
+/// Anne voit quand Bruno est pris, par ses événements et par ses réponses, sans aucun titre.
+#[tokio::test(flavor = "multi_thread")]
+async fn a_colleague_says_when_they_are_busy() {
+    let (bench, anne, bruno) = team().await;
+    let asked = question(&["bruno@lyxal.test", "client@ailleurs.test"]);
+    let ask = || anne.send("POST", "outbox/", CALENDAR, &asked);
+    let free = ask().await;
+    assert_eq!(free.status, 200, "{}", free.body);
+    assert!(free.body.contains("2.0;Success") && !free.body.contains("FREEBUSY;"));
+    assert!(free.body.contains("3.7;Invalid calendar user"));
+
+    assert_eq!(
+        anne.put("agenda/r.ics", &meeting(&["bruno@lyxal.test"]))
+            .await
+            .status,
+        201
+    );
+    assert_eq!(bench.deliver().await, 1);
+    const HOUR: &str = "20270110T090000Z/20270110T100000Z";
+    let waiting = ask().await;
+    assert!(
+        waiting.body.contains(&format!("BUSY-TENTATIVE:{HOUR}")),
+        "{}",
+        waiting.body
+    );
+    let own = event("dentiste", "Dentiste")
+        .replace("T09", "T14")
+        .replace("T10", "T15");
+    assert_eq!(bruno.put("agenda/d.ics", &own).await.status, 201);
+    let busy = ask().await.body;
+    assert!(
+        busy.contains("BUSY:20270110T140000Z/20270110T150000Z"),
+        "{busy}"
+    );
+    assert!(!busy.contains("Dentiste") && !busy.contains("Chantier"));
+
+    // On ne demande qu'en son nom
+    let other = asked.replace("ORGANIZER:mailto:anne", "ORGANIZER:mailto:bruno");
+    let refused = anne.send("POST", "outbox/", CALENDAR, &other).await;
+    assert_eq!(refused.status, 403);
+    assert!(refused.body.contains("valid-organizer"));
+}
+
+/// Vingt collègues, cent événements chacun, une semaine demandée.
+#[tokio::test(flavor = "multi_thread")]
+#[ignore = "mesure"]
+async fn measures_availability() {
+    let bench = bench().await;
+    let anne = bench.colleague("anne").await;
+    anne.send("PROPFIND", "", DEPTH, "").await;
+    let mut names = Vec::new();
+    for n in 0..20 {
+        let one = bench.colleague(&format!("c{n}")).await;
+        one.send("PROPFIND", "", DEPTH, "").await;
+        for i in 0..100 {
+            let day = format!("202701{:02}T", 1 + i % 28);
+            let text = event(&format!("e{i}"), "Essai").replace("20270110T", &day);
+            assert_eq!(
+                one.put(&format!("agenda/e{i}.ics"), &text).await.status,
+                201
+            );
+        }
+        names.push(format!("c{n}@lyxal.test"));
+    }
+    let names: Vec<_> = names.iter().map(String::as_str).collect();
+    let asked = question(&names).replace("DTEND:20270111", "DTEND:20270117");
+    let started = Instant::now();
+    let reply = anne.send("POST", "outbox/", CALENDAR, &asked).await;
+    println!(
+        "20 collègues, 100 événements chacun, une semaine : {:?}",
+        started.elapsed()
+    );
+    assert_eq!(reply.body.matches("2.0;Success").count(), 20);
 }

@@ -986,3 +986,144 @@ fn only_a_meeting_of_the_owner_concerns_them() {
     let alone = event("DTSTART:20260601T100000Z\n");
     assert!(!with(ANNE, NOW, |one| one.concerns(&alone)));
 }
+
+// --- Réponses gardées par une écriture (RFC 6638 §3.2.10.1) ---
+
+fn kept(owner: &str, stored: &Calendar, new: &Calendar) -> Option<Calendar> {
+    let text = with(owner, NOW, |one| one.keep_answers(stored, new)).unwrap();
+    text.map(|text| read(&text))
+}
+
+const BRUNO_SAID: &str = "ATTENDEE;PARTSTAT=ACCEPTED;RSVP=TRUE:mailto:bruno@example.org";
+
+#[test]
+fn a_write_keeps_the_answers_it_had_not_read() {
+    let before = meeting(SINGLE);
+    let accepted = reply("ACCEPTED", "20260502T000000Z", "");
+    let answered = stored(
+        receive(ANNE, Some(&before), &accepted, CLAIRE),
+        Received::Reply,
+    );
+    let renamed = read(&before.source().as_str().replace("Réunion", "Point"));
+    let merged = kept(ANNE, &answered, &renamed).unwrap();
+    has(
+        &text(&merged),
+        &[
+            "SUMMARY:Point",
+            "ATTENDEE;PARTSTAT=ACCEPTED;X-LYXAL-REPLIED=1777680000:mailto:claire@example.org",
+            BRUNO_SAID,
+        ],
+    );
+    // Rien à reprendre
+    assert!(kept(ANNE, &answered, &merged).is_none());
+    // Une réponse plus ancienne, arrivée ensuite, est toujours reconnue
+    let late = reply("DECLINED", "20260501T000000Z", "");
+    assert_eq!(
+        receive(ANNE, Some(&merged), &late, CLAIRE),
+        Ok(Applied::Outdated)
+    );
+}
+
+/// L'invité décide de sa ligne, le serveur garde celles des autres ; ajouts et retraits restent.
+#[test]
+fn only_the_others_lines_are_kept() {
+    let before = meeting(SINGLE);
+    let other = "ATTENDEE;PARTSTAT=TENTATIVE:mailto:david@example.org\n";
+    let mine = event(&format!(
+        "ORGANIZER:mailto:anne@example.org\nATTENDEE;PARTSTAT=DECLINED:mailto:claire@example.org\n\
+         ATTENDEE;PARTSTAT=DECLINED;CN=B:mailto:bruno@example.org\n{other}{SINGLE}"
+    ));
+    let merged = text(&kept(CLAIRE, &before, &mine).unwrap());
+    has(
+        &merged,
+        &[
+            "ATTENDEE;PARTSTAT=DECLINED:mailto:claire@example.org",
+            "ATTENDEE;PARTSTAT=ACCEPTED;CN=B:mailto:bruno@example.org",
+            other.trim(),
+        ],
+    );
+    assert_eq!(merged.matches("mailto:anne@").count(), 1);
+}
+
+/// La réponse à une seule date, décrite à part entre-temps, suit la série écrite.
+#[test]
+fn an_answer_for_one_date_is_kept() {
+    let before = meeting(&format!("SUMMARY:Point\n{DAILY}"));
+    let day = "RECURRENCE-ID:20260603T080000Z\r\n";
+    let declined = reply("DECLINED", "20260502T000000Z", day);
+    let answered = stored(
+        receive(ANNE, Some(&before), &declined, CLAIRE),
+        Received::Reply,
+    );
+    let source = before.source().as_str();
+    let renamed = read(&source.replace("SUMMARY:Point", "SUMMARY:Revue"));
+    let merged = text(&kept(ANNE, &answered, &renamed).unwrap());
+    let apart = merged.split("BEGIN:VEVENT").nth(2).unwrap();
+    has(
+        apart,
+        &[
+            "RECURRENCE-ID;TZID=Europe/Paris:20260603T100000",
+            "SUMMARY:Revue",
+            "ATTENDEE;PARTSTAT=DECLINED;X-LYXAL-REPLIED=1777680000:mailto:claire@example.org",
+        ],
+    );
+    // Date retirée, série déplacée, invitée retirée : la réponse n'a plus d'objet
+    let removed = source.replace(
+        "SUMMARY:Point",
+        "SUMMARY:Point\r\nEXDATE;TZID=Europe/Paris:20260603T100000",
+    );
+    let moved = source
+        .replace("T100000", "T140000")
+        .replace("T110000", "T150000");
+    let uninvited: String = source
+        .split_inclusive("\r\n")
+        .filter(|line| !line.contains("claire"))
+        .collect();
+    for new in [removed, moved, uninvited] {
+        assert!(kept(ANNE, &answered, &read(&new)).is_none(), "{new}");
+    }
+    // Sa propre date à part, que la personne supprime, ne revient pas
+    let mine = format!(
+        "{}{}",
+        one(&format!("{GUESTS}SUMMARY:Point\n{DAILY}")),
+        one(&format!(
+            "RECURRENCE-ID;TZID=Europe/Paris:20260603T100000\n{}SUMMARY:Point\n\
+             DTSTART;TZID=Europe/Paris:20260603T100000\nDTEND;TZID=Europe/Paris:20260603T110000",
+            GUESTS.replace("NEEDS-ACTION", "DECLINED")
+        ))
+    );
+    assert!(kept(CLAIRE, &calendar(&mine), &before).is_none());
+}
+
+/// Un message qui n'apporte que des réponses ne change pas le `Schedule-Tag`.
+#[test]
+fn an_invitation_with_new_answers_only_is_told_apart() {
+    let invitation = |lines: &str| {
+        let changes = changes(ANNE, None, Some(&meeting(lines)));
+        changes.messages[0].text.clone()
+    };
+    let copy = stored(
+        receive(CLAIRE, None, &invitation(SINGLE), ANNE),
+        Received::Invitation,
+    );
+    let said = invitation(SINGLE).replace(
+        "PARTSTAT=ACCEPTED;RSVP=TRUE:mailto:bruno",
+        "PARTSTAT=DECLINED:mailto:bruno",
+    );
+    let said = said.replace("DTSTAMP:20260501", "DTSTAMP:20260502");
+    let after = stored(receive(CLAIRE, Some(&copy), &said, ANNE), Received::Answers);
+    assert!(Received::Answers.keeps_schedule_tag() && Received::Reply.keeps_schedule_tag());
+    for changed in [
+        said.replace("SUMMARY:Réunion", "SUMMARY:Point"),
+        said.replace("END:VEVENT", "X-SALLE:12\r\nEND:VEVENT"),
+        said.replace(
+            "PARTSTAT=DECLINED:mailto:bruno",
+            "PARTSTAT=DECLINED;CN=B:mailto:bruno",
+        ),
+    ] {
+        stored(
+            receive(CLAIRE, Some(&after), &changed, ANNE),
+            Received::Update,
+        );
+    }
+}

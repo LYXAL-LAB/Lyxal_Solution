@@ -38,6 +38,6 @@ fn parsed(text: &[u8]) -> Option<Calendar> {
     Some(read.value)
 }
 
-fn addresses(texts: &[String]) -> Vec<Address> {
+pub(crate) fn addresses(texts: &[String]) -> Vec<Address> {
     texts.iter().filter_map(|text| Address::new(text)).collect()
 }

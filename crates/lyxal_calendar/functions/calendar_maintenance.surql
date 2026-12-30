@@ -52,10 +52,13 @@ DEFINE FUNCTION OVERWRITE fn::calendar_purge($params: object) {
         IF $collection.departed_at > $closed_before { RETURN 0; };
         UPDATE $collection.id SET state = "deleting";
         DELETE calendar_view WHERE collection = $collection.id;
+        LET $gone = $collection.owner;
+        LET $tenant = $collection.tenant;
+        DELETE calendar_inbox WHERE identity = $gone AND tenant = $tenant;
         RETURN 1;
     });
     RETURN fn::result_ok({ done: math::sum($done), after: array::last($page).id, more: array::len($page) = $p.limit });
-} COMMENT "Une étape de maintenance ({ step, after, limit }) : deleting (objets d'un agenda supprimé, puis l'agenda), tombstones (suppressions plus vieilles que leur conservation ; un jeton plus ancien est ensuite refusé), messages (invitations et comptes d'envoi de plus de 30 jours), departed (agendas dont le propriétaire n'est plus dans l'organisation : date notée, puis suppression après le délai ; after : dernier agenda vu). { done, after, more }. Droit : calendar.worker (et auth.organization.manage pour departed)";
+} COMMENT "Une étape de maintenance ({ step, after, limit }) : deleting (objets d'un agenda supprimé, puis l'agenda), tombstones (suppressions plus vieilles que leur conservation ; un jeton plus ancien est ensuite refusé), messages (invitations et comptes d'envoi de plus de 30 jours), departed (agendas dont le propriétaire n'est plus dans l'organisation : date notée, puis suppression après le délai, avec ses réglages d'invitation ; after : dernier agenda vu). { done, after, more }. Droit : calendar.worker (et auth.organization.manage pour departed)";
 
 DEFINE FUNCTION OVERWRITE fn::calendar_sync_reset($params: object) {
     LET $report = fn::validation_fields_execute($params, {

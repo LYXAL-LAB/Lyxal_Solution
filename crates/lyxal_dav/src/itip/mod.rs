@@ -7,11 +7,13 @@
 //!
 //! * [`Scheduling::changes`] compare deux versions d'un objet et rend les messages à envoyer, avec
 //!   le texte à ranger ;
-//! * [`Scheduling::receive`] applique un message reçu à l'objet rangé.
+//! * [`Scheduling::receive`] applique un message reçu à l'objet rangé ;
+//! * [`Scheduling::keep_answers`] garde les réponses arrivées pendant qu'un logiciel écrivait.
 //!
 //! Ce module croit l'expéditeur que l'appelant lui donne : à lui de l'avoir vérifié. Rejouer un
 //! message ne change rien.
 
+mod answers;
 mod attendee;
 mod organizer;
 mod receive;
@@ -97,10 +99,19 @@ pub enum Received {
     Invitation,
     /// Nouvelle version d'une invitation.
     Update,
+    /// La même invitation, avec d'autres réponses d'invités.
+    Answers,
     /// Événement, ou certaines occurrences, annulés.
     Cancellation,
-    /// Réponse d'un invité. Le `Schedule-Tag` de l'objet ne change pas (RFC 6638 §3.2.10).
+    /// Réponse d'un invité.
     Reply,
+}
+
+impl Received {
+    /// Des réponses seulement : le `Schedule-Tag` de l'objet ne change pas (RFC 6638 §3.2.10).
+    pub fn keeps_schedule_tag(self) -> bool {
+        matches!(self, Self::Answers | Self::Reply)
+    }
 }
 
 /// Effet d'un message reçu.
@@ -246,6 +257,22 @@ impl Scheduling<'_> {
         } else {
             self.attendee_changes(old, new)
         }
+    }
+
+    /// `new` avec les réponses de `stored`, celles du titulaire à part : le logiciel qui l'a écrit ne
+    /// les avait peut-être pas lues (RFC 6638 §3.2.10.1). `None` : rien à reprendre.
+    pub fn keep_answers(
+        &self,
+        stored: &Calendar,
+        new: &Calendar,
+    ) -> Result<Option<String>, ItipError> {
+        let (Some(stored), Some(new)) = (self.view(stored)?, self.view(new)?) else {
+            return Ok(None);
+        };
+        if stored.uid != new.uid {
+            return Err(ItipError::UidMismatch);
+        }
+        self.merged(&stored, &new)
     }
 
     /// Applique le message `message`, envoyé par `sender`, à l'objet rangé `stored`.

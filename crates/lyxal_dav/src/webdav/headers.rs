@@ -93,6 +93,8 @@ pub struct DavHeaders {
     pub if_match: Option<ETagCondition>,
     /// `If-None-Match`.
     pub if_none_match: Option<ETagCondition>,
+    /// `If-Schedule-Tag-Match` (RFC 6638 §8.3) : une seule valeur.
+    pub if_schedule_tag_match: Option<ETag>,
     /// `If-Modified-Since`, sans effet à côté d'`If-None-Match`. Une date illisible est ignorée,
     /// comme l'exige la RFC 9110 §13.1.3.
     pub if_modified_since: Option<Timestamp>,
@@ -122,6 +124,7 @@ impl DavHeaders {
         let mut prefer = Prefer::default();
         let mut brief = false;
         let (mut if_modified_since, mut if_unmodified_since) = (None, None);
+        let mut if_schedule_tag_match = None;
         let mut content_type = None;
         let mut accept: Option<String> = None;
         let mut partial = false;
@@ -166,6 +169,15 @@ impl DavHeaders {
                     has_none_match = true;
                     join(&mut if_none_match, DavHeader::IfNoneMatch, text.ok())?;
                 }
+                "if-schedule-tag-match" => {
+                    let tag = text.ok().and_then(|text| ETag::read(text.trim()));
+                    let tag = tag.filter(|(_, rest)| rest.is_empty()).map(|(tag, _)| tag);
+                    single(
+                        &mut if_schedule_tag_match,
+                        DavHeader::IfScheduleTagMatch,
+                        tag,
+                    )?;
+                }
                 "if-modified-since" => {
                     if_modified_since = text.ok().and_then(date::parse);
                 }
@@ -201,6 +213,7 @@ impl DavHeaders {
             condition,
             if_match: tags(has_match, &if_match, DavHeader::IfMatch)?,
             if_none_match: tags(has_none_match, &if_none_match, DavHeader::IfNoneMatch)?,
+            if_schedule_tag_match,
             if_modified_since,
             if_unmodified_since,
             prefer,

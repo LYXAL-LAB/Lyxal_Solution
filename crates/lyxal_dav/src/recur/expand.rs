@@ -10,7 +10,9 @@ use super::{
 };
 use crate::{
     civil::DAY,
-    ical::{Calendar, Component, ComponentId, ComponentKind, Period, Property, Value},
+    ical::{
+        Calendar, Component, ComponentId, ComponentKind, Period, Property, ResourceKind, Value,
+    },
     tz::{Zone, ZoneResolver},
     Budget, Diagnostic, DiagnosticKind,
 };
@@ -82,14 +84,35 @@ pub fn expand(
 ) -> Expansion {
     let mut context = Context::new(calendar, zones, budget);
     let series = series::read(&mut context);
+    expanded(context, &series, window)
+}
+
+/// Disponibilités (`AVAILABLE`, RFC 7953) de `parent` dans la fenêtre : elles se répètent comme un
+/// événement.
+pub(crate) fn expand_available(
+    calendar: &Calendar,
+    parent: ComponentId,
+    window: &Window,
+    zones: &ZoneResolver<'_>,
+    budget: &mut Budget,
+) -> Expansion {
+    let mut context = Context::new(calendar, zones, budget);
+    let children = calendar.children(parent);
+    let children = children.filter(|(_, one)| *one.kind() == ComponentKind::Available);
+    let children = children.map(|(id, one)| (id, one, ResourceKind::Event));
+    let series = series::read_among(&mut context, children);
+    expanded(context, &series, window)
+}
+
+fn expanded<'c>(mut context: Context<'c, '_>, series: &[Series<'c>], window: &Window) -> Expansion {
     let mut search = Search::new(window, MAX_OCCURRENCES);
-    for series in &series {
+    for series in series {
         search.series(&mut context, series);
     }
     search.sort();
     let complete = search.complete && !context.budget.is_exhausted();
     if complete {
-        for series in &series {
+        for series in series {
             search.note_orphans(&mut context, series);
         }
     }

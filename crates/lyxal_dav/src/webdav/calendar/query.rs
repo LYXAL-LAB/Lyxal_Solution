@@ -19,7 +19,7 @@ use std::fmt;
 type Result<T> = std::result::Result<T, DavRequestError>;
 
 /// Période d'une expansion au plus.
-const MAX_EXPANSION: SignedDuration = SignedDuration::from_hours(366 * 24);
+pub(super) const MAX_EXPANSION: SignedDuration = SignedDuration::from_hours(366 * 24);
 /// Éléments d'un filtre au plus.
 const MAX_RULES: usize = 256;
 

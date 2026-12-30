@@ -57,6 +57,10 @@ DEFINE FIELD OVERWRITE departed_retention_days ON TABLE calendar_settings
     ASSERT $value IS NONE OR ($this.tenant IS NONE AND $value >= 1 AND $value <= 400)
     COMMENT "Installation seulement : conservation des agendas d'une personne partie, en jours (1 à 400)";
 
+DEFINE FIELD OVERWRITE freebusy_open ON TABLE calendar_settings
+    TYPE option<bool>
+    COMMENT "Chaque membre voit quand ses collègues sont occupés ; faux : seulement par un partage";
+
 DEFINE FIELD OVERWRITE created_at ON TABLE calendar_settings
     TYPE datetime
     DEFAULT time::now()
