@@ -461,6 +461,8 @@ pub const STANCER: EmbeddedPackage = embedded!("stancer");
 pub const SQUARE: EmbeddedPackage = embedded!("square");
 /// Connecteur PayPal (encaissement en ligne, lot P3).
 pub const PAYPAL: EmbeddedPackage = embedded!("paypal");
+/// Connecteur PayPlug (encaissement par carte, lot P3).
+pub const PAYPLUG: EmbeddedPackage = embedded!("payplug");
 /// Webhook entrant générique (réception seule).
 pub const WEBHOOK: EmbeddedPackage = embedded!("webhook");
 
@@ -607,6 +609,7 @@ pub const RELEASE_CONNECTORS: &[EmbeddedPackage] = &[
     STANCER,
     SQUARE,
     PAYPAL,
+    PAYPLUG,
 ];
 
 /// Module `lyxal_connect`.

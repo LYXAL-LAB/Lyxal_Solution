@@ -32,13 +32,13 @@ use lyxal_connect::{
     INTERCOM, JOTFORM, JOURNAL_OFFICIEL, JOURS_FERIES, JUDILIBRE, KLAVIYO, LA_BONNE_ALTERNANCE,
     LEGIFRANCE, LEMLIST, LINEAR, LIVESTORM, LUCCA, MAGENTO, MAILCHIMP, MAILERLITE, MAILGUN,
     MAILJET, MICROSOFT, MOLLIE, MONDAY, MON_ENTREPRISE, NOCRM, NOTION, ODOO, OPENDATASOFT,
-    OPEN_URSSAF, OVHCLOUD, PANDADOC, PAYFIT, PAYPAL, PENNYLANE, PIPEDRIVE, POSTHOG, PRESTASHOP,
-    PROCORE, QONTO, QUICKBOOKS, RECHERCHE_ENTREPRISES, RINGOVER, RNB, SALESFORCE, SCALEWAY, SELLSY,
-    SENDCLOUD, SENDGRID, SHOPIFY, SLACK, SPENDESK, SQUARE, STANCER, STRIPE, SUMUP, SURVEYMONKEY,
-    SWAN, TALEEZ, TALLY, TEST_AUTH, TEST_DISCOVERY, TEST_ECHO, TEST_GRAPHQL, TEST_OPENAPI,
-    TEST_REGION, TEST_SHOP, TEST_STONE, TODOIST, TRELLO, TWILIO, TYPEFORM, URSSAF_TIERS_PRESTATION,
-    WEBFLOW, WEBSTAT, WEEZEVENT, WHATSAPP, WOOCOMMERCE, WORDPRESS, YOUSIGN, ZENDESK, ZOHO_CRM,
-    ZOOM,
+    OPEN_URSSAF, OVHCLOUD, PANDADOC, PAYFIT, PAYPAL, PAYPLUG, PENNYLANE, PIPEDRIVE, POSTHOG,
+    PRESTASHOP, PROCORE, QONTO, QUICKBOOKS, RECHERCHE_ENTREPRISES, RINGOVER, RNB, SALESFORCE,
+    SCALEWAY, SELLSY, SENDCLOUD, SENDGRID, SHOPIFY, SLACK, SPENDESK, SQUARE, STANCER, STRIPE,
+    SUMUP, SURVEYMONKEY, SWAN, TALEEZ, TALLY, TEST_AUTH, TEST_DISCOVERY, TEST_ECHO, TEST_GRAPHQL,
+    TEST_OPENAPI, TEST_REGION, TEST_SHOP, TEST_STONE, TODOIST, TRELLO, TWILIO, TYPEFORM,
+    URSSAF_TIERS_PRESTATION, WEBFLOW, WEBSTAT, WEEZEVENT, WHATSAPP, WOOCOMMERCE, WORDPRESS,
+    YOUSIGN, ZENDESK, ZOHO_CRM, ZOOM,
 };
 use lyxal_crypto::{EncryptionKey, KeyId, ResolvedKey, SecretBytes, SecretString};
 use lyxal_outbound::{HttpSettings, OutboundClient, RetryPolicy, StaticResolver};
@@ -281,6 +281,7 @@ const HOSTS: &[&str] = &[
     "connect.squareupsandbox.com",
     "api-m.paypal.com",
     "api-m.sandbox.paypal.com",
+    "api.payplug.com",
 ];
 
 /// Banc d'exécution : base, connecteurs installés (release), coffre-fort, faux fournisseur,
@@ -1858,7 +1859,14 @@ const REPLAY_GROUPS: &[&[&str]] = &[
         "magento",
     ],
     &["close", "folk", "aircall", "crisp", "nocrm", "salesforce"],
-    &["gocardless", "mollie", "stancer", "square", "paypal"],
+    &[
+        "gocardless",
+        "mollie",
+        "stancer",
+        "square",
+        "paypal",
+        "payplug",
+    ],
     &[
         "http",
         "test_shop",
@@ -1999,6 +2007,7 @@ pub fn package(id: &str) -> EmbeddedPackage {
         "aircall" => AIRCALL,
         "folk" => FOLK,
         "close" => CLOSE,
+        "payplug" => PAYPLUG,
         "paypal" => PAYPAL,
         "square" => SQUARE,
         "stancer" => STANCER,

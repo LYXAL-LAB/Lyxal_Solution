@@ -1,0 +1,74 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "currency": "EUR",
+    "schedule": [
+      {
+        "date": "TODAY",
+        "amount": 1000
+      },
+      {
+        "date": "2026-02-01",
+        "amount": 2050
+      }
+    ],
+    "billing": {
+      "first_name": "Camille",
+      "last_name": "Exemple",
+      "email": "client@exemple.test"
+    },
+    "shipping": {
+      "delivery_type": "DIGITAL_GOODS"
+    },
+    "hosted_payment": {
+      "return_url": "https://exemple.test/retour"
+    }
+  },
+  "request": {
+    "method": "POST",
+    "path": "/v1/installment_plans",
+    "query": {},
+    "body_json": {
+      "currency": "EUR",
+      "schedule": [
+        {
+          "date": "TODAY",
+          "amount": 1000
+        },
+        {
+          "date": "2026-02-01",
+          "amount": 2050
+        }
+      ],
+      "billing": {
+        "first_name": "Camille",
+        "last_name": "Exemple",
+        "email": "client@exemple.test"
+      },
+      "shipping": {
+        "delivery_type": "DIGITAL_GOODS"
+      },
+      "hosted_payment": {
+        "return_url": "https://exemple.test/retour"
+      }
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "payplug-version": "2019-08-06",
+      "content-type": "application/json"
+    }
+  },
+  "requests": 3,
+  "response": {
+    "status": 429,
+    "headers": {
+      "content-type": "application/json",
+      "retry-after": "0"
+    },
+    "body": {
+      "message": "Erreur d'essai"
+    }
+  },
+  "error": "CONNECT_REMOTE_RATE_LIMITED"
+}
