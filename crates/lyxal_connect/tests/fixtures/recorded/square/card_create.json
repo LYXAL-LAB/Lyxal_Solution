@@ -1,0 +1,94 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "idempotency_key": "cle-1",
+    "card": {
+      "customer_id": "client-1",
+      "cardholder_name": "Camille Exemple",
+      "reference_id": "carte-1"
+    },
+    "source_id": "paiement-1"
+  },
+  "request": {
+    "method": "POST",
+    "path": "/v2/cards",
+    "query": {},
+    "body_json": {
+      "idempotency_key": "cle-1",
+      "card": {
+        "customer_id": "client-1",
+        "cardholder_name": "Camille Exemple",
+        "reference_id": "carte-1"
+      },
+      "source_id": "paiement-1"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "square-version": "2026-12-16",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "card": {
+        "billing_address": {
+          "address_line_1": "500 Electric Ave",
+          "address_line_2": "Suite 600",
+          "administrative_district_level_1": "NY",
+          "country": "US",
+          "locality": "New York",
+          "postal_code": "10003"
+        },
+        "bin": "411111",
+        "card_brand": "VISA",
+        "card_type": "CREDIT",
+        "cardholder_name": "Camille Exemple",
+        "customer_id": "VDKXEEKPJN48QDG3BGGFAK05P8",
+        "enabled": true,
+        "exp_month": 11,
+        "exp_year": 2022,
+        "fingerprint": "empreinte-exemple",
+        "hsa_fsa": false,
+        "id": "ccof:uIbfJXhXETSP197M3GB",
+        "last_4": "1111",
+        "merchant_id": "6SSW7HV8K2ST5",
+        "prepaid_type": "NOT_PREPAID",
+        "reference_id": "user-id-1",
+        "version": 1
+      }
+    }
+  },
+  "output": {
+    "card": {
+      "billing_address": {
+        "address_line_1": "500 Electric Ave",
+        "address_line_2": "Suite 600",
+        "administrative_district_level_1": "NY",
+        "country": "US",
+        "locality": "New York",
+        "postal_code": "10003"
+      },
+      "bin": "411111",
+      "card_brand": "VISA",
+      "card_type": "CREDIT",
+      "cardholder_name": "Camille Exemple",
+      "customer_id": "VDKXEEKPJN48QDG3BGGFAK05P8",
+      "enabled": true,
+      "exp_month": 11,
+      "exp_year": 2022,
+      "fingerprint": "empreinte-exemple",
+      "hsa_fsa": false,
+      "id": "ccof:uIbfJXhXETSP197M3GB",
+      "last_4": "1111",
+      "merchant_id": "6SSW7HV8K2ST5",
+      "prepaid_type": "NOT_PREPAID",
+      "reference_id": "user-id-1",
+      "version": 1
+    }
+  }
+}

@@ -1,0 +1,38 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "mandate": "MD123",
+    "customer": "CU123"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/instalment_schedules",
+    "query": {
+      "mandate": "MD123",
+      "customer": "CU123"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "gocardless-version": "2015-07-06"
+    }
+  },
+  "requests": 3,
+  "response": {
+    "status": 429,
+    "headers": {
+      "content-type": "application/json",
+      "retry-after": "0"
+    },
+    "body": {
+      "error": {
+        "errors": {
+          "0": {
+            "reason": "rate_limited"
+          }
+        }
+      }
+    }
+  },
+  "error": "CONNECT_REMOTE_RATE_LIMITED"
+}

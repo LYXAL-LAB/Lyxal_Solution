@@ -1,0 +1,57 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "payment_id": "pay_exemple1",
+    "amount": 358,
+    "metadata": {
+      "commande": "CMD-1"
+    }
+  },
+  "request": {
+    "method": "POST",
+    "path": "/v1/payments/pay_exemple1/refunds",
+    "query": {},
+    "body_json": {
+      "amount": 358,
+      "metadata": {
+        "commande": "CMD-1"
+      }
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "payplug-version": "2019-08-06",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "id": "re_exemple1",
+      "payment_id": "pay_exemple1",
+      "object": "refund",
+      "is_live": false,
+      "amount": 358,
+      "currency": "EUR",
+      "created_at": 1767312000,
+      "metadata": {
+        "commande": "CMD-1"
+      }
+    }
+  },
+  "output": {
+    "id": "re_exemple1",
+    "payment_id": "pay_exemple1",
+    "object": "refund",
+    "is_live": false,
+    "amount": 358,
+    "currency": "EUR",
+    "created_at": 1767312000,
+    "metadata": {
+      "commande": "CMD-1"
+    }
+  }
+}

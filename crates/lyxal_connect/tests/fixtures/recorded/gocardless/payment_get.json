@@ -1,0 +1,84 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "payment_id": "exemple"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/payments/exemple",
+    "query": {},
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "gocardless-version": "2015-07-06"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "payments": {
+        "id": "PM123",
+        "created_at": "2014-01-01T12:00:00.000Z",
+        "amount": 1000,
+        "amount_refunded": 150,
+        "currency": "EUR",
+        "description": "One-off upgrade fee",
+        "charge_date": "2014-05-21",
+        "reference": "WINEBOX001",
+        "metadata": {},
+        "status": "submitted",
+        "app_fee": 100,
+        "links": {
+          "mandate": "MD123",
+          "creditor": "CR123",
+          "payout": "PO123",
+          "subscription": "SU123",
+          "instalment_schedule": "IS123"
+        },
+        "faster_ach": false,
+        "fx": {
+          "exchange_rate": "1.1234567890",
+          "estimated_exchange_rate": "1.1234567890",
+          "fx_amount": 1150,
+          "fx_currency": "EUR"
+        },
+        "retry_if_possible": false,
+        "scheme": "bacs"
+      }
+    }
+  },
+  "output": {
+    "payments": {
+      "id": "PM123",
+      "created_at": "2014-01-01T12:00:00.000Z",
+      "amount": 1000,
+      "amount_refunded": 150,
+      "currency": "EUR",
+      "description": "One-off upgrade fee",
+      "charge_date": "2014-05-21",
+      "reference": "WINEBOX001",
+      "metadata": {},
+      "status": "submitted",
+      "app_fee": 100,
+      "links": {
+        "mandate": "MD123",
+        "creditor": "CR123",
+        "payout": "PO123",
+        "subscription": "SU123",
+        "instalment_schedule": "IS123"
+      },
+      "faster_ach": false,
+      "fx": {
+        "exchange_rate": "1.1234567890",
+        "estimated_exchange_rate": "1.1234567890",
+        "fx_amount": 1150,
+        "fx_currency": "EUR"
+      },
+      "retry_if_possible": false,
+      "scheme": "bacs"
+    }
+  }
+}

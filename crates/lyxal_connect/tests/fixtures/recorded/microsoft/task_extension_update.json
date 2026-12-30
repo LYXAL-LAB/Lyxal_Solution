@@ -1,17 +1,34 @@
 {
   "connection": "oauth",
-  "scopes": [],
+  "scopes": [
+    "Tasks.ReadWrite"
+  ],
   "input": {
     "todo_task_list_id": "exemple",
     "todo_task_id": "exemple",
     "extension_id": "exemple",
-    "body": {}
+    "data": {
+      "client": "C-204",
+      "relance": true,
+      "etiquettes": [
+        "chantier",
+        "devis"
+      ]
+    }
   },
   "request": {
     "method": "PATCH",
     "path": "/v1.0/me/todo/lists/exemple/tasks/exemple/extensions/exemple",
     "query": {},
-    "body_json": {},
+    "body_json": {
+      "client": "C-204",
+      "relance": true,
+      "etiquettes": [
+        "chantier",
+        "devis"
+      ],
+      "@odata.type": "#microsoft.graph.openTypeExtension"
+    },
     "headers": {
       "authorization": "Bearer jeton-essai",
       "content-type": "application/json"
@@ -23,12 +40,26 @@
       "content-type": "application/json"
     },
     "body": {
-      "id": "exemple",
-      "@odata.type": "exemple"
+      "@odata.type": "#microsoft.graph.openTypeExtension",
+      "id": "com.exemple.suivi",
+      "extensionName": "com.exemple.suivi",
+      "client": "C-204",
+      "relance": true,
+      "etiquettes": [
+        "chantier",
+        "devis"
+      ]
     }
   },
   "output": {
-    "id": "exemple",
-    "@odata.type": "exemple"
+    "@odata.type": "#microsoft.graph.openTypeExtension",
+    "id": "com.exemple.suivi",
+    "extensionName": "com.exemple.suivi",
+    "client": "C-204",
+    "relance": true,
+    "etiquettes": [
+      "chantier",
+      "devis"
+    ]
   }
 }

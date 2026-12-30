@@ -1,0 +1,524 @@
+# Réglages du générateur (scripts/connect/generate.py) du connecteur gocardless (lot P3 ; plan
+# §17.47). API de GoCardless, version 2015-07-06 : prélèvements (SEPA, Bacs…), mandats, clients,
+# abonnements, échéanciers, remboursements, virements reçus. Description OpenAPI publiée par
+# GoCardless, puis relue (plan §6.3).
+#
+# Montants : entiers dans la plus petite unité (centimes). Chaque corps est rangé sous le nom de sa
+# ressource ({ payments: { amount, currency, links } }).
+
+# Opération écrite à la main (functions/gocardless.surql) : essai et « qui suis-je »
+keep = ["creditor_whoami"]
+
+[connector]
+id = "gocardless"
+version = "0.1.0"
+stability = "beta"
+categories = ["payment"]
+documentation = "https://docs.gocardless.com/docs/api-reference"
+base_url = "https://{environment.api}"
+max_pages = 50
+
+[source]
+download = "https://docs.gocardless.com/openapi-schema-public.json"
+license = "aucune licence déclarée par la description : non recopiée dans le dépôt (sha256 f7a45a03815b298698b015beec64864331f6eaec112ed7dc8badc7692a6b2616, relevée en décembre 2026), lue pour les noms, chemins et schémas"
+
+# Jeton d'accès créé dans l'espace GoCardless, ou OAuth 2.0 par code (« OAuth Reference ») : jeton
+# permanent, sans renouvellement ; une seule portée à la fois, read_write ou read_only. Une
+# connexion en lecture seule se fait par un jeton créé « Read-only ». PKCE non documenté.
+[auth]
+entries = [
+    { kind = "bearer", apply = "bearer" },
+    { kind = "oauth2_code", apply = "bearer", authorize_url = "https://{environment.connect}/oauth/authorize", token_url = "https://{environment.connect}/oauth/access_token", revoke_url = "https://{environment.connect}/oauth/revoke", pkce = "none", client_auth = "client_secret_post", default_scopes = ["read_write"] },
+]
+
+# En-tête exigé (« Making Requests », « Versions »)
+[headers]
+"gocardless-version" = "2015-07-06"
+
+[test]
+operation = "creditor_whoami"
+
+[whoami]
+operation = "creditor_whoami"
+
+# 1 600 requêtes par minute (« Limits and Safeguards »)
+[rate_limit]
+level = "connection"
+per_second = 20
+
+# Un refus de champ n'a pas de « reason » : le code est alors absent
+[errors]
+style = "json_pointer"
+code = "/error/errors/0/reason"
+
+# « Cursor pagination » : curseur after rendu dans meta.cursors, 500 par page au plus
+[pagination]
+default = { style = "cursor_param", param = "after", next = "/meta/cursors/after", stop_on_empty = true }
+
+[pagination.operations]
+institution_list = { style = "none" }
+billing_request_institution_list = { style = "none" }
+
+# Clé d'idempotence des créations (« Limits and Safeguards ») : une clé déjà servie est refusée en
+# 409 idempotent_creation_conflict, jamais exécutée deux fois. Les actions (annuler, relancer) ne la
+# documentent pas : une issue inconnue n'y est pas reprise.
+[writes]
+idempotency_header = "idempotency-key"
+idempotent = [
+    "bank_account_holder_verification_create",
+    "billing_request_create",
+    "billing_request_flow_create",
+    "billing_request_template_create",
+    "billing_request_create_with_actions",
+    "block_create",
+    "creditor_create",
+    "creditor_bank_account_create",
+    "customer_create",
+    "customer_bank_account_create",
+    "instalment_schedule_create_with_dates",
+    "instalment_schedule_create_with_schedule",
+    "creditor_logo_create",
+    "mandate_create",
+    "mandate_import_create",
+    "mandate_import_entry_create",
+    "creditor_payer_theme_create",
+    "payment_create",
+    "refund_create",
+    "scheme_identifier_create",
+    "subscription_create",
+    "verification_detail_create",
+]
+# Mouvement d'argent ou droit de prélever
+sensitive = [
+    "billing_request_collect_bank_account",
+    "billing_request_create_with_actions",
+    "billing_request_fallback",
+    "billing_request_fulfil",
+    "creditor_bank_account_create",
+    "creditor_bank_account_disable",
+    "customer_bank_account_create",
+    "customer_bank_account_disable",
+    "instalment_schedule_cancel",
+    "instalment_schedule_create_with_dates",
+    "instalment_schedule_create_with_schedule",
+    "mandate_cancel",
+    "mandate_create",
+    "mandate_import_submit",
+    "mandate_reinstate",
+    "subscription_cancel",
+    "subscription_create",
+    "subscription_pause",
+    "subscription_resume",
+    "subscription_update",
+]
+
+[inputs]
+headers_omitted = ["GoCardless-Version"]
+deep_object = true
+# Suite des pages vers l'avant seulement
+query_omitted = ["before"]
+# Taille d'une page déclarée « entier ou texte »
+integers = ["limit"]
+# Montants, nombres et booléens déclarés « ou texte » : forme typée seule
+typed_texts = true
+# Numéro au format ITU E.123, espaces admises
+plain = ["phone_number"]
+
+[inputs.integer_bounds]
+limit = { minimum = 1, maximum = 500 }
+
+[services.map]
+"Customer" = "customers"
+"Customer Bank Account" = "customers"
+"Customer Notification" = "customers"
+"Bank Details Lookup" = "customers"
+"Bank Account Holder Verification" = "customers"
+"Block" = "customers"
+"Transferred Mandate" = "customers"
+"Bank Account Detail" = "customers"
+"Mandate" = "mandates"
+"Mandate Import" = "mandates"
+"Mandate Import Entry" = "mandates"
+"Mandate PDF" = "mandates"
+"Funds Availability" = "mandates"
+"Billing Request" = "billing_requests"
+"Billing Request Flow" = "billing_requests"
+"Billing Request Template" = "billing_requests"
+"Billing Request With Action" = "billing_requests"
+"Bank Authorisation" = "billing_requests"
+"Institution" = "billing_requests"
+"Payer Authorisation" = "billing_requests"
+"Redirect Flow" = "billing_requests"
+"Payment" = "payments"
+"Refund" = "payments"
+"Event" = "payments"
+"Subscription" = "subscriptions"
+"Instalment Schedule" = "subscriptions"
+"Payout" = "payouts"
+"Payout Item" = "payouts"
+"Balance" = "payouts"
+"Currency Exchange Rate" = "payouts"
+"Tax Rate" = "payouts"
+"Export" = "payouts"
+"Outbound Payment" = "outbound_payments"
+"Outbound Payment Import" = "outbound_payments"
+"Outbound Payment Import Entry" = "outbound_payments"
+"Payment Account" = "outbound_payments"
+"Payment Account Transaction" = "outbound_payments"
+"Creditor" = "creditors"
+"Creditor Bank Account" = "creditors"
+"Scheme Identifier" = "creditors"
+"Negative Balance Limit" = "creditors"
+"Logo" = "creditors"
+"Payer Theme" = "creditors"
+"Verification Detail" = "creditors"
+"Webhook" = "creditors"
+"Scenario Simulator" = "creditors"
+
+[services.labels.customers]
+fr = "Clients et comptes bancaires"
+en = "Customers and bank accounts"
+
+[services.labels.mandates]
+fr = "Mandats de prélèvement"
+en = "Mandates"
+
+[services.labels.billing_requests]
+fr = "Demandes de mandat et de paiement"
+en = "Billing requests"
+
+[services.labels.payments]
+fr = "Paiements, remboursements et événements"
+en = "Payments, refunds and events"
+
+[services.labels.subscriptions]
+fr = "Abonnements et échéanciers"
+en = "Subscriptions and instalments"
+
+[services.labels.payouts]
+fr = "Virements reçus et soldes"
+en = "Payouts and balances"
+
+[services.labels.outbound_payments]
+fr = "Virements émis et comptes de paiement"
+en = "Outbound payments and payment accounts"
+
+[services.labels.creditors]
+fr = "Créanciers et réglages"
+en = "Creditors and settings"
+
+[exclude]
+"GET /bank_account_details/{customer_bank_account_id}" = "coordonnées bancaires chiffrées pour une clé propre à l'organisation (JSON Web Encryption), offre réservée"
+"POST /billing_request_flows/{billing_request_flow_id}/actions/initialise" = "rend un jeton de session, pour la page JavaScript de GoCardless seulement"
+"GET /exports" = "fichiers rendus par une adresse de téléchargement signée, offre GoCardless Embed"
+"GET /exports/{export_id}" = "fichiers rendus par une adresse de téléchargement signée, offre GoCardless Embed"
+"POST /mandate_pdfs" = "fichier rendu par une adresse de téléchargement temporaire"
+"POST /scenario_simulators/{scenario_simulator_id}/actions/run" = "simulateur du bac à sable, sans effet en production"
+"POST /bank_authorisations" = "réservé aux parcours de paiement agréés (procédure de conformité) ; passer par une demande et sa page"
+"POST /outbound_payments" = "virement sortant : requête signée exigée (ECDSA P-521, RFC 9421), signature non offerte"
+"POST /outbound_payments/withdrawal" = "virement sortant : requête signée exigée (ECDSA P-521, RFC 9421), signature non offerte"
+"POST /outbound_payments/{outbound_payment_id}/actions/approve" = "virement sortant : requête signée exigée (ECDSA P-521, RFC 9421), signature non offerte"
+"POST /outbound_payments/{outbound_payment_id}/actions/cancel" = "virement sortant : requête signée exigée (ECDSA P-521, RFC 9421), signature non offerte"
+"PUT /outbound_payments/{outbound_payment_id}" = "virement sortant : requête signée exigée (ECDSA P-521, RFC 9421), signature non offerte"
+"POST /outbound_payment_imports" = "virement sortant : requête signée exigée (ECDSA P-521, RFC 9421), signature non offerte"
+
+# Secrets rendus par les réponses (CONNECTORS.md §11.2)
+[secrets]
+redact = ["bank_account_token", "session_token"]
+
+# Ressource rangée sous son nom : exigée pour créer (la description l'oublie)
+[inputs.required]
+bank_account_holder_verification_create = ["bank_account_holder_verifications"]
+bank_details_lookup = ["bank_details_lookups"]
+billing_request_choose_currency = ["billing_requests"]
+billing_request_collect_bank_account = ["billing_requests"]
+billing_request_collect_customer_details = ["billing_requests"]
+billing_request_create = ["billing_requests"]
+billing_request_create_with_actions = ["billing_request_with_actions"]
+billing_request_flow_create = ["billing_request_flows"]
+billing_request_select_institution = ["billing_requests"]
+billing_request_template_create = ["billing_request_templates"]
+billing_request_template_update = ["billing_request_templates"]
+block_create = ["blocks"]
+block_create_by_reference = ["blocks"]
+creditor_bank_account_create = ["creditor_bank_accounts"]
+creditor_create = ["creditors"]
+creditor_logo_create = ["logos"]
+creditor_payer_theme_create = ["payer_themes"]
+creditor_update = ["creditors"]
+customer_bank_account_create = ["customer_bank_accounts"]
+customer_bank_account_update = ["customer_bank_accounts"]
+customer_create = ["customers"]
+customer_date_of_birth_submit = ["customers"]
+customer_update = ["customers"]
+instalment_schedule_create_with_dates = ["instalment_schedules"]
+instalment_schedule_create_with_schedule = ["instalment_schedules"]
+instalment_schedule_update = ["instalment_schedules"]
+mandate_create = ["mandates"]
+mandate_import_create = ["mandate_imports"]
+mandate_import_entry_create = ["mandate_import_entries"]
+mandate_update = ["mandates"]
+payment_create = ["payments"]
+payment_update = ["payments"]
+payout_update = ["payouts"]
+refund_create = ["refunds"]
+refund_update = ["refunds"]
+scheme_identifier_create = ["scheme_identifiers"]
+subscription_create = ["subscriptions"]
+subscription_update = ["subscriptions"]
+verification_detail_create = ["verification_details"]
+
+# Objet vide de la suppression d'un client : rien à donner
+[inputs.body_omitted]
+"DELETE /customers/{customer_id}" = ["customers"]
+
+# Fiches liées demandées par « include », rendues à côté de la liste
+[output]
+keep = ["linked"]
+
+# Libellés français écrits à la main (relecture, plan §6.3)
+[labels_fr]
+balance_list = "Lister les soldes d'un créancier"
+bank_account_holder_verification_create = "Vérifier le titulaire d'un compte bancaire"
+bank_account_holder_verification_get = "Lire la vérification du titulaire d'un compte bancaire"
+bank_authorisation_get = "Lire une autorisation bancaire"
+bank_details_lookup = "Contrôler des coordonnées bancaires"
+billing_request_cancel = "Annuler une demande de mandat ou de paiement"
+billing_request_choose_currency = "Changer la devise d'une demande"
+billing_request_collect_bank_account = "Enregistrer le compte bancaire d'une demande"
+billing_request_collect_customer_details = "Enregistrer les coordonnées du client d'une demande"
+billing_request_confirm_payer_details = "Confirmer les coordonnées du payeur d'une demande"
+billing_request_create = "Créer une demande de mandat ou de paiement"
+billing_request_create_with_actions = "Créer une demande et enchaîner ses étapes"
+billing_request_fallback = "Basculer une demande de paiement immédiat vers un prélèvement"
+billing_request_flow_create = "Créer la page GoCardless d'une demande"
+billing_request_fulfil = "Conclure une demande de mandat ou de paiement"
+billing_request_get = "Lire une demande de mandat ou de paiement"
+billing_request_institution_list = "Lister les banques possibles pour une demande"
+billing_request_list = "Lister les demandes de mandat ou de paiement"
+billing_request_notify = "Envoyer la demande au client"
+billing_request_select_institution = "Choisir la banque d'une demande"
+billing_request_template_create = "Créer un modèle de demande"
+billing_request_template_get = "Lire un modèle de demande"
+billing_request_template_list = "Lister les modèles de demande"
+billing_request_template_update = "Modifier un modèle de demande"
+block_create = "Bloquer un client, une adresse ou un compte"
+block_create_by_reference = "Bloquer d'après un client ou un mandat"
+block_disable = "Désactiver un blocage"
+block_enable = "Réactiver un blocage"
+block_get = "Lire un blocage"
+block_list = "Lister les blocages"
+creditor_bank_account_create = "Ajouter un compte bancaire à un créancier"
+creditor_bank_account_disable = "Désactiver un compte bancaire d'un créancier"
+creditor_bank_account_get = "Lire un compte bancaire d'un créancier"
+creditor_bank_account_list = "Lister les comptes bancaires des créanciers"
+creditor_create = "Créer un créancier"
+creditor_get = "Lire un créancier"
+creditor_list = "Lister les créanciers"
+creditor_logo_create = "Déposer le logo d'un créancier"
+creditor_payer_theme_create = "Définir les couleurs des pages d'un créancier"
+creditor_update = "Modifier un créancier"
+currency_exchange_rate_list = "Lister les taux de change"
+customer_bank_account_create = "Ajouter un compte bancaire à un client"
+customer_bank_account_disable = "Désactiver un compte bancaire d'un client"
+customer_bank_account_get = "Lire un compte bancaire d'un client"
+customer_bank_account_list = "Lister les comptes bancaires des clients"
+customer_bank_account_update = "Modifier un compte bancaire d'un client"
+customer_create = "Créer un client"
+customer_date_of_birth_submit = "Enregistrer la date de naissance d'un client"
+customer_delete = "Supprimer un client"
+customer_get = "Lire un client"
+customer_list = "Lister les clients"
+customer_notification_handle = "Marquer un avis au client comme déjà envoyé"
+customer_update = "Modifier un client"
+event_get = "Lire un événement"
+event_list = "Lister les événements"
+funds_availability_get = "Vérifier que le compte d'un mandat est assez approvisionné"
+instalment_schedule_cancel = "Annuler un échéancier"
+instalment_schedule_create_with_dates = "Créer un échéancier à dates fixées"
+instalment_schedule_create_with_schedule = "Créer un échéancier à intervalle régulier"
+instalment_schedule_get = "Lire un échéancier"
+instalment_schedule_list = "Lister les échéanciers"
+instalment_schedule_update = "Modifier un échéancier"
+institution_list = "Lister les banques"
+mandate_cancel = "Annuler un mandat"
+mandate_create = "Créer un mandat"
+mandate_get = "Lire un mandat"
+mandate_import_cancel = "Annuler une reprise de mandats"
+mandate_import_create = "Créer une reprise de mandats"
+mandate_import_entry_create = "Ajouter un mandat à une reprise"
+mandate_import_entry_list = "Lister les mandats d'une reprise"
+mandate_import_get = "Lire une reprise de mandats"
+mandate_import_submit = "Envoyer une reprise de mandats"
+mandate_list = "Lister les mandats"
+mandate_reinstate = "Rétablir un mandat"
+mandate_update = "Modifier un mandat"
+negative_balance_limit_list = "Lister les limites de solde négatif"
+outbound_payment_get = "Lire un virement émis"
+outbound_payment_import_entry_list = "Lister les virements d'un lot importé"
+outbound_payment_import_get = "Lire un lot de virements importé"
+outbound_payment_import_list = "Lister les lots de virements importés"
+outbound_payment_list = "Lister les virements émis"
+outbound_payment_stats = "Lire les totaux des virements émis"
+payment_account_get = "Lire un compte de paiement"
+payment_account_list = "Lister les comptes de paiement"
+payment_account_transaction_get = "Lire un mouvement d'un compte de paiement"
+payment_account_transaction_list = "Lister les mouvements d'un compte de paiement"
+payment_cancel = "Annuler un paiement"
+payment_create = "Créer un paiement (prélèvement)"
+payment_get = "Lire un paiement"
+payment_list = "Lister les paiements"
+payment_retry = "Relancer un paiement échoué"
+payment_update = "Modifier un paiement"
+payout_get = "Lire un virement reçu"
+payout_item_list = "Lister le détail d'un virement reçu"
+payout_list = "Lister les virements reçus"
+payout_update = "Modifier un virement reçu"
+refund_create = "Rembourser un paiement"
+refund_get = "Lire un remboursement"
+refund_list = "Lister les remboursements"
+refund_update = "Modifier un remboursement"
+scheme_identifier_create = "Créer un identifiant de créancier"
+scheme_identifier_get = "Lire un identifiant de créancier"
+scheme_identifier_list = "Lister les identifiants de créancier"
+subscription_cancel = "Annuler un abonnement"
+subscription_create = "Créer un abonnement"
+subscription_get = "Lire un abonnement"
+subscription_list = "Lister les abonnements"
+subscription_pause = "Suspendre un abonnement"
+subscription_resume = "Reprendre un abonnement"
+subscription_update = "Modifier un abonnement"
+tax_rate_get = "Lire un taux de taxe"
+tax_rate_list = "Lister les taux de taxe"
+transferred_mandate_get = "Lire les nouvelles coordonnées bancaires d'un mandat transféré"
+verification_detail_create = "Envoyer les pièces de vérification d'un créancier"
+verification_detail_list = "Lister les pièces de vérification d'un créancier"
+webhook_get = "Lire une alerte envoyée par GoCardless"
+webhook_list = "Lister les alertes envoyées par GoCardless"
+webhook_retry = "Renvoyer une alerte de GoCardless"
+
+[labels_en]
+instalment_schedule_create_with_dates = "Create an instalment schedule (with dates)"
+instalment_schedule_create_with_schedule = "Create an instalment schedule (with schedule)"
+billing_request_choose_currency = "Change the currency of a billing request"
+
+# --- Noms stables : table tenue par generate.py (dernière table du fichier) ---
+[names]
+"DELETE /customers/{customer_id}" = "customer_delete"
+"GET /balances" = "balance_list"
+"GET /bank_account_holder_verifications/{bank_account_holder_verification_id}" = "bank_account_holder_verification_get"
+"GET /bank_authorisations/{bank_authorisation_id}" = "bank_authorisation_get"
+"GET /billing_request_templates" = "billing_request_template_list"
+"GET /billing_request_templates/{billing_request_template_id}" = "billing_request_template_get"
+"GET /billing_requests" = "billing_request_list"
+"GET /billing_requests/{billing_request_id}" = "billing_request_get"
+"GET /billing_requests/{billing_request_id}/institutions" = "billing_request_institution_list"
+"GET /blocks" = "block_list"
+"GET /blocks/{block_id}" = "block_get"
+"GET /creditor_bank_accounts" = "creditor_bank_account_list"
+"GET /creditor_bank_accounts/{creditor_bank_account_id}" = "creditor_bank_account_get"
+"GET /creditors" = "creditor_list"
+"GET /creditors/{creditor_id}" = "creditor_get"
+"GET /currency_exchange_rates" = "currency_exchange_rate_list"
+"GET /customer_bank_accounts" = "customer_bank_account_list"
+"GET /customer_bank_accounts/{customer_bank_account_id}" = "customer_bank_account_get"
+"GET /customers" = "customer_list"
+"GET /customers/{customer_id}" = "customer_get"
+"GET /events" = "event_list"
+"GET /events/{event_id}" = "event_get"
+"GET /funds_availability/{mandate_id}" = "funds_availability_get"
+"GET /instalment_schedules" = "instalment_schedule_list"
+"GET /instalment_schedules/{instalment_schedule_id}" = "instalment_schedule_get"
+"GET /institutions" = "institution_list"
+"GET /mandate_import_entries" = "mandate_import_entry_list"
+"GET /mandate_imports/{mandate_import_id}" = "mandate_import_get"
+"GET /mandates" = "mandate_list"
+"GET /mandates/{mandate_id}" = "mandate_get"
+"GET /negative_balance_limits" = "negative_balance_limit_list"
+"GET /outbound_payment_import_entries" = "outbound_payment_import_entry_list"
+"GET /outbound_payment_imports" = "outbound_payment_import_list"
+"GET /outbound_payment_imports/{outbound_payment_import_id}" = "outbound_payment_import_get"
+"GET /outbound_payments" = "outbound_payment_list"
+"GET /outbound_payments/stats" = "outbound_payment_stats"
+"GET /outbound_payments/{outbound_payment_id}" = "outbound_payment_get"
+"GET /payment_account_transactions/{payment_account_transaction_id}" = "payment_account_transaction_get"
+"GET /payment_accounts" = "payment_account_list"
+"GET /payment_accounts/{payment_account_id}" = "payment_account_get"
+"GET /payment_accounts/{payment_account_transaction_id}/transactions" = "payment_account_transaction_list"
+"GET /payments" = "payment_list"
+"GET /payments/{payment_id}" = "payment_get"
+"GET /payout_items" = "payout_item_list"
+"GET /payouts" = "payout_list"
+"GET /payouts/{payout_id}" = "payout_get"
+"GET /refunds" = "refund_list"
+"GET /refunds/{refund_id}" = "refund_get"
+"GET /scheme_identifiers" = "scheme_identifier_list"
+"GET /scheme_identifiers/{scheme_identifier_id}" = "scheme_identifier_get"
+"GET /subscriptions" = "subscription_list"
+"GET /subscriptions/{subscription_id}" = "subscription_get"
+"GET /tax_rates" = "tax_rate_list"
+"GET /tax_rates/{tax_rate_id}" = "tax_rate_get"
+"GET /transferred_mandates/{mandate_id}" = "transferred_mandate_get"
+"GET /verification_details" = "verification_detail_list"
+"GET /webhooks" = "webhook_list"
+"GET /webhooks/{webhook_id}" = "webhook_get"
+"POST /bank_account_holder_verifications" = "bank_account_holder_verification_create"
+"POST /bank_details_lookups" = "bank_details_lookup"
+"POST /billing_request_flows" = "billing_request_flow_create"
+"POST /billing_request_templates" = "billing_request_template_create"
+"POST /billing_requests" = "billing_request_create"
+"POST /billing_requests/create_with_actions" = "billing_request_create_with_actions"
+"POST /billing_requests/{billing_request_id}/actions/cancel" = "billing_request_cancel"
+"POST /billing_requests/{billing_request_id}/actions/choose_currency" = "billing_request_choose_currency"
+"POST /billing_requests/{billing_request_id}/actions/collect_bank_account" = "billing_request_collect_bank_account"
+"POST /billing_requests/{billing_request_id}/actions/collect_customer_details" = "billing_request_collect_customer_details"
+"POST /billing_requests/{billing_request_id}/actions/confirm_payer_details" = "billing_request_confirm_payer_details"
+"POST /billing_requests/{billing_request_id}/actions/fallback" = "billing_request_fallback"
+"POST /billing_requests/{billing_request_id}/actions/fulfil" = "billing_request_fulfil"
+"POST /billing_requests/{billing_request_id}/actions/notify" = "billing_request_notify"
+"POST /billing_requests/{billing_request_id}/actions/select_institution" = "billing_request_select_institution"
+"POST /blocks" = "block_create"
+"POST /blocks/block_by_ref" = "block_create_by_reference"
+"POST /blocks/{block_id}/actions/disable" = "block_disable"
+"POST /blocks/{block_id}/actions/enable" = "block_enable"
+"POST /branding/logos" = "creditor_logo_create"
+"POST /branding/payer_themes" = "creditor_payer_theme_create"
+"POST /creditor_bank_accounts" = "creditor_bank_account_create"
+"POST /creditor_bank_accounts/{creditor_bank_account_id}/actions/disable" = "creditor_bank_account_disable"
+"POST /creditors" = "creditor_create"
+"POST /customer_bank_accounts" = "customer_bank_account_create"
+"POST /customer_bank_accounts/{customer_bank_account_id}/actions/disable" = "customer_bank_account_disable"
+"POST /customer_notifications/{customer_notification_id}/actions/handle" = "customer_notification_handle"
+"POST /customers" = "customer_create"
+"POST /customers/{customer_id}/date_of_birth" = "customer_date_of_birth_submit"
+"POST /instalment_schedules/create_with_dates" = "instalment_schedule_create_with_dates"
+"POST /instalment_schedules/create_with_schedule" = "instalment_schedule_create_with_schedule"
+"POST /instalment_schedules/{instalment_schedule_id}/actions/cancel" = "instalment_schedule_cancel"
+"POST /mandate_import_entries" = "mandate_import_entry_create"
+"POST /mandate_imports" = "mandate_import_create"
+"POST /mandate_imports/{mandate_import_id}/actions/cancel" = "mandate_import_cancel"
+"POST /mandate_imports/{mandate_import_id}/actions/submit" = "mandate_import_submit"
+"POST /mandates" = "mandate_create"
+"POST /mandates/{mandate_id}/actions/cancel" = "mandate_cancel"
+"POST /mandates/{mandate_id}/actions/reinstate" = "mandate_reinstate"
+"POST /payments" = "payment_create"
+"POST /payments/{payment_id}/actions/cancel" = "payment_cancel"
+"POST /payments/{payment_id}/actions/retry" = "payment_retry"
+"POST /refunds" = "refund_create"
+"POST /scheme_identifiers" = "scheme_identifier_create"
+"POST /subscriptions" = "subscription_create"
+"POST /subscriptions/{subscription_id}/actions/cancel" = "subscription_cancel"
+"POST /subscriptions/{subscription_id}/actions/pause" = "subscription_pause"
+"POST /subscriptions/{subscription_id}/actions/resume" = "subscription_resume"
+"POST /verification_details" = "verification_detail_create"
+"POST /webhooks/{webhook_id}/actions/retry" = "webhook_retry"
+"PUT /billing_request_templates/{billing_request_template_id}" = "billing_request_template_update"
+"PUT /creditors/{creditor_id}" = "creditor_update"
+"PUT /customer_bank_accounts/{customer_bank_account_id}" = "customer_bank_account_update"
+"PUT /customers/{customer_id}" = "customer_update"
+"PUT /instalment_schedules/{instalment_schedule_id}" = "instalment_schedule_update"
+"PUT /mandates/{mandate_id}" = "mandate_update"
+"PUT /payments/{payment_id}" = "payment_update"
+"PUT /payouts/{payout_id}" = "payout_update"
+"PUT /refunds/{refund_id}" = "refund_update"
+"PUT /subscriptions/{subscription_id}" = "subscription_update"

@@ -1,0 +1,42 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "pricing_segment_id": "rpst_y27tcqhafthxeHYn5g9AH",
+    "product_variant_id": "bvar_F7HzswwWiPa7BdUhzehoH",
+    "variable_rate": "2.50",
+    "fixed_rate": {
+      "currency": "EUR",
+      "value": "10.00"
+    }
+  },
+  "request": {
+    "method": "PATCH",
+    "path": "/v2/connect/pricing-segments/rpst_y27tcqhafthxeHYn5g9AH/rates",
+    "query": {
+      "productVariantId": "bvar_F7HzswwWiPa7BdUhzehoH"
+    },
+    "body_json": {
+      "variableRate": "2.50",
+      "fixedRate": {
+        "currency": "EUR",
+        "value": "10.00"
+      }
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/json"
+    },
+    "headers_present": [
+      "idempotency-key"
+    ]
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {}
+  },
+  "output": {}
+}

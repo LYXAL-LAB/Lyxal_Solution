@@ -1,0 +1,85 @@
+{
+  "connection": "oauth",
+  "scopes": [],
+  "input": {
+    "cursor": "2026-01-10T00:00:00Z"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/v1/reporting/transactions",
+    "query": {
+      "start_date": "2026-01-10T00:00:00Z",
+      "end_date": "2026-01-11T00:00:00Z",
+      "fields": "transaction_info",
+      "page_size": "500",
+      "page": "1"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "paypal-enforce-iso8601-format": "true"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "transaction_details": [
+        {
+          "transaction_info": {
+            "transaction_id": "5TY05013RG002845M",
+            "transaction_event_code": "T0006",
+            "paypal_reference_id": "4NU12345AB6789012",
+            "paypal_reference_id_type": "ODR",
+            "transaction_initiation_date": "2026-01-10T10:15:00Z",
+            "transaction_amount": {
+              "currency_code": "EUR",
+              "value": "25.00"
+            },
+            "fee_amount": {
+              "currency_code": "EUR",
+              "value": "-1.08"
+            },
+            "transaction_status": "S",
+            "invoice_id": "FA-2026-001",
+            "transaction_note": "Merci"
+          }
+        }
+      ],
+      "start_date": "2026-01-10T00:00:00Z",
+      "end_date": "2026-01-11T00:00:00Z",
+      "last_refreshed_datetime": "2026-01-12T00:00:00Z",
+      "page": 1,
+      "total_items": 1,
+      "total_pages": 1,
+      "links": []
+    }
+  },
+  "output": {
+    "items": [
+      {
+        "key": "5TY05013RG002845M|T0006",
+        "type": "transaction.created",
+        "data": {
+          "transaction_id": "5TY05013RG002845M",
+          "event_code": "T0006",
+          "reference_id": "4NU12345AB6789012",
+          "reference_type": "ODR",
+          "initiated_at": "2026-01-10T10:15:00Z",
+          "amount": {
+            "currency_code": "EUR",
+            "value": "25.00"
+          },
+          "fee": {
+            "currency_code": "EUR",
+            "value": "-1.08"
+          },
+          "status": "S",
+          "invoice_id": "FA-2026-001"
+        }
+      }
+    ],
+    "cursor": "2026-01-11T00:00:00Z"
+  }
+}

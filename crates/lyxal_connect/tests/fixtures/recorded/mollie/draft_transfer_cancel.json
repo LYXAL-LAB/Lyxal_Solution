@@ -1,0 +1,105 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "draft_transfer_id": "badrt_87GByBuj4UCcUTEbs6aGJ",
+    "testmode": false
+  },
+  "request": {
+    "method": "DELETE",
+    "path": "/v2/business-accounts/draft-transfers/badrt_87GByBuj4UCcUTEbs6aGJ",
+    "query": {},
+    "body_json": {
+      "testmode": false
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/json"
+    },
+    "headers_present": [
+      "idempotency-key"
+    ]
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "resource": "business-account-draft-transfer",
+      "id": "badrt_87GByBuj4UCcUTEbs6aGJ",
+      "mode": "live",
+      "debtor": {
+        "fullName": "Mollie B.V.",
+        "account": {
+          "iban": "NL55MLLE0123456789"
+        }
+      },
+      "creditor": {
+        "fullName": "Jan Jansen",
+        "account": {
+          "iban": "NL02ABNA0123456789"
+        }
+      },
+      "amount": {
+        "currency": "EUR",
+        "value": "100.00"
+      },
+      "description": "Invoice 12345",
+      "scheduledExecutionDate": "2025-03-01",
+      "status": "declined",
+      "statusReason": {
+        "code": "deleted-by-creator",
+        "message": "The draft transfer has been deleted by the user who created it"
+      },
+      "createdAt": "2025-01-01T12:00:00+00:00",
+      "approvedAt": null,
+      "declinedAt": null,
+      "deletedAt": "2025-01-01T12:05:00+00:00",
+      "_links": {
+        "self": {
+          "href": "https://api.mollie.com/v2/business-accounts/draft-transfers/badrt_87GByBuj4UCcUTEbs6aGJ",
+          "type": "application/hal+json"
+        }
+      }
+    }
+  },
+  "output": {
+    "resource": "business-account-draft-transfer",
+    "id": "badrt_87GByBuj4UCcUTEbs6aGJ",
+    "mode": "live",
+    "debtor": {
+      "fullName": "Mollie B.V.",
+      "account": {
+        "iban": "NL55MLLE0123456789"
+      }
+    },
+    "creditor": {
+      "fullName": "Jan Jansen",
+      "account": {
+        "iban": "NL02ABNA0123456789"
+      }
+    },
+    "amount": {
+      "currency": "EUR",
+      "value": "100.00"
+    },
+    "description": "Invoice 12345",
+    "scheduledExecutionDate": "2025-03-01",
+    "status": "declined",
+    "statusReason": {
+      "code": "deleted-by-creator",
+      "message": "The draft transfer has been deleted by the user who created it"
+    },
+    "createdAt": "2025-01-01T12:00:00+00:00",
+    "approvedAt": null,
+    "declinedAt": null,
+    "deletedAt": "2025-01-01T12:05:00+00:00",
+    "_links": {
+      "self": {
+        "href": "https://api.mollie.com/v2/business-accounts/draft-transfers/badrt_87GByBuj4UCcUTEbs6aGJ",
+        "type": "application/hal+json"
+      }
+    }
+  }
+}

@@ -1,0 +1,133 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "settlement_id": "stl_5B8cwPMGnU",
+    "from": "cpt_vytxeTZskVKR7C7WgdSP3d",
+    "limit": 50,
+    "embed": "payment"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/v2/settlements/stl_5B8cwPMGnU/captures",
+    "query": {
+      "from": "cpt_vytxeTZskVKR7C7WgdSP3d",
+      "limit": "50",
+      "embed": "payment"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "count": 1,
+      "_embedded": {
+        "captures": [
+          {
+            "resource": "capture",
+            "id": "cpt_vytxeTZskVKR7C7WgdSP3d",
+            "mode": "live",
+            "description": "Capture for cart #12345",
+            "amount": {
+              "currency": "EUR",
+              "value": "35.95"
+            },
+            "metadata": "{\"bookkeeping_id\":12345}",
+            "status": "succeeded",
+            "paymentId": "tr_5B8cwPMGnU6qLbRvo7qEZo",
+            "settlementId": "stl_jDk30akdN",
+            "createdAt": "2023-08-02T09:29:56+00:00",
+            "_links": {
+              "self": {
+                "href": "...",
+                "type": "application/hal+json"
+              },
+              "payment": {
+                "href": "https://api.mollie.com/v2/payments/tr_5B8cwPMGnU6qLbRvo7qEZo",
+                "type": "application/hal+json"
+              },
+              "documentation": {
+                "href": "...",
+                "type": "text/html"
+              }
+            }
+          }
+        ]
+      },
+      "_links": {
+        "self": {
+          "href": "...",
+          "type": "application/hal+json"
+        },
+        "previous": null,
+        "next": {
+          "href": "https://api.mollie.com/v2/settlements/stl_jDk30akdN/captures?from=cpt_vytxeTZskVKR7C7WgdSP3d&limit=5",
+          "type": "application/hal+json"
+        },
+        "documentation": {
+          "href": "...",
+          "type": "text/html"
+        }
+      }
+    }
+  },
+  "output": {
+    "count": 1,
+    "_embedded": {
+      "captures": [
+        {
+          "resource": "capture",
+          "id": "cpt_vytxeTZskVKR7C7WgdSP3d",
+          "mode": "live",
+          "description": "Capture for cart #12345",
+          "amount": {
+            "currency": "EUR",
+            "value": "35.95"
+          },
+          "metadata": "{\"bookkeeping_id\":12345}",
+          "status": "succeeded",
+          "paymentId": "tr_5B8cwPMGnU6qLbRvo7qEZo",
+          "settlementId": "stl_jDk30akdN",
+          "createdAt": "2023-08-02T09:29:56+00:00",
+          "_links": {
+            "self": {
+              "href": "...",
+              "type": "application/hal+json"
+            },
+            "payment": {
+              "href": "https://api.mollie.com/v2/payments/tr_5B8cwPMGnU6qLbRvo7qEZo",
+              "type": "application/hal+json"
+            },
+            "documentation": {
+              "href": "...",
+              "type": "text/html"
+            }
+          }
+        }
+      ]
+    },
+    "_links": {
+      "self": {
+        "href": "...",
+        "type": "application/hal+json"
+      },
+      "previous": null,
+      "next": {
+        "href": "https://api.mollie.com/v2/settlements/stl_jDk30akdN/captures?from=cpt_vytxeTZskVKR7C7WgdSP3d&limit=5",
+        "type": "application/hal+json"
+      },
+      "documentation": {
+        "href": "...",
+        "type": "text/html"
+      }
+    }
+  },
+  "next": {
+    "url": "https://api.mollie.com/v2/settlements/stl_jDk30akdN/captures?from=cpt_vytxeTZskVKR7C7WgdSP3d&limit=5"
+  }
+}

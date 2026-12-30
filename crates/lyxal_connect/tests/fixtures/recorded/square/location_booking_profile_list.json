@@ -1,0 +1,51 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {},
+  "request": {
+    "method": "GET",
+    "path": "/v2/bookings/location-booking-profiles",
+    "query": {},
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "square-version": "2026-12-16"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "errors": [],
+      "location_booking_profiles": [
+        {
+          "booking_site_url": "https://squareup.com/book/LY6WNBPVM6VGV/testbusiness",
+          "location_id": "LY6WNBPVM6VGV",
+          "online_booking_enabled": true
+        },
+        {
+          "location_id": "PYTRNBPVMJUPV",
+          "online_booking_enabled": false
+        }
+      ],
+      "cursor": "c2"
+    }
+  },
+  "output": {
+    "location_booking_profiles": [
+      {
+        "booking_site_url": "https://squareup.com/book/LY6WNBPVM6VGV/testbusiness",
+        "location_id": "LY6WNBPVM6VGV",
+        "online_booking_enabled": true
+      },
+      {
+        "location_id": "PYTRNBPVMJUPV",
+        "online_booking_enabled": false
+      }
+    ]
+  },
+  "next": {
+    "cursor": "c2"
+  }
+}

@@ -1,0 +1,72 @@
+{
+  "connection": "static",
+  "auth_mode": "basic",
+  "input": {
+    "id": "pi_yWYfCSzsUUhr9KwMv7vuLZHX",
+    "limit": 1
+  },
+  "request": {
+    "method": "GET",
+    "path": "/v2/payment_intents/pi_yWYfCSzsUUhr9KwMv7vuLZHX/disputes",
+    "query": {
+      "limit": "1"
+    },
+    "headers": {
+      "authorization": "Basic aWRlbnRpZmlhbnQtZXNzYWk6bW90LWRlLXBhc3NlLWVzc2Fp"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "range": {
+        "start": 42,
+        "end": 52,
+        "limit": 10,
+        "count": 1337,
+        "has_more": true
+      },
+      "disputes": [
+        {
+          "id": "dspt_yWYfCSzsUUhr9KwMv7vuLZHX",
+          "amount": 50,
+          "currency": "EUR",
+          "date_bank": "1512518999",
+          "order_id": "NonUniqueId123",
+          "fee": 50,
+          "payment_intent": "pi_yWYfCSzsUUhr9KwMv7vuLZHX",
+          "payment": "paym_yWYfCSzsUUhr9KwMv7vuLZHX",
+          "response": "exemple",
+          "created": "1512518400",
+          "type": "exemple",
+          "payout": "pout_yWYfCSzsUUhr9KwMv7vuLZHX",
+          "status": "open"
+        }
+      ]
+    }
+  },
+  "output": {
+    "disputes": [
+      {
+        "id": "dspt_yWYfCSzsUUhr9KwMv7vuLZHX",
+        "amount": 50,
+        "currency": "EUR",
+        "date_bank": "1512518999",
+        "order_id": "NonUniqueId123",
+        "fee": 50,
+        "payment_intent": "pi_yWYfCSzsUUhr9KwMv7vuLZHX",
+        "payment": "paym_yWYfCSzsUUhr9KwMv7vuLZHX",
+        "response": "exemple",
+        "created": "1512518400",
+        "type": "exemple",
+        "payout": "pout_yWYfCSzsUUhr9KwMv7vuLZHX",
+        "status": "open"
+      }
+    ]
+  },
+  "next": {
+    "start": 1
+  }
+}

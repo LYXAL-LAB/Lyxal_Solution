@@ -1,0 +1,66 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "payout": "PO123"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/payout_items",
+    "query": {
+      "payout": "PO123"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "gocardless-version": "2015-07-06"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "payout_items": [
+        {
+          "amount": "45.0",
+          "type": "payment_paid_out",
+          "taxes": [
+            {}
+          ],
+          "links": {
+            "payment": "PM123",
+            "mandate": "MD123",
+            "refund": "RF123"
+          }
+        }
+      ],
+      "meta": {
+        "limit": 50,
+        "cursors": {
+          "before": "exemple",
+          "after": "exemple"
+        }
+      }
+    }
+  },
+  "output": {
+    "payout_items": [
+      {
+        "amount": "45.0",
+        "type": "payment_paid_out",
+        "taxes": [
+          {}
+        ],
+        "links": {
+          "payment": "PM123",
+          "mandate": "MD123",
+          "refund": "RF123"
+        }
+      }
+    ]
+  },
+  "next": {
+    "after": "exemple"
+  }
+}

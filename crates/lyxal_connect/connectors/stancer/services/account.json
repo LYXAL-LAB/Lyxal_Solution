@@ -1,0 +1,781 @@
+{
+  "operations": [
+    {
+      "id": "payout_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les versements",
+        "en": "List Payouts"
+      },
+      "input": {
+        "fields": {
+          "created": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              }
+            ]
+          },
+          "payment": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^paym_[a-zA-Z0-9]{24}$"
+                }
+              }
+            ]
+          },
+          "start": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 0
+                }
+              }
+            ]
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 100
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v2",
+          "payouts"
+        ],
+        "trailing_slash": true,
+        "query": {
+          "created": "input.created",
+          "payment": "input.payment",
+          "start": "input.start",
+          "limit": "input.limit"
+        }
+      },
+      "pagination": {
+        "style": "offset_limit",
+        "param": "start",
+        "size": "input.limit",
+        "items": "/payouts",
+        "has_more": "/range/has_more"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/payouts",
+        "key": "payouts"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "payout_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Créer un versement",
+        "en": "Create Payout"
+      },
+      "input": {
+        "fields": {
+          "payments": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "required_string",
+                      "options": {
+                        "min_length": 1,
+                        "max_length": 4096
+                      }
+                    },
+                    {
+                      "rule": "regex",
+                      "options": {
+                        "pattern": "^paym_[a-zA-Z0-9]{24}$"
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "disputes": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "required_string",
+                      "options": {
+                        "min_length": 1,
+                        "max_length": 4096
+                      }
+                    },
+                    {
+                      "rule": "regex",
+                      "options": {
+                        "pattern": "^dspt_[a-zA-Z0-9]{24}$"
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "refunds": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "required_string",
+                      "options": {
+                        "min_length": 1,
+                        "max_length": 4096
+                      }
+                    },
+                    {
+                      "rule": "regex",
+                      "options": {
+                        "pattern": "^refd_[a-zA-Z0-9]{24}$"
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "status": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "pending",
+                    "to_pay",
+                    "early",
+                    "sent",
+                    "paid",
+                    "failed",
+                    "error"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "date": {
+            "pipeline": [
+              {
+                "rule": "date_string"
+              }
+            ]
+          },
+          "description": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "v2",
+          "payouts"
+        ],
+        "trailing_slash": true,
+        "body": {
+          "json": {
+            "payments": "input.payments",
+            "disputes": "input.disputes",
+            "refunds": "input.refunds",
+            "status": "input.status",
+            "date": "input.date",
+            "description": "input.description"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      },
+      "idempotency_header": "idempotency-key"
+    },
+    {
+      "id": "payout_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire un versement",
+        "en": "Get Payout"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^pout_[a-zA-Z0-9]{24}$"
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v2",
+          "payouts",
+          "input.id"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "payout_dispute_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les litiges d'un versement",
+        "en": "List Payout Disputes"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^pout_[a-zA-Z0-9]{24}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "start": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 0
+                }
+              }
+            ]
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 100
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v2",
+          "payouts",
+          "input.id",
+          "disputes"
+        ],
+        "query": {
+          "start": "input.start",
+          "limit": "input.limit"
+        }
+      },
+      "pagination": {
+        "style": "offset_limit",
+        "param": "start",
+        "size": "input.limit",
+        "items": "/disputes",
+        "has_more": "/range/has_more"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/disputes",
+        "key": "disputes"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "payout_payment_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les paiements d'un versement",
+        "en": "List Payout Payments"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^pout_[a-zA-Z0-9]{24}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "start": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 0
+                }
+              }
+            ]
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 100
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v2",
+          "payouts",
+          "input.id",
+          "payments"
+        ],
+        "query": {
+          "start": "input.start",
+          "limit": "input.limit"
+        }
+      },
+      "pagination": {
+        "style": "offset_limit",
+        "param": "start",
+        "size": "input.limit",
+        "items": "/payments",
+        "has_more": "/range/has_more"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/payments",
+        "key": "payments"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "payout_refund_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les remboursements d'un versement",
+        "en": "List Payout Refunds"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^pout_[a-zA-Z0-9]{24}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "start": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 0
+                }
+              }
+            ]
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 100
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v2",
+          "payouts",
+          "input.id",
+          "refunds"
+        ],
+        "query": {
+          "start": "input.start",
+          "limit": "input.limit"
+        }
+      },
+      "pagination": {
+        "style": "offset_limit",
+        "param": "start",
+        "size": "input.limit",
+        "items": "/refunds",
+        "has_more": "/range/has_more"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/refunds",
+        "key": "refunds"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "webhook_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les alertes",
+        "en": "List Webhooks"
+      },
+      "input": {
+        "fields": {
+          "start": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 0
+                }
+              }
+            ]
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 100
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v2",
+          "webhooks"
+        ],
+        "trailing_slash": true,
+        "query": {
+          "start": "input.start",
+          "limit": "input.limit"
+        }
+      },
+      "pagination": {
+        "style": "offset_limit",
+        "param": "start",
+        "size": "input.limit",
+        "items": "/webhook_endpoints",
+        "has_more": "/range/has_more"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/webhook_endpoints",
+        "key": "webhooks",
+        "redact": [
+          "secret"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "webhook_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire une alerte",
+        "en": "Get Webhook"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^we_[a-zA-Z0-9]{24}$"
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v2",
+          "webhooks",
+          "input.id"
+        ]
+      },
+      "output": {
+        "redact": [
+          "secret"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "webhook_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier une alerte",
+        "en": "Update Webhook"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^we_[a-zA-Z0-9]{24}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "url": {
+            "pipeline": [
+              {
+                "rule": "url",
+                "options": {
+                  "max_length": 8192
+                }
+              }
+            ]
+          },
+          "enabled": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PATCH",
+        "path": [
+          "v2",
+          "webhooks",
+          "input.id"
+        ],
+        "body": {
+          "json": {
+            "url": "input.url",
+            "enabled": "input.enabled"
+          }
+        }
+      },
+      "output": {
+        "redact": [
+          "secret"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      },
+      "idempotency_header": "idempotency-key"
+    },
+    {
+      "id": "webhook_delete",
+      "effect": "write",
+      "labels": {
+        "fr": "Supprimer une alerte",
+        "en": "Delete Webhook"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^we_[a-zA-Z0-9]{24}$"
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "v2",
+          "webhooks",
+          "input.id"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      },
+      "idempotency_header": "idempotency-key"
+    }
+  ]
+}

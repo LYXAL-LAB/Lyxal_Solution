@@ -1,0 +1,32 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "payment_id": "pay_exemple1"
+  },
+  "request": {
+    "method": "PATCH",
+    "path": "/v1/payments/pay_exemple1",
+    "query": {},
+    "body_json": {
+      "captured": true
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "payplug-version": "2019-08-06",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 409,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "object": "error",
+      "message": "texte",
+      "id": "exemple"
+    }
+  },
+  "error": "CONNECT_REMOTE_REJECTED"
+}

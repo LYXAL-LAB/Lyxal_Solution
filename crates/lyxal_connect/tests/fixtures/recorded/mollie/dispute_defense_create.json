@@ -1,0 +1,98 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "dispute_id": "dsp_5B8cwPMGnU",
+    "testmode": false,
+    "description": "Customer received the product and used it before disputing.",
+    "evidence": [
+      {
+        "fileId": "file_1A2B3C4D5E",
+        "description": "Shipping confirmation",
+        "type": "shipping-proof"
+      }
+    ]
+  },
+  "request": {
+    "method": "POST",
+    "path": "/v2/disputes/dsp_5B8cwPMGnU/defenses",
+    "query": {
+      "testmode": "false"
+    },
+    "body_json": {
+      "description": "Customer received the product and used it before disputing.",
+      "evidence": [
+        {
+          "fileId": "file_1A2B3C4D5E",
+          "description": "Shipping confirmation",
+          "type": "shipping-proof"
+        }
+      ]
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/json"
+    },
+    "headers_present": [
+      "idempotency-key"
+    ]
+  },
+  "response": {
+    "status": 202,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "resource": "dispute-defense",
+      "id": "dspd_5B8cwPMGnU6qLbRvo7qEZo",
+      "mode": "live",
+      "status": "pending",
+      "createdAt": "2024-02-12T11:58:35.0Z",
+      "submitter": "me",
+      "description": "Customer received the product and used it for several weeks before claiming a dispute",
+      "evidence": [
+        {
+          "fileId": "file_1A2B3C4D5E",
+          "description": "Shipping confirmation",
+          "type": "shipping-proof"
+        }
+      ],
+      "_links": {
+        "self": {
+          "href": "https://api.mollie.com/v2/disputes/dsp_5B8cwPMGnU6qLbRvo7qEZo/defenses/dspd_5B8cwPMGnU6qLbRvo7qEZo",
+          "type": "application/hal+json"
+        },
+        "documentation": {
+          "href": "https://docs.mollie.com/reference/v2/disputes-api/create-defense",
+          "type": "text/html"
+        }
+      }
+    }
+  },
+  "output": {
+    "resource": "dispute-defense",
+    "id": "dspd_5B8cwPMGnU6qLbRvo7qEZo",
+    "mode": "live",
+    "status": "pending",
+    "createdAt": "2024-02-12T11:58:35.0Z",
+    "submitter": "me",
+    "description": "Customer received the product and used it for several weeks before claiming a dispute",
+    "evidence": [
+      {
+        "fileId": "file_1A2B3C4D5E",
+        "description": "Shipping confirmation",
+        "type": "shipping-proof"
+      }
+    ],
+    "_links": {
+      "self": {
+        "href": "https://api.mollie.com/v2/disputes/dsp_5B8cwPMGnU6qLbRvo7qEZo/defenses/dspd_5B8cwPMGnU6qLbRvo7qEZo",
+        "type": "application/hal+json"
+      },
+      "documentation": {
+        "href": "https://docs.mollie.com/reference/v2/disputes-api/create-defense",
+        "type": "text/html"
+      }
+    }
+  }
+}

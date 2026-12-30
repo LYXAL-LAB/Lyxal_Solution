@@ -1,0 +1,89 @@
+{
+  "connection": "oauth",
+  "scopes": [],
+  "input": {
+    "authorization_id": "0VF52814937998046",
+    "prefer": "return=representation",
+    "amount": {
+      "value": "10.99",
+      "currency_code": "USD"
+    }
+  },
+  "request": {
+    "method": "POST",
+    "path": "/v2/payments/authorizations/0VF52814937998046/reauthorize",
+    "query": {},
+    "body_json": {
+      "amount": {
+        "value": "10.99",
+        "currency_code": "USD"
+      }
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "prefer": "return=representation",
+      "content-type": "application/json"
+    },
+    "headers_present": [
+      "paypal-request-id"
+    ]
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "id": "8AA831015G517922L",
+      "status": "CREATED",
+      "links": [
+        {
+          "rel": "self",
+          "method": "GET",
+          "href": "https://api-m.paypal.com/v2/payments/authorizations/8AA831015G517922L"
+        },
+        {
+          "rel": "capture",
+          "method": "POST",
+          "href": "https://api-m.paypal.com/v2/payments/authorizations/8AA831015G517922L/capture"
+        },
+        {
+          "rel": "void",
+          "method": "POST",
+          "href": "https://api-m.paypal.com/v2/payments/authorizations/8AA831015G517922L/void"
+        },
+        {
+          "rel": "reauthorize",
+          "method": "POST",
+          "href": "https://api-m.paypal.com/v2/payments/authorizations/8AA831015G517922L/reauthorize"
+        }
+      ]
+    }
+  },
+  "output": {
+    "id": "8AA831015G517922L",
+    "status": "CREATED",
+    "links": [
+      {
+        "rel": "self",
+        "method": "GET",
+        "href": "https://api-m.paypal.com/v2/payments/authorizations/8AA831015G517922L"
+      },
+      {
+        "rel": "capture",
+        "method": "POST",
+        "href": "https://api-m.paypal.com/v2/payments/authorizations/8AA831015G517922L/capture"
+      },
+      {
+        "rel": "void",
+        "method": "POST",
+        "href": "https://api-m.paypal.com/v2/payments/authorizations/8AA831015G517922L/void"
+      },
+      {
+        "rel": "reauthorize",
+        "method": "POST",
+        "href": "https://api-m.paypal.com/v2/payments/authorizations/8AA831015G517922L/reauthorize"
+      }
+    ]
+  }
+}

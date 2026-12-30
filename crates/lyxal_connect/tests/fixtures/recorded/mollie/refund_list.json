@@ -1,0 +1,140 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "from": "re_5B8cwPMGnU",
+    "limit": 50,
+    "sort": "desc",
+    "embed": "payment",
+    "profile_id": "pfl_5B8cwPMGnU",
+    "testmode": false
+  },
+  "request": {
+    "method": "GET",
+    "path": "/v2/refunds",
+    "query": {
+      "from": "re_5B8cwPMGnU",
+      "limit": "50",
+      "sort": "desc",
+      "embed": "payment",
+      "profileId": "pfl_5B8cwPMGnU",
+      "testmode": "false"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "count": 1,
+      "_embedded": {
+        "refunds": [
+          {
+            "resource": "refund",
+            "id": "re_4qqhO89gsT",
+            "mode": "live",
+            "description": "Order",
+            "amount": {
+              "currency": "EUR",
+              "value": "5.95"
+            },
+            "status": "pending",
+            "metadata": {
+              "bookkeeping_id": 12345
+            },
+            "paymentId": "tr_5B8cwPMGnU6qLbRvo7qEZo",
+            "createdAt": "2023-03-14T17:09:02+00:00",
+            "_links": {
+              "self": {
+                "href": "...",
+                "type": "application/hal+json"
+              },
+              "payment": {
+                "href": "https://api.mollie.com/v2/payments/tr_5B8cwPMGnU6qLbRvo7qEZo",
+                "type": "application/hal+json"
+              },
+              "documentation": {
+                "href": "...",
+                "type": "text/html"
+              }
+            }
+          }
+        ]
+      },
+      "_links": {
+        "self": {
+          "href": "...",
+          "type": "application/hal+json"
+        },
+        "previous": null,
+        "next": {
+          "href": "https://api.mollie.com/v2/payments/tr_5B8cwPMGnU6qLbRvo7qEZo/refunds?from=re_APBiGPH2vV&limit=5",
+          "type": "application/hal+json"
+        },
+        "documentation": {
+          "href": "...",
+          "type": "text/html"
+        }
+      }
+    }
+  },
+  "output": {
+    "count": 1,
+    "_embedded": {
+      "refunds": [
+        {
+          "resource": "refund",
+          "id": "re_4qqhO89gsT",
+          "mode": "live",
+          "description": "Order",
+          "amount": {
+            "currency": "EUR",
+            "value": "5.95"
+          },
+          "status": "pending",
+          "metadata": {
+            "bookkeeping_id": 12345
+          },
+          "paymentId": "tr_5B8cwPMGnU6qLbRvo7qEZo",
+          "createdAt": "2023-03-14T17:09:02+00:00",
+          "_links": {
+            "self": {
+              "href": "...",
+              "type": "application/hal+json"
+            },
+            "payment": {
+              "href": "https://api.mollie.com/v2/payments/tr_5B8cwPMGnU6qLbRvo7qEZo",
+              "type": "application/hal+json"
+            },
+            "documentation": {
+              "href": "...",
+              "type": "text/html"
+            }
+          }
+        }
+      ]
+    },
+    "_links": {
+      "self": {
+        "href": "...",
+        "type": "application/hal+json"
+      },
+      "previous": null,
+      "next": {
+        "href": "https://api.mollie.com/v2/payments/tr_5B8cwPMGnU6qLbRvo7qEZo/refunds?from=re_APBiGPH2vV&limit=5",
+        "type": "application/hal+json"
+      },
+      "documentation": {
+        "href": "...",
+        "type": "text/html"
+      }
+    }
+  },
+  "next": {
+    "url": "https://api.mollie.com/v2/payments/tr_5B8cwPMGnU6qLbRvo7qEZo/refunds?from=re_APBiGPH2vV&limit=5"
+  }
+}

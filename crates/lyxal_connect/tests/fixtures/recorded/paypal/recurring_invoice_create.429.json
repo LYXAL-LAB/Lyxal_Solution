@@ -1,0 +1,91 @@
+{
+  "connection": "oauth",
+  "scopes": [],
+  "input": {
+    "plan_detail": {
+      "total_cycles": 6,
+      "frequency": {
+        "interval_unit": "MONTH",
+        "interval_count": 1
+      },
+      "start_series_date": "2026-10-18"
+    },
+    "recurring_info": {
+      "detail": {
+        "currency_code": "EUR",
+        "note": "Merci de votre confiance."
+      },
+      "primary_recipients": [
+        {
+          "billing_info": {
+            "email_address": "client@exemple.test"
+          }
+        }
+      ],
+      "items": [
+        {
+          "name": "Prestation",
+          "quantity": "1",
+          "unit_amount": {
+            "currency_code": "EUR",
+            "value": "50.00"
+          }
+        }
+      ]
+    }
+  },
+  "request": {
+    "method": "POST",
+    "path": "/v2/invoicing/recurring-invoices",
+    "query": {},
+    "body_json": {
+      "plan_detail": {
+        "total_cycles": 6,
+        "frequency": {
+          "interval_unit": "MONTH",
+          "interval_count": 1
+        },
+        "start_series_date": "2026-10-18"
+      },
+      "recurring_info": {
+        "detail": {
+          "currency_code": "EUR",
+          "note": "Merci de votre confiance."
+        },
+        "primary_recipients": [
+          {
+            "billing_info": {
+              "email_address": "client@exemple.test"
+            }
+          }
+        ],
+        "items": [
+          {
+            "name": "Prestation",
+            "quantity": "1",
+            "unit_amount": {
+              "currency_code": "EUR",
+              "value": "50.00"
+            }
+          }
+        ]
+      }
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "requests": 3,
+  "response": {
+    "status": 429,
+    "headers": {
+      "content-type": "application/json",
+      "retry-after": "0"
+    },
+    "body": {
+      "name": "rate_limited"
+    }
+  },
+  "error": "CONNECT_REMOTE_RATE_LIMITED"
+}

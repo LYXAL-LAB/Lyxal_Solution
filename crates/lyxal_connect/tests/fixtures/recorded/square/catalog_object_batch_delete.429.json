@@ -1,0 +1,42 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "object_ids": [
+      "W62UWFY35CWMYGVWK6TWJDNI",
+      "AA27W3M2GGTF3H6AVPNB77CK"
+    ]
+  },
+  "request": {
+    "method": "POST",
+    "path": "/v2/catalog/batch-delete",
+    "query": {},
+    "body_json": {
+      "object_ids": [
+        "W62UWFY35CWMYGVWK6TWJDNI",
+        "AA27W3M2GGTF3H6AVPNB77CK"
+      ]
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "square-version": "2026-12-16",
+      "content-type": "application/json"
+    }
+  },
+  "requests": 3,
+  "response": {
+    "status": 429,
+    "headers": {
+      "content-type": "application/json",
+      "retry-after": "0"
+    },
+    "body": {
+      "errors": {
+        "0": {
+          "code": "rate_limited"
+        }
+      }
+    }
+  },
+  "error": "CONNECT_REMOTE_RATE_LIMITED"
+}

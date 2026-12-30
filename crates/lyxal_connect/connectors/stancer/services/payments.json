@@ -1,0 +1,2810 @@
+{
+  "operations": [
+    {
+      "id": "disbursement_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les envois d'argent vers une carte",
+        "en": "List Disbursements"
+      },
+      "input": {
+        "fields": {
+          "start": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 0
+                }
+              }
+            ]
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 100
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v2",
+          "disbursements"
+        ],
+        "trailing_slash": true,
+        "query": {
+          "start": "input.start",
+          "limit": "input.limit"
+        }
+      },
+      "pagination": {
+        "style": "offset_limit",
+        "param": "start",
+        "size": "input.limit",
+        "items": "/disbursements",
+        "has_more": "/range/has_more"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/disbursements",
+        "key": "disbursements"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "disbursement_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Envoyer de l'argent vers une carte enregistrée",
+        "en": "Create Disbursement"
+      },
+      "input": {
+        "fields": {
+          "card": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^card_[a-zA-Z0-9]{24}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "amount": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 4294967295
+                }
+              }
+            ],
+            "required": true
+          },
+          "currency": {
+            "pipeline": [
+              {
+                "rule": "currency_code"
+              }
+            ]
+          },
+          "date_of_birth": {
+            "pipeline": [
+              {
+                "rule": "date_string"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "v2",
+          "disbursements"
+        ],
+        "trailing_slash": true,
+        "body": {
+          "json": {
+            "card": "input.card",
+            "amount": "input.amount",
+            "currency": "input.currency",
+            "date_of_birth": "input.date_of_birth"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      },
+      "idempotency_header": "idempotency-key"
+    },
+    {
+      "id": "disbursement_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire un envoi d'argent vers une carte",
+        "en": "Get Disbursements"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^dsbm_[a-zA-Z0-9]{24}$"
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v2",
+          "disbursements",
+          "input.id"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "dispute_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les litiges",
+        "en": "List Disputes"
+      },
+      "input": {
+        "fields": {
+          "created": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              }
+            ]
+          },
+          "start": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 0
+                }
+              }
+            ]
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 100
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v2",
+          "disputes"
+        ],
+        "trailing_slash": true,
+        "query": {
+          "created": "input.created",
+          "start": "input.start",
+          "limit": "input.limit"
+        }
+      },
+      "pagination": {
+        "style": "offset_limit",
+        "param": "start",
+        "size": "input.limit",
+        "items": "/disputes",
+        "has_more": "/range/has_more"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/disputes",
+        "key": "disputes"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "dispute_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire un litige",
+        "en": "Get Dispute"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^dspt_[a-zA-Z0-9]{24}$"
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v2",
+          "disputes",
+          "input.id"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "payment_intent_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les intentions de paiement",
+        "en": "List Payment Intents"
+      },
+      "input": {
+        "fields": {
+          "created": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              }
+            ]
+          },
+          "order_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 36
+                }
+              }
+            ]
+          },
+          "card": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^card_[a-zA-Z0-9]{24}$"
+                }
+              }
+            ]
+          },
+          "sepa": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^sepa_[a-zA-Z0-9]{24}$"
+                }
+              }
+            ]
+          },
+          "start": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 0
+                }
+              }
+            ]
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 100
+                }
+              }
+            ]
+          },
+          "field": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "created",
+                    "due"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "order": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "asc",
+                    "desc"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v2",
+          "payment_intents"
+        ],
+        "trailing_slash": true,
+        "query": {
+          "created": "input.created",
+          "order_id": "input.order_id",
+          "card": "input.card",
+          "sepa": "input.sepa",
+          "start": "input.start",
+          "limit": "input.limit",
+          "field": "input.field",
+          "order": "input.order"
+        }
+      },
+      "pagination": {
+        "style": "offset_limit",
+        "param": "start",
+        "size": "input.limit",
+        "items": "/payment_intents",
+        "has_more": "/range/has_more"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/payment_intents",
+        "key": "payment_intents"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "payment_intent_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Créer une intention de paiement",
+        "en": "Create Payment Intent"
+      },
+      "input": {
+        "fields": {
+          "description": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 3,
+                  "max_length": 64
+                }
+              }
+            ]
+          },
+          "amount": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 0,
+                  "max_value": 4294967295
+                }
+              }
+            ],
+            "required": true
+          },
+          "currency": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "eur",
+                    "aud",
+                    "cad",
+                    "chf",
+                    "dkk",
+                    "gbp",
+                    "nok",
+                    "pln",
+                    "sek",
+                    "usd"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "customer": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^cust_[a-zA-Z0-9]{24}$"
+                }
+              }
+            ]
+          },
+          "order_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 36
+                }
+              }
+            ]
+          },
+          "unique_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 36
+                }
+              }
+            ]
+          },
+          "methods_allowed": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "enum",
+                      "options": {
+                        "allowed": [
+                          "card",
+                          "sepa"
+                        ],
+                        "case_sensitive": true
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "card": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^card_[a-zA-Z0-9]{24}$"
+                }
+              }
+            ]
+          },
+          "sepa": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^sepa_[a-zA-Z0-9]{24}$"
+                }
+              }
+            ]
+          },
+          "metadata": {
+            "pipeline": [
+              {
+                "rule": "max_serialized_length",
+                "options": {
+                  "max_length": 65536
+                }
+              }
+            ]
+          },
+          "return_url": {
+            "pipeline": [
+              {
+                "rule": "url",
+                "options": {
+                  "max_length": 8192
+                }
+              }
+            ]
+          },
+          "threeds": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "required",
+                    "none"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "date_settlement": {
+            "pipeline": [
+              {
+                "rule": "date_string"
+              }
+            ]
+          },
+          "billing_address": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^addr_[a-zA-Z0-9]{24}$"
+                }
+              }
+            ]
+          },
+          "shipping_address": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^addr_[a-zA-Z0-9]{24}$"
+                }
+              }
+            ]
+          },
+          "capture": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "v2",
+          "payment_intents"
+        ],
+        "trailing_slash": true,
+        "body": {
+          "json": {
+            "description": "input.description",
+            "amount": "input.amount",
+            "currency": "input.currency",
+            "customer": "input.customer",
+            "order_id": "input.order_id",
+            "unique_id": "input.unique_id",
+            "methods_allowed": "input.methods_allowed",
+            "card": "input.card",
+            "sepa": "input.sepa",
+            "metadata": "input.metadata",
+            "return_url": "input.return_url",
+            "threeds": "input.threeds",
+            "date_settlement": "input.date_settlement",
+            "billing_address": "input.billing_address",
+            "shipping_address": "input.shipping_address",
+            "capture": "input.capture"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      },
+      "idempotency_header": "idempotency-key"
+    },
+    {
+      "id": "payment_intent_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire une intention de paiement",
+        "en": "Get Payment Intent"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^pi_[a-zA-Z0-9]{24}$"
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v2",
+          "payment_intents",
+          "input.id"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "payment_intent_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier une intention de paiement",
+        "en": "Update Payment Intent"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^pi_[a-zA-Z0-9]{24}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "description": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 3,
+                  "max_length": 64
+                }
+              }
+            ]
+          },
+          "amount": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 0,
+                  "max_value": 4294967295
+                }
+              }
+            ]
+          },
+          "currency": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "eur",
+                    "aud",
+                    "cad",
+                    "chf",
+                    "dkk",
+                    "gbp",
+                    "nok",
+                    "pln",
+                    "sek",
+                    "usd"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "customer": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^cust_[a-zA-Z0-9]{24}$"
+                }
+              }
+            ]
+          },
+          "order_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 36
+                }
+              }
+            ]
+          },
+          "methods_allowed": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "enum",
+                      "options": {
+                        "allowed": [
+                          "card",
+                          "sepa"
+                        ],
+                        "case_sensitive": true
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "card": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^card_[a-zA-Z0-9]{24}$"
+                }
+              }
+            ]
+          },
+          "sepa": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^sepa_[a-zA-Z0-9]{24}$"
+                }
+              }
+            ]
+          },
+          "metadata": {
+            "pipeline": [
+              {
+                "rule": "max_serialized_length",
+                "options": {
+                  "max_length": 65536
+                }
+              }
+            ]
+          },
+          "return_url": {
+            "pipeline": [
+              {
+                "rule": "url",
+                "options": {
+                  "max_length": 8192
+                }
+              }
+            ]
+          },
+          "threeds": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "required",
+                    "none"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "capture": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "date_settlement": {
+            "pipeline": [
+              {
+                "rule": "date_string"
+              }
+            ]
+          },
+          "billing_address": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^addr_[a-zA-Z0-9]{24}$"
+                }
+              }
+            ]
+          },
+          "shipping_address": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^addr_[a-zA-Z0-9]{24}$"
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PATCH",
+        "path": [
+          "v2",
+          "payment_intents",
+          "input.id"
+        ],
+        "body": {
+          "json": {
+            "description": "input.description",
+            "amount": "input.amount",
+            "currency": "input.currency",
+            "customer": "input.customer",
+            "order_id": "input.order_id",
+            "methods_allowed": "input.methods_allowed",
+            "card": "input.card",
+            "sepa": "input.sepa",
+            "metadata": "input.metadata",
+            "return_url": "input.return_url",
+            "threeds": "input.threeds",
+            "capture": "input.capture",
+            "date_settlement": "input.date_settlement",
+            "billing_address": "input.billing_address",
+            "shipping_address": "input.shipping_address"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      },
+      "idempotency_header": "idempotency-key"
+    },
+    {
+      "id": "payment_intent_cancel",
+      "effect": "write",
+      "labels": {
+        "fr": "Annuler une intention de paiement",
+        "en": "Delete Payment Intent"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^pi_[a-zA-Z0-9]{24}$"
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "v2",
+          "payment_intents",
+          "input.id"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      },
+      "idempotency_header": "idempotency-key"
+    },
+    {
+      "id": "payment_intent_capture",
+      "effect": "write",
+      "labels": {
+        "fr": "Capturer une intention de paiement",
+        "en": "Capture Payment Intent"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^pi_[a-zA-Z0-9]{24}$"
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "v2",
+          "payment_intents",
+          "input.id",
+          "capture"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      },
+      "idempotency_header": "idempotency-key"
+    },
+    {
+      "id": "payment_intent_dispute_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les litiges d'une intention de paiement",
+        "en": "Get Disputes Payment Intent"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^pi_[a-zA-Z0-9]{24}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "start": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 0
+                }
+              }
+            ]
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 100
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v2",
+          "payment_intents",
+          "input.id",
+          "disputes"
+        ],
+        "query": {
+          "start": "input.start",
+          "limit": "input.limit"
+        }
+      },
+      "pagination": {
+        "style": "offset_limit",
+        "param": "start",
+        "size": "input.limit",
+        "items": "/disputes",
+        "has_more": "/range/has_more"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/disputes",
+        "key": "disputes"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "payment_intent_payment_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les paiements d'une intention",
+        "en": "Get Payments Payment Intent"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^pi_[a-zA-Z0-9]{24}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "start": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 0
+                }
+              }
+            ]
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 100
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v2",
+          "payment_intents",
+          "input.id",
+          "payments"
+        ],
+        "query": {
+          "start": "input.start",
+          "limit": "input.limit"
+        }
+      },
+      "pagination": {
+        "style": "offset_limit",
+        "param": "start",
+        "size": "input.limit",
+        "items": "/payments",
+        "has_more": "/range/has_more"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/payments",
+        "key": "payments"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "payment_intent_refund",
+      "effect": "write",
+      "labels": {
+        "fr": "Rembourser une intention de paiement",
+        "en": "Refund Payment Intent"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^pi_[a-zA-Z0-9]{24}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "amount": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 0,
+                  "max_value": 4294967295
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "v2",
+          "payment_intents",
+          "input.id",
+          "refund"
+        ],
+        "body": {
+          "json": {
+            "amount": "input.amount"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      },
+      "idempotency_header": "idempotency-key"
+    },
+    {
+      "id": "payment_intent_refund_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les remboursements d'une intention de paiement",
+        "en": "Get Refunds Payment Intent"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^pi_[a-zA-Z0-9]{24}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "start": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 0
+                }
+              }
+            ]
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 100
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v2",
+          "payment_intents",
+          "input.id",
+          "refunds"
+        ],
+        "query": {
+          "start": "input.start",
+          "limit": "input.limit"
+        }
+      },
+      "pagination": {
+        "style": "offset_limit",
+        "param": "start",
+        "size": "input.limit",
+        "items": "/refunds",
+        "has_more": "/range/has_more"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/refunds",
+        "key": "refunds"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "payment_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les paiements",
+        "en": "List Payments"
+      },
+      "input": {
+        "fields": {
+          "created": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              }
+            ]
+          },
+          "paid": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              }
+            ]
+          },
+          "unique_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 36
+                }
+              }
+            ]
+          },
+          "order_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 36
+                }
+              }
+            ]
+          },
+          "card": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^card_[a-zA-Z0-9]{24}$"
+                }
+              }
+            ]
+          },
+          "sepa": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^sepa_[a-zA-Z0-9]{24}$"
+                }
+              }
+            ]
+          },
+          "payout": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^pout_[a-zA-Z0-9]{24}$"
+                }
+              }
+            ]
+          },
+          "start": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 0
+                }
+              }
+            ]
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 100
+                }
+              }
+            ]
+          },
+          "field": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "created",
+                    "paid"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "order": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "asc",
+                    "desc"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v2",
+          "payments"
+        ],
+        "trailing_slash": true,
+        "query": {
+          "created": "input.created",
+          "paid": "input.paid",
+          "unique_id": "input.unique_id",
+          "order_id": "input.order_id",
+          "card": "input.card",
+          "sepa": "input.sepa",
+          "payout": "input.payout",
+          "start": "input.start",
+          "limit": "input.limit",
+          "field": "input.field",
+          "order": "input.order"
+        }
+      },
+      "pagination": {
+        "style": "offset_limit",
+        "param": "start",
+        "size": "input.limit",
+        "items": "/payments",
+        "has_more": "/range/has_more"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/payments",
+        "key": "payments"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "payment_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Créer un paiement",
+        "en": "Create Payment"
+      },
+      "input": {
+        "fields": {
+          "amount": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 0,
+                  "max_value": 4294967295
+                }
+              }
+            ],
+            "required": true
+          },
+          "currency": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "eur",
+                    "aud",
+                    "cad",
+                    "chf",
+                    "dkk",
+                    "gbp",
+                    "nok",
+                    "pln",
+                    "sek",
+                    "usd"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "auth": {
+            "pipeline": [
+              {
+                "rule": "allowed_types",
+                "options": {
+                  "allowed_types": [
+                    "bool",
+                    "object"
+                  ]
+                }
+              }
+            ]
+          },
+          "methods_allowed": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          },
+          "description": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 3,
+                  "max_length": 64
+                }
+              }
+            ]
+          },
+          "device": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "city": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 50
+                            }
+                          }
+                        ]
+                      },
+                      "country": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 2,
+                              "max_length": 2
+                            }
+                          }
+                        ]
+                      },
+                      "http_accept": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 256
+                            }
+                          }
+                        ]
+                      },
+                      "ip": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ]
+                      },
+                      "languages": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 128
+                            }
+                          }
+                        ]
+                      },
+                      "port": {
+                        "pipeline": [
+                          {
+                            "rule": "integer",
+                            "options": {
+                              "min_value": 1,
+                              "max_value": 65535
+                            }
+                          }
+                        ]
+                      },
+                      "user_agent": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 256
+                            }
+                          }
+                        ]
+                      },
+                      "zip_code": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 2,
+                              "max_length": 16
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ]
+          },
+          "unique_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 36
+                }
+              }
+            ]
+          },
+          "date_settlement": {
+            "pipeline": [
+              {
+                "rule": "date_string"
+              }
+            ]
+          },
+          "return_url": {
+            "pipeline": [
+              {
+                "rule": "url",
+                "options": {
+                  "max_length": 8192
+                }
+              }
+            ]
+          },
+          "capture": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "billing_address": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^addr_[a-zA-Z0-9]{24}$"
+                }
+              }
+            ]
+          },
+          "shipping_address": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^addr_[a-zA-Z0-9]{24}$"
+                }
+              }
+            ]
+          },
+          "card": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^card_[a-zA-Z0-9]{24}$"
+                }
+              }
+            ]
+          },
+          "sepa": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^sepa_[a-zA-Z0-9]{24}$"
+                }
+              }
+            ]
+          },
+          "customer": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^cust_[a-zA-Z0-9]{24}$"
+                }
+              }
+            ]
+          },
+          "order_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 36
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "v2",
+          "payments"
+        ],
+        "trailing_slash": true,
+        "body": {
+          "json": {
+            "amount": "input.amount",
+            "currency": "input.currency",
+            "auth": "input.auth",
+            "methods_allowed": "input.methods_allowed",
+            "description": "input.description",
+            "device": "input.device",
+            "unique_id": "input.unique_id",
+            "date_settlement": "input.date_settlement",
+            "return_url": "input.return_url",
+            "capture": "input.capture",
+            "billing_address": "input.billing_address",
+            "shipping_address": "input.shipping_address",
+            "card": "input.card",
+            "sepa": "input.sepa",
+            "customer": "input.customer",
+            "order_id": "input.order_id"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      },
+      "idempotency_header": "idempotency-key"
+    },
+    {
+      "id": "payment_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire un paiement",
+        "en": "Get Payment"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^paym_[a-zA-Z0-9]{24}$"
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v2",
+          "payments",
+          "input.id"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "payment_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier un paiement",
+        "en": "Update Payment"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^paym_[a-zA-Z0-9]{24}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "amount": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 0,
+                  "max_value": 4294967295
+                }
+              }
+            ]
+          },
+          "auth": {
+            "pipeline": [
+              {
+                "rule": "allowed_types",
+                "options": {
+                  "allowed_types": [
+                    "bool",
+                    "object"
+                  ]
+                }
+              }
+            ]
+          },
+          "currency": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "eur",
+                    "aud",
+                    "cad",
+                    "chf",
+                    "dkk",
+                    "gbp",
+                    "nok",
+                    "pln",
+                    "sek",
+                    "usd"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "description": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 3,
+                  "max_length": 64
+                }
+              }
+            ]
+          },
+          "device": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "city": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 50
+                            }
+                          }
+                        ]
+                      },
+                      "country": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 2,
+                              "max_length": 2
+                            }
+                          }
+                        ]
+                      },
+                      "http_accept": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 256
+                            }
+                          }
+                        ]
+                      },
+                      "ip": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ]
+                      },
+                      "languages": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 128
+                            }
+                          }
+                        ]
+                      },
+                      "port": {
+                        "pipeline": [
+                          {
+                            "rule": "integer",
+                            "options": {
+                              "min_value": 1,
+                              "max_value": 65535
+                            }
+                          }
+                        ]
+                      },
+                      "user_agent": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 256
+                            }
+                          }
+                        ]
+                      },
+                      "zip_code": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 2,
+                              "max_length": 16
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ]
+          },
+          "methods_allowed": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000,
+                  "min_length": 1
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "enum",
+                      "options": {
+                        "allowed": [
+                          "card",
+                          "sepa"
+                        ],
+                        "case_sensitive": true
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "order_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 36
+                }
+              }
+            ]
+          },
+          "return_url": {
+            "pipeline": [
+              {
+                "rule": "url",
+                "options": {
+                  "max_length": 8192
+                }
+              }
+            ]
+          },
+          "status": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "capture": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "date_settlement": {
+            "pipeline": [
+              {
+                "rule": "date_string"
+              }
+            ]
+          },
+          "billing_address": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^addr_[a-zA-Z0-9]{24}$"
+                }
+              }
+            ]
+          },
+          "shipping_address": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^addr_[a-zA-Z0-9]{24}$"
+                }
+              }
+            ]
+          },
+          "card": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^card_[a-zA-Z0-9]{24}$"
+                }
+              }
+            ]
+          },
+          "sepa": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^sepa_[a-zA-Z0-9]{24}$"
+                }
+              }
+            ]
+          },
+          "customer": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^cust_[a-zA-Z0-9]{24}$"
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PATCH",
+        "path": [
+          "v2",
+          "payments",
+          "input.id"
+        ],
+        "body": {
+          "json": {
+            "amount": "input.amount",
+            "auth": "input.auth",
+            "currency": "input.currency",
+            "description": "input.description",
+            "device": "input.device",
+            "methods_allowed": "input.methods_allowed",
+            "order_id": "input.order_id",
+            "return_url": "input.return_url",
+            "status": "input.status",
+            "capture": "input.capture",
+            "date_settlement": "input.date_settlement",
+            "billing_address": "input.billing_address",
+            "shipping_address": "input.shipping_address",
+            "card": "input.card",
+            "sepa": "input.sepa",
+            "customer": "input.customer"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      },
+      "idempotency_header": "idempotency-key"
+    },
+    {
+      "id": "payment_capture",
+      "effect": "write",
+      "labels": {
+        "fr": "Capturer un paiement autorisé",
+        "en": "Capture Payment"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^paym_[a-zA-Z0-9]{24}$"
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "v2",
+          "payments",
+          "input.id",
+          "capture"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      },
+      "idempotency_header": "idempotency-key"
+    },
+    {
+      "id": "payment_dispute_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les litiges d'un paiement",
+        "en": "Get Payment Disputes"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^paym_[a-zA-Z0-9]{24}$"
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v2",
+          "payments",
+          "input.id",
+          "disputes"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "payment_refund",
+      "effect": "write",
+      "labels": {
+        "fr": "Rembourser un paiement",
+        "en": "Refund Payment"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^paym_[a-zA-Z0-9]{24}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "amount": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 0,
+                  "max_value": 4294967295
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "v2",
+          "payments",
+          "input.id",
+          "refund"
+        ],
+        "body": {
+          "json": {
+            "amount": "input.amount"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      },
+      "idempotency_header": "idempotency-key"
+    },
+    {
+      "id": "payment_refund_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les remboursements d'un paiement",
+        "en": "Get Payment Refunds"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^paym_[a-zA-Z0-9]{24}$"
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v2",
+          "payments",
+          "input.id",
+          "refunds"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "refund_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les remboursements",
+        "en": "List Refunds"
+      },
+      "input": {
+        "fields": {
+          "start": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 0
+                }
+              }
+            ]
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 100
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v2",
+          "refunds"
+        ],
+        "trailing_slash": true,
+        "query": {
+          "start": "input.start",
+          "limit": "input.limit"
+        }
+      },
+      "pagination": {
+        "style": "offset_limit",
+        "param": "start",
+        "size": "input.limit",
+        "items": "/refunds",
+        "has_more": "/range/has_more"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/refunds",
+        "key": "refunds"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "refund_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Créer un remboursement",
+        "en": "Create Refund"
+      },
+      "input": {
+        "fields": {
+          "payment": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^paym_[a-zA-Z0-9]{24}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "amount": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 4294967295
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "v2",
+          "refunds"
+        ],
+        "trailing_slash": true,
+        "body": {
+          "json": {
+            "payment": "input.payment",
+            "amount": "input.amount"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      },
+      "idempotency_header": "idempotency-key"
+    },
+    {
+      "id": "refund_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire un remboursement",
+        "en": "Get Refund"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^refd_[a-zA-Z0-9]{24}$"
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v2",
+          "refunds",
+          "input.id"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "payment_changes",
+      "effect": "read",
+      "scopes": [],
+      "labels": {
+        "fr": "Lister les nouveaux paiements",
+        "en": "List new payments"
+      },
+      "input": {
+        "fields": {
+          "cursor": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9TZ:.+-]{1,40}$"
+                }
+              }
+            ]
+          },
+          "page_size": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 100
+                }
+              }
+            ],
+            "default": 100
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "max_pages": 20,
+      "functions": {
+        "request": true,
+        "response": true
+      }
+    }
+  ]
+}

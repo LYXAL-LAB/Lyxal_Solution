@@ -1,0 +1,87 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "creditor_bank_accounts": {
+      "account_number": "55779911",
+      "branch_code": "20-00-00",
+      "iban": "GB60BARC20000055779911",
+      "country_code": "GB",
+      "currency": "EUR",
+      "account_holder_name": "Billie Jean",
+      "account_type": "savings",
+      "links": {
+        "creditor": "CR123"
+      }
+    }
+  },
+  "request": {
+    "method": "POST",
+    "path": "/creditor_bank_accounts",
+    "query": {},
+    "body_json": {
+      "creditor_bank_accounts": {
+        "account_number": "55779911",
+        "branch_code": "20-00-00",
+        "iban": "GB60BARC20000055779911",
+        "country_code": "GB",
+        "currency": "EUR",
+        "account_holder_name": "Billie Jean",
+        "account_type": "savings",
+        "links": {
+          "creditor": "CR123"
+        }
+      }
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "gocardless-version": "2015-07-06",
+      "content-type": "application/json"
+    },
+    "headers_present": [
+      "idempotency-key"
+    ]
+  },
+  "response": {
+    "status": 201,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "creditor_bank_accounts": {
+        "id": "BA123",
+        "created_at": "2014-01-01T12:00:00.000Z",
+        "account_holder_name": "Billie Jean",
+        "account_number_ending": "1234",
+        "account_type": "savings",
+        "country_code": "GB",
+        "currency": "EUR",
+        "bank_name": "BARCLAYS BANK PLC",
+        "enabled": true,
+        "metadata": {},
+        "links": {
+          "creditor": "CR123"
+        },
+        "verification_status": "successful"
+      }
+    }
+  },
+  "output": {
+    "creditor_bank_accounts": {
+      "id": "BA123",
+      "created_at": "2014-01-01T12:00:00.000Z",
+      "account_holder_name": "Billie Jean",
+      "account_number_ending": "1234",
+      "account_type": "savings",
+      "country_code": "GB",
+      "currency": "EUR",
+      "bank_name": "BARCLAYS BANK PLC",
+      "enabled": true,
+      "metadata": {},
+      "links": {
+        "creditor": "CR123"
+      },
+      "verification_status": "successful"
+    }
+  }
+}

@@ -1,0 +1,66 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "location_id": "exemple"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/v2/locations/exemple/custom-attributes",
+    "query": {},
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "square-version": "2026-12-16"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "custom_attributes": [
+        {
+          "created_at": "2022-12-12T18:13:03.745Z",
+          "key": "phone-number",
+          "updated_at": "2022-12-12T18:13:03.745Z",
+          "value": "+12223334444",
+          "version": 1,
+          "visibility": "VISIBILITY_READ_WRITE_VALUES"
+        },
+        {
+          "created_at": "2022-12-12T19:27:57.975Z",
+          "key": "bestseller",
+          "updated_at": "2022-12-12T19:27:57.975Z",
+          "value": "hot cocoa",
+          "version": 1,
+          "visibility": "VISIBILITY_READ_WRITE_VALUES"
+        }
+      ],
+      "cursor": "c2"
+    }
+  },
+  "output": {
+    "custom_attributes": [
+      {
+        "created_at": "2022-12-12T18:13:03.745Z",
+        "key": "phone-number",
+        "updated_at": "2022-12-12T18:13:03.745Z",
+        "value": "+12223334444",
+        "version": 1,
+        "visibility": "VISIBILITY_READ_WRITE_VALUES"
+      },
+      {
+        "created_at": "2022-12-12T19:27:57.975Z",
+        "key": "bestseller",
+        "updated_at": "2022-12-12T19:27:57.975Z",
+        "value": "hot cocoa",
+        "version": 1,
+        "visibility": "VISIBILITY_READ_WRITE_VALUES"
+      }
+    ]
+  },
+  "next": {
+    "cursor": "c2"
+  }
+}

@@ -1,0 +1,147 @@
+{
+  "connection": "oauth",
+  "scopes": [],
+  "input": {
+    "authorization_id": "0VF52814937998046",
+    "prefer": "return=representation",
+    "invoice_id": "INVOICE-123",
+    "note_to_payer": "If the ordered color is not available, we will substitute with a different color free of charge.",
+    "amount": {
+      "value": "10.99",
+      "currency_code": "USD"
+    },
+    "final_capture": true,
+    "soft_descriptor": "Bob's Custom Sweaters"
+  },
+  "request": {
+    "method": "POST",
+    "path": "/v2/payments/authorizations/0VF52814937998046/capture",
+    "query": {},
+    "body_json": {
+      "invoice_id": "INVOICE-123",
+      "note_to_payer": "If the ordered color is not available, we will substitute with a different color free of charge.",
+      "amount": {
+        "value": "10.99",
+        "currency_code": "USD"
+      },
+      "final_capture": true,
+      "soft_descriptor": "Bob's Custom Sweaters"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "prefer": "return=representation",
+      "content-type": "application/json"
+    },
+    "headers_present": [
+      "paypal-request-id"
+    ]
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "id": "23T524207X938445J",
+      "amount": {
+        "currency_code": "USD",
+        "value": "100.00"
+      },
+      "final_capture": false,
+      "seller_protection": {
+        "status": "ELIGIBLE",
+        "dispute_categories": [
+          "ITEM_NOT_RECEIVED",
+          "UNAUTHORIZED_TRANSACTION"
+        ]
+      },
+      "seller_receivable_breakdown": {
+        "gross_amount": {
+          "currency_code": "USD",
+          "value": "1.00"
+        },
+        "paypal_fee": {
+          "currency_code": "USD",
+          "value": "0.52"
+        },
+        "net_amount": {
+          "currency_code": "USD",
+          "value": "0.48"
+        },
+        "exchange_rate": {}
+      },
+      "invoice_id": "OrderInvoice-10_10_2024_12_58_20_pm",
+      "status": "COMPLETED",
+      "create_time": "2024-10-14T21:29:26Z",
+      "update_time": "2024-10-14T21:29:26Z",
+      "links": [
+        {
+          "href": "https://api-m.paypal.com/v2/payments/captures/23T524207X938445J",
+          "rel": "self",
+          "method": "GET"
+        },
+        {
+          "href": "https://api-m.paypal.com/v2/payments/captures/23T524207X938445J/refund",
+          "rel": "refund",
+          "method": "POST"
+        },
+        {
+          "href": "https://api-m.paypal.com/v2/payments/authorizations/6DR965477U7140544",
+          "rel": "up",
+          "method": "GET"
+        }
+      ]
+    }
+  },
+  "output": {
+    "id": "23T524207X938445J",
+    "amount": {
+      "currency_code": "USD",
+      "value": "100.00"
+    },
+    "final_capture": false,
+    "seller_protection": {
+      "status": "ELIGIBLE",
+      "dispute_categories": [
+        "ITEM_NOT_RECEIVED",
+        "UNAUTHORIZED_TRANSACTION"
+      ]
+    },
+    "seller_receivable_breakdown": {
+      "gross_amount": {
+        "currency_code": "USD",
+        "value": "1.00"
+      },
+      "paypal_fee": {
+        "currency_code": "USD",
+        "value": "0.52"
+      },
+      "net_amount": {
+        "currency_code": "USD",
+        "value": "0.48"
+      },
+      "exchange_rate": {}
+    },
+    "invoice_id": "OrderInvoice-10_10_2024_12_58_20_pm",
+    "status": "COMPLETED",
+    "create_time": "2024-10-14T21:29:26Z",
+    "update_time": "2024-10-14T21:29:26Z",
+    "links": [
+      {
+        "href": "https://api-m.paypal.com/v2/payments/captures/23T524207X938445J",
+        "rel": "self",
+        "method": "GET"
+      },
+      {
+        "href": "https://api-m.paypal.com/v2/payments/captures/23T524207X938445J/refund",
+        "rel": "refund",
+        "method": "POST"
+      },
+      {
+        "href": "https://api-m.paypal.com/v2/payments/authorizations/6DR965477U7140544",
+        "rel": "up",
+        "method": "GET"
+      }
+    ]
+  }
+}

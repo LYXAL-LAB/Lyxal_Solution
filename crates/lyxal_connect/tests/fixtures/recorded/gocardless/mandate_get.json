@@ -1,0 +1,96 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "mandate_id": "exemple"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/mandates/exemple",
+    "query": {},
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "gocardless-version": "2015-07-06"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "mandates": {
+        "id": "MD123",
+        "created_at": "2014-01-01T12:00:00.000Z",
+        "reference": "REF-123",
+        "status": "pending_submission",
+        "scheme": "bacs",
+        "mandate_type": "bank_debit",
+        "next_possible_charge_date": "2014-10-27",
+        "next_possible_standard_ach_charge_date": "2014-10-27",
+        "payments_require_approval": false,
+        "verified_at": "2021-01-01T12:00:00.000Z",
+        "metadata": {},
+        "links": {
+          "customer_bank_account": "BA123",
+          "creditor": "CR123",
+          "new_mandate": "MD123",
+          "customer": "CU123"
+        },
+        "consent_parameters": {
+          "id": "exemple",
+          "scheme": "exemple",
+          "currency": "EUR",
+          "fixed_amount_per_payment": 1,
+          "max_amount_per_payment": 1,
+          "period": "day",
+          "max_amount_per_period": 1,
+          "max_payments_per_period": 1,
+          "start_date": "exemple",
+          "end_date": "exemple",
+          "period_alignment": "calendar"
+        },
+        "authorisation_source": "web",
+        "funds_settlement": "managed",
+        "consent_type": "one_off"
+      }
+    }
+  },
+  "output": {
+    "mandates": {
+      "id": "MD123",
+      "created_at": "2014-01-01T12:00:00.000Z",
+      "reference": "REF-123",
+      "status": "pending_submission",
+      "scheme": "bacs",
+      "mandate_type": "bank_debit",
+      "next_possible_charge_date": "2014-10-27",
+      "next_possible_standard_ach_charge_date": "2014-10-27",
+      "payments_require_approval": false,
+      "verified_at": "2021-01-01T12:00:00.000Z",
+      "metadata": {},
+      "links": {
+        "customer_bank_account": "BA123",
+        "creditor": "CR123",
+        "new_mandate": "MD123",
+        "customer": "CU123"
+      },
+      "consent_parameters": {
+        "id": "exemple",
+        "scheme": "exemple",
+        "currency": "EUR",
+        "fixed_amount_per_payment": 1,
+        "max_amount_per_payment": 1,
+        "period": "day",
+        "max_amount_per_period": 1,
+        "max_payments_per_period": 1,
+        "start_date": "exemple",
+        "end_date": "exemple",
+        "period_alignment": "calendar"
+      },
+      "authorisation_source": "web",
+      "funds_settlement": "managed",
+      "consent_type": "one_off"
+    }
+  }
+}
