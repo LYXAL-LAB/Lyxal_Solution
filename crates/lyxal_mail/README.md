@@ -72,11 +72,12 @@ CASCADE`) : une organisation supprimée emporte tout son courrier. Seule la list
 | `mail_mailbox` | Dossier : titulaire recopié du compte (`owner`, règle de lecture allégée), chemin (`/`), parent, rôle SPECIAL-USE, ordre, UIDVALIDITY, prochain UID, compteurs (total, non lus, `\Deleted` : `deleted_count`, volume, `HIGHESTMODSEQ`), mots-clés en usage (`keywords`, triés, jamais réduits tant que le dossier a des messages, oubliés quand il se vide ; `FLAGS` et `PERMANENTFLAGS` d'IMAP), tenus par les gardes |
 | `mail_subscription` | Abonnement IMAP d'un compte (lot 8, décision I10) : `mail_subscription:⟨<clé du compte>_<empreinte BLAKE3 du chemin>⟩`, chemin (existant ou non : `\NonExistent`), titulaire recopié ; survit à la suppression du dossier, suit son renommage ; un dossier créé est abonné ; 2 000 par compte pour un abonnement demandé (`MAIL_SUBSCRIPTION_LIMIT`) ; jamais modifié (un renommage en inscrit un autre) |
 | `mail_content` | Contenu d'un message (fichier `.eml` de `lyxal_storage`) : clé `<compte>/<UUID v7>.eml`, fiche de stockage, état `pending` → `stored` → `released`, taille, `protection` (`platform` ; `openpgp`, `client` réservés, M15), lecteurs (`refs`) |
-| `mail_message` | Message d'un dossier (un seul, M5), d'identifiant ordonné `mail_message:⟨<clé du dossier>_<10^10 + UID>⟩` (décision P1) : UID, identifiant JMAP (`email_id`, gardé par un déplacement), numéros de modification, fil immuable (M7), dates (et décalage horaire de `Date` en minutes, `sent_offset`, sous-lot 9d), drapeaux système en booléens, mots-clés en minuscules triés, `Message-ID`, sujet de base et marque de réponse ou de transfert (`subject_reply`), clés de tri (`sort_from`, `sort_to`, `sort_cc`, `sort_display_from`, `sort_display_to`, 64 caractères, sous-lot 9d), enveloppe typée et structure MIME facultatives (M8) ; `origin` (immuable : `delivery`, `append`, `copy`, `move`, `import`) et, pour un message reçu seulement, `reception` : résultats `spf`, `dkim`, `dmarc`, `iprev` (mots de la RFC 8601), `antivirus`, `spam` (objet `{ verdict, score, percent }`, sous-lot 11b), `tls`, sans domaine ni adresse |
+| `mail_message` | Message d'un dossier (un seul, M5), d'identifiant ordonné `mail_message:⟨<clé du dossier>_<10^10 + UID>⟩` (décision P1) : UID, identifiant JMAP (`email_id`, gardé par un déplacement, unique dans le compte), numéros de modification (dont `visible_modseq`, sous-lot 12a), fil immuable (M7), dates (et décalage horaire de `Date` en minutes, `sent_offset`, sous-lot 9d), drapeaux système en booléens, mots-clés en minuscules triés, `Message-ID`, sujet de base et marque de réponse ou de transfert (`subject_reply`), clés de tri (`sort_from`, `sort_to`, `sort_cc`, `sort_display_from`, `sort_display_to`, 64 caractères, sous-lot 9d), enveloppe typée et structure MIME facultatives (M8) ; `origin` (immuable : `delivery`, `append`, `copy`, `move`, `import`) et, pour un message reçu seulement, `reception` : résultats `spf`, `dkim`, `dmarc`, `iprev` (mots de la RFC 8601), `antivirus`, `spam` (objet `{ verdict, score, percent }`, sous-lot 11b), `tls`, sans domaine ni adresse |
 | `mail_delivery` | Idempotence d'une remise SMTP (S8) : `mail_delivery:⟨<clé du compte>_<empreinte>⟩`, messages inscrits (un par dossier, aucun pour un message écarté ou refusé), raison du refus d'un filtre Sieve (`rejected`), fin de conservation (7 jours) ; lue et écrite par la session système et le compte de service seulement ; purgée par la maintenance |
 | `mail_network_block` | Liste de blocage de l'installation (S18) : réseau (plage CIDR, unique), motif (`manual`, `errors`, `harvest`, `smuggling`), récidives (`strikes`), fin (`expires_at` ; absente : entrée manuelle sans fin), auteur d'une entrée manuelle |
-| `mail_tombstone` | Effacements (message effacé ou déplacé hors d'un dossier, dossier supprimé) avec leur numéro de modification, pour `QRESYNC` et `Email/changes` |
-| `mail_message_date` | Vue des messages d'un dossier par date interne, d'identifiant ordonné `⟨<clé du dossier>_<10^16 + µs>_<10^10 + UID>⟩`, tenue par les événements des messages, fermée à l'écriture directe (pages par date) |
+| `mail_tombstone` | Effacements (message effacé ou déplacé hors d'un dossier, dossier supprimé) avec leur numéro de modification, l'`email_id` et le fil du message, pour `QRESYNC` et `Email/changes` |
+| `mail_message_date` | Vue des messages d'un dossier par date interne, d'identifiant ordonné `⟨<clé du dossier>_<10^16 + µs>_<10^10 + UID>⟩`, tenue par les événements des messages, fermée à l'écriture directe (pages par date) ; et vue des messages visibles de tout le compte (sous-lot 12a) |
+| `mail_thread` | Fils d'un compte vus par JMAP (sous-lot 12a) : voir « État actuel : synchronisation JMAP » |
 | `mail_submission`, `mail_queue_recipient`, `mail_queue_due`, `mail_queue_destination`, `mail_dkim_key`, `mail_send_counter` | Envoi (lot 6) : voir « État actuel : envoi » |
 | `mail_domain_dns` | Publication DNS d'un domaine par `lyxal_infra` : voir « État actuel : publication DNS » |
 | `mail_search_doc` | Index plein texte (lot 9) : voir « État actuel : index plein texte » |
@@ -156,6 +157,7 @@ compte actif de son organisation. Le domaine de `lyxal_auth` est lu par son cont
 | Dossiers | `mail_mailbox_create` (par nom et parent, ou par chemin complet : parents manquants créés dans la transaction, 16 niveaux, rôle sur le dernier ; `CREATE` d'IMAP), `_get`, `_list` (`deleted_count`, `keywords`, `keywords_full`), `_update` (renommage, déplacement, par chemin complet avec parents créés ; sous-dossiers réécrits et abonnements déplacés ; `INBOX` jamais renommée), `_delete` (abonnement gardé) |
 | Abonnements | `mail_subscription_list` (`{ items: [{ path, exists }], next }`, page par chemin : `after`, `limit` de 1 000, 2 000 au plus ; les abonnements des dossiers créés dépassent la limite des abonnements demandés, rien n'est tronqué), `mail_subscription_set` (idempotente, nom existant ou non) |
 | Messages | `mail_message_create`, `_get`, `_list` (curseur de date, plage d'UID ou liste d'UID épars ; projections `uid` (50 000 par page), `flags` (5 000), `summary`, `full`), `_keys` (lecture propre des clés, sous-lot 9f : projections `size` (UID et taille, photographie de POP3, 50 000 par appel), `sort` et `thread` (clés de `SORT` et de `THREAD`, 5 000 par appel) ; plage d'UID avec `limit`, ou liste de 5 000 UID ; une lecture bornée par appel ; session système de l'hôte seulement, après le contrôle du titulaire par `mail_mailbox_scope` ; § « Lot 9 : décisions du CTO et bilan »), `_changes` (depuis un numéro de modification, effacements compris), `_flags_set` (`CONDSTORE` ; état après l'appel rendu), `_move` (nouvelle fiche dans le dossier cible, ancienne retirée, même `email_id` ; un message déjà dans le dossier cible reste inchangé), `_copy` (`_move` et `_copy` : `uid_validity` de la cible pour `COPYUID`), `_expunge` (messages nommés, UID `\Deleted`, ou tous les messages du dossier par lots de 500) ; messages désignés par identifiants (`messages`) ou par UID d'un dossier (`mailbox` et `uids`, décision I32, UID absents ignorés) ; `mail_thread_get` |
+| Synchronisation JMAP | `mail_account_scope`, `mail_jmap_states`, `mail_email_changes`, `mail_thread_changes`, `mail_mailbox_changes` (§ « État actuel : synchronisation JMAP ») |
 | Recherche | `mail_message_search` : critères de `SEARCH` sur les métadonnées (drapeaux, mots-clés, tailles, dates, `MODSEQ`, `EMAILID`, `THREADID`, enveloppe) et feuille `text` de l'index plein texte (lot 9, § « État actuel : index plein texte »), programme en notation postfixe évalué par une pile (SurrealDB 3.3.4 refuse une fonction récursive au-delà d'une dizaine de niveaux), une fenêtre de 1 000 à 50 000 messages par appel (`next_uid`), aucun fichier lu ; `{ uids, scanned, next_uid, unindexed }` ; `MAIL_SEARCH_LIMIT` au-delà de 5 000 000 évaluations par appel |
 | Anti-spam | `mail_spam_feedback`, `mail_spam_sender_list`, `_sender_add`, `_sender_remove`, `mail_spam_model_status`, `_model_reset` ; compte de service : `mail_spam_prepare`, `_key_set`, `_sample_claim`, `_sample_record`, `_model_claim`, `_model_commit`, `_model_open`, `_sample_page`, `_retrain_due`, `_training_backlog`, `_sent_record` ; quarantaine : `mail_quarantine_list`, `_release`, `_delete` (titulaire), `_summary` (administrateur) (§ « État actuel : anti-spam, socle SurrealQL ») |
 | Index plein texte | `mail_search_key_get`, `_key_set`, `_index_write`, `_pending`, `_failed`, `_reindex`, `_status` (§ « État actuel : index plein texte ») |
@@ -204,7 +206,7 @@ le lot ; le service de remise reprend alors le lot élément par élément, et l
 
 ### Erreurs et événements
 
-92 codes `MAIL_*` en master data (`error/<thème>/`, traduits en français et en anglais ;
+93 codes `MAIL_*` en master data (`error/<thème>/`, traduits en français et en anglais ;
 `MAIL_CONTENT_UNAVAILABLE`, `MAIL_SCANNER_UNAVAILABLE`, `MAIL_QUEUE_CLAIM_LOST`, `MAIL_SEARCH_INDEX_BUSY`,
 `MAIL_SEND_LIMIT_EXCEEDED`, `MAIL_SIEVE_VERSION_CONFLICT` et `MAIL_SPAM_LEASE_LOST` à réessayer), dont 10 pour l'anti-spam (thème `antispam`, § « État actuel : anti-spam, socle SurrealQL »), 10 pour les filtres
 Sieve (thème `sieve`, § « État actuel : filtres Sieve »), 11 pour l'envoi (« État actuel : envoi »), 1 pour la publication DNS (`MAIL_DNS_REFUSED`, thème `dns`), 4 pour les rapports reçus et 2 pour MTA-STS (thème
@@ -1166,8 +1168,8 @@ de l'organisation (taille, nombre, volume) appliquées aussi à une écriture di
 compte, son script actif et sa version (`sieve`, absent pour un script cassé).
 `fn::mail_delivery_commit` reçoit pour chaque élément ses dossiers (`targets`, 0 à 8 : identifiant,
 rôle SPECIAL-USE ou chemin, `create`, drapeaux, mots-clés ; `[{ special_use: inbox }]` par défaut)
-et les écritures du script (`sieve` : identifiants déjà vus `seen`, raison d'un refus `rejected`) : un message par dossier (même contenu, même
-`email_id`, même fil ; quota compté par inscription), dossier absent créé (`create`, parents
+et les écritures du script (`sieve` : identifiants déjà vus `seen`, raison d'un refus `rejected`) : un message par dossier (même contenu,
+même fil, un `email_id` chacun ; quota compté par inscription), dossier absent créé (`create`, parents
 compris ; limite de dossiers atteinte : boîte de réception, repli résolu avant le quota) ou boîte
 de réception, dossier nommé deux fois (ou repli sur un dossier déjà visé) inscrit une fois (drapeaux et mots-clés réunis), mots-clés au-delà des limites écartés ;
 aucun dossier : contenu et fichier libérés, fiche d'idempotence vide (raison du refus gardée),
@@ -1869,6 +1871,62 @@ internes) ; Rust : `tests/it/dns.rs` (de bout en bout avec la passe de réconcil
 `lyxal_infra` contre son faux fournisseur : déclaration, écriture, vérification, activation des
 clés par le statut `published`, domaine sans zone activé par le résolveur).
 
+## État actuel : synchronisation JMAP (sous-lot 12a du lot 12)
+
+Socle des méthodes `/changes` et des vues JMAP. Les méthodes et les routes HTTP viennent aux
+sous-lots suivants.
+
+* **États.** `mail_account.states` garde le dernier numéro de modification de chaque type
+  (`mailbox`, `email`, `thread`, `delivery`), écrit avec `modseq`.
+* **Un message `\Deleted` n'existe pas pour JMAP** (RFC 8621 §4.1.1) : le drapeau posé détruit
+  l'Email, le drapeau retiré le recrée. `mail_message.visible_modseq` dit depuis quand il est visible
+  sans interruption ; un déplacement le recopie. Un Email a un seul dossier : `email_id` est unique
+  dans le compte, et une remise dans plusieurs dossiers inscrit autant d'Emails du même fil.
+* **Compteurs.** `visible_total`, `unread` (ni lu, ni brouillon, ni `\Deleted`), `total_threads` et
+  `unread_threads` par dossier, à côté des compteurs d'IMAP qui ne changent pas. La corbeille compte
+  à part (RFC 8621 §2) ; donner ou retirer le rôle `trash` recompte les fils partagés.
+* **Fils.** `mail_thread` : une fiche par fil, ses messages par dossier. Un fil vide garde sa
+  fiche jusqu'à la purge des effacements.
+* **Vue par date du compte.** `mail_message_date` porte aussi une fiche par message visible du
+  compte, du plus récent au plus ancien ; page lue par `fn::mail_account_date_page`.
+
+| Fonction | Contrat |
+| :--- | :--- |
+| `fn::mail_account_scope` | contrôle unique du titulaire sur un compte : `{ account, tenant }` |
+| `fn::mail_jmap_states` | `{ mailbox, email, thread, delivery }` |
+| `fn::mail_email_changes`, `fn::mail_thread_changes`, `fn::mail_mailbox_changes` | `{ account, since, base, limit (500, 5 000 au plus) }` → `{ created, updated, destroyed, state, base, more }` ; dossiers : `counters_only` en plus |
+
+**Pages.** Un numéro n'est jamais coupé. Tant que `more` est vrai, l'appel suivant renvoie `state`
+dans `since` et `base` tel quel : `base` est le point de départ du client, qui décide si un objet est
+créé ou modifié pour lui. En cas de doute, l'appel refuse plutôt que de rendre une page fausse :
+`MAIL_CHANGES_TOO_OLD` (état sous le plancher des effacements gardés),
+`MAIL_CHANGES_UNAVAILABLE` (état inconnu, ou un seul numéro porte plus de `limit` changements).
+
+**Rust.** `MailStore::{account_scope, jmap_states, email_changes, thread_changes, mailbox_changes}`,
+`models::{JmapStates, SyncPoint, JmapChanges, MailboxChanges}` ; `AccountGrant` : preuve du contrôle du
+titulaire sur un compte, seule entrée des lectures faites ensuite sous la session système.
+La structure rangée avec le message porte la taille décodée de chaque partie
+(`decoded_size`, si elle diffère de `size`) : `Email/get` n'aura pas à ouvrir le fichier.
+
+**Essais.** Modèle aléatoire `tests/it/jmap_sync.rs` : remises, drapeaux, `\Deleted` posé puis
+retiré, déplacements, copies, effacements, dossiers supprimés, rôle de la corbeille, purge ; des
+clients à plusieurs tailles de page n'appliquent que les réponses et doivent retrouver une lecture
+complète (messages, fils, dossiers, compteurs). `LYXAL_JMAP_SEED` et `LYXAL_JMAP_STEPS` le rejouent.
+
+**Mesures** (machine partagée de 4 cœurs, avant et après intercalés au hasard, médiane par message) :
+
+| Mesure | Avant | Après | Écart (intervalle à 95 %) |
+| :--- | ---: | ---: | ---: |
+| Remise entière, côté base | 56,0 ms | 56,6 ms | +0,9 % [−1,1 ; +3,3] |
+| Inscription seule, lot de 1 | 25,9 ms | 27,0 ms | +4,4 % [+3,1 ; +5,7] |
+| Inscription seule, lot de 32 | 16,3 ms | 17,2 ms | +5,7 % [+3,6 ; +8,3] |
+| `$seen`, lot de 100 | 2,65 ms | 2,99 ms | +12,6 % |
+| Déplacement, lot de 100 | 13,4 ms | 17,1 ms | +27 % |
+
+Lectures d'un compte de 5 000 messages et 100 dossiers, p95 côté base : `Email/changes` de 100
+changements 13 ms, de 500 créations 101 ms, `Thread/changes` 5 ms, `Mailbox/changes` 7 ms, liste des
+dossiers 7 ms, 50 messages de la vue de compte 2 ms.
+
 ## Mesures (`scripts/bench/mailbox/bench_mail_module.py`)
 
 Mesures du 21 novembre 2026, SurrealDB 3.3.4 en mémoire, machine de développement à 4 cœurs,
@@ -2147,7 +2205,7 @@ sessions ouvertes et lentes (mémoire), résolveur DNS réel, antivirus réel.
 
 | Élément | Rôle |
 | :--- | :--- |
-| `MailStore`, `models` | Un appel typé d'une ligne par fonction publique `fn::mail_*` (109 fonctions, `LyxalSurrealCall::call_fn`), paramètres `XxxParams` et résultats nommés (`SurrealValue`) ; la session du client détermine l'appelant ; réception : `models::{RecipientResolveParams, ResolvedRecipient, RecipientAccount, DeliveryBeginParams, DeliveryReservation, DeliveryCommitParams, DeliveryItem, DeliveryCommitResult, DeliveryItemResult, Reception}` ; liste de blocage : `BlockCreateParams`, `NetworkBlock`, `BlockReason`, `BlockListParams`, `BlockPage`, `BlockDeleteParams`, `BlockActiveParams`, `ActiveBlocks` |
+| `MailStore`, `models` | Un appel typé d'une ligne par fonction publique `fn::mail_*` (114 fonctions, `LyxalSurrealCall::call_fn`), paramètres `XxxParams` et résultats nommés (`SurrealValue`) ; la session du client détermine l'appelant ; réception : `models::{RecipientResolveParams, ResolvedRecipient, RecipientAccount, DeliveryBeginParams, DeliveryReservation, DeliveryCommitParams, DeliveryItem, DeliveryCommitResult, DeliveryItemResult, Reception}` ; liste de blocage : `BlockCreateParams`, `NetworkBlock`, `BlockReason`, `BlockListParams`, `BlockPage`, `BlockDeleteParams`, `BlockActiveParams`, `ActiveBlocks` |
 | `MailIngest`, `Delivery`, `DeliveryFlags` | Dépôt d'un message brut par son titulaire (`APPEND` au lot 8) : mémoire réservée sur le budget des connexions (`MemoryBudget`, facultatif), lecture MIME par `lyxal_mail_proto` (`parse_deposit` : message sans aucun champ d'en-tête accepté s'il commence par une ligne vide, décision du CTO du 2026-12-03), `fn::mail_content_begin` sous la session de l'appelant, écriture chiffrée par `lyxal_storage` sous la session système de l'hôte dans le bucket chiffré `lyxal-mail` de l'organisation (créé à la première écriture, sur le support réglé par l'hôte, puis gardé en mémoire du nœud), `fn::mail_content_attach` (session système), `fn::mail_message_create` (appelant) ; écritures rejouées trois fois au plus sur conflit de transaction |
 | `MailIngest::receive`, `ReceivedDelivery`, `DeliveryOutcome`, `delivery_key` | Remise d'un message reçu par SMTP à un compte, sous la session système, en quatre allers-retours au lieu de six : `fn::mail_delivery_begin` (un message déjà remis s'arrête là : `DeliveryOutcome::Duplicate`), écriture chiffrée du fichier, `fn::mail_delivery_commit` à son tour dans l'ordre du compte ; `delivery_key` : empreinte d'idempotence BLAKE3 (`lyxal_crypto`) de l'adresse inscrite, de l'expéditeur de l'enveloppe et des octets reçus (S8) ; l'élément refusé d'un lot (`MailError::Refused`) laisse son fichier supprimé |
 | `AccountQueue`, `QueueStats`, `MAX_BATCH` | Ordre des inscriptions par compte dans le nœud (S11) : 1 024 compartiments, un tour d'écriture chacun ; les inscriptions d'un compte qui attendent déjà sont inscrites ensemble, 32 au plus par appel, sans délai ajouté ; lot refusé en entier (hors conflit rejoué) : repris élément par élément ; relevé des lots, conflits rejoués et lots repris |
@@ -2160,6 +2218,7 @@ sessions ouvertes et lentes (mémoire), résolveur DNS réel, antivirus réel.
 | `smtp::BlockList`, `BlockRefreshWorker`, `Network`, `Offence` | Liste de blocage du nœud (S18) : réseaux de `mail_network_block` relus toutes les 30 s par le worker `lyxal_mail:mail.block_refresh` (criticité `Optional` ; un échec garde la dernière liste, compté), appliqués par l'hôte à l'acceptation ; bannissement d'une adresse (`/32`, `/64`) après 3 sessions fautives en 10 minutes (trop d'erreurs, recherche d'adresses, contrebande), écrit en base par `fn::mail_block_create` (durée calculée par la base) et appliqué aussitôt sur le nœud |
 | `MailModule`, `MailHealthCheck`, `RequiredHost` | `LyxalModule` du module (descripteur égal au manifeste) ; sonde : réglages lisibles (sinon « malade »), support de stockage et service de clés des fichiers présents (sinon « dégradé »), antivirus de la chaîne joignable (`with_scanner`), DNS qui répond sur le nom témoin `smtp.hostname` (`with_dns_probe`, une requête par minute au plus ; une absence est une réponse, seule une panne dégrade), et, avec `with_required_host`, un nœud vivant de l'hôte requis (`RequiredHost` : `lyxal_server`, lu dans `runtime_node` par `PresenceStore`) vu depuis moins de `REQUIRED_HOST_ABSENCE_LIMIT` (10 minutes ; sinon « dégradé », « aucun nœud lyxal_server vivant… ») ; l'hôte la compose avec celle des écoutes (une sonde par module) |
 | `MailboxGrant` | Preuve du contrôle du titulaire sur un dossier (`MailboxGrant::check` → `fn::mail_mailbox_scope`, au nom de l'utilisateur) : seule entrée des lectures faites ensuite sous la session système de l'hôte (index plein texte, `fn::mail_message_keys` par `MailboxGrant::keys`) |
+| `AccountGrant` | Même preuve pour un compte entier (`AccountGrant::check` → `fn::mail_account_scope`), pour JMAP (sous-lot 12a) |
 | `SearchIndex`, `SearchKeys`, `SearchTerms`, `SearchSettings`, `SearchIndexWorker`, `search::message_terms` | Index plein texte (sous-lots 9b et 9c) : clés de recherche, jetons, texte des pièces jointes, indexation à la remise et au dépôt, worker `lyxal_mail:mail.search_index` (rattrapage et réindexation), contrôle du titulaire puis lecture de l'index pour IMAP (« État actuel : index plein texte ») |
 | `ReportIngest`, `ReportTarget`, `ReportOutcome`, `report::ReportLimits` | Rapports DMARC et TLS reçus (sous-lot 7a) : lecture, contrôle du domaine, inscription par lots, compteurs (« État actuel : rapports reçus ») ; wrappers `MailStore::report_*` et types `models::report` |
 | `tls_policy::{TlsFailure, StsResolver, StsLookup, AppliedPolicy, PolicyFetcher, OutboundPolicyFetcher, StsRefresher, StsRefreshReport, StsCoverage}` | MTA-STS (sous-lot 7b) : types d'échec de la RFC 8460, découverte, lecture et cache des politiques, relecture de `mail.sts_refresh`, couverture des certificats pour la sonde (« État actuel : MTA-STS et collecte TLS ») ; wrappers `MailStore::sts_*` et types `models::sts` |

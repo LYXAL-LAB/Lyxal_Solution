@@ -596,7 +596,7 @@ Tout ce que JMAP demande de lire et d'écrire **sans base, réseau ni horloge** 
 | JSON | 32 niveaux, 200 000 valeurs |
 | Référence de résultat | 5 000 éléments, 20 000 valeurs parcourues, 512 Kio, 32 niveaux ; 8 références par appel ; pointeur de 32 segments |
 | Filtre | 1 000 nœuds une fois traduit, borne du programme de `fn::mail_message_search` ; 32 critères de texte |
-| Mot-clé, identifiant | 128 (borne de `lyxal_mail`), 255 caractères |
+| Mot-clé, identifiant | 255 caractères |
 | Message construit | 1 000 parties, 20 niveaux (`MimeLimits`) ; taille donnée par l'appelant |
 
 ## B4. Essais
@@ -606,3 +606,100 @@ Exemples des RFC 8620, 8621, 8887, 9425 et 9661 rejoués ; algorithme de §4.1.4
 ## B5. Possibilités SurrealDB évaluées
 
 **Sans objet** : ce sous-lot n'écrit ni table, ni fonction, ni requête ; il ne connaît pas la base. Les choix du lot sont au §11 et reviennent aux sous-lots 12a et 12c à 12j.
+
+---
+
+# Sous-lot 12a — socle de synchronisation (SurrealQL, enveloppes Rust)
+
+> **À valider par le CTO** (validation déléguée au pilote). Écrit et mesuré ; rien de ce qui suit n'appartient au 12c ni aux suivants.
+
+## A1. Champs et table
+
+| Table | Ajout |
+| :--- | :--- |
+| `mail_account` | `states` : objet fermé `{ mailbox, email, thread, delivery }`, écrit dans la même mise à jour que `modseq` |
+| `mail_mailbox` | `visible_total`, `unread`, `total_threads`, `unread_threads`, `counters_modseq`, `create_modseq` |
+| `mail_message` | `visible_modseq` (`VALUE` : absent si `\Deleted`) ; index unique `(account, email_id)` ; mots-clés de 255 caractères ; `decoded_size` des parties de la structure, rangé seulement s'il diffère de `size` |
+| `mail_tombstone` | `email_id`, `thread` |
+| `mail_message_date` | vue de compte : `mailbox` et `uid` absents, clé `<compte>_<5·10^17 − date en µs>_<email_id>` |
+| `34_mail_thread` (nouvelle) | clé `<compte>_<fil>` ; `boxes: [{ mailbox, total, unread }]`, `modseq`, `modseq_before`, `create_modseq` ; index `(account, modseq)` |
+
+Un fil vide garde sa fiche, qui sert de tombale ; elle part avec la dernière tombale de ses messages. Le module n'a pas de dossier `migrations/` : les schémas déclaratifs sont modifiés en place.
+
+## A2. Fonctions publiques (`functions/mail_jmap.surql`)
+
+| Fonction | Paramètres → données |
+| :--- | :--- |
+| `fn::mail_account_scope` | `{ account?, language? }` → `{ account, tenant }` |
+| `fn::mail_jmap_states` | `{ account?, language? }` → `{ mailbox, email, thread, delivery }` |
+| `fn::mail_email_changes`, `fn::mail_thread_changes` | `{ account?, since, base?, limit? (500, de 1 à 5 000), language? }` → `{ created, updated, destroyed, state, base, more }` |
+| `fn::mail_mailbox_changes` | mêmes paramètres → même réponse et `counters_only` |
+
+`account` absent : celui de la session. Droit : titulaire et compte de service ; administrateur `MAIL_PERMISSION_DENIED`, toute autre personne `MAIL_ACCOUNT_NOT_FOUND`.
+
+**`base`.** Un état rendu au milieu d'une synchronisation en plusieurs pages désigne deux numéros : jusqu'où tout est rendu (`state`) et d'où le client est parti (`base`). Sans `base`, un objet créé avant la coupure puis modifié après serait annoncé « modifié » à un client qui ne l'a jamais reçu. L'état JMAP opaque du 12c portera les deux.
+
+## A3. Fonctions internes
+
+* `functions/mail_jmap.surql` : `fn::mail_changes_account`, `fn::mail_changes_open`, `fn::mail_changes_page`.
+* `functions/mail_sync.surql` : `fn::mail_message_apply` (effets d'un message, sortis de `fn::mail_counters_apply`), `fn::mail_thread_key`, `fn::mail_thread_unread`, `fn::mail_thread_shift`, `fn::mail_threads_trash_apply`, `fn::mail_account_date_key`, `fn::mail_account_date_page`.
+* Modifiées : `fn::mail_write_refusal`, `fn::mail_counters_apply`, `fn::mail_message_create`, `_move`, `_flags_set`, `fn::mail_delivery_inscribe` (sans `email_id`), `fn::mail_subscription_set`, `fn::mail_tombstone_purge`, `fn::mail_account_purge_step`, et les bornes de mots-clés de `mail_quarantine` et `mail_search`.
+
+Primitives du Core : `fn::validation_fields_execute`, `fn::validation_record`, `fn::validation_integer`, `fn::validation_language_code`. Aucun besoin de Core ni de cryptographie.
+
+## A4. Erreurs
+
+Un code nouveau, `MAIL_CHANGES_UNAVAILABLE` (thème `messages`) : état inconnu du compte, ou un seul numéro porte plus de `limit` changements. `MAIL_CHANGES_TOO_OLD` réutilisé sous le plancher. Tous deux donneront `cannotCalculateChanges`. Le thème `error/jmap/` naîtra avec ses codes, au 12c.
+
+## A5. Rust
+
+`models::{AccountScopeParams, AccountScope, JmapStates, SyncPoint, JmapChangesParams, JmapChanges, MailboxChanges}` ; `MailStore::{account_scope, jmap_states, email_changes, thread_changes, mailbox_changes}` ; `AccountGrant` (modèle de `MailboxGrant`) ; `BodyPart::decoded_size` dans `lyxal_mail_proto`.
+
+## A6. Possibilités SurrealDB évaluées : essais faits sur le binaire 3.3.4
+
+| Possibilité | Résultat de l'essai | Choix |
+| :--- | :--- | :--- |
+| Index unique `(account, email_id)` | `DELETE` puis `CREATE` de la même clé dans une transaction : accepté ; vrai doublon : refusé | **utilisé**, unique |
+| Objet imbriqué typé (`states`) | `SET states.x`, `object::extend` corrects ; clé inconnue refusée | **utilisé** |
+| Champ `COMPUTED` indexé | refusé : « Computed fields cannot be indexed » | non retenu |
+| Champ `VALUE` | `visible_modseq` tenu à chaque écriture, `\Deleted` posé ou retiré | **utilisé** |
+| `DEFINE SEQUENCE` | trou après une transaction annulée | non retenue |
+| `CHANGEFEED`, `SHOW CHANGES` | commande de premier niveau seulement, refusée dans une fonction ; `WHERE` refusé, donc aucun filtre par compte ou par droits ; un déplacement donne une suppression et une fiche entière | non retenu |
+| Plage d'identifiants dans `FROM` | 50 fiches parmi 100 000 : 0,5 à 1 ms | **utilisée** (vue de compte) |
+| `ORDER BY id DESC LIMIT` sur une plage | **fiches fausses** (défaut de 3.3.4) | évité : clé de date inversée, lue en ordre croissant |
+| `account = $a AND modseq > $s ORDER BY modseq LIMIT n` | 0,8 ms ; avec une borne haute en plus : 250 ms | **utilisé**, borne haute appliquée après lecture |
+| `email_id IN $liste` | 250 à 300 ms, contre 50 µs par recherche unitaire | évité |
+| Fermetures dans une fonction appelée par message | chaque appel recopie toutes les variables | évitées sur le chemin de la remise |
+| Relations, plein texte, similarité, `LIVE`, vues, index `COUNT`, `DEFINE ACCESS`, `FLEXIBLE` | — | raisons du §11 inchangées ; `LIVE` servira au 12h |
+
+## A7. Mesures et choix (J6)
+
+Avant et après intercalés au hasard sur le même serveur ; intervalle à 95 % par rééchantillonnage apparié ; machine partagée. Médiane, par message.
+
+| Mesure | Avant | Après | Écart |
+| :--- | ---: | ---: | ---: |
+| Remise entière, côté base (400) | 56,0 ms | 56,6 ms | +0,9 % [−1,1 ; +3,3] |
+| Inscription seule, lot de 1 (400) | 25,9 ms | 27,0 ms | +4,4 % [+3,1 ; +5,7] |
+| Inscription seule, lot de 32 (90) | 16,3 ms | 17,2 ms | +5,7 % [+3,6 ; +8,3] |
+| `$seen` par lot de 100 (40) | 2,65 ms | 2,99 ms | +12,6 % |
+| Autre drapeau par lot de 100 (40) | 2,53 ms | 2,67 ms | +5,7 % |
+| Déplacement par lot de 100 (40) | 13,4 ms | 17,1 ms | +27 % |
+
+L'objectif (moins de 5 % sur la remise) est tenu sur la remise entière ; il ne l'est pas sur la seule transaction d'inscription des lots de 32, dont la médiane dépasse 5 %. Retirer la vue par date ne gagne rien de mesurable (−0,2 %) ; retirer la table des fils gagnait 2 à 3 % de l'inscription avant son allègement. **Les deux sont gardées** : les replis de §4.6 (fusion de tous les dossiers) et de §4.7 (calcul à la lecture) reportent le travail sur chaque ouverture de boîte, en proportion du nombre de dossiers ou de fils (non mesuré).
+
+Lectures, compte de 5 000 messages et 100 dossiers, p95 côté base : `Email/changes` de 100 changements 13 ms (objectif 60 ms, à revoir de bout en bout au 12c), 500 créations 101 ms, `Thread/changes` 5 ms, `Mailbox/changes` 7 ms, liste des 100 dossiers 7 ms, états 3 ms, 50 messages de la vue de compte 2 ms.
+
+## A8. Décisions à valider
+
+| N° | Décision |
+| :--- | :--- |
+| **A-1** | Un `email_id` **par inscription** : une remise Sieve dans plusieurs dossiers donnait le même à toutes ses copies, contraire à J1 et à l'index unique. **Effet visible en IMAP** : `EMAILID` diffère entre ces copies, comme déjà après `COPY` ; `THREADID` reste commun |
+| **A-2** | `mail_tombstone.visible_modseq` (§4.3) **non ajouté** : il n'aurait servi qu'à taire un Email créé puis détruit entre deux états, ce que RFC 8620 §5.2 n'exige pas |
+| **A-3** | `states` limité aux quatre types du 12a ; les autres viennent avec leurs objets |
+| **A-4** | Changement de rôle `trash` : `unread_threads` recalculé pour les fils partagés avec ce dossier, dans la même transaction |
+| **A-5** | Un abonnement est une propriété du dossier (`isSubscribed`) : il fait avancer son `modseq` |
+| **A-6** | Vue par date et table des fils gardées (A7), coût du déplacement accepté |
+
+## A9. Essais
+
+`tests/jmap_synchronisation.test.surql` (états, pages, `base`, corbeille, purge, gardes, isolement) et le modèle aléatoire `tests/it/jmap_sync.rs` (`LYXAL_JMAP_SEED`, `LYXAL_JMAP_STEPS`) : écritures tirées au hasard, clients à plusieurs tailles de page qui n'appliquent que les réponses, état final comparé à une lecture complète.
