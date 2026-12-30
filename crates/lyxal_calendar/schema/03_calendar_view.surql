@@ -96,5 +96,11 @@ DEFINE FIELD OVERWRITE hidden ON TABLE calendar_view
     DEFAULT false
     COMMENT "Agenda partagé que la personne a ôté de chez elle";
 
+DEFINE FIELD OVERWRITE reminders ON TABLE calendar_view
+    TYPE string
+    DEFAULT "none"
+    ASSERT $value IN ["none", "on"]
+    COMMENT "Rappels de cet agenda pour cette personne";
+
 DEFINE INDEX OVERWRITE calendar_view_key ON TABLE calendar_view FIELDS identity, tenant, key UNIQUE;
 DEFINE INDEX OVERWRITE calendar_view_collection ON TABLE calendar_view FIELDS collection, identity UNIQUE;

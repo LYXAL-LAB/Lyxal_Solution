@@ -47,9 +47,10 @@ DEFINE FUNCTION OVERWRITE fn::calendar_settings_effective($params: object) -> ob
         quota_bytes: $limit("quota_bytes", 1073741824),
         tombstone_retention_days: $base.tombstone_retention_days ?? 90,
         departed_retention_days: $base.departed_retention_days ?? 30,
-        freebusy_open: $own.freebusy_open ?? $base.freebusy_open ?? true
+        freebusy_open: $own.freebusy_open ?? $base.freebusy_open ?? true,
+        reminders_allowed: $own.reminders_allowed ?? $base.reminders_allowed ?? true
     };
-} COMMENT "Interne : limites effectives ({ tenant }) : celle de l'organisation, plafonnée par celle de l'installation (1 Mio par objet, 20 000 objets par agenda, 100 agendas et 1 Gio par personne sans réglage) ; conservation des suppressions (90 jours) et des agendas d'une personne partie (30 jours), de l'installation seulement ; freebusy_open : temps occupé visible des collègues (oui sans réglage)";
+} COMMENT "Interne : limites effectives ({ tenant }) : celle de l'organisation, plafonnée par celle de l'installation (1 Mio par objet, 20 000 objets par agenda, 100 agendas et 1 Gio par personne sans réglage) ; conservation des suppressions (90 jours) et des agendas d'une personne partie (30 jours), de l'installation seulement ; freebusy_open : temps occupé visible des collègues, reminders_allowed : rappels permis (oui sans réglage)";
 
 DEFINE FUNCTION OVERWRITE fn::calendar_person_check($v: any) -> object {
     RETURN fn::validation_fields_execute($v, {
@@ -102,7 +103,7 @@ DEFINE FUNCTION OVERWRITE fn::calendar_resolve($person: object, $key: any) -> op
 DEFINE FUNCTION OVERWRITE fn::calendar_project($view: object, $collection: object, $level: string) -> object {
     RETURN {
         collection: $collection.id, owner: $collection.owner, level: $level, calendar: $view.key, name: $view.name, description: $view.description, color: $view.color, sort_order: $view.sort_order,
-        transparent: $view.transparent, properties: $view.properties, components: $collection.components, timezone: $collection.timezone,
+        transparent: $view.transparent, reminders: $view.reminders = "on", properties: $view.properties, components: $collection.components, timezone: $collection.timezone,
         epoch: $collection.epoch, seq: $collection.seq, object_count: $collection.object_count, total_size: $collection.total_size,
         created_at: $collection.created_at, modified_at: time::max([$view.updated_at, $collection.updated_at])
     };

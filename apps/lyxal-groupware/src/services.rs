@@ -24,8 +24,8 @@ use crate::error::GroupwareError;
 use crate::login::{app_logins, mail_authenticator, AppLogins};
 use async_trait::async_trait;
 use lyxal_calendar::{
-    CalendarMaintenance, CalendarScheduleWorker, CalendarStore, InvitationMail,
-    MailOutcomeConsumer, ReceivedMailConsumer, ScheduleSignal,
+    CalendarMaintenance, CalendarReminderWorker, CalendarScheduleWorker, CalendarStore,
+    InvitationMail, MailOutcomeConsumer, ReceivedMailConsumer, ScheduleSignal,
 };
 use lyxal_contacts::{ContactsMaintenance, ContactsStore};
 use lyxal_host::database::Database;
@@ -570,6 +570,15 @@ pub fn register_services(
             Translator::new(I18nStore::new(database.clone())),
         ),
     )?))?;
+    // La même clé applicative que l'hôte des notifications, qui ouvre le titre et le lieu
+    match lyxal_host::services::application_crypto(&config.crypto, ENV_PREFIX)? {
+        Some(crypto) => runtime.register_worker(Arc::new(CalendarReminderWorker::new(
+            calendar_store.clone(),
+            bodies.clone(),
+            crypto,
+        )?))?,
+        None => tracing::info!("rappels des agendas éteints (crypto.application_key absente)"),
+    }
     let calendar_mail = calendar::MailFollowers {
         outcomes: MailOutcomeConsumer::new(calendar_store.clone(), signal.clone()),
         received: ReceivedMailConsumer::new(

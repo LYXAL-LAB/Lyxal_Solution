@@ -573,7 +573,7 @@ Référence du dépôt : enregistrer 68 ms, lire 19 ms, mois de 280 objets 0,27 
 | Import de 1 000 événements | ≤ 20 s |
 | Import de 10 000 fiches | ≤ 3 min, mémoire ≤ 100 Mio |
 | Enregistrement avec une alarme | + 3 ms au plus |
-| Rappel : de l'échéance à l'événement publié | ≤ 5 s p95, 1 000 à la même minute |
+| Rappel : de l'échéance à l'événement publié | ≤ 5 s p95, 1 000 à la même minute — **non prouvé**, à mesurer au 20j en version optimisée (§12.6) |
 | Conversion d'un événement ordinaire | ≤ 100 µs ; série de 500 exceptions ≤ 20 ms |
 | `ContactCard/get` de 500 fiches | ≤ 700 ms p95 |
 | `CalendarEvent/query` et `get` d'un mois (280 objets) | ≤ 400 ms p95 |
@@ -693,3 +693,219 @@ non remplacée), `_ATTENDEES` (trop d'invités pour y poser `SCHEDULE-AGENT`). `
 | Troisième import sur un nœud : `429` avec `Retry-After: 30` ; fichier à recevoir en 2 minutes (`408`) | la personne recommence ; une place n'est pas tenue par un client lent |
 | Un seul worker `lyxal_calendar:calendar.import` pour les deux modules | la limite de deux imports est celle du nœud |
 | Refus de l'hôte `GROUPWARE_API_FORBIDDEN`, `_NOT_FOUND`, `_MEDIA_TYPE`, `_TIMEOUT` ; les autres sont ceux de DAV (`GROUPWARE_DAV_*`), au contrat `{ ok, data, error }` | même connexion et mêmes limites que DAV |
+
+## 12. Sous-lot 20c : contrats à la réalisation
+
+Précise les §3.4, §3.7, §3.8 et §5.3. Les points qui s'en écartent ou les complètent sont rassemblés au §12.6.
+
+### 12.1 Déroulement
+
+```text
+écriture d'un objet (CalDAV, import, invitation) : « il a une alarme » ─► calendar_alarm à examiner tout de suite
+worker lyxal_calendar:calendar.reminders (un par nœud) : fn::calendar_alarm_claim
+   ├─ personne n'a allumé les rappels de l'agenda ─► la ligne s'endort, aucun texte n'est ouvert
+   └─ sinon ─► texte déchiffré, alarmes choisies hors boucle, titre et lieu scellés par personne
+        ─► fn::calendar_alarm_commit : droits relus, calendar.alarm.due publié, prochain examen noté
+lyxal_event ─► lyxal_notification (lyxal-server) ─► parcours calendar_reminder
+```
+
+* **L'écriture ne calcule rien** : elle ne note que la présence d'une alarme. Le worker calcule, avec le fuseau de
+  l'agenda, que l'écriture ne lit pas (un événement d'une journée sonnerait une à deux heures trop tard en UTC).
+* **`since`** : ce qui sonnait avant est traité. Un examen prend les alarmes de `[since, maintenant + 30 s[`, au
+  plus 24 h en arrière ; la conclusion avance `since` jusqu'au prochain examen, car rien ne sonne d'ici là. Une
+  écriture le ramène à l'instant présent s'il est plus loin : une alarme due n'est ni perdue ni répétée.
+* **`due_at`** : prochain examen, et fin du bail pendant un examen. Il est fixé jusqu'à 29 s avant l'alarme, au
+  hasard, pour étaler les envois d'une heure pile.
+* **`generation`** : change à chaque réservation et à chaque écriture de l'objet ; une conclusion périmée est
+  refusée (`CALENDAR_ALARM_STALE`) sans rien publier.
+
+### 12.2 Tables et champs
+
+| Table ou champ | Contenu |
+| :--- | :--- |
+| `calendar_alarm` (même clé que l'objet) | `tenant`, `collection`, `object`, `since`, `due_at` (an 9999 : endormie), `generation`, `attempts` ; index `due_at` et `collection` ; aucune lecture ni écriture hors du worker |
+| `calendar_reminder_count` (`[personne, "AAAA-MM-JJ", heure]`, UTC) | `identity`, `sent`, `created_at` : bornes de 60 par heure et 300 par jour |
+| `calendar_object.alarm` | l'objet a une alarme ; l'événement de garde de la table tient `calendar_alarm` à jour (écriture, déplacement, suppression) |
+| `calendar_view.reminders` (`none`, `on`) | choix de la personne, `none` par défaut |
+| `calendar_settings.reminders_allowed` | rappels permis dans l'organisation, oui sans réglage |
+
+### 12.3 Fonctions (`functions/calendar_reminder.surql`)
+
+| Fonction | Paramètres → données | Droit |
+| :--- | :--- | :--- |
+| `fn::calendar_reminders_set` | `{ calendar, enabled }` → `{ calendar, enabled }` ; allumer réveille les lignes endormies de l'agenda, sans rien rattraper | lire les titres de l'agenda |
+| `fn::calendar_alarm_claim` | `{ limit (1 à 100), lease_seconds (10 à 600) }` → `{ items: [{ object, calendar, tenant, generation, since, content, sealed_key, timezone, addresses, people: [{ identity, level }] }], waiting, next_at }` ; `waiting` : lignes vues, endormies comprises | `calendar.worker` |
+| `fn::calendar_alarm_commit` | `{ object, generation, until, next_at, fired: [{ event_id, identity, private, alarm_id, occurrence, trigger_at, starts_at, all_day, timezone, expires_at, secret }] (0 à 100) }` → `{ published, limited, dropped }` ; sans `until`, la ligne n'avance pas (plus de 100 rappels : plusieurs appels) ; sans `next_at`, elle disparaît | `calendar.worker` |
+| `fn::calendar_alarm_fail` | `{ object, generation }` → `{ attempts, next_try }` ; 10 s, 20 s… une heure au plus ; le motif est au journal | `calendar.worker` |
+| internes | `fn::calendar_alarm_follow` (garde de l'objet), `fn::calendar_alarm_wake` (garde de la vue et de l'agenda : rappels allumés, fuseau changé), `fn::calendar_alarm_people` (qui reçoit, appelée à la réservation et à la conclusion), `fn::calendar_alarm_item`, `fn::calendar_alarm_fired_check`, `fn::calendar_alarm_publish`, `fn::calendar_reminder_take` (bornes par personne) | — |
+
+`fn::calendar_object_put`, `fn::calendar_import_item_check` et `fn::calendar_write_check` reçoivent `alarm` (faux par
+défaut) à la place d'`alarm_at`. `fn::calendar_settings_set` règle `reminders_allowed`. `fn::calendar_collection_get`
+rend `reminders`. `fn::calendar_purge` gagne l'étape `reminders` : comptes de plus de deux jours.
+
+`lyxal_notification` : `fn::notification_member_contact` (`{ tenant, identity }` → `{ contact: { subscriber_id,
+identity, email, locale, timezone } }`, `contact` absent pour qui n'est pas membre actif ; droit `notification.worker`), parcours et gabarits `calendar_reminder`, abonnement
+`notification_calendar_alarm`, handler `notification.calendar_reminders`.
+
+### 12.4 Codes et bornes
+
+`CALENDAR_REMINDERS_DISABLED` (l'organisation ne permet pas les rappels), `CALENDAR_ALARM_STALE`.
+
+| Borne | Valeur |
+| :--- | :--- |
+| Rappels par personne | 60 par heure, 300 par jour (UTC) ; au-delà, écartés et comptés |
+| Par examen d'un objet | un rappel par occurrence, 5 occurrences au plus, une fenêtre de 30 s au moins |
+| Répétitions d'une alarme | 5 après la première |
+| Alarmes d'une même occurrence | 5 minutes d'écart au moins ; plus proche de la précédente, une alarme est sautée |
+| `VALARM` hostiles | 3 000 déclenchements par calcul et le budget de `lyxal_dav` ; calcul incomplet : nouvel examen un jour plus tard au plus |
+| Titre et lieu | 200 caractères chacun |
+| Retard | 24 h |
+
+### 12.5 Possibilités SurrealDB évaluées pour le 20c
+
+| Possibilité | Décision |
+| :--- | :--- |
+| Index | **utilisé** : simple sur `due_at` (seules les lignes échues sont lues ; les endormies sont en l'an 9999), et sur `collection` |
+| `DEFINE EVENT` | **utilisé** : la garde de l'objet tient `calendar_alarm`, quel que soit le chemin de l'écriture ; aucune session de personne n'y touche |
+| Transactions | **utilisées** : publication et avance de la ligne ensemble ; deux nœuds qui réservent la même ligne se heurtent, l'un est rejoué |
+| Références | **utilisées** : la ligne part avec l'objet, l'agenda et l'organisation ; les comptes avec la personne |
+| Identifiants composés | **utilisés** : comptes par heure, lus par plage pour le jour |
+| Permissions | **utilisées** : tables du worker seulement |
+| `LIVE SELECT` | non retenue : elle dit qu'une ligne change, pas qu'une heure arrive |
+| `COMPUTED`, vues | non retenus : la prochaine alarme demande le texte déchiffré |
+| `CHANGEFEED`, séquences, relations, plein texte, vecteurs, `FLEXIBLE`, `DEFINE ACCESS` | sans objet ici |
+
+### 12.6 Décisions hors plan — validées par le CTO le 2026-12-30 (délégation)
+
+| Décision | Raison |
+| :--- | :--- |
+| `alarm` (oui ou non) à la place d'`alarm_at` ; le worker calcule la première échéance | §12.1 ; et l'enregistrement ne paie aucun calcul |
+| `due_at` sert aussi de fin de bail, `since` s'ajoute, `locked_until` disparaît | un seul index ; une modification ne perd ni ne répète une alarme en cours |
+| Réveil du worker : à la prochaine échéance, 5 s au plus tard (§5.3 : 30 s) | une alarme ajoutée pour dans dix secondes n'attend pas ; une lecture d'index par nœud |
+| Ligne endormie quand personne n'a allumé les rappels de l'agenda | éteints par défaut : sinon chaque alarme de l'organisation ferait déchiffrer un texte pour rien |
+| Rappels allumés mais personne ne peut les recevoir (partage retiré, membre parti, organisation qui les interdit) : nouvel examen une heure plus tard, sans ouvrir le texte | le droit peut revenir ; un rappel de cette heure-là peut alors manquer |
+| **Le titre et le lieu ne paraissent que dans l'e-mail.** Le fil et le push disent « Rappel de votre agenda », avec la date et l'heure | `lyxal_notification` refuse tout secret dans ces deux canaux (décisions F3 et G4) : le fil range son texte en clair, et FCM le transmet lisible à Google. D10 dit « scellés dans l'événement » mais pas ce que ces canaux montrent. Montrer le titre demande une décision, puis un changement de `lyxal_notification` |
+| E-mail éteint par défaut dans le parcours, allumé par la personne dans ses préférences ; ordre fil, e-mail, push | « e-mail au choix » ; une étape attend la précédente, et le push peut attendre son service |
+| Adresse et langue lues dans `lyxal_auth` par `lyxal_notification`, absentes de l'événement | aucune donnée personnelle dans l'événement |
+| Lecteur d'un agenda partagé : aucun rappel pour un événement privé | il le voit « Occupé », sans alarme |
+| Alarmes ignorées : `ACTION` inconnue ou absente de la norme (`NONE`), `PROXIMITY` | RFC 5545 §3.8.6.1 ; une alarme de lieu porte une date factice (RFC 9074 §8) |
+| `ACKNOWLEDGED` : une alarme est acquittée si cette date n'est pas antérieure au déclenchement | RFC 9074 §6 : la série continue de sonner aux dates suivantes |
+| « Répéter plus tard » : rien à faire de plus, une alarme de sommeil est une alarme à date fixe | RFC 9074 §7 ; aucun bouton n'est ajouté, le plan n'en demande pas |
+| Événement terminé : écarté seulement si l'alarme devait sonner avant sa fin ; tâche : écartée si elle est faite ou annulée | une alarme voulue à l'échéance d'une tâche, ou après un événement, doit sonner |
+| « Un seul rappel par événement » après un arrêt : un par occurrence, le plus récent | deux dates d'une série sont deux rendez-vous |
+| Un rappel expire à la fin de l'événement, une heure après l'alarme au plus tôt et 24 h au plus tard | retenu par des heures calmes, il ne part pas après coup |
+| Heure lue dans le fuseau de la personne, sinon dans celui de l'événement ; une journée entière garde sa date | aucune règle au plan |
+| Mille rappels à la même minute : 24 s mesurées en version d'essai, sur une machine partagée ; environ 3,5 s calculées d'après les durées de la base optimisée (10 ms par conclusion, 25 ms par lot de 40) | objectif de 5 s (§9.3) **non prouvé** : la mesure en version optimisée est reportée au lot 20j |
+| Invitation refusée : jugée sur les adresses du propriétaire de l'agenda, pour tous ses lecteurs | la réunion n'a plus lieu dans cet agenda |
+
+## 13. Sous-lot 20a : contrats à la réalisation
+
+Précise les §3.2, §3.3, §3.7, §3.8 et §5.1. Les points qui s'en écartent ou les complètent sont au §13.7.
+
+### 13.1 Déroulement
+
+```text
+POST /api/v1/calendars/<agenda>/feeds   Authorization: Bearer <jeton de session interactive>
+  lyxal_auth vérifie le jeton (signature, révocation, version des droits) ─► session de la personne : l'agenda est-il
+  à elle, ou partagé au niveau manage ? ─► 32 octets d'OsRng ─► fn::calendar_feed_create reçoit l'empreinte ─► { url }
+
+GET /feeds/<43 caractères>.ics
+  débit du réseau ─► forme de l'adresse ─► débit de l'adresse ─► fn::calendar_feed_open : droits relus
+   ├─ même ETag ─► 304, aucun texte lu
+   └─ sinon ─► fn::calendar_feed_window (objets de la fenêtre) ─► par pages : fn::calendar_feed_texts (droits relus),
+        déchiffrer, réduire, écrire ─► 200 une fois tout écrit, donc jamais un fichier tronqué
+```
+
+### 13.2 Table `calendar_feed`
+
+| Champ | Contenu |
+| :--- | :--- |
+| `tenant`, `collection`, `created_by` | références, effacement en cascade |
+| `label` | 1 à 64 caractères ; lu par qui partage l'agenda, jamais par l'administrateur |
+| `digest` | BLAKE3 du jeton, 64 chiffres hexadécimaux, unique ; illisible de toute session de personne |
+| `level` | `busy` ou `details` |
+| `expires_at` | facultatif |
+| `revoked_at` | posé une fois, jamais retiré |
+| `last_read_on` | jour UTC de la dernière lecture, écrit une fois par jour |
+| `created_at` | création |
+
+Tout est figé à la création, sauf `revoked_at` et `last_read_on`. Aucune session de personne ne crée ni n'efface une
+ligne. `calendar_settings.feed_level` : `none`, `busy` (sans réglage) ou `details` ; celui d'une organisation est
+plafonné par celui de l'installation, s'il y en a un.
+
+### 13.3 Fonctions (`functions/calendar_feed.surql`)
+
+| Fonction | Paramètres → données | Droit |
+| :--- | :--- | :--- |
+| `fn::calendar_feed_create` | `{ calendar, label, level, digest, expires_at?, person }` → `{ feed, label, level, expires_at }` | session système, au nom d'une personne propriétaire ou au niveau `manage` |
+| `fn::calendar_feed_list` | `{ calendar }` → `{ items: [{ feed, label, level, expires_at, last_read_on, created_at }] }` ; en cours seulement | propriétaire ou `manage` |
+| `fn::calendar_feed_revoke` | `{ feed }` → `{ revoked: true }` ; rejouable | propriétaire, `manage`, ou `calendar.manage` |
+| `fn::calendar_feed_audit` | `{ tenant, limit (50), after }` → `{ items: [{ feed, collection, owner, created_by, level, expires_at, last_read_on, created_at }], after }` | `calendar.manage` |
+| `fn::calendar_feed_open` | `{ digest }` → `{ feed, tenant, level, name, epoch, seq, day }` ; note le jour de lecture | session système |
+| `fn::calendar_feed_window` | `{ feed, limit (1 à 5 000) }` → `{ objects, addresses (du propriétaire), more }`, du plus tôt au plus tard | session système |
+| `fn::calendar_feed_texts` | `{ feed, objects (1 à 200), max_bytes }` → `{ items: [{ object, content, sealed_key }], taken }` | session système |
+| internes | `fn::calendar_feed_live` (l'adresse vaut-elle encore ?), `fn::calendar_feed_level_allows`, `fn::calendar_feed_cut` (garde de l'agenda) | — |
+
+`fn::calendar_feed_live` est le contrôle unique, refait à l'ouverture, à la fenêtre et à **chaque page** : ni révoquée
+ni échue ; agenda actif ; organisation active ; propriétaire et créateur membres actifs avec `calendar.access` ;
+créateur toujours propriétaire ou au niveau `manage` ; niveau encore permis. `fn::calendar_purge` gagne l'étape
+`feeds` : adresses coupées ou échues depuis 90 jours.
+
+### 13.4 Codes et routes
+
+`CALENDAR_FEED_NOT_FOUND` (404), `CALENDAR_FEED_LIMIT` (409), `CALENDAR_FEED_LEVEL_FORBIDDEN` (403).
+
+| Route | Réponses |
+| :--- | :--- |
+| `POST /api/v1/calendars/<agenda>/feeds`, `{ label, level, expires_at? }` | `201 { ok, data: { feed, url, label, level, expires_at }, error }` ; `401` avec `WWW-Authenticate: Bearer`, y compris pour un mot de passe d'application ; `403`, `404`, `409`, `415`, `429` |
+| `GET`, `HEAD /feeds/<jeton>.ics` | `200`, `304`, `404` (une seule réponse), `429`, `503` ; autre méthode : `405` |
+
+Sur l'hôte, `Bearer` ne sert qu'à cette création. `lyxal_auth` gagne `SessionVerifier` (extrait d'`AccessService`,
+qui s'en sert) ; seule une session `interactive` d'une personne dans une organisation est admise.
+
+### 13.5 Bornes
+
+| Borne | Valeur |
+| :--- | :--- |
+| Adresses en cours par agenda | 10 |
+| Fenêtre | 90 jours passés, 400 à venir, depuis minuit UTC |
+| Objets, texte rendu | 5 000 et 10 Mio ; au-delà, ce qui commence le plus tard manque, et c'est compté |
+| Page de textes | 200 objets et 2 Mio |
+| Par adresse et par nœud | 600 demandes et 30 lectures entières par heure, 2 à la fois |
+| Par réseau et par nœud (adresse, `/26`, `/21` ; IPv6 `/64`, `/48`, `/32`) | 300, 900 et 2 700 échecs par heure |
+| Corps de la création | 4 Kio |
+
+**Mémoire** : réservée avant d'être prise, sur le budget du nœud : le texte rendu à sa capacité réelle, la page
+chiffrée et déchiffrée, et 20 fois le plus grand texte de la page pour les arbres du seul objet en cours (celui lu,
+celui réduit, celui relu à la réunion). Un objet est lu, réduit, écrit et oublié avant le suivant ; rien d'autre
+n'est gardé que le nom des fuseaux, compté aussi.
+
+### 13.6 Possibilités SurrealDB évaluées pour le 20a
+
+| Possibilité | Décision |
+| :--- | :--- |
+| Index unique | **utilisé** : `digest` ; une lecture trouve l'adresse sans parcours |
+| Index composé | **utilisé** : `calendar_object_ends` (agenda, fin) pour la fenêtre ; `collection` et `tenant` pour les adresses |
+| `DEFINE EVENT` | **utilisé** : événements ; coupure au transfert et à la suppression, d'où que vienne l'écriture |
+| Permissions par champ | **utilisées** : `digest` illisible, `label` caché à l'administrateur, `last_read_on` écrit par l'hôte seul |
+| Références | **utilisées** : l'adresse part avec l'agenda, la personne et l'organisation |
+| `COMPUTED` | non retenu pour « encore valable ? » : la réponse dépend de rôles et de réglages d'autres modules, relus par fonction |
+| Relations `TYPE RELATION` | non retenue : une adresse n'a personne à l'autre bout (§7) |
+| `DEFINE ACCESS` | non retenue : une session par lecture anonyme donnerait une identité inutile (§7) |
+| `CHANGEFEED`, `LIVE SELECT` | non retenus : `epoch` et `seq` de l'agenda disent déjà s'il a changé |
+| Séquences, vues, plein texte, vecteurs, `FLEXIBLE` | sans objet ici |
+
+### 13.7 Décisions hors plan — validées par le CTO le 2026-12-30 (délégation)
+
+| Décision | Raison |
+| :--- | :--- |
+| Le créateur aussi doit garder ses droits : une adresse créée au niveau `manage` cesse quand ce partage est retiré | sinon elle survivrait au partage |
+| Un droit rendu (adhésion, partage, niveau de l'organisation) rend l'adresse ; révocation, transfert et suppression de l'agenda sont définitifs | rien n'est écrit quand un droit change ailleurs ; une lecture le constate |
+| Nom de l'agenda rendu au niveau `details` seulement, « Occupé » sinon | un nom d'agenda peut en dire long |
+| Niveau `busy`, série : si elle occupe, ses exceptions annulées ou libres restent, marquées comme telles ; sinon seules les exceptions qui occupent restent | sans elles, la date annulée réapparaîtrait à son heure d'origine |
+| Niveau `busy` : une invitation refusée par le propriétaire n'occupe pas | même règle que ses disponibilités (`lyxal_dav`) |
+| Réponse écrite entière en mémoire avant le premier octet | une panne rend `503` : un fichier coupé effacerait des événements chez l'abonné |
+| Adresse d'un nœud à l'autre : débits comptés par nœud, en mémoire | §5.1 ; aucune écriture en base par lecture |
+| `HEAD` sans `Content-Length` | la longueur demanderait d'écrire tout le fichier |
+| Dix adresses : simple compte ; deux créations simultanées peuvent dépasser d'une | aucun effet sur la sécurité |
+| Aucune route HTTP pour lister et révoquer : fonctions SurrealQL sous la session de la personne | le plan n'en prévoit pas ; l'interface les appelle comme les autres fonctions |

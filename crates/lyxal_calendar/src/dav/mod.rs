@@ -593,6 +593,7 @@ impl CalendarDav {
                 starts_at: kept.starts_at,
                 ends_at: kept.ends_at,
                 recurring: kept.recurring,
+                alarm: kept.alarm,
                 content: sealed.content.into(),
                 sealed_key: sealed.sealed_key,
                 expected,

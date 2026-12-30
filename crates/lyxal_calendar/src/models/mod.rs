@@ -7,6 +7,7 @@ mod access;
 mod collection;
 mod import;
 mod object;
+mod reminder;
 mod schedule;
 mod settings;
 mod types;
@@ -35,6 +36,11 @@ pub use object::{
 pub(crate) use object::{
     FoundObject, FoundObjects, ObjectDeleteParams, ObjectPutParams, SettledProposals,
 };
+pub(crate) use reminder::{
+    AlarmClaimParams, AlarmCommitParams, AlarmCommitted, AlarmFailParams, AlarmFailed,
+    ClaimedAlarm, ClaimedAlarms, FiredAlarm, RemindedPerson,
+};
+pub use reminder::{RemindersSet, RemindersSetParams};
 pub(crate) use schedule::{
     BusyAvailability, BusyAvailabilityParams, BusyPeople, BusyPeopleParams, BusyTexts,
     BusyTextsParams, ClaimedMessage, Colleague, FailedMeeting, FailedMessage, InboxGetParams,

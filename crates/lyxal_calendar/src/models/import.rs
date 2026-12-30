@@ -111,6 +111,7 @@ pub(crate) struct ImportItem {
     pub(crate) starts_at: CalendarDatetime,
     pub(crate) ends_at: CalendarDatetime,
     pub(crate) recurring: bool,
+    pub(crate) alarm: bool,
     pub(crate) meeting: bool,
     pub(crate) size: i64,
     pub(crate) content: CalendarBytes,

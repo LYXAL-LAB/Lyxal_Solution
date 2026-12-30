@@ -9,6 +9,9 @@
 //! action ; l'arrêt de `lyxal-groupware` laisse `lyxal-server` sain ; son redémarrage ne rejoue
 //! aucune installation.
 
+use crate::dav::EVENT;
+use crate::imip::Site;
+use crate::mail_service::test_master_key;
 use crate::support::{greeting, smtp_listener};
 use axum::body::{to_bytes, Body};
 use axum::http::{Request, StatusCode};
@@ -49,6 +52,16 @@ const GROUPWARE_MODULES: [&str; 12] = [
 /// Configuration de `lyxal-server` (même forme que ses propres essais) sur la base
 /// `namespace` / `database` (lue par son service d'authentification).
 fn server_config(namespace: &str, database: &str, extra: &str) -> AppConfig {
+    server_config_with(namespace, database, extra, Default::default())
+}
+
+/// Avec ces variables d'environnement.
+fn server_config_with(
+    namespace: &str,
+    database: &str,
+    extra: &str,
+    variables: config::Map<String, String>,
+) -> AppConfig {
     let directory = tempfile::tempdir().expect("tempdir");
     fs::write(
         directory.path().join("default.toml"),
@@ -96,7 +109,7 @@ allowed_headers = []
         ),
     )
     .expect("configuration");
-    AppConfig::load_with_environment(directory.path(), Some(Default::default()))
+    AppConfig::load_with_environment(directory.path(), Some(variables))
         .expect("configuration de lyxal-server")
 }
 
@@ -365,6 +378,61 @@ async fn groupware_beside_lyxal_server_on_an_embedded_database() {
         ("lyxal_test", "two_hosts"),
     )
     .await;
+}
+
+/// Une alarme écrite par CalDAV dans `lyxal-groupware` sonne dans le fil que tient `lyxal-server` :
+/// même événement, même clé applicative, une seule fois, sans le titre.
+#[tokio::test(flavor = "multi_thread", worker_threads = 4)]
+async fn an_alarm_of_groupware_rings_in_the_feed_of_lyxal_server() {
+    let name = "two_hosts_alarm";
+    let database: Database = crate::support::database(name).await.into();
+    let site = Site::start_on(database.clone(), name, "").await;
+    // Clé applicative commune aux deux hôtes ; les clés se lisent aussi dans l'environnement
+    let variables = ["CRYPTO__APPLICATION_KEY", "SECRETS__MASTER_KEY"]
+        .map(|name| (format!("LYXAL__{name}"), test_master_key()));
+    for (name, key) in &variables {
+        std::env::set_var(name, key);
+    }
+    let keys = "[crypto]\napplication_key_id = \"app-1\"\n[secrets]\nmaster_key_id = \"vault-1\"\n";
+    let config = server_config_with("lyxal_test", name, keys, variables.into_iter().collect());
+    let server = lyxal_server::runtime::start(&config, &database)
+        .await
+        .expect("démarrage de lyxal-server");
+    let client = database.fixed();
+    let on = "UPDATE calendar_view SET reminders = 'on'; RETURN 0;";
+    client.query(on).await.unwrap().check().unwrap();
+
+    // Sonne dans quinze secondes : une alarme déjà passée à l'enregistrement ne sonne pas
+    let start = jiff::Timestamp::now() + jiff::SignedDuration::from_secs(615);
+    let start = start.strftime("DTSTART:%Y%m%dT%H%M%SZ").to_string();
+    let alarm = "SUMMARY:Coulage dalle\r\nBEGIN:VALARM\r\nACTION:DISPLAY\r\nDESCRIPTION:x\r\nTRIGGER:-PT10M\r\nEND:VALARM\r\nEND:VEVENT";
+    let text = EVENT
+        .replace("DTSTART:20270110T090000Z", &start)
+        .replace("END:VEVENT", alarm);
+    site.put("dalle", &text).await;
+
+    let feed = "RETURN (SELECT VALUE title FROM notification_inbox);";
+    let deadline = tokio::time::Instant::now() + Duration::from_secs(60);
+    let mut told = value(client, feed).await;
+    while told == serde_json::json!([]) {
+        if tokio::time::Instant::now() > deadline {
+            let left = "RETURN { alarm: (SELECT * FROM calendar_alarm), events: (SELECT status, payload FROM event_outbox WHERE event_type = 'calendar.alarm.due'), deliveries: (SELECT * FROM event_delivery), jobs: (SELECT type, status, last_error FROM notification_job) };";
+            panic!("aucun rappel : {}", value(client, left).await);
+        }
+        tokio::time::sleep(Duration::from_millis(200)).await;
+        told = value(client, feed).await;
+    }
+    // Le temps d'un second réveil : rien de plus
+    tokio::time::sleep(Duration::from_secs(6)).await;
+    assert_eq!(
+        value(client, feed).await,
+        serde_json::json!(["Rappel de votre agenda"])
+    );
+    let run = "RETURN count(SELECT id FROM notification_run WHERE workflow = notification_workflow:calendar_reminder);";
+    assert_eq!(value(client, run).await, serde_json::json!(1));
+
+    site.stop().await;
+    server.runtime.stop_all().await.expect("arrêt");
 }
 
 /// `lyxal_infra` installé d'abord par `lyxal-groupware` (fichiers SurrealQL seulement, porté

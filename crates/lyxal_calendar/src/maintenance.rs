@@ -25,6 +25,8 @@ pub struct MaintenanceReport {
     pub settings: u64,
     /// Imports : interrompus, ou suivis de plus de 30 jours effacés.
     pub imports: u64,
+    /// Comptes de rappels de plus de deux jours effacés.
+    pub reminders: u64,
     /// Textes rescellés.
     pub keys_resealed: u64,
     /// Clés « fichiers » retirées, libérées.
@@ -64,6 +66,7 @@ impl CalendarMaintenance {
             ("tombstones", &mut report.tombstones),
             ("messages", &mut report.messages),
             ("imports", &mut report.imports),
+            ("reminders", &mut report.reminders),
         ] {
             *count = self.purge(step, cancellation).await?;
         }

@@ -370,6 +370,7 @@ impl CalendarScheduleWorker {
             starts_at: read.starts_at,
             ends_at: read.ends_at,
             recurring: read.recurring,
+            alarm: read.alarm,
             content: sealed.content.into(),
             sealed_key: sealed.sealed_key,
         }))

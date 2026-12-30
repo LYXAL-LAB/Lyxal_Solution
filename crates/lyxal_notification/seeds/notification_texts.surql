@@ -300,3 +300,59 @@ IF !record::exists(i18n_translation:["notification.auth_security_alert.advice", 
 IF !record::exists(i18n_translation:["notification.auth_security_alert.advice", "en", "installation"]) THEN (
     CREATE i18n_translation:["notification.auth_security_alert.advice", "en", "installation"] CONTENT { key: i18n_key:⟨notification.auth_security_alert.advice⟩, locale: i18n_locale:⟨en⟩, text: "If you did not do this, change your password and tell your administrator.", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Si vous n'êtes pas à l'origine de cette action, changez votre mot de passe et prévenez votre administrateur."), created_at: time::now(), updated_at: time::now() }
 ) END;
+
+-- calendar_reminder
+IF !record::exists(i18n_key:⟨notification.calendar_reminder.title⟩) THEN (
+    CREATE i18n_key:⟨notification.calendar_reminder.title⟩ CONTENT { namespace: i18n_namespace:notification, name: "calendar_reminder.title", full_key: "notification.calendar_reminder.title", description: "Titre", params: [], created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["notification.calendar_reminder.title", "fr", "installation"]) THEN (
+    CREATE i18n_translation:["notification.calendar_reminder.title", "fr", "installation"] CONTENT { key: i18n_key:⟨notification.calendar_reminder.title⟩, locale: i18n_locale:⟨fr⟩, text: "Rappel de votre agenda", syntax: "plain", scope_key: "installation", is_source: true, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Rappel de votre agenda"), created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["notification.calendar_reminder.title", "en", "installation"]) THEN (
+    CREATE i18n_translation:["notification.calendar_reminder.title", "en", "installation"] CONTENT { key: i18n_key:⟨notification.calendar_reminder.title⟩, locale: i18n_locale:⟨en⟩, text: "Calendar reminder", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Rappel de votre agenda"), created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_key:⟨notification.calendar_reminder.when⟩) THEN (
+    CREATE i18n_key:⟨notification.calendar_reminder.when⟩ CONTENT { namespace: i18n_namespace:notification, name: "calendar_reminder.when", full_key: "notification.calendar_reminder.when", description: "Date d'une journée entière", params: [{ name: "date", type: "string" }], created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["notification.calendar_reminder.when", "fr", "installation"]) THEN (
+    CREATE i18n_translation:["notification.calendar_reminder.when", "fr", "installation"] CONTENT { key: i18n_key:⟨notification.calendar_reminder.when⟩, locale: i18n_locale:⟨fr⟩, text: "Votre agenda : {date}.", syntax: "icu_mf1", scope_key: "installation", is_source: true, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Votre agenda : {date}."), created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["notification.calendar_reminder.when", "en", "installation"]) THEN (
+    CREATE i18n_translation:["notification.calendar_reminder.when", "en", "installation"] CONTENT { key: i18n_key:⟨notification.calendar_reminder.when⟩, locale: i18n_locale:⟨en⟩, text: "Your calendar: {date}.", syntax: "icu_mf1", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Votre agenda : {date}."), created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_key:⟨notification.calendar_reminder.when_at⟩) THEN (
+    CREATE i18n_key:⟨notification.calendar_reminder.when_at⟩ CONTENT { namespace: i18n_namespace:notification, name: "calendar_reminder.when_at", full_key: "notification.calendar_reminder.when_at", description: "Date et heure de l'événement rappelé", params: [{ name: "date", type: "string" }, { name: "time", type: "string" }], created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["notification.calendar_reminder.when_at", "fr", "installation"]) THEN (
+    CREATE i18n_translation:["notification.calendar_reminder.when_at", "fr", "installation"] CONTENT { key: i18n_key:⟨notification.calendar_reminder.when_at⟩, locale: i18n_locale:⟨fr⟩, text: "Votre agenda : {date} à {time}.", syntax: "icu_mf1", scope_key: "installation", is_source: true, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Votre agenda : {date} à {time}."), created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["notification.calendar_reminder.when_at", "en", "installation"]) THEN (
+    CREATE i18n_translation:["notification.calendar_reminder.when_at", "en", "installation"] CONTENT { key: i18n_key:⟨notification.calendar_reminder.when_at⟩, locale: i18n_locale:⟨en⟩, text: "Your calendar: {date} at {time}.", syntax: "icu_mf1", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Votre agenda : {date} à {time}."), created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_key:⟨notification.calendar_reminder.due⟩) THEN (
+    CREATE i18n_key:⟨notification.calendar_reminder.due⟩ CONTENT { namespace: i18n_namespace:notification, name: "calendar_reminder.due", full_key: "notification.calendar_reminder.due", description: "Rappel sans date de début", params: [], created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["notification.calendar_reminder.due", "fr", "installation"]) THEN (
+    CREATE i18n_translation:["notification.calendar_reminder.due", "fr", "installation"] CONTENT { key: i18n_key:⟨notification.calendar_reminder.due⟩, locale: i18n_locale:⟨fr⟩, text: "Une échéance de votre agenda est arrivée.", syntax: "plain", scope_key: "installation", is_source: true, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Une échéance de votre agenda est arrivée."), created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["notification.calendar_reminder.due", "en", "installation"]) THEN (
+    CREATE i18n_translation:["notification.calendar_reminder.due", "en", "installation"] CONTENT { key: i18n_key:⟨notification.calendar_reminder.due⟩, locale: i18n_locale:⟨en⟩, text: "Something in your calendar is due.", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Une échéance de votre agenda est arrivée."), created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_key:⟨notification.calendar_reminder.subject⟩) THEN (
+    CREATE i18n_key:⟨notification.calendar_reminder.subject⟩ CONTENT { namespace: i18n_namespace:notification, name: "calendar_reminder.subject", full_key: "notification.calendar_reminder.subject", description: "Objet du courriel, avec le titre de l'événement", params: [{ name: "title", type: "string" }], created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["notification.calendar_reminder.subject", "fr", "installation"]) THEN (
+    CREATE i18n_translation:["notification.calendar_reminder.subject", "fr", "installation"] CONTENT { key: i18n_key:⟨notification.calendar_reminder.subject⟩, locale: i18n_locale:⟨fr⟩, text: "Rappel : {title}", syntax: "icu_mf1", scope_key: "installation", is_source: true, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Rappel : {title}"), created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["notification.calendar_reminder.subject", "en", "installation"]) THEN (
+    CREATE i18n_translation:["notification.calendar_reminder.subject", "en", "installation"] CONTENT { key: i18n_key:⟨notification.calendar_reminder.subject⟩, locale: i18n_locale:⟨en⟩, text: "Reminder: {title}", syntax: "icu_mf1", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Rappel : {title}"), created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_key:⟨notification.calendar_reminder.place⟩) THEN (
+    CREATE i18n_key:⟨notification.calendar_reminder.place⟩ CONTENT { namespace: i18n_namespace:notification, name: "calendar_reminder.place", full_key: "notification.calendar_reminder.place", description: "Lieu", params: [{ name: "place", type: "string" }], created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["notification.calendar_reminder.place", "fr", "installation"]) THEN (
+    CREATE i18n_translation:["notification.calendar_reminder.place", "fr", "installation"] CONTENT { key: i18n_key:⟨notification.calendar_reminder.place⟩, locale: i18n_locale:⟨fr⟩, text: "Lieu : {place}", syntax: "icu_mf1", scope_key: "installation", is_source: true, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Lieu : {place}"), created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["notification.calendar_reminder.place", "en", "installation"]) THEN (
+    CREATE i18n_translation:["notification.calendar_reminder.place", "en", "installation"] CONTENT { key: i18n_key:⟨notification.calendar_reminder.place⟩, locale: i18n_locale:⟨en⟩, text: "Place: {place}", syntax: "icu_mf1", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Lieu : {place}"), created_at: time::now(), updated_at: time::now() }
+) END;
