@@ -1200,6 +1200,8 @@ hors de la règle demande un `RDATE`, ce que `recur` vérifie dans son budget.
 | Plusieurs `RRULE`, `EXRULE` | la première règle dans `recurrenceRule`, les autres dans `iCalendar.properties` ; **dates figées** |
 | `RANGE=THISANDFUTURE` | exception rendue pour sa seule date, paramètre gardé ; **dates figées** |
 | Fuseau sans nom IANA ni équivalent trouvé | dates en `Etc/UTC`, `TZID` gardé dans `convertedProperties` ; **dates figées si l'événement se répète** |
+| Date ajoutée en UTC à une série sans fuseau ; date sans heure (`EXDATE`, `RECURRENCE-ID`) d'un jour à plusieurs occurrences ; règle ou date illisible | ligne gardée dans `iCalendar.properties` ; **dates figées** |
+| Date ajoutée dans un autre fuseau, ou durée en jours d'un fuseau inconnu, à cheval sur un changement d'heure | `duration` en heures écoulées (`PT25H`) |
 | `VTIMEZONE` | non converti ; gardé dans le texte |
 
 **Dates figées** : `fixed_dates()` le dit. Titre, lieu, participants et alarmes restent modifiables ; une écriture qui
@@ -1260,8 +1262,8 @@ Ceux du §14.8, sur les agendas : `tests/fixtures/ical`, corpus de fuzz existant
 
 ### 15.6 Livraison et décisions validées par le CTO le 2026-12-30 (délégation)
 
-Taille estimée : 3 200 lignes hors essais. **En deux étapes poussées et relisibles** : 20f-1, lecture (texte → JSON) ;
-20f-2, écriture (éditions, création, exceptions). `README.md`, `ROADMAP.md` et `SOURCES.md` de `lyxal_dav` suivent.
+Taille estimée : 3 200 lignes hors essais. **En deux étapes poussées et relisibles** : 20f-1, lecture (texte → JSON),
+écrite ; 20f-2, écriture (éditions, création, exceptions). `README.md`, `ROADMAP.md` et `SOURCES.md` de `lyxal_dav` suivent.
 
 | Décision | Raison |
 | :--- | :--- |

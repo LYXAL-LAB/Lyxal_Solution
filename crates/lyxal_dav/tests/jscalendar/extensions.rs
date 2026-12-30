@@ -1,0 +1,96 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+
+//! `JSPROP` : propriétés JSCalendar sans ligne iCalendar.
+
+use super::*;
+
+const START: &str = "DTSTART:20260101T100000Z\nSUMMARY:x\n";
+
+/// Objet, et vrai si une ligne a été écartée.
+fn extended(lines: &str) -> (Object, bool) {
+    let (view, kinds) = read(&event(&format!("{START}{lines}"))).unwrap();
+    let broken = kinds.contains(&DiagnosticKind::InvalidExtensions);
+    (view.objects()[0].object().clone(), broken)
+}
+
+#[test]
+fn properties_go_to_their_place() {
+    let (one, broken) = extended(
+        "JSPROP;JSPTR=\"example.com:a\":{\"b\":[1\\,2]}\n\
+         ATTACH;JSID=k:https://a\nJSPROP;JSPTR=\"links/k/example.com:c\":\"d\"\n\
+         ATTENDEE;JSID=p:mailto:a@example.org\nJSPROP;JSPTR=\"participants/p/example.com:e\":true\n\
+         BEGIN:VLOCATION\nJSID:l\nJSPROP;JSPTR=\"example.com:f\":1\nEND:VLOCATION\n\
+         BEGIN:VALARM\nJSID:v\nTRIGGER:PT0S\nJSPROP;JSPTR=\"example.com:g\":2\nEND:VALARM",
+    );
+    assert!(!broken);
+    assert_eq!(one["example.com:a"], json!({"b": [1, 2]}));
+    assert_eq!(one["links"]["k"]["example.com:c"], "d");
+    assert_eq!(one["participants"]["p"]["example.com:e"], true);
+    assert_eq!(one["locations"]["l"]["example.com:f"], 1);
+    assert_eq!(one["alerts"]["v"]["example.com:g"], 2);
+}
+
+/// Ce que d'autres lignes disent, et ce que lisent les invitations, ne vient jamais d'ici.
+#[test]
+fn reserved_properties_are_refused() {
+    for pointer in [
+        "@type",
+        "version",
+        "uid",
+        "method",
+        "prodId",
+        "sentBy",
+        "organizerCalendarAddress",
+        "recurrenceRule",
+        "recurrenceOverrides",
+        "recurrenceId",
+        "start",
+        "timeZone",
+        "duration",
+        "endTimeZone",
+        "showWithoutTime",
+        "freeBusyStatus",
+        "privacy",
+        "status",
+        "sequence",
+        "iCalendar",
+        "iCalendar/properties",
+        "participants",
+        "participants/x",
+        "participants/p/calendarAddress",
+        "participants/p/participationStatus",
+        "links/k/iCalendar",
+        "excluded",
+    ] {
+        let lines = "ATTENDEE;JSID=p:mailto:a@example.org\nATTACH;JSID=k:https://a\n";
+        let (plain, _) = extended(lines);
+        let (one, broken) = extended(&format!("{lines}JSPROP;JSPTR=\"{pointer}\":\"x\""));
+        assert!(broken, "{pointer}");
+        assert_eq!(one, plain, "{pointer}");
+    }
+}
+
+#[test]
+fn broken_lines_are_ignored() {
+    let deep = format!("{}1{}", "[".repeat(40), "]".repeat(40));
+    for line in [
+        "JSPROP:1",
+        "JSPROP;JSPTR=a:pas du json",
+        "JSPROP;JSPTR=a:null",
+        "JSPROP;JSPTR=\"/a\":1",
+        "JSPROP;JSPTR=\"a/b\":1",
+        "JSPROP;JSPTR=description:1",
+        "JSPROP;JSPTR=a:1\nJSPROP;JSPTR=a:2",
+        &format!("JSPROP;JSPTR=a:{deep}"),
+    ] {
+        let (one, broken) = extended(line);
+        assert!(broken, "{line}");
+        assert!(
+            line.contains('\n') || one.get("a").is_none() && one.get("description").is_none(),
+            "{line}"
+        );
+    }
+    // Une propriété déjà dite l'emporte, sans anomalie.
+    let (one, broken) = extended("JSPROP;JSPTR=title:\"y\"");
+    assert!(one["title"] == "x" && !broken);
+}

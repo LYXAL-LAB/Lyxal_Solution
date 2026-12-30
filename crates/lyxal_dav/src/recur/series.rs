@@ -29,7 +29,7 @@ pub(super) fn whole(at: i64) -> Edge {
 
 /// Comparaison d'une occurrence avec une fenêtre (RFC 4791 §9.9).
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub(super) enum Shape {
+pub(crate) enum Shape {
     /// Événement ou note.
     Span,
     /// Tâche avec un début et une échéance.
@@ -59,7 +59,7 @@ impl Shape {
 
 /// Événement, tâche ou note placé dans le temps.
 #[derive(Debug, Clone)]
-pub(super) struct Event {
+pub(crate) struct Event {
     pub id: ComponentId,
     pub start: Moment,
     pub length: Length,
@@ -79,7 +79,7 @@ pub(super) enum Key {
 
 /// Exception.
 #[derive(Debug, Clone)]
-pub(super) struct Override<'c> {
+pub(crate) struct Override<'c> {
     pub origin: Moment,
     pub entry: &'c Entry,
     pub event: Event,
@@ -89,14 +89,14 @@ pub(super) struct Override<'c> {
 
 /// Date ajoutée, et sa durée propre.
 #[derive(Debug, Clone)]
-pub(super) struct Added {
+pub(crate) struct Added {
     pub start: Moment,
     pub period: Option<(Length, Zone)>,
 }
 
 /// Maître d'une série.
 #[derive(Debug, Clone)]
-pub(super) struct Master<'c> {
+pub(crate) struct Master<'c> {
     pub event: Event,
     pub entry: Option<&'c Entry>,
     pub rules: Vec<Rule>,
@@ -114,11 +114,11 @@ pub(super) struct Master<'c> {
 
 /// Composants d'un même `UID`.
 #[derive(Debug, Clone, Default)]
-pub(super) struct Series<'c> {
+pub(crate) struct Series<'c> {
     pub masters: Vec<Master<'c>>,
     pub overrides: Vec<Override<'c>>,
     /// Composants sans date lisible.
-    pub undated: Vec<&'c Component>,
+    pub undated: Vec<(ComponentId, &'c Component)>,
 }
 
 /// Séries d'un agenda, dans l'ordre du texte. Les exceptions sont lues avant toute règle.
@@ -130,7 +130,7 @@ pub(super) fn read<'c>(context: &mut Context<'c, '_>) -> Vec<Series<'c>> {
 }
 
 /// Séries de ces composants.
-pub(super) fn read_among<'c>(
+pub(crate) fn read_among<'c>(
     context: &mut Context<'c, '_>,
     components: impl Iterator<Item = (ComponentId, &'c Component, ResourceKind)>,
 ) -> Vec<Series<'c>> {
@@ -152,7 +152,7 @@ pub(super) fn read_among<'c>(
         } else {
             match read_master(context, id, component, kind) {
                 Some(master) => group.masters.push(master),
-                None => group.undated.push(component),
+                None => group.undated.push((id, component)),
             }
         }
     }
@@ -162,7 +162,7 @@ pub(super) fn read_among<'c>(
         };
         match read_override(context, id, component, kind, group.masters.first()) {
             Some(exception) => group.overrides.push(exception),
-            None => group.undated.push(component),
+            None => group.undated.push((id, component)),
         }
     }
     for group in &mut series {
@@ -300,7 +300,7 @@ fn read_rule<'c>(context: &mut Context<'c, '_>, master: &mut Master<'c>, entry: 
     }
 }
 
-fn read_added<'c>(
+pub(crate) fn read_added<'c>(
     context: &mut Context<'c, '_>,
     start: &Moment,
     entry: &'c Entry,
@@ -357,13 +357,13 @@ pub(super) fn key(context: &Context<'_, '_>, start: &Moment, moment: &Moment) ->
 }
 
 /// Date d'origine d'une exception, dans la forme et le fuseau de la série.
-pub(super) fn in_series(context: &Context<'_, '_>, start: &Moment, origin: &Moment) -> Moment {
+pub(crate) fn in_series(context: &Context<'_, '_>, start: &Moment, origin: &Moment) -> Moment {
     let day = origin.local.div_euclid(DAY) * DAY;
     if start.date_only {
         context.place(day, &Zone::Floating, true)
     } else if origin.date_only {
         context.place(day + start.local.rem_euclid(DAY), &start.zone, false)
-    } else if start.is_floating() || origin.zone == start.zone {
+    } else if start.is_floating() || origin.is_floating() || origin.zone == start.zone {
         context.place(origin.local, &start.zone, false)
     } else {
         context.place_instant(origin.at, &start.zone)
@@ -372,7 +372,7 @@ pub(super) fn in_series(context: &Context<'_, '_>, start: &Moment, origin: &Mome
 
 /// Lit le début, la durée et la fin. `origin` est la date d'origine d'une exception, qui
 /// remplace un début absent.
-fn read_event<'c>(
+pub(crate) fn read_event<'c>(
     context: &mut Context<'c, '_>,
     id: ComponentId,
     component: &'c Component,

@@ -28,7 +28,7 @@ pub struct ZonedMoment {
 
 /// Même chose, en secondes.
 #[derive(Debug, Clone)]
-pub(super) struct Moment {
+pub(crate) struct Moment {
     /// Heure locale écrite : c'est elle que prolonge une règle.
     pub local: i64,
     /// Heure locale à laquelle la date a lieu : une autre si `local` est sautée par un changement
@@ -40,13 +40,13 @@ pub(super) struct Moment {
 }
 
 impl Moment {
-    pub(super) fn is_floating(&self) -> bool {
+    pub(crate) fn is_floating(&self) -> bool {
         self.zone == Zone::Floating
     }
 
     /// Date d'origine d'une occurrence. Sans fuseau, l'heure écrite : l'identité ne dépend pas de
     /// qui la lit.
-    pub(super) fn identity(&self) -> ZonedMoment {
+    pub(crate) fn identity(&self) -> ZonedMoment {
         let mut shown = self.shown();
         if self.is_floating() {
             shown.local = civil::date_time(self.local);
@@ -54,7 +54,7 @@ impl Moment {
         shown
     }
 
-    pub(super) fn shown(&self) -> ZonedMoment {
+    pub(crate) fn shown(&self) -> ZonedMoment {
         ZonedMoment {
             local: civil::date_time(self.clock),
             date_only: self.date_only,
@@ -132,7 +132,7 @@ pub(crate) fn covered(
 
 /// Durée d'une occurrence, en secondes.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub(super) enum Length {
+pub(crate) enum Length {
     /// Temps écoulé : celui qui sépare `DTSTART` de `DTEND` (RFC 5545 §3.8.5.3).
     Exact(i64),
     /// `DURATION` : jours d'horloge, puis temps écoulé.
@@ -140,10 +140,10 @@ pub(super) enum Length {
 }
 
 impl Length {
-    pub(super) const ZERO: Self = Self::Exact(0);
+    pub(crate) const ZERO: Self = Self::Exact(0);
 
     /// Durée signée.
-    pub(super) fn signed(value: &Duration) -> Self {
+    pub(crate) fn signed(value: &Duration) -> Self {
         let sign = if value.negative { -1 } else { 1 };
         let days = i64::from(value.weeks) * 7 + i64::from(value.days);
         let seconds = i64::from(value.hours) * civil::HOUR
@@ -155,14 +155,14 @@ impl Length {
         }
     }
 
-    pub(super) fn is_negative(self) -> bool {
+    pub(crate) fn is_negative(self) -> bool {
         match self {
             Self::Exact(seconds) => seconds < 0,
             Self::Nominal { days, seconds } => days < 0 || seconds < 0,
         }
     }
 
-    pub(super) fn is_positive(self) -> bool {
+    pub(crate) fn is_positive(self) -> bool {
         !self.is_negative()
             && self
                 != Self::Nominal {
@@ -173,7 +173,7 @@ impl Length {
     }
 
     /// Plus grand écart, en valeur absolue, entre un début et sa fin.
-    pub(super) fn reach(self) -> i64 {
+    pub(crate) fn reach(self) -> i64 {
         match self {
             Self::Exact(seconds) => seconds.saturating_abs(),
             Self::Nominal { days, seconds } => days
@@ -185,7 +185,7 @@ impl Length {
     }
 
     /// `count` fois cette durée.
-    pub(super) fn times(self, count: i64) -> Self {
+    pub(crate) fn times(self, count: i64) -> Self {
         match self {
             Self::Exact(seconds) => Self::Exact(seconds.saturating_mul(count)),
             Self::Nominal { days, seconds } => Self::Nominal {
@@ -197,7 +197,7 @@ impl Length {
 }
 
 /// Calculs d'une demande sur un agenda.
-pub(super) struct Context<'c, 'z> {
+pub(crate) struct Context<'c, 'z> {
     pub calendar: &'c Calendar,
     pub budget: &'z mut Budget,
     pub diagnostics: Vec<Diagnostic>,
@@ -214,7 +214,7 @@ pub(super) struct Context<'c, 'z> {
 }
 
 impl<'c, 'z> Context<'c, 'z> {
-    pub(super) fn new(
+    pub(crate) fn new(
         calendar: &'c Calendar,
         zones: &'z ZoneResolver<'c>,
         budget: &'z mut Budget,
@@ -234,7 +234,7 @@ impl<'c, 'z> Context<'c, 'z> {
 
     /// Calculs qui ne dépendent pas du fuseau de l'agenda : les dates sans fuseau sont lues en
     /// UTC.
-    pub(super) fn without_reader(mut self) -> Self {
+    pub(crate) fn without_reader(mut self) -> Self {
         self.reader = Zone::Utc;
         self.unknown_is_floating = true;
         self
@@ -242,7 +242,7 @@ impl<'c, 'z> Context<'c, 'z> {
 
     /// Écart possible, en secondes, entre une date lue sans son fuseau et sa vraie place : un jour
     /// dans chaque sens, si un nom inconnu a été lu comme une heure flottante.
-    pub(super) fn doubt(&self) -> i64 {
+    pub(crate) fn doubt(&self) -> i64 {
         if self.guessed {
             DAY
         } else {
@@ -250,7 +250,7 @@ impl<'c, 'z> Context<'c, 'z> {
         }
     }
 
-    pub(super) fn note(&mut self, kind: DiagnosticKind, entry: Option<&Entry>) {
+    pub(crate) fn note(&mut self, kind: DiagnosticKind, entry: Option<&Entry>) {
         let line = entry
             .and_then(Entry::line)
             .map_or(1, |line| self.calendar.source().number(line));
@@ -280,8 +280,16 @@ impl<'c, 'z> Context<'c, 'z> {
         zone
     }
 
+    /// Le `TZID` de cette propriété, déjà lue, ne nomme aucun fuseau connu.
+    pub(crate) fn is_unknown_zone(&self, entry: &Entry) -> bool {
+        entry
+            .param("TZID")
+            .and_then(|tzid| self.known.get(tzid))
+            .is_some_and(|found| found.origin == ZoneOrigin::Default)
+    }
+
     /// Signale un `VTIMEZONE` qui contredit la base IANA à cette date.
-    pub(super) fn check_zone(&mut self, entry: &'c Entry, moment: &Moment) {
+    pub(crate) fn check_zone(&mut self, entry: &'c Entry, moment: &Moment) {
         let Some(tzid) = entry.param("TZID") else {
             return;
         };
@@ -295,7 +303,7 @@ impl<'c, 'z> Context<'c, 'z> {
     }
 
     /// Fuseau dans lequel placer une date.
-    pub(super) fn effective<'x>(&'x self, zone: &'x Zone) -> &'x Zone {
+    pub(crate) fn effective<'x>(&'x self, zone: &'x Zone) -> &'x Zone {
         match zone {
             Zone::Floating => &self.reader,
             other => other,
@@ -303,7 +311,7 @@ impl<'c, 'z> Context<'c, 'z> {
     }
 
     /// Place une heure locale.
-    pub(super) fn place(&self, local: i64, zone: &Zone, date_only: bool) -> Moment {
+    pub(crate) fn place(&self, local: i64, zone: &Zone, date_only: bool) -> Moment {
         let effective = self.effective(zone);
         let at = effective.instant(local);
         Moment {
@@ -320,7 +328,7 @@ impl<'c, 'z> Context<'c, 'z> {
     }
 
     /// Place un instant dans un fuseau.
-    pub(super) fn place_instant(&self, at: i64, zone: &Zone) -> Moment {
+    pub(crate) fn place_instant(&self, at: i64, zone: &Zone) -> Moment {
         let local = self.effective(zone).local(at);
         Moment {
             local,
@@ -332,7 +340,7 @@ impl<'c, 'z> Context<'c, 'z> {
     }
 
     /// Lit une date ; `None` pour une valeur illisible, déjà signalée à la lecture du texte.
-    pub(super) fn moment(&mut self, entry: &'c Entry, value: &Value) -> Option<Moment> {
+    pub(crate) fn moment(&mut self, entry: &'c Entry, value: &Value) -> Option<Moment> {
         match value {
             Value::Date(date) => {
                 let midnight = date.to_datetime(jiff::civil::Time::midnight());
@@ -343,7 +351,7 @@ impl<'c, 'z> Context<'c, 'z> {
         }
     }
 
-    pub(super) fn date_time(&mut self, entry: &'c Entry, value: &crate::ical::DateTime) -> Moment {
+    pub(crate) fn date_time(&mut self, entry: &'c Entry, value: &crate::ical::DateTime) -> Moment {
         let zone = if value.utc {
             Zone::Utc
         } else {
@@ -353,7 +361,7 @@ impl<'c, 'z> Context<'c, 'z> {
     }
 
     /// Fin d'une durée commencée en `start`.
-    pub(super) fn after(&self, start: &Moment, length: Length, zone: &Zone) -> Moment {
+    pub(crate) fn after(&self, start: &Moment, length: Length, zone: &Zone) -> Moment {
         let (days, seconds) = match length {
             Length::Exact(seconds) => (0, seconds),
             Length::Nominal { days, seconds } => (days, seconds),

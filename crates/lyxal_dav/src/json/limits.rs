@@ -61,6 +61,8 @@ pub enum JsonLimit {
     Bytes,
     /// Chemins d'un patch.
     PatchPaths,
+    /// Travail permis à la requête ([`crate::Budget`]).
+    Work,
 }
 
 /// Contrôle un objet reçu, sans récursion : à faire avant toute fonction récursive.

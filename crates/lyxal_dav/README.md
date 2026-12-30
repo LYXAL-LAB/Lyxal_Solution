@@ -1,7 +1,8 @@
 # `lyxal_dav` — formats des agendas et des contacts, puis socle WebDAV
 
 **État : formats livrés (lot 14) — iCalendar, fuseaux, récurrences, vCard, XML borné — grammaire et
-moteur de WebDAV (lot 15) — cartes en JSContact (sous-lot 20e).** L'hôte `lyxal-groupware` les sert
+moteur de WebDAV (lot 15) — cartes en JSContact (sous-lot 20e) — événements lus en JSCalendar
+(sous-lot 20f-1).** L'hôte `lyxal-groupware` les sert
 ([README](../../apps/lyxal-groupware/README.md), §4 duodecies). À venir :
 [`ROADMAP.md`](ROADMAP.md).
 
@@ -22,6 +23,7 @@ servir sans dépendre des agendas, et de tout essayer sans base.
 | `itip` | Invitations (RFC 5546, RFC 6638), sans base ni réseau. `Scheduling::changes` compare deux versions d'un événement et rend les messages à envoyer, les dates touchées pour chaque invité (`Changes::rescheduled`) et le texte à ranger ; `Scheduling::receive` applique un message reçu, sans effet s'il est rejoué ou dépassé ; `Scheduling::proposal` compose une contre-proposition ou son refus (`COUNTER`, `DECLINECOUNTER`) ; `Scheduling::keep_answers` reprend dans un texte reçu les réponses rangées. L'appelant vérifie l'expéditeur |
 | `vcard` | `parse_vcards` (2.1, 3.0, 4.0 ; une carte ou plusieurs) et `parse_vcards_import` (jeu de caractères de chaque ligne) ; `CardFile` (fichier à importer, une carte à la fois) ; `Vcard::render` : la carte en 3.0 ou en 4.0 ; `Vcard::apply` ; `ContactProjection` : nom affiché, organisation, adresses, membres d'un groupe ; `write_vcard` pour les seules cartes créées par le serveur |
 | `jscontact` | JSContact 1.0 ↔ vCard (RFC 9553, 9554, 9555). `CardView::read` : l'objet complet d'une carte, 2.1, 3.0 ou 4.0 ; `public_object` : sans `vCardProps`, `vCardParams` ni `vCardName` ; `edits` : les seules lignes à changer pour que le texte dise l'objet modifié ; `apply_patch` : `PatchObject`, tout ou rien ; `write_card` : carte 4.0 neuve |
+| `jscalendar` | iCalendar → JSCalendar 2.0 (`draft-ietf-calext-jscalendarbis-25`, `draft-ietf-calext-jscalendar-icalendar-33`), lecture seule. `EventView::read` : un `Event` par `UID`, série et exceptions comprises (`recurrenceOverrides`), ou une exception reçue sans sa série ; `public_object` : sans `iCalendar`, à aucun niveau ; `fixed_dates` : pourquoi l'objet ne dit pas toutes les dates de la série |
 | `json` | Commun aux conversions JSON : `JsonLimits`, `ConvertError` (nom de propriété pour `invalidProperties`, jamais dans un `Debug`), `Blobs` (photos et clés rangées ailleurs ; `NoBlobs` les garde en `data:`) |
 | `xml` | `XmlReader` : éléments, attributs et texte d'un document, noms comparés par espace ; `read_value` garde un élément entier (`XmlValue`), `skip_element` le passe. `XmlWriter::document` et `XmlWriter::fragment`. `XmlLimits` : 1 Mio, 32 niveaux, 20 000 éléments, 64 attributs par élément et 50 000 en tout, 64 espaces de noms, 256 Kio de texte par élément |
 | `webdav` | `DavHeaders` (`Depth`, `Destination`, `If`, `If-Match`, `If-None-Match`, `If-Schedule-Tag-Match`, `Overwrite`, `Prefer`, `Schedule-Reply`) ; `ResourcePath` ; `parse_propfind`, `parse_proppatch`, `parse_mkcol`, `parse_mkcalendar`, `parse_report` ; `Multistatus`, réponse `207` écrite par morceaux ; `DavCondition`, corps d'un refus, conditions de CalDAV comprises. `DavLimits` : 256 propriétés, 5 000 adresses, 4 niveaux d'expansion |
@@ -105,6 +107,15 @@ let text = view.card().apply(view.edits(&wanted)?, &Limits::default())?.value;
 * `CardView::edits` porte sur `CardView::card()`, et non sur la carte donnée : une carte 2.1 y est déjà en 4.0.
 * Une ligne que JSContact ne sait pas dire est dans `vCardProps`, signalée (`UnconvertedProperty`). Un
   paramètre ou un groupe contraire à la norme n'est pas dit ; il se perd si sa ligne est réécrite.
+* **Un `EventObject` dit les mêmes occurrences que `recur`, ou `fixed_dates()` dit pourquoi non** : plusieurs
+  `RRULE`, `EXRULE`, règle ou date illisible, date qui ne désigne pas une seule occurrence (`ExtraRules`) ;
+  `RANGE=THISANDFUTURE` ; série dont le fuseau n'a pas de nom IANA, alors dite en `Etc/UTC` (`UnknownZone`). Un
+  événement sans répétition n'est jamais figé.
+* Une ligne ou un composant sans équivalent JSCalendar est dans `iCalendar`, en forme jCal. Un `JSPROP` ne
+  donne jamais l'identité, les dates, l'état ni l'invitation d'un événement : ces propriétés ont leurs lignes.
+* `privacy` d'une série est la plus restrictive du maître et de ses exceptions, comme pour le partage.
+* Une exception dont le `RECURRENCE-ID` est illisible n'a pas d'occurrence pour `recur` ; elle est quand même
+  rendue, comme un objet à elle seule ou, si la série se répète, dans son `iCalendar`.
 * Retirer une propriété simple (`kind`, `prodId`…) ou un anniversaire de mariage retire aussi les lignes qui la
   répètent : l'une d'elles prendrait sa place.
 * `JsonLimits` borne un objet déjà lu. L'appelant lit le JSON reçu avec la borne d'imbrication de `serde_json`
@@ -203,8 +214,8 @@ le code :
 | Corpus XML (hors dépôt) | `LYXAL_DAV_CORPUS=<répertoire> cargo test -p lyxal_dav --test xml_corpus -- --ignored --nocapture` |
 | Requêtes WebDAV de CalDAVTester (hors dépôt) | `LYXAL_DAV_CORPUS=$PWD/.sources/caldavtester/Resource cargo test -p lyxal_dav --test webdav_corpus -- --ignored --nocapture` |
 | Oracle `python-dateutil` (hors dépôt) | voir l'en-tête de `tests/oracle/recur_dateutil.py` |
-| Mesures | `cargo test -p lyxal_dav --release --test ical_measures --test recur_measures --test vcard_measures --test jscontact_measures --test xml_measures --test webdav_measures -- --ignored --nocapture` |
-| Fuzzing : `ical_parse`, `ical_roundtrip`, `ical_edit`, `ical_merge`, `itip`, `recur_expand`, `tz_custom`, `vcard_parse`, `vcard_convert`, `jscontact_read`, `jscontact_write`, `xml_read`, `webdav_request`, `webdav_engine`, `import_file` | `cargo +nightly-2026-10-20 fuzz run <cible>` depuis ce dossier ; avec `-- -dict=fuzz/ical.dict` pour les cibles d'agenda ; graines dans `tests/fixtures/` |
+| Mesures | `cargo test -p lyxal_dav --release --test ical_measures --test recur_measures --test vcard_measures --test jscontact_measures --test jscalendar_measures --test xml_measures --test webdav_measures -- --ignored --nocapture` |
+| Fuzzing : `ical_parse`, `ical_roundtrip`, `ical_edit`, `ical_merge`, `itip`, `recur_expand`, `tz_custom`, `vcard_parse`, `vcard_convert`, `jscontact_read`, `jscontact_write`, `jscalendar_read`, `xml_read`, `webdav_request`, `webdav_engine`, `import_file` | `cargo +nightly-2026-10-20 fuzz run <cible>` depuis ce dossier ; avec `-- -dict=fuzz/ical.dict` pour les cibles d'agenda ; graines dans `tests/fixtures/` |
 
 ### Relevés de décembre 2026
 
@@ -302,6 +313,8 @@ de trois passages)
 | Carte de 1 Kio lue en JSContact (médiane 0,11 ms) | 0,15 ms | 0,1 ms, **non tenu** |
 | Même carte renommée ; créée depuis son objet | 0,37 ms ; 0,48 ms | — |
 | Pire carte trouvée (1 Mio au plus) lue ; renommée ou créée | 87 ms ; 0,37 s | 0,25 s, **non tenu** pour l'écriture |
+| Événement courant lu en JSCalendar (médiane 14 µs) | 36 µs | 100 µs |
+| Série de 500 exceptions (281 Kio) lue en JSCalendar | 12 ms | 20 ms |
 | `REPORT` de 5 000 adresses (376 Kio) lu | 2 ms | 20 ms |
 | Réponse de 5 000 ressources écrite | 3 ms | — |
 | Pires documents XML : lus ; gardés en arbre | 13 ms ; 23 ms | — |
@@ -330,7 +343,7 @@ CLDR d'Unicode (licence `Unicode-3.0`, texte dans `LICENSES/`). Chaque élément
 
 | Lot | Apport à ce crate |
 | :- | :--- |
-| 20f | JSCalendar 2.0 ↔ iCalendar, sur le même modèle que `jscontact` |
+| 20f-2 | JSCalendar → iCalendar : éditions des seules lignes touchées, événement neuf |
 | 21 — Durcissement | Fuzzing d'une heure par cible |
 
 
