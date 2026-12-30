@@ -1,19 +1,27 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
-//! Preuve du contrôle des droits du titulaire sur un dossier (`fn::mail_mailbox_scope`, au nom
-//! de l'utilisateur) : les lectures que la session fait ensuite sous la session système de l'hôte
-//! ne sont offertes qu'avec elle, et seul [`MailboxGrant::check`] la construit.
+//! Preuve du contrôle des droits du titulaire sur un dossier (`fn::mail_mailbox_scope`) ou sur un
+//! compte entier (`fn::mail_account_scope`), au nom de l'utilisateur : les lectures que la session
+//! fait ensuite sous la session système de l'hôte ne sont offertes qu'avec elle, et seuls
+//! [`MailboxGrant::check`] et [`AccountGrant::check`] la construisent.
 //!
 //! * index plein texte (décision du CTO après le sous-lot 9a) :
 //!   [`SearchIndex::resolve`](crate::SearchIndex::resolve) → `fn::mail_search_text_resolve` ;
 //! * clés des messages (décision du CTO du 2026-12-03) : [`MailboxGrant::keys`] →
-//!   `fn::mail_message_keys` (`SORT`, `THREAD`, photographie de POP3).
+//!   `fn::mail_message_keys` (`SORT`, `THREAD`, photographie de POP3) ;
+//! * synchronisation JMAP (sous-lot 12a) : [`AccountGrant::scope`] → `fn::mail_jmap_states`,
+//!   [`AccountGrant::changes`] → `fn::mail_email_changes`, `fn::mail_thread_changes` et
+//!   `fn::mail_mailbox_changes`.
 //!
-//! Un seul `fn::mail_can` par commande ou par photographie ; ces deux fonctions refusent toute
-//! autre identité que la session système et un dossier d'un autre compte que celui contrôlé.
+//! Un seul `fn::mail_can` au nom de l'utilisateur par commande, par photographie ou par requête.
+//! Les deux premières fonctions refusent toute autre identité que la session système et un dossier
+//! d'un autre compte que celui contrôlé ; celles de JMAP filtrent chaque lecture par compte.
 
 use crate::error::MailResult;
-use crate::models::{MailRecordId, MailboxScopeParams, MessageKeysParams};
+use crate::models::{
+    AccountScopeParams, JmapChangesParams, MailRecordId, MailboxScopeParams, MessageKeysParams,
+    SyncPoint,
+};
 use crate::store::MailStore;
 use lyxal_surreal::ToSql;
 
@@ -69,6 +77,63 @@ impl MailboxGrant {
             mailbox: self.mailbox.to_sql(),
             account: self.account.to_sql(),
             ..MessageKeysParams::default()
+        }
+    }
+}
+
+/// Compte contrôlé au nom de son titulaire.
+#[derive(Debug, Clone)]
+pub struct AccountGrant {
+    account: MailRecordId,
+    tenant: MailRecordId,
+}
+
+impl AccountGrant {
+    /// Contrôle des droits du titulaire sur le compte (`mail_account:<clé>` ; `None` : celui de
+    /// la session), au nom de l'utilisateur (`user` : sa session).
+    ///
+    /// # Errors
+    ///
+    /// `MAIL_ACCOUNT_NOT_FOUND` (compte invisible), `MAIL_PERMISSION_DENIED` (autre identité,
+    /// administrateur compris).
+    pub async fn check(user: &MailStore, account: Option<&str>) -> MailResult<Self> {
+        let scope = user
+            .account_scope(AccountScopeParams {
+                account: account.map(str::to_string),
+            })
+            .await?;
+        Ok(Self {
+            account: scope.account,
+            tenant: scope.tenant,
+        })
+    }
+
+    /// Compte contrôlé.
+    pub fn account(&self) -> &MailRecordId {
+        &self.account
+    }
+
+    /// Organisation du compte.
+    pub fn tenant(&self) -> &MailRecordId {
+        &self.tenant
+    }
+
+    /// Paramètres d'une lecture de tout le compte ([`MailStore::jmap_states`]), à passer à la
+    /// session système de l'hôte.
+    pub fn scope(&self) -> AccountScopeParams {
+        AccountScopeParams {
+            account: Some(self.account.to_sql()),
+        }
+    }
+
+    /// Paramètres d'un appel `/changes` depuis `point` ([`MailStore::email_changes`] et
+    /// suivants), à passer à la session système de l'hôte.
+    pub fn changes(&self, point: SyncPoint, limit: Option<i64>) -> JmapChangesParams {
+        JmapChangesParams {
+            account: Some(self.account.to_sql()),
+            since: point.state,
+            base: Some(point.base),
+            limit,
         }
     }
 }

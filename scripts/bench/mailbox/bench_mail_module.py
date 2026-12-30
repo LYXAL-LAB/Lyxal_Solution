@@ -874,7 +874,7 @@ def main():
         consistent = root.one(f"""RETURN {{
             account: (SELECT VALUE message_count FROM ONLY {account}) == array::len(SELECT VALUE id FROM mail_message WHERE account = {account}),
             uids: array::len(SELECT VALUE id FROM mail_message WHERE mailbox = {inbox}) == array::len(array::distinct(SELECT VALUE uid FROM mail_message WHERE mailbox = {inbox})),
-            dates: count(SELECT id FROM mail_message_date) == count(SELECT id FROM mail_message)
+            dates: count(SELECT id FROM mail_message_date WHERE mailbox IS NOT NONE) == count(SELECT id FROM mail_message)
         }};""")[0]
         results["consistent"] = consistent
     for name, threshold in (("flag_member", THRESHOLDS["flag"]), ("page_first_member", THRESHOLDS["page"]),

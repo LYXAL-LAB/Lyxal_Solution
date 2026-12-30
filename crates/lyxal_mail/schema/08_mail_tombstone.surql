@@ -70,6 +70,16 @@ DEFINE FIELD OVERWRITE object ON TABLE mail_tombstone
     READONLY
     COMMENT "Identifiant du message ou du dossier disparu, en texte";
 
+DEFINE FIELD OVERWRITE email_id ON TABLE mail_tombstone
+    TYPE option<string>
+    READONLY
+    COMMENT "Identifiant JMAP du message disparu (NONE pour un dossier) : un déplacement laisse une autre fiche au même identifiant, donc aucun effacement pour JMAP (fn::mail_email_changes)";
+
+DEFINE FIELD OVERWRITE thread ON TABLE mail_tombstone
+    TYPE option<string>
+    READONLY
+    COMMENT "Fil du message disparu (NONE pour un dossier) : la purge retire avec la pierre tombale la fiche d'un fil resté vide (mail_thread)";
+
 DEFINE FIELD OVERWRITE modseq ON TABLE mail_tombstone
     TYPE int
     READONLY

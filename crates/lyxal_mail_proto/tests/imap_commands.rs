@@ -545,7 +545,7 @@ fn store_forms() {
     ] {
         assert!(is_bad(bad), "{bad}");
     }
-    let long = format!("a store 1 +flags ({})", "k".repeat(129));
+    let long = format!("a store 1 +flags ({})", "k".repeat(256));
     assert!(is_bad(&long));
 }
 

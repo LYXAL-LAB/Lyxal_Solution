@@ -95,6 +95,20 @@ DEFINE FIELD OVERWRITE modseq ON TABLE mail_mailbox
     ASSERT $value >= 1
     COMMENT "Numéro de modification du dernier changement du dossier lui-même (création, nom, parent, rôle, ordre)";
 
+DEFINE FIELD OVERWRITE create_modseq ON TABLE mail_mailbox
+    TYPE int
+    DEFAULT modseq
+    READONLY
+    ASSERT $value >= 1
+    COMMENT "Numéro de modification de la création du dossier (créé ou modifié depuis un état JMAP, fn::mail_mailbox_changes)";
+
+DEFINE FIELD OVERWRITE counters_modseq ON TABLE mail_mailbox
+    TYPE int
+    DEFAULT modseq
+    ASSERT $value >= 1
+    PERMISSIONS FOR update WHERE fn::mail_can({ action: "worker" })
+    COMMENT "Numéro de modification du dernier changement des compteurs JMAP du dossier (visible_total, unread, total_threads, unread_threads) ; à part de highest_modseq : un message d'un autre dossier peut changer unread_threads, sans que le HIGHESTMODSEQ d'IMAP bouge";
+
 DEFINE FIELD OVERWRITE highest_modseq ON TABLE mail_mailbox
     TYPE int
     ASSERT $value >= 0
@@ -122,6 +136,31 @@ DEFINE FIELD OVERWRITE unseen ON TABLE mail_mailbox
     DEFAULT 0
     PERMISSIONS FOR update WHERE fn::mail_can({ action: "worker" })
     COMMENT "Nombre de messages non lus, tenu par les événements";
+
+-- Compteurs JMAP (RFC 8621 §2, sous-lot 12a) : un message \Deleted n'existe pas pour JMAP (§4.1.1)
+DEFINE FIELD OVERWRITE visible_total ON TABLE mail_mailbox
+    TYPE int
+    DEFAULT 0
+    PERMISSIONS FOR update WHERE fn::mail_can({ action: "worker" })
+    COMMENT "Nombre de messages visibles par JMAP (totalEmails : ceux qui ne sont pas \\Deleted), tenu par les événements";
+
+DEFINE FIELD OVERWRITE unread ON TABLE mail_mailbox
+    TYPE int
+    DEFAULT 0
+    PERMISSIONS FOR update WHERE fn::mail_can({ action: "worker" })
+    COMMENT "Nombre de messages visibles non lus (unreadEmails : ni $seen, ni $draft, ni \\Deleted), tenu par les événements ; unseen reste le compteur d'IMAP";
+
+DEFINE FIELD OVERWRITE total_threads ON TABLE mail_mailbox
+    TYPE int
+    DEFAULT 0
+    PERMISSIONS FOR update WHERE fn::mail_can({ action: "worker" })
+    COMMENT "Nombre de fils qui ont un message visible dans le dossier (totalThreads), tenu par les événements d'après mail_thread";
+
+DEFINE FIELD OVERWRITE unread_threads ON TABLE mail_mailbox
+    TYPE int
+    DEFAULT 0
+    PERMISSIONS FOR update WHERE fn::mail_can({ action: "worker" })
+    COMMENT "Nombre de fils du dossier montrés non lus (unreadThreads, RFC 8621 §2) : un message non lu du fil dans n'importe quel dossier hors corbeille ; pour la corbeille, un message non lu dans la corbeille ; tenu par les événements d'après mail_thread";
 
 DEFINE FIELD OVERWRITE size ON TABLE mail_mailbox
     TYPE int
