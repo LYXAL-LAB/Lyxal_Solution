@@ -9,7 +9,7 @@ sous-lots 18a et 18b1 à 18b3 ; les suivants y seront détaillés, fonctions Sur
 | 18a | Moteur des invitations dans `lyxal_dav`, sans base ni réseau | fusionné |
 | 18b1 | Invitations entre collègues, boîtes d'arrivée et de départ, adresses d'une personne | fusionné |
 | 18b2 | Disponibilités des collègues par `POST` | réalisé |
-| 18b3 | `Schedule-Tag`, heures de travail, agenda par défaut choisi | réalisé, à valider par le CTO |
+| 18b3 | `Schedule-Tag`, heures de travail, agenda par défaut choisi | réalisé |
 | 18c | Invitations envoyées par courrier | à détailler |
 | 18d | Invitations et réponses reçues par courrier | à détailler |
 | 18e | Conformité RFC 6638, contre-propositions, logiciels simulés | à détailler |
@@ -234,7 +234,7 @@ budget épuisé, refus), cible de fuzzing `webdav_engine` étendue, `tests/dispo
 
 ## 18b3 — `Schedule-Tag`, heures de travail, agenda par défaut
 
-**À valider par le CTO.**
+**Validé par le CTO le 2026-12-29 (délégation)**, écarts avec les RFC compris.
 
 ### Déroulement
 

@@ -90,14 +90,14 @@ fn::calendar_schedule_apply(object::extend(fn::essai_message(), { write: object:
 {
     LET $epoch = fn::calendar_collection_get({ calendar: "agenda" }).data.epoch;
     LET $if = |$state: object| [object::extend({ calendar: "agenda", name: "reunion", epoch: $epoch }, $state)];
-    LET $before = fn::calendar_object_list({ calendar: "agenda" }).data.items[0].{ seq, schedule_seq };
+    LET $first = fn::calendar_object_list({ calendar: "agenda" }).data.items[0].{ seq, schedule_seq };
     LET $stale = [$if({ seq: 7 }), $if({ schedule_seq: 5 }), $if({ schedule_seq: 7, epoch: "autre" }), [{ calendar: "agenda", name: "seul", schedule_seq: 7 }], [{ calendar: "agenda", schedule_seq: 7 }]]
         .map(|$expected| fn::essai_put("reunion", { scheduling: true, expected: $expected }).error.code);
     LET $deleted = fn::calendar_object_delete({ calendar: "agenda", name: "reunion", expected: $if({ schedule_seq: 5 }) }).error.code;
     LET $moved = fn::calendar_object_move({ calendar: "agenda", name: "reunion", to_calendar: "chantier", to_name: "autre", expected: $if({ schedule_seq: 7 }) });
     LET $home = fn::calendar_object_move({ calendar: "chantier", name: "autre", to_calendar: "agenda", to_name: "reunion" }).data;
     LET $put = fn::essai_put("reunion", { scheduling: true, expected: $if({ schedule_seq: $home.schedule_seq }) });
-    RETURN $before == { seq: 9, schedule_seq: 7 } AND array::distinct($stale) == ["CALENDAR_CHANGED"] AND $deleted == "CALENDAR_CHANGED"
+    RETURN $first == { seq: 9, schedule_seq: 7 } AND array::distinct($stale) == ["CALENDAR_CHANGED"] AND $deleted == "CALENDAR_CHANGED"
         AND $moved.data.{ seq, schedule_seq } == { seq: 1, schedule_seq: 1 } AND $home.schedule_seq == $home.seq AND $put.data.schedule_seq == $home.seq + 1;
 };
 
