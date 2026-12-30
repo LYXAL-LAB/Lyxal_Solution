@@ -1,0 +1,1350 @@
+{
+  "operations": [
+    {
+      "id": "purchase_invoice_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les factures d'achat",
+        "en": "List purchase invoices"
+      },
+      "input": {
+        "fields": {
+          "organization_id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "first": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 500
+                }
+              }
+            ],
+            "default": 100
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql"
+        ],
+        "body": {
+          "graphql": {
+            "query": "query LyxalPurchaseInvoiceList($first: Int, $after: String) {\n  purchaseInvoices(first: $first, after: $after) {\n    edges {\n      node {\n        sourceType\n        status\n        description\n        fileId\n        fileName\n        firstDueDate\n        operationDate\n        id\n        invoiceDate\n        invoiceNumber\n        creationDate\n        totalLiquid\n        pendingAmount\n        hasCashVat\n        supplier {\n          socialName\n        }\n        vatLines {\n          purchaseAccountingAccount {\n            code\n          }\n          tax {\n            name\n            percentage\n          }\n          taxTreatment {\n            taxCode\n          }\n        }\n        openItems {\n          status\n          amount\n          paidAmountAccumulated\n          paymentMean {\n            description\n          }\n        }\n        modificationDate\n        sourceInvoiceNumber\n        sourceInvoiceDate\n        supplierId\n        purchaseType\n        pageCount\n        eInvoiceId\n        isEInvoice\n        isEInvoiceCreditNote\n        eInvoicingStatus\n        lastEInvoicingPartialAcceptanceDate\n        lastEInvoicingRefusalDate\n        lastEInvoicingApprovalDate\n        refuseReasonId\n      }\n    }\n    pageInfo {\n      hasNextPage\n      endCursor\n    }\n  }\n}",
+            "variables": {
+              "first": "input.first"
+            },
+            "operation_name": "LyxalPurchaseInvoiceList"
+          }
+        },
+        "headers": {
+          "x-organizationid": "input.organization_id"
+        }
+      },
+      "pagination": {
+        "style": "graphql_cursor",
+        "field": "after",
+        "next": "/data/purchaseInvoices/pageInfo/endCursor",
+        "has_more": "/data/purchaseInvoices/pageInfo/hasNextPage"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/data/purchaseInvoices/edges",
+        "key": "purchase_invoices"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      }
+    },
+    {
+      "id": "purchase_invoice_modified_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les factures d'achat modifiées depuis une date",
+        "en": "List purchase invoices modified since a date"
+      },
+      "input": {
+        "fields": {
+          "organization_id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "modified_since": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}(T[0-9]{2}:[0-9]{2}:[0-9]{2}([.][0-9]{1,7})?(Z|[+-][0-9]{2}:[0-9]{2})?)?$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "first": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 500
+                }
+              }
+            ],
+            "default": 100
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql"
+        ],
+        "body": {
+          "graphql": {
+            "query": "query LyxalPurchaseInvoiceModifiedList($modified_since: DateTime!, $first: Int, $after: String) {\n  purchaseInvoices(where: { modificationDate: { gt: $modified_since } }, order: { modificationDate: ASC }, first: $first, after: $after) {\n    edges {\n      node {\n        sourceType\n        status\n        description\n        fileId\n        fileName\n        firstDueDate\n        operationDate\n        id\n        invoiceDate\n        invoiceNumber\n        creationDate\n        totalLiquid\n        pendingAmount\n        hasCashVat\n        supplier {\n          socialName\n        }\n        vatLines {\n          purchaseAccountingAccount {\n            code\n          }\n          tax {\n            name\n            percentage\n          }\n          taxTreatment {\n            taxCode\n          }\n        }\n        openItems {\n          status\n          amount\n          paidAmountAccumulated\n          paymentMean {\n            description\n          }\n        }\n        modificationDate\n        sourceInvoiceNumber\n        sourceInvoiceDate\n        supplierId\n        purchaseType\n        pageCount\n        eInvoiceId\n        isEInvoice\n        isEInvoiceCreditNote\n        eInvoicingStatus\n        lastEInvoicingPartialAcceptanceDate\n        lastEInvoicingRefusalDate\n        lastEInvoicingApprovalDate\n        refuseReasonId\n      }\n    }\n    pageInfo {\n      hasNextPage\n      endCursor\n    }\n  }\n}",
+            "variables": {
+              "modified_since": "input.modified_since",
+              "first": "input.first"
+            },
+            "operation_name": "LyxalPurchaseInvoiceModifiedList"
+          }
+        },
+        "headers": {
+          "x-organizationid": "input.organization_id"
+        }
+      },
+      "pagination": {
+        "style": "graphql_cursor",
+        "field": "after",
+        "next": "/data/purchaseInvoices/pageInfo/endCursor",
+        "has_more": "/data/purchaseInvoices/pageInfo/hasNextPage"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/data/purchaseInvoices/edges",
+        "key": "purchase_invoices"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      }
+    },
+    {
+      "id": "purchase_invoice_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire une facture d'achat",
+        "en": "Get a purchase invoice"
+      },
+      "input": {
+        "fields": {
+          "organization_id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql"
+        ],
+        "body": {
+          "graphql": {
+            "query": "query LyxalPurchaseInvoiceGet($id: UUID!) {\n  purchaseInvoices(where: { id: { eq: $id } }) {\n    edges {\n      node {\n        sourceType\n        status\n        description\n        fileId\n        fileName\n        firstDueDate\n        operationDate\n        id\n        invoiceDate\n        invoiceNumber\n        creationDate\n        totalLiquid\n        pendingAmount\n        hasCashVat\n        supplier {\n          socialName\n        }\n        vatLines {\n          purchaseAccountingAccount {\n            code\n          }\n          tax {\n            name\n            percentage\n          }\n          taxTreatment {\n            taxCode\n          }\n        }\n        openItems {\n          status\n          amount\n          paidAmountAccumulated\n          paymentMean {\n            description\n          }\n        }\n        modificationDate\n        sourceInvoiceNumber\n        sourceInvoiceDate\n        supplierId\n        purchaseType\n        pageCount\n        eInvoiceId\n        isEInvoice\n        isEInvoiceCreditNote\n        eInvoicingStatus\n        lastEInvoicingPartialAcceptanceDate\n        lastEInvoicingRefusalDate\n        lastEInvoicingApprovalDate\n        refuseReasonId\n      }\n    }\n  }\n}",
+            "variables": {
+              "id": "input.id"
+            },
+            "operation_name": "LyxalPurchaseInvoiceGet"
+          }
+        },
+        "headers": {
+          "x-organizationid": "input.organization_id"
+        }
+      },
+      "output": {
+        "pointer": "/data/purchaseInvoices/edges/0/node"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      }
+    },
+    {
+      "id": "purchase_invoice_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Créer une facture d'achat",
+        "en": "Create a purchase invoice"
+      },
+      "input": {
+        "fields": {
+          "organization_id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "invoice_date": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}(T[0-9]{2}:[0-9]{2}:[0-9]{2}([.][0-9]{1,7})?(Z|[+-][0-9]{2}:[0-9]{2})?)?$"
+                }
+              }
+            ]
+          },
+          "invoice_number": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 50
+                }
+              }
+            ]
+          },
+          "source_invoice_number": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 50
+                }
+              }
+            ]
+          },
+          "source_invoice_date": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}(T[0-9]{2}:[0-9]{2}:[0-9]{2}([.][0-9]{1,7})?(Z|[+-][0-9]{2}:[0-9]{2})?)?$"
+                }
+              }
+            ]
+          },
+          "operation_date": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}(T[0-9]{2}:[0-9]{2}:[0-9]{2}([.][0-9]{1,7})?(Z|[+-][0-9]{2}:[0-9]{2})?)?$"
+                }
+              }
+            ]
+          },
+          "supplier_id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ]
+          },
+          "total_liquid": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ]
+          },
+          "has_cash_vat": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "purchase_type": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "NONE",
+                    "NORMAL",
+                    "SIMPLIFIED"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "vat_lines": {
+            "pipeline": [
+              {
+                "rule": "array_objects",
+                "options": {
+                  "allow_empty_objects": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 500
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "is_object"
+                    },
+                    {
+                      "rule": "object",
+                      "options": {
+                        "schema": {
+                          "fields": {
+                            "vatPercentage": {
+                              "pipeline": [
+                                {
+                                  "rule": "number"
+                                }
+                              ]
+                            },
+                            "totalVat": {
+                              "pipeline": [
+                                {
+                                  "rule": "number"
+                                }
+                              ]
+                            },
+                            "totalVatBase": {
+                              "pipeline": [
+                                {
+                                  "rule": "number"
+                                }
+                              ]
+                            },
+                            "invoiceDate": {
+                              "pipeline": [
+                                {
+                                  "rule": "regex",
+                                  "options": {
+                                    "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}(T[0-9]{2}:[0-9]{2}:[0-9]{2}([.][0-9]{1,7})?(Z|[+-][0-9]{2}:[0-9]{2})?)?$"
+                                  }
+                                }
+                              ]
+                            },
+                            "taxId": {
+                              "pipeline": [
+                                {
+                                  "rule": "regex",
+                                  "options": {
+                                    "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                                  }
+                                }
+                              ]
+                            },
+                            "taxTreatmentId": {
+                              "pipeline": [
+                                {
+                                  "rule": "regex",
+                                  "options": {
+                                    "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                                  }
+                                }
+                              ]
+                            },
+                            "purchaseAccountingAccountId": {
+                              "pipeline": [
+                                {
+                                  "rule": "regex",
+                                  "options": {
+                                    "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                                  }
+                                }
+                              ]
+                            },
+                            "transactionCategoryId": {
+                              "pipeline": [
+                                {
+                                  "rule": "regex",
+                                  "options": {
+                                    "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                                  }
+                                }
+                              ]
+                            }
+                          },
+                          "unknown_keys": "reject"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql"
+        ],
+        "body": {
+          "graphql": {
+            "query": "mutation LyxalPurchaseInvoiceCreate($input: PurchaseInvoiceCreateGLDtoInput!) {\n  createPurchaseInvoice(input: $input) {\n    id\n  }\n}",
+            "variables": {
+              "input": {
+                "invoiceDate": "input.invoice_date",
+                "invoiceNumber": "input.invoice_number",
+                "sourceInvoiceNumber": "input.source_invoice_number",
+                "sourceInvoiceDate": "input.source_invoice_date",
+                "operationDate": "input.operation_date",
+                "supplierId": "input.supplier_id",
+                "totalLiquid": "input.total_liquid",
+                "hasCashVat": "input.has_cash_vat",
+                "purchaseType": "input.purchase_type",
+                "vatLines": "input.vat_lines"
+              }
+            },
+            "operation_name": "LyxalPurchaseInvoiceCreate"
+          }
+        },
+        "headers": {
+          "x-organizationid": "input.organization_id"
+        }
+      },
+      "output": {
+        "pointer": "/data/createPurchaseInvoice"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      }
+    },
+    {
+      "id": "purchase_invoice_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier une facture d'achat",
+        "en": "Update a purchase invoice"
+      },
+      "input": {
+        "fields": {
+          "organization_id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "invoice_date": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}(T[0-9]{2}:[0-9]{2}:[0-9]{2}([.][0-9]{1,7})?(Z|[+-][0-9]{2}:[0-9]{2})?)?$"
+                }
+              }
+            ]
+          },
+          "invoice_number": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 50
+                }
+              }
+            ]
+          },
+          "source_invoice_number": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 50
+                }
+              }
+            ]
+          },
+          "source_invoice_date": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}(T[0-9]{2}:[0-9]{2}:[0-9]{2}([.][0-9]{1,7})?(Z|[+-][0-9]{2}:[0-9]{2})?)?$"
+                }
+              }
+            ]
+          },
+          "operation_date": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}(T[0-9]{2}:[0-9]{2}:[0-9]{2}([.][0-9]{1,7})?(Z|[+-][0-9]{2}:[0-9]{2})?)?$"
+                }
+              }
+            ]
+          },
+          "supplier_id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ]
+          },
+          "total_liquid": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ]
+          },
+          "has_cash_vat": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "purchase_type": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "NONE",
+                    "NORMAL",
+                    "SIMPLIFIED"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "vat_lines": {
+            "pipeline": [
+              {
+                "rule": "array_objects",
+                "options": {
+                  "allow_empty_objects": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 500
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "is_object"
+                    },
+                    {
+                      "rule": "max_serialized_length",
+                      "options": {
+                        "max_length": 65536
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql"
+        ],
+        "body": {
+          "graphql": {
+            "query": "mutation LyxalPurchaseInvoiceUpdate($input: PurchaseInvoiceUpdateGLDtoInput!) {\n  updatePurchaseInvoice(input: $input) {\n    id\n  }\n}",
+            "variables": {
+              "input": {
+                "id": "input.id",
+                "invoiceDate": "input.invoice_date",
+                "invoiceNumber": "input.invoice_number",
+                "sourceInvoiceNumber": "input.source_invoice_number",
+                "sourceInvoiceDate": "input.source_invoice_date",
+                "operationDate": "input.operation_date",
+                "supplierId": "input.supplier_id",
+                "totalLiquid": "input.total_liquid",
+                "hasCashVat": "input.has_cash_vat",
+                "purchaseType": "input.purchase_type",
+                "vatLines": "input.vat_lines"
+              }
+            },
+            "operation_name": "LyxalPurchaseInvoiceUpdate"
+          }
+        },
+        "headers": {
+          "x-organizationid": "input.organization_id"
+        }
+      },
+      "output": {
+        "pointer": "/data/updatePurchaseInvoice"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      }
+    },
+    {
+      "id": "purchase_invoice_delete",
+      "effect": "write",
+      "labels": {
+        "fr": "Supprimer une facture d'achat",
+        "en": "Delete a purchase invoice"
+      },
+      "input": {
+        "fields": {
+          "organization_id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql"
+        ],
+        "body": {
+          "graphql": {
+            "query": "mutation LyxalPurchaseInvoiceDelete($input: PurchaseInvoiceDeleteGLDtoInput!) {\n  deletePurchaseInvoice(input: $input) {\n    id\n  }\n}",
+            "variables": {
+              "input": {
+                "id": "input.id"
+              }
+            },
+            "operation_name": "LyxalPurchaseInvoiceDelete"
+          }
+        },
+        "headers": {
+          "x-organizationid": "input.organization_id"
+        }
+      },
+      "output": {
+        "pointer": "/data/deletePurchaseInvoice"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      }
+    },
+    {
+      "id": "purchase_invoice_accept",
+      "effect": "write",
+      "labels": {
+        "fr": "Accepter une facture d'achat électronique",
+        "en": "Accept a purchase invoice"
+      },
+      "input": {
+        "fields": {
+          "organization_id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "purchase_invoice_id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql"
+        ],
+        "body": {
+          "graphql": {
+            "query": "mutation LyxalPurchaseInvoiceAccept($input: AcceptPurchaseInvoiceGLDtoInput!) {\n  acceptPurchaseInvoice(input: $input) {\n    id\n    status\n    eInvoicingStatus\n  }\n}",
+            "variables": {
+              "input": {
+                "purchaseInvoiceId": "input.purchase_invoice_id"
+              }
+            },
+            "operation_name": "LyxalPurchaseInvoiceAccept"
+          }
+        },
+        "headers": {
+          "x-organizationid": "input.organization_id"
+        }
+      },
+      "output": {
+        "pointer": "/data/acceptPurchaseInvoice"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      }
+    },
+    {
+      "id": "purchase_invoice_refuse",
+      "effect": "write",
+      "labels": {
+        "fr": "Refuser ou accepter en partie une facture d'achat",
+        "en": "Refuse or partially accept a purchase invoice"
+      },
+      "input": {
+        "fields": {
+          "organization_id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "purchase_invoice_id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "refuse_reason_id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "send_email": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "from": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 10000
+                }
+              }
+            ]
+          },
+          "to": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 10000
+                }
+              }
+            ]
+          },
+          "cc": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 10000
+                }
+              }
+            ]
+          },
+          "bcc": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 10000
+                }
+              }
+            ]
+          },
+          "subject": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 10000
+                }
+              }
+            ]
+          },
+          "message": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 10000
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql"
+        ],
+        "body": {
+          "graphql": {
+            "query": "mutation LyxalPurchaseInvoiceRefuse($input: RefuseOrPartiallyAcceptPurchaseInvoiceGLDtoInput!) {\n  refuseOrPartiallyAcceptPurchaseInvoice(input: $input) {\n    id\n    status\n    eInvoicingStatus\n  }\n}",
+            "variables": {
+              "input": {
+                "purchaseInvoiceId": "input.purchase_invoice_id",
+                "refuseReasonId": "input.refuse_reason_id",
+                "sendEmail": "input.send_email",
+                "from": "input.from",
+                "to": "input.to",
+                "cc": "input.cc",
+                "bcc": "input.bcc",
+                "subject": "input.subject",
+                "message": "input.message"
+              }
+            },
+            "operation_name": "LyxalPurchaseInvoiceRefuse"
+          }
+        },
+        "headers": {
+          "x-organizationid": "input.organization_id"
+        }
+      },
+      "output": {
+        "pointer": "/data/refuseOrPartiallyAcceptPurchaseInvoice"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      }
+    },
+    {
+      "id": "purchase_invoice_post",
+      "effect": "write",
+      "labels": {
+        "fr": "Comptabiliser une facture d'achat",
+        "en": "Post a purchase invoice"
+      },
+      "input": {
+        "fields": {
+          "organization_id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "purchase_invoice_id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "accounting_entry_description": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 200
+                }
+              }
+            ],
+            "required": true
+          },
+          "journal_type_id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "posting_date": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}(T[0-9]{2}:[0-9]{2}:[0-9]{2}([.][0-9]{1,7})?(Z|[+-][0-9]{2}:[0-9]{2})?)?$"
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql"
+        ],
+        "body": {
+          "graphql": {
+            "query": "mutation LyxalPurchaseInvoicePost($input: PostPurchaseInvoiceGLDtoInput!) {\n  postPurchaseInvoice(input: $input) {\n    accountingEntryId\n    accountingEntryNumber\n  }\n}",
+            "variables": {
+              "input": {
+                "purchaseInvoiceId": "input.purchase_invoice_id",
+                "accountingEntryDescription": "input.accounting_entry_description",
+                "journalTypeId": "input.journal_type_id",
+                "postingDate": "input.posting_date"
+              }
+            },
+            "operation_name": "LyxalPurchaseInvoicePost"
+          }
+        },
+        "headers": {
+          "x-organizationid": "input.organization_id"
+        }
+      },
+      "output": {
+        "pointer": "/data/postPurchaseInvoice"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      }
+    },
+    {
+      "id": "purchase_open_item_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les échéances fournisseurs",
+        "en": "List supplier open items"
+      },
+      "input": {
+        "fields": {
+          "organization_id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "first": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 500
+                }
+              }
+            ],
+            "default": 100
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql"
+        ],
+        "body": {
+          "graphql": {
+            "query": "query LyxalPurchaseOpenItemList($first: Int, $after: String) {\n  purchaseInvoiceOpenItems(first: $first, after: $after) {\n    edges {\n      node {\n        id\n        creationDate\n        modificationDate\n        amount\n        paidAmountAccumulated\n        dueDate\n        status\n        paymentMeanId\n        purchaseInvoiceId\n      }\n    }\n    pageInfo {\n      hasNextPage\n      endCursor\n    }\n  }\n}",
+            "variables": {
+              "first": "input.first"
+            },
+            "operation_name": "LyxalPurchaseOpenItemList"
+          }
+        },
+        "headers": {
+          "x-organizationid": "input.organization_id"
+        }
+      },
+      "pagination": {
+        "style": "graphql_cursor",
+        "field": "after",
+        "next": "/data/purchaseInvoiceOpenItems/pageInfo/endCursor",
+        "has_more": "/data/purchaseInvoiceOpenItems/pageInfo/hasNextPage"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/data/purchaseInvoiceOpenItems/edges",
+        "key": "purchase_invoice_open_items"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      }
+    },
+    {
+      "id": "purchase_open_item_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire une échéance fournisseur",
+        "en": "Get a supplier open item"
+      },
+      "input": {
+        "fields": {
+          "organization_id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql"
+        ],
+        "body": {
+          "graphql": {
+            "query": "query LyxalPurchaseOpenItemGet($id: UUID!) {\n  purchaseInvoiceOpenItems(where: { id: { eq: $id } }) {\n    edges {\n      node {\n        id\n        creationDate\n        modificationDate\n        amount\n        paidAmountAccumulated\n        dueDate\n        status\n        paymentMeanId\n        purchaseInvoiceId\n      }\n    }\n  }\n}",
+            "variables": {
+              "id": "input.id"
+            },
+            "operation_name": "LyxalPurchaseOpenItemGet"
+          }
+        },
+        "headers": {
+          "x-organizationid": "input.organization_id"
+        }
+      },
+      "output": {
+        "pointer": "/data/purchaseInvoiceOpenItems/edges/0/node"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      }
+    },
+    {
+      "id": "purchase_open_item_settle",
+      "effect": "write",
+      "labels": {
+        "fr": "Régler des échéances fournisseurs",
+        "en": "Settle supplier open items"
+      },
+      "input": {
+        "fields": {
+          "organization_id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "entry_date": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}(T[0-9]{2}:[0-9]{2}:[0-9]{2}([.][0-9]{1,7})?(Z|[+-][0-9]{2}:[0-9]{2})?)?$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "payment_method_id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "description": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 10000
+                }
+              }
+            ]
+          },
+          "document_number": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 10000
+                }
+              }
+            ]
+          },
+          "third_party_id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "purchase_open_item_linkage_paid_amounts": {
+            "pipeline": [
+              {
+                "rule": "array_objects",
+                "options": {
+                  "allow_empty_objects": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 500
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "is_object"
+                    },
+                    {
+                      "rule": "max_serialized_length",
+                      "options": {
+                        "max_length": 65536
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql"
+        ],
+        "body": {
+          "graphql": {
+            "query": "mutation LyxalPurchaseOpenItemSettle($input: PurchaseOpenItemSettlementGLDtoInput!) {\n  purchaseOpenItemSettlement(input: $input) {\n    accountingEntryId\n    accountingEntryNumber\n  }\n}",
+            "variables": {
+              "input": {
+                "entryDate": "input.entry_date",
+                "paymentMethodId": "input.payment_method_id",
+                "description": "input.description",
+                "documentNumber": "input.document_number",
+                "thirdPartyId": "input.third_party_id",
+                "purchaseOpenItemLinkagePaidAmounts": "input.purchase_open_item_linkage_paid_amounts"
+              }
+            },
+            "operation_name": "LyxalPurchaseOpenItemSettle"
+          }
+        },
+        "headers": {
+          "x-organizationid": "input.organization_id"
+        }
+      },
+      "output": {
+        "pointer": "/data/purchaseOpenItemSettlement"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      }
+    },
+    {
+      "id": "purchase_decision_reason_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les motifs de refus ou de réserve",
+        "en": "List decision reasons"
+      },
+      "input": {
+        "fields": {
+          "organization_id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql"
+        ],
+        "body": {
+          "graphql": {
+            "query": "query LyxalPurchaseDecisionReasonList {\n  purchaseInvoiceDecisionReasons {\n    nodes {\n      id\n      refuseReasonDescription\n      refused\n    }\n  }\n}",
+            "variables": {},
+            "operation_name": "LyxalPurchaseDecisionReasonList"
+          }
+        },
+        "headers": {
+          "x-organizationid": "input.organization_id"
+        }
+      },
+      "output": {
+        "pointer": "/data/purchaseInvoiceDecisionReasons/nodes"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      }
+    }
+  ]
+}

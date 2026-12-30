@@ -1,0 +1,44 @@
+{
+  "connection": "static",
+  "auth_mode": "composite_key",
+  "credentials": {
+    "parts": {
+      "api_token": "api-token-essai",
+      "third_party_secret": "third-party-secret-essai"
+    }
+  },
+  "input": {
+    "rof_tva": "TVA1",
+    "due_date_tva": 21,
+    "mono_etab": false
+  },
+  "request": {
+    "method": "POST",
+    "path": "/api/v1/society/fiscal_file",
+    "query": {},
+    "body_json": {
+      "rof_tva": "TVA1",
+      "due_date_tva": 21,
+      "mono_etab": false
+    },
+    "headers": {
+      "authorization": "Bearer api-token-essai",
+      "x-third-party-secret": "third-party-secret-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "rof_tva": "TVA1",
+      "mono_etab": false
+    }
+  },
+  "output": {
+    "rof_tva": "TVA1",
+    "mono_etab": false
+  }
+}

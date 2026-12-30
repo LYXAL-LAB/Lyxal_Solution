@@ -1,0 +1,885 @@
+{
+  "operations": [
+    {
+      "id": "tax_report_list",
+      "effect": "read",
+      "scopes": [
+        "accounting.reports.taxreports.read"
+      ],
+      "labels": {
+        "fr": "Lister les rapports de taxe publiés",
+        "en": "Retrieves a list of the organistaions unique reports that require a uuid to fetch"
+      },
+      "input": {
+        "fields": {
+          "xero_tenant_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "api.xro",
+          "2.0",
+          "Reports"
+        ],
+        "headers": {
+          "xero-tenant-id": "input.xero_tenant_id"
+        }
+      },
+      "output": {
+        "pointer": "/Reports",
+        "key": "reports"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/Type"
+      }
+    },
+    {
+      "id": "report_aged_payables_by_contact_get",
+      "effect": "read",
+      "scopes": [
+        "accounting.reports.aged.read"
+      ],
+      "labels": {
+        "fr": "Lire la balance âgée d'un fournisseur",
+        "en": "Retrieves report for aged payables by contact"
+      },
+      "input": {
+        "fields": {
+          "xero_tenant_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "contact_id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "date": {
+            "pipeline": [
+              {
+                "rule": "date_string"
+              }
+            ]
+          },
+          "from_date": {
+            "pipeline": [
+              {
+                "rule": "date_string"
+              }
+            ]
+          },
+          "to_date": {
+            "pipeline": [
+              {
+                "rule": "date_string"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "api.xro",
+          "2.0",
+          "Reports",
+          "AgedPayablesByContact"
+        ],
+        "query": {
+          "contactId": "input.contact_id",
+          "date": "input.date",
+          "fromDate": "input.from_date",
+          "toDate": "input.to_date"
+        },
+        "headers": {
+          "xero-tenant-id": "input.xero_tenant_id"
+        }
+      },
+      "output": {
+        "pointer": "/Reports",
+        "key": "reports"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/Type"
+      }
+    },
+    {
+      "id": "report_aged_receivables_by_contact_get",
+      "effect": "read",
+      "scopes": [
+        "accounting.reports.aged.read"
+      ],
+      "labels": {
+        "fr": "Lire la balance âgée d'un client",
+        "en": "Retrieves report for aged receivables by contact"
+      },
+      "input": {
+        "fields": {
+          "xero_tenant_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "contact_id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "date": {
+            "pipeline": [
+              {
+                "rule": "date_string"
+              }
+            ]
+          },
+          "from_date": {
+            "pipeline": [
+              {
+                "rule": "date_string"
+              }
+            ]
+          },
+          "to_date": {
+            "pipeline": [
+              {
+                "rule": "date_string"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "api.xro",
+          "2.0",
+          "Reports",
+          "AgedReceivablesByContact"
+        ],
+        "query": {
+          "contactId": "input.contact_id",
+          "date": "input.date",
+          "fromDate": "input.from_date",
+          "toDate": "input.to_date"
+        },
+        "headers": {
+          "xero-tenant-id": "input.xero_tenant_id"
+        }
+      },
+      "output": {
+        "pointer": "/Reports",
+        "key": "reports"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/Type"
+      }
+    },
+    {
+      "id": "report_balance_sheet_get",
+      "effect": "read",
+      "scopes": [
+        "accounting.reports.balancesheet.read"
+      ],
+      "labels": {
+        "fr": "Lire le bilan",
+        "en": "Retrieves report for balancesheet"
+      },
+      "input": {
+        "fields": {
+          "xero_tenant_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "date": {
+            "pipeline": [
+              {
+                "rule": "date_string"
+              }
+            ]
+          },
+          "periods": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "timeframe": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "MONTH",
+                    "QUARTER",
+                    "YEAR"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "tracking_option_id1": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "tracking_option_id2": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "standard_layout": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "payments_only": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "api.xro",
+          "2.0",
+          "Reports",
+          "BalanceSheet"
+        ],
+        "query": {
+          "date": "input.date",
+          "periods": "input.periods",
+          "timeframe": "input.timeframe",
+          "trackingOptionID1": "input.tracking_option_id1",
+          "trackingOptionID2": "input.tracking_option_id2",
+          "standardLayout": "input.standard_layout",
+          "paymentsOnly": "input.payments_only"
+        },
+        "headers": {
+          "xero-tenant-id": "input.xero_tenant_id"
+        }
+      },
+      "output": {
+        "pointer": "/Reports",
+        "key": "reports"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/Type"
+      }
+    },
+    {
+      "id": "report_bank_summary_get",
+      "effect": "read",
+      "scopes": [
+        "accounting.reports.banksummary.read"
+      ],
+      "labels": {
+        "fr": "Lire la synthèse des comptes bancaires",
+        "en": "Retrieves report for bank summary"
+      },
+      "input": {
+        "fields": {
+          "xero_tenant_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "from_date": {
+            "pipeline": [
+              {
+                "rule": "date_string"
+              }
+            ]
+          },
+          "to_date": {
+            "pipeline": [
+              {
+                "rule": "date_string"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "api.xro",
+          "2.0",
+          "Reports",
+          "BankSummary"
+        ],
+        "query": {
+          "fromDate": "input.from_date",
+          "toDate": "input.to_date"
+        },
+        "headers": {
+          "xero-tenant-id": "input.xero_tenant_id"
+        }
+      },
+      "output": {
+        "pointer": "/Reports",
+        "key": "reports"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/Type"
+      }
+    },
+    {
+      "id": "report_budget_summary_get",
+      "effect": "read",
+      "scopes": [
+        "accounting.reports.budgetsummary.read"
+      ],
+      "labels": {
+        "fr": "Lire la synthèse du budget",
+        "en": "Retrieves report for budget summary"
+      },
+      "input": {
+        "fields": {
+          "xero_tenant_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "date": {
+            "pipeline": [
+              {
+                "rule": "date_string"
+              }
+            ]
+          },
+          "periods": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "timeframe": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "api.xro",
+          "2.0",
+          "Reports",
+          "BudgetSummary"
+        ],
+        "query": {
+          "date": "input.date",
+          "periods": "input.periods",
+          "timeframe": "input.timeframe"
+        },
+        "headers": {
+          "xero-tenant-id": "input.xero_tenant_id"
+        }
+      },
+      "output": {
+        "pointer": "/Reports",
+        "key": "reports"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/Type"
+      }
+    },
+    {
+      "id": "report_executive_summary_get",
+      "effect": "read",
+      "scopes": [
+        "accounting.reports.executivesummary.read"
+      ],
+      "labels": {
+        "fr": "Lire la synthèse de direction",
+        "en": "Retrieves report for executive summary"
+      },
+      "input": {
+        "fields": {
+          "xero_tenant_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "date": {
+            "pipeline": [
+              {
+                "rule": "date_string"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "api.xro",
+          "2.0",
+          "Reports",
+          "ExecutiveSummary"
+        ],
+        "query": {
+          "date": "input.date"
+        },
+        "headers": {
+          "xero-tenant-id": "input.xero_tenant_id"
+        }
+      },
+      "output": {
+        "pointer": "/Reports",
+        "key": "reports"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/Type"
+      }
+    },
+    {
+      "id": "report_profit_and_loss_get",
+      "effect": "read",
+      "scopes": [
+        "accounting.reports.profitandloss.read"
+      ],
+      "labels": {
+        "fr": "Lire le compte de résultat",
+        "en": "Retrieves report for profit and loss"
+      },
+      "input": {
+        "fields": {
+          "xero_tenant_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "from_date": {
+            "pipeline": [
+              {
+                "rule": "date_string"
+              }
+            ]
+          },
+          "to_date": {
+            "pipeline": [
+              {
+                "rule": "date_string"
+              }
+            ]
+          },
+          "periods": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "timeframe": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "MONTH",
+                    "QUARTER",
+                    "YEAR"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "tracking_category_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "tracking_category_id2": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "tracking_option_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "tracking_option_id2": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "standard_layout": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "payments_only": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "api.xro",
+          "2.0",
+          "Reports",
+          "ProfitAndLoss"
+        ],
+        "query": {
+          "fromDate": "input.from_date",
+          "toDate": "input.to_date",
+          "periods": "input.periods",
+          "timeframe": "input.timeframe",
+          "trackingCategoryID": "input.tracking_category_id",
+          "trackingCategoryID2": "input.tracking_category_id2",
+          "trackingOptionID": "input.tracking_option_id",
+          "trackingOptionID2": "input.tracking_option_id2",
+          "standardLayout": "input.standard_layout",
+          "paymentsOnly": "input.payments_only"
+        },
+        "headers": {
+          "xero-tenant-id": "input.xero_tenant_id"
+        }
+      },
+      "output": {
+        "pointer": "/Reports",
+        "key": "reports"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/Type"
+      }
+    },
+    {
+      "id": "report_ten_ninety_nine_get",
+      "effect": "read",
+      "scopes": [
+        "accounting.reports.tenninetynine.read"
+      ],
+      "labels": {
+        "fr": "Lire le rapport 1099 (États-Unis)",
+        "en": "Retrieve reports for 1099"
+      },
+      "input": {
+        "fields": {
+          "xero_tenant_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "report_year": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "api.xro",
+          "2.0",
+          "Reports",
+          "TenNinetyNine"
+        ],
+        "query": {
+          "reportYear": "input.report_year"
+        },
+        "headers": {
+          "xero-tenant-id": "input.xero_tenant_id"
+        }
+      },
+      "output": {
+        "pointer": "/Reports",
+        "key": "reports"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/Type"
+      }
+    },
+    {
+      "id": "report_trial_balance_get",
+      "effect": "read",
+      "scopes": [
+        "accounting.reports.trialbalance.read"
+      ],
+      "labels": {
+        "fr": "Lire la balance générale",
+        "en": "Retrieves report for trial balance"
+      },
+      "input": {
+        "fields": {
+          "xero_tenant_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "date": {
+            "pipeline": [
+              {
+                "rule": "date_string"
+              }
+            ]
+          },
+          "payments_only": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "api.xro",
+          "2.0",
+          "Reports",
+          "TrialBalance"
+        ],
+        "query": {
+          "date": "input.date",
+          "paymentsOnly": "input.payments_only"
+        },
+        "headers": {
+          "xero-tenant-id": "input.xero_tenant_id"
+        }
+      },
+      "output": {
+        "pointer": "/Reports",
+        "key": "reports"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/Type"
+      }
+    },
+    {
+      "id": "tax_report_get",
+      "effect": "read",
+      "scopes": [
+        "accounting.reports.taxreports.read"
+      ],
+      "labels": {
+        "fr": "Lire un rapport de taxe publié",
+        "en": "Retrieves a specific report using a unique ReportID"
+      },
+      "input": {
+        "fields": {
+          "xero_tenant_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "report_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "api.xro",
+          "2.0",
+          "Reports",
+          "input.report_id"
+        ],
+        "headers": {
+          "xero-tenant-id": "input.xero_tenant_id"
+        }
+      },
+      "output": {
+        "pointer": "/Reports",
+        "key": "reports"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/Type"
+      }
+    }
+  ]
+}

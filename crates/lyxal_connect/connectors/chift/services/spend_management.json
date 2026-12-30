@@ -1,0 +1,2866 @@
+{
+  "operations": [
+    {
+      "id": "spend_analytic_account_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les valeurs des plans analytiques des dépenses",
+        "en": "Retrieve the values of the analytical plans"
+      },
+      "input": {
+        "fields": {
+          "consumer_id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "page": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1
+                }
+              }
+            ]
+          },
+          "size": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 100
+                }
+              }
+            ],
+            "default": 50
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "consumers",
+          "input.consumer_id",
+          "spend_management",
+          "analytic-accounts"
+        ],
+        "query": {
+          "page": "input.page",
+          "size": "input.size"
+        }
+      },
+      "pagination": {
+        "style": "page_number",
+        "param": "page",
+        "size": "input.size",
+        "total": "/total"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/items",
+        "key": "analytic_accounts"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error_code"
+      }
+    },
+    {
+      "id": "spend_analytic_account_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Créer une valeur d'un plan analytique des dépenses",
+        "en": "Create analytic account"
+      },
+      "input": {
+        "fields": {
+          "consumer_id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "analytic_plan": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "active": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ],
+            "nullable": true
+          },
+          "code": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "currency": {
+            "pipeline": [
+              {
+                "rule": "currency_code"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "consumers",
+          "input.consumer_id",
+          "spend_management",
+          "analytic-accounts",
+          "analytic-plans",
+          "input.analytic_plan"
+        ],
+        "body": {
+          "json": {
+            "active": "input.active",
+            "code": "input.code",
+            "name": "input.name",
+            "currency": "input.currency"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error_code"
+      },
+      "idempotency_header": "x-chift-client-requestid"
+    },
+    {
+      "id": "spend_analytic_account_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire une valeur d'un plan analytique des dépenses",
+        "en": "Get one analytic account"
+      },
+      "input": {
+        "fields": {
+          "consumer_id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "analytic_account_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "analytic_plan": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "consumers",
+          "input.consumer_id",
+          "spend_management",
+          "analytic-accounts",
+          "input.analytic_account_id",
+          "analytic-plans",
+          "input.analytic_plan"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error_code"
+      }
+    },
+    {
+      "id": "spend_analytic_account_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier une valeur d'un plan analytique des dépenses",
+        "en": "Update analytic account"
+      },
+      "input": {
+        "fields": {
+          "consumer_id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "analytic_account_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "analytic_plan": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "active": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ],
+            "nullable": true
+          },
+          "code": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "currency": {
+            "pipeline": [
+              {
+                "rule": "currency_code"
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PATCH",
+        "path": [
+          "consumers",
+          "input.consumer_id",
+          "spend_management",
+          "analytic-accounts",
+          "input.analytic_account_id",
+          "analytic-plans",
+          "input.analytic_plan"
+        ],
+        "body": {
+          "json": {
+            "active": "input.active",
+            "code": "input.code",
+            "name": "input.name",
+            "currency": "input.currency"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error_code"
+      },
+      "idempotency_header": "x-chift-client-requestid"
+    },
+    {
+      "id": "spend_analytic_plan_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les plans analytiques des dépenses",
+        "en": "Retrieve all analytical plans (cost centers, projects, ...)"
+      },
+      "input": {
+        "fields": {
+          "consumer_id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "page": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1
+                }
+              }
+            ]
+          },
+          "size": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 100
+                }
+              }
+            ],
+            "default": 50
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "consumers",
+          "input.consumer_id",
+          "spend_management",
+          "analytical-plans"
+        ],
+        "query": {
+          "page": "input.page",
+          "size": "input.size"
+        }
+      },
+      "pagination": {
+        "style": "page_number",
+        "param": "page",
+        "size": "input.size",
+        "total": "/total"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/items",
+        "key": "analytical_plans"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error_code"
+      }
+    },
+    {
+      "id": "spend_analytic_plan_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Créer un plan analytique des dépenses",
+        "en": "Create an analytical plan"
+      },
+      "input": {
+        "fields": {
+          "consumer_id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "consumers",
+          "input.consumer_id",
+          "spend_management",
+          "analytical-plans"
+        ],
+        "body": {
+          "json": {
+            "name": "input.name"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error_code"
+      },
+      "idempotency_header": "x-chift-client-requestid"
+    },
+    {
+      "id": "spend_analytic_plan_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier un plan analytique des dépenses",
+        "en": "Update an analytical plan"
+      },
+      "input": {
+        "fields": {
+          "consumer_id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "analytical_plan_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PATCH",
+        "path": [
+          "consumers",
+          "input.consumer_id",
+          "spend_management",
+          "analytical-plans",
+          "input.analytical_plan_id"
+        ],
+        "body": {
+          "json": {
+            "name": "input.name"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error_code"
+      },
+      "idempotency_header": "x-chift-client-requestid"
+    },
+    {
+      "id": "spend_employee_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les salariés des dépenses",
+        "en": "Retrieve all employees"
+      },
+      "input": {
+        "fields": {
+          "consumer_id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "page": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1
+                }
+              }
+            ]
+          },
+          "size": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 100
+                }
+              }
+            ],
+            "default": 50
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "consumers",
+          "input.consumer_id",
+          "spend_management",
+          "employees"
+        ],
+        "query": {
+          "page": "input.page",
+          "size": "input.size"
+        }
+      },
+      "pagination": {
+        "style": "page_number",
+        "param": "page",
+        "size": "input.size",
+        "total": "/total"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/items",
+        "key": "employees"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error_code"
+      }
+    },
+    {
+      "id": "spend_expense_category_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les catégories de dépenses",
+        "en": "Retrieve all expense categories"
+      },
+      "input": {
+        "fields": {
+          "consumer_id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "page": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1
+                }
+              }
+            ]
+          },
+          "size": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 100
+                }
+              }
+            ],
+            "default": 50
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "consumers",
+          "input.consumer_id",
+          "spend_management",
+          "expense-categories"
+        ],
+        "query": {
+          "page": "input.page",
+          "size": "input.size"
+        }
+      },
+      "pagination": {
+        "style": "page_number",
+        "param": "page",
+        "size": "input.size",
+        "total": "/total"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/items",
+        "key": "expense_categories"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error_code"
+      }
+    },
+    {
+      "id": "spend_expense_category_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Créer une catégorie de dépenses",
+        "en": "Create expense category"
+      },
+      "input": {
+        "fields": {
+          "consumer_id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "consumers",
+          "input.consumer_id",
+          "spend_management",
+          "expense-categories"
+        ],
+        "body": {
+          "json": {
+            "name": "input.name"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error_code"
+      },
+      "idempotency_header": "x-chift-client-requestid"
+    },
+    {
+      "id": "spend_expense_category_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier une catégorie de dépenses",
+        "en": "Update expense category"
+      },
+      "input": {
+        "fields": {
+          "consumer_id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "expense_category_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PATCH",
+        "path": [
+          "consumers",
+          "input.consumer_id",
+          "spend_management",
+          "expense-categories",
+          "input.expense_category_id"
+        ],
+        "body": {
+          "json": {
+            "name": "input.name"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error_code"
+      },
+      "idempotency_header": "x-chift-client-requestid"
+    },
+    {
+      "id": "spend_financial_movement_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les mouvements financiers des dépenses",
+        "en": "Retrieve all financial movements (payments, refunds, reimbursements, ...)"
+      },
+      "input": {
+        "fields": {
+          "consumer_id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "page": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1
+                }
+              }
+            ]
+          },
+          "size": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 100
+                }
+              }
+            ],
+            "default": 50
+          },
+          "date_from": {
+            "pipeline": [
+              {
+                "rule": "date_string"
+              }
+            ],
+            "nullable": true
+          },
+          "date_to": {
+            "pipeline": [
+              {
+                "rule": "date_string"
+              }
+            ],
+            "nullable": true
+          },
+          "export_status": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "unknown",
+                    "not_ready",
+                    "to_export",
+                    "exported"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "consumers",
+          "input.consumer_id",
+          "spend_management",
+          "financial-movements"
+        ],
+        "query": {
+          "page": "input.page",
+          "size": "input.size",
+          "date_from": "input.date_from",
+          "date_to": "input.date_to",
+          "export_status": "input.export_status"
+        }
+      },
+      "pagination": {
+        "style": "page_number",
+        "param": "page",
+        "size": "input.size",
+        "total": "/total"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/items",
+        "key": "financial_movements"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error_code"
+      }
+    },
+    {
+      "id": "spend_financial_movement_mark_exported",
+      "effect": "write",
+      "labels": {
+        "fr": "Marquer un mouvement financier comme exporté",
+        "en": "Mark one financial movement as exported"
+      },
+      "input": {
+        "fields": {
+          "consumer_id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "financial_movement_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PATCH",
+        "path": [
+          "consumers",
+          "input.consumer_id",
+          "spend_management",
+          "financial-movements",
+          "input.financial_movement_id",
+          "mark-as-exported"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error_code"
+      },
+      "idempotency_header": "x-chift-client-requestid"
+    },
+    {
+      "id": "spend_ledger_account_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les comptes comptables des dépenses",
+        "en": "Retrieve the chart of accounts"
+      },
+      "input": {
+        "fields": {
+          "consumer_id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "page": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1
+                }
+              }
+            ]
+          },
+          "size": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 100
+                }
+              }
+            ],
+            "default": 50
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "consumers",
+          "input.consumer_id",
+          "spend_management",
+          "ledger-accounts"
+        ],
+        "query": {
+          "page": "input.page",
+          "size": "input.size"
+        }
+      },
+      "pagination": {
+        "style": "page_number",
+        "param": "page",
+        "size": "input.size",
+        "total": "/total"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/items",
+        "key": "ledger_accounts"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error_code"
+      }
+    },
+    {
+      "id": "spend_ledger_account_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Créer un compte comptable des dépenses",
+        "en": "Create ledger account"
+      },
+      "input": {
+        "fields": {
+          "consumer_id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "number": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 3,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "type": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "bank",
+                    "cash",
+                    "other_financial",
+                    "receivable",
+                    "payable",
+                    "income",
+                    "expense",
+                    "other_expense",
+                    "vat",
+                    "other"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "consumers",
+          "input.consumer_id",
+          "spend_management",
+          "ledger-accounts"
+        ],
+        "body": {
+          "json": {
+            "name": "input.name",
+            "number": "input.number",
+            "type": "input.type"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error_code"
+      },
+      "idempotency_header": "x-chift-client-requestid"
+    },
+    {
+      "id": "spend_ledger_account_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier un compte comptable des dépenses",
+        "en": "Update ledger account"
+      },
+      "input": {
+        "fields": {
+          "consumer_id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "ledger_account_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PATCH",
+        "path": [
+          "consumers",
+          "input.consumer_id",
+          "spend_management",
+          "ledger-accounts",
+          "input.ledger_account_id"
+        ],
+        "body": {
+          "json": {
+            "name": "input.name"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error_code"
+      },
+      "idempotency_header": "x-chift-client-requestid"
+    },
+    {
+      "id": "spend_legal_entity_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les entités juridiques des dépenses",
+        "en": "Retrieve legal entities available to this connection"
+      },
+      "input": {
+        "fields": {
+          "consumer_id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "consumers",
+          "input.consumer_id",
+          "spend_management",
+          "legal-entities"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error_code"
+      }
+    },
+    {
+      "id": "spend_payable_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les dépenses à payer",
+        "en": "Retrieve payables (supplier invoices, supplier refunds, card purchases, or employee expenses)"
+      },
+      "input": {
+        "fields": {
+          "consumer_id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "page": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1
+                }
+              }
+            ]
+          },
+          "size": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 100
+                }
+              }
+            ],
+            "default": 50
+          },
+          "payable_type": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "supplier_invoice",
+                    "supplier_refund",
+                    "card_purchase",
+                    "employee_expense"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          },
+          "date_from": {
+            "pipeline": [
+              {
+                "rule": "date_string"
+              }
+            ],
+            "nullable": true
+          },
+          "date_to": {
+            "pipeline": [
+              {
+                "rule": "date_string"
+              }
+            ],
+            "nullable": true
+          },
+          "updated_after": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "export_status": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "unknown",
+                    "not_ready",
+                    "to_export",
+                    "exported"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "consumers",
+          "input.consumer_id",
+          "spend_management",
+          "payables"
+        ],
+        "query": {
+          "page": "input.page",
+          "size": "input.size",
+          "payable_type": "input.payable_type",
+          "date_from": "input.date_from",
+          "date_to": "input.date_to",
+          "updated_after": "input.updated_after",
+          "export_status": "input.export_status"
+        }
+      },
+      "pagination": {
+        "style": "page_number",
+        "param": "page",
+        "size": "input.size",
+        "total": "/total"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/items",
+        "key": "payables"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error_code"
+      }
+    },
+    {
+      "id": "spend_payable_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire une dépense à payer",
+        "en": "Get one payable"
+      },
+      "input": {
+        "fields": {
+          "consumer_id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "payable_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "include_attachments": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "true",
+                    "false"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "consumers",
+          "input.consumer_id",
+          "spend_management",
+          "payables",
+          "input.payable_id"
+        ],
+        "query": {
+          "include_attachments": "input.include_attachments"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error_code"
+      }
+    },
+    {
+      "id": "spend_payable_mark_exported",
+      "effect": "write",
+      "labels": {
+        "fr": "Marquer une dépense à payer comme exportée",
+        "en": "Mark one payable as exported"
+      },
+      "input": {
+        "fields": {
+          "consumer_id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "payable_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PATCH",
+        "path": [
+          "consumers",
+          "input.consumer_id",
+          "spend_management",
+          "payables",
+          "input.payable_id",
+          "mark-as-exported"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error_code"
+      },
+      "idempotency_header": "x-chift-client-requestid"
+    },
+    {
+      "id": "spend_supplier_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les fournisseurs des dépenses",
+        "en": "Retrieve all suppliers/vendors"
+      },
+      "input": {
+        "fields": {
+          "consumer_id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "page": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1
+                }
+              }
+            ]
+          },
+          "size": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 100
+                }
+              }
+            ],
+            "default": 50
+          },
+          "search": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "consumers",
+          "input.consumer_id",
+          "spend_management",
+          "suppliers"
+        ],
+        "query": {
+          "page": "input.page",
+          "size": "input.size",
+          "search": "input.search"
+        }
+      },
+      "pagination": {
+        "style": "page_number",
+        "param": "page",
+        "size": "input.size",
+        "total": "/total"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/items",
+        "key": "suppliers"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error_code"
+      }
+    },
+    {
+      "id": "spend_supplier_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Créer un fournisseur des dépenses",
+        "en": "Create supplier/vendor"
+      },
+      "input": {
+        "fields": {
+          "consumer_id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "external_reference": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "first_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "last_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "function": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "is_company": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ],
+            "nullable": true
+          },
+          "company_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "phone": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "mobile": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "email": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "language": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "internal_notes": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "website": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "vat": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "company_number": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "iban": {
+            "pipeline": [
+              {
+                "rule": "iban"
+              }
+            ],
+            "nullable": true
+          },
+          "bank_account": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "currency": {
+            "pipeline": [
+              {
+                "rule": "currency_code"
+              }
+            ],
+            "nullable": true
+          },
+          "active": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ],
+            "nullable": true
+          },
+          "addresses": {
+            "pipeline": [
+              {
+                "rule": "array_objects",
+                "options": {
+                  "allow_empty_objects": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "is_object"
+                    },
+                    {
+                      "rule": "object",
+                      "options": {
+                        "schema": {
+                          "fields": {
+                            "address_type": {
+                              "pipeline": [
+                                {
+                                  "rule": "enum",
+                                  "options": {
+                                    "allowed": [
+                                      "main",
+                                      "delivery",
+                                      "invoice"
+                                    ],
+                                    "case_sensitive": true
+                                  }
+                                }
+                              ],
+                              "required": true
+                            },
+                            "name": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ],
+                              "nullable": true
+                            },
+                            "number": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ],
+                              "nullable": true
+                            },
+                            "box": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ],
+                              "nullable": true
+                            },
+                            "phone": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ],
+                              "nullable": true
+                            },
+                            "mobile": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ],
+                              "nullable": true
+                            },
+                            "email": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ],
+                              "nullable": true
+                            },
+                            "street": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ],
+                              "required": true
+                            },
+                            "city": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ],
+                              "required": true
+                            },
+                            "postal_code": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ],
+                              "required": true
+                            },
+                            "country": {
+                              "pipeline": [
+                                {
+                                  "rule": "country_code_iso2"
+                                }
+                              ],
+                              "required": true
+                            }
+                          },
+                          "unknown_keys": "reject"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            ],
+            "required": true
+          },
+          "account_number": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "third_party_account": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "account_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "consumers",
+          "input.consumer_id",
+          "spend_management",
+          "suppliers"
+        ],
+        "body": {
+          "json": {
+            "external_reference": "input.external_reference",
+            "first_name": "input.first_name",
+            "last_name": "input.last_name",
+            "name": "input.name",
+            "function": "input.function",
+            "is_company": "input.is_company",
+            "company_id": "input.company_id",
+            "phone": "input.phone",
+            "mobile": "input.mobile",
+            "email": "input.email",
+            "language": "input.language",
+            "internal_notes": "input.internal_notes",
+            "website": "input.website",
+            "vat": "input.vat",
+            "company_number": "input.company_number",
+            "iban": "input.iban",
+            "bank_account": "input.bank_account",
+            "currency": "input.currency",
+            "active": "input.active",
+            "addresses": "input.addresses",
+            "account_number": "input.account_number",
+            "third_party_account": "input.third_party_account",
+            "account_id": "input.account_id"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error_code"
+      },
+      "idempotency_header": "x-chift-client-requestid"
+    },
+    {
+      "id": "spend_supplier_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire un fournisseur des dépenses",
+        "en": "Get one supplier/vendor"
+      },
+      "input": {
+        "fields": {
+          "consumer_id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "supplier_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "consumers",
+          "input.consumer_id",
+          "spend_management",
+          "suppliers",
+          "input.supplier_id"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error_code"
+      }
+    },
+    {
+      "id": "spend_supplier_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier un fournisseur des dépenses",
+        "en": "Update supplier/vendor"
+      },
+      "input": {
+        "fields": {
+          "consumer_id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "supplier_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "external_reference": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "first_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "last_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "function": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "is_company": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ],
+            "nullable": true
+          },
+          "company_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "phone": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "mobile": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "email": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "language": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "internal_notes": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "website": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "vat": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "company_number": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "iban": {
+            "pipeline": [
+              {
+                "rule": "iban"
+              }
+            ],
+            "nullable": true
+          },
+          "bank_account": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "currency": {
+            "pipeline": [
+              {
+                "rule": "currency_code"
+              }
+            ],
+            "nullable": true
+          },
+          "active": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ],
+            "nullable": true
+          },
+          "addresses": {
+            "pipeline": [
+              {
+                "rule": "array_objects",
+                "options": {
+                  "allow_empty_objects": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "is_object"
+                    },
+                    {
+                      "rule": "object",
+                      "options": {
+                        "schema": {
+                          "fields": {
+                            "address_type": {
+                              "pipeline": [
+                                {
+                                  "rule": "enum",
+                                  "options": {
+                                    "allowed": [
+                                      "main",
+                                      "delivery",
+                                      "invoice"
+                                    ],
+                                    "case_sensitive": true
+                                  }
+                                }
+                              ],
+                              "required": true
+                            },
+                            "name": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ],
+                              "nullable": true
+                            },
+                            "number": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ],
+                              "nullable": true
+                            },
+                            "box": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ],
+                              "nullable": true
+                            },
+                            "phone": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ],
+                              "nullable": true
+                            },
+                            "mobile": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ],
+                              "nullable": true
+                            },
+                            "email": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ],
+                              "nullable": true
+                            },
+                            "street": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ],
+                              "nullable": true
+                            },
+                            "city": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ],
+                              "nullable": true
+                            },
+                            "postal_code": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ],
+                              "nullable": true
+                            },
+                            "country": {
+                              "pipeline": [
+                                {
+                                  "rule": "country_code_iso2"
+                                }
+                              ],
+                              "nullable": true
+                            }
+                          },
+                          "unknown_keys": "reject"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "account_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PATCH",
+        "path": [
+          "consumers",
+          "input.consumer_id",
+          "spend_management",
+          "suppliers",
+          "input.supplier_id"
+        ],
+        "body": {
+          "json": {
+            "external_reference": "input.external_reference",
+            "first_name": "input.first_name",
+            "last_name": "input.last_name",
+            "name": "input.name",
+            "function": "input.function",
+            "is_company": "input.is_company",
+            "company_id": "input.company_id",
+            "phone": "input.phone",
+            "mobile": "input.mobile",
+            "email": "input.email",
+            "language": "input.language",
+            "internal_notes": "input.internal_notes",
+            "website": "input.website",
+            "vat": "input.vat",
+            "company_number": "input.company_number",
+            "iban": "input.iban",
+            "bank_account": "input.bank_account",
+            "currency": "input.currency",
+            "active": "input.active",
+            "addresses": "input.addresses",
+            "account_id": "input.account_id"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error_code"
+      },
+      "idempotency_header": "x-chift-client-requestid"
+    },
+    {
+      "id": "spend_tax_code_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les codes de taxe des dépenses",
+        "en": "Retrieve all tax codes"
+      },
+      "input": {
+        "fields": {
+          "consumer_id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "page": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1
+                }
+              }
+            ]
+          },
+          "size": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 100
+                }
+              }
+            ],
+            "default": 50
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "consumers",
+          "input.consumer_id",
+          "spend_management",
+          "tax-codes"
+        ],
+        "query": {
+          "page": "input.page",
+          "size": "input.size"
+        }
+      },
+      "pagination": {
+        "style": "page_number",
+        "param": "page",
+        "size": "input.size",
+        "total": "/total"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/items",
+        "key": "tax_codes"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error_code"
+      }
+    },
+    {
+      "id": "spend_tax_code_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Créer un code de taxe des dépenses",
+        "en": "Create tax code"
+      },
+      "input": {
+        "fields": {
+          "consumer_id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "code": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "rate": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ],
+            "nullable": true
+          },
+          "reversed": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "deductible_account_number": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "payable_account_number": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "consumers",
+          "input.consumer_id",
+          "spend_management",
+          "tax-codes"
+        ],
+        "body": {
+          "json": {
+            "code": "input.code",
+            "name": "input.name",
+            "rate": "input.rate",
+            "reversed": "input.reversed",
+            "deductible_account_number": "input.deductible_account_number",
+            "payable_account_number": "input.payable_account_number"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error_code"
+      },
+      "idempotency_header": "x-chift-client-requestid"
+    },
+    {
+      "id": "spend_tax_code_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier un code de taxe des dépenses",
+        "en": "Update tax code"
+      },
+      "input": {
+        "fields": {
+          "consumer_id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "tax_code_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "rate": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PATCH",
+        "path": [
+          "consumers",
+          "input.consumer_id",
+          "spend_management",
+          "tax-codes",
+          "input.tax_code_id"
+        ],
+        "body": {
+          "json": {
+            "name": "input.name",
+            "rate": "input.rate"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error_code"
+      },
+      "idempotency_header": "x-chift-client-requestid"
+    }
+  ]
+}

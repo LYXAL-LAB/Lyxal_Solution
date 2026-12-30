@@ -1,0 +1,408 @@
+{
+  "operations": [
+    {
+      "id": "connection_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les connexions d'un client",
+        "en": "Get connections"
+      },
+      "input": {
+        "fields": {
+          "consumer_id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "consumers",
+          "input.consumer_id",
+          "connections"
+        ]
+      },
+      "output": {
+        "redact": [
+          "/*/data"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error_code"
+      }
+    },
+    {
+      "id": "connection_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Préparer la page d'activation d'une connexion",
+        "en": "Add new connection"
+      },
+      "input": {
+        "fields": {
+          "consumer_id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "integrationid": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "nullable": true
+          },
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 80
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "country": {
+            "pipeline": [
+              {
+                "rule": "country_code_iso2"
+              }
+            ],
+            "nullable": true
+          },
+          "redirect": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ],
+            "nullable": true
+          },
+          "apis": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "enum",
+                      "options": {
+                        "allowed": [
+                          "Point of Sale",
+                          "eCommerce",
+                          "Accounting",
+                          "Invoicing",
+                          "Banking",
+                          "Custom",
+                          "Payment",
+                          "Property Management System"
+                        ],
+                        "case_sensitive": true
+                      }
+                    }
+                  ]
+                }
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "consumers",
+          "input.consumer_id",
+          "connections"
+        ],
+        "body": {
+          "json": {
+            "integrationid": "input.integrationid",
+            "name": "input.name",
+            "country": "input.country",
+            "redirect": "input.redirect",
+            "apis": "input.apis"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error_code"
+      },
+      "idempotency_header": "x-chift-client-requestid"
+    },
+    {
+      "id": "connection_transaction_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Retrouver l'issue d'une requête d'une connexion",
+        "en": "Get transaction information"
+      },
+      "input": {
+        "fields": {
+          "connection_id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "consumer_id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "client_request_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "consumers",
+          "input.consumer_id",
+          "connections",
+          "input.connection_id",
+          "transactions"
+        ],
+        "query": {
+          "client_request_id": "input.client_request_id"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error_code"
+      }
+    },
+    {
+      "id": "connection_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire une connexion d'un client",
+        "en": "Get one connection"
+      },
+      "input": {
+        "fields": {
+          "consumer_id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "connectionid": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "consumers",
+          "input.consumer_id",
+          "connections",
+          "input.connectionid"
+        ]
+      },
+      "output": {
+        "redact": [
+          "/data"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error_code"
+      }
+    },
+    {
+      "id": "connection_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Préparer la page de mise à jour d'une connexion",
+        "en": "Update an existing connection"
+      },
+      "input": {
+        "fields": {
+          "consumer_id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "connectionid": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "redirect": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ],
+            "nullable": true
+          },
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 80
+                }
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PATCH",
+        "path": [
+          "consumers",
+          "input.consumer_id",
+          "connections",
+          "input.connectionid"
+        ],
+        "body": {
+          "json": {
+            "redirect": "input.redirect",
+            "name": "input.name"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error_code"
+      },
+      "idempotency_header": "x-chift-client-requestid"
+    },
+    {
+      "id": "connection_delete",
+      "effect": "write",
+      "labels": {
+        "fr": "Supprimer une connexion d'un client",
+        "en": "Delete one connection"
+      },
+      "input": {
+        "fields": {
+          "consumer_id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "connectionid": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "consumers",
+          "input.consumer_id",
+          "connections",
+          "input.connectionid"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error_code"
+      },
+      "idempotency_header": "x-chift-client-requestid"
+    }
+  ]
+}

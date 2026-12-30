@@ -1,0 +1,134 @@
+{
+  "connection": "oauth",
+  "scopes": [
+    "assets"
+  ],
+  "input": {
+    "xero_tenant_id": "YOUR_XERO_TENANT_ID",
+    "asset_name": "Computer74863",
+    "asset_number": "123477544",
+    "purchase_date": "2020-01-01",
+    "purchase_price": 100.0,
+    "disposal_price": 23.23,
+    "asset_status": "Draft",
+    "book_depreciation_setting": {
+      "depreciationMethod": "StraightLine",
+      "averagingMethod": "ActualDays",
+      "depreciationRate": 0.5,
+      "depreciationCalculationMethod": "None"
+    },
+    "book_depreciation_detail": {
+      "currentCapitalGain": 5.32,
+      "currentGainLoss": 3.88,
+      "depreciationStartDate": "2020-01-02",
+      "costLimit": 100.0,
+      "currentAccumDepreciationAmount": 2.25
+    },
+    "accounting_book_value": 99.5
+  },
+  "request": {
+    "method": "POST",
+    "path": "/assets.xro/1.0/Assets",
+    "query": {},
+    "body_json": {
+      "assetName": "Computer74863",
+      "assetNumber": "123477544",
+      "purchaseDate": "2020-01-01",
+      "purchasePrice": 100.0,
+      "disposalPrice": 23.23,
+      "assetStatus": "Draft",
+      "bookDepreciationSetting": {
+        "depreciationMethod": "StraightLine",
+        "averagingMethod": "ActualDays",
+        "depreciationRate": 0.5,
+        "depreciationCalculationMethod": "None"
+      },
+      "bookDepreciationDetail": {
+        "currentCapitalGain": 5.32,
+        "currentGainLoss": 3.88,
+        "depreciationStartDate": "2020-01-02",
+        "costLimit": 100.0,
+        "currentAccumDepreciationAmount": 2.25
+      },
+      "accountingBookValue": 99.5
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "xero-tenant-id": "YOUR_XERO_TENANT_ID",
+      "content-type": "application/json"
+    },
+    "headers_present": [
+      "idempotency-key"
+    ]
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "assetId": "2257c64a-77ca-444c-a5ea-fa9a588c7039",
+      "assetName": "Computer74863",
+      "assetNumber": "123477544",
+      "purchaseDate": "2020-01-01T00:00:00",
+      "purchasePrice": 100.0,
+      "disposalPrice": 23.23,
+      "assetStatus": "Draft",
+      "trackingItems": [],
+      "bookDepreciationSetting": {
+        "depreciableObjectId": "2257c64a-77ca-444c-a5ea-fa9a588c7039",
+        "depreciableObjectType": "Asset",
+        "bookEffectiveDateOfChangeId": "b58a2ace-1213-4681-9f11-2e30f57b5b8c",
+        "depreciationMethod": "StraightLine",
+        "averagingMethod": "ActualDays",
+        "depreciationRate": 0.5,
+        "depreciationCalculationMethod": "None"
+      },
+      "bookDepreciationDetail": {
+        "depreciationStartDate": "2020-01-02T00:00:00",
+        "priorAccumDepreciationAmount": 0.0,
+        "currentAccumDepreciationAmount": 0.0,
+        "currentCapitalGain": 0.0,
+        "currentGainLoss": 0.0
+      },
+      "taxDepreciationSettings": [],
+      "taxDepreciationDetails": [],
+      "canRollback": true,
+      "accountingBookValue": 76.77,
+      "taxValues": [],
+      "isDeleteEnabledForDate": true
+    }
+  },
+  "output": {
+    "assetId": "2257c64a-77ca-444c-a5ea-fa9a588c7039",
+    "assetName": "Computer74863",
+    "assetNumber": "123477544",
+    "purchaseDate": "2020-01-01T00:00:00",
+    "purchasePrice": 100.0,
+    "disposalPrice": 23.23,
+    "assetStatus": "Draft",
+    "trackingItems": [],
+    "bookDepreciationSetting": {
+      "depreciableObjectId": "2257c64a-77ca-444c-a5ea-fa9a588c7039",
+      "depreciableObjectType": "Asset",
+      "bookEffectiveDateOfChangeId": "b58a2ace-1213-4681-9f11-2e30f57b5b8c",
+      "depreciationMethod": "StraightLine",
+      "averagingMethod": "ActualDays",
+      "depreciationRate": 0.5,
+      "depreciationCalculationMethod": "None"
+    },
+    "bookDepreciationDetail": {
+      "depreciationStartDate": "2020-01-02T00:00:00",
+      "priorAccumDepreciationAmount": 0.0,
+      "currentAccumDepreciationAmount": 0.0,
+      "currentCapitalGain": 0.0,
+      "currentGainLoss": 0.0
+    },
+    "taxDepreciationSettings": [],
+    "taxDepreciationDetails": [],
+    "canRollback": true,
+    "accountingBookValue": 76.77,
+    "taxValues": [],
+    "isDeleteEnabledForDate": true
+  }
+}

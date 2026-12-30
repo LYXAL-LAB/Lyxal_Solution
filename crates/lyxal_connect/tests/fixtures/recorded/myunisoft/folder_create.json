@@ -1,0 +1,58 @@
+{
+  "connection": "static",
+  "auth_mode": "composite_key",
+  "credentials": {
+    "parts": {
+      "api_token": "api-token-essai",
+      "third_party_secret": "third-party-secret-essai"
+    }
+  },
+  "input": {
+    "member_id": 1,
+    "name": "Dossier exemple",
+    "id_type_company": 1,
+    "date_engage_letter": "20260131",
+    "folder_reference": "REF-1",
+    "postal_code": "75000",
+    "city": "PARIS",
+    "country": "FRANCE",
+    "ape_id": 550,
+    "registration_date": "20260131"
+  },
+  "request": {
+    "method": "POST",
+    "path": "/api/v1/society",
+    "query": {},
+    "body_json": {
+      "member_id": 1,
+      "name": "Dossier exemple",
+      "id_type_company": 1,
+      "date_engage_letter": "20260131",
+      "folder_reference": "REF-1",
+      "postal_code": "75000",
+      "city": "PARIS",
+      "country": "FRANCE",
+      "ape_id": 550,
+      "registration_date": "20260131"
+    },
+    "headers": {
+      "authorization": "Bearer api-token-essai",
+      "x-third-party-secret": "third-party-secret-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "society_id": 2,
+      "name": "Dossier exemple"
+    }
+  },
+  "output": {
+    "society_id": 2,
+    "name": "Dossier exemple"
+  }
+}

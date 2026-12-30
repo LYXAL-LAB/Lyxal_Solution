@@ -1,0 +1,164 @@
+{
+  "connection": "oauth",
+  "scopes": [],
+  "credentials": {
+    "parts": {
+      "subscription_key": "cle-abonnement-essai"
+    }
+  },
+  "config": {
+    "region": "fr"
+  },
+  "input": {
+    "organization_id": "11111111-2222-4333-8444-555555555555",
+    "id": "99999999-8888-4777-8666-555555555555"
+  },
+  "request": {
+    "method": "POST",
+    "path": "/graphql",
+    "query": {},
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "x-api-key": "cle-abonnement-essai",
+      "content-type": "application/json",
+      "x-organizationid": "11111111-2222-4333-8444-555555555555"
+    },
+    "body_json": {
+      "query": "query LyxalPurchaseInvoiceGet($id: UUID!) {\n  purchaseInvoices(where: { id: { eq: $id } }) {\n    edges {\n      node {\n        sourceType\n        status\n        description\n        fileId\n        fileName\n        firstDueDate\n        operationDate\n        id\n        invoiceDate\n        invoiceNumber\n        creationDate\n        totalLiquid\n        pendingAmount\n        hasCashVat\n        supplier {\n          socialName\n        }\n        vatLines {\n          purchaseAccountingAccount {\n            code\n          }\n          tax {\n            name\n            percentage\n          }\n          taxTreatment {\n            taxCode\n          }\n        }\n        openItems {\n          status\n          amount\n          paidAmountAccumulated\n          paymentMean {\n            description\n          }\n        }\n        modificationDate\n        sourceInvoiceNumber\n        sourceInvoiceDate\n        supplierId\n        purchaseType\n        pageCount\n        eInvoiceId\n        isEInvoice\n        isEInvoiceCreditNote\n        eInvoicingStatus\n        lastEInvoicingPartialAcceptanceDate\n        lastEInvoicingRefusalDate\n        lastEInvoicingApprovalDate\n        refuseReasonId\n      }\n    }\n  }\n}",
+      "variables": {
+        "id": "99999999-8888-4777-8666-555555555555"
+      },
+      "operationName": "LyxalPurchaseInvoiceGet"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": {
+        "purchaseInvoices": {
+          "edges": [
+            {
+              "node": {
+                "sourceType": "EXEMPLE",
+                "status": "EXEMPLE",
+                "description": "EXEMPLE",
+                "fileId": "99999999-8888-4777-8666-555555555555",
+                "fileName": "EXEMPLE",
+                "firstDueDate": "2026-01-31T00:00:00.000Z",
+                "operationDate": "2026-01-31T00:00:00.000Z",
+                "id": "99999999-8888-4777-8666-555555555555",
+                "invoiceDate": "2026-01-31T00:00:00.000Z",
+                "invoiceNumber": "EXEMPLE",
+                "creationDate": "2026-01-31T00:00:00.000Z",
+                "totalLiquid": 120.5,
+                "pendingAmount": 120.5,
+                "hasCashVat": false,
+                "supplier": {
+                  "socialName": "EXEMPLE"
+                },
+                "vatLines": [
+                  {
+                    "purchaseAccountingAccount": {
+                      "code": "EXEMPLE"
+                    },
+                    "tax": {
+                      "name": "EXEMPLE",
+                      "percentage": 120.5
+                    },
+                    "taxTreatment": {
+                      "taxCode": "EXEMPLE"
+                    }
+                  }
+                ],
+                "openItems": [
+                  {
+                    "status": "EXEMPLE",
+                    "amount": 120.5,
+                    "paidAmountAccumulated": 120.5,
+                    "paymentMean": {
+                      "description": "EXEMPLE"
+                    }
+                  }
+                ],
+                "modificationDate": "2026-01-31T00:00:00.000Z",
+                "sourceInvoiceNumber": "EXEMPLE",
+                "sourceInvoiceDate": "2026-01-31T00:00:00.000Z",
+                "supplierId": "99999999-8888-4777-8666-555555555555",
+                "purchaseType": "EXEMPLE",
+                "pageCount": "EXEMPLE",
+                "eInvoiceId": "99999999-8888-4777-8666-555555555555",
+                "isEInvoice": false,
+                "isEInvoiceCreditNote": false,
+                "eInvoicingStatus": "EXEMPLE",
+                "lastEInvoicingPartialAcceptanceDate": "2026-01-31T00:00:00.000Z",
+                "lastEInvoicingRefusalDate": "2026-01-31T00:00:00.000Z",
+                "lastEInvoicingApprovalDate": "2026-01-31T00:00:00.000Z",
+                "refuseReasonId": "99999999-8888-4777-8666-555555555555"
+              }
+            }
+          ]
+        }
+      }
+    }
+  },
+  "output": {
+    "sourceType": "EXEMPLE",
+    "status": "EXEMPLE",
+    "description": "EXEMPLE",
+    "fileId": "99999999-8888-4777-8666-555555555555",
+    "fileName": "EXEMPLE",
+    "firstDueDate": "2026-01-31T00:00:00.000Z",
+    "operationDate": "2026-01-31T00:00:00.000Z",
+    "id": "99999999-8888-4777-8666-555555555555",
+    "invoiceDate": "2026-01-31T00:00:00.000Z",
+    "invoiceNumber": "EXEMPLE",
+    "creationDate": "2026-01-31T00:00:00.000Z",
+    "totalLiquid": 120.5,
+    "pendingAmount": 120.5,
+    "hasCashVat": false,
+    "supplier": {
+      "socialName": "EXEMPLE"
+    },
+    "vatLines": [
+      {
+        "purchaseAccountingAccount": {
+          "code": "EXEMPLE"
+        },
+        "tax": {
+          "name": "EXEMPLE",
+          "percentage": 120.5
+        },
+        "taxTreatment": {
+          "taxCode": "EXEMPLE"
+        }
+      }
+    ],
+    "openItems": [
+      {
+        "status": "EXEMPLE",
+        "amount": 120.5,
+        "paidAmountAccumulated": 120.5,
+        "paymentMean": {
+          "description": "EXEMPLE"
+        }
+      }
+    ],
+    "modificationDate": "2026-01-31T00:00:00.000Z",
+    "sourceInvoiceNumber": "EXEMPLE",
+    "sourceInvoiceDate": "2026-01-31T00:00:00.000Z",
+    "supplierId": "99999999-8888-4777-8666-555555555555",
+    "purchaseType": "EXEMPLE",
+    "pageCount": "EXEMPLE",
+    "eInvoiceId": "99999999-8888-4777-8666-555555555555",
+    "isEInvoice": false,
+    "isEInvoiceCreditNote": false,
+    "eInvoicingStatus": "EXEMPLE",
+    "lastEInvoicingPartialAcceptanceDate": "2026-01-31T00:00:00.000Z",
+    "lastEInvoicingRefusalDate": "2026-01-31T00:00:00.000Z",
+    "lastEInvoicingApprovalDate": "2026-01-31T00:00:00.000Z",
+    "refuseReasonId": "99999999-8888-4777-8666-555555555555"
+  }
+}

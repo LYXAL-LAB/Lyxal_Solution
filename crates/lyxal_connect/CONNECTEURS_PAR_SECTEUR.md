@@ -1,6 +1,6 @@
 # Connecteurs par secteur d'activité
 
-Étude faite le 2026-12-25, pour que chaque métier français ait une réponse. Elle complète [`CONNECTEURS_A_VENIR.md`](CONNECTEURS_A_VENIR.md) (lots P3 à P24 ; P1 et P2 sont livrés) sans le remplacer : ce qui est déjà planifié y reste, ce document dit **ce qui manque encore, métier par métier**.
+Étude faite le 2026-12-25, pour que chaque métier français ait une réponse. Elle complète [`CONNECTEURS_A_VENIR.md`](CONNECTEURS_A_VENIR.md) (lots P5 à P24 ; P1 à P4 sont livrés) sans le remplacer : ce qui est déjà planifié y reste, ce document dit **ce qui manque encore, métier par métier**.
 
 **Marques.** **[V]** : page ou fichier ouvert pendant l'étude. **[S]** : supposé, vu seulement dans un résumé de recherche ou connu par ailleurs ; à confirmer avant d'écrire le connecteur.
 
@@ -62,11 +62,11 @@ Ce que toute entreprise utilise. Il est déjà bien couvert : c'est la suite des
 | Besoin | Livré | Planifié | Encore bloqué |
 |---|---|---|---|
 | Messagerie, agenda, fichiers | google, microsoft, slack, zoom, dropbox, box, discord | Mattermost, Nextcloud (P19) | — |
-| Vente et relation client | hubspot, pipedrive, zoho_crm, sellsy, axonaut, attio, brevo, odoo, dolibarr | P2, P18 | — |
-| Comptabilité et facturation | pennylane, evoliz, abby, inqom, quickbooks, axonaut | P4 | Cegid, EBP, Sage 50/100, Tiime |
+| Vente et relation client | hubspot, pipedrive, zoho_crm, sellsy, axonaut, attio, brevo, odoo, dolibarr, salesforce, folk, close, nocrm | P18 | — |
+| Comptabilité et facturation | pennylane, evoliz, abby, inqom, quickbooks, axonaut, sage_active, vosfactures, myunisoft, chift | — | Cegid, EBP, Sage 50/100, Tiime |
 | Facturation électronique | chorus_pro, pennylane, evoliz, abby | connecteur générique XP Z12-013 | fichiers AFNOR |
 | Paie, RH, recrutement | payfit, lucca, factorial, bamboohr, taleez | P8 | **Silae**, Skello, Combo, Swile, Edenred |
-| Banque et paiement | qonto, bridge, swan, stripe, sumup, fintecture, alma | P3, P15 | Agicap, Mangopay |
+| Banque et paiement | qonto, bridge, swan, stripe, sumup, fintecture, alma, gocardless, mollie, paypal, payplug, stancer, square | P15 | Agicap, Mangopay |
 | Signature et documents | yousign, pandadoc | P14 | — |
 | Rendez-vous, formulaires | calendly, cal_com, acuity, typeform, tally, jotform | — | — |
 | SMS, téléphone, courriels | twilio, ringover, whatsapp, brevo, mailjet | P2, P12, P20 | — |
@@ -106,7 +106,7 @@ Ce que toute entreprise utilise. Il est déjà bien couvert : c'est la suite des
 | Empreinte environnementale des aliments (AGRIBALYSE) | `data_ademe` (jeu lu par son identifiant) | — |
 | Rappels de produits | `data_economie` | — |
 | Vente directe, encaissement, expédition | `shopify`, `woocommerce`, `sumup`, `stripe`, `sendcloud`, `boxtal`, `ankorstore`, `payplug`, `square` | Mapotempo |
-| Compta, factures, associations et coopératives | `pennylane`, `inqom`, `evoliz`, `helloasso`, `dolibarr`, `odoo` | MyUnisoft |
+| Compta, factures, associations et coopératives | `pennylane`, `inqom`, `evoliz`, `helloasso`, `dolibarr`, `odoo`, `myunisoft`, `sage_active`, `vosfactures` | — |
 | Paie, saisonniers | `payfit`, `factorial` | voir lots RH |
 | Météo officielle | — | Météo-France (compte gratuit déjà en liste) |
 | Saisies de terrain | — | Kizeo Forms |
@@ -324,7 +324,7 @@ Sans documentation publique trouvée : Javelot, Aptimiz, Samsys, Hygo, xFarm, Cr
 
 | Besoin | Livré | Prévu |
 |---|---|---|
-| Clients, devis, factures, comptabilité | `axonaut`, `sellsy`, `abby`, `evoliz`, `pennylane`, `inqom`, `chorus_pro`, `dolibarr`, `odoo` | Sage, VosFactures |
+| Clients, devis, factures, comptabilité | `axonaut`, `sellsy`, `abby`, `evoliz`, `pennylane`, `inqom`, `chorus_pro`, `dolibarr`, `odoo`, `sage_active`, `vosfactures`, `chift` | — |
 | Paiement en plusieurs fois, encaissement | `alma`, `sumup`, `stripe`, `qonto`, `fintecture`, `payplug`, `stancer`, `gocardless`, `mollie`, `paypal` | — |
 | Rendez-vous, rappels, téléphone | `google`, `microsoft`, `calendly`, `ringover`, `aircall`, `whatsapp`, `brevo` | smsmode |
 | Signature du bon de commande ou du contrat de location | `yousign` | Universign, Docusign, Goodflag |
@@ -631,7 +631,7 @@ Sans documentation publique trouvée, ou site injoignable : Assurevo, Weenova, S
 **Métiers** : avocats, notaires, commissaires de justice, experts-comptables, architectes, agences de publicité, laboratoires, vétérinaires, photographes.
 
 - **Livrés** : legifrance, judilibre, bodacc, inpi_rne, pennylane, inqom, evoliz, yousign, hubspot, agorapulse.
-- **Planifiés** : MyUnisoft, Sage, Chift (P4), Docusign (P14).
+- **Livrés au lot P4** : myunisoft, sage_active, sage_accounting (hors de France), chift. **Planifié** : Docusign (P14).
 
 | Service | Présence | Métier, usage en France | Source technique | Authentification | Taille | Ce qui bloque | Rang |
 |---|---|---|---|---|---|---|---|
@@ -653,7 +653,7 @@ Sans documentation publique trouvée, ou site injoignable : Assurevo, Weenova, S
 - **Architectes** : voir §8 (Autodesk, BIMData).
 - **Agences de publicité** : voir §14 et les lots P12, P13, P20.
 - **Données publiques** : annuaire des avocats [V, fichier data.gouv.fr].
-- **Ordre** : lots P4 et P14 → demandes Septeo (avocats **et** notaires, un seul interlocuteur) et Wolters Kluwer → vétérinaires.
+- **Ordre** : lot P14 → demandes Septeo (avocats **et** notaires, un seul interlocuteur) et Wolters Kluwer → vétérinaires.
 
 ## 20. O — Services administratifs et de soutien
 

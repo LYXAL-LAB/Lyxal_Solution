@@ -1,0 +1,1338 @@
+{
+  "operations": [
+    {
+      "id": "balance_sheet_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire le bilan",
+        "en": "Get the balance sheet"
+      },
+      "input": {
+        "fields": {
+          "organization_id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "start_date": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}(T[0-9]{2}:[0-9]{2}:[0-9]{2}([.][0-9]{1,7})?(Z|[+-][0-9]{2}:[0-9]{2})?)?$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "end_date": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}(T[0-9]{2}:[0-9]{2}:[0-9]{2}([.][0-9]{1,7})?(Z|[+-][0-9]{2}:[0-9]{2})?)?$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "only_lines_with_amount": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "show_temporary_carry_forward": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql"
+        ],
+        "body": {
+          "graphql": {
+            "query": "query LyxalBalanceSheetGet($input: AccountingBalanceSheetGLDtoInput!) {\n  accountingBalanceSheet(input: $input) {\n    code\n    description\n    lineType\n    order\n    multiColumn\n    amountColumn1\n    amountColumn2\n    amountTotal\n  }\n}",
+            "variables": {
+              "input": {
+                "startDate": "input.start_date",
+                "endDate": "input.end_date",
+                "onlyLinesWithAmount": "input.only_lines_with_amount",
+                "showTemporaryCarryForward": "input.show_temporary_carry_forward"
+              }
+            },
+            "operation_name": "LyxalBalanceSheetGet"
+          }
+        },
+        "headers": {
+          "x-organizationid": "input.organization_id"
+        }
+      },
+      "output": {
+        "pointer": "/data/accountingBalanceSheet"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      }
+    },
+    {
+      "id": "profit_and_loss_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire le compte de résultat",
+        "en": "Get the profit and loss"
+      },
+      "input": {
+        "fields": {
+          "organization_id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "start_date": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}(T[0-9]{2}:[0-9]{2}:[0-9]{2}([.][0-9]{1,7})?(Z|[+-][0-9]{2}:[0-9]{2})?)?$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "end_date": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}(T[0-9]{2}:[0-9]{2}:[0-9]{2}([.][0-9]{1,7})?(Z|[+-][0-9]{2}:[0-9]{2})?)?$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "only_lines_with_amount": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql"
+        ],
+        "body": {
+          "graphql": {
+            "query": "query LyxalProfitAndLossGet($input: AccountingProfitAndLossGLDtoInput!) {\n  accountingProfitAndLoss(input: $input) {\n    code\n    description\n    lineType\n    order\n    multiColumn\n    amountColumn1\n    amountColumn2\n    amountTotal\n  }\n}",
+            "variables": {
+              "input": {
+                "startDate": "input.start_date",
+                "endDate": "input.end_date",
+                "onlyLinesWithAmount": "input.only_lines_with_amount"
+              }
+            },
+            "operation_name": "LyxalProfitAndLossGet"
+          }
+        },
+        "headers": {
+          "x-organizationid": "input.organization_id"
+        }
+      },
+      "output": {
+        "pointer": "/data/accountingProfitAndLoss"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      }
+    },
+    {
+      "id": "third_party_balance_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire la balance des tiers",
+        "en": "Get the third-party balance"
+      },
+      "input": {
+        "fields": {
+          "organization_id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "third_party_code_from": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 20
+                }
+              }
+            ]
+          },
+          "third_party_code_to": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 20
+                }
+              }
+            ]
+          },
+          "third_party_type": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "CUSTOMER",
+                    "EMPLOYEE",
+                    "SUPPLIER"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          },
+          "exercise_id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "start_date": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}(T[0-9]{2}:[0-9]{2}:[0-9]{2}([.][0-9]{1,7})?(Z|[+-][0-9]{2}:[0-9]{2})?)?$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "end_date": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}(T[0-9]{2}:[0-9]{2}:[0-9]{2}([.][0-9]{1,7})?(Z|[+-][0-9]{2}:[0-9]{2})?)?$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "is_without_zero_balance": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "is_balance_comparative": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "show_temporary_carry_forward": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql"
+        ],
+        "body": {
+          "graphql": {
+            "query": "query LyxalThirdPartyBalanceGet($input: AccountingThirdPartyBalanceGLDtoInput!) {\n  accountingThirdPartyBalance(input: $input) {\n    thirdPartyDescription\n    thirdPartyId\n    accumulatedBalance\n    accumulatedCreditAmount\n    accumulatedCreditBalance\n    accumulatedDebitAmount\n    accumulatedDebitBalance\n    balance\n    creditAmount\n    creditBalance\n    debitAmount\n    debitBalance\n  }\n}",
+            "variables": {
+              "input": {
+                "thirdPartyCodeFrom": "input.third_party_code_from",
+                "thirdPartyCodeTo": "input.third_party_code_to",
+                "thirdPartyType": "input.third_party_type",
+                "exerciseId": "input.exercise_id",
+                "startDate": "input.start_date",
+                "endDate": "input.end_date",
+                "isWithoutZeroBalance": "input.is_without_zero_balance",
+                "isBalanceComparative": "input.is_balance_comparative",
+                "showTemporaryCarryForward": "input.show_temporary_carry_forward"
+              }
+            },
+            "operation_name": "LyxalThirdPartyBalanceGet"
+          }
+        },
+        "headers": {
+          "x-organizationid": "input.organization_id"
+        }
+      },
+      "output": {
+        "pointer": "/data/accountingThirdPartyBalance"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      }
+    },
+    {
+      "id": "trial_balance_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire la balance générale",
+        "en": "Get the trial balance"
+      },
+      "input": {
+        "fields": {
+          "organization_id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "start_account_code": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 13
+                }
+              }
+            ]
+          },
+          "end_account_code": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 13
+                }
+              }
+            ]
+          },
+          "exercise_id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "start_date": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}(T[0-9]{2}:[0-9]{2}:[0-9]{2}([.][0-9]{1,7})?(Z|[+-][0-9]{2}:[0-9]{2})?)?$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "end_date": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}(T[0-9]{2}:[0-9]{2}:[0-9]{2}([.][0-9]{1,7})?(Z|[+-][0-9]{2}:[0-9]{2})?)?$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "is_without_zero_balance": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "is_trial_balance_comparative": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "show_temporary_carry_forward": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "show_closing_entries": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql"
+        ],
+        "body": {
+          "graphql": {
+            "query": "query LyxalTrialBalanceGet($input: AccountingTrialBalanceGLDtoInput!) {\n  accountingTrialBalance(input: $input) {\n    accountCode\n    accountDescription\n    accountType\n    accumulatedBalance\n    accumulatedCreditAmount\n    accumulatedCreditBalance\n    accumulatedDebitAmount\n    accumulatedDebitBalance\n    balance\n    creditAmount\n    creditBalance\n    debitAmount\n    debitBalance\n  }\n}",
+            "variables": {
+              "input": {
+                "startAccountCode": "input.start_account_code",
+                "endAccountCode": "input.end_account_code",
+                "exerciseId": "input.exercise_id",
+                "startDate": "input.start_date",
+                "endDate": "input.end_date",
+                "isWithoutZeroBalance": "input.is_without_zero_balance",
+                "isTrialBalanceComparative": "input.is_trial_balance_comparative",
+                "showTemporaryCarryForward": "input.show_temporary_carry_forward",
+                "showClosingEntries": "input.show_closing_entries"
+              }
+            },
+            "operation_name": "LyxalTrialBalanceGet"
+          }
+        },
+        "headers": {
+          "x-organizationid": "input.organization_id"
+        }
+      },
+      "output": {
+        "pointer": "/data/accountingTrialBalance"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      }
+    },
+    {
+      "id": "report_position_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister la position des comptes dans les états",
+        "en": "List account report positions"
+      },
+      "input": {
+        "fields": {
+          "organization_id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "account_id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ]
+          },
+          "is_detail": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql"
+        ],
+        "body": {
+          "graphql": {
+            "query": "query LyxalReportPositionList($input: AccountingReportPositionGLDtoInput!) {\n  accountingReportPositions(input: $input) {\n    id\n    code\n    description\n    accountType\n    accountLevel\n    subAccountType\n    taxTreatmentId\n    deactivated\n    collectiveAccount\n    datevAutomaticAccount\n    datevAccountNumber\n    applyVat\n    reportPositions {\n      balanceGuideLineId\n      balanceGuideLineCode\n      balanceGuideLineDescription\n      isDetail\n      isMain\n      alternativePositionIfNegative\n    }\n  }\n}",
+            "variables": {
+              "input": {
+                "accountId": "input.account_id",
+                "isDetail": "input.is_detail"
+              }
+            },
+            "operation_name": "LyxalReportPositionList"
+          }
+        },
+        "headers": {
+          "x-organizationid": "input.organization_id"
+        }
+      },
+      "output": {
+        "pointer": "/data/accountingReportPositions"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      }
+    },
+    {
+      "id": "accounting_kpi_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire les indicateurs comptables",
+        "en": "Get accounting kpi"
+      },
+      "input": {
+        "fields": {
+          "organization_id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "kpi_types": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 50
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "regex",
+                      "options": {
+                        "pattern": "^[A-Z][A-Z0-9_]{0,63}$"
+                      }
+                    }
+                  ]
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql"
+        ],
+        "body": {
+          "graphql": {
+            "query": "query LyxalAccountingKpiGet($kpi_types: [AccountingIndicatorType!]!) {\n  accountingKpis(input: { kpiTypes: $kpi_types }) {\n    type\n    value\n    currency\n  }\n}",
+            "variables": {
+              "kpi_types": "input.kpi_types"
+            },
+            "operation_name": "LyxalAccountingKpiGet"
+          }
+        },
+        "headers": {
+          "x-organizationid": "input.organization_id"
+        }
+      },
+      "output": {
+        "pointer": "/data/accountingKpis"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      }
+    },
+    {
+      "id": "sales_kpi_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire les indicateurs de vente",
+        "en": "Get sales kpi"
+      },
+      "input": {
+        "fields": {
+          "organization_id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "kpi_types": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 50
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "regex",
+                      "options": {
+                        "pattern": "^[A-Z][A-Z0-9_]{0,63}$"
+                      }
+                    }
+                  ]
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql"
+        ],
+        "body": {
+          "graphql": {
+            "query": "query LyxalSalesKpiGet($kpi_types: [SalesIndicatorType!]!) {\n  salesKpis(input: { kpiTypes: $kpi_types }) {\n    type\n    value\n    currency\n  }\n}",
+            "variables": {
+              "kpi_types": "input.kpi_types"
+            },
+            "operation_name": "LyxalSalesKpiGet"
+          }
+        },
+        "headers": {
+          "x-organizationid": "input.organization_id"
+        }
+      },
+      "output": {
+        "pointer": "/data/salesKpis"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      }
+    },
+    {
+      "id": "aggregation_catalog_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les agrégations possibles",
+        "en": "Get the aggregation catalog"
+      },
+      "input": {
+        "fields": {
+          "organization_id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "context_contains": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 255
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql"
+        ],
+        "body": {
+          "graphql": {
+            "query": "query LyxalAggregationCatalogGet($context_contains: String) {\n  aggregationCatalog(contextContains: $context_contains) {\n    definitions {\n      entityKey\n      context\n      aggregationTypes\n      periodTypes\n      filters\n      groupBy {\n        name\n        title1\n        title2\n        dimensions {\n          name\n          title1\n          title2\n        }\n      }\n      valueColumns\n      distinctCounts\n      searchScopes\n    }\n  }\n}",
+            "variables": {
+              "context_contains": "input.context_contains"
+            },
+            "operation_name": "LyxalAggregationCatalogGet"
+          }
+        },
+        "headers": {
+          "x-organizationid": "input.organization_id"
+        }
+      },
+      "output": {
+        "pointer": "/data/aggregationCatalog"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      }
+    },
+    {
+      "id": "list_catalog_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les listes prêtes",
+        "en": "Get the list catalog"
+      },
+      "input": {
+        "fields": {
+          "organization_id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "context_contains": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 255
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql"
+        ],
+        "body": {
+          "graphql": {
+            "query": "query LyxalListCatalogGet($context_contains: String) {\n  listCatalog(contextContains: $context_contains) {\n    definitions {\n      entityKey\n      context\n      filters\n      orderBy\n      supportsDateRange\n    }\n  }\n}",
+            "variables": {
+              "context_contains": "input.context_contains"
+            },
+            "operation_name": "LyxalListCatalogGet"
+          }
+        },
+        "headers": {
+          "x-organizationid": "input.organization_id"
+        }
+      },
+      "output": {
+        "pointer": "/data/listCatalog"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      }
+    },
+    {
+      "id": "search_catalog_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les recherches possibles",
+        "en": "Get the search catalog"
+      },
+      "input": {
+        "fields": {
+          "organization_id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql"
+        ],
+        "body": {
+          "graphql": {
+            "query": "query LyxalSearchCatalogGet {\n  searchCatalog {\n    definitions {\n      entities {\n        entityKey\n        context\n        searchableFields {\n          name\n          description\n        }\n      }\n    }\n  }\n}",
+            "variables": {},
+            "operation_name": "LyxalSearchCatalogGet"
+          }
+        },
+        "headers": {
+          "x-organizationid": "input.organization_id"
+        }
+      },
+      "output": {
+        "pointer": "/data/searchCatalog"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      }
+    },
+    {
+      "id": "aggregation_execute",
+      "effect": "read",
+      "labels": {
+        "fr": "Calculer une agrégation",
+        "en": "Execute an aggregation"
+      },
+      "input": {
+        "fields": {
+          "organization_id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "entity_key": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 10000
+                }
+              }
+            ]
+          },
+          "aggregation_type": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 10000
+                }
+              }
+            ]
+          },
+          "period_type": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 10000
+                }
+              }
+            ]
+          },
+          "date_min": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 10000
+                }
+              }
+            ]
+          },
+          "date_max": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 10000
+                }
+              }
+            ]
+          },
+          "compare": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "top": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "include_others": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "others_label": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 10000
+                }
+              }
+            ]
+          },
+          "filter_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 10000
+                }
+              }
+            ]
+          },
+          "group_by_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 10000
+                }
+              }
+            ]
+          },
+          "value_column1": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 10000
+                }
+              }
+            ]
+          },
+          "value_column2": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 10000
+                }
+              }
+            ]
+          },
+          "distinct_count_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 10000
+                }
+              }
+            ]
+          },
+          "search": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 10000
+                }
+              }
+            ]
+          },
+          "search_scope": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 10000
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql"
+        ],
+        "body": {
+          "graphql": {
+            "query": "query LyxalAggregationExecute($input: AggregationExecuteDtoInput!) {\n  aggregationExecute(input: $input) {\n    meta {\n      entityKey\n      context\n      aggregationType\n      periodType\n      dateMin\n      dateMax\n      compare\n      top\n      includeOthers\n      othersLabel\n      filterName\n      groupByName\n      valueColumn1\n      valueColumn2\n      distinctCountName\n      search\n      searchScope\n    }\n    rows {\n      groupId\n      groupValue\n      secondValue\n      dimensions {\n        name\n        groupId\n        groupValue\n        secondValue\n      }\n      period\n      value1\n      value2\n      periodN\n      periodN_1\n      valueN\n      valueN_1\n      deltaPercent\n    }\n  }\n}",
+            "variables": {
+              "input": {
+                "entityKey": "input.entity_key",
+                "aggregationType": "input.aggregation_type",
+                "periodType": "input.period_type",
+                "dateMin": "input.date_min",
+                "dateMax": "input.date_max",
+                "compare": "input.compare",
+                "top": "input.top",
+                "includeOthers": "input.include_others",
+                "othersLabel": "input.others_label",
+                "filterName": "input.filter_name",
+                "groupByName": "input.group_by_name",
+                "valueColumn1": "input.value_column1",
+                "valueColumn2": "input.value_column2",
+                "distinctCountName": "input.distinct_count_name",
+                "search": "input.search",
+                "searchScope": "input.search_scope"
+              }
+            },
+            "operation_name": "LyxalAggregationExecute"
+          }
+        },
+        "headers": {
+          "x-organizationid": "input.organization_id"
+        }
+      },
+      "output": {
+        "pointer": "/data/aggregationExecute"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      }
+    },
+    {
+      "id": "list_execute",
+      "effect": "read",
+      "labels": {
+        "fr": "Exécuter une liste prête",
+        "en": "Execute a list"
+      },
+      "input": {
+        "fields": {
+          "organization_id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "entity_key": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 10000
+                }
+              }
+            ]
+          },
+          "filter_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 10000
+                }
+              }
+            ]
+          },
+          "search": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 10000
+                }
+              }
+            ]
+          },
+          "order_by_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 10000
+                }
+              }
+            ]
+          },
+          "date_min": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 10000
+                }
+              }
+            ]
+          },
+          "date_max": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 10000
+                }
+              }
+            ]
+          },
+          "first": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "after": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 10000
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql"
+        ],
+        "body": {
+          "graphql": {
+            "query": "query LyxalListExecute($input: ListExecuteDtoInput!) {\n  listExecute(input: $input) {\n    meta {\n      entityKey\n      context\n      filterName\n      orderByName\n      dateMin\n      dateMax\n      search\n    }\n    rows\n    totalCount\n    pageInfo {\n      hasNextPage\n      endCursor\n    }\n  }\n}",
+            "variables": {
+              "input": {
+                "entityKey": "input.entity_key",
+                "filterName": "input.filter_name",
+                "search": "input.search",
+                "orderByName": "input.order_by_name",
+                "dateMin": "input.date_min",
+                "dateMax": "input.date_max",
+                "first": "input.first",
+                "after": "input.after"
+              }
+            },
+            "operation_name": "LyxalListExecute"
+          }
+        },
+        "headers": {
+          "x-organizationid": "input.organization_id"
+        }
+      },
+      "output": {
+        "pointer": "/data/listExecute"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      }
+    },
+    {
+      "id": "search_execute",
+      "effect": "read",
+      "labels": {
+        "fr": "Rechercher des clients, articles ou fournisseurs",
+        "en": "Search records"
+      },
+      "input": {
+        "fields": {
+          "organization_id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "entities": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 500
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "enum",
+                      "options": {
+                        "allowed": [
+                          "CUSTOMERS",
+                          "PRODUCTS",
+                          "SUPPLIERS"
+                        ],
+                        "case_sensitive": true
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "search": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 10000
+                }
+              }
+            ],
+            "required": true
+          },
+          "first": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "min_score": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql"
+        ],
+        "body": {
+          "graphql": {
+            "query": "query LyxalSearchExecute($input: SearchExecuteInput!) {\n  searchExecute(input: $input) {\n    meta {\n      search\n      algorithm\n      isPartial\n      searchedTypes\n      failedTypes\n    }\n    rows {\n      id\n      entityType\n      bestMatchedValue\n      bestScore\n      matchedFields {\n        name\n        value\n        score\n      }\n    }\n  }\n}",
+            "variables": {
+              "input": {
+                "entities": "input.entities",
+                "search": "input.search",
+                "first": "input.first",
+                "minScore": "input.min_score"
+              }
+            },
+            "operation_name": "LyxalSearchExecute"
+          }
+        },
+        "headers": {
+          "x-organizationid": "input.organization_id"
+        }
+      },
+      "output": {
+        "pointer": "/data/searchExecute"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      }
+    }
+  ]
+}

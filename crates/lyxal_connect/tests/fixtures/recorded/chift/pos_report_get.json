@@ -1,0 +1,119 @@
+{
+  "connection": "static",
+  "auth_mode": "session",
+  "credentials": {
+    "parts": {
+      "account_id": "account-id-essai",
+      "client_id": "client-id-essai",
+      "client_secret": "client-secret-essai"
+    }
+  },
+  "login": {
+    "request": {
+      "method": "POST",
+      "path": "/token",
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body_json": {
+        "accountId": "account-id-essai",
+        "clientId": "client-id-essai",
+        "clientSecret": "client-secret-essai"
+      }
+    },
+    "response": {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "access_token": "jeton-session-essai",
+        "expires_in": 1800
+      }
+    }
+  },
+  "input": {
+    "consumer_id": "0190a2b4-7c1e-7d3a-9f00-1234567890ab",
+    "date": "2026-01-15"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/consumers/0190a2b4-7c1e-7d3a-9f00-1234567890ab/pos/report",
+    "query": {
+      "date": "2026-01-15"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-session-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "date": "2025-01-01",
+      "location_id": "<pos-location-id>",
+      "orders": [
+        {
+          "currency": "EUR",
+          "total": 10,
+          "tax_amount": 1,
+          "tax_duedatetypecode": "4",
+          "category": "TLB1",
+          "total_orders": 10,
+          "taxes": [
+            {
+              "tax_rate": "10",
+              "tax_amount": "1",
+              "total": "11"
+            }
+          ]
+        }
+      ],
+      "payments": [
+        {
+          "tax_id": "<pos-tax-id>",
+          "tax_rate": "10",
+          "tax_amount": "1",
+          "total": "11",
+          "payment_method_id": "<pos-payment-method-id>",
+          "payment_method_name": "Cash",
+          "currency": "EUR"
+        }
+      ]
+    }
+  },
+  "output": {
+    "date": "2025-01-01",
+    "location_id": "<pos-location-id>",
+    "orders": [
+      {
+        "currency": "EUR",
+        "total": 10,
+        "tax_amount": 1,
+        "tax_duedatetypecode": "4",
+        "category": "TLB1",
+        "total_orders": 10,
+        "taxes": [
+          {
+            "tax_rate": "10",
+            "tax_amount": "1",
+            "total": "11"
+          }
+        ]
+      }
+    ],
+    "payments": [
+      {
+        "tax_id": "<pos-tax-id>",
+        "tax_rate": "10",
+        "tax_amount": "1",
+        "total": "11",
+        "payment_method_id": "<pos-payment-method-id>",
+        "payment_method_name": "Cash",
+        "currency": "EUR"
+      }
+    ]
+  }
+}

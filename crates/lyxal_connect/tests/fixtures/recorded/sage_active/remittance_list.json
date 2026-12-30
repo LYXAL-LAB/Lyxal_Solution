@@ -1,0 +1,107 @@
+{
+  "connection": "oauth",
+  "scopes": [],
+  "credentials": {
+    "parts": {
+      "subscription_key": "cle-abonnement-essai"
+    }
+  },
+  "config": {
+    "region": "fr"
+  },
+  "input": {
+    "organization_id": "11111111-2222-4333-8444-555555555555"
+  },
+  "request": {
+    "method": "POST",
+    "path": "/graphql",
+    "query": {},
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "x-api-key": "cle-abonnement-essai",
+      "content-type": "application/json",
+      "x-organizationid": "11111111-2222-4333-8444-555555555555"
+    },
+    "body_json": {
+      "query": "query LyxalRemittanceList($first: Int, $after: String) {\n  remittances(first: $first, after: $after) {\n    edges {\n      node {\n        id\n        name\n        paymentMethodId\n        remittanceType\n        executionDate\n        status\n        fileStatus\n        details {\n          id\n          openItemId\n          supplierId\n          invoiceNumber\n          amountToPay\n          outstanding\n        }\n        creationDate\n        modificationDate\n        bankAccountIban\n        generationDate\n        generationError\n      }\n    }\n    pageInfo {\n      hasNextPage\n      endCursor\n    }\n  }\n}",
+      "variables": {
+        "first": 100
+      },
+      "operationName": "LyxalRemittanceList"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": {
+        "remittances": {
+          "edges": [
+            {
+              "node": {
+                "id": "99999999-8888-4777-8666-555555555555",
+                "name": "EXEMPLE",
+                "paymentMethodId": "99999999-8888-4777-8666-555555555555",
+                "remittanceType": "EXEMPLE",
+                "executionDate": "2026-01-31T00:00:00.000Z",
+                "status": "EXEMPLE",
+                "fileStatus": "EXEMPLE",
+                "details": [
+                  {
+                    "id": "99999999-8888-4777-8666-555555555555",
+                    "openItemId": "99999999-8888-4777-8666-555555555555",
+                    "supplierId": "99999999-8888-4777-8666-555555555555",
+                    "invoiceNumber": "EXEMPLE",
+                    "amountToPay": 120.5,
+                    "outstanding": "EXEMPLE"
+                  }
+                ],
+                "creationDate": "2026-01-31T00:00:00.000Z",
+                "modificationDate": "2026-01-31T00:00:00.000Z",
+                "bankAccountIban": "EXEMPLE",
+                "generationDate": "2026-01-31T00:00:00.000Z",
+                "generationError": "EXEMPLE"
+              }
+            }
+          ],
+          "pageInfo": {
+            "hasNextPage": false,
+            "endCursor": "curseur-exemple"
+          }
+        }
+      }
+    }
+  },
+  "output": {
+    "remittances": [
+      {
+        "node": {
+          "id": "99999999-8888-4777-8666-555555555555",
+          "name": "EXEMPLE",
+          "paymentMethodId": "99999999-8888-4777-8666-555555555555",
+          "remittanceType": "EXEMPLE",
+          "executionDate": "2026-01-31T00:00:00.000Z",
+          "status": "EXEMPLE",
+          "fileStatus": "EXEMPLE",
+          "details": [
+            {
+              "id": "99999999-8888-4777-8666-555555555555",
+              "openItemId": "99999999-8888-4777-8666-555555555555",
+              "supplierId": "99999999-8888-4777-8666-555555555555",
+              "invoiceNumber": "EXEMPLE",
+              "amountToPay": 120.5,
+              "outstanding": "EXEMPLE"
+            }
+          ],
+          "creationDate": "2026-01-31T00:00:00.000Z",
+          "modificationDate": "2026-01-31T00:00:00.000Z",
+          "bankAccountIban": "EXEMPLE",
+          "generationDate": "2026-01-31T00:00:00.000Z",
+          "generationError": "EXEMPLE"
+        }
+      }
+    ]
+  }
+}

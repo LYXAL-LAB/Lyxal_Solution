@@ -1,0 +1,50 @@
+{
+  "connection": "static",
+  "auth_mode": "composite_key",
+  "credentials": {
+    "parts": {
+      "api_token": "api-token-essai",
+      "third_party_secret": "third-party-secret-essai"
+    }
+  },
+  "input": {
+    "name": "Établissement exemple",
+    "city": {
+      "label": "PARIS"
+    },
+    "country": "FRANCE"
+  },
+  "request": {
+    "method": "POST",
+    "path": "/api/v1/society/establishment",
+    "query": {},
+    "body_json": {
+      "name": "Établissement exemple",
+      "city": {
+        "label": "PARIS"
+      },
+      "country": "FRANCE"
+    },
+    "headers": {
+      "authorization": "Bearer api-token-essai",
+      "x-third-party-secret": "third-party-secret-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "id_parent_society": 1,
+      "id_society": 2,
+      "name": "Établissement exemple"
+    }
+  },
+  "output": {
+    "id_parent_society": 1,
+    "id_society": 2,
+    "name": "Établissement exemple"
+  }
+}

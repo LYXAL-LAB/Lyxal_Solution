@@ -1,0 +1,1749 @@
+{
+  "operations": [
+    {
+      "id": "object_association_count_list",
+      "effect": "read",
+      "scopes": [
+        "files.read"
+      ],
+      "scopes_any": [
+        [
+          "files.read"
+        ],
+        [
+          "files"
+        ]
+      ],
+      "labels": {
+        "fr": "Compter les fichiers liés à des documents comptables",
+        "en": "Retrieves a count of associations for a list of objects."
+      },
+      "input": {
+        "fields": {
+          "xero_tenant_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "object_ids": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "regex",
+                      "options": {
+                        "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                      }
+                    }
+                  ]
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "files.xro",
+          "1.0",
+          "Associations",
+          "Count"
+        ],
+        "query": {
+          "ObjectIds": "input.object_ids"
+        },
+        "headers": {
+          "xero-tenant-id": "input.xero_tenant_id"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/Type"
+      }
+    },
+    {
+      "id": "object_association_list",
+      "effect": "read",
+      "scopes": [
+        "files.read"
+      ],
+      "scopes_any": [
+        [
+          "files.read"
+        ],
+        [
+          "files"
+        ]
+      ],
+      "labels": {
+        "fr": "Lister les fichiers liés à un document comptable",
+        "en": "Retrieves an association object using a unique object ID"
+      },
+      "input": {
+        "fields": {
+          "xero_tenant_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "object_id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "pagesize": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "max_value": 100
+                }
+              }
+            ],
+            "default": 50
+          },
+          "page": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1
+                }
+              }
+            ],
+            "default": 1
+          },
+          "sort": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "Name",
+                    "Size",
+                    "CreatedDateUtc",
+                    "AssociationDateUtc"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "direction": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "ASC",
+                    "DESC"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "files.xro",
+          "1.0",
+          "Associations",
+          "input.object_id"
+        ],
+        "query": {
+          "pagesize": "input.pagesize",
+          "page": "input.page",
+          "sort": "input.sort",
+          "direction": "input.direction"
+        },
+        "headers": {
+          "xero-tenant-id": "input.xero_tenant_id"
+        }
+      },
+      "pagination": {
+        "style": "page_number",
+        "param": "page",
+        "size": "input.pagesize"
+      },
+      "max_pages": 50,
+      "errors": {
+        "style": "json_pointer",
+        "code": "/Type"
+      }
+    },
+    {
+      "id": "file_list",
+      "effect": "read",
+      "scopes": [
+        "files.read"
+      ],
+      "scopes_any": [
+        [
+          "files.read"
+        ],
+        [
+          "files"
+        ]
+      ],
+      "labels": {
+        "fr": "Lister les fichiers",
+        "en": "Retrieves files"
+      },
+      "input": {
+        "fields": {
+          "xero_tenant_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "pagesize": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "max_value": 100
+                }
+              }
+            ],
+            "default": 50
+          },
+          "page": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1
+                }
+              }
+            ],
+            "default": 1
+          },
+          "sort": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "Name",
+                    "Size",
+                    "CreatedDateUTC"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "direction": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "ASC",
+                    "DESC"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "files.xro",
+          "1.0",
+          "Files"
+        ],
+        "query": {
+          "pagesize": "input.pagesize",
+          "page": "input.page",
+          "sort": "input.sort",
+          "direction": "input.direction"
+        },
+        "headers": {
+          "xero-tenant-id": "input.xero_tenant_id"
+        }
+      },
+      "pagination": {
+        "style": "page_number",
+        "param": "page",
+        "size": "input.pagesize",
+        "total": "/TotalCount"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/Items",
+        "key": "items"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/Type"
+      }
+    },
+    {
+      "id": "file_get",
+      "effect": "read",
+      "scopes": [
+        "files.read"
+      ],
+      "scopes_any": [
+        [
+          "files.read"
+        ],
+        [
+          "files"
+        ]
+      ],
+      "labels": {
+        "fr": "Lire un fichier",
+        "en": "Retrieves a file by a unique file ID"
+      },
+      "input": {
+        "fields": {
+          "xero_tenant_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "file_id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "files.xro",
+          "1.0",
+          "Files",
+          "input.file_id"
+        ],
+        "headers": {
+          "xero-tenant-id": "input.xero_tenant_id"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/Type"
+      }
+    },
+    {
+      "id": "file_update",
+      "effect": "write",
+      "scopes": [
+        "files"
+      ],
+      "labels": {
+        "fr": "Modifier un fichier",
+        "en": "Update a file"
+      },
+      "input": {
+        "fields": {
+          "xero_tenant_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "file_id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "mime_type": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "size": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "created_date_utc": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "updated_date_utc": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "user": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "Id": {
+                        "pipeline": [
+                          {
+                            "rule": "regex",
+                            "options": {
+                              "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                            }
+                          }
+                        ],
+                        "required": true
+                      },
+                      "Name": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ]
+                      },
+                      "FirstName": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ]
+                      },
+                      "LastName": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ]
+                      },
+                      "FullName": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ]
+          },
+          "id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ]
+          },
+          "folder_id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PUT",
+        "path": [
+          "files.xro",
+          "1.0",
+          "Files",
+          "input.file_id"
+        ],
+        "headers": {
+          "xero-tenant-id": "input.xero_tenant_id"
+        },
+        "body": {
+          "json": {
+            "Name": "input.name",
+            "MimeType": "input.mime_type",
+            "Size": "input.size",
+            "CreatedDateUtc": "input.created_date_utc",
+            "UpdatedDateUtc": "input.updated_date_utc",
+            "User": "input.user",
+            "Id": "input.id",
+            "FolderId": "input.folder_id"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/Type"
+      },
+      "idempotency_header": "idempotency-key"
+    },
+    {
+      "id": "file_delete",
+      "effect": "write",
+      "scopes": [
+        "files"
+      ],
+      "labels": {
+        "fr": "Supprimer un fichier",
+        "en": "Deletes a specific file"
+      },
+      "input": {
+        "fields": {
+          "xero_tenant_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "file_id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "files.xro",
+          "1.0",
+          "Files",
+          "input.file_id"
+        ],
+        "headers": {
+          "xero-tenant-id": "input.xero_tenant_id"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/Type"
+      },
+      "idempotency_header": "idempotency-key"
+    },
+    {
+      "id": "file_association_list",
+      "effect": "read",
+      "scopes": [
+        "files.read"
+      ],
+      "scopes_any": [
+        [
+          "files.read"
+        ],
+        [
+          "files"
+        ]
+      ],
+      "labels": {
+        "fr": "Lister les liens d'un fichier",
+        "en": "Retrieves a specific file associations"
+      },
+      "input": {
+        "fields": {
+          "xero_tenant_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "file_id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "files.xro",
+          "1.0",
+          "Files",
+          "input.file_id",
+          "Associations"
+        ],
+        "headers": {
+          "xero-tenant-id": "input.xero_tenant_id"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/Type"
+      }
+    },
+    {
+      "id": "file_association_create",
+      "effect": "write",
+      "scopes": [
+        "files"
+      ],
+      "labels": {
+        "fr": "Lier un fichier à un document comptable",
+        "en": "Creates a new file association"
+      },
+      "input": {
+        "fields": {
+          "xero_tenant_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "file_id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "send_with_object": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "size": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "created_date_utc": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              }
+            ]
+          },
+          "association_date_utc": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              }
+            ]
+          },
+          "body_file_id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ]
+          },
+          "object_id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ]
+          },
+          "object_group": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "Account",
+                    "BankTransaction",
+                    "Contact",
+                    "CreditNote",
+                    "Invoice",
+                    "Item",
+                    "ManualJournal",
+                    "Overpayment",
+                    "Payment",
+                    "Prepayment",
+                    "Quote",
+                    "Receipt"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "object_type": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "Unknown",
+                    "Accpay",
+                    "AccPayCredit",
+                    "AccPayPayment",
+                    "AccRec",
+                    "AccRecCredit",
+                    "AccRecPayment",
+                    "Adjustment",
+                    "ApCreditPayment",
+                    "ApOverPayment",
+                    "ApOverPaymentPayment",
+                    "ApOverPaymentSourcePayment",
+                    "ApPrepayment",
+                    "ApPrepaymentPayment",
+                    "ApPrepaymentSourcePayment",
+                    "ArCreditPayment",
+                    "ArOverPayment",
+                    "ArOverpaymentPayment",
+                    "ArOverpaymentSourcePayment",
+                    "ArPrepayment",
+                    "ArPrepaymentPayment",
+                    "ArPrepaymentSourcePayment",
+                    "CashPaid",
+                    "CashRec",
+                    "ExpPayment",
+                    "ManJournal",
+                    "PurchaseOrder",
+                    "Receipt",
+                    "Transfer",
+                    "Account",
+                    "Contact",
+                    "Business",
+                    "Employee",
+                    "Person",
+                    "User",
+                    "Org",
+                    "FixedAsset",
+                    "PayRun",
+                    "PriceListItem",
+                    "Bank",
+                    "Current",
+                    "Equity",
+                    "Expense",
+                    "Fixed",
+                    "Liability",
+                    "Prepayment",
+                    "Revenue",
+                    "Sales",
+                    "Overheads",
+                    "Depreciatn",
+                    "OtherIncome",
+                    "DirectCosts",
+                    "Currliab",
+                    "Termliab",
+                    "NonCurrent",
+                    "SalesQuote"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "files.xro",
+          "1.0",
+          "Files",
+          "input.file_id",
+          "Associations"
+        ],
+        "headers": {
+          "xero-tenant-id": "input.xero_tenant_id"
+        },
+        "body": {
+          "json": {
+            "SendWithObject": "input.send_with_object",
+            "Name": "input.name",
+            "Size": "input.size",
+            "CreatedDateUtc": "input.created_date_utc",
+            "AssociationDateUtc": "input.association_date_utc",
+            "FileId": "input.body_file_id",
+            "ObjectId": "input.object_id",
+            "ObjectGroup": "input.object_group",
+            "ObjectType": "input.object_type"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/Type"
+      },
+      "idempotency_header": "idempotency-key"
+    },
+    {
+      "id": "file_association_delete",
+      "effect": "write",
+      "scopes": [
+        "files"
+      ],
+      "labels": {
+        "fr": "Supprimer le lien d'un fichier avec un document comptable",
+        "en": "Deletes an existing file association"
+      },
+      "input": {
+        "fields": {
+          "xero_tenant_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "file_id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "object_id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "files.xro",
+          "1.0",
+          "Files",
+          "input.file_id",
+          "Associations",
+          "input.object_id"
+        ],
+        "headers": {
+          "xero-tenant-id": "input.xero_tenant_id"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/Type"
+      },
+      "idempotency_header": "idempotency-key"
+    },
+    {
+      "id": "file_content_get",
+      "effect": "read",
+      "scopes": [
+        "files.read"
+      ],
+      "scopes_any": [
+        [
+          "files.read"
+        ],
+        [
+          "files"
+        ]
+      ],
+      "labels": {
+        "fr": "Télécharger le contenu d'un fichier",
+        "en": "Retrieves the content of a specific file"
+      },
+      "input": {
+        "fields": {
+          "xero_tenant_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "file_id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "files.xro",
+          "1.0",
+          "Files",
+          "input.file_id",
+          "Content"
+        ],
+        "headers": {
+          "xero-tenant-id": "input.xero_tenant_id"
+        }
+      },
+      "output": {
+        "format": "binary"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/Type"
+      }
+    },
+    {
+      "id": "folder_list",
+      "effect": "read",
+      "scopes": [
+        "files.read"
+      ],
+      "scopes_any": [
+        [
+          "files.read"
+        ],
+        [
+          "files"
+        ]
+      ],
+      "labels": {
+        "fr": "Lister les dossiers de fichiers",
+        "en": "Retrieves folders"
+      },
+      "input": {
+        "fields": {
+          "xero_tenant_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "sort": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "Name",
+                    "Size",
+                    "CreatedDateUTC"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "files.xro",
+          "1.0",
+          "Folders"
+        ],
+        "query": {
+          "sort": "input.sort"
+        },
+        "headers": {
+          "xero-tenant-id": "input.xero_tenant_id"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/Type"
+      }
+    },
+    {
+      "id": "folder_create",
+      "effect": "write",
+      "scopes": [
+        "files"
+      ],
+      "labels": {
+        "fr": "Créer un dossier de fichiers",
+        "en": "Creates a new folder"
+      },
+      "input": {
+        "fields": {
+          "xero_tenant_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "file_count": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "email": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "is_inbox": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "files.xro",
+          "1.0",
+          "Folders"
+        ],
+        "headers": {
+          "xero-tenant-id": "input.xero_tenant_id"
+        },
+        "body": {
+          "json": {
+            "Name": "input.name",
+            "FileCount": "input.file_count",
+            "Email": "input.email",
+            "IsInbox": "input.is_inbox",
+            "Id": "input.id"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/Type"
+      },
+      "idempotency_header": "idempotency-key"
+    },
+    {
+      "id": "folder_get",
+      "effect": "read",
+      "scopes": [
+        "files.read"
+      ],
+      "scopes_any": [
+        [
+          "files.read"
+        ],
+        [
+          "files"
+        ]
+      ],
+      "labels": {
+        "fr": "Lire un dossier de fichiers",
+        "en": "Retrieves specific folder by using a unique folder ID"
+      },
+      "input": {
+        "fields": {
+          "xero_tenant_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "folder_id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "files.xro",
+          "1.0",
+          "Folders",
+          "input.folder_id"
+        ],
+        "headers": {
+          "xero-tenant-id": "input.xero_tenant_id"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/Type"
+      }
+    },
+    {
+      "id": "folder_update",
+      "effect": "write",
+      "scopes": [
+        "files"
+      ],
+      "labels": {
+        "fr": "Modifier un dossier de fichiers",
+        "en": "Updates an existing folder"
+      },
+      "input": {
+        "fields": {
+          "xero_tenant_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "folder_id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "file_count": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "email": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "is_inbox": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PUT",
+        "path": [
+          "files.xro",
+          "1.0",
+          "Folders",
+          "input.folder_id"
+        ],
+        "headers": {
+          "xero-tenant-id": "input.xero_tenant_id"
+        },
+        "body": {
+          "json": {
+            "Name": "input.name",
+            "FileCount": "input.file_count",
+            "Email": "input.email",
+            "IsInbox": "input.is_inbox",
+            "Id": "input.id"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/Type"
+      },
+      "idempotency_header": "idempotency-key"
+    },
+    {
+      "id": "folder_delete",
+      "effect": "write",
+      "scopes": [
+        "files"
+      ],
+      "labels": {
+        "fr": "Supprimer un dossier de fichiers",
+        "en": "Deletes a folder"
+      },
+      "input": {
+        "fields": {
+          "xero_tenant_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "folder_id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "files.xro",
+          "1.0",
+          "Folders",
+          "input.folder_id"
+        ],
+        "headers": {
+          "xero-tenant-id": "input.xero_tenant_id"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/Type"
+      },
+      "idempotency_header": "idempotency-key"
+    },
+    {
+      "id": "inbox_get",
+      "effect": "read",
+      "scopes": [
+        "files.read"
+      ],
+      "scopes_any": [
+        [
+          "files.read"
+        ],
+        [
+          "files"
+        ]
+      ],
+      "labels": {
+        "fr": "Lire la boîte de réception des fichiers",
+        "en": "Retrieves inbox folder"
+      },
+      "input": {
+        "fields": {
+          "xero_tenant_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "files.xro",
+          "1.0",
+          "Inbox"
+        ],
+        "headers": {
+          "xero-tenant-id": "input.xero_tenant_id"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/Type"
+      }
+    },
+    {
+      "id": "file_upload",
+      "effect": "write",
+      "scopes": [
+        "files"
+      ],
+      "labels": {
+        "fr": "Téléverser un fichier dans la boîte de réception des fichiers",
+        "en": "Upload a file to the files inbox"
+      },
+      "input": {
+        "fields": {
+          "xero_tenant_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "filename": {
+            "pipeline": [
+              {
+                "rule": "filename",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 255
+                }
+              }
+            ],
+            "required": true
+          },
+          "content_type": {
+            "pipeline": [
+              {
+                "rule": "mime_type"
+              }
+            ],
+            "required": true
+          },
+          "content_base64": {
+            "pipeline": [
+              {
+                "rule": "max_length",
+                "options": {
+                  "max_length": 4000000
+                }
+              },
+              {
+                "rule": "base64",
+                "options": {
+                  "require_padding": false,
+                  "url_safe": false
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "files.xro",
+          "1.0",
+          "Files"
+        ],
+        "headers": {
+          "xero-tenant-id": "input.xero_tenant_id"
+        },
+        "body": {
+          "encoder": "multipart_form_data",
+          "value": {
+            "fields": {
+              "name": "input.filename",
+              "filename": "input.filename",
+              "mimeType": "input.content_type"
+            },
+            "file": {
+              "field": "body",
+              "filename": "input.filename",
+              "content_type": "input.content_type",
+              "content_base64": "input.content_base64"
+            }
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/Type"
+      },
+      "idempotency_header": "idempotency-key"
+    },
+    {
+      "id": "folder_file_upload",
+      "effect": "write",
+      "scopes": [
+        "files"
+      ],
+      "labels": {
+        "fr": "Téléverser un fichier dans un dossier",
+        "en": "Upload a file to a folder"
+      },
+      "input": {
+        "fields": {
+          "folder_id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "xero_tenant_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "filename": {
+            "pipeline": [
+              {
+                "rule": "filename",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 255
+                }
+              }
+            ],
+            "required": true
+          },
+          "content_type": {
+            "pipeline": [
+              {
+                "rule": "mime_type"
+              }
+            ],
+            "required": true
+          },
+          "content_base64": {
+            "pipeline": [
+              {
+                "rule": "max_length",
+                "options": {
+                  "max_length": 4000000
+                }
+              },
+              {
+                "rule": "base64",
+                "options": {
+                  "require_padding": false,
+                  "url_safe": false
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "files.xro",
+          "1.0",
+          "Files",
+          "input.folder_id"
+        ],
+        "headers": {
+          "xero-tenant-id": "input.xero_tenant_id"
+        },
+        "body": {
+          "encoder": "multipart_form_data",
+          "value": {
+            "fields": {
+              "name": "input.filename",
+              "filename": "input.filename",
+              "mimeType": "input.content_type"
+            },
+            "file": {
+              "field": "body",
+              "filename": "input.filename",
+              "content_type": "input.content_type",
+              "content_base64": "input.content_base64"
+            }
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/Type"
+      },
+      "idempotency_header": "idempotency-key"
+    }
+  ]
+}

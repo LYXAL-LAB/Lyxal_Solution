@@ -1,0 +1,123 @@
+{
+  "connection": "oauth",
+  "scopes": [],
+  "credentials": {
+    "parts": {
+      "subscription_key": "cle-abonnement-essai"
+    }
+  },
+  "config": {
+    "region": "fr"
+  },
+  "input": {
+    "organization_id": "11111111-2222-4333-8444-555555555555"
+  },
+  "request": {
+    "method": "POST",
+    "path": "/graphql",
+    "query": {},
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "x-api-key": "cle-abonnement-essai",
+      "content-type": "application/json",
+      "x-organizationid": "11111111-2222-4333-8444-555555555555"
+    },
+    "body_json": {
+      "query": "query LyxalAccountingAccountList($first: Int, $after: String) {\n  accountingAccounts(first: $first, after: $after) {\n    edges {\n      node {\n        id\n        accountLevel\n        accountType\n        code\n        subAccountType\n        name\n        description\n        taxTreatmentId\n        collectiveAccount\n        datevAutomaticAccount\n        datevAccountNumber\n        applyVat\n        taxonomy\n        includedEurForGermany\n        transitionalPrepaymentAccountId\n        transitionalPrepaymentAccount {\n          code\n          name\n        }\n        accountingAccountDimensionTags {\n          dimensionId\n          dimensionTagId\n        }\n        creationDate\n        modificationDate\n        deactivated\n        createdByUser\n        yearEndClosingAccountId\n      }\n    }\n    pageInfo {\n      hasNextPage\n      endCursor\n    }\n  }\n}",
+      "variables": {
+        "first": 100
+      },
+      "operationName": "LyxalAccountingAccountList"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": {
+        "accountingAccounts": {
+          "edges": [
+            {
+              "node": {
+                "id": "99999999-8888-4777-8666-555555555555",
+                "accountLevel": "EXEMPLE",
+                "accountType": "EXEMPLE",
+                "code": "EXEMPLE",
+                "subAccountType": "EXEMPLE",
+                "name": "EXEMPLE",
+                "description": "EXEMPLE",
+                "taxTreatmentId": "99999999-8888-4777-8666-555555555555",
+                "collectiveAccount": "EXEMPLE",
+                "datevAutomaticAccount": "EXEMPLE",
+                "datevAccountNumber": "EXEMPLE",
+                "applyVat": "EXEMPLE",
+                "taxonomy": "EXEMPLE",
+                "includedEurForGermany": "EXEMPLE",
+                "transitionalPrepaymentAccountId": "99999999-8888-4777-8666-555555555555",
+                "transitionalPrepaymentAccount": {
+                  "code": "EXEMPLE",
+                  "name": "EXEMPLE"
+                },
+                "accountingAccountDimensionTags": [
+                  {
+                    "dimensionId": "99999999-8888-4777-8666-555555555555",
+                    "dimensionTagId": "99999999-8888-4777-8666-555555555555"
+                  }
+                ],
+                "creationDate": "2026-01-31T00:00:00.000Z",
+                "modificationDate": "2026-01-31T00:00:00.000Z",
+                "deactivated": false,
+                "createdByUser": "EXEMPLE",
+                "yearEndClosingAccountId": "99999999-8888-4777-8666-555555555555"
+              }
+            }
+          ],
+          "pageInfo": {
+            "hasNextPage": false,
+            "endCursor": "curseur-exemple"
+          }
+        }
+      }
+    }
+  },
+  "output": {
+    "accounting_accounts": [
+      {
+        "node": {
+          "id": "99999999-8888-4777-8666-555555555555",
+          "accountLevel": "EXEMPLE",
+          "accountType": "EXEMPLE",
+          "code": "EXEMPLE",
+          "subAccountType": "EXEMPLE",
+          "name": "EXEMPLE",
+          "description": "EXEMPLE",
+          "taxTreatmentId": "99999999-8888-4777-8666-555555555555",
+          "collectiveAccount": "EXEMPLE",
+          "datevAutomaticAccount": "EXEMPLE",
+          "datevAccountNumber": "EXEMPLE",
+          "applyVat": "EXEMPLE",
+          "taxonomy": "EXEMPLE",
+          "includedEurForGermany": "EXEMPLE",
+          "transitionalPrepaymentAccountId": "99999999-8888-4777-8666-555555555555",
+          "transitionalPrepaymentAccount": {
+            "code": "EXEMPLE",
+            "name": "EXEMPLE"
+          },
+          "accountingAccountDimensionTags": [
+            {
+              "dimensionId": "99999999-8888-4777-8666-555555555555",
+              "dimensionTagId": "99999999-8888-4777-8666-555555555555"
+            }
+          ],
+          "creationDate": "2026-01-31T00:00:00.000Z",
+          "modificationDate": "2026-01-31T00:00:00.000Z",
+          "deactivated": false,
+          "createdByUser": "EXEMPLE",
+          "yearEndClosingAccountId": "99999999-8888-4777-8666-555555555555"
+        }
+      }
+    ]
+  }
+}

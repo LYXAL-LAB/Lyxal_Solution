@@ -1,0 +1,106 @@
+{
+  "connection": "static",
+  "auth_mode": "session",
+  "credentials": {
+    "parts": {
+      "account_id": "account-id-essai",
+      "client_id": "client-id-essai",
+      "client_secret": "client-secret-essai"
+    }
+  },
+  "login": {
+    "request": {
+      "method": "POST",
+      "path": "/token",
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body_json": {
+        "accountId": "account-id-essai",
+        "clientId": "client-id-essai",
+        "clientSecret": "client-secret-essai"
+      }
+    },
+    "response": {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "access_token": "jeton-session-essai",
+        "expires_in": 1800
+      }
+    }
+  },
+  "input": {
+    "issue_id": "exemple"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/issues/exemple",
+    "query": {},
+    "headers": {
+      "authorization": "Bearer jeton-session-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "id": "exemple",
+      "consumer_id": "exemple",
+      "connection_id": "exemple",
+      "integration_id": 1,
+      "integration_name": "exemple",
+      "created_on": "2026-01-15T10:00:00Z",
+      "updated_on": "2026-01-15T10:00:00Z",
+      "last_seen": "2026-01-15T10:00:00Z",
+      "error": {
+        "error_code": "exemple",
+        "status": "exemple",
+        "title": "exemple",
+        "description": "exemple"
+      },
+      "occurrences": 1,
+      "level": "error",
+      "events": [
+        {
+          "id": "exemple",
+          "execution_id": "exemple",
+          "created_on": "2026-01-15T10:00:00Z",
+          "context": {},
+          "message": "exemple"
+        }
+      ]
+    }
+  },
+  "output": {
+    "id": "exemple",
+    "consumer_id": "exemple",
+    "connection_id": "exemple",
+    "integration_id": 1,
+    "integration_name": "exemple",
+    "created_on": "2026-01-15T10:00:00Z",
+    "updated_on": "2026-01-15T10:00:00Z",
+    "last_seen": "2026-01-15T10:00:00Z",
+    "error": {
+      "error_code": "exemple",
+      "status": "exemple",
+      "title": "exemple",
+      "description": "exemple"
+    },
+    "occurrences": 1,
+    "level": "error",
+    "events": [
+      {
+        "id": "exemple",
+        "execution_id": "exemple",
+        "created_on": "2026-01-15T10:00:00Z",
+        "context": {},
+        "message": "exemple"
+      }
+    ]
+  }
+}

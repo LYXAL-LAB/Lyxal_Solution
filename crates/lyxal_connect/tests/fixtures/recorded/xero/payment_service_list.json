@@ -1,0 +1,50 @@
+{
+  "connection": "oauth",
+  "scopes": [
+    "paymentservices"
+  ],
+  "input": {
+    "xero_tenant_id": "YOUR_XERO_TENANT_ID"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/api.xro/2.0/PaymentServices",
+    "query": {},
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "xero-tenant-id": "YOUR_XERO_TENANT_ID"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "Id": "ab82a7dd-5070-4e82-b841-0af52909fe04",
+      "Status": "OK",
+      "ProviderName": "Provider Name Example",
+      "DateTimeUTC": "/Date(1552488713171)/",
+      "PaymentServices": [
+        {
+          "PaymentServiceID": "54b3b4f6-0443-4fba-bcd1-61ec0c35ca55",
+          "PaymentServiceName": "PayUpNow",
+          "PaymentServiceUrl": "https://www.payupnow.com/",
+          "PaymentServiceType": "Custom",
+          "PayNowText": "Time To Pay"
+        }
+      ]
+    }
+  },
+  "output": {
+    "payment_services": [
+      {
+        "PaymentServiceID": "54b3b4f6-0443-4fba-bcd1-61ec0c35ca55",
+        "PaymentServiceName": "PayUpNow",
+        "PaymentServiceUrl": "https://www.payupnow.com/",
+        "PaymentServiceType": "Custom",
+        "PayNowText": "Time To Pay"
+      }
+    ]
+  }
+}

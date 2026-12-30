@@ -1,0 +1,321 @@
+{
+  "connection": "static",
+  "auth_mode": "session",
+  "credentials": {
+    "parts": {
+      "account_id": "account-id-essai",
+      "client_id": "client-id-essai",
+      "client_secret": "client-secret-essai"
+    }
+  },
+  "login": {
+    "request": {
+      "method": "POST",
+      "path": "/token",
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body_json": {
+        "accountId": "account-id-essai",
+        "clientId": "client-id-essai",
+        "clientSecret": "client-secret-essai"
+      }
+    },
+    "response": {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "access_token": "jeton-session-essai",
+        "expires_in": 1800
+      }
+    }
+  },
+  "input": {
+    "consumer_id": "0190a2b4-7c1e-7d3a-9f00-1234567890ab",
+    "size": 1
+  },
+  "request": {
+    "method": "GET",
+    "path": "/consumers/0190a2b4-7c1e-7d3a-9f00-1234567890ab/commerce/orders",
+    "query": {
+      "size": "1"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-session-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "items": [
+        {
+          "id": "<this-id>",
+          "source_ref": {
+            "id": "<target-software-id>",
+            "model": "invoice"
+          },
+          "order_number": "1001",
+          "channel": "Online store",
+          "customer": {
+            "first_name": "Camille",
+            "last_name": "Exemple",
+            "phone": "+32 2 000 00 00",
+            "internal_notes": "Preferred contact: accounts payable team.",
+            "email": "client@exemple.test",
+            "id": "<this-customer-id>"
+          },
+          "billing_address": {
+            "address_type": "main",
+            "company_name": "Example Company S.A.",
+            "first_name": "Camille",
+            "last_name": "Exemple",
+            "street": "Example Street",
+            "number": "123",
+            "box": "A",
+            "city": "Brussels",
+            "postal_code": "1000",
+            "country": "BE",
+            "phone": "+32 2 000 00 00",
+            "email": "client@exemple.test",
+            "vat": "BE0000000000"
+          },
+          "shipping_address": {
+            "address_type": "main",
+            "company_name": "Example Company S.A.",
+            "first_name": "Camille",
+            "last_name": "Exemple",
+            "street": "Example Street",
+            "number": "123",
+            "box": "A",
+            "city": "Brussels",
+            "postal_code": "1000",
+            "country": "BE",
+            "phone": "+32 2 000 00 00",
+            "email": "client@exemple.test",
+            "vat": "BE0000000000"
+          },
+          "created_on": "2026-01-15T10:30:00Z",
+          "last_updated_on": "2026-01-15T10:30:00Z",
+          "confirmed_on": "2026-01-15T10:30:00Z",
+          "delivery_date": "2026-02-14T10:30:00Z",
+          "cancelled_on": "2026-01-20T10:30:00Z",
+          "status": "cancelled_unpaid",
+          "fulfillment": {
+            "fulfillment_type": "FBA",
+            "shipping_from_address": {
+              "address_type": "main"
+            }
+          },
+          "discount_amount": 0.0,
+          "untaxed_amount_without_fees": 200.0,
+          "tax_amount_without_fees": 42.0,
+          "total_without_fees": 242.0,
+          "current_untaxed_amount": 200.0,
+          "current_tax_amount": 42.0,
+          "current_total": 242.0,
+          "untaxed_amount": 200.0,
+          "tax_amount": 42.0,
+          "total": 242.0,
+          "refunded_amount": 0.0,
+          "currency": "EUR",
+          "note": "Please leave at the front door.",
+          "tags": [
+            "vip"
+          ],
+          "lines": [
+            {
+              "id": "<this-id>",
+              "source_ref": {},
+              "quantity": 2,
+              "current_quantity": 2,
+              "unit_price": 100.0,
+              "description": "T-Shirt - M",
+              "tax_rate": 21.0,
+              "untaxed_amount": 200.0,
+              "tax_amount": 42.0,
+              "total": 242.0
+            }
+          ],
+          "other_fees": [
+            {
+              "id": "<this-id>",
+              "source_ref": {},
+              "type": "shipping",
+              "tax_rate": 21.0,
+              "untaxed_amount": 10.0,
+              "tax_amount": 2.1,
+              "total": 12.1
+            }
+          ],
+          "payment_method_id": "<commerce-payment-method-id>",
+          "transactions": [
+            {
+              "id": "<commerce-transaction-id>",
+              "amount": 242.0,
+              "status": "failed"
+            }
+          ],
+          "payment_methods": [
+            {
+              "id": "<commerce-payment-method-id>"
+            }
+          ],
+          "detailed_refunds": [
+            {
+              "id": "<this-id>",
+              "source_ref": {},
+              "total": 121.0
+            }
+          ],
+          "returns": [
+            {
+              "id": "<this-return-id>",
+              "source_ref": {}
+            }
+          ]
+        }
+      ],
+      "total": 1000,
+      "page": 1,
+      "size": 1
+    }
+  },
+  "output": {
+    "orders": [
+      {
+        "id": "<this-id>",
+        "source_ref": {
+          "id": "<target-software-id>",
+          "model": "invoice"
+        },
+        "order_number": "1001",
+        "channel": "Online store",
+        "customer": {
+          "first_name": "Camille",
+          "last_name": "Exemple",
+          "phone": "+32 2 000 00 00",
+          "internal_notes": "Preferred contact: accounts payable team.",
+          "email": "client@exemple.test",
+          "id": "<this-customer-id>"
+        },
+        "billing_address": {
+          "address_type": "main",
+          "company_name": "Example Company S.A.",
+          "first_name": "Camille",
+          "last_name": "Exemple",
+          "street": "Example Street",
+          "number": "123",
+          "box": "A",
+          "city": "Brussels",
+          "postal_code": "1000",
+          "country": "BE",
+          "phone": "+32 2 000 00 00",
+          "email": "client@exemple.test",
+          "vat": "BE0000000000"
+        },
+        "shipping_address": {
+          "address_type": "main",
+          "company_name": "Example Company S.A.",
+          "first_name": "Camille",
+          "last_name": "Exemple",
+          "street": "Example Street",
+          "number": "123",
+          "box": "A",
+          "city": "Brussels",
+          "postal_code": "1000",
+          "country": "BE",
+          "phone": "+32 2 000 00 00",
+          "email": "client@exemple.test",
+          "vat": "BE0000000000"
+        },
+        "created_on": "2026-01-15T10:30:00Z",
+        "last_updated_on": "2026-01-15T10:30:00Z",
+        "confirmed_on": "2026-01-15T10:30:00Z",
+        "delivery_date": "2026-02-14T10:30:00Z",
+        "cancelled_on": "2026-01-20T10:30:00Z",
+        "status": "cancelled_unpaid",
+        "fulfillment": {
+          "fulfillment_type": "FBA",
+          "shipping_from_address": {
+            "address_type": "main"
+          }
+        },
+        "discount_amount": 0.0,
+        "untaxed_amount_without_fees": 200.0,
+        "tax_amount_without_fees": 42.0,
+        "total_without_fees": 242.0,
+        "current_untaxed_amount": 200.0,
+        "current_tax_amount": 42.0,
+        "current_total": 242.0,
+        "untaxed_amount": 200.0,
+        "tax_amount": 42.0,
+        "total": 242.0,
+        "refunded_amount": 0.0,
+        "currency": "EUR",
+        "note": "Please leave at the front door.",
+        "tags": [
+          "vip"
+        ],
+        "lines": [
+          {
+            "id": "<this-id>",
+            "source_ref": {},
+            "quantity": 2,
+            "current_quantity": 2,
+            "unit_price": 100.0,
+            "description": "T-Shirt - M",
+            "tax_rate": 21.0,
+            "untaxed_amount": 200.0,
+            "tax_amount": 42.0,
+            "total": 242.0
+          }
+        ],
+        "other_fees": [
+          {
+            "id": "<this-id>",
+            "source_ref": {},
+            "type": "shipping",
+            "tax_rate": 21.0,
+            "untaxed_amount": 10.0,
+            "tax_amount": 2.1,
+            "total": 12.1
+          }
+        ],
+        "payment_method_id": "<commerce-payment-method-id>",
+        "transactions": [
+          {
+            "id": "<commerce-transaction-id>",
+            "amount": 242.0,
+            "status": "failed"
+          }
+        ],
+        "payment_methods": [
+          {
+            "id": "<commerce-payment-method-id>"
+          }
+        ],
+        "detailed_refunds": [
+          {
+            "id": "<this-id>",
+            "source_ref": {},
+            "total": 121.0
+          }
+        ],
+        "returns": [
+          {
+            "id": "<this-return-id>",
+            "source_ref": {}
+          }
+        ]
+      }
+    ]
+  },
+  "next": {
+    "page": 2
+  }
+}

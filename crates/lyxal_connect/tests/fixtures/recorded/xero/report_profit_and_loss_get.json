@@ -1,0 +1,83 @@
+{
+  "connection": "oauth",
+  "scopes": [
+    "accounting.reports.profitandloss.read"
+  ],
+  "input": {
+    "xero_tenant_id": "YOUR_XERO_TENANT_ID",
+    "from_date": "2019-10-31",
+    "to_date": "2019-10-31",
+    "periods": 3,
+    "timeframe": "MONTH",
+    "tracking_category_id": "00000000-0000-0000-0000-000000000000",
+    "tracking_category_id2": "00000000-0000-0000-0000-000000000000",
+    "tracking_option_id": "00000000-0000-0000-0000-000000000000",
+    "tracking_option_id2": "00000000-0000-0000-0000-000000000000"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/api.xro/2.0/Reports/ProfitAndLoss",
+    "query": {
+      "fromDate": "2019-10-31",
+      "toDate": "2019-10-31",
+      "periods": "3",
+      "timeframe": "MONTH",
+      "trackingCategoryID": "00000000-0000-0000-0000-000000000000",
+      "trackingCategoryID2": "00000000-0000-0000-0000-000000000000",
+      "trackingOptionID": "00000000-0000-0000-0000-000000000000",
+      "trackingOptionID2": "00000000-0000-0000-0000-000000000000"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "xero-tenant-id": "YOUR_XERO_TENANT_ID"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "Reports": [
+        {
+          "ReportID": "exemple",
+          "ReportName": "exemple",
+          "ReportTitle": "exemple",
+          "ReportType": "exemple",
+          "ReportTitles": [
+            "exemple"
+          ],
+          "ReportDate": "exemple",
+          "Rows": [
+            {}
+          ],
+          "UpdatedDateUTC": "/Date(1573755038314)/",
+          "Fields": [
+            {}
+          ]
+        }
+      ]
+    }
+  },
+  "output": {
+    "reports": [
+      {
+        "ReportID": "exemple",
+        "ReportName": "exemple",
+        "ReportTitle": "exemple",
+        "ReportType": "exemple",
+        "ReportTitles": [
+          "exemple"
+        ],
+        "ReportDate": "exemple",
+        "Rows": [
+          {}
+        ],
+        "UpdatedDateUTC": "/Date(1573755038314)/",
+        "Fields": [
+          {}
+        ]
+      }
+    ]
+  }
+}

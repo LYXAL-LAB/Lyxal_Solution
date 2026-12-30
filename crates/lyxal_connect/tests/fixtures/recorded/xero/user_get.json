@@ -1,0 +1,55 @@
+{
+  "connection": "oauth",
+  "scopes": [
+    "accounting.settings.read"
+  ],
+  "input": {
+    "xero_tenant_id": "YOUR_XERO_TENANT_ID",
+    "user_id": "00000000-0000-0000-0000-000000000000"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/api.xro/2.0/Users/00000000-0000-0000-0000-000000000000",
+    "query": {},
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "xero-tenant-id": "YOUR_XERO_TENANT_ID"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "Id": "51250ce8-1b35-4ba4-b404-dc94ff75bd87",
+      "Status": "OK",
+      "ProviderName": "Provider Name Example",
+      "DateTimeUTC": "/Date(1553880796732)/",
+      "Users": [
+        {
+          "UserID": "3c37ef1d-cd49-4589-9787-3c418ed8b6ac",
+          "EmailAddress": "client@exemple.test",
+          "FirstName": "Camille",
+          "LastName": "Exemple",
+          "UpdatedDateUTC": "/Date(1508523261613+0000)/",
+          "IsSubscriber": false,
+          "OrganisationRole": "FINANCIALADVISER"
+        }
+      ]
+    }
+  },
+  "output": {
+    "users": [
+      {
+        "UserID": "3c37ef1d-cd49-4589-9787-3c418ed8b6ac",
+        "EmailAddress": "client@exemple.test",
+        "FirstName": "Camille",
+        "LastName": "Exemple",
+        "UpdatedDateUTC": "/Date(1508523261613+0000)/",
+        "IsSubscriber": false,
+        "OrganisationRole": "FINANCIALADVISER"
+      }
+    ]
+  }
+}

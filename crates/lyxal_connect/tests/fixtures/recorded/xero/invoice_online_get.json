@@ -1,0 +1,43 @@
+{
+  "connection": "oauth",
+  "scopes": [
+    "accounting.invoices.read"
+  ],
+  "input": {
+    "xero_tenant_id": "YOUR_XERO_TENANT_ID",
+    "invoice_id": "00000000-0000-0000-0000-000000000000"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/api.xro/2.0/Invoices/00000000-0000-0000-0000-000000000000/OnlineInvoice",
+    "query": {},
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "xero-tenant-id": "YOUR_XERO_TENANT_ID"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "Id": "d20705fb-fe1c-4366-835b-98de7474da3c",
+      "Status": "OK",
+      "ProviderName": "Provider Name Example",
+      "DateTimeUTC": "/Date(1552331100745)/",
+      "OnlineInvoices": [
+        {
+          "OnlineInvoiceUrl": "https://in.xero.com/bCWCCfytGdTXoJam9HENWlQt07G6zcDaj4gQojHu"
+        }
+      ]
+    }
+  },
+  "output": {
+    "online_invoices": [
+      {
+        "OnlineInvoiceUrl": "https://in.xero.com/bCWCCfytGdTXoJam9HENWlQt07G6zcDaj4gQojHu"
+      }
+    ]
+  }
+}

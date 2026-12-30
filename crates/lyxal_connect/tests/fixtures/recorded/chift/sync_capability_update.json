@@ -1,0 +1,349 @@
+{
+  "connection": "static",
+  "auth_mode": "session",
+  "credentials": {
+    "parts": {
+      "account_id": "account-id-essai",
+      "client_id": "client-id-essai",
+      "client_secret": "client-secret-essai"
+    }
+  },
+  "login": {
+    "request": {
+      "method": "POST",
+      "path": "/token",
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body_json": {
+        "accountId": "account-id-essai",
+        "clientId": "client-id-essai",
+        "clientSecret": "client-secret-essai"
+      }
+    },
+    "response": {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "access_token": "jeton-session-essai",
+        "expires_in": 1800
+      }
+    }
+  },
+  "input": {
+    "consumer_id": "0190a2b4-7c1e-7d3a-9f00-1234567890ab",
+    "syncid": "0190a2b4-7c1e-7d3a-9f00-1234567890ab",
+    "selected": [
+      "spend_to_accounting.SupplierInvoices"
+    ],
+    "modes": {
+      "spend_to_accounting.SupplierInvoices": "spend_to_accounting.SupplierInvoices.AsJournalEntry"
+    },
+    "answers": {
+      "spend_to_accounting.SyncAnalytics": true
+    }
+  },
+  "request": {
+    "method": "PUT",
+    "path": "/consumers/0190a2b4-7c1e-7d3a-9f00-1234567890ab/syncs/0190a2b4-7c1e-7d3a-9f00-1234567890ab/capabilities",
+    "query": {},
+    "body_json": {
+      "selected": [
+        "spend_to_accounting.SupplierInvoices"
+      ],
+      "modes": {
+        "spend_to_accounting.SupplierInvoices": "spend_to_accounting.SupplierInvoices.AsJournalEntry"
+      },
+      "answers": {
+        "spend_to_accounting.SyncAnalytics": true
+      }
+    },
+    "headers": {
+      "authorization": "Bearer jeton-session-essai",
+      "content-type": "application/json"
+    },
+    "headers_present": [
+      "x-chift-client-requestid"
+    ]
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "flowid": "0190a2b4-7c1e-7d3a-9f00-1234567890ab",
+      "enabled": false,
+      "capabilities": [
+        {
+          "key": "spend_to_accounting.SupplierInvoices",
+          "id": "0190a2b4-7c1e-7d3a-9f00-1234567890ab",
+          "title": "exemple",
+          "description": "exemple",
+          "kind": "main",
+          "source": "spend_management",
+          "target": "accounting",
+          "selected": false,
+          "effective": false,
+          "auto_enabled_by": [
+            "exemple"
+          ],
+          "requires": [
+            "exemple"
+          ],
+          "parent": "spend_to_accounting.CardPurchases",
+          "shown": false,
+          "available": false,
+          "reason_key": "exemple",
+          "reason": "exemple",
+          "mode": "exemple",
+          "chooses_mode": false,
+          "awaits_mode": false,
+          "default_mode": "spend_to_accounting.SupplierInvoices.AsInvoice",
+          "modes": [
+            {
+              "key": "spend_to_accounting.SupplierInvoices.AsInvoice",
+              "title": "exemple",
+              "description": "exemple",
+              "available": false,
+              "reason_key": "exemple",
+              "reason": "exemple",
+              "requires": [],
+              "requires_modes": []
+            }
+          ]
+        }
+      ],
+      "mappings": [
+        {
+          "key": "spend_to_accounting.PurchaseVatCodes",
+          "id": "0190a2b4-7c1e-7d3a-9f00-1234567890ab",
+          "title": "exemple",
+          "description": "exemple",
+          "used_by": [
+            "exemple"
+          ],
+          "rows": [
+            "exemple"
+          ]
+        }
+      ],
+      "questions": [
+        {
+          "key": "spend_to_accounting.ExpensesSince",
+          "id": "0190a2b4-7c1e-7d3a-9f00-1234567890ab",
+          "title": "exemple",
+          "description": "exemple",
+          "used_by": [
+            "exemple"
+          ],
+          "required": false,
+          "shared": false,
+          "field": {
+            "key": "exemple",
+            "type": "date",
+            "group": "period",
+            "title": "exemple",
+            "tooltip": "exemple",
+            "default": {},
+            "options": [],
+            "supported": false,
+            "unsupported_reason": "exemple"
+          },
+          "answer": {}
+        }
+      ],
+      "completeness": {
+        "missing_connections": [
+          {
+            "key": "exemple",
+            "title": "exemple"
+          }
+        ],
+        "missing_questions": [
+          {
+            "key": "exemple",
+            "title": "exemple"
+          }
+        ],
+        "missing_mappings": [
+          {
+            "key": "exemple",
+            "title": "exemple"
+          }
+        ],
+        "missing_modes": [
+          {
+            "key": "exemple",
+            "title": "exemple"
+          }
+        ]
+      },
+      "connections": [
+        {
+          "vertical": "accounting",
+          "title": "exemple",
+          "state": "connected",
+          "integration_id": "exemple",
+          "integration_name": "NetSuite",
+          "integration_ids": [
+            "exemple"
+          ]
+        }
+      ],
+      "latest_preview_id": "0190a2b4-7c1e-7d3a-9f00-1234567890ab",
+      "changes": {
+        "enabled": [
+          "exemple"
+        ],
+        "disabled": [
+          "exemple"
+        ],
+        "mappings_added": [
+          "exemple"
+        ],
+        "mappings_no_longer_needed": [
+          "exemple"
+        ]
+      }
+    }
+  },
+  "output": {
+    "flowid": "0190a2b4-7c1e-7d3a-9f00-1234567890ab",
+    "enabled": false,
+    "capabilities": [
+      {
+        "key": "spend_to_accounting.SupplierInvoices",
+        "id": "0190a2b4-7c1e-7d3a-9f00-1234567890ab",
+        "title": "exemple",
+        "description": "exemple",
+        "kind": "main",
+        "source": "spend_management",
+        "target": "accounting",
+        "selected": false,
+        "effective": false,
+        "auto_enabled_by": [
+          "exemple"
+        ],
+        "requires": [
+          "exemple"
+        ],
+        "parent": "spend_to_accounting.CardPurchases",
+        "shown": false,
+        "available": false,
+        "reason_key": "exemple",
+        "reason": "exemple",
+        "mode": "exemple",
+        "chooses_mode": false,
+        "awaits_mode": false,
+        "default_mode": "spend_to_accounting.SupplierInvoices.AsInvoice",
+        "modes": [
+          {
+            "key": "spend_to_accounting.SupplierInvoices.AsInvoice",
+            "title": "exemple",
+            "description": "exemple",
+            "available": false,
+            "reason_key": "exemple",
+            "reason": "exemple",
+            "requires": [],
+            "requires_modes": []
+          }
+        ]
+      }
+    ],
+    "mappings": [
+      {
+        "key": "spend_to_accounting.PurchaseVatCodes",
+        "id": "0190a2b4-7c1e-7d3a-9f00-1234567890ab",
+        "title": "exemple",
+        "description": "exemple",
+        "used_by": [
+          "exemple"
+        ],
+        "rows": [
+          "exemple"
+        ]
+      }
+    ],
+    "questions": [
+      {
+        "key": "spend_to_accounting.ExpensesSince",
+        "id": "0190a2b4-7c1e-7d3a-9f00-1234567890ab",
+        "title": "exemple",
+        "description": "exemple",
+        "used_by": [
+          "exemple"
+        ],
+        "required": false,
+        "shared": false,
+        "field": {
+          "key": "exemple",
+          "type": "date",
+          "group": "period",
+          "title": "exemple",
+          "tooltip": "exemple",
+          "default": {},
+          "options": [],
+          "supported": false,
+          "unsupported_reason": "exemple"
+        },
+        "answer": {}
+      }
+    ],
+    "completeness": {
+      "missing_connections": [
+        {
+          "key": "exemple",
+          "title": "exemple"
+        }
+      ],
+      "missing_questions": [
+        {
+          "key": "exemple",
+          "title": "exemple"
+        }
+      ],
+      "missing_mappings": [
+        {
+          "key": "exemple",
+          "title": "exemple"
+        }
+      ],
+      "missing_modes": [
+        {
+          "key": "exemple",
+          "title": "exemple"
+        }
+      ]
+    },
+    "connections": [
+      {
+        "vertical": "accounting",
+        "title": "exemple",
+        "state": "connected",
+        "integration_id": "exemple",
+        "integration_name": "NetSuite",
+        "integration_ids": [
+          "exemple"
+        ]
+      }
+    ],
+    "latest_preview_id": "0190a2b4-7c1e-7d3a-9f00-1234567890ab",
+    "changes": {
+      "enabled": [
+        "exemple"
+      ],
+      "disabled": [
+        "exemple"
+      ],
+      "mappings_added": [
+        "exemple"
+      ],
+      "mappings_no_longer_needed": [
+        "exemple"
+      ]
+    }
+  }
+}

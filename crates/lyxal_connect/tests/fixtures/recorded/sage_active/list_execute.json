@@ -1,0 +1,88 @@
+{
+  "connection": "oauth",
+  "scopes": [],
+  "credentials": {
+    "parts": {
+      "subscription_key": "cle-abonnement-essai"
+    }
+  },
+  "config": {
+    "region": "fr"
+  },
+  "input": {
+    "organization_id": "11111111-2222-4333-8444-555555555555",
+    "entity_key": "Exemple",
+    "filter_name": "Exemple",
+    "order_by_name": "Exemple",
+    "date_min": "Exemple",
+    "date_max": "Exemple"
+  },
+  "request": {
+    "method": "POST",
+    "path": "/graphql",
+    "query": {},
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "x-api-key": "cle-abonnement-essai",
+      "content-type": "application/json",
+      "x-organizationid": "11111111-2222-4333-8444-555555555555"
+    },
+    "body_json": {
+      "query": "query LyxalListExecute($input: ListExecuteDtoInput!) {\n  listExecute(input: $input) {\n    meta {\n      entityKey\n      context\n      filterName\n      orderByName\n      dateMin\n      dateMax\n      search\n    }\n    rows\n    totalCount\n    pageInfo {\n      hasNextPage\n      endCursor\n    }\n  }\n}",
+      "variables": {
+        "input": {
+          "entityKey": "Exemple",
+          "filterName": "Exemple",
+          "orderByName": "Exemple",
+          "dateMin": "Exemple",
+          "dateMax": "Exemple"
+        }
+      },
+      "operationName": "LyxalListExecute"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": {
+        "listExecute": {
+          "meta": {
+            "entityKey": "EXEMPLE",
+            "context": "EXEMPLE",
+            "filterName": "EXEMPLE",
+            "orderByName": "EXEMPLE",
+            "dateMin": "2026-01-31T00:00:00.000Z",
+            "dateMax": "2026-01-31T00:00:00.000Z",
+            "search": "EXEMPLE"
+          },
+          "rows": "EXEMPLE",
+          "totalCount": 1,
+          "pageInfo": {
+            "hasNextPage": false,
+            "endCursor": "curseur-exemple"
+          }
+        }
+      }
+    }
+  },
+  "output": {
+    "meta": {
+      "entityKey": "EXEMPLE",
+      "context": "EXEMPLE",
+      "filterName": "EXEMPLE",
+      "orderByName": "EXEMPLE",
+      "dateMin": "2026-01-31T00:00:00.000Z",
+      "dateMax": "2026-01-31T00:00:00.000Z",
+      "search": "EXEMPLE"
+    },
+    "rows": "EXEMPLE",
+    "totalCount": 1,
+    "pageInfo": {
+      "hasNextPage": false,
+      "endCursor": "curseur-exemple"
+    }
+  }
+}

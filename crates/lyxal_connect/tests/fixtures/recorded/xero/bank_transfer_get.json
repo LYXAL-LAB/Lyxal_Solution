@@ -1,0 +1,139 @@
+{
+  "connection": "oauth",
+  "scopes": [
+    "accounting.banktransactions.read"
+  ],
+  "input": {
+    "xero_tenant_id": "YOUR_XERO_TENANT_ID",
+    "bank_transfer_id": "00000000-0000-0000-0000-000000000000"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/api.xro/2.0/BankTransfers/00000000-0000-0000-0000-000000000000",
+    "query": {},
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "xero-tenant-id": "YOUR_XERO_TENANT_ID"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "Id": "1a5fa46d-5ece-4ef2-89b1-77c293b5d833",
+      "Status": "OK",
+      "ProviderName": "Xero API Partner",
+      "DateTimeUTC": "/Date(1551311320368)/",
+      "BankTransfers": [
+        {
+          "BankTransferID": "6221458a-ef7a-4d5f-9b1c-1b96ce03833c",
+          "CreatedDateUTCString": "2016-10-17T20:46:01",
+          "CreatedDateUTC": "/Date(1476737161140+0000)/",
+          "DateString": "2016-11-12T21:10:00",
+          "Date": "/Date(1478985000000+0000)/",
+          "Status": "AUTHORISED",
+          "FromBankAccount": {
+            "AccountID": "6f7594f2-f059-4d56-9e67-47ac9733bfe9",
+            "Code": "088",
+            "Name": "Business Wells Fargo"
+          },
+          "ToBankAccount": {
+            "AccountID": "7e5e243b-9fcd-4aef-8e3a-c70be1e39bfa",
+            "Code": "090",
+            "Name": "My Savings"
+          },
+          "Amount": 20.0,
+          "FromBankTransactionID": "a3eca480-bc04-4292-9bbd-5c57b8ba12b4",
+          "ToBankTransactionID": "4ca13f40-f3a0-4530-a442-a600f5696118",
+          "FromIsReconciled": false,
+          "ToIsReconciled": false,
+          "Reference": "Sub 098801",
+          "CurrencyRate": 1.0,
+          "HasAttachments": true,
+          "FromTracking": [
+            {
+              "TrackingCategoryID": "e2f2f732-e92a-4f3a-9c4d-ee4da0182a13",
+              "TrackingOptionID": "cd0a4b7e-3c6b-4b3c-8e2a-1f2d3c4b5a69",
+              "Name": "Region",
+              "Option": "North"
+            }
+          ],
+          "ToTracking": [
+            {
+              "TrackingCategoryID": "e2f2f732-e92a-4f3a-9c4d-ee4da0182a13",
+              "TrackingOptionID": "9f8e7d6c-5b4a-3c2d-1e0f-a9b8c7d6e5f4",
+              "Name": "Region",
+              "Option": "South"
+            }
+          ],
+          "Attachments": [
+            {
+              "AttachmentID": "e05a6fd8-0e47-47a9-9799-b809c8267260",
+              "FileName": "HelloWorld.jpg",
+              "Url": "https://api.xero.com/api.xro/2.0/banktransfer/6221458a-ef7a-4d5f-9b1c-1b96ce03833c/Attachments/HelloWorld.jpg",
+              "MimeType": "image/jpg",
+              "ContentLength": 2878711
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "output": {
+    "bank_transfers": [
+      {
+        "BankTransferID": "6221458a-ef7a-4d5f-9b1c-1b96ce03833c",
+        "CreatedDateUTCString": "2016-10-17T20:46:01",
+        "CreatedDateUTC": "/Date(1476737161140+0000)/",
+        "DateString": "2016-11-12T21:10:00",
+        "Date": "/Date(1478985000000+0000)/",
+        "Status": "AUTHORISED",
+        "FromBankAccount": {
+          "AccountID": "6f7594f2-f059-4d56-9e67-47ac9733bfe9",
+          "Code": "088",
+          "Name": "Business Wells Fargo"
+        },
+        "ToBankAccount": {
+          "AccountID": "7e5e243b-9fcd-4aef-8e3a-c70be1e39bfa",
+          "Code": "090",
+          "Name": "My Savings"
+        },
+        "Amount": 20.0,
+        "FromBankTransactionID": "a3eca480-bc04-4292-9bbd-5c57b8ba12b4",
+        "ToBankTransactionID": "4ca13f40-f3a0-4530-a442-a600f5696118",
+        "FromIsReconciled": false,
+        "ToIsReconciled": false,
+        "Reference": "Sub 098801",
+        "CurrencyRate": 1.0,
+        "HasAttachments": true,
+        "FromTracking": [
+          {
+            "TrackingCategoryID": "e2f2f732-e92a-4f3a-9c4d-ee4da0182a13",
+            "TrackingOptionID": "cd0a4b7e-3c6b-4b3c-8e2a-1f2d3c4b5a69",
+            "Name": "Region",
+            "Option": "North"
+          }
+        ],
+        "ToTracking": [
+          {
+            "TrackingCategoryID": "e2f2f732-e92a-4f3a-9c4d-ee4da0182a13",
+            "TrackingOptionID": "9f8e7d6c-5b4a-3c2d-1e0f-a9b8c7d6e5f4",
+            "Name": "Region",
+            "Option": "South"
+          }
+        ],
+        "Attachments": [
+          {
+            "AttachmentID": "e05a6fd8-0e47-47a9-9799-b809c8267260",
+            "FileName": "HelloWorld.jpg",
+            "Url": "https://api.xero.com/api.xro/2.0/banktransfer/6221458a-ef7a-4d5f-9b1c-1b96ce03833c/Attachments/HelloWorld.jpg",
+            "MimeType": "image/jpg",
+            "ContentLength": 2878711
+          }
+        ]
+      }
+    ]
+  }
+}

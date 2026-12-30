@@ -1,0 +1,68 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "config": {
+    "account": "exemple"
+  },
+  "input": {
+    "address": {
+      "name": "Dépôt",
+      "kind": "delivery",
+      "addressable_type": "Client",
+      "addressable_id": 1,
+      "street": "1 rue Exemple",
+      "city": "Nice",
+      "post_code": "06200",
+      "country": "FR",
+      "primary": true
+    }
+  },
+  "request": {
+    "method": "POST",
+    "path": "/addresses.json",
+    "query": {},
+    "body_json": {
+      "address": {
+        "name": "Dépôt",
+        "kind": "delivery",
+        "addressable_type": "Client",
+        "addressable_id": 1,
+        "street": "1 rue Exemple",
+        "city": "Nice",
+        "post_code": "06200",
+        "country": "FR",
+        "primary": true
+      }
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "id": 7,
+      "name": "Dépôt",
+      "kind": "delivery",
+      "addressable_type": "Client",
+      "addressable_id": 1,
+      "city": "Nice",
+      "post_code": "06200",
+      "country": "FR"
+    }
+  },
+  "output": {
+    "id": 7,
+    "name": "Dépôt",
+    "kind": "delivery",
+    "addressable_type": "Client",
+    "addressable_id": 1,
+    "city": "Nice",
+    "post_code": "06200",
+    "country": "FR"
+  }
+}

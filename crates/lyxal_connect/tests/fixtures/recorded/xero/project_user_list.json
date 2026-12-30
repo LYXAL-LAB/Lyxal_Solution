@@ -1,0 +1,66 @@
+{
+  "connection": "oauth",
+  "scopes": [
+    "projects.read"
+  ],
+  "input": {
+    "xero_tenant_id": "exemple",
+    "page": 1,
+    "page_size": 1
+  },
+  "request": {
+    "method": "GET",
+    "path": "/projects.xro/2.0/ProjectsUsers",
+    "query": {
+      "page": "1",
+      "pageSize": "1"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "xero-tenant-id": "exemple"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "pagination": {
+        "page": 1,
+        "pageSize": 50,
+        "pageCount": 1,
+        "itemCount": 1000
+      },
+      "items": [
+        {
+          "userId": "740add2a-a703-4b8a-a670-1093919c2040",
+          "name": "Test User",
+          "email": "client@exemple.test"
+        },
+        {
+          "userId": "00000000-0000-0000-0000-000000000000",
+          "name": "API Team",
+          "email": "client@exemple.test"
+        }
+      ]
+    }
+  },
+  "output": {
+    "items": [
+      {
+        "userId": "740add2a-a703-4b8a-a670-1093919c2040",
+        "name": "Test User",
+        "email": "client@exemple.test"
+      },
+      {
+        "userId": "00000000-0000-0000-0000-000000000000",
+        "name": "API Team",
+        "email": "client@exemple.test"
+      }
+    ]
+  },
+  "next": {
+    "page": 2
+  }
+}

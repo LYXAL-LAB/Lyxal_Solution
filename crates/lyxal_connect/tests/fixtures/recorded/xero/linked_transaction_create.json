@@ -1,0 +1,74 @@
+{
+  "connection": "oauth",
+  "scopes": [
+    "accounting.invoices"
+  ],
+  "input": {
+    "xero_tenant_id": "YOUR_XERO_TENANT_ID",
+    "source_transaction_id": "a848644a-f20f-4630-98c3-386bd7505631",
+    "source_line_item_id": "b0df260d-3cc8-4ced-9bd6-41924f624ed3"
+  },
+  "request": {
+    "method": "PUT",
+    "path": "/api.xro/2.0/LinkedTransactions",
+    "query": {},
+    "body_json": {
+      "SourceTransactionID": "a848644a-f20f-4630-98c3-386bd7505631",
+      "SourceLineItemID": "b0df260d-3cc8-4ced-9bd6-41924f624ed3"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "xero-tenant-id": "YOUR_XERO_TENANT_ID",
+      "content-type": "application/json"
+    },
+    "headers_present": [
+      "idempotency-key"
+    ]
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "Id": "f32b30e5-32d1-42a8-bcc9-5b22828f725c",
+      "Status": "OK",
+      "ProviderName": "Provider Name Example",
+      "DateTimeUTC": "/Date(1552351054646)/",
+      "LinkedTransactions": [
+        {
+          "LinkedTransactionID": "e9684b6c-4df9-45a0-917b-85cc29857008",
+          "SourceTransactionID": "a848644a-f20f-4630-98c3-386bd7505631",
+          "SourceLineItemID": "b0df260d-3cc8-4ced-9bd6-41924f624ed3",
+          "Status": "DRAFT",
+          "Type": "BILLABLEEXPENSE",
+          "UpdatedDateUTC": "/Date(1552351055000+0000)/",
+          "SourceTransactionTypeCode": "ACCPAY",
+          "ValidationErrors": [
+            {
+              "Message": "The SourceLineItemID and SourceTransactionID do not match"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "output": {
+    "linked_transactions": [
+      {
+        "LinkedTransactionID": "e9684b6c-4df9-45a0-917b-85cc29857008",
+        "SourceTransactionID": "a848644a-f20f-4630-98c3-386bd7505631",
+        "SourceLineItemID": "b0df260d-3cc8-4ced-9bd6-41924f624ed3",
+        "Status": "DRAFT",
+        "Type": "BILLABLEEXPENSE",
+        "UpdatedDateUTC": "/Date(1552351055000+0000)/",
+        "SourceTransactionTypeCode": "ACCPAY",
+        "ValidationErrors": [
+          {
+            "Message": "The SourceLineItemID and SourceTransactionID do not match"
+          }
+        ]
+      }
+    ]
+  }
+}

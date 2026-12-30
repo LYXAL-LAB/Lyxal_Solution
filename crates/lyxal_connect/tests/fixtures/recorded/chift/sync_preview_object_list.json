@@ -1,0 +1,131 @@
+{
+  "connection": "static",
+  "auth_mode": "session",
+  "credentials": {
+    "parts": {
+      "account_id": "account-id-essai",
+      "client_id": "client-id-essai",
+      "client_secret": "client-secret-essai"
+    }
+  },
+  "login": {
+    "request": {
+      "method": "POST",
+      "path": "/token",
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body_json": {
+        "accountId": "account-id-essai",
+        "clientId": "client-id-essai",
+        "clientSecret": "client-secret-essai"
+      }
+    },
+    "response": {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "access_token": "jeton-session-essai",
+        "expires_in": 1800
+      }
+    }
+  },
+  "input": {
+    "consumer_id": "0190a2b4-7c1e-7d3a-9f00-1234567890ab",
+    "syncid": "0190a2b4-7c1e-7d3a-9f00-1234567890ab",
+    "preview_id": "0190a2b4-7c1e-7d3a-9f00-1234567890ab",
+    "size": 1
+  },
+  "request": {
+    "method": "GET",
+    "path": "/consumers/0190a2b4-7c1e-7d3a-9f00-1234567890ab/syncs/0190a2b4-7c1e-7d3a-9f00-1234567890ab/previews/0190a2b4-7c1e-7d3a-9f00-1234567890ab/objects",
+    "query": {
+      "size": "1"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-session-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "items": [
+        {
+          "synthetic_id": "preview:invoice:3f2a9c1e0b4d",
+          "kind": "invoice",
+          "kind_title": "Invoice",
+          "capability": "exemple",
+          "capability_title": "exemple",
+          "written_to": "Spendesk",
+          "source_id": "exemple",
+          "summary": {
+            "title": "exemple",
+            "amount": 2,
+            "currency": "EUR",
+            "date": "2026-01-15"
+          },
+          "links": [
+            {
+              "relation": "needs",
+              "synthetic_id": "exemple"
+            }
+          ],
+          "payload": {},
+          "labels": {
+            "journal_id": {
+              "2": "Bank (BNK)"
+            },
+            "tax_code": {
+              "7": "V21 VAT 21%"
+            }
+          }
+        }
+      ],
+      "total": 1000,
+      "page": 1,
+      "size": 1
+    }
+  },
+  "output": {
+    "objects": [
+      {
+        "synthetic_id": "preview:invoice:3f2a9c1e0b4d",
+        "kind": "invoice",
+        "kind_title": "Invoice",
+        "capability": "exemple",
+        "capability_title": "exemple",
+        "written_to": "Spendesk",
+        "source_id": "exemple",
+        "summary": {
+          "title": "exemple",
+          "amount": 2,
+          "currency": "EUR",
+          "date": "2026-01-15"
+        },
+        "links": [
+          {
+            "relation": "needs",
+            "synthetic_id": "exemple"
+          }
+        ],
+        "payload": {},
+        "labels": {
+          "journal_id": {
+            "2": "Bank (BNK)"
+          },
+          "tax_code": {
+            "7": "V21 VAT 21%"
+          }
+        }
+      }
+    ]
+  },
+  "next": {
+    "page": 2
+  }
+}

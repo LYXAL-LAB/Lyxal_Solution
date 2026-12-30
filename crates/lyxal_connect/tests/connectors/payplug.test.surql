@@ -38,7 +38,7 @@
         AND $refused.error.code = "CONNECT_REMOTE_REJECTED" AND !string::contains(<string> $refused, "personne");
 };
 
--- test: payment_changes : encaissés depuis le curseur, pages, arrêt à 15 jours, réponses invalides
+-- test: payment_changes : encaissés depuis le curseur, pages, arrêt 15 jours avant le curseur, réponses invalides
 -- en tant que: runner
 {
     LET $read = |$p: object| fn::connect_op_payplug_v0_payment_changes_response($p);
@@ -65,6 +65,23 @@
         AND ($read($error(403))).error.code = "CONNECT_REMOTE_REJECTED"
         AND ($read($error(429))).error.details == { status: 429, retry_after: "3" }
         AND ($read($error(503))).error.code = "CONNECT_REMOTE_UNAVAILABLE";
+};
+
+-- test: payment_changes : reprise après 20 jours d'interruption, page pleine de paiements créés il y a 16 à 19 jours
+-- en tant que: runner
+{
+    LET $now = time::unix(time::now());
+    LET $since = $now - 20 * 86400;
+    LET $read = |$rows: any, $page: object| fn::connect_op_payplug_v0_payment_changes_response({ response: { status: 200, headers: {}, body: { data: $rows, has_more: true } }, input: { cursor: <string> $since, page_size: 100 }, page: $page, language: "fr" });
+    LET $rows = array::map(array::range(0..100), |$i| { id: "pay_" + <string> $i, created_at: $now - 16 * 86400 - $i * 2592, is_paid: true, paid_at: $now - 16 * 86400 - $i * 2592 + 60, amount: 3300, currency: "EUR", is_live: false });
+    LET $full = $read($rows, {});
+    LET $before_limit = $read([{ id: "pay_a", created_at: $since - 600 - 15 * 86400, is_paid: false }], { page: 4, top: $since });
+    LET $past_limit = $read([{ id: "pay_b", created_at: $since - 601 - 15 * 86400, is_paid: false }], { page: 5, top: $since });
+    RETURN array::len($rows) = 100 AND $rows[99].created_at > $now - 19 * 86400
+        AND array::len($full.data.output.items) = 100 AND $full.data.output.cursor IS NONE
+        AND $full.data.next == { page: 1, top: $now - 16 * 86400 + 60 }
+        AND $before_limit.data.next == { page: 5, top: $since }
+        AND $past_limit.data.next IS NONE AND $past_limit.data.output.cursor = <string> $since;
 };
 
 -- test: erreurs communes : statut lu, corps jamais recopié

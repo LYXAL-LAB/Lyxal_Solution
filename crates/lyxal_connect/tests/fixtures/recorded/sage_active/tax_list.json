@@ -1,0 +1,95 @@
+{
+  "connection": "oauth",
+  "scopes": [],
+  "credentials": {
+    "parts": {
+      "subscription_key": "cle-abonnement-essai"
+    }
+  },
+  "config": {
+    "region": "fr"
+  },
+  "input": {
+    "organization_id": "11111111-2222-4333-8444-555555555555"
+  },
+  "request": {
+    "method": "POST",
+    "path": "/graphql",
+    "query": {},
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "x-api-key": "cle-abonnement-essai",
+      "content-type": "application/json",
+      "x-organizationid": "11111111-2222-4333-8444-555555555555"
+    },
+    "body_json": {
+      "query": "query LyxalTaxList($first: Int, $after: String) {\n  taxes(first: $first, after: $after) {\n    edges {\n      node {\n        id\n        name\n        groupName\n        groupId\n        group {\n          taxGroupCode\n        }\n        effectiveDate\n        inactive\n        inactivationDate\n        equivalenceSurchargePercentage\n        percentage\n        hasEquivalenceSurcharge\n        taxType\n        creationDate\n        modificationDate\n      }\n    }\n    pageInfo {\n      hasNextPage\n      endCursor\n    }\n  }\n}",
+      "variables": {
+        "first": 100
+      },
+      "operationName": "LyxalTaxList"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": {
+        "taxes": {
+          "edges": [
+            {
+              "node": {
+                "id": "99999999-8888-4777-8666-555555555555",
+                "name": "EXEMPLE",
+                "groupName": "EXEMPLE",
+                "groupId": "99999999-8888-4777-8666-555555555555",
+                "group": {
+                  "taxGroupCode": "EXEMPLE"
+                },
+                "effectiveDate": "2026-01-31T00:00:00.000Z",
+                "inactive": false,
+                "inactivationDate": "2026-01-31T00:00:00.000Z",
+                "equivalenceSurchargePercentage": 120.5,
+                "percentage": 120.5,
+                "hasEquivalenceSurcharge": false,
+                "taxType": "EXEMPLE",
+                "creationDate": "2026-01-31T00:00:00.000Z",
+                "modificationDate": "2026-01-31T00:00:00.000Z"
+              }
+            }
+          ],
+          "pageInfo": {
+            "hasNextPage": false,
+            "endCursor": "curseur-exemple"
+          }
+        }
+      }
+    }
+  },
+  "output": {
+    "taxes": [
+      {
+        "node": {
+          "id": "99999999-8888-4777-8666-555555555555",
+          "name": "EXEMPLE",
+          "groupName": "EXEMPLE",
+          "groupId": "99999999-8888-4777-8666-555555555555",
+          "group": {
+            "taxGroupCode": "EXEMPLE"
+          },
+          "effectiveDate": "2026-01-31T00:00:00.000Z",
+          "inactive": false,
+          "inactivationDate": "2026-01-31T00:00:00.000Z",
+          "equivalenceSurchargePercentage": 120.5,
+          "percentage": 120.5,
+          "hasEquivalenceSurcharge": false,
+          "taxType": "EXEMPLE",
+          "creationDate": "2026-01-31T00:00:00.000Z",
+          "modificationDate": "2026-01-31T00:00:00.000Z"
+        }
+      }
+    ]
+  }
+}

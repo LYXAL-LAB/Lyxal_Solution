@@ -1,0 +1,111 @@
+{
+  "connection": "oauth",
+  "scopes": [
+    "files.read"
+  ],
+  "input": {
+    "xero_tenant_id": "YOUR_XERO_TENANT_ID",
+    "pagesize": 1,
+    "page": 2,
+    "sort": "CreatedDateUTC",
+    "direction": "ASC"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/files.xro/1.0/Files",
+    "query": {
+      "pagesize": "1",
+      "page": "2",
+      "sort": "CreatedDateUTC",
+      "direction": "ASC"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "xero-tenant-id": "YOUR_XERO_TENANT_ID"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "TotalCount": 1000,
+      "Page": 1,
+      "PerPage": 2,
+      "Items": [
+        {
+          "Name": "helo-heros.jpg",
+          "MimeType": "application/jpg",
+          "Size": 2878711,
+          "CreatedDateUtc": "2021-02-10T16:02:54.9930000",
+          "UpdatedDateUtc": "2021-02-10T16:02:54.9930000",
+          "User": {
+            "Name": "client@exemple.test",
+            "FirstName": "Camille",
+            "LastName": "Exemple",
+            "FullName": "Camille Exemple",
+            "Id": "740add2a-a703-4b8a-a670-1093919c2040"
+          },
+          "FolderId": "bf924975-7097-46f2-a143-1ecfbab3c8c3",
+          "Id": "3d413bfe-f40f-4807-b953-9a42f834ff15"
+        },
+        {
+          "Name": "helo-heros.jpg",
+          "MimeType": "application/jpg",
+          "Size": 2878711,
+          "CreatedDateUtc": "2021-02-09T21:16:00.6130000",
+          "UpdatedDateUtc": "2021-02-09T21:16:00.6130000",
+          "User": {
+            "Name": "client@exemple.test",
+            "FirstName": "Camille",
+            "LastName": "Exemple",
+            "FullName": "Camille Exemple",
+            "Id": "740add2a-a703-4b8a-a670-1093919c2040"
+          },
+          "FolderId": "bf924975-7097-46f2-a143-1ecfbab3c8c3",
+          "Id": "22f87409-cdfd-4813-a868-559481bcb052"
+        }
+      ]
+    }
+  },
+  "output": {
+    "items": [
+      {
+        "Name": "helo-heros.jpg",
+        "MimeType": "application/jpg",
+        "Size": 2878711,
+        "CreatedDateUtc": "2021-02-10T16:02:54.9930000",
+        "UpdatedDateUtc": "2021-02-10T16:02:54.9930000",
+        "User": {
+          "Name": "client@exemple.test",
+          "FirstName": "Camille",
+          "LastName": "Exemple",
+          "FullName": "Camille Exemple",
+          "Id": "740add2a-a703-4b8a-a670-1093919c2040"
+        },
+        "FolderId": "bf924975-7097-46f2-a143-1ecfbab3c8c3",
+        "Id": "3d413bfe-f40f-4807-b953-9a42f834ff15"
+      },
+      {
+        "Name": "helo-heros.jpg",
+        "MimeType": "application/jpg",
+        "Size": 2878711,
+        "CreatedDateUtc": "2021-02-09T21:16:00.6130000",
+        "UpdatedDateUtc": "2021-02-09T21:16:00.6130000",
+        "User": {
+          "Name": "client@exemple.test",
+          "FirstName": "Camille",
+          "LastName": "Exemple",
+          "FullName": "Camille Exemple",
+          "Id": "740add2a-a703-4b8a-a670-1093919c2040"
+        },
+        "FolderId": "bf924975-7097-46f2-a143-1ecfbab3c8c3",
+        "Id": "22f87409-cdfd-4813-a868-559481bcb052"
+      }
+    ]
+  },
+  "next": {
+    "page": 3
+  }
+}

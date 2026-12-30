@@ -1,0 +1,79 @@
+{
+  "connection": "oauth",
+  "scopes": [
+    "accounting.settings.read"
+  ],
+  "input": {
+    "xero_tenant_id": "YOUR_XERO_TENANT_ID",
+    "tax_type": "INPUT2"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/api.xro/2.0/TaxRates/INPUT2",
+    "query": {},
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "xero-tenant-id": "YOUR_XERO_TENANT_ID"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "Id": "455d494d-9706-465b-b584-7086ca406b27",
+      "Status": "OK",
+      "ProviderName": "Xero API Partner",
+      "DateTimeUTC": "/Date(1550797359081)/",
+      "TaxRates": [
+        {
+          "Name": "15% GST on Expenses",
+          "TaxType": "INPUT2",
+          "ReportTaxType": "INPUT",
+          "CanApplyToAssets": true,
+          "CanApplyToEquity": true,
+          "CanApplyToExpenses": true,
+          "CanApplyToLiabilities": true,
+          "CanApplyToRevenue": false,
+          "DisplayTaxRate": 15.0,
+          "EffectiveRate": 15.0,
+          "Status": "ACTIVE",
+          "TaxComponents": [
+            {
+              "Name": "GST",
+              "Rate": 15.0,
+              "IsCompound": false,
+              "IsNonRecoverable": false
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "output": {
+    "tax_rates": [
+      {
+        "Name": "15% GST on Expenses",
+        "TaxType": "INPUT2",
+        "ReportTaxType": "INPUT",
+        "CanApplyToAssets": true,
+        "CanApplyToEquity": true,
+        "CanApplyToExpenses": true,
+        "CanApplyToLiabilities": true,
+        "CanApplyToRevenue": false,
+        "DisplayTaxRate": 15.0,
+        "EffectiveRate": 15.0,
+        "Status": "ACTIVE",
+        "TaxComponents": [
+          {
+            "Name": "GST",
+            "Rate": 15.0,
+            "IsCompound": false,
+            "IsNonRecoverable": false
+          }
+        ]
+      }
+    ]
+  }
+}

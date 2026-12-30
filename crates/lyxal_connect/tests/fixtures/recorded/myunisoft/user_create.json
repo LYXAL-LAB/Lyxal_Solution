@@ -1,0 +1,92 @@
+{
+  "connection": "static",
+  "auth_mode": "composite_key",
+  "credentials": {
+    "parts": {
+      "api_token": "api-token-essai",
+      "third_party_secret": "third-party-secret-essai"
+    }
+  },
+  "input": {
+    "civility_code": "Mr",
+    "name": "Nom exemple",
+    "firstname": "Prénom exemple",
+    "mail": "client@exemple.test",
+    "id_profil": 1,
+    "access_list": [
+      {
+        "wallet_id": 1,
+        "society_id": 0,
+        "profil_id": 1,
+        "type_id": 2
+      }
+    ],
+    "delete_list": []
+  },
+  "request": {
+    "method": "POST",
+    "path": "/api/v1/user",
+    "query": {},
+    "body_json": {
+      "civility_code": "Mr",
+      "name": "Nom exemple",
+      "firstname": "Prénom exemple",
+      "mail": "client@exemple.test",
+      "id_profil": 1,
+      "access_list": [
+        {
+          "wallet_id": 1,
+          "society_id": 0,
+          "profil_id": 1,
+          "type_id": 2
+        }
+      ],
+      "delete_list": []
+    },
+    "headers": {
+      "authorization": "Bearer api-token-essai",
+      "x-third-party-secret": "third-party-secret-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "civility_code": "Mr",
+      "name": "Nom exemple",
+      "firstname": "Prénom exemple",
+      "mail": "client@exemple.test",
+      "delete_list": [],
+      "access_list": [
+        {
+          "wallet_id": 1,
+          "society_id": 0,
+          "profil_id": 1,
+          "type_id": 2
+        }
+      ],
+      "id_profil": 1,
+      "user_id": 356
+    }
+  },
+  "output": {
+    "civility_code": "Mr",
+    "name": "Nom exemple",
+    "firstname": "Prénom exemple",
+    "mail": "client@exemple.test",
+    "delete_list": [],
+    "access_list": [
+      {
+        "wallet_id": 1,
+        "society_id": 0,
+        "profil_id": 1,
+        "type_id": 2
+      }
+    ],
+    "id_profil": 1,
+    "user_id": 356
+  }
+}

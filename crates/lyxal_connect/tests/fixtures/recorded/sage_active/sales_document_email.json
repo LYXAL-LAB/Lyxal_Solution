@@ -1,0 +1,68 @@
+{
+  "connection": "oauth",
+  "scopes": [],
+  "credentials": {
+    "parts": {
+      "subscription_key": "cle-abonnement-essai"
+    }
+  },
+  "config": {
+    "region": "fr"
+  },
+  "input": {
+    "organization_id": "11111111-2222-4333-8444-555555555555",
+    "type": "SALES_INVOICE",
+    "id": "99999999-8888-4777-8666-555555555555",
+    "email_from": "client@exemple.test",
+    "email_to": "client@exemple.test",
+    "email_cc": "client@exemple.test",
+    "send_email_copy": false,
+    "email_subject": "Exemple",
+    "email_message": "Exemple"
+  },
+  "request": {
+    "method": "POST",
+    "path": "/graphql",
+    "query": {},
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "x-api-key": "cle-abonnement-essai",
+      "content-type": "application/json",
+      "x-organizationid": "11111111-2222-4333-8444-555555555555"
+    },
+    "body_json": {
+      "query": "query LyxalSalesDocumentEmail($input: DocumentPdfEmailGLDtoInput!) {\n  documentPdfEmail(input: $input) {\n    type\n    id\n  }\n}",
+      "variables": {
+        "input": {
+          "type": "SALES_INVOICE",
+          "id": "99999999-8888-4777-8666-555555555555",
+          "emailFrom": "client@exemple.test",
+          "emailTo": "client@exemple.test",
+          "emailCc": "client@exemple.test",
+          "sendEmailCopy": false,
+          "emailSubject": "Exemple",
+          "emailMessage": "Exemple"
+        }
+      },
+      "operationName": "LyxalSalesDocumentEmail"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": {
+        "documentPdfEmail": {
+          "type": "EXEMPLE",
+          "id": "99999999-8888-4777-8666-555555555555"
+        }
+      }
+    }
+  },
+  "output": {
+    "type": "EXEMPLE",
+    "id": "99999999-8888-4777-8666-555555555555"
+  }
+}

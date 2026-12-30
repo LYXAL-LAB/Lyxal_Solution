@@ -1,0 +1,3450 @@
+{
+  "operations": [
+    {
+      "id": "accounting_account_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les comptes",
+        "en": "List accounts"
+      },
+      "input": {
+        "fields": {
+          "organization_id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "first": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 500
+                }
+              }
+            ],
+            "default": 100
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql"
+        ],
+        "body": {
+          "graphql": {
+            "query": "query LyxalAccountingAccountList($first: Int, $after: String) {\n  accountingAccounts(first: $first, after: $after) {\n    edges {\n      node {\n        id\n        accountLevel\n        accountType\n        code\n        subAccountType\n        name\n        description\n        taxTreatmentId\n        collectiveAccount\n        datevAutomaticAccount\n        datevAccountNumber\n        applyVat\n        taxonomy\n        includedEurForGermany\n        transitionalPrepaymentAccountId\n        transitionalPrepaymentAccount {\n          code\n          name\n        }\n        accountingAccountDimensionTags {\n          dimensionId\n          dimensionTagId\n        }\n        creationDate\n        modificationDate\n        deactivated\n        createdByUser\n        yearEndClosingAccountId\n      }\n    }\n    pageInfo {\n      hasNextPage\n      endCursor\n    }\n  }\n}",
+            "variables": {
+              "first": "input.first"
+            },
+            "operation_name": "LyxalAccountingAccountList"
+          }
+        },
+        "headers": {
+          "x-organizationid": "input.organization_id"
+        }
+      },
+      "pagination": {
+        "style": "graphql_cursor",
+        "field": "after",
+        "next": "/data/accountingAccounts/pageInfo/endCursor",
+        "has_more": "/data/accountingAccounts/pageInfo/hasNextPage"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/data/accountingAccounts/edges",
+        "key": "accounting_accounts"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      }
+    },
+    {
+      "id": "accounting_account_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire un compte",
+        "en": "Get an account"
+      },
+      "input": {
+        "fields": {
+          "organization_id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql"
+        ],
+        "body": {
+          "graphql": {
+            "query": "query LyxalAccountingAccountGet($id: UUID!) {\n  accountingAccounts(where: { id: { eq: $id } }) {\n    edges {\n      node {\n        id\n        accountLevel\n        accountType\n        code\n        subAccountType\n        name\n        description\n        taxTreatmentId\n        collectiveAccount\n        datevAutomaticAccount\n        datevAccountNumber\n        applyVat\n        taxonomy\n        includedEurForGermany\n        transitionalPrepaymentAccountId\n        transitionalPrepaymentAccount {\n          code\n          name\n        }\n        accountingAccountDimensionTags {\n          dimensionId\n          dimensionTagId\n        }\n        creationDate\n        modificationDate\n        deactivated\n        createdByUser\n        yearEndClosingAccountId\n      }\n    }\n  }\n}",
+            "variables": {
+              "id": "input.id"
+            },
+            "operation_name": "LyxalAccountingAccountGet"
+          }
+        },
+        "headers": {
+          "x-organizationid": "input.organization_id"
+        }
+      },
+      "output": {
+        "pointer": "/data/accountingAccounts/edges/0/node"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      }
+    },
+    {
+      "id": "accounting_account_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Créer un compte",
+        "en": "Create an account"
+      },
+      "input": {
+        "fields": {
+          "organization_id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "code": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 10000
+                }
+              }
+            ],
+            "required": true
+          },
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 100
+                }
+              }
+            ],
+            "required": true
+          },
+          "description": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 10000
+                }
+              }
+            ]
+          },
+          "deactivated": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "account_level": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "UNDEFINED",
+                    "ACCOUNT",
+                    "BREAKDOWN",
+                    "GROUP",
+                    "SUB_ACCOUNT",
+                    "SUB_GROUP",
+                    "TOTAL"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "sub_account_type": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "UNDEFINED",
+                    "AGGREGATE_CARRIED_FORWARD",
+                    "BALANCE_CARRIED_FORWARD",
+                    "BANK",
+                    "BORROWED_CAPITAL",
+                    "BORROWED_CAPITAL_OUTPUT_TAX",
+                    "CAPITAL",
+                    "CASH",
+                    "CHARGE",
+                    "COST",
+                    "CURRENT_ASSETS",
+                    "CURRENT_ASSETS_INPUT_TAX",
+                    "CUSTOMER",
+                    "CUSTOMER_PREPAYMENT",
+                    "CUSTOMER_PREPAYMENT_TAX_INCLUDED",
+                    "CUSTOMER_RETURNABLE_PACKAGING",
+                    "DEPRECIATION_PROVISION",
+                    "EMPLOYEE",
+                    "EXCHANGE_RATE_EXPENSE",
+                    "EXCHANGE_RATE_INCOME",
+                    "FIXED_ASSET",
+                    "INPUT_TAX",
+                    "MANAGEMENT_RESULT",
+                    "NEUTRAL_EXPENSES",
+                    "NEUTRAL_REVENUE",
+                    "OTHER_BALANCE_SHEET_ACCOUNT",
+                    "OUTPUT_TAX",
+                    "PROVIDER",
+                    "REDUCTION_IN_EXPENSES",
+                    "RESULT_BALANCE_SHEET",
+                    "REVENUE",
+                    "SALES_DEDUCTION",
+                    "STATISTICAL_BALANCE",
+                    "STATISTICAL_CONSUMPTION",
+                    "STOCK",
+                    "SUPPLIER_PREPAYMENT",
+                    "SUPPLIER_PREPAYMENT_TAX_INCLUDED",
+                    "SUPPLIER_RETURNABLE_PACKAGING",
+                    "TITLE"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "account_type": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "UNDEFINED",
+                    "BALANCE_SHEET",
+                    "ECPN",
+                    "INCOME_STATEMENT",
+                    "SPECIAL",
+                    "STATISTICAL"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "apply_vat": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "taxonomy": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "tax_treatment_id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql"
+        ],
+        "body": {
+          "graphql": {
+            "query": "mutation LyxalAccountingAccountCreate($input: AccountingAccountCreateGLDtoInput!) {\n  createAccountingAccount(input: $input) {\n    id\n  }\n}",
+            "variables": {
+              "input": {
+                "code": "input.code",
+                "name": "input.name",
+                "description": "input.description",
+                "deactivated": "input.deactivated",
+                "accountLevel": "input.account_level",
+                "subAccountType": "input.sub_account_type",
+                "accountType": "input.account_type",
+                "applyVat": "input.apply_vat",
+                "taxonomy": "input.taxonomy",
+                "taxTreatmentId": "input.tax_treatment_id"
+              }
+            },
+            "operation_name": "LyxalAccountingAccountCreate"
+          }
+        },
+        "headers": {
+          "x-organizationid": "input.organization_id"
+        }
+      },
+      "output": {
+        "pointer": "/data/createAccountingAccount"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      }
+    },
+    {
+      "id": "accounting_account_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier un compte",
+        "en": "Update an account"
+      },
+      "input": {
+        "fields": {
+          "organization_id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "code": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 10000
+                }
+              }
+            ]
+          },
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 100
+                }
+              }
+            ]
+          },
+          "description": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 10000
+                }
+              }
+            ]
+          },
+          "deactivated": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "account_level": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "UNDEFINED",
+                    "ACCOUNT",
+                    "BREAKDOWN",
+                    "GROUP",
+                    "SUB_ACCOUNT",
+                    "SUB_GROUP",
+                    "TOTAL"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "sub_account_type": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "UNDEFINED",
+                    "AGGREGATE_CARRIED_FORWARD",
+                    "BALANCE_CARRIED_FORWARD",
+                    "BANK",
+                    "BORROWED_CAPITAL",
+                    "BORROWED_CAPITAL_OUTPUT_TAX",
+                    "CAPITAL",
+                    "CASH",
+                    "CHARGE",
+                    "COST",
+                    "CURRENT_ASSETS",
+                    "CURRENT_ASSETS_INPUT_TAX",
+                    "CUSTOMER",
+                    "CUSTOMER_PREPAYMENT",
+                    "CUSTOMER_PREPAYMENT_TAX_INCLUDED",
+                    "CUSTOMER_RETURNABLE_PACKAGING",
+                    "DEPRECIATION_PROVISION",
+                    "EMPLOYEE",
+                    "EXCHANGE_RATE_EXPENSE",
+                    "EXCHANGE_RATE_INCOME",
+                    "FIXED_ASSET",
+                    "INPUT_TAX",
+                    "MANAGEMENT_RESULT",
+                    "NEUTRAL_EXPENSES",
+                    "NEUTRAL_REVENUE",
+                    "OTHER_BALANCE_SHEET_ACCOUNT",
+                    "OUTPUT_TAX",
+                    "PROVIDER",
+                    "REDUCTION_IN_EXPENSES",
+                    "RESULT_BALANCE_SHEET",
+                    "REVENUE",
+                    "SALES_DEDUCTION",
+                    "STATISTICAL_BALANCE",
+                    "STATISTICAL_CONSUMPTION",
+                    "STOCK",
+                    "SUPPLIER_PREPAYMENT",
+                    "SUPPLIER_PREPAYMENT_TAX_INCLUDED",
+                    "SUPPLIER_RETURNABLE_PACKAGING",
+                    "TITLE"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "account_type": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "UNDEFINED",
+                    "BALANCE_SHEET",
+                    "ECPN",
+                    "INCOME_STATEMENT",
+                    "SPECIAL",
+                    "STATISTICAL"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "apply_vat": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "taxonomy": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "tax_treatment_id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql"
+        ],
+        "body": {
+          "graphql": {
+            "query": "mutation LyxalAccountingAccountUpdate($input: AccountingAccountUpdateGLDtoInput!) {\n  updateAccountingAccount(input: $input) {\n    id\n  }\n}",
+            "variables": {
+              "input": {
+                "id": "input.id",
+                "code": "input.code",
+                "name": "input.name",
+                "description": "input.description",
+                "deactivated": "input.deactivated",
+                "accountLevel": "input.account_level",
+                "subAccountType": "input.sub_account_type",
+                "accountType": "input.account_type",
+                "applyVat": "input.apply_vat",
+                "taxonomy": "input.taxonomy",
+                "taxTreatmentId": "input.tax_treatment_id"
+              }
+            },
+            "operation_name": "LyxalAccountingAccountUpdate"
+          }
+        },
+        "headers": {
+          "x-organizationid": "input.organization_id"
+        }
+      },
+      "output": {
+        "pointer": "/data/updateAccountingAccount"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      }
+    },
+    {
+      "id": "accounting_account_delete",
+      "effect": "write",
+      "labels": {
+        "fr": "Supprimer un compte",
+        "en": "Delete an account"
+      },
+      "input": {
+        "fields": {
+          "organization_id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql"
+        ],
+        "body": {
+          "graphql": {
+            "query": "mutation LyxalAccountingAccountDelete($input: AccountingAccountDeleteGLDtoInput!) {\n  deleteAccountingAccount(input: $input) {\n    id\n  }\n}",
+            "variables": {
+              "input": {
+                "id": "input.id"
+              }
+            },
+            "operation_name": "LyxalAccountingAccountDelete"
+          }
+        },
+        "headers": {
+          "x-organizationid": "input.organization_id"
+        }
+      },
+      "output": {
+        "pointer": "/data/deleteAccountingAccount"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      }
+    },
+    {
+      "id": "accounting_entry_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les écritures",
+        "en": "List entries"
+      },
+      "input": {
+        "fields": {
+          "organization_id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "first": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 500
+                }
+              }
+            ],
+            "default": 100
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql"
+        ],
+        "body": {
+          "graphql": {
+            "query": "query LyxalAccountingEntryList($first: Int, $after: String) {\n  accountingEntries(first: $first, after: $after) {\n    edges {\n      node {\n        id\n        date\n        journalType {\n          code\n        }\n        number\n        documentNumber\n        documentDate\n        accountingEntryLines {\n          description\n          creditAmount\n          debitAmount\n          accountingEntryThirdParty {\n            countryAcronym\n            socialName\n          }\n          accountingEntryInvoice {\n            id\n            documentDate\n            externalInvoiceNumber\n            creditNoteType\n            creditNoteReason\n            originalEntryInvoiceTaxesBaseSum\n            originalEntryInvoiceTaxesSurchargeAmountSum\n            originalAccountingEntryInvoice {\n              id\n              documentDate\n              externalInvoiceNumber\n            }\n          }\n        }\n        creationDate\n        modificationDate\n        sourceType\n        accountingExerciseId\n        accountingPeriodId\n        journalTypeId\n        sessionId\n        currencyId\n        entryType\n        tanNumber\n        description\n        closeDate\n        isClosed\n        sourceEntityId\n      }\n    }\n    pageInfo {\n      hasNextPage\n      endCursor\n    }\n  }\n}",
+            "variables": {
+              "first": "input.first"
+            },
+            "operation_name": "LyxalAccountingEntryList"
+          }
+        },
+        "headers": {
+          "x-organizationid": "input.organization_id"
+        }
+      },
+      "pagination": {
+        "style": "graphql_cursor",
+        "field": "after",
+        "next": "/data/accountingEntries/pageInfo/endCursor",
+        "has_more": "/data/accountingEntries/pageInfo/hasNextPage"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/data/accountingEntries/edges",
+        "key": "accounting_entries"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      }
+    },
+    {
+      "id": "accounting_entry_modified_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les écritures modifiées depuis une date",
+        "en": "List entries modified since a date"
+      },
+      "input": {
+        "fields": {
+          "organization_id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "modified_since": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}(T[0-9]{2}:[0-9]{2}:[0-9]{2}([.][0-9]{1,7})?(Z|[+-][0-9]{2}:[0-9]{2})?)?$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "first": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 500
+                }
+              }
+            ],
+            "default": 100
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql"
+        ],
+        "body": {
+          "graphql": {
+            "query": "query LyxalAccountingEntryModifiedList($modified_since: DateTime!, $first: Int, $after: String) {\n  accountingEntries(where: { modificationDate: { gt: $modified_since } }, order: { modificationDate: ASC }, first: $first, after: $after) {\n    edges {\n      node {\n        id\n        date\n        journalType {\n          code\n        }\n        number\n        documentNumber\n        documentDate\n        accountingEntryLines {\n          description\n          creditAmount\n          debitAmount\n          accountingEntryThirdParty {\n            countryAcronym\n            socialName\n          }\n          accountingEntryInvoice {\n            id\n            documentDate\n            externalInvoiceNumber\n            creditNoteType\n            creditNoteReason\n            originalEntryInvoiceTaxesBaseSum\n            originalEntryInvoiceTaxesSurchargeAmountSum\n            originalAccountingEntryInvoice {\n              id\n              documentDate\n              externalInvoiceNumber\n            }\n          }\n        }\n        creationDate\n        modificationDate\n        sourceType\n        accountingExerciseId\n        accountingPeriodId\n        journalTypeId\n        sessionId\n        currencyId\n        entryType\n        tanNumber\n        description\n        closeDate\n        isClosed\n        sourceEntityId\n      }\n    }\n    pageInfo {\n      hasNextPage\n      endCursor\n    }\n  }\n}",
+            "variables": {
+              "modified_since": "input.modified_since",
+              "first": "input.first"
+            },
+            "operation_name": "LyxalAccountingEntryModifiedList"
+          }
+        },
+        "headers": {
+          "x-organizationid": "input.organization_id"
+        }
+      },
+      "pagination": {
+        "style": "graphql_cursor",
+        "field": "after",
+        "next": "/data/accountingEntries/pageInfo/endCursor",
+        "has_more": "/data/accountingEntries/pageInfo/hasNextPage"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/data/accountingEntries/edges",
+        "key": "accounting_entries"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      }
+    },
+    {
+      "id": "accounting_entry_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire une écriture",
+        "en": "Get an entry"
+      },
+      "input": {
+        "fields": {
+          "organization_id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql"
+        ],
+        "body": {
+          "graphql": {
+            "query": "query LyxalAccountingEntryGet($id: UUID!) {\n  accountingEntries(where: { id: { eq: $id } }) {\n    edges {\n      node {\n        id\n        date\n        journalType {\n          code\n        }\n        number\n        documentNumber\n        documentDate\n        accountingEntryLines {\n          description\n          creditAmount\n          debitAmount\n          accountingEntryThirdParty {\n            countryAcronym\n            socialName\n          }\n          accountingEntryInvoice {\n            id\n            documentDate\n            externalInvoiceNumber\n            creditNoteType\n            creditNoteReason\n            originalEntryInvoiceTaxesBaseSum\n            originalEntryInvoiceTaxesSurchargeAmountSum\n            originalAccountingEntryInvoice {\n              id\n              documentDate\n              externalInvoiceNumber\n            }\n          }\n        }\n        creationDate\n        modificationDate\n        sourceType\n        accountingExerciseId\n        accountingPeriodId\n        journalTypeId\n        sessionId\n        currencyId\n        entryType\n        tanNumber\n        description\n        closeDate\n        isClosed\n        sourceEntityId\n      }\n    }\n  }\n}",
+            "variables": {
+              "id": "input.id"
+            },
+            "operation_name": "LyxalAccountingEntryGet"
+          }
+        },
+        "headers": {
+          "x-organizationid": "input.organization_id"
+        }
+      },
+      "output": {
+        "pointer": "/data/accountingEntries/edges/0/node"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      }
+    },
+    {
+      "id": "accounting_entry_line_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les lignes d'écriture",
+        "en": "List entry lines"
+      },
+      "input": {
+        "fields": {
+          "organization_id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "first": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 500
+                }
+              }
+            ],
+            "default": 100
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql"
+        ],
+        "body": {
+          "graphql": {
+            "query": "query LyxalAccountingEntryLineList($first: Int, $after: String) {\n  accountingEntryLines(first: $first, after: $after) {\n    edges {\n      node {\n        subAccount {\n          code\n          name\n        }\n        accountingEntry {\n          date\n          number\n          journalType {\n            code\n            name\n          }\n        }\n        accountingEntryThirdParty {\n          code\n        }\n        description\n        debitAmount\n        creditAmount\n      }\n    }\n    pageInfo {\n      hasNextPage\n      endCursor\n    }\n  }\n}",
+            "variables": {
+              "first": "input.first"
+            },
+            "operation_name": "LyxalAccountingEntryLineList"
+          }
+        },
+        "headers": {
+          "x-organizationid": "input.organization_id"
+        }
+      },
+      "pagination": {
+        "style": "graphql_cursor",
+        "field": "after",
+        "next": "/data/accountingEntryLines/pageInfo/endCursor",
+        "has_more": "/data/accountingEntryLines/pageInfo/hasNextPage"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/data/accountingEntryLines/edges",
+        "key": "accounting_entry_lines"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      }
+    },
+    {
+      "id": "accounting_entry_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Enregistrer une écriture (identifiants)",
+        "en": "Create an entry using ids"
+      },
+      "input": {
+        "fields": {
+          "organization_id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "date": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}(T[0-9]{2}:[0-9]{2}:[0-9]{2}([.][0-9]{1,7})?(Z|[+-][0-9]{2}:[0-9]{2})?)?$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "journal_type_id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "document_date": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}(T[0-9]{2}:[0-9]{2}:[0-9]{2}([.][0-9]{1,7})?(Z|[+-][0-9]{2}:[0-9]{2})?)?$"
+                }
+              }
+            ]
+          },
+          "document_number": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 10000
+                }
+              }
+            ]
+          },
+          "description": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 10000
+                }
+              }
+            ]
+          },
+          "source_type": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "ACCOUNTING",
+                    "AP_AUTOMATION",
+                    "BANK_SMART_AGENT",
+                    "BANKING",
+                    "E_INVOICING_AP_AUTOMATION",
+                    "EMAIL_AP_AUTOMATION",
+                    "FIXED_ASSETS",
+                    "GLOBAL",
+                    "IMPORT_FILES",
+                    "INTEGRATION_API",
+                    "ONLINE_PAYMENTS",
+                    "PAYMENT_RECEIPTS",
+                    "PUBLIC_API",
+                    "PUBLIC_API_AP_AUTOMATION",
+                    "SAGE_DE_PAYROLL_CLOUD",
+                    "SAGE_FR_PAYROLL_CLOUD",
+                    "SAGE_MOBILE_APP_AP_AUTOMATION",
+                    "SALES",
+                    "SCHEDULER_SERVICE",
+                    "YEAR_END_PROCESS",
+                    "YEAR_END_PROCESS_PREVIEW"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "source_entity_id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ]
+          },
+          "accounting_entry_lines": {
+            "pipeline": [
+              {
+                "rule": "array_objects",
+                "options": {
+                  "allow_empty_objects": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 500
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "is_object"
+                    },
+                    {
+                      "rule": "object",
+                      "options": {
+                        "schema": {
+                          "fields": {
+                            "subAccountId": {
+                              "pipeline": [
+                                {
+                                  "rule": "regex",
+                                  "options": {
+                                    "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                                  }
+                                }
+                              ],
+                              "required": true
+                            },
+                            "thirdId": {
+                              "pipeline": [
+                                {
+                                  "rule": "regex",
+                                  "options": {
+                                    "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                                  }
+                                }
+                              ]
+                            },
+                            "description": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 10000
+                                  }
+                                }
+                              ]
+                            },
+                            "debitAmount": {
+                              "pipeline": [
+                                {
+                                  "rule": "number"
+                                }
+                              ],
+                              "required": true
+                            },
+                            "creditAmount": {
+                              "pipeline": [
+                                {
+                                  "rule": "number"
+                                }
+                              ],
+                              "required": true
+                            },
+                            "isGroupingInvoices": {
+                              "pipeline": [
+                                {
+                                  "rule": "boolean"
+                                }
+                              ]
+                            },
+                            "startInvoiceNumber": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 10000
+                                  }
+                                }
+                              ]
+                            },
+                            "finishInvoiceNumber": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 10000
+                                  }
+                                }
+                              ]
+                            }
+                          },
+                          "unknown_keys": "reject"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql"
+        ],
+        "body": {
+          "graphql": {
+            "query": "mutation LyxalAccountingEntryCreate($input: AccountingEntryCreateUsingIdsGLDtoInput!) {\n  createAccountingEntryUsingIds(input: $input) {\n    id\n    number\n  }\n}",
+            "variables": {
+              "input": {
+                "date": "input.date",
+                "journalTypeId": "input.journal_type_id",
+                "documentDate": "input.document_date",
+                "documentNumber": "input.document_number",
+                "description": "input.description",
+                "sourceType": "input.source_type",
+                "sourceEntityId": "input.source_entity_id",
+                "accountingEntryLines": "input.accounting_entry_lines"
+              }
+            },
+            "operation_name": "LyxalAccountingEntryCreate"
+          }
+        },
+        "headers": {
+          "x-organizationid": "input.organization_id"
+        }
+      },
+      "output": {
+        "pointer": "/data/createAccountingEntryUsingIds"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      }
+    },
+    {
+      "id": "accounting_entry_create_by_code",
+      "effect": "write",
+      "labels": {
+        "fr": "Enregistrer une écriture (codes)",
+        "en": "Create an entry using codes"
+      },
+      "input": {
+        "fields": {
+          "organization_id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "date": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}(T[0-9]{2}:[0-9]{2}:[0-9]{2}([.][0-9]{1,7})?(Z|[+-][0-9]{2}:[0-9]{2})?)?$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "journal_type_code": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 10000
+                }
+              }
+            ],
+            "required": true
+          },
+          "document_date": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}(T[0-9]{2}:[0-9]{2}:[0-9]{2}([.][0-9]{1,7})?(Z|[+-][0-9]{2}:[0-9]{2})?)?$"
+                }
+              }
+            ]
+          },
+          "document_number": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 10000
+                }
+              }
+            ]
+          },
+          "description": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 10000
+                }
+              }
+            ]
+          },
+          "source_type": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "ACCOUNTING",
+                    "AP_AUTOMATION",
+                    "BANK_SMART_AGENT",
+                    "BANKING",
+                    "E_INVOICING_AP_AUTOMATION",
+                    "EMAIL_AP_AUTOMATION",
+                    "FIXED_ASSETS",
+                    "GLOBAL",
+                    "IMPORT_FILES",
+                    "INTEGRATION_API",
+                    "ONLINE_PAYMENTS",
+                    "PAYMENT_RECEIPTS",
+                    "PUBLIC_API",
+                    "PUBLIC_API_AP_AUTOMATION",
+                    "SAGE_DE_PAYROLL_CLOUD",
+                    "SAGE_FR_PAYROLL_CLOUD",
+                    "SAGE_MOBILE_APP_AP_AUTOMATION",
+                    "SALES",
+                    "SCHEDULER_SERVICE",
+                    "YEAR_END_PROCESS",
+                    "YEAR_END_PROCESS_PREVIEW"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "source_entity_id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ]
+          },
+          "accounting_entry_lines": {
+            "pipeline": [
+              {
+                "rule": "array_objects",
+                "options": {
+                  "allow_empty_objects": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 500
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "is_object"
+                    },
+                    {
+                      "rule": "object",
+                      "options": {
+                        "schema": {
+                          "fields": {
+                            "subAccountCode": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 10000
+                                  }
+                                }
+                              ],
+                              "required": true
+                            },
+                            "thirdCode": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 10000
+                                  }
+                                }
+                              ]
+                            },
+                            "description": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 10000
+                                  }
+                                }
+                              ]
+                            },
+                            "debitAmount": {
+                              "pipeline": [
+                                {
+                                  "rule": "number"
+                                }
+                              ],
+                              "required": true
+                            },
+                            "creditAmount": {
+                              "pipeline": [
+                                {
+                                  "rule": "number"
+                                }
+                              ],
+                              "required": true
+                            },
+                            "isGroupingInvoices": {
+                              "pipeline": [
+                                {
+                                  "rule": "boolean"
+                                }
+                              ]
+                            },
+                            "startInvoiceNumber": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 10000
+                                  }
+                                }
+                              ]
+                            },
+                            "finishInvoiceNumber": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 10000
+                                  }
+                                }
+                              ]
+                            }
+                          },
+                          "unknown_keys": "reject"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql"
+        ],
+        "body": {
+          "graphql": {
+            "query": "mutation LyxalAccountingEntryCreateByCode($input: AccountingEntryCreateUsingCodesGLDtoInput!) {\n  createAccountingEntryUsingCodes(input: $input) {\n    id\n    number\n  }\n}",
+            "variables": {
+              "input": {
+                "date": "input.date",
+                "journalTypeCode": "input.journal_type_code",
+                "documentDate": "input.document_date",
+                "documentNumber": "input.document_number",
+                "description": "input.description",
+                "sourceType": "input.source_type",
+                "sourceEntityId": "input.source_entity_id",
+                "accountingEntryLines": "input.accounting_entry_lines"
+              }
+            },
+            "operation_name": "LyxalAccountingEntryCreateByCode"
+          }
+        },
+        "headers": {
+          "x-organizationid": "input.organization_id"
+        }
+      },
+      "output": {
+        "pointer": "/data/createAccountingEntryUsingCodes"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      }
+    },
+    {
+      "id": "accounting_entry_delete",
+      "effect": "write",
+      "labels": {
+        "fr": "Supprimer une écriture",
+        "en": "Delete an entry"
+      },
+      "input": {
+        "fields": {
+          "organization_id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql"
+        ],
+        "body": {
+          "graphql": {
+            "query": "mutation LyxalAccountingEntryDelete($input: AccountingEntryDeleteGLDtoInput!) {\n  deleteAccountingEntry(input: $input) {\n    id\n  }\n}",
+            "variables": {
+              "input": {
+                "id": "input.id"
+              }
+            },
+            "operation_name": "LyxalAccountingEntryDelete"
+          }
+        },
+        "headers": {
+          "x-organizationid": "input.organization_id"
+        }
+      },
+      "output": {
+        "pointer": "/data/deleteAccountingEntry"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      }
+    },
+    {
+      "id": "accounting_exercise_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les exercices",
+        "en": "List fiscal years"
+      },
+      "input": {
+        "fields": {
+          "organization_id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "first": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 500
+                }
+              }
+            ],
+            "default": 100
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql"
+        ],
+        "body": {
+          "graphql": {
+            "query": "query LyxalAccountingExerciseList($first: Int, $after: String) {\n  accountingExercises(first: $first, after: $after) {\n    edges {\n      node {\n        id\n        exercise\n        status\n        startDate\n        endDate\n        description\n        periods {\n          startDate\n          endDate\n        }\n        creationDate\n        modificationDate\n        numberPeriods\n      }\n    }\n    pageInfo {\n      hasNextPage\n      endCursor\n    }\n  }\n}",
+            "variables": {
+              "first": "input.first"
+            },
+            "operation_name": "LyxalAccountingExerciseList"
+          }
+        },
+        "headers": {
+          "x-organizationid": "input.organization_id"
+        }
+      },
+      "pagination": {
+        "style": "graphql_cursor",
+        "field": "after",
+        "next": "/data/accountingExercises/pageInfo/endCursor",
+        "has_more": "/data/accountingExercises/pageInfo/hasNextPage"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/data/accountingExercises/edges",
+        "key": "accounting_exercises"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      }
+    },
+    {
+      "id": "accounting_exercise_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire un exercice",
+        "en": "Get a fiscal year"
+      },
+      "input": {
+        "fields": {
+          "organization_id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql"
+        ],
+        "body": {
+          "graphql": {
+            "query": "query LyxalAccountingExerciseGet($id: UUID!) {\n  accountingExercises(where: { id: { eq: $id } }) {\n    edges {\n      node {\n        id\n        exercise\n        status\n        startDate\n        endDate\n        description\n        periods {\n          startDate\n          endDate\n        }\n        creationDate\n        modificationDate\n        numberPeriods\n      }\n    }\n  }\n}",
+            "variables": {
+              "id": "input.id"
+            },
+            "operation_name": "LyxalAccountingExerciseGet"
+          }
+        },
+        "headers": {
+          "x-organizationid": "input.organization_id"
+        }
+      },
+      "output": {
+        "pointer": "/data/accountingExercises/edges/0/node"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      }
+    },
+    {
+      "id": "accounting_exercise_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Créer un exercice",
+        "en": "Create a fiscal year"
+      },
+      "input": {
+        "fields": {
+          "organization_id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "exercise": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "description": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 100
+                }
+              }
+            ]
+          },
+          "start_date": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}(T[0-9]{2}:[0-9]{2}:[0-9]{2}([.][0-9]{1,7})?(Z|[+-][0-9]{2}:[0-9]{2})?)?$"
+                }
+              }
+            ]
+          },
+          "number_periods": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "status": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "UNDEFINED",
+                    "CLOSED",
+                    "OPEN"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql"
+        ],
+        "body": {
+          "graphql": {
+            "query": "mutation LyxalAccountingExerciseCreate($input: AccountingExerciseCreateGLDtoInput!) {\n  createAccountingExercise(input: $input) {\n    id\n  }\n}",
+            "variables": {
+              "input": {
+                "exercise": "input.exercise",
+                "description": "input.description",
+                "startDate": "input.start_date",
+                "numberPeriods": "input.number_periods",
+                "status": "input.status"
+              }
+            },
+            "operation_name": "LyxalAccountingExerciseCreate"
+          }
+        },
+        "headers": {
+          "x-organizationid": "input.organization_id"
+        }
+      },
+      "output": {
+        "pointer": "/data/createAccountingExercise"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      }
+    },
+    {
+      "id": "journal_type_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les journaux",
+        "en": "List journals"
+      },
+      "input": {
+        "fields": {
+          "organization_id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "first": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 500
+                }
+              }
+            ],
+            "default": 100
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql"
+        ],
+        "body": {
+          "graphql": {
+            "query": "query LyxalJournalTypeList($first: Int, $after: String) {\n  journalTypes(first: $first, after: $after) {\n    edges {\n      node {\n        id\n        code\n        type\n        name\n        accountingAccountId\n        deactivated\n        isCreditNote\n        creditNoteReason\n        creationDate\n        modificationDate\n      }\n    }\n    pageInfo {\n      hasNextPage\n      endCursor\n    }\n  }\n}",
+            "variables": {
+              "first": "input.first"
+            },
+            "operation_name": "LyxalJournalTypeList"
+          }
+        },
+        "headers": {
+          "x-organizationid": "input.organization_id"
+        }
+      },
+      "pagination": {
+        "style": "graphql_cursor",
+        "field": "after",
+        "next": "/data/journalTypes/pageInfo/endCursor",
+        "has_more": "/data/journalTypes/pageInfo/hasNextPage"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/data/journalTypes/edges",
+        "key": "journal_types"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      }
+    },
+    {
+      "id": "journal_type_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire un journal",
+        "en": "Get a journal"
+      },
+      "input": {
+        "fields": {
+          "organization_id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql"
+        ],
+        "body": {
+          "graphql": {
+            "query": "query LyxalJournalTypeGet($id: UUID!) {\n  journalTypes(where: { id: { eq: $id } }) {\n    edges {\n      node {\n        id\n        code\n        type\n        name\n        accountingAccountId\n        deactivated\n        isCreditNote\n        creditNoteReason\n        creationDate\n        modificationDate\n      }\n    }\n  }\n}",
+            "variables": {
+              "id": "input.id"
+            },
+            "operation_name": "LyxalJournalTypeGet"
+          }
+        },
+        "headers": {
+          "x-organizationid": "input.organization_id"
+        }
+      },
+      "output": {
+        "pointer": "/data/journalTypes/edges/0/node"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      }
+    },
+    {
+      "id": "journal_type_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Créer un journal",
+        "en": "Create a journal"
+      },
+      "input": {
+        "fields": {
+          "organization_id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "code": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 20
+                }
+              }
+            ]
+          },
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 50
+                }
+              }
+            ]
+          },
+          "deactivated": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "type": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "CARRY_FORWARD",
+                    "CLOSING",
+                    "FINANCIAL",
+                    "GENERAL",
+                    "PURCHASE_INVOICE",
+                    "SALES_INVOICE"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "accounting_account_id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql"
+        ],
+        "body": {
+          "graphql": {
+            "query": "mutation LyxalJournalTypeCreate($input: JournalTypeCreateGLDtoInput!) {\n  createJournalType(input: $input) {\n    id\n  }\n}",
+            "variables": {
+              "input": {
+                "code": "input.code",
+                "name": "input.name",
+                "deactivated": "input.deactivated",
+                "type": "input.type",
+                "accountingAccountId": "input.accounting_account_id"
+              }
+            },
+            "operation_name": "LyxalJournalTypeCreate"
+          }
+        },
+        "headers": {
+          "x-organizationid": "input.organization_id"
+        }
+      },
+      "output": {
+        "pointer": "/data/createJournalType"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      }
+    },
+    {
+      "id": "journal_type_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier un journal",
+        "en": "Update a journal"
+      },
+      "input": {
+        "fields": {
+          "organization_id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "code": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 20
+                }
+              }
+            ]
+          },
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 50
+                }
+              }
+            ]
+          },
+          "deactivated": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "type": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "CARRY_FORWARD",
+                    "CLOSING",
+                    "FINANCIAL",
+                    "GENERAL",
+                    "PURCHASE_INVOICE",
+                    "SALES_INVOICE"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "accounting_account_id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql"
+        ],
+        "body": {
+          "graphql": {
+            "query": "mutation LyxalJournalTypeUpdate($input: JournalTypeUpdateGLDtoInput!) {\n  updateJournalType(input: $input) {\n    id\n  }\n}",
+            "variables": {
+              "input": {
+                "id": "input.id",
+                "code": "input.code",
+                "name": "input.name",
+                "deactivated": "input.deactivated",
+                "type": "input.type",
+                "accountingAccountId": "input.accounting_account_id"
+              }
+            },
+            "operation_name": "LyxalJournalTypeUpdate"
+          }
+        },
+        "headers": {
+          "x-organizationid": "input.organization_id"
+        }
+      },
+      "output": {
+        "pointer": "/data/updateJournalType"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      }
+    },
+    {
+      "id": "journal_type_delete",
+      "effect": "write",
+      "labels": {
+        "fr": "Supprimer un journal",
+        "en": "Delete a journal"
+      },
+      "input": {
+        "fields": {
+          "organization_id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql"
+        ],
+        "body": {
+          "graphql": {
+            "query": "mutation LyxalJournalTypeDelete($input: JournalTypeDeleteGLDtoInput!) {\n  deleteJournalType(input: $input) {\n    id\n  }\n}",
+            "variables": {
+              "input": {
+                "id": "input.id"
+              }
+            },
+            "operation_name": "LyxalJournalTypeDelete"
+          }
+        },
+        "headers": {
+          "x-organizationid": "input.organization_id"
+        }
+      },
+      "output": {
+        "pointer": "/data/deleteJournalType"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      }
+    },
+    {
+      "id": "fixed_asset_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les immobilisations",
+        "en": "List fixed assets"
+      },
+      "input": {
+        "fields": {
+          "organization_id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "first": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 500
+                }
+              }
+            ],
+            "default": 100
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql"
+        ],
+        "body": {
+          "graphql": {
+            "query": "query LyxalFixedAssetList($first: Int, $after: String) {\n  fixedAssets(first: $first, after: $after) {\n    edges {\n      node {\n        id\n        code\n        name\n        description\n        purchasedDate\n        purchasePrice\n        acquisitionType\n        currentValue\n        accumulatedDepreciation\n        fixedAssetCategoryId\n        fixedAssetCategory {\n          code\n          name\n        }\n        ledgerAccountId\n        ledgerAccount {\n          code\n          name\n        }\n        creationDate\n        modificationDate\n        depreciationAccountId\n        depreciationExpenseAccountId\n        currentValueAccountId\n      }\n    }\n    pageInfo {\n      hasNextPage\n      endCursor\n    }\n  }\n}",
+            "variables": {
+              "first": "input.first"
+            },
+            "operation_name": "LyxalFixedAssetList"
+          }
+        },
+        "headers": {
+          "x-organizationid": "input.organization_id"
+        }
+      },
+      "pagination": {
+        "style": "graphql_cursor",
+        "field": "after",
+        "next": "/data/fixedAssets/pageInfo/endCursor",
+        "has_more": "/data/fixedAssets/pageInfo/hasNextPage"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/data/fixedAssets/edges",
+        "key": "fixed_assets"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      }
+    },
+    {
+      "id": "fixed_asset_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire une immobilisation",
+        "en": "Get a fixed asset"
+      },
+      "input": {
+        "fields": {
+          "organization_id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql"
+        ],
+        "body": {
+          "graphql": {
+            "query": "query LyxalFixedAssetGet($id: UUID!) {\n  fixedAssets(where: { id: { eq: $id } }) {\n    edges {\n      node {\n        id\n        code\n        name\n        description\n        purchasedDate\n        purchasePrice\n        acquisitionType\n        currentValue\n        accumulatedDepreciation\n        fixedAssetCategoryId\n        fixedAssetCategory {\n          code\n          name\n        }\n        ledgerAccountId\n        ledgerAccount {\n          code\n          name\n        }\n        creationDate\n        modificationDate\n        depreciationAccountId\n        depreciationExpenseAccountId\n        currentValueAccountId\n      }\n    }\n  }\n}",
+            "variables": {
+              "id": "input.id"
+            },
+            "operation_name": "LyxalFixedAssetGet"
+          }
+        },
+        "headers": {
+          "x-organizationid": "input.organization_id"
+        }
+      },
+      "output": {
+        "pointer": "/data/fixedAssets/edges/0/node"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      }
+    },
+    {
+      "id": "fixed_asset_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Créer une immobilisation",
+        "en": "Create a fixed asset"
+      },
+      "input": {
+        "fields": {
+          "organization_id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "code": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 10000
+                }
+              }
+            ]
+          },
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 10000
+                }
+              }
+            ]
+          },
+          "description": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 10000
+                }
+              }
+            ]
+          },
+          "purchased_date": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}(T[0-9]{2}:[0-9]{2}:[0-9]{2}([.][0-9]{1,7})?(Z|[+-][0-9]{2}:[0-9]{2})?)?$"
+                }
+              }
+            ]
+          },
+          "purchase_price": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ]
+          },
+          "acquisition_type": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "EXISTING_ASSET",
+                    "NEW_ASSET"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "current_value": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ]
+          },
+          "fixed_asset_category_id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ]
+          },
+          "ledger_account_id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ]
+          },
+          "depreciation_account_id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ]
+          },
+          "depreciation_expense_account_id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ]
+          },
+          "current_value_account_id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql"
+        ],
+        "body": {
+          "graphql": {
+            "query": "mutation LyxalFixedAssetCreate($input: FixedAssetCreateGLDtoInput!) {\n  createFixedAsset(input: $input) {\n    id\n  }\n}",
+            "variables": {
+              "input": {
+                "code": "input.code",
+                "name": "input.name",
+                "description": "input.description",
+                "purchasedDate": "input.purchased_date",
+                "purchasePrice": "input.purchase_price",
+                "acquisitionType": "input.acquisition_type",
+                "currentValue": "input.current_value",
+                "fixedAssetCategoryId": "input.fixed_asset_category_id",
+                "ledgerAccountId": "input.ledger_account_id",
+                "depreciationAccountId": "input.depreciation_account_id",
+                "depreciationExpenseAccountId": "input.depreciation_expense_account_id",
+                "currentValueAccountId": "input.current_value_account_id"
+              }
+            },
+            "operation_name": "LyxalFixedAssetCreate"
+          }
+        },
+        "headers": {
+          "x-organizationid": "input.organization_id"
+        }
+      },
+      "output": {
+        "pointer": "/data/createFixedAsset"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      }
+    },
+    {
+      "id": "fixed_asset_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier une immobilisation",
+        "en": "Update a fixed asset"
+      },
+      "input": {
+        "fields": {
+          "organization_id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "code": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 10000
+                }
+              }
+            ]
+          },
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 10000
+                }
+              }
+            ]
+          },
+          "description": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 10000
+                }
+              }
+            ]
+          },
+          "purchased_date": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}(T[0-9]{2}:[0-9]{2}:[0-9]{2}([.][0-9]{1,7})?(Z|[+-][0-9]{2}:[0-9]{2})?)?$"
+                }
+              }
+            ]
+          },
+          "purchase_price": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ]
+          },
+          "acquisition_type": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "EXISTING_ASSET",
+                    "NEW_ASSET"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "current_value": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ]
+          },
+          "fixed_asset_category_id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ]
+          },
+          "ledger_account_id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ]
+          },
+          "depreciation_account_id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ]
+          },
+          "depreciation_expense_account_id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ]
+          },
+          "current_value_account_id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql"
+        ],
+        "body": {
+          "graphql": {
+            "query": "mutation LyxalFixedAssetUpdate($input: FixedAssetUpdateGLDtoInput!) {\n  updateFixedAsset(input: $input) {\n    id\n  }\n}",
+            "variables": {
+              "input": {
+                "id": "input.id",
+                "code": "input.code",
+                "name": "input.name",
+                "description": "input.description",
+                "purchasedDate": "input.purchased_date",
+                "purchasePrice": "input.purchase_price",
+                "acquisitionType": "input.acquisition_type",
+                "currentValue": "input.current_value",
+                "fixedAssetCategoryId": "input.fixed_asset_category_id",
+                "ledgerAccountId": "input.ledger_account_id",
+                "depreciationAccountId": "input.depreciation_account_id",
+                "depreciationExpenseAccountId": "input.depreciation_expense_account_id",
+                "currentValueAccountId": "input.current_value_account_id"
+              }
+            },
+            "operation_name": "LyxalFixedAssetUpdate"
+          }
+        },
+        "headers": {
+          "x-organizationid": "input.organization_id"
+        }
+      },
+      "output": {
+        "pointer": "/data/updateFixedAsset"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      }
+    },
+    {
+      "id": "fixed_asset_delete",
+      "effect": "write",
+      "labels": {
+        "fr": "Supprimer une immobilisation",
+        "en": "Delete a fixed asset"
+      },
+      "input": {
+        "fields": {
+          "organization_id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql"
+        ],
+        "body": {
+          "graphql": {
+            "query": "mutation LyxalFixedAssetDelete($input: FixedAssetDeleteGLDtoInput!) {\n  deleteFixedAsset(input: $input) {\n    id\n  }\n}",
+            "variables": {
+              "input": {
+                "id": "input.id"
+              }
+            },
+            "operation_name": "LyxalFixedAssetDelete"
+          }
+        },
+        "headers": {
+          "x-organizationid": "input.organization_id"
+        }
+      },
+      "output": {
+        "pointer": "/data/deleteFixedAsset"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      }
+    },
+    {
+      "id": "fixed_asset_category_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les catégories d'immobilisation",
+        "en": "List fixed asset categories"
+      },
+      "input": {
+        "fields": {
+          "organization_id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "first": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 500
+                }
+              }
+            ],
+            "default": 100
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql"
+        ],
+        "body": {
+          "graphql": {
+            "query": "query LyxalFixedAssetCategoryList($first: Int, $after: String) {\n  fixedAssetCategories(first: $first, after: $after) {\n    edges {\n      node {\n        id\n        code\n        name\n        type\n        creationDate\n        modificationDate\n        ledgerAccount {\n          id\n          code\n          name\n          description\n          deactivated\n          accountLevel\n          subAccountType\n          accountType\n          taxTreatmentId\n          yearEndClosingAccountId\n          transitionalPrepaymentAccountId\n          includedEurForGermany\n          datevAutomaticAccount\n          collectiveAccount\n          datevAccountNumber\n          applyVat\n          createdByUser\n          taxonomy\n          creationDate\n          modificationDate\n        }\n        depreciationAccount {\n          id\n          code\n          name\n          description\n          deactivated\n          accountLevel\n          subAccountType\n          accountType\n          taxTreatmentId\n          yearEndClosingAccountId\n          transitionalPrepaymentAccountId\n          includedEurForGermany\n          datevAutomaticAccount\n          collectiveAccount\n          datevAccountNumber\n          applyVat\n          createdByUser\n          taxonomy\n          creationDate\n          modificationDate\n        }\n        depreciationExpenseAccount {\n          id\n          code\n          name\n          description\n          deactivated\n          accountLevel\n          subAccountType\n          accountType\n          taxTreatmentId\n          yearEndClosingAccountId\n          transitionalPrepaymentAccountId\n          includedEurForGermany\n          datevAutomaticAccount\n          collectiveAccount\n          datevAccountNumber\n          applyVat\n          createdByUser\n          taxonomy\n          creationDate\n          modificationDate\n        }\n        currentValueAccount {\n          id\n          code\n          name\n          description\n          deactivated\n          accountLevel\n          subAccountType\n          accountType\n          taxTreatmentId\n          yearEndClosingAccountId\n          transitionalPrepaymentAccountId\n          includedEurForGermany\n          datevAutomaticAccount\n          collectiveAccount\n          datevAccountNumber\n          applyVat\n          createdByUser\n          taxonomy\n          creationDate\n          modificationDate\n        }\n        ledgerAccountId\n        depreciationAccountId\n        depreciationExpenseAccountId\n        currentValueAccountId\n        lossesAccountId\n      }\n    }\n    pageInfo {\n      hasNextPage\n      endCursor\n    }\n  }\n}",
+            "variables": {
+              "first": "input.first"
+            },
+            "operation_name": "LyxalFixedAssetCategoryList"
+          }
+        },
+        "headers": {
+          "x-organizationid": "input.organization_id"
+        }
+      },
+      "pagination": {
+        "style": "graphql_cursor",
+        "field": "after",
+        "next": "/data/fixedAssetCategories/pageInfo/endCursor",
+        "has_more": "/data/fixedAssetCategories/pageInfo/hasNextPage"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/data/fixedAssetCategories/edges",
+        "key": "fixed_asset_categories"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      }
+    },
+    {
+      "id": "dimension_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les axes analytiques",
+        "en": "List dimensions"
+      },
+      "input": {
+        "fields": {
+          "organization_id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "first": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 500
+                }
+              }
+            ],
+            "default": 100
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql"
+        ],
+        "body": {
+          "graphql": {
+            "query": "query LyxalDimensionList($first: Int, $after: String) {\n  dimensions(first: $first, after: $after) {\n    edges {\n      node {\n        id\n        code\n        name\n        description\n        isActive\n        creationDate\n        modificationDate\n        dimensionTags {\n          id\n          tagCode\n          name\n          isActive\n        }\n      }\n    }\n    pageInfo {\n      hasNextPage\n      endCursor\n    }\n  }\n}",
+            "variables": {
+              "first": "input.first"
+            },
+            "operation_name": "LyxalDimensionList"
+          }
+        },
+        "headers": {
+          "x-organizationid": "input.organization_id"
+        }
+      },
+      "pagination": {
+        "style": "graphql_cursor",
+        "field": "after",
+        "next": "/data/dimensions/pageInfo/endCursor",
+        "has_more": "/data/dimensions/pageInfo/hasNextPage"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/data/dimensions/edges",
+        "key": "dimensions"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      }
+    },
+    {
+      "id": "transaction_category_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les catégories de transaction",
+        "en": "List transaction categories"
+      },
+      "input": {
+        "fields": {
+          "organization_id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "first": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 500
+                }
+              }
+            ],
+            "default": 100
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql"
+        ],
+        "body": {
+          "graphql": {
+            "query": "query LyxalTransactionCategoryList($first: Int, $after: String) {\n  transactionCategories(first: $first, after: $after) {\n    edges {\n      node {\n        id\n        reason\n        accountingAccountId\n        accountingAccount {\n          code\n          name\n        }\n        taxTreatmentId\n        taxTreatment {\n          taxCode\n        }\n        type\n        createdByDefault\n        disabled\n        default\n        creationDate\n        modificationDate\n        disabledDate\n      }\n    }\n    pageInfo {\n      hasNextPage\n      endCursor\n    }\n  }\n}",
+            "variables": {
+              "first": "input.first"
+            },
+            "operation_name": "LyxalTransactionCategoryList"
+          }
+        },
+        "headers": {
+          "x-organizationid": "input.organization_id"
+        }
+      },
+      "pagination": {
+        "style": "graphql_cursor",
+        "field": "after",
+        "next": "/data/transactionCategories/pageInfo/endCursor",
+        "has_more": "/data/transactionCategories/pageInfo/hasNextPage"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/data/transactionCategories/edges",
+        "key": "transaction_categories"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      }
+    },
+    {
+      "id": "accounting_entry_session_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les sessions d'écriture (Allemagne)",
+        "en": "List entry sessions"
+      },
+      "input": {
+        "fields": {
+          "organization_id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "first": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 500
+                }
+              }
+            ],
+            "default": 100
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql"
+        ],
+        "body": {
+          "graphql": {
+            "query": "query LyxalAccountingEntrySessionList($first: Int, $after: String) {\n  accountingEntrySessions(first: $first, after: $after) {\n    edges {\n      node {\n        id\n        creationDate\n        modificationDate\n        isDefault\n        name\n        stamp\n        deactivated\n      }\n    }\n    pageInfo {\n      hasNextPage\n      endCursor\n    }\n  }\n}",
+            "variables": {
+              "first": "input.first"
+            },
+            "operation_name": "LyxalAccountingEntrySessionList"
+          }
+        },
+        "headers": {
+          "x-organizationid": "input.organization_id"
+        }
+      },
+      "pagination": {
+        "style": "graphql_cursor",
+        "field": "after",
+        "next": "/data/accountingEntrySessions/pageInfo/endCursor",
+        "has_more": "/data/accountingEntrySessions/pageInfo/hasNextPage"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/data/accountingEntrySessions/edges",
+        "key": "accounting_entry_sessions"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      }
+    },
+    {
+      "id": "accounting_entry_session_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire une session d'écriture (Allemagne)",
+        "en": "Get an entry session"
+      },
+      "input": {
+        "fields": {
+          "organization_id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql"
+        ],
+        "body": {
+          "graphql": {
+            "query": "query LyxalAccountingEntrySessionGet($id: UUID!) {\n  accountingEntrySessions(where: { id: { eq: $id } }) {\n    edges {\n      node {\n        id\n        creationDate\n        modificationDate\n        isDefault\n        name\n        stamp\n        deactivated\n      }\n    }\n  }\n}",
+            "variables": {
+              "id": "input.id"
+            },
+            "operation_name": "LyxalAccountingEntrySessionGet"
+          }
+        },
+        "headers": {
+          "x-organizationid": "input.organization_id"
+        }
+      },
+      "output": {
+        "pointer": "/data/accountingEntrySessions/edges/0/node"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      }
+    },
+    {
+      "id": "tax_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les taxes",
+        "en": "List taxes"
+      },
+      "input": {
+        "fields": {
+          "organization_id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "first": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 500
+                }
+              }
+            ],
+            "default": 100
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql"
+        ],
+        "body": {
+          "graphql": {
+            "query": "query LyxalTaxList($first: Int, $after: String) {\n  taxes(first: $first, after: $after) {\n    edges {\n      node {\n        id\n        name\n        groupName\n        groupId\n        group {\n          taxGroupCode\n        }\n        effectiveDate\n        inactive\n        inactivationDate\n        equivalenceSurchargePercentage\n        percentage\n        hasEquivalenceSurcharge\n        taxType\n        creationDate\n        modificationDate\n      }\n    }\n    pageInfo {\n      hasNextPage\n      endCursor\n    }\n  }\n}",
+            "variables": {
+              "first": "input.first"
+            },
+            "operation_name": "LyxalTaxList"
+          }
+        },
+        "headers": {
+          "x-organizationid": "input.organization_id"
+        }
+      },
+      "pagination": {
+        "style": "graphql_cursor",
+        "field": "after",
+        "next": "/data/taxes/pageInfo/endCursor",
+        "has_more": "/data/taxes/pageInfo/hasNextPage"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/data/taxes/edges",
+        "key": "taxes"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      }
+    },
+    {
+      "id": "tax_group_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les groupes de taxes",
+        "en": "List tax groups"
+      },
+      "input": {
+        "fields": {
+          "organization_id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "first": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 500
+                }
+              }
+            ],
+            "default": 100
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql"
+        ],
+        "body": {
+          "graphql": {
+            "query": "query LyxalTaxGroupList($first: Int, $after: String) {\n  taxGroups(first: $first, after: $after) {\n    edges {\n      node {\n        id\n        name\n        taxGroupCode\n        taxType\n        vatTaxation\n        creationDate\n        modificationDate\n      }\n    }\n    pageInfo {\n      hasNextPage\n      endCursor\n    }\n  }\n}",
+            "variables": {
+              "first": "input.first"
+            },
+            "operation_name": "LyxalTaxGroupList"
+          }
+        },
+        "headers": {
+          "x-organizationid": "input.organization_id"
+        }
+      },
+      "pagination": {
+        "style": "graphql_cursor",
+        "field": "after",
+        "next": "/data/taxGroups/pageInfo/endCursor",
+        "has_more": "/data/taxGroups/pageInfo/hasNextPage"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/data/taxGroups/edges",
+        "key": "tax_groups"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      }
+    },
+    {
+      "id": "tax_treatment_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les régimes de taxe",
+        "en": "List tax treatments"
+      },
+      "input": {
+        "fields": {
+          "organization_id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "first": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 500
+                }
+              }
+            ],
+            "default": 100
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql"
+        ],
+        "body": {
+          "graphql": {
+            "query": "query LyxalTaxTreatmentList($first: Int, $after: String) {\n  taxTreatments(first: $first, after: $after) {\n    edges {\n      node {\n        id\n        description\n        taxCode\n        inactive\n        isIntracomunity\n        registerType\n        taxGroupId\n        taxGroup {\n          taxGroupCode\n          name\n          taxType\n          vatTaxation\n        }\n        taxType\n        inputAccountingAccount {\n          code\n          accountLevel\n          accountType\n          description\n        }\n        outputAccountingAccount {\n          code\n          accountLevel\n          accountType\n          description\n        }\n        creationDate\n        modificationDate\n      }\n    }\n    pageInfo {\n      hasNextPage\n      endCursor\n    }\n  }\n}",
+            "variables": {
+              "first": "input.first"
+            },
+            "operation_name": "LyxalTaxTreatmentList"
+          }
+        },
+        "headers": {
+          "x-organizationid": "input.organization_id"
+        }
+      },
+      "pagination": {
+        "style": "graphql_cursor",
+        "field": "after",
+        "next": "/data/taxTreatments/pageInfo/endCursor",
+        "has_more": "/data/taxTreatments/pageInfo/hasNextPage"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/data/taxTreatments/edges",
+        "key": "tax_treatments"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      }
+    },
+    {
+      "id": "tax_exemption_reason_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les motifs d'exonération",
+        "en": "List tax exemption reasons"
+      },
+      "input": {
+        "fields": {
+          "organization_id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "first": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 500
+                }
+              }
+            ],
+            "default": 100
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql"
+        ],
+        "body": {
+          "graphql": {
+            "query": "query LyxalTaxExemptionReasonList($first: Int, $after: String) {\n  taxExemptionReasons(first: $first, after: $after) {\n    edges {\n      node {\n        id\n        creationDate\n        modificationDate\n        code\n        exemptionReason\n        nationality\n        taxCategoryCode\n        legislationCode\n        expirationDate\n        inactive\n        taxGroupId\n        taxExemptionReasonDescriptions {\n          id\n          creationDate\n          modificationDate\n          description\n          isDefault\n        }\n      }\n    }\n    pageInfo {\n      hasNextPage\n      endCursor\n    }\n  }\n}",
+            "variables": {
+              "first": "input.first"
+            },
+            "operation_name": "LyxalTaxExemptionReasonList"
+          }
+        },
+        "headers": {
+          "x-organizationid": "input.organization_id"
+        }
+      },
+      "pagination": {
+        "style": "graphql_cursor",
+        "field": "after",
+        "next": "/data/taxExemptionReasons/pageInfo/endCursor",
+        "has_more": "/data/taxExemptionReasons/pageInfo/hasNextPage"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/data/taxExemptionReasons/edges",
+        "key": "tax_exemption_reasons"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      }
+    },
+    {
+      "id": "account_plan_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire un plan comptable de référence",
+        "en": "Get a master chart of accounts"
+      },
+      "input": {
+        "fields": {
+          "organization_id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "type": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[A-Z][A-Z0-9_]{0,63}$"
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql"
+        ],
+        "body": {
+          "graphql": {
+            "query": "query LyxalAccountPlanGet($type: AccountingPlanMasterType!) {\n  accountingPlanMasterByType(type: $type) {\n    id\n    description\n    accountingPlanMasterLines {\n      id\n      code\n      name\n      accountLevel\n      subAccountType\n      accountType\n      applyVat\n    }\n  }\n}",
+            "variables": {
+              "type": "input.type"
+            },
+            "operation_name": "LyxalAccountPlanGet"
+          }
+        },
+        "headers": {
+          "x-organizationid": "input.organization_id"
+        }
+      },
+      "output": {
+        "pointer": "/data/accountingPlanMasterByType"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      }
+    },
+    {
+      "id": "invoice_type_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les types de facture",
+        "en": "List invoice types"
+      },
+      "input": {
+        "fields": {
+          "organization_id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "first": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 500
+                }
+              }
+            ],
+            "default": 100
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql"
+        ],
+        "body": {
+          "graphql": {
+            "query": "query LyxalInvoiceTypeList($first: Int, $after: String) {\n  invoiceTypes(first: $first, after: $after) {\n    edges {\n      node {\n        id\n        description\n        isAmendInvoice\n        registerType\n        siiCode\n        invoiceTypesCode\n        creationDate\n        modificationDate\n      }\n    }\n    pageInfo {\n      hasNextPage\n      endCursor\n    }\n  }\n}",
+            "variables": {
+              "first": "input.first"
+            },
+            "operation_name": "LyxalInvoiceTypeList"
+          }
+        },
+        "headers": {
+          "x-organizationid": "input.organization_id"
+        }
+      },
+      "pagination": {
+        "style": "graphql_cursor",
+        "field": "after",
+        "next": "/data/invoiceTypes/pageInfo/endCursor",
+        "has_more": "/data/invoiceTypes/pageInfo/hasNextPage"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/data/invoiceTypes/edges",
+        "key": "invoice_types"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      }
+    }
+  ]
+}

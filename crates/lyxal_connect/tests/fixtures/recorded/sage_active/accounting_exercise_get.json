@@ -1,0 +1,84 @@
+{
+  "connection": "oauth",
+  "scopes": [],
+  "credentials": {
+    "parts": {
+      "subscription_key": "cle-abonnement-essai"
+    }
+  },
+  "config": {
+    "region": "fr"
+  },
+  "input": {
+    "organization_id": "11111111-2222-4333-8444-555555555555",
+    "id": "99999999-8888-4777-8666-555555555555"
+  },
+  "request": {
+    "method": "POST",
+    "path": "/graphql",
+    "query": {},
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "x-api-key": "cle-abonnement-essai",
+      "content-type": "application/json",
+      "x-organizationid": "11111111-2222-4333-8444-555555555555"
+    },
+    "body_json": {
+      "query": "query LyxalAccountingExerciseGet($id: UUID!) {\n  accountingExercises(where: { id: { eq: $id } }) {\n    edges {\n      node {\n        id\n        exercise\n        status\n        startDate\n        endDate\n        description\n        periods {\n          startDate\n          endDate\n        }\n        creationDate\n        modificationDate\n        numberPeriods\n      }\n    }\n  }\n}",
+      "variables": {
+        "id": "99999999-8888-4777-8666-555555555555"
+      },
+      "operationName": "LyxalAccountingExerciseGet"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": {
+        "accountingExercises": {
+          "edges": [
+            {
+              "node": {
+                "id": "99999999-8888-4777-8666-555555555555",
+                "exercise": "EXEMPLE",
+                "status": "EXEMPLE",
+                "startDate": "2026-01-31T00:00:00.000Z",
+                "endDate": "2026-01-31T00:00:00.000Z",
+                "description": "EXEMPLE",
+                "periods": [
+                  {
+                    "startDate": "2026-01-31T00:00:00.000Z",
+                    "endDate": "2026-01-31T00:00:00.000Z"
+                  }
+                ],
+                "creationDate": "2026-01-31T00:00:00.000Z",
+                "modificationDate": "2026-01-31T00:00:00.000Z",
+                "numberPeriods": "EXEMPLE"
+              }
+            }
+          ]
+        }
+      }
+    }
+  },
+  "output": {
+    "id": "99999999-8888-4777-8666-555555555555",
+    "exercise": "EXEMPLE",
+    "status": "EXEMPLE",
+    "startDate": "2026-01-31T00:00:00.000Z",
+    "endDate": "2026-01-31T00:00:00.000Z",
+    "description": "EXEMPLE",
+    "periods": [
+      {
+        "startDate": "2026-01-31T00:00:00.000Z",
+        "endDate": "2026-01-31T00:00:00.000Z"
+      }
+    ],
+    "creationDate": "2026-01-31T00:00:00.000Z",
+    "modificationDate": "2026-01-31T00:00:00.000Z",
+    "numberPeriods": "EXEMPLE"
+  }
+}

@@ -1,0 +1,37 @@
+{
+  "connection": "oauth",
+  "scopes": [
+    "accounting.budgets.read"
+  ],
+  "input": {
+    "xero_tenant_id": "YOUR_XERO_TENANT_ID",
+    "i_ds": "&quot;00000000-0000-0000-0000-000000000000&quot;",
+    "date_to": "2019-10-31",
+    "date_from": "2019-10-31"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/api.xro/2.0/Budgets",
+    "query": {
+      "IDs": "&quot;00000000-0000-0000-0000-000000000000&quot;",
+      "DateTo": "2019-10-31",
+      "DateFrom": "2019-10-31"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "xero-tenant-id": "YOUR_XERO_TENANT_ID"
+    }
+  },
+  "requests": 3,
+  "response": {
+    "status": 429,
+    "headers": {
+      "content-type": "application/json",
+      "retry-after": "0"
+    },
+    "body": {
+      "Type": "rate_limited"
+    }
+  },
+  "error": "CONNECT_REMOTE_RATE_LIMITED"
+}

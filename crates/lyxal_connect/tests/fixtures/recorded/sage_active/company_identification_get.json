@@ -1,0 +1,64 @@
+{
+  "connection": "oauth",
+  "scopes": [],
+  "credentials": {
+    "parts": {
+      "subscription_key": "cle-abonnement-essai"
+    }
+  },
+  "config": {
+    "region": "fr"
+  },
+  "input": {
+    "organization_id": "11111111-2222-4333-8444-555555555555",
+    "name": "ALPHA"
+  },
+  "request": {
+    "method": "POST",
+    "path": "/graphql",
+    "query": {},
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "x-api-key": "cle-abonnement-essai",
+      "content-type": "application/json",
+      "x-organizationid": "11111111-2222-4333-8444-555555555555"
+    },
+    "body_json": {
+      "query": "query LyxalCompanyIdentificationGet($input: ThirdPartyIdentificationDtoInput!) {\n  thirdPartyIdentification(input: $input) {\n    businessName\n    siretSiren\n    address\n    city\n    zipCode\n    nafApeCode\n    vatNumber\n  }\n}",
+      "variables": {
+        "input": {
+          "name": "ALPHA"
+        }
+      },
+      "operationName": "LyxalCompanyIdentificationGet"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": {
+        "thirdPartyIdentification": {
+          "businessName": "EXEMPLE",
+          "siretSiren": "EXEMPLE",
+          "address": "EXEMPLE",
+          "city": "EXEMPLE",
+          "zipCode": "EXEMPLE",
+          "nafApeCode": "EXEMPLE",
+          "vatNumber": "EXEMPLE"
+        }
+      }
+    }
+  },
+  "output": {
+    "businessName": "EXEMPLE",
+    "siretSiren": "EXEMPLE",
+    "address": "EXEMPLE",
+    "city": "EXEMPLE",
+    "zipCode": "EXEMPLE",
+    "nafApeCode": "EXEMPLE",
+    "vatNumber": "EXEMPLE"
+  }
+}

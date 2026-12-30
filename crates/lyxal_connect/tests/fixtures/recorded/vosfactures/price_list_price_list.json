@@ -1,0 +1,49 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "config": {
+    "account": "exemple"
+  },
+  "input": {
+    "id": 100,
+    "product_ids": [
+      333
+    ]
+  },
+  "request": {
+    "method": "GET",
+    "path": "/price_lists/100/prices_for_products.json",
+    "query": {
+      "product_ids[]": [
+        "333"
+      ]
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "333": {
+        "price_net": "23.0",
+        "price_gross": "27.6",
+        "tax": "",
+        "currency": "EUR",
+        "category_id": null
+      }
+    }
+  },
+  "output": {
+    "333": {
+      "price_net": "23.0",
+      "price_gross": "27.6",
+      "tax": "",
+      "currency": "EUR",
+      "category_id": null
+    }
+  }
+}

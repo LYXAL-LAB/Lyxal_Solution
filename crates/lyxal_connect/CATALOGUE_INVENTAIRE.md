@@ -196,6 +196,8 @@ site de l'éditeur et par recherche ; les autres datent du 2026-12-01.
 | Indy | Comptabilité, trésorerie, dépenses | — | https://www.indy.fr/ | priv | — | — | pas d'API publique connue ; plateforme agréée |
 | Dougs | Comptabilité, trésorerie, dépenses | — | https://www.dougs.fr/ | priv | — | — | pas d'API publique connue ; plateforme agréée |
 | MyUnisoft | Comptabilité, trésorerie, dépenses | clé + jeton de cabinet | https://partenaires.api.myunisoft.fr/ | doc | documentation Postman, sans OpenAPI (2026-12-23) ; clé de partenaire `X-Third-Party-Secret` | — | logiciel des cabinets comptables ; plateforme agréée |
+| Chift | Comptabilité, trésorerie, dépenses | clé en trois parties | https://docs.chift.eu/ | OpenAPI | https://docs.chift.eu/api-reference/openapi.json | x-chift-signature (HMAC-SHA256) | API unique vers d'autres logiciels ; lot P4 livré (chift : 237 opérations) |
+| Sage Active | Comptabilité, trésorerie, dépenses | OAuth2 + clé d'abonnement | https://developer.sage.com/active/ | GraphQL | schéma refusé à notre outil (403) | — | offre en ligne de Sage en France ; lot P4 livré (sage_active : 202 opérations) |
 | Inqom | Comptabilité, trésorerie, dépenses | OAuth2 | https://api.inqom.com/api/documentation | doc | OpenAPI 3.0 inscrite dans la page (comptabilité : 886 opérations dont l'API interne ; facturation, paiement et analytique décrits à part) | — | cabinets comptables ; connecteur `inqom` (lot C7) |
 | ACD Groupe | Comptabilité, trésorerie, dépenses | — | https://www.acd-groupe.fr/ | priv | — | — | cabinets comptables ; API sur partenariat |
 | Cegid (Loop, Quadra, XRP) | Comptabilité, trésorerie, dépenses | OAuth2 | https://developers.cegid.com/ | doc | à confirmer | à vérifier | plateforme agréée |
@@ -430,7 +432,7 @@ Cosmos DB (API propres à chaque produit, autres hôtes et autres autorisations)
 | 103 | Chorus Pro (AIFE) | Facturation, devis, facturation électronique | OAuth2 client_credentials (PISTE) + compte technique | Swagger sur PISTE ; copie publique partielle (Factures, 22 op.) | — | 0 : — |  | très fort | CM2 (chorus_pro : API « Factures ») |
 | 104 | Sellsy | CRM, ventes, prospection | OAuth2 / OAuth2 client_credentials | [OpenAPI v2](https://docs.sellsy.com/api/v2/dist/sellsy.v2.latest.yaml) ✓ (449 op. décrites) | — ; webhooks (NG) | 4 : MK NG PD ZP | 702 | très fort | C4 (sellsy) |
 | 105 | Axonaut | ERP, gestion commerciale | clé (userApiKey) | [OpenAPI 3.0](https://axonaut.com/api/v2/doc.json) ✓ (136 op.) | webhooks | 3 : MK PD ZP | 549 | très fort | C4 (axonaut) |
-| 106 | VosFactures | Facturation, devis, facturation électronique | — | — | webhooks | 2 : MK PD |  | très fort | C4 reporté (aucune description lisible par machine) |
+| 106 | VosFactures | Facturation, devis, facturation électronique | — | — | webhooks | 2 : MK PD |  | très fort | lot P4 livré (vosfactures : 64 opérations) |
 | 107 | Evoliz | Facturation, devis, facturation électronique | clé + secret (jeton par appel de connexion) | [OpenAPI](https://www.evoliz.io/api-docs/api-docs.yaml) ✓ (236 op.) | à vérifier | 1 : ZP | 1186 | très fort | CM1 (evoliz) |
 | 108 | Abby | Facturation, devis, facturation électronique | clé (Bearer) / OAuth2 | [OpenAPI 3.0](https://api.abby.fr/api-docs/public.json) ✓ (166 op.) | webhooks | 1 : MK |  | très fort | C4 (abby) |
 | 109 | Tiime | Comptabilité, trésorerie, dépenses | — | à vérifier | à vérifier | 1 : MK |  | très fort | C4 reporté (description servie à un compte) |
@@ -484,7 +486,7 @@ Cosmos DB (API propres à chaque produit, autres hôtes et autres autorisations)
 | 157 | Finalcad | BTP, chantier, terrain | OAuth2 | documentation Postman, sans OpenAPI | à vérifier | 0 : — |  | très fort | C7 reporté (aucune description lisible par machine ; offre Entreprise) |
 | 158 | PlanRadar | BTP, chantier, terrain | clé | OpenAPI servie dans l'application (401 sans compte) | webhooks | 0 : — |  | très fort | C7 reporté (description derrière un compte) |
 | 159 | Inqom | Comptabilité, trésorerie, dépenses | OAuth2 | OpenAPI 3.0 (`api.inqom.com/api/documentation`, 886 opérations dont l'API interne) | — | 0 : — |  | très fort | C7 (inqom : 69 opérations ; facturation, paiement et analytique reportés) |
-| 160 | MyUnisoft | Comptabilité, trésorerie, dépenses | clé + jeton de cabinet | documentation Postman, sans OpenAPI | — | 0 : — |  | très fort | C7 reporté (aucune description lisible par machine ; clé de partenaire jointe à un jeton) |
+| 160 | MyUnisoft | Comptabilité, trésorerie, dépenses | clé + jeton de cabinet | documentation Postman, sans OpenAPI | — | 0 : — |  | très fort | lot P4 livré (myunisoft : 153 opérations) |
 | 161 | Archireport | BTP, chantier, terrain | à vérifier | non vérifié (service joignable, documentation derrière un jeton, 401 le 2026-12-23) | à vérifier | 0 : — |  | très fort | C7 reporté (aucune documentation publique) |
 | 162 | Sendcloud | Transport, expédition, flotte | OAuth2 client_credentials / Basic | OpenAPI 3.1, 34 fichiers (Apache 2.0) | webhooks signés (HMAC-SHA256) | 3 : MK NG PD |  | très fort | C7 bis (sendcloud : 117 opérations) |
 | 163 | Weezevent | Événements, webinaires, billetterie | OAuth2 client_credentials | OpenAPI 3.1 par API (Apache 2.0) | webhooks (PBKDF2-HMAC-SHA256) | 1 : ZP | 1322 | très fort | C7 bis (weezevent : 127 opérations ; webhooks reportés) |
@@ -601,7 +603,7 @@ Cosmos DB (API propres à chaque produit, autres hôtes et autres autorisations)
 | 274 | Fathom | Messagerie, chat, visio | OAuth2 / clé/jeton | [OpenAPI](https://developers.fathom.ai/) ✓ (sans licence) | Svix | 5 : AP MK NG PD ZP | 76 | fort | lot C11 b a livré (fathom : 8 opérations) |
 | 275 | Smartsheet | Bureautique, notes, tableurs, bases | OAuth2 / clé/jeton | — | décl. AP 4, PD 4 | 5 : AP MK NG PD ZP | 129 | fort | C12 |
 | 276 | PandaDoc | Fichiers, documents, GED | OAuth2 / clé/jeton | [OpenAPI](https://github.com/PandaDoc/pandadoc-openapi-specification) ✓ (MIT, recopiée) | HMAC-SHA256 dans l'adresse, non offert | 5 : AP MK NG PD ZP | 103 | fort | lot C12 a a livré (pandadoc : 100 opérations) |
-| 277 | Xero | Comptabilité, trésorerie, dépenses | OAuth2 / OAuth2 client_credentials | [Xero-OpenAPI](https://github.com/XeroAPI/Xero-OpenAPI) | x-xero-signature + « intent to receive » | 5 : AP MK N8 NG ZP | 78 | fort | C12 |
+| 277 | Xero | Comptabilité, trésorerie, dépenses | OAuth2 / OAuth2 client_credentials | [Xero-OpenAPI](https://github.com/XeroAPI/Xero-OpenAPI) | x-xero-signature + « intent to receive » | 5 : AP MK N8 NG ZP | 78 | fort | lot P4 livré (xero : 256 opérations) |
 | 278 | Docusign | Signature électronique | OAuth2 / personnalisée | [OpenAPI-Specifications](https://github.com/docusign/OpenAPI-Specifications) | X-DocuSign-Signature-1 (HMAC-SHA256 Base64) | 5 : AP MK NG PD ZP | 104 | fort | C12 |
 | 279 | Constant Contact | Marketing, e-mailing, SMS | OAuth2 | — | décl. PD 2 | 5 : AP MK NG PD ZP | 98 | fort | C12 |
 | 280 | WordPress | Sites web, CMS | OAuth2 / clé/jeton / personnalisée | — | décl. AP 1 | 5 : AP MK N8 NG ZP | 111 | fort | P1 (livré) |
@@ -1150,7 +1152,7 @@ Cosmos DB (API propres à chaque produit, autres hôtes et autres autorisations)
 | 823 | ClassMarker | Formulaires, sondages | Basic | — | — | 3 : NG PD ZP | 1148 | moyen | C46 |
 | 824 | Cyberimpact | Marketing, e-mailing, SMS | clé/jeton | — | — | 3 : NG PD ZP | 1155 | moyen | C46 |
 | 825 | SolarWinds Service Desk | Support client | — | — | — | 3 : MK PD ZP | 1151 | moyen | C47 |
-| 826 | Sage Accounting | Comptabilité, trésorerie, dépenses | OAuth2 | — | décl. AP 8 | 3 : AP PD ZP | 1165 | moyen | C47 |
+| 826 | Sage Accounting | Comptabilité, trésorerie, dépenses | OAuth2 | — | décl. AP 8 | 3 : AP PD ZP | 1165 | moyen | lot P4 livré (sage_accounting : 286 opérations) |
 | 827 | Nimble | CRM, ventes, prospection | — | — | décl. PD 1 | 3 : MK PD ZP | 1232 | moyen | C47 |
 | 828 | Parsio | Fichiers, documents, GED | clé/jeton | — | — | 3 : MK NG ZP | 1173 | moyen | C47 |
 | 829 | Bettermode | Réseaux sociaux, publicité | personnalisée | — | décl. AP 3 | 3 : AP MK ZP | 1192 | moyen | C47 |

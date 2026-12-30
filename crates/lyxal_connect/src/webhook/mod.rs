@@ -484,6 +484,10 @@ impl WebhookReceiver {
         let mut parsed = None;
         if verification.reads_items() {
             match self.items(trigger, &incoming.body, &form) {
+                // Lot vide : aucun jeton à vérifier, jamais acquitté
+                Ok((_, items)) if items.is_empty() => {
+                    return self.refuse(Outcome::Invalid, 400);
+                }
                 Ok(items) => parsed = Some(items),
                 Err(reply) => return reply,
             }
@@ -523,6 +527,12 @@ impl WebhookReceiver {
         };
         if let Some(reply) = self.post_handshake(handshake, incoming, &body, &secrets[0]) {
             return reply;
+        }
+        // Lot vide signé : contrôle de l'adresse par le fournisseur (« intent to receive » de
+        // Xero), acquitté sans rien ranger
+        if items.is_empty() {
+            self.stats.record(Outcome::Handshake);
+            return Reply::status(200);
         }
         let single = field(trigger, "items").is_none() && !form_body;
         for item in &items {
@@ -780,7 +790,8 @@ impl WebhookReceiver {
     }
 
     /// Corps (objet JSON, tableau JSON d'un déclencheur à `items` vide, ou formulaire en objet de
-    /// textes ; vide : `{}`) et éléments du lot (`items` du déclencheur, sinon le corps lui-même).
+    /// textes ; vide : `{}`) et éléments du lot (`items` du déclencheur, sinon le corps lui-même ;
+    /// lot vide rendu à l'appelant, qui décide, sauf un tableau vide à la racine, refusé).
     fn items(
         &self,
         trigger: &Value,
@@ -803,7 +814,7 @@ impl WebhookReceiver {
             None => vec![body.clone()],
             Some(pointer) => match body.pointer(pointer).and_then(Value::as_array) {
                 Some(items)
-                    if !items.is_empty()
+                    if (!items.is_empty() || !pointer.is_empty())
                         && items.len() <= MAX_ITEMS
                         && items.iter().all(Value::is_object) =>
                 {

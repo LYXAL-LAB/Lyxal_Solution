@@ -1,0 +1,104 @@
+{
+  "connection": "oauth",
+  "scopes": [],
+  "credentials": {
+    "parts": {
+      "subscription_key": "cle-abonnement-essai"
+    }
+  },
+  "config": {
+    "region": "fr"
+  },
+  "input": {
+    "organization_id": "11111111-2222-4333-8444-555555555555",
+    "entities": [
+      "CUSTOMERS",
+      "SUPPLIERS"
+    ],
+    "search": "Exemple",
+    "first": 20
+  },
+  "request": {
+    "method": "POST",
+    "path": "/graphql",
+    "query": {},
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "x-api-key": "cle-abonnement-essai",
+      "content-type": "application/json",
+      "x-organizationid": "11111111-2222-4333-8444-555555555555"
+    },
+    "body_json": {
+      "query": "query LyxalSearchExecute($input: SearchExecuteInput!) {\n  searchExecute(input: $input) {\n    meta {\n      search\n      algorithm\n      isPartial\n      searchedTypes\n      failedTypes\n    }\n    rows {\n      id\n      entityType\n      bestMatchedValue\n      bestScore\n      matchedFields {\n        name\n        value\n        score\n      }\n    }\n  }\n}",
+      "variables": {
+        "input": {
+          "entities": [
+            "CUSTOMERS",
+            "SUPPLIERS"
+          ],
+          "search": "Exemple",
+          "first": 20
+        }
+      },
+      "operationName": "LyxalSearchExecute"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": {
+        "searchExecute": {
+          "meta": {
+            "search": "EXEMPLE",
+            "algorithm": "EXEMPLE",
+            "isPartial": false,
+            "searchedTypes": "EXEMPLE",
+            "failedTypes": "EXEMPLE"
+          },
+          "rows": [
+            {
+              "id": "99999999-8888-4777-8666-555555555555",
+              "entityType": "EXEMPLE",
+              "bestMatchedValue": "EXEMPLE",
+              "bestScore": "EXEMPLE",
+              "matchedFields": [
+                {
+                  "name": "EXEMPLE",
+                  "value": 120.5,
+                  "score": "EXEMPLE"
+                }
+              ]
+            }
+          ]
+        }
+      }
+    }
+  },
+  "output": {
+    "meta": {
+      "search": "EXEMPLE",
+      "algorithm": "EXEMPLE",
+      "isPartial": false,
+      "searchedTypes": "EXEMPLE",
+      "failedTypes": "EXEMPLE"
+    },
+    "rows": [
+      {
+        "id": "99999999-8888-4777-8666-555555555555",
+        "entityType": "EXEMPLE",
+        "bestMatchedValue": "EXEMPLE",
+        "bestScore": "EXEMPLE",
+        "matchedFields": [
+          {
+            "name": "EXEMPLE",
+            "value": 120.5,
+            "score": "EXEMPLE"
+          }
+        ]
+      }
+    ]
+  }
+}

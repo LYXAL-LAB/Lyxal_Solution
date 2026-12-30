@@ -1,0 +1,77 @@
+{
+  "connection": "oauth",
+  "scopes": [],
+  "credentials": {
+    "parts": {
+      "subscription_key": "cle-abonnement-essai"
+    }
+  },
+  "config": {
+    "region": "fr"
+  },
+  "input": {
+    "organization_id": "11111111-2222-4333-8444-555555555555"
+  },
+  "request": {
+    "method": "POST",
+    "path": "/graphql",
+    "query": {},
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "x-api-key": "cle-abonnement-essai",
+      "content-type": "application/json",
+      "x-organizationid": "11111111-2222-4333-8444-555555555555"
+    },
+    "body_json": {
+      "query": "query LyxalUserList($first: Int, $after: String) {\n  users(first: $first, after: $after) {\n    edges {\n      node {\n        id\n        fullName\n        firstName\n        lastName\n        authenticationEmail\n        applicationLanguageCode\n        auth0UserId\n      }\n    }\n    pageInfo {\n      hasNextPage\n      endCursor\n    }\n  }\n}",
+      "variables": {
+        "first": 100
+      },
+      "operationName": "LyxalUserList"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": {
+        "users": {
+          "edges": [
+            {
+              "node": {
+                "id": "99999999-8888-4777-8666-555555555555",
+                "fullName": "EXEMPLE",
+                "firstName": "EXEMPLE",
+                "lastName": "EXEMPLE",
+                "authenticationEmail": "client@exemple.test",
+                "applicationLanguageCode": "EXEMPLE",
+                "auth0UserId": "99999999-8888-4777-8666-555555555555"
+              }
+            }
+          ],
+          "pageInfo": {
+            "hasNextPage": false,
+            "endCursor": "curseur-exemple"
+          }
+        }
+      }
+    }
+  },
+  "output": {
+    "users": [
+      {
+        "node": {
+          "id": "99999999-8888-4777-8666-555555555555",
+          "fullName": "EXEMPLE",
+          "firstName": "EXEMPLE",
+          "lastName": "EXEMPLE",
+          "authenticationEmail": "client@exemple.test",
+          "applicationLanguageCode": "EXEMPLE",
+          "auth0UserId": "99999999-8888-4777-8666-555555555555"
+        }
+      }
+    ]
+  }
+}

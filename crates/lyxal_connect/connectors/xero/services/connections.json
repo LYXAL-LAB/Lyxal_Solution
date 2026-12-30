@@ -1,0 +1,97 @@
+{
+  "operations": [
+    {
+      "id": "connection_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les organisations reliées à l'autorisation",
+        "en": "Retrieves the connections for this user"
+      },
+      "input": {
+        "fields": {
+          "auth_event_id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "connections"
+        ],
+        "query": {
+          "authEventId": "input.auth_event_id"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/Type"
+      }
+    },
+    {
+      "id": "connection_delete",
+      "effect": "write",
+      "labels": {
+        "fr": "Délier une organisation de l'autorisation",
+        "en": "Deletes a connection for this user (i.e. disconnect a tenant)"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "connections",
+          "input.id"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/Type"
+      },
+      "idempotency_header": "idempotency-key"
+    },
+    {
+      "id": "connection_whoami",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire l'organisation reliée (essai de la connexion)",
+        "en": "Get the connected organisation (connection test)"
+      },
+      "input": {
+        "fields": {},
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "connections"
+        ]
+      },
+      "functions": {
+        "response": true
+      }
+    }
+  ]
+}

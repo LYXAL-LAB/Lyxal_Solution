@@ -1,0 +1,1039 @@
+# Réglages du générateur (scripts/connect/generate.py) du connecteur xero (lot P4 ; plan §17.48).
+# API de Xero : comptabilité et facturation (/api.xro/2.0), fichiers (/files.xro/1.0),
+# immobilisations (/assets.xro/1.0), projets (/projects.xro/2.0) et organisations reliées
+# (/connections). Descriptions OpenAPI publiées par Xero (dépôt XeroAPI/Xero-OpenAPI, licence
+# MIT), versions lues en décembre 2026, puis relues (plan §6.3). Elles sont recopiées compressées
+# dans crates/lyxal_connect/specs/xero/, avec le texte de la licence et cinq adaptations :
+#   * portées larges remplacées par les portées fines, seules offertes aux applications créées
+#     depuis le 2 mars 2026 (journal des changements de Xero) ;
+#   * champs que Xero seul remplit (ValidationErrors, Warnings, HasErrors, HasValidationErrors,
+#     StatusAttributeString, pagination) marqués en lecture seule ;
+#   * portées .read et d'écriture d'une lecture marquées comme des alternatives
+#     (x-lyxal-scope-alternatives : une seule suffit) ;
+#   * exemples écrits en texte JSON lus comme du JSON ;
+#   * /Connections écrit /connections, comme dans la documentation et les
+#     bibliothèques de Xero.
+#
+# Non reprises : paie (Australie, Royaume-Uni et Nouvelle-Zélande seulement), relevés bancaires
+# (Bank Feeds) et finance, réservés à des partenaires choisis par Xero.
+#
+# Chaque appel désigne l'organisation par xero_tenant_id : une autorisation peut en relier
+# plusieurs (connection_list les donne).
+
+# Opérations écrites à la main : essai et « qui suis-je » (GET /connections, functions/xero.surql),
+# envois de fichier (encodeur multipart_form_data)
+keep = ["connection_whoami", "file_upload", "folder_file_upload"]
+
+[connector]
+id = "xero"
+version = "0.1.0"
+stability = "beta"
+categories = ["accounting"]
+documentation = "https://developer.xero.com/documentation/api/accounting/overview"
+base_url = "https://api.xero.com"
+max_pages = 50
+
+[source]
+path = "../../specs/xero"
+url = "https://raw.githubusercontent.com/XeroAPI/Xero-OpenAPI/master/xero_accounting.yaml, xero_files.yaml, xero_assets.yaml, xero-projects.yaml et xero-identity.yaml (version 21.0.0, lue en décembre 2026 ; recopiées compressées et adaptées)"
+license = "MIT License, recopiée dans crates/lyxal_connect/specs/xero/LICENSE"
+
+# OAuth 2.0 par code, application « Web app » : le secret client remplace PKCE ; jeton de 30
+# minutes, renouvelé (offline_access). Moyen « custom connection » (client_credentials) réservé à
+# quatre pays (Australie, Nouvelle-Zélande, Royaume-Uni, États-Unis) : non retenu.
+[auth]
+entries = [
+    { kind = "oauth2_code", apply = "bearer", authorize_url = "https://login.xero.com/identity/connect/authorize", token_url = "https://identity.xero.com/connect/token", pkce = "none", client_auth = "client_secret_basic", default_scopes = ["offline_access", "accounting.settings.read"] },
+]
+
+[test]
+operation = "connection_whoami"
+
+[whoami]
+operation = "connection_whoami"
+
+# « API limits » : 60 appels par minute et par organisation, 5 à la fois, 1 000 ou 5 000 par jour
+# selon l'offre
+[rate_limit]
+level = "connection"
+per_second = 1
+
+# { ErrorNumber, Type, Message, Elements } ; le texte n'est jamais recopié
+[errors]
+style = "json_pointer"
+code = "/Type"
+
+# Pages numérotées depuis 1 ; nombre total sous pagination.itemCount
+# (journal des changements : 1 000 éléments par page au plus, 100 par défaut)
+[pagination]
+size_max = 1000
+
+[pagination.operations]
+bank_transaction_list = { style = "page_number", param = "page", size = "input.page_size", total = "/pagination/itemCount" }
+contact_list = { style = "page_number", param = "page", size = "input.page_size", total = "/pagination/itemCount" }
+credit_note_list = { style = "page_number", param = "page", size = "input.page_size", total = "/pagination/itemCount" }
+invoice_list = { style = "page_number", param = "page", size = "input.page_size", total = "/pagination/itemCount" }
+manual_journal_list = { style = "page_number", param = "page", size = "input.page_size", total = "/pagination/itemCount" }
+overpayment_list = { style = "page_number", param = "page", size = "input.page_size", total = "/pagination/itemCount" }
+payment_list = { style = "page_number", param = "page", size = "input.page_size", total = "/pagination/itemCount" }
+prepayment_list = { style = "page_number", param = "page", size = "input.page_size", total = "/pagination/itemCount" }
+project_list = { style = "page_number", param = "page", size = "input.page_size", total = "/pagination/itemCount" }
+project_task_list = { style = "page_number", param = "page", size = "input.page_size", total = "/pagination/itemCount" }
+project_time_list = { style = "page_number", param = "page", size = "input.page_size", total = "/pagination/itemCount" }
+project_user_list = { style = "page_number", param = "page", size = "input.page_size", total = "/pagination/itemCount" }
+purchase_order_list = { style = "page_number", param = "page", size = "input.page_size", total = "/pagination/itemCount" }
+# Taille maximale d'une page d'immobilisations non publiée : seule une page vide finit la liste
+asset_list = { style = "page_number", param = "page" }
+file_list = { style = "page_number", param = "page", size = "input.pagesize", total = "/TotalCount" }
+object_association_list = { style = "page_number", param = "page", size = "input.pagesize" }
+linked_transaction_list = { style = "page_number", param = "page", size = 100 }
+quote_list = { style = "page_number", param = "page", size = 100 }
+
+[writes]
+idempotency_header = "Idempotency-Key"
+# Mouvement d'argent, engagement envers un tiers, annulation ou suppression
+sensitive = [
+    "account_delete",
+    "bank_transaction_create",
+    "bank_transaction_update",
+    "bank_transaction_upsert",
+    "bank_transfer_batch_delete",
+    "bank_transfer_create",
+    "bank_transfer_delete",
+    "batch_payment_batch_delete",
+    "batch_payment_create",
+    "batch_payment_delete",
+    "connection_delete",
+    "contact_group_contact_delete",
+    "contact_group_contact_delete_all",
+    "credit_note_allocation_create",
+    "credit_note_allocation_delete",
+    "credit_note_create",
+    "credit_note_update",
+    "credit_note_upsert",
+    "file_association_delete",
+    "file_delete",
+    "folder_delete",
+    "invoice_create",
+    "invoice_email_send",
+    "invoice_update",
+    "invoice_upsert",
+    "item_delete",
+    "linked_transaction_delete",
+    "manual_journal_create",
+    "manual_journal_update",
+    "manual_journal_upsert",
+    "organisation_setup",
+    "overpayment_allocation_create",
+    "overpayment_allocation_delete",
+    "payment_create",
+    "payment_delete",
+    "payment_single_create",
+    "prepayment_allocation_create",
+    "prepayment_allocation_delete",
+    "project_task_delete",
+    "project_time_delete",
+    "repeating_invoice_create",
+    "repeating_invoice_update",
+    "repeating_invoice_upsert",
+    "tracking_category_delete",
+    "tracking_category_option_delete",
+]
+
+[inputs]
+comma_lists = true
+plain = ["PhoneNumber", "PhoneAreaCode", "PhoneCountryCode", "Telephone", "Country"]
+
+# Sans page, Xero rend une liste entière et abrégée ; summarizeErrors à vrai : un seul élément
+# refusé refuse la demande (400), au lieu d'un 200 qui porte l'erreur à côté des réussites
+[inputs.defaults]
+asset_list = { page = 1 }
+bank_transaction_create = { summarize_errors = true }
+bank_transaction_list = { page = 1, page_size = 100 }
+bank_transaction_upsert = { summarize_errors = true }
+bank_transfer_batch_delete = { summarize_errors = true }
+batch_payment_create = { summarize_errors = true }
+contact_create = { summarize_errors = true }
+contact_list = { page = 1, page_size = 100 }
+contact_upsert = { summarize_errors = true }
+credit_note_allocation_create = { summarize_errors = true }
+credit_note_create = { summarize_errors = true }
+credit_note_list = { page = 1, page_size = 100 }
+credit_note_upsert = { summarize_errors = true }
+file_list = { page = 1, pagesize = 50 }
+invoice_create = { summarize_errors = true }
+invoice_list = { page = 1, page_size = 100 }
+invoice_upsert = { summarize_errors = true }
+item_create = { summarize_errors = true }
+item_upsert = { summarize_errors = true }
+linked_transaction_list = { page = 1 }
+manual_journal_create = { summarize_errors = true }
+manual_journal_list = { page = 1, page_size = 100 }
+manual_journal_upsert = { summarize_errors = true }
+object_association_list = { page = 1, pagesize = 50 }
+overpayment_allocation_create = { summarize_errors = true }
+overpayment_list = { page = 1, page_size = 100 }
+payment_create = { summarize_errors = true }
+payment_list = { page = 1, page_size = 100 }
+prepayment_allocation_create = { summarize_errors = true }
+prepayment_list = { page = 1, page_size = 100 }
+project_list = { page = 1, page_size = 100 }
+project_task_list = { page = 1, page_size = 100 }
+project_time_list = { page = 1, page_size = 100 }
+project_user_list = { page = 1, page_size = 100 }
+purchase_order_create = { summarize_errors = true }
+purchase_order_list = { page = 1, page_size = 100 }
+purchase_order_upsert = { summarize_errors = true }
+quote_create = { summarize_errors = true }
+quote_list = { page = 1 }
+quote_upsert = { summarize_errors = true }
+repeating_invoice_create = { summarize_errors = true }
+repeating_invoice_upsert = { summarize_errors = true }
+
+# Réponse { Id, Status, DateTimeUTC, <liste>, Warnings }
+[output.operations]
+account_list = { pointer = "/Accounts", key = "accounts" }
+account_create = { pointer = "/Accounts", key = "accounts" }
+account_get = { pointer = "/Accounts", key = "accounts" }
+account_update = { pointer = "/Accounts", key = "accounts" }
+account_delete = { pointer = "/Accounts", key = "accounts" }
+account_attachment_list = { pointer = "/Attachments", key = "attachments" }
+account_attachment_replace = { pointer = "/Attachments", key = "attachments" }
+account_attachment_create = { pointer = "/Attachments", key = "attachments" }
+batch_payment_list = { pointer = "/BatchPayments", key = "batch_payments" }
+batch_payment_create = { pointer = "/BatchPayments", key = "batch_payments" }
+batch_payment_batch_delete = { pointer = "/BatchPayments", key = "batch_payments" }
+batch_payment_get = { pointer = "/BatchPayments", key = "batch_payments" }
+batch_payment_delete = { pointer = "/BatchPayments", key = "batch_payments" }
+batch_payment_history_list = { pointer = "/HistoryRecords", key = "history_records" }
+batch_payment_history_note_create = { pointer = "/HistoryRecords", key = "history_records" }
+bank_transaction_list = { pointer = "/BankTransactions", key = "bank_transactions" }
+bank_transaction_create = { pointer = "/BankTransactions", key = "bank_transactions" }
+bank_transaction_upsert = { pointer = "/BankTransactions", key = "bank_transactions" }
+bank_transaction_get = { pointer = "/BankTransactions", key = "bank_transactions" }
+bank_transaction_update = { pointer = "/BankTransactions", key = "bank_transactions" }
+bank_transaction_attachment_list = { pointer = "/Attachments", key = "attachments" }
+bank_transaction_attachment_replace = { pointer = "/Attachments", key = "attachments" }
+bank_transaction_attachment_create = { pointer = "/Attachments", key = "attachments" }
+bank_transfer_list = { pointer = "/BankTransfers", key = "bank_transfers" }
+bank_transfer_create = { pointer = "/BankTransfers", key = "bank_transfers" }
+bank_transfer_batch_delete = { pointer = "/BankTransfers", key = "bank_transfers" }
+bank_transfer_get = { pointer = "/BankTransfers", key = "bank_transfers" }
+bank_transfer_delete = { pointer = "/BankTransfers", key = "bank_transfers" }
+bank_transfer_attachment_list = { pointer = "/Attachments", key = "attachments" }
+bank_transfer_attachment_replace = { pointer = "/Attachments", key = "attachments" }
+bank_transfer_attachment_create = { pointer = "/Attachments", key = "attachments" }
+branding_theme_list = { pointer = "/BrandingThemes", key = "branding_themes" }
+branding_theme_get = { pointer = "/BrandingThemes", key = "branding_themes" }
+branding_theme_payment_service_list = { pointer = "/PaymentServices", key = "payment_services" }
+branding_theme_payment_service_add = { pointer = "/PaymentServices", key = "payment_services" }
+budget_list = { pointer = "/Budgets", key = "budgets" }
+budget_get = { pointer = "/Budgets", key = "budgets" }
+contact_list = { pointer = "/Contacts", key = "contacts" }
+contact_create = { pointer = "/Contacts", key = "contacts" }
+contact_upsert = { pointer = "/Contacts", key = "contacts" }
+contact_by_number_get = { pointer = "/Contacts", key = "contacts" }
+contact_get = { pointer = "/Contacts", key = "contacts" }
+contact_update = { pointer = "/Contacts", key = "contacts" }
+contact_attachment_list = { pointer = "/Attachments", key = "attachments" }
+contact_attachment_replace = { pointer = "/Attachments", key = "attachments" }
+contact_attachment_create = { pointer = "/Attachments", key = "attachments" }
+contact_cis_setting_get = { pointer = "/CISSettings", key = "cissettings" }
+contact_group_list = { pointer = "/ContactGroups", key = "contact_groups" }
+contact_group_create = { pointer = "/ContactGroups", key = "contact_groups" }
+contact_group_get = { pointer = "/ContactGroups", key = "contact_groups" }
+contact_group_update = { pointer = "/ContactGroups", key = "contact_groups" }
+contact_group_contact_add = { pointer = "/Contacts", key = "contacts" }
+credit_note_list = { pointer = "/CreditNotes", key = "credit_notes" }
+credit_note_create = { pointer = "/CreditNotes", key = "credit_notes" }
+credit_note_upsert = { pointer = "/CreditNotes", key = "credit_notes" }
+credit_note_get = { pointer = "/CreditNotes", key = "credit_notes" }
+credit_note_update = { pointer = "/CreditNotes", key = "credit_notes" }
+credit_note_attachment_list = { pointer = "/Attachments", key = "attachments" }
+credit_note_attachment_replace = { pointer = "/Attachments", key = "attachments" }
+credit_note_attachment_create = { pointer = "/Attachments", key = "attachments" }
+credit_note_allocation_create = { pointer = "/Allocations", key = "allocations" }
+currency_list = { pointer = "/Currencies", key = "currencies" }
+currency_create = { pointer = "/Currencies", key = "currencies" }
+expense_claim_list = { pointer = "/ExpenseClaims", key = "expense_claims" }
+expense_claim_create = { pointer = "/ExpenseClaims", key = "expense_claims" }
+expense_claim_get = { pointer = "/ExpenseClaims", key = "expense_claims" }
+expense_claim_update = { pointer = "/ExpenseClaims", key = "expense_claims" }
+invoice_list = { pointer = "/Invoices", key = "invoices" }
+invoice_create = { pointer = "/Invoices", key = "invoices" }
+invoice_upsert = { pointer = "/Invoices", key = "invoices" }
+invoice_get = { pointer = "/Invoices", key = "invoices" }
+invoice_update = { pointer = "/Invoices", key = "invoices" }
+invoice_attachment_list = { pointer = "/Attachments", key = "attachments" }
+invoice_attachment_replace = { pointer = "/Attachments", key = "attachments" }
+invoice_attachment_create = { pointer = "/Attachments", key = "attachments" }
+invoice_online_get = { pointer = "/OnlineInvoices", key = "online_invoices" }
+invoice_reminder_setting_get = { pointer = "/InvoiceReminders", key = "invoice_reminders" }
+item_list = { pointer = "/Items", key = "items" }
+item_create = { pointer = "/Items", key = "items" }
+item_upsert = { pointer = "/Items", key = "items" }
+item_get = { pointer = "/Items", key = "items" }
+item_update = { pointer = "/Items", key = "items" }
+journal_list = { pointer = "/Journals", key = "journals" }
+journal_get = { pointer = "/Journals", key = "journals" }
+journal_by_number_get = { pointer = "/Journals", key = "journals" }
+linked_transaction_list = { pointer = "/LinkedTransactions", key = "linked_transactions" }
+linked_transaction_create = { pointer = "/LinkedTransactions", key = "linked_transactions" }
+linked_transaction_get = { pointer = "/LinkedTransactions", key = "linked_transactions" }
+linked_transaction_update = { pointer = "/LinkedTransactions", key = "linked_transactions" }
+manual_journal_list = { pointer = "/ManualJournals", key = "manual_journals" }
+manual_journal_create = { pointer = "/ManualJournals", key = "manual_journals" }
+manual_journal_upsert = { pointer = "/ManualJournals", key = "manual_journals" }
+manual_journal_get = { pointer = "/ManualJournals", key = "manual_journals" }
+manual_journal_update = { pointer = "/ManualJournals", key = "manual_journals" }
+manual_journal_attachment_list = { pointer = "/Attachments", key = "attachments" }
+manual_journal_attachment_replace = { pointer = "/Attachments", key = "attachments" }
+manual_journal_attachment_create = { pointer = "/Attachments", key = "attachments" }
+organisation_list = { pointer = "/Organisations", key = "organisations" }
+organisation_action_list = { pointer = "/Actions", key = "actions" }
+organisation_cis_setting_get = { pointer = "/CISSettings", key = "cissettings" }
+overpayment_list = { pointer = "/Overpayments", key = "overpayments" }
+overpayment_get = { pointer = "/Overpayments", key = "overpayments" }
+overpayment_allocation_create = { pointer = "/Allocations", key = "allocations" }
+payment_list = { pointer = "/Payments", key = "payments" }
+payment_create = { pointer = "/Payments", key = "payments" }
+payment_single_create = { pointer = "/Payments", key = "payments" }
+payment_get = { pointer = "/Payments", key = "payments" }
+payment_delete = { pointer = "/Payments", key = "payments" }
+payment_service_list = { pointer = "/PaymentServices", key = "payment_services" }
+payment_service_create = { pointer = "/PaymentServices", key = "payment_services" }
+prepayment_list = { pointer = "/Prepayments", key = "prepayments" }
+prepayment_get = { pointer = "/Prepayments", key = "prepayments" }
+prepayment_allocation_create = { pointer = "/Allocations", key = "allocations" }
+purchase_order_list = { pointer = "/PurchaseOrders", key = "purchase_orders" }
+purchase_order_create = { pointer = "/PurchaseOrders", key = "purchase_orders" }
+purchase_order_upsert = { pointer = "/PurchaseOrders", key = "purchase_orders" }
+purchase_order_get = { pointer = "/PurchaseOrders", key = "purchase_orders" }
+purchase_order_update = { pointer = "/PurchaseOrders", key = "purchase_orders" }
+purchase_order_by_number_get = { pointer = "/PurchaseOrders", key = "purchase_orders" }
+purchase_order_attachment_list = { pointer = "/Attachments", key = "attachments" }
+purchase_order_attachment_replace = { pointer = "/Attachments", key = "attachments" }
+purchase_order_attachment_create = { pointer = "/Attachments", key = "attachments" }
+quote_list = { pointer = "/Quotes", key = "quotes" }
+quote_create = { pointer = "/Quotes", key = "quotes" }
+quote_upsert = { pointer = "/Quotes", key = "quotes" }
+quote_get = { pointer = "/Quotes", key = "quotes" }
+quote_update = { pointer = "/Quotes", key = "quotes" }
+quote_attachment_list = { pointer = "/Attachments", key = "attachments" }
+quote_attachment_replace = { pointer = "/Attachments", key = "attachments" }
+quote_attachment_create = { pointer = "/Attachments", key = "attachments" }
+receipt_list = { pointer = "/Receipts", key = "receipts" }
+receipt_create = { pointer = "/Receipts", key = "receipts" }
+receipt_get = { pointer = "/Receipts", key = "receipts" }
+receipt_update = { pointer = "/Receipts", key = "receipts" }
+receipt_attachment_list = { pointer = "/Attachments", key = "attachments" }
+receipt_attachment_replace = { pointer = "/Attachments", key = "attachments" }
+receipt_attachment_create = { pointer = "/Attachments", key = "attachments" }
+repeating_invoice_list = { pointer = "/RepeatingInvoices", key = "repeating_invoices" }
+repeating_invoice_create = { pointer = "/RepeatingInvoices", key = "repeating_invoices" }
+repeating_invoice_upsert = { pointer = "/RepeatingInvoices", key = "repeating_invoices" }
+repeating_invoice_get = { pointer = "/RepeatingInvoices", key = "repeating_invoices" }
+repeating_invoice_update = { pointer = "/RepeatingInvoices", key = "repeating_invoices" }
+repeating_invoice_attachment_list = { pointer = "/Attachments", key = "attachments" }
+repeating_invoice_attachment_replace = { pointer = "/Attachments", key = "attachments" }
+repeating_invoice_attachment_create = { pointer = "/Attachments", key = "attachments" }
+report_ten_ninety_nine_get = { pointer = "/Reports", key = "reports" }
+report_aged_payables_by_contact_get = { pointer = "/Reports", key = "reports" }
+report_aged_receivables_by_contact_get = { pointer = "/Reports", key = "reports" }
+report_balance_sheet_get = { pointer = "/Reports", key = "reports" }
+report_bank_summary_get = { pointer = "/Reports", key = "reports" }
+tax_report_get = { pointer = "/Reports", key = "reports" }
+report_budget_summary_get = { pointer = "/Reports", key = "reports" }
+report_executive_summary_get = { pointer = "/Reports", key = "reports" }
+tax_report_list = { pointer = "/Reports", key = "reports" }
+report_profit_and_loss_get = { pointer = "/Reports", key = "reports" }
+report_trial_balance_get = { pointer = "/Reports", key = "reports" }
+tax_rate_list = { pointer = "/TaxRates", key = "tax_rates" }
+tax_rate_create = { pointer = "/TaxRates", key = "tax_rates" }
+tax_rate_update = { pointer = "/TaxRates", key = "tax_rates" }
+tax_rate_get = { pointer = "/TaxRates", key = "tax_rates" }
+tracking_category_list = { pointer = "/TrackingCategories", key = "tracking_categories" }
+tracking_category_create = { pointer = "/TrackingCategories", key = "tracking_categories" }
+tracking_category_get = { pointer = "/TrackingCategories", key = "tracking_categories" }
+tracking_category_update = { pointer = "/TrackingCategories", key = "tracking_categories" }
+tracking_category_delete = { pointer = "/TrackingCategories", key = "tracking_categories" }
+tracking_category_option_create = { pointer = "/Options", key = "options" }
+tracking_category_option_update = { pointer = "/Options", key = "options" }
+tracking_category_option_delete = { pointer = "/Options", key = "options" }
+user_list = { pointer = "/Users", key = "users" }
+user_get = { pointer = "/Users", key = "users" }
+bank_transaction_history_list = { pointer = "/HistoryRecords", key = "history_records" }
+bank_transaction_history_note_create = { pointer = "/HistoryRecords", key = "history_records" }
+bank_transfer_history_list = { pointer = "/HistoryRecords", key = "history_records" }
+bank_transfer_history_note_create = { pointer = "/HistoryRecords", key = "history_records" }
+contact_history_list = { pointer = "/HistoryRecords", key = "history_records" }
+contact_history_note_create = { pointer = "/HistoryRecords", key = "history_records" }
+credit_note_history_list = { pointer = "/HistoryRecords", key = "history_records" }
+credit_note_history_note_create = { pointer = "/HistoryRecords", key = "history_records" }
+expense_claim_history_list = { pointer = "/HistoryRecords", key = "history_records" }
+expense_claim_history_note_create = { pointer = "/HistoryRecords", key = "history_records" }
+invoice_history_list = { pointer = "/HistoryRecords", key = "history_records" }
+invoice_history_note_create = { pointer = "/HistoryRecords", key = "history_records" }
+item_history_list = { pointer = "/HistoryRecords", key = "history_records" }
+item_history_note_create = { pointer = "/HistoryRecords", key = "history_records" }
+manual_journal_history_list = { pointer = "/HistoryRecords", key = "history_records" }
+manual_journal_history_note_create = { pointer = "/HistoryRecords", key = "history_records" }
+overpayment_history_list = { pointer = "/HistoryRecords", key = "history_records" }
+overpayment_history_note_create = { pointer = "/HistoryRecords", key = "history_records" }
+payment_history_list = { pointer = "/HistoryRecords", key = "history_records" }
+payment_history_note_create = { pointer = "/HistoryRecords", key = "history_records" }
+prepayment_history_list = { pointer = "/HistoryRecords", key = "history_records" }
+prepayment_history_note_create = { pointer = "/HistoryRecords", key = "history_records" }
+purchase_order_history_list = { pointer = "/HistoryRecords", key = "history_records" }
+purchase_order_history_note_create = { pointer = "/HistoryRecords", key = "history_records" }
+quote_history_list = { pointer = "/HistoryRecords", key = "history_records" }
+quote_history_note_create = { pointer = "/HistoryRecords", key = "history_records" }
+receipt_history_list = { pointer = "/HistoryRecords", key = "history_records" }
+receipt_history_note_create = { pointer = "/HistoryRecords", key = "history_records" }
+repeating_invoice_history_list = { pointer = "/HistoryRecords", key = "history_records" }
+repeating_invoice_history_note_create = { pointer = "/HistoryRecords", key = "history_records" }
+asset_list = { pointer = "/items", key = "items" }
+project_list = { pointer = "/items", key = "items" }
+project_user_list = { pointer = "/items", key = "items" }
+project_task_list = { pointer = "/items", key = "items" }
+project_time_list = { pointer = "/items", key = "items" }
+file_list = { pointer = "/Items", key = "items" }
+
+# Clé d'échange entre organisations Xero (Xero-to-Xero), rendue avec l'organisation
+[secrets]
+redact = ["APIKey"]
+
+[services]
+default = "accounting"
+
+[[services.pattern]]
+pattern = '^[A-Z]+ .*/Attachments(/.*)?$'
+service = "attachments"
+
+[[services.pattern]]
+pattern = '^[A-Z]+ /api.xro/2.0/(Organisation|Users|Setup|Currencies|TaxRates|BrandingThemes|PaymentServices|InvoiceReminders|TrackingCategories|Accounts)(/.*)?$'
+service = "organisation"
+
+[[services.pattern]]
+pattern = '^[A-Z]+ /api.xro/2.0/(Contacts|ContactGroups)(/.*)?$'
+service = "contacts"
+
+[[services.pattern]]
+pattern = '^[A-Z]+ /api.xro/2.0/(Invoices|CreditNotes|RepeatingInvoices|LinkedTransactions)(/.*)?$'
+service = "invoices"
+
+[[services.pattern]]
+pattern = '^[A-Z]+ /api.xro/2.0/(Quotes|PurchaseOrders|Items)(/.*)?$'
+service = "quotes_orders"
+
+[[services.pattern]]
+pattern = '^[A-Z]+ /api.xro/2.0/(Payments|BatchPayments|Overpayments|Prepayments)(/.*)?$'
+service = "payments"
+
+[[services.pattern]]
+pattern = '^[A-Z]+ /api.xro/2.0/(BankTransactions|BankTransfers)(/.*)?$'
+service = "banking"
+
+[[services.pattern]]
+pattern = '^[A-Z]+ /api.xro/2.0/(ExpenseClaims|Receipts)(/.*)?$'
+service = "expenses"
+
+[[services.pattern]]
+pattern = '^[A-Z]+ /api.xro/2.0/(Journals|ManualJournals|Budgets)(/.*)?$'
+service = "ledger"
+
+[[services.pattern]]
+pattern = '^[A-Z]+ /api.xro/2.0/Reports(/.*)?$'
+service = "reports"
+
+[[services.pattern]]
+pattern = '^[A-Z]+ /files.xro/.*$'
+service = "files"
+
+[[services.pattern]]
+pattern = '^[A-Z]+ /assets.xro/.*$'
+service = "assets"
+
+[[services.pattern]]
+pattern = '^[A-Z]+ /projects.xro/.*$'
+service = "projects"
+
+[[services.pattern]]
+pattern = '^[A-Z]+ /(?i:connections)(/.*)?$'
+service = "connections"
+
+[exclude]
+"POST /files.xro/1.0/Files" = "déclarée à la main (encodeur multipart_form_data) : file_upload"
+"POST /files.xro/1.0/Files/{FolderId}" = "déclarée à la main (encodeur multipart_form_data) : folder_file_upload"
+
+
+[services.labels.assets]
+fr = "Immobilisations"
+en = "Fixed assets"
+
+[services.labels.attachments]
+fr = "Pièces jointes"
+en = "Attachments"
+
+[services.labels.banking]
+fr = "Banque"
+en = "Banking"
+
+[services.labels.connections]
+fr = "Organisations reliées"
+en = "Connected organisations"
+
+[services.labels.contacts]
+fr = "Contacts"
+en = "Contacts"
+
+[services.labels.expenses]
+fr = "Notes de frais"
+en = "Expenses"
+
+[services.labels.files]
+fr = "Fichiers"
+en = "Files"
+
+[services.labels.invoices]
+fr = "Factures et avoirs"
+en = "Invoices and credit notes"
+
+[services.labels.ledger]
+fr = "Écritures et budgets"
+en = "Journals and budgets"
+
+[services.labels.organisation]
+fr = "Organisation et réglages"
+en = "Organisation and settings"
+
+[services.labels.payments]
+fr = "Paiements et acomptes"
+en = "Payments and prepayments"
+
+[services.labels.projects]
+fr = "Projets"
+en = "Projects"
+
+[services.labels.quotes_orders]
+fr = "Devis, commandes et articles"
+en = "Quotes, purchase orders and items"
+
+[services.labels.reports]
+fr = "Rapports"
+en = "Reports"
+
+# Exemple de la description terminé par une espace, rognée à l'envoi
+[cases.input]
+tracking_category_option_create = { name = "Bar" }
+
+[labels_fr]
+account_attachment_by_name_get = "Télécharger par son nom une pièce jointe d'un compte"
+account_attachment_get = "Télécharger une pièce jointe d'un compte"
+account_attachment_list = "Lister les pièces jointes d'un compte"
+account_create = "Créer un compte du plan comptable"
+account_delete = "Supprimer un compte du plan comptable"
+account_get = "Lire un compte du plan comptable"
+account_list = "Lister les comptes du plan comptable"
+account_update = "Modifier un compte du plan comptable"
+asset_create = "Créer une immobilisation"
+asset_get = "Lire une immobilisation"
+asset_list = "Lister les immobilisations"
+asset_setting_get = "Lire les réglages des immobilisations"
+asset_type_create = "Créer un type d'immobilisation"
+asset_type_list = "Lister les types d'immobilisation"
+bank_transaction_attachment_by_name_get = "Télécharger par son nom une pièce jointe d'une opération bancaire"
+bank_transaction_attachment_get = "Télécharger une pièce jointe d'une opération bancaire"
+bank_transaction_attachment_list = "Lister les pièces jointes d'une opération bancaire"
+bank_transaction_create = "Créer des opérations bancaires"
+bank_transaction_get = "Lire une opération bancaire"
+bank_transaction_history_list = "Lire l'historique d'une opération bancaire"
+bank_transaction_history_note_create = "Ajouter une note à l'historique d'une opération bancaire"
+bank_transaction_list = "Lister les opérations bancaires"
+bank_transaction_update = "Modifier une opération bancaire"
+bank_transaction_upsert = "Créer ou modifier des opérations bancaires"
+bank_transfer_attachment_by_name_get = "Télécharger par son nom une pièce jointe d'un virement interne"
+bank_transfer_attachment_get = "Télécharger une pièce jointe d'un virement interne"
+bank_transfer_attachment_list = "Lister les pièces jointes d'un virement interne"
+bank_transfer_batch_delete = "Supprimer des virements bancaires internes"
+bank_transfer_create = "Créer un virement bancaire interne"
+bank_transfer_delete = "Supprimer un virement bancaire interne"
+bank_transfer_get = "Lire un virement bancaire interne"
+bank_transfer_history_list = "Lire l'historique d'un virement interne"
+bank_transfer_history_note_create = "Ajouter une note à l'historique d'un virement interne"
+bank_transfer_list = "Lister les virements bancaires internes"
+batch_payment_batch_delete = "Supprimer un paiement groupé désigné dans la demande"
+batch_payment_create = "Créer des paiements groupés"
+batch_payment_delete = "Supprimer un paiement groupé"
+batch_payment_get = "Lire un paiement groupé"
+batch_payment_history_list = "Lire l'historique d'un paiement groupé"
+batch_payment_history_note_create = "Ajouter une note à l'historique d'un paiement groupé"
+batch_payment_list = "Lister les paiements groupés"
+branding_theme_get = "Lire un thème de document"
+branding_theme_list = "Lister les thèmes de document"
+branding_theme_payment_service_add = "Ajouter un service de paiement à un thème de document"
+branding_theme_payment_service_list = "Lister les services de paiement d'un thème"
+budget_get = "Lire un budget"
+budget_list = "Lister les budgets"
+connection_delete = "Délier une organisation de l'autorisation"
+connection_list = "Lister les organisations reliées à l'autorisation"
+contact_attachment_by_name_get = "Télécharger par son nom une pièce jointe d'un contact"
+contact_attachment_get = "Télécharger une pièce jointe d'un contact"
+contact_attachment_list = "Lister les pièces jointes d'un contact"
+contact_by_number_get = "Lire un contact par son numéro"
+contact_cis_setting_get = "Lire les réglages CIS d'un contact (Royaume-Uni)"
+contact_create = "Créer des contacts"
+contact_get = "Lire un contact"
+contact_group_contact_add = "Ajouter des contacts à un groupe"
+contact_group_contact_delete = "Retirer un contact d'un groupe"
+contact_group_contact_delete_all = "Retirer tous les contacts d'un groupe"
+contact_group_create = "Créer un groupe de contacts"
+contact_group_get = "Lire un groupe de contacts"
+contact_group_list = "Lister les groupes de contacts"
+contact_group_update = "Modifier un groupe de contacts"
+contact_history_list = "Lire l'historique d'un contact"
+contact_history_note_create = "Ajouter une note à l'historique d'un contact"
+contact_list = "Lister les contacts"
+contact_update = "Modifier un contact"
+contact_upsert = "Créer ou modifier des contacts"
+credit_note_allocation_create = "Affecter un avoir à des factures"
+credit_note_allocation_delete = "Retirer l'affectation d'un avoir"
+credit_note_attachment_by_name_get = "Télécharger par son nom une pièce jointe d'un avoir"
+credit_note_attachment_get = "Télécharger une pièce jointe d'un avoir"
+credit_note_attachment_list = "Lister les pièces jointes d'un avoir"
+credit_note_create = "Créer des avoirs"
+credit_note_get = "Lire un avoir"
+credit_note_history_list = "Lire l'historique d'un avoir"
+credit_note_history_note_create = "Ajouter une note à l'historique d'un avoir"
+credit_note_list = "Lister les avoirs"
+credit_note_pdf_get = "Télécharger un avoir en PDF"
+credit_note_update = "Modifier un avoir"
+credit_note_upsert = "Créer ou modifier des avoirs"
+currency_create = "Ajouter une devise à l'organisation"
+currency_list = "Lister les devises de l'organisation"
+expense_claim_create = "Créer une note de frais"
+expense_claim_get = "Lire une note de frais"
+expense_claim_history_list = "Lire l'historique d'une note de frais"
+expense_claim_history_note_create = "Ajouter une note à l'historique d'une note de frais"
+expense_claim_list = "Lister les notes de frais"
+expense_claim_update = "Modifier une note de frais"
+file_association_create = "Lier un fichier à un document comptable"
+file_association_delete = "Supprimer le lien d'un fichier avec un document comptable"
+file_association_list = "Lister les liens d'un fichier"
+file_content_get = "Télécharger le contenu d'un fichier"
+file_delete = "Supprimer un fichier"
+file_get = "Lire un fichier"
+file_list = "Lister les fichiers"
+file_update = "Modifier un fichier"
+folder_create = "Créer un dossier de fichiers"
+folder_delete = "Supprimer un dossier de fichiers"
+folder_get = "Lire un dossier de fichiers"
+folder_list = "Lister les dossiers de fichiers"
+folder_update = "Modifier un dossier de fichiers"
+inbox_get = "Lire la boîte de réception des fichiers"
+invoice_attachment_by_name_get = "Télécharger par son nom une pièce jointe d'une facture"
+invoice_attachment_get = "Télécharger une pièce jointe d'une facture"
+invoice_attachment_list = "Lister les pièces jointes d'une facture"
+invoice_create = "Créer des factures de vente ou d'achat"
+invoice_email_send = "Envoyer une facture par courriel au client"
+invoice_get = "Lire une facture"
+invoice_history_list = "Lire l'historique d'une facture"
+invoice_history_note_create = "Ajouter une note à l'historique d'une facture"
+invoice_list = "Lister les factures"
+invoice_online_get = "Lire l'adresse de la facture en ligne"
+invoice_pdf_get = "Télécharger une facture en PDF"
+invoice_reminder_setting_get = "Lire les réglages des relances de factures"
+invoice_update = "Modifier une facture"
+invoice_upsert = "Créer ou modifier des factures de vente ou d'achat"
+item_create = "Créer des articles"
+item_delete = "Supprimer un article"
+item_get = "Lire un article"
+item_history_list = "Lire l'historique d'un article"
+item_history_note_create = "Ajouter une note à l'historique d'un article"
+item_list = "Lister les articles"
+item_update = "Modifier un article"
+item_upsert = "Créer ou modifier des articles"
+journal_by_number_get = "Lire une écriture du journal par son numéro"
+journal_get = "Lire une écriture du journal"
+journal_list = "Lister les écritures du journal (cent au plus après un numéro)"
+linked_transaction_create = "Créer une dépense refacturable"
+linked_transaction_delete = "Supprimer une dépense refacturable"
+linked_transaction_get = "Lire une dépense refacturable"
+linked_transaction_list = "Lister les dépenses refacturables"
+linked_transaction_update = "Modifier une dépense refacturable"
+manual_journal_attachment_by_name_get = "Télécharger par son nom une pièce jointe d'une écriture manuelle"
+manual_journal_attachment_get = "Télécharger une pièce jointe d'une écriture manuelle"
+manual_journal_attachment_list = "Lister les pièces jointes d'une écriture manuelle"
+manual_journal_create = "Créer des écritures manuelles"
+manual_journal_get = "Lire une écriture manuelle"
+manual_journal_history_list = "Lire l'historique d'une écriture manuelle"
+manual_journal_history_note_create = "Ajouter une note à l'historique d'une écriture manuelle"
+manual_journal_list = "Lister les écritures manuelles"
+manual_journal_update = "Modifier une écriture manuelle"
+manual_journal_upsert = "Créer ou modifier des écritures manuelles"
+object_association_count_list = "Compter les fichiers liés à des documents comptables"
+object_association_list = "Lister les fichiers liés à un document comptable"
+organisation_action_list = "Lister les actions permises dans l'organisation"
+organisation_cis_setting_get = "Lire les réglages CIS de l'organisation (Royaume-Uni)"
+organisation_list = "Lire l'organisation"
+organisation_setup = "Enregistrer la reprise comptable (plan de comptes, soldes et date)"
+overpayment_allocation_create = "Affecter un trop-perçu à des factures"
+overpayment_allocation_delete = "Retirer l'affectation d'un trop-perçu"
+overpayment_get = "Lire un trop-perçu"
+overpayment_history_list = "Lire l'historique d'un trop-perçu"
+overpayment_history_note_create = "Ajouter une note à l'historique d'un trop-perçu"
+overpayment_list = "Lister les trop-perçus"
+payment_create = "Enregistrer des paiements de factures ou d'avoirs"
+payment_delete = "Supprimer un paiement"
+payment_get = "Lire un paiement"
+payment_history_list = "Lire l'historique d'un paiement"
+payment_history_note_create = "Ajouter une note à l'historique d'un paiement"
+payment_list = "Lister les paiements"
+payment_service_create = "Créer un service de paiement"
+payment_service_list = "Lister les services de paiement"
+payment_single_create = "Enregistrer un seul paiement de facture ou d'avoir"
+prepayment_allocation_create = "Affecter un acompte à des factures"
+prepayment_allocation_delete = "Retirer l'affectation d'un acompte"
+prepayment_get = "Lire un acompte"
+prepayment_history_list = "Lire l'historique d'un acompte"
+prepayment_history_note_create = "Ajouter une note à l'historique d'un acompte"
+prepayment_list = "Lister les acomptes"
+project_create = "Créer un projet"
+project_get = "Lire un projet"
+project_list = "Lister les projets"
+project_state_update = "Changer l'état d'un projet"
+project_task_create = "Créer une tâche d'un projet"
+project_task_delete = "Supprimer une tâche d'un projet"
+project_task_get = "Lire une tâche d'un projet"
+project_task_list = "Lister les tâches d'un projet"
+project_task_update = "Modifier une tâche d'un projet"
+project_time_create = "Créer un temps passé sur un projet"
+project_time_delete = "Supprimer un temps passé sur un projet"
+project_time_get = "Lire un temps passé sur un projet"
+project_time_list = "Lister les temps passés sur un projet"
+project_time_update = "Modifier un temps passé sur un projet"
+project_update = "Modifier un projet"
+project_user_list = "Lister les utilisateurs des projets"
+purchase_order_attachment_by_name_get = "Télécharger par son nom une pièce jointe d'un bon de commande"
+purchase_order_attachment_get = "Télécharger une pièce jointe d'un bon de commande"
+purchase_order_attachment_list = "Lister les pièces jointes d'un bon de commande"
+purchase_order_by_number_get = "Lire un bon de commande par son numéro"
+purchase_order_create = "Créer des bons de commande"
+purchase_order_get = "Lire un bon de commande"
+purchase_order_history_list = "Lire l'historique d'un bon de commande"
+purchase_order_history_note_create = "Ajouter une note à l'historique d'un bon de commande"
+purchase_order_list = "Lister les bons de commande"
+purchase_order_pdf_get = "Télécharger un bon de commande en PDF"
+purchase_order_update = "Modifier un bon de commande"
+purchase_order_upsert = "Créer ou modifier des bons de commande"
+quote_attachment_by_name_get = "Télécharger par son nom une pièce jointe d'un devis"
+quote_attachment_get = "Télécharger une pièce jointe d'un devis"
+quote_attachment_list = "Lister les pièces jointes d'un devis"
+quote_create = "Créer des devis"
+quote_get = "Lire un devis"
+quote_history_list = "Lire l'historique d'un devis"
+quote_history_note_create = "Ajouter une note à l'historique d'un devis"
+quote_list = "Lister les devis"
+quote_pdf_get = "Télécharger un devis en PDF"
+quote_update = "Modifier un devis"
+quote_upsert = "Créer ou modifier des devis"
+receipt_attachment_by_name_get = "Télécharger par son nom une pièce jointe d'un justificatif de dépense"
+receipt_attachment_get = "Télécharger une pièce jointe d'un justificatif de dépense"
+receipt_attachment_list = "Lister les pièces jointes d'un justificatif de dépense"
+receipt_create = "Créer un justificatif de dépense"
+receipt_get = "Lire un justificatif de dépense"
+receipt_history_list = "Lire l'historique d'un justificatif de dépense"
+receipt_history_note_create = "Ajouter une note à l'historique d'un justificatif de dépense"
+receipt_list = "Lister les justificatifs de dépense"
+receipt_update = "Modifier un justificatif de dépense"
+repeating_invoice_attachment_by_name_get = "Télécharger par son nom une pièce jointe d'une facture récurrente"
+repeating_invoice_attachment_get = "Télécharger une pièce jointe d'une facture récurrente"
+repeating_invoice_attachment_list = "Lister les pièces jointes d'une facture récurrente"
+repeating_invoice_create = "Créer des modèles de facture récurrente"
+repeating_invoice_get = "Lire une facture récurrente"
+repeating_invoice_history_list = "Lire l'historique d'une facture récurrente"
+repeating_invoice_history_note_create = "Ajouter une note à l'historique d'une facture récurrente"
+repeating_invoice_list = "Lister les factures récurrentes"
+repeating_invoice_update = "Supprimer un modèle de facture récurrente"
+repeating_invoice_upsert = "Créer ou supprimer des modèles de facture récurrente"
+report_aged_payables_by_contact_get = "Lire la balance âgée d'un fournisseur"
+report_aged_receivables_by_contact_get = "Lire la balance âgée d'un client"
+report_balance_sheet_get = "Lire le bilan"
+report_bank_summary_get = "Lire la synthèse des comptes bancaires"
+report_budget_summary_get = "Lire la synthèse du budget"
+report_executive_summary_get = "Lire la synthèse de direction"
+report_profit_and_loss_get = "Lire le compte de résultat"
+report_ten_ninety_nine_get = "Lire le rapport 1099 (États-Unis)"
+report_trial_balance_get = "Lire la balance générale"
+tax_rate_create = "Créer des taux de taxe"
+tax_rate_get = "Lire un taux de taxe"
+tax_rate_list = "Lister les taux de taxe"
+tax_rate_update = "Modifier des taux de taxe"
+tax_report_get = "Lire un rapport de taxe publié"
+tax_report_list = "Lister les rapports de taxe publiés"
+tracking_category_create = "Créer un axe analytique"
+tracking_category_delete = "Supprimer un axe analytique"
+tracking_category_get = "Lire un axe analytique"
+tracking_category_list = "Lister les axes analytiques"
+tracking_category_option_create = "Créer une valeur d'un axe analytique"
+tracking_category_option_delete = "Supprimer une valeur d'un axe analytique"
+tracking_category_option_update = "Modifier une valeur d'un axe analytique"
+tracking_category_update = "Modifier un axe analytique"
+user_get = "Lire un utilisateur"
+user_list = "Lister les utilisateurs de l'organisation"
+
+# --- Noms stables : table tenue par generate.py (dernière table du fichier) ---
+[names]
+"DELETE /api.xro/2.0/Accounts/{AccountID}" = "account_delete"
+"DELETE /api.xro/2.0/ContactGroups/{ContactGroupID}/Contacts" = "contact_group_contact_delete_all"
+"DELETE /api.xro/2.0/ContactGroups/{ContactGroupID}/Contacts/{ContactID}" = "contact_group_contact_delete"
+"DELETE /api.xro/2.0/CreditNotes/{CreditNoteID}/Allocations/{AllocationID}" = "credit_note_allocation_delete"
+"DELETE /api.xro/2.0/Items/{ItemID}" = "item_delete"
+"DELETE /api.xro/2.0/LinkedTransactions/{LinkedTransactionID}" = "linked_transaction_delete"
+"DELETE /api.xro/2.0/Overpayments/{OverpaymentID}/Allocations/{AllocationID}" = "overpayment_allocation_delete"
+"DELETE /api.xro/2.0/Prepayments/{PrepaymentID}/Allocations/{AllocationID}" = "prepayment_allocation_delete"
+"DELETE /api.xro/2.0/TrackingCategories/{TrackingCategoryID}" = "tracking_category_delete"
+"DELETE /api.xro/2.0/TrackingCategories/{TrackingCategoryID}/Options/{TrackingOptionID}" = "tracking_category_option_delete"
+"DELETE /connections/{id}" = "connection_delete"
+"DELETE /files.xro/1.0/Files/{FileId}" = "file_delete"
+"DELETE /files.xro/1.0/Files/{FileId}/Associations/{ObjectId}" = "file_association_delete"
+"DELETE /files.xro/1.0/Folders/{FolderId}" = "folder_delete"
+"DELETE /projects.xro/2.0/Projects/{projectId}/Tasks/{taskId}" = "project_task_delete"
+"DELETE /projects.xro/2.0/Projects/{projectId}/Time/{timeEntryId}" = "project_time_delete"
+"GET /api.xro/2.0/Accounts" = "account_list"
+"GET /api.xro/2.0/Accounts/{AccountID}" = "account_get"
+"GET /api.xro/2.0/Accounts/{AccountID}/Attachments" = "account_attachment_list"
+"GET /api.xro/2.0/Accounts/{AccountID}/Attachments/{AttachmentID}" = "account_attachment_get"
+"GET /api.xro/2.0/Accounts/{AccountID}/Attachments/{FileName}" = "account_attachment_by_name_get"
+"GET /api.xro/2.0/BankTransactions" = "bank_transaction_list"
+"GET /api.xro/2.0/BankTransactions/{BankTransactionID}" = "bank_transaction_get"
+"GET /api.xro/2.0/BankTransactions/{BankTransactionID}/Attachments" = "bank_transaction_attachment_list"
+"GET /api.xro/2.0/BankTransactions/{BankTransactionID}/Attachments/{AttachmentID}" = "bank_transaction_attachment_get"
+"GET /api.xro/2.0/BankTransactions/{BankTransactionID}/Attachments/{FileName}" = "bank_transaction_attachment_by_name_get"
+"GET /api.xro/2.0/BankTransactions/{BankTransactionID}/History" = "bank_transaction_history_list"
+"GET /api.xro/2.0/BankTransfers" = "bank_transfer_list"
+"GET /api.xro/2.0/BankTransfers/{BankTransferID}" = "bank_transfer_get"
+"GET /api.xro/2.0/BankTransfers/{BankTransferID}/Attachments" = "bank_transfer_attachment_list"
+"GET /api.xro/2.0/BankTransfers/{BankTransferID}/Attachments/{AttachmentID}" = "bank_transfer_attachment_get"
+"GET /api.xro/2.0/BankTransfers/{BankTransferID}/Attachments/{FileName}" = "bank_transfer_attachment_by_name_get"
+"GET /api.xro/2.0/BankTransfers/{BankTransferID}/History" = "bank_transfer_history_list"
+"GET /api.xro/2.0/BatchPayments" = "batch_payment_list"
+"GET /api.xro/2.0/BatchPayments/{BatchPaymentID}" = "batch_payment_get"
+"GET /api.xro/2.0/BatchPayments/{BatchPaymentID}/History" = "batch_payment_history_list"
+"GET /api.xro/2.0/BrandingThemes" = "branding_theme_list"
+"GET /api.xro/2.0/BrandingThemes/{BrandingThemeID}" = "branding_theme_get"
+"GET /api.xro/2.0/BrandingThemes/{BrandingThemeID}/PaymentServices" = "branding_theme_payment_service_list"
+"GET /api.xro/2.0/Budgets" = "budget_list"
+"GET /api.xro/2.0/Budgets/{BudgetID}" = "budget_get"
+"GET /api.xro/2.0/ContactGroups" = "contact_group_list"
+"GET /api.xro/2.0/ContactGroups/{ContactGroupID}" = "contact_group_get"
+"GET /api.xro/2.0/Contacts" = "contact_list"
+"GET /api.xro/2.0/Contacts/{ContactID}" = "contact_get"
+"GET /api.xro/2.0/Contacts/{ContactID}/Attachments" = "contact_attachment_list"
+"GET /api.xro/2.0/Contacts/{ContactID}/Attachments/{AttachmentID}" = "contact_attachment_get"
+"GET /api.xro/2.0/Contacts/{ContactID}/Attachments/{FileName}" = "contact_attachment_by_name_get"
+"GET /api.xro/2.0/Contacts/{ContactID}/CISSettings" = "contact_cis_setting_get"
+"GET /api.xro/2.0/Contacts/{ContactID}/History" = "contact_history_list"
+"GET /api.xro/2.0/Contacts/{ContactNumber}" = "contact_by_number_get"
+"GET /api.xro/2.0/CreditNotes" = "credit_note_list"
+"GET /api.xro/2.0/CreditNotes/{CreditNoteID}" = "credit_note_get"
+"GET /api.xro/2.0/CreditNotes/{CreditNoteID}/Attachments" = "credit_note_attachment_list"
+"GET /api.xro/2.0/CreditNotes/{CreditNoteID}/Attachments/{AttachmentID}" = "credit_note_attachment_get"
+"GET /api.xro/2.0/CreditNotes/{CreditNoteID}/Attachments/{FileName}" = "credit_note_attachment_by_name_get"
+"GET /api.xro/2.0/CreditNotes/{CreditNoteID}/History" = "credit_note_history_list"
+"GET /api.xro/2.0/CreditNotes/{CreditNoteID}/pdf" = "credit_note_pdf_get"
+"GET /api.xro/2.0/Currencies" = "currency_list"
+"GET /api.xro/2.0/ExpenseClaims" = "expense_claim_list"
+"GET /api.xro/2.0/ExpenseClaims/{ExpenseClaimID}" = "expense_claim_get"
+"GET /api.xro/2.0/ExpenseClaims/{ExpenseClaimID}/History" = "expense_claim_history_list"
+"GET /api.xro/2.0/InvoiceReminders/Settings" = "invoice_reminder_setting_get"
+"GET /api.xro/2.0/Invoices" = "invoice_list"
+"GET /api.xro/2.0/Invoices/{InvoiceID}" = "invoice_get"
+"GET /api.xro/2.0/Invoices/{InvoiceID}/Attachments" = "invoice_attachment_list"
+"GET /api.xro/2.0/Invoices/{InvoiceID}/Attachments/{AttachmentID}" = "invoice_attachment_get"
+"GET /api.xro/2.0/Invoices/{InvoiceID}/Attachments/{FileName}" = "invoice_attachment_by_name_get"
+"GET /api.xro/2.0/Invoices/{InvoiceID}/History" = "invoice_history_list"
+"GET /api.xro/2.0/Invoices/{InvoiceID}/OnlineInvoice" = "invoice_online_get"
+"GET /api.xro/2.0/Invoices/{InvoiceID}/pdf" = "invoice_pdf_get"
+"GET /api.xro/2.0/Items" = "item_list"
+"GET /api.xro/2.0/Items/{ItemID}" = "item_get"
+"GET /api.xro/2.0/Items/{ItemID}/History" = "item_history_list"
+"GET /api.xro/2.0/Journals" = "journal_list"
+"GET /api.xro/2.0/Journals/{JournalID}" = "journal_get"
+"GET /api.xro/2.0/Journals/{JournalNumber}" = "journal_by_number_get"
+"GET /api.xro/2.0/LinkedTransactions" = "linked_transaction_list"
+"GET /api.xro/2.0/LinkedTransactions/{LinkedTransactionID}" = "linked_transaction_get"
+"GET /api.xro/2.0/ManualJournals" = "manual_journal_list"
+"GET /api.xro/2.0/ManualJournals/{ManualJournalID}" = "manual_journal_get"
+"GET /api.xro/2.0/ManualJournals/{ManualJournalID}/Attachments" = "manual_journal_attachment_list"
+"GET /api.xro/2.0/ManualJournals/{ManualJournalID}/Attachments/{AttachmentID}" = "manual_journal_attachment_get"
+"GET /api.xro/2.0/ManualJournals/{ManualJournalID}/Attachments/{FileName}" = "manual_journal_attachment_by_name_get"
+"GET /api.xro/2.0/ManualJournals/{ManualJournalID}/History" = "manual_journal_history_list"
+"GET /api.xro/2.0/Organisation" = "organisation_list"
+"GET /api.xro/2.0/Organisation/Actions" = "organisation_action_list"
+"GET /api.xro/2.0/Organisation/{OrganisationID}/CISSettings" = "organisation_cis_setting_get"
+"GET /api.xro/2.0/Overpayments" = "overpayment_list"
+"GET /api.xro/2.0/Overpayments/{OverpaymentID}" = "overpayment_get"
+"GET /api.xro/2.0/Overpayments/{OverpaymentID}/History" = "overpayment_history_list"
+"GET /api.xro/2.0/PaymentServices" = "payment_service_list"
+"GET /api.xro/2.0/Payments" = "payment_list"
+"GET /api.xro/2.0/Payments/{PaymentID}" = "payment_get"
+"GET /api.xro/2.0/Payments/{PaymentID}/History" = "payment_history_list"
+"GET /api.xro/2.0/Prepayments" = "prepayment_list"
+"GET /api.xro/2.0/Prepayments/{PrepaymentID}" = "prepayment_get"
+"GET /api.xro/2.0/Prepayments/{PrepaymentID}/History" = "prepayment_history_list"
+"GET /api.xro/2.0/PurchaseOrders" = "purchase_order_list"
+"GET /api.xro/2.0/PurchaseOrders/{PurchaseOrderID}" = "purchase_order_get"
+"GET /api.xro/2.0/PurchaseOrders/{PurchaseOrderID}/Attachments" = "purchase_order_attachment_list"
+"GET /api.xro/2.0/PurchaseOrders/{PurchaseOrderID}/Attachments/{AttachmentID}" = "purchase_order_attachment_get"
+"GET /api.xro/2.0/PurchaseOrders/{PurchaseOrderID}/Attachments/{FileName}" = "purchase_order_attachment_by_name_get"
+"GET /api.xro/2.0/PurchaseOrders/{PurchaseOrderID}/History" = "purchase_order_history_list"
+"GET /api.xro/2.0/PurchaseOrders/{PurchaseOrderID}/pdf" = "purchase_order_pdf_get"
+"GET /api.xro/2.0/PurchaseOrders/{PurchaseOrderNumber}" = "purchase_order_by_number_get"
+"GET /api.xro/2.0/Quotes" = "quote_list"
+"GET /api.xro/2.0/Quotes/{QuoteID}" = "quote_get"
+"GET /api.xro/2.0/Quotes/{QuoteID}/Attachments" = "quote_attachment_list"
+"GET /api.xro/2.0/Quotes/{QuoteID}/Attachments/{AttachmentID}" = "quote_attachment_get"
+"GET /api.xro/2.0/Quotes/{QuoteID}/Attachments/{FileName}" = "quote_attachment_by_name_get"
+"GET /api.xro/2.0/Quotes/{QuoteID}/History" = "quote_history_list"
+"GET /api.xro/2.0/Quotes/{QuoteID}/pdf" = "quote_pdf_get"
+"GET /api.xro/2.0/Receipts" = "receipt_list"
+"GET /api.xro/2.0/Receipts/{ReceiptID}" = "receipt_get"
+"GET /api.xro/2.0/Receipts/{ReceiptID}/Attachments" = "receipt_attachment_list"
+"GET /api.xro/2.0/Receipts/{ReceiptID}/Attachments/{AttachmentID}" = "receipt_attachment_get"
+"GET /api.xro/2.0/Receipts/{ReceiptID}/Attachments/{FileName}" = "receipt_attachment_by_name_get"
+"GET /api.xro/2.0/Receipts/{ReceiptID}/History" = "receipt_history_list"
+"GET /api.xro/2.0/RepeatingInvoices" = "repeating_invoice_list"
+"GET /api.xro/2.0/RepeatingInvoices/{RepeatingInvoiceID}" = "repeating_invoice_get"
+"GET /api.xro/2.0/RepeatingInvoices/{RepeatingInvoiceID}/Attachments" = "repeating_invoice_attachment_list"
+"GET /api.xro/2.0/RepeatingInvoices/{RepeatingInvoiceID}/Attachments/{AttachmentID}" = "repeating_invoice_attachment_get"
+"GET /api.xro/2.0/RepeatingInvoices/{RepeatingInvoiceID}/Attachments/{FileName}" = "repeating_invoice_attachment_by_name_get"
+"GET /api.xro/2.0/RepeatingInvoices/{RepeatingInvoiceID}/History" = "repeating_invoice_history_list"
+"GET /api.xro/2.0/Reports" = "tax_report_list"
+"GET /api.xro/2.0/Reports/AgedPayablesByContact" = "report_aged_payables_by_contact_get"
+"GET /api.xro/2.0/Reports/AgedReceivablesByContact" = "report_aged_receivables_by_contact_get"
+"GET /api.xro/2.0/Reports/BalanceSheet" = "report_balance_sheet_get"
+"GET /api.xro/2.0/Reports/BankSummary" = "report_bank_summary_get"
+"GET /api.xro/2.0/Reports/BudgetSummary" = "report_budget_summary_get"
+"GET /api.xro/2.0/Reports/ExecutiveSummary" = "report_executive_summary_get"
+"GET /api.xro/2.0/Reports/ProfitAndLoss" = "report_profit_and_loss_get"
+"GET /api.xro/2.0/Reports/TenNinetyNine" = "report_ten_ninety_nine_get"
+"GET /api.xro/2.0/Reports/TrialBalance" = "report_trial_balance_get"
+"GET /api.xro/2.0/Reports/{ReportID}" = "tax_report_get"
+"GET /api.xro/2.0/TaxRates" = "tax_rate_list"
+"GET /api.xro/2.0/TaxRates/{TaxType}" = "tax_rate_get"
+"GET /api.xro/2.0/TrackingCategories" = "tracking_category_list"
+"GET /api.xro/2.0/TrackingCategories/{TrackingCategoryID}" = "tracking_category_get"
+"GET /api.xro/2.0/Users" = "user_list"
+"GET /api.xro/2.0/Users/{UserID}" = "user_get"
+"GET /assets.xro/1.0/AssetTypes" = "asset_type_list"
+"GET /assets.xro/1.0/Assets" = "asset_list"
+"GET /assets.xro/1.0/Assets/{id}" = "asset_get"
+"GET /assets.xro/1.0/Settings" = "asset_setting_get"
+"GET /connections" = "connection_list"
+"GET /files.xro/1.0/Associations/Count" = "object_association_count_list"
+"GET /files.xro/1.0/Associations/{ObjectId}" = "object_association_list"
+"GET /files.xro/1.0/Files" = "file_list"
+"GET /files.xro/1.0/Files/{FileId}" = "file_get"
+"GET /files.xro/1.0/Files/{FileId}/Associations" = "file_association_list"
+"GET /files.xro/1.0/Files/{FileId}/Content" = "file_content_get"
+"GET /files.xro/1.0/Folders" = "folder_list"
+"GET /files.xro/1.0/Folders/{FolderId}" = "folder_get"
+"GET /files.xro/1.0/Inbox" = "inbox_get"
+"GET /projects.xro/2.0/Projects" = "project_list"
+"GET /projects.xro/2.0/Projects/{projectId}" = "project_get"
+"GET /projects.xro/2.0/Projects/{projectId}/Tasks" = "project_task_list"
+"GET /projects.xro/2.0/Projects/{projectId}/Tasks/{taskId}" = "project_task_get"
+"GET /projects.xro/2.0/Projects/{projectId}/Time" = "project_time_list"
+"GET /projects.xro/2.0/Projects/{projectId}/Time/{timeEntryId}" = "project_time_get"
+"GET /projects.xro/2.0/ProjectsUsers" = "project_user_list"
+"PATCH /projects.xro/2.0/Projects/{projectId}" = "project_state_update"
+"POST /api.xro/2.0/Accounts/{AccountID}" = "account_update"
+"POST /api.xro/2.0/BankTransactions" = "bank_transaction_upsert"
+"POST /api.xro/2.0/BankTransactions/{BankTransactionID}" = "bank_transaction_update"
+"POST /api.xro/2.0/BankTransfers" = "bank_transfer_batch_delete"
+"POST /api.xro/2.0/BankTransfers/{BankTransferID}" = "bank_transfer_delete"
+"POST /api.xro/2.0/BatchPayments" = "batch_payment_batch_delete"
+"POST /api.xro/2.0/BatchPayments/{BatchPaymentID}" = "batch_payment_delete"
+"POST /api.xro/2.0/BrandingThemes/{BrandingThemeID}/PaymentServices" = "branding_theme_payment_service_add"
+"POST /api.xro/2.0/ContactGroups/{ContactGroupID}" = "contact_group_update"
+"POST /api.xro/2.0/Contacts" = "contact_upsert"
+"POST /api.xro/2.0/Contacts/{ContactID}" = "contact_update"
+"POST /api.xro/2.0/CreditNotes" = "credit_note_upsert"
+"POST /api.xro/2.0/CreditNotes/{CreditNoteID}" = "credit_note_update"
+"POST /api.xro/2.0/ExpenseClaims/{ExpenseClaimID}" = "expense_claim_update"
+"POST /api.xro/2.0/Invoices" = "invoice_upsert"
+"POST /api.xro/2.0/Invoices/{InvoiceID}" = "invoice_update"
+"POST /api.xro/2.0/Invoices/{InvoiceID}/Email" = "invoice_email_send"
+"POST /api.xro/2.0/Items" = "item_upsert"
+"POST /api.xro/2.0/Items/{ItemID}" = "item_update"
+"POST /api.xro/2.0/LinkedTransactions/{LinkedTransactionID}" = "linked_transaction_update"
+"POST /api.xro/2.0/ManualJournals" = "manual_journal_upsert"
+"POST /api.xro/2.0/ManualJournals/{ManualJournalID}" = "manual_journal_update"
+"POST /api.xro/2.0/Payments" = "payment_single_create"
+"POST /api.xro/2.0/Payments/{PaymentID}" = "payment_delete"
+"POST /api.xro/2.0/PurchaseOrders" = "purchase_order_upsert"
+"POST /api.xro/2.0/PurchaseOrders/{PurchaseOrderID}" = "purchase_order_update"
+"POST /api.xro/2.0/Quotes" = "quote_upsert"
+"POST /api.xro/2.0/Quotes/{QuoteID}" = "quote_update"
+"POST /api.xro/2.0/Receipts/{ReceiptID}" = "receipt_update"
+"POST /api.xro/2.0/RepeatingInvoices" = "repeating_invoice_upsert"
+"POST /api.xro/2.0/RepeatingInvoices/{RepeatingInvoiceID}" = "repeating_invoice_update"
+"POST /api.xro/2.0/Setup" = "organisation_setup"
+"POST /api.xro/2.0/TaxRates" = "tax_rate_update"
+"POST /api.xro/2.0/TrackingCategories/{TrackingCategoryID}" = "tracking_category_update"
+"POST /api.xro/2.0/TrackingCategories/{TrackingCategoryID}/Options/{TrackingOptionID}" = "tracking_category_option_update"
+"POST /assets.xro/1.0/AssetTypes" = "asset_type_create"
+"POST /assets.xro/1.0/Assets" = "asset_create"
+"POST /files.xro/1.0/Files/{FileId}/Associations" = "file_association_create"
+"POST /files.xro/1.0/Folders" = "folder_create"
+"POST /projects.xro/2.0/Projects" = "project_create"
+"POST /projects.xro/2.0/Projects/{projectId}/Tasks" = "project_task_create"
+"POST /projects.xro/2.0/Projects/{projectId}/Time" = "project_time_create"
+"PUT /api.xro/2.0/Accounts" = "account_create"
+"PUT /api.xro/2.0/BankTransactions" = "bank_transaction_create"
+"PUT /api.xro/2.0/BankTransactions/{BankTransactionID}/History" = "bank_transaction_history_note_create"
+"PUT /api.xro/2.0/BankTransfers" = "bank_transfer_create"
+"PUT /api.xro/2.0/BankTransfers/{BankTransferID}/History" = "bank_transfer_history_note_create"
+"PUT /api.xro/2.0/BatchPayments" = "batch_payment_create"
+"PUT /api.xro/2.0/BatchPayments/{BatchPaymentID}/History" = "batch_payment_history_note_create"
+"PUT /api.xro/2.0/ContactGroups" = "contact_group_create"
+"PUT /api.xro/2.0/ContactGroups/{ContactGroupID}/Contacts" = "contact_group_contact_add"
+"PUT /api.xro/2.0/Contacts" = "contact_create"
+"PUT /api.xro/2.0/Contacts/{ContactID}/History" = "contact_history_note_create"
+"PUT /api.xro/2.0/CreditNotes" = "credit_note_create"
+"PUT /api.xro/2.0/CreditNotes/{CreditNoteID}/Allocations" = "credit_note_allocation_create"
+"PUT /api.xro/2.0/CreditNotes/{CreditNoteID}/History" = "credit_note_history_note_create"
+"PUT /api.xro/2.0/Currencies" = "currency_create"
+"PUT /api.xro/2.0/ExpenseClaims" = "expense_claim_create"
+"PUT /api.xro/2.0/ExpenseClaims/{ExpenseClaimID}/History" = "expense_claim_history_note_create"
+"PUT /api.xro/2.0/Invoices" = "invoice_create"
+"PUT /api.xro/2.0/Invoices/{InvoiceID}/History" = "invoice_history_note_create"
+"PUT /api.xro/2.0/Items" = "item_create"
+"PUT /api.xro/2.0/Items/{ItemID}/History" = "item_history_note_create"
+"PUT /api.xro/2.0/LinkedTransactions" = "linked_transaction_create"
+"PUT /api.xro/2.0/ManualJournals" = "manual_journal_create"
+"PUT /api.xro/2.0/ManualJournals/{ManualJournalID}/History" = "manual_journal_history_note_create"
+"PUT /api.xro/2.0/Overpayments/{OverpaymentID}/Allocations" = "overpayment_allocation_create"
+"PUT /api.xro/2.0/Overpayments/{OverpaymentID}/History" = "overpayment_history_note_create"
+"PUT /api.xro/2.0/PaymentServices" = "payment_service_create"
+"PUT /api.xro/2.0/Payments" = "payment_create"
+"PUT /api.xro/2.0/Payments/{PaymentID}/History" = "payment_history_note_create"
+"PUT /api.xro/2.0/Prepayments/{PrepaymentID}/Allocations" = "prepayment_allocation_create"
+"PUT /api.xro/2.0/Prepayments/{PrepaymentID}/History" = "prepayment_history_note_create"
+"PUT /api.xro/2.0/PurchaseOrders" = "purchase_order_create"
+"PUT /api.xro/2.0/PurchaseOrders/{PurchaseOrderID}/History" = "purchase_order_history_note_create"
+"PUT /api.xro/2.0/Quotes" = "quote_create"
+"PUT /api.xro/2.0/Quotes/{QuoteID}/History" = "quote_history_note_create"
+"PUT /api.xro/2.0/Receipts" = "receipt_create"
+"PUT /api.xro/2.0/Receipts/{ReceiptID}/History" = "receipt_history_note_create"
+"PUT /api.xro/2.0/RepeatingInvoices" = "repeating_invoice_create"
+"PUT /api.xro/2.0/RepeatingInvoices/{RepeatingInvoiceID}/History" = "repeating_invoice_history_note_create"
+"PUT /api.xro/2.0/TaxRates" = "tax_rate_create"
+"PUT /api.xro/2.0/TrackingCategories" = "tracking_category_create"
+"PUT /api.xro/2.0/TrackingCategories/{TrackingCategoryID}/Options" = "tracking_category_option_create"
+"PUT /files.xro/1.0/Files/{FileId}" = "file_update"
+"PUT /files.xro/1.0/Folders/{FolderId}" = "folder_update"
+"PUT /projects.xro/2.0/Projects/{projectId}" = "project_update"
+"PUT /projects.xro/2.0/Projects/{projectId}/Tasks/{taskId}" = "project_task_update"
+"PUT /projects.xro/2.0/Projects/{projectId}/Time/{timeEntryId}" = "project_time_update"

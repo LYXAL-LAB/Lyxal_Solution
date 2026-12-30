@@ -1,0 +1,146 @@
+{
+  "connection": "oauth",
+  "scopes": [
+    "accounting.invoices"
+  ],
+  "input": {
+    "xero_tenant_id": "YOUR_XERO_TENANT_ID",
+    "summarize_errors": true,
+    "quotes": [
+      {
+        "Contact": {
+          "ContactID": "00000000-0000-0000-0000-000000000000"
+        },
+        "LineItems": [
+          {
+            "Description": "Foobar",
+            "Quantity": 1,
+            "UnitAmount": 20,
+            "AccountCode": "12775"
+          }
+        ],
+        "Date": "2020-02-01"
+      }
+    ]
+  },
+  "request": {
+    "method": "PUT",
+    "path": "/api.xro/2.0/Quotes",
+    "query": {
+      "summarizeErrors": "true"
+    },
+    "body_json": {
+      "Quotes": [
+        {
+          "Contact": {
+            "ContactID": "00000000-0000-0000-0000-000000000000"
+          },
+          "LineItems": [
+            {
+              "Description": "Foobar",
+              "Quantity": 1,
+              "UnitAmount": 20,
+              "AccountCode": "12775"
+            }
+          ],
+          "Date": "2020-02-01"
+        }
+      ]
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "xero-tenant-id": "YOUR_XERO_TENANT_ID",
+      "content-type": "application/json"
+    },
+    "headers_present": [
+      "idempotency-key"
+    ]
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "SummarizeErrors": false,
+      "Id": "29571f5a-bf73-4bb6-9de5-86be44e6bf2e",
+      "Status": "OK",
+      "ProviderName": "provider-name",
+      "DateTimeUTC": "/Date(1580607782916)/",
+      "Quotes": [
+        {
+          "QuoteID": "60031d53-6488-4321-9cbd-c1db6dbf9ba4",
+          "QuoteNumber": "QU-0008",
+          "Terms": "",
+          "Contact": {
+            "ContactID": "6a65f055-b0e0-471a-a933-d1ffdd89393f",
+            "Name": "John Smith-82160",
+            "EmailAddress": ""
+          },
+          "LineItems": [
+            {
+              "LineItemID": "26995857-0eea-45fb-b46c-f8ea896ec46e",
+              "AccountCode": "12775",
+              "Description": "Foobar",
+              "UnitAmount": 20.0,
+              "LineAmount": 20.0,
+              "ItemCode": "",
+              "Quantity": 1.0,
+              "TaxAmount": 0.0,
+              "Tracking": []
+            }
+          ],
+          "Date": "/Date(1580515200000)/",
+          "DateString": "2020-02-01T00:00:00",
+          "Status": "DRAFT",
+          "CurrencyRate": 1.0,
+          "CurrencyCode": "USD",
+          "SubTotal": 20.0,
+          "TotalTax": 0.0,
+          "Total": 20.0,
+          "UpdatedDateUTC": "/Date(1580607782913)/",
+          "LineAmountTypes": "EXCLUSIVE",
+          "StatusAttributeString": "OK"
+        }
+      ]
+    }
+  },
+  "output": {
+    "quotes": [
+      {
+        "QuoteID": "60031d53-6488-4321-9cbd-c1db6dbf9ba4",
+        "QuoteNumber": "QU-0008",
+        "Terms": "",
+        "Contact": {
+          "ContactID": "6a65f055-b0e0-471a-a933-d1ffdd89393f",
+          "Name": "John Smith-82160",
+          "EmailAddress": ""
+        },
+        "LineItems": [
+          {
+            "LineItemID": "26995857-0eea-45fb-b46c-f8ea896ec46e",
+            "AccountCode": "12775",
+            "Description": "Foobar",
+            "UnitAmount": 20.0,
+            "LineAmount": 20.0,
+            "ItemCode": "",
+            "Quantity": 1.0,
+            "TaxAmount": 0.0,
+            "Tracking": []
+          }
+        ],
+        "Date": "/Date(1580515200000)/",
+        "DateString": "2020-02-01T00:00:00",
+        "Status": "DRAFT",
+        "CurrencyRate": 1.0,
+        "CurrencyCode": "USD",
+        "SubTotal": 20.0,
+        "TotalTax": 0.0,
+        "Total": 20.0,
+        "UpdatedDateUTC": "/Date(1580607782913)/",
+        "LineAmountTypes": "EXCLUSIVE",
+        "StatusAttributeString": "OK"
+      }
+    ]
+  }
+}

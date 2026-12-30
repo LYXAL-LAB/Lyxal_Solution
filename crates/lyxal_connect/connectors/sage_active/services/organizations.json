@@ -1,0 +1,967 @@
+{
+  "operations": [
+    {
+      "id": "user_whoami",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire la personne connectée (qui suis-je)",
+        "en": "Read the connected user (who am I)"
+      },
+      "input": {
+        "fields": {},
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql"
+        ],
+        "body": {
+          "graphql": {
+            "query": "query LyxalUserWhoami {\n  userProfile {\n    id\n    fullName\n  }\n}",
+            "variables": {},
+            "operation_name": "LyxalUserWhoami"
+          }
+        }
+      },
+      "functions": {
+        "response": true
+      }
+    },
+    {
+      "id": "organization_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les entreprises",
+        "en": "List businesses"
+      },
+      "input": {
+        "fields": {
+          "first": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 500
+                }
+              }
+            ],
+            "default": 100
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql"
+        ],
+        "body": {
+          "graphql": {
+            "query": "query LyxalOrganizationList($first: Int, $after: String) {\n  organizations(first: $first, after: $after) {\n    edges {\n      node {\n        id\n        socialName\n        legislationCode\n        onboardingCompleted\n        onboardingDateCompleted\n        isTrial\n        trialExpiresAt\n        creationDate\n        modificationDate\n        status\n      }\n    }\n    pageInfo {\n      hasNextPage\n      endCursor\n    }\n  }\n}",
+            "variables": {
+              "first": "input.first"
+            },
+            "operation_name": "LyxalOrganizationList"
+          }
+        }
+      },
+      "pagination": {
+        "style": "graphql_cursor",
+        "field": "after",
+        "next": "/data/organizations/pageInfo/endCursor",
+        "has_more": "/data/organizations/pageInfo/hasNextPage"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/data/organizations/edges",
+        "key": "organizations"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      }
+    },
+    {
+      "id": "organization_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire une entreprise",
+        "en": "Get a business"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql"
+        ],
+        "body": {
+          "graphql": {
+            "query": "query LyxalOrganizationGet($id: UUID!) {\n  organizations(where: { id: { eq: $id } }) {\n    edges {\n      node {\n        id\n        socialName\n        legislationCode\n        onboardingCompleted\n        onboardingDateCompleted\n        isTrial\n        trialExpiresAt\n        creationDate\n        modificationDate\n        status\n      }\n    }\n  }\n}",
+            "variables": {
+              "id": "input.id"
+            },
+            "operation_name": "LyxalOrganizationGet"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/organizations/edges/0/node"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      }
+    },
+    {
+      "id": "organization_detail_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire la fiche complète de l'entreprise",
+        "en": "Get the business details"
+      },
+      "input": {
+        "fields": {
+          "organization_id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql"
+        ],
+        "body": {
+          "graphql": {
+            "query": "query LyxalOrganizationDetailGet {\n  organizationDetail {\n    edges {\n      node {\n        documentId\n        documentTypeId\n        vatNumber\n        nafApeCode\n        vatCriterion\n        currencyId\n        emailSubject\n        emailMessage\n        sendEmailCopy\n      }\n    }\n  }\n}",
+            "variables": {},
+            "operation_name": "LyxalOrganizationDetailGet"
+          }
+        },
+        "headers": {
+          "x-organizationid": "input.organization_id"
+        }
+      },
+      "output": {
+        "pointer": "/data/organizationDetail/edges/0/node"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      }
+    },
+    {
+      "id": "user_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les utilisateurs",
+        "en": "List users"
+      },
+      "input": {
+        "fields": {
+          "organization_id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "first": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 500
+                }
+              }
+            ],
+            "default": 100
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql"
+        ],
+        "body": {
+          "graphql": {
+            "query": "query LyxalUserList($first: Int, $after: String) {\n  users(first: $first, after: $after) {\n    edges {\n      node {\n        id\n        fullName\n        firstName\n        lastName\n        authenticationEmail\n        applicationLanguageCode\n        auth0UserId\n      }\n    }\n    pageInfo {\n      hasNextPage\n      endCursor\n    }\n  }\n}",
+            "variables": {
+              "first": "input.first"
+            },
+            "operation_name": "LyxalUserList"
+          }
+        },
+        "headers": {
+          "x-organizationid": "input.organization_id"
+        }
+      },
+      "pagination": {
+        "style": "graphql_cursor",
+        "field": "after",
+        "next": "/data/users/pageInfo/endCursor",
+        "has_more": "/data/users/pageInfo/hasNextPage"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/data/users/edges",
+        "key": "users"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      }
+    },
+    {
+      "id": "user_profile_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire le profil de la personne connectée",
+        "en": "Get the current user profile"
+      },
+      "input": {
+        "fields": {},
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql"
+        ],
+        "body": {
+          "graphql": {
+            "query": "query LyxalUserProfileGet {\n  userProfile {\n    id\n    firstName\n    lastName\n    fullName\n    applicationLanguageCode\n    authenticationEmail\n  }\n}",
+            "variables": {},
+            "operation_name": "LyxalUserProfileGet"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/userProfile"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      }
+    },
+    {
+      "id": "access_policy_check",
+      "effect": "read",
+      "labels": {
+        "fr": "Vérifier les actions permises à la personne connectée",
+        "en": "Check allowed actions"
+      },
+      "input": {
+        "fields": {
+          "organization_id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "actions": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 200
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql"
+        ],
+        "body": {
+          "graphql": {
+            "query": "query LyxalAccessPolicyCheck($actions: [String!]!) {\n  userAccessPolicyCheck(actions: $actions) {\n    action\n    isAllowed\n  }\n}",
+            "variables": {
+              "actions": "input.actions"
+            },
+            "operation_name": "LyxalAccessPolicyCheck"
+          }
+        },
+        "headers": {
+          "x-organizationid": "input.organization_id"
+        }
+      },
+      "output": {
+        "pointer": "/data/userAccessPolicyCheck"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      }
+    },
+    {
+      "id": "allowance_counter_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire les compteurs de consommation",
+        "en": "List allowance counters"
+      },
+      "input": {
+        "fields": {
+          "organization_id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql"
+        ],
+        "body": {
+          "graphql": {
+            "query": "query LyxalAllowanceCounterList {\n  allowanceCounterUsages {\n    key\n    counterType\n    count\n    limit\n    periodStart\n  }\n}",
+            "variables": {},
+            "operation_name": "LyxalAllowanceCounterList"
+          }
+        },
+        "headers": {
+          "x-organizationid": "input.organization_id"
+        }
+      },
+      "output": {
+        "pointer": "/data/allowanceCounterUsages"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      }
+    },
+    {
+      "id": "accounting_setup_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire les réglages comptables",
+        "en": "Get accounting setup"
+      },
+      "input": {
+        "fields": {
+          "organization_id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql"
+        ],
+        "body": {
+          "graphql": {
+            "query": "query LyxalAccountingSetupGet($id: ID!) {\n  organizationAccountingSetupByOrgId(id: $id) {\n    defaultCustomersAccountId\n    defaultSuppliersAccountId\n    subAccountingLength\n    taxRegime\n    annualAccountsModel\n    defaultBankAccountId\n    defaultBankJournalTypeId\n    defaultFixedAssetJournalTypeId\n    defaultCashAccountId\n    defaultCashJournalTypeId\n    defaultInputVATAccountId\n    defaultOutputVATAccountId\n    defaultSaleProductsAccountId\n    defaultSalesNationalExemptionAccountId\n    defaultProfitAccountCFId\n    defaultLossAccountCFId\n    defaultOpeningAccountCFId\n    defaultOpeningJournalCFId\n    defaultResultAccountCFId\n    defaultCreditorsAccountCFId\n    defaultDebtorsAccountCFId\n    intracommunityAccountId\n    foreignAccountId\n    openItemsAutomaticAllocation\n    defaultPayrollJournalTypeId\n    defaultBankingAdjustmentsId\n    defaultBankingTransactionsId\n    defaultPayrollSessionId\n  }\n}",
+            "variables": {
+              "id": "input.id"
+            },
+            "operation_name": "LyxalAccountingSetupGet"
+          }
+        },
+        "headers": {
+          "x-organizationid": "input.organization_id"
+        }
+      },
+      "output": {
+        "pointer": "/data/organizationAccountingSetupByOrgId"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      }
+    },
+    {
+      "id": "sales_setup_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire les réglages de vente",
+        "en": "Get sales setup"
+      },
+      "input": {
+        "fields": {
+          "organization_id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql"
+        ],
+        "body": {
+          "graphql": {
+            "query": "query LyxalSalesSetupGet($id: ID!) {\n  organizationSalesSetupByOrgId(id: $id) {\n    salesInvoiceDefaultPresetTextId\n    salesCreditNoteDefaultPresetTextId\n    salesDeliveryNoteDefaultPresetTextId\n    salesOrderDefaultPresetTextId\n    salesQuoteDefaultPresetTextId\n    useSalesTracking\n    useVATRatesForDOM\n    defaultSalesPostingInvoiceJournalTypeId\n    defaultSalesPostingInvoiceSessionId\n    defaultPurchasePostingInvoiceJournalTypeId\n    defaultPurchasePostingInvoiceSessionId\n    askGenerateNonIdentifiedSalesInvoicesByDefault\n    nonIdentifiedSalesInvoiceMaxAmount\n    nonIdentifiedSalesInvoiceDefaultPresetTextId\n  }\n}",
+            "variables": {
+              "id": "input.id"
+            },
+            "operation_name": "LyxalSalesSetupGet"
+          }
+        },
+        "headers": {
+          "x-organizationid": "input.organization_id"
+        }
+      },
+      "output": {
+        "pointer": "/data/organizationSalesSetupByOrgId"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      }
+    },
+    {
+      "id": "global_setup_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire les mentions légales",
+        "en": "Get global setup"
+      },
+      "input": {
+        "fields": {
+          "organization_id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql"
+        ],
+        "body": {
+          "graphql": {
+            "query": "query LyxalGlobalSetupGet($id: ID!) {\n  organizationGlobalSetupByOrgId(id: $id) {\n    id\n    legalMention1\n    legalMention2\n    legalMention3\n  }\n}",
+            "variables": {
+              "id": "input.id"
+            },
+            "operation_name": "LyxalGlobalSetupGet"
+          }
+        },
+        "headers": {
+          "x-organizationid": "input.organization_id"
+        }
+      },
+      "output": {
+        "pointer": "/data/organizationGlobalSetupByOrgId"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      }
+    },
+    {
+      "id": "einvoice_setup_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire les réglages de facturation électronique",
+        "en": "Get einvoice setup"
+      },
+      "input": {
+        "fields": {
+          "organization_id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql"
+        ],
+        "body": {
+          "graphql": {
+            "query": "query LyxalEinvoiceSetupGet($id: ID!) {\n  organizationEInvoiceSetupByOrgId(id: $id) {\n    id\n    status\n    statusConnectionDate\n    connectionId\n    mandateNumber\n    companyInformation {\n      name\n      siretSirenNumber\n      siren\n      siret\n      address1\n      address2\n      postalCode\n      city\n      country\n      countryCode\n      addressType\n      eInvoicingAddress\n      vatRegime\n      businessInvoicesToggle\n      businessPaymentsToggle\n      individualCustomerSalesToggle\n      paymentsIndividualCustomersToggle\n      eReportingStartDate\n      legalAuthority\n      clientConsent\n    }\n    authorizedUserFirstName\n    authorizedUserLastName\n    authorizedUserEmail\n    authorizedUserJob\n    effectiveDate\n    salesInvoiceEffectiveDate\n    subscriptionId\n    subscriptionIdConnected\n    subscriptionIdUpdated\n    subscriptionIdRemoved\n    trackId\n    creationUserId\n    paSirenNumber\n    paIdentificationNumber\n    softwareBusinessName\n    errorCode\n    termsAndConditionsAccepted\n    termsAndConditionsAcceptedAt\n    termsAndConditionsAcceptedInVersion\n  }\n}",
+            "variables": {
+              "id": "input.id"
+            },
+            "operation_name": "LyxalEinvoiceSetupGet"
+          }
+        },
+        "headers": {
+          "x-organizationid": "input.organization_id"
+        }
+      },
+      "output": {
+        "pointer": "/data/organizationEInvoiceSetupByOrgId"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      }
+    },
+    {
+      "id": "document_customization_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire la présentation des documents de vente",
+        "en": "Get document customization"
+      },
+      "input": {
+        "fields": {
+          "organization_id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql"
+        ],
+        "body": {
+          "graphql": {
+            "query": "query LyxalDocumentCustomizationGet($id: ID!) {\n  organizationSalesSetupDocsCustomizationByOrgId(id: $id) {\n    id\n    creationDate\n    modificationDate\n    logoSizePercentage\n    salesDocumentCustomizationLogoPosition\n    salesDocumentCustomizationCompanyDetailsPosition\n    salesDocumentCustomizationCustomerAddressPosition\n    salesDocumentCustomizationDescriptionWidth\n    salesDocumentCustomizationStyle\n    salesDocumentCustomizationFontFamilyName\n    salesDocumentCustomizationFontSize\n    salesDocumentCustomizationFontColor\n    salesDocumentCustomizationBackgroundImageFit\n    salesDocumentCustomizationBackgroundImageOpacity\n    applyExportColorToAllDocuments\n    salesQuotesExportColor\n    salesOrdersExportColor\n    salesDeliveryNotesExportColor\n    salesInvoicesExportColor\n    salesCreditNotesExportColor\n    salesReceiptsExportColor\n    showProductCodeQuotes\n    showProductNameQuotes\n    showProductDescriptionQuotes\n    showProductCodeOrders\n    showProductNameOrders\n    showProductDescriptionOrders\n    showProductCodeDeliveryNotes\n    showProductNameDeliveryNotes\n    showProductDescriptionDeliveryNotes\n    showPricingAndAmountDeliveryNotes\n    showProductCodeInvoices\n    showProductNameInvoices\n    showProductDescriptionInvoices\n    showDeliveryAddressInvoices\n    salesInvoicesIntroText\n    showProductCodeCreditNotes\n    showProductNameCreditNotes\n    showProductDescriptionCreditNotes\n    showDeliveryAddressCreditNotes\n    salesCreditNotesIntroText\n    salesQuotesIntroText\n    salesOrdersIntroText\n    salesDeliveryNotesIntroText\n    specialMention\n    legalTextFirstLine\n    legalTextSecondLine\n    numberOfCopiesForQuotes\n    numberOfCopiesForOrders\n    numberOfCopiesForInvoices\n    numberOfCopiesForCreditNotes\n    numberOfCopiesForReceipts\n  }\n}",
+            "variables": {
+              "id": "input.id"
+            },
+            "operation_name": "LyxalDocumentCustomizationGet"
+          }
+        },
+        "headers": {
+          "x-organizationid": "input.organization_id"
+        }
+      },
+      "output": {
+        "pointer": "/data/organizationSalesSetupDocsCustomizationByOrgId"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      }
+    },
+    {
+      "id": "irpf_setup_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire les réglages de retenue IRPF (Espagne)",
+        "en": "Get irpf setup"
+      },
+      "input": {
+        "fields": {
+          "organization_id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql"
+        ],
+        "body": {
+          "graphql": {
+            "query": "query LyxalIrpfSetupGet($id: ID!) {\n  organizationIrpfSetupByOrgId(id: $id) {\n    id\n    name\n    percentage\n  }\n}",
+            "variables": {
+              "id": "input.id"
+            },
+            "operation_name": "LyxalIrpfSetupGet"
+          }
+        },
+        "headers": {
+          "x-organizationid": "input.organization_id"
+        }
+      },
+      "output": {
+        "pointer": "/data/organizationIrpfSetupByOrgId"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      }
+    },
+    {
+      "id": "sepa_setup_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire les réglages SEPA",
+        "en": "Get sepa setup"
+      },
+      "input": {
+        "fields": {
+          "organization_id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql"
+        ],
+        "body": {
+          "graphql": {
+            "query": "query LyxalSepaSetupGet($id: ID!) {\n  sepaOrganizationSettingsByOrgId(id: $id) {\n    id\n    useSepaDirectDebit\n    sepaCreditorIdentifier\n  }\n}",
+            "variables": {
+              "id": "input.id"
+            },
+            "operation_name": "LyxalSepaSetupGet"
+          }
+        },
+        "headers": {
+          "x-organizationid": "input.organization_id"
+        }
+      },
+      "output": {
+        "pointer": "/data/sepaOrganizationSettingsByOrgId"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      }
+    },
+    {
+      "id": "verifactu_setup_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire les réglages Verifactu (Espagne)",
+        "en": "Get the Verifactu setup"
+      },
+      "input": {
+        "fields": {
+          "organization_id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql"
+        ],
+        "body": {
+          "graphql": {
+            "query": "query LyxalVerifactuSetupGet($id: UUID!) {\n  organizationVerifactuSetupActiveByOrgId(organizationId: $id) {\n    id\n    organizationId\n    legalEnvironment\n    startDate\n    endDate\n    endDateCommunication\n    vatNumber\n    recBlocked\n    isTested\n    recCurrent\n    numAgreeTaxAuth\n    numAgreeTaxAuthSpecialApplic\n    reason\n    certificateExpirationDate\n    canChangeStartDate\n  }\n}",
+            "variables": {
+              "id": "input.id"
+            },
+            "operation_name": "LyxalVerifactuSetupGet"
+          }
+        },
+        "headers": {
+          "x-organizationid": "input.organization_id"
+        }
+      },
+      "output": {
+        "pointer": "/data/organizationVerifactuSetupActiveByOrgId"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      }
+    },
+    {
+      "id": "third_party_code_mode_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire le mode de codification des tiers",
+        "en": "Get the third-party code mode"
+      },
+      "input": {
+        "fields": {
+          "organization_id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql"
+        ],
+        "body": {
+          "graphql": {
+            "query": "query LyxalThirdPartyCodeModeGet {\n  thirdPartyCodeModeSettings {\n    customerCodeIsManual\n    supplierCodeIsManual\n    employeeCodeIsManual\n  }\n}",
+            "variables": {},
+            "operation_name": "LyxalThirdPartyCodeModeGet"
+          }
+        },
+        "headers": {
+          "x-organizationid": "input.organization_id"
+        }
+      },
+      "output": {
+        "pointer": "/data/thirdPartyCodeModeSettings"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      }
+    },
+    {
+      "id": "record_changes",
+      "effect": "read",
+      "max_pages": 10,
+      "labels": {
+        "fr": "Lister les fiches et documents nouveaux ou modifiés",
+        "en": "List new or updated records"
+      },
+      "input": {
+        "fields": {
+          "organization_id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "resource": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "customers",
+                    "suppliers",
+                    "employees",
+                    "products",
+                    "salesQuotes",
+                    "salesOrders",
+                    "salesDeliveryNotes",
+                    "salesInvoices",
+                    "purchaseInvoices",
+                    "accountingEntries"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          },
+          "cursor": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$"
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "functions": {
+        "request": true,
+        "response": true
+      }
+    }
+  ]
+}

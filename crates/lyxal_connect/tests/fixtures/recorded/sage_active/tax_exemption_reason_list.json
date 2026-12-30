@@ -1,0 +1,103 @@
+{
+  "connection": "oauth",
+  "scopes": [],
+  "credentials": {
+    "parts": {
+      "subscription_key": "cle-abonnement-essai"
+    }
+  },
+  "config": {
+    "region": "fr"
+  },
+  "input": {
+    "organization_id": "11111111-2222-4333-8444-555555555555"
+  },
+  "request": {
+    "method": "POST",
+    "path": "/graphql",
+    "query": {},
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "x-api-key": "cle-abonnement-essai",
+      "content-type": "application/json",
+      "x-organizationid": "11111111-2222-4333-8444-555555555555"
+    },
+    "body_json": {
+      "query": "query LyxalTaxExemptionReasonList($first: Int, $after: String) {\n  taxExemptionReasons(first: $first, after: $after) {\n    edges {\n      node {\n        id\n        creationDate\n        modificationDate\n        code\n        exemptionReason\n        nationality\n        taxCategoryCode\n        legislationCode\n        expirationDate\n        inactive\n        taxGroupId\n        taxExemptionReasonDescriptions {\n          id\n          creationDate\n          modificationDate\n          description\n          isDefault\n        }\n      }\n    }\n    pageInfo {\n      hasNextPage\n      endCursor\n    }\n  }\n}",
+      "variables": {
+        "first": 100
+      },
+      "operationName": "LyxalTaxExemptionReasonList"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": {
+        "taxExemptionReasons": {
+          "edges": [
+            {
+              "node": {
+                "id": "99999999-8888-4777-8666-555555555555",
+                "creationDate": "2026-01-31T00:00:00.000Z",
+                "modificationDate": "2026-01-31T00:00:00.000Z",
+                "code": "EXEMPLE",
+                "exemptionReason": "EXEMPLE",
+                "nationality": "EXEMPLE",
+                "taxCategoryCode": "EXEMPLE",
+                "legislationCode": "EXEMPLE",
+                "expirationDate": "2026-01-31T00:00:00.000Z",
+                "inactive": false,
+                "taxGroupId": "99999999-8888-4777-8666-555555555555",
+                "taxExemptionReasonDescriptions": [
+                  {
+                    "id": "99999999-8888-4777-8666-555555555555",
+                    "creationDate": "2026-01-31T00:00:00.000Z",
+                    "modificationDate": "2026-01-31T00:00:00.000Z",
+                    "description": "EXEMPLE",
+                    "isDefault": false
+                  }
+                ]
+              }
+            }
+          ],
+          "pageInfo": {
+            "hasNextPage": false,
+            "endCursor": "curseur-exemple"
+          }
+        }
+      }
+    }
+  },
+  "output": {
+    "tax_exemption_reasons": [
+      {
+        "node": {
+          "id": "99999999-8888-4777-8666-555555555555",
+          "creationDate": "2026-01-31T00:00:00.000Z",
+          "modificationDate": "2026-01-31T00:00:00.000Z",
+          "code": "EXEMPLE",
+          "exemptionReason": "EXEMPLE",
+          "nationality": "EXEMPLE",
+          "taxCategoryCode": "EXEMPLE",
+          "legislationCode": "EXEMPLE",
+          "expirationDate": "2026-01-31T00:00:00.000Z",
+          "inactive": false,
+          "taxGroupId": "99999999-8888-4777-8666-555555555555",
+          "taxExemptionReasonDescriptions": [
+            {
+              "id": "99999999-8888-4777-8666-555555555555",
+              "creationDate": "2026-01-31T00:00:00.000Z",
+              "modificationDate": "2026-01-31T00:00:00.000Z",
+              "description": "EXEMPLE",
+              "isDefault": false
+            }
+          ]
+        }
+      }
+    ]
+  }
+}

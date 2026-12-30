@@ -1,0 +1,46 @@
+{
+  "connection": "oauth",
+  "scopes": [],
+  "credentials": {
+    "parts": {
+      "subscription_key": "cle-abonnement-essai"
+    }
+  },
+  "config": {
+    "region": "fr"
+  },
+  "input": {
+    "organization_id": "11111111-2222-4333-8444-555555555555"
+  },
+  "request": {
+    "method": "POST",
+    "path": "/graphql",
+    "query": {},
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "x-api-key": "cle-abonnement-essai",
+      "content-type": "application/json",
+      "x-organizationid": "11111111-2222-4333-8444-555555555555"
+    },
+    "body_json": {
+      "query": "query LyxalCustomerList($first: Int, $after: String) {\n  customers(first: $first, after: $after) {\n    edges {\n      node {\n        sourceType\n        id\n        socialName\n        tradeName\n        code\n        customerType\n        documentId\n        documentTypeId\n        documentLanguage\n        eInvoicingAddressType\n        eInvoicingAddress\n        buyerReference\n        vatSubjection\n        countryAcronym\n        viesCode\n        addresses {\n          id\n          firstLine\n          secondLine\n          city\n          zipCode\n          countryId\n          countryName\n          countryIsoCodeAlpha2\n          name\n          isMainAddress\n          isDeliveryAddress\n          isDefaultDeliveryAddress\n        }\n        contacts {\n          isDefaultCustomer\n          courtesy\n          name\n          surname\n          emails {\n            emailAddress\n            usage\n          }\n          phones {\n            number\n            type\n          }\n          socialMedias {\n            link\n            name\n          }\n          isDefault\n        }\n        paymentTermLines {\n          id\n          day\n          condition\n          type\n          value\n          payDays\n          order\n        }\n        defaultAccountingAccountId\n        defaultAccountingAccount {\n          code\n          name\n        }\n        defaultPrepaymentAccountingAccountId\n        defaultPrepaymentAccountingAccount {\n          code\n          name\n        }\n        specialMention\n        modificationDate\n        creationDate\n        vatNumber\n        businessAreaId\n        nafApeCode\n        comments\n        status\n        gdprApplied\n        gdprAppliedDate\n        disabled\n        disabledDate\n        hasEquivalenceSurcharge\n        taxExemptionReasonId\n        taxExemptionReasonDescriptionId\n        salesDiscountGroupId\n        salesTariffId\n        discount\n        blockDeliveryNoteEnabled\n        blockInvoiceEnabled\n        blockOrderEnabled\n        blockQuoteEnabled\n        nonIdentifiedCustomer\n        isPreloadedEndCustomer\n        printNameOnPdf\n        accountHolder\n        iban\n        bic\n        sepaMandateReference\n        sepaSignatureDate\n        sepaSchemeType\n      }\n    }\n    pageInfo {\n      hasNextPage\n      endCursor\n    }\n  }\n}",
+      "variables": {
+        "first": 100
+      },
+      "operationName": "LyxalCustomerList"
+    }
+  },
+  "response": {
+    "status": 429,
+    "headers": {
+      "content-type": "application/json",
+      "retry-after": "0"
+    },
+    "body": {
+      "statusCode": 429,
+      "message": "Rate limit is exceeded."
+    }
+  },
+  "requests": 3,
+  "error": "CONNECT_REMOTE_RATE_LIMITED"
+}

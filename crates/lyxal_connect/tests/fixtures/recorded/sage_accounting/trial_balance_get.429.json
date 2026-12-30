@@ -1,0 +1,33 @@
+{
+  "connection": "oauth",
+  "scopes": [],
+  "input": {
+    "from_date": "exemple",
+    "to_date": "exemple"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/v3.1/trial_balance",
+    "query": {
+      "from_date": "exemple",
+      "to_date": "exemple"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "requests": 3,
+  "response": {
+    "status": 429,
+    "headers": {
+      "content-type": "application/json",
+      "retry-after": "0"
+    },
+    "body": {
+      "0": {
+        "$dataCode": "rate_limited"
+      }
+    }
+  },
+  "error": "CONNECT_REMOTE_RATE_LIMITED"
+}

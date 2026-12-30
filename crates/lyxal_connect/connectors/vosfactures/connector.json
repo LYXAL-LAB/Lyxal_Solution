@@ -1,0 +1,131 @@
+{
+  "id": "vosfactures",
+  "version": "0.1.0",
+  "labels": {
+    "name": "connect.vosfactures.name",
+    "description": "connect.vosfactures.description"
+  },
+  "categories": [
+    "accounting"
+  ],
+  "stability": "beta",
+  "documentation": "https://github.com/vosfactures/api",
+  "hosts": {
+    "exact": [],
+    "suffixes": [
+      "vosfactures.fr"
+    ]
+  },
+  "base_url": "https://{account}.vosfactures.fr",
+  "address_labels": {
+    "account": {
+      "source": "config",
+      "pipeline": [
+        {
+          "rule": "regex",
+          "options": {
+            "pattern": "^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$"
+          }
+        }
+      ]
+    }
+  },
+  "auth": [
+    {
+      "kind": "bearer",
+      "apply": "bearer"
+    }
+  ],
+  "rate_limit": {
+    "level": "connection",
+    "per_second": 2
+  },
+  "test": {
+    "operation": "department_whoami"
+  },
+  "whoami": {
+    "operation": "department_whoami"
+  },
+  "services": [
+    {
+      "id": "invoices",
+      "labels": {
+        "fr": "Documents de facturation",
+        "en": "Invoicing documents"
+      }
+    },
+    {
+      "id": "clients",
+      "labels": {
+        "fr": "Contacts",
+        "en": "Contacts"
+      }
+    },
+    {
+      "id": "departments",
+      "labels": {
+        "fr": "Départements vendeurs",
+        "en": "Seller departments"
+      }
+    },
+    {
+      "id": "products",
+      "labels": {
+        "fr": "Produits, tarifs et catégories",
+        "en": "Products, price lists and categories"
+      }
+    },
+    {
+      "id": "stock",
+      "labels": {
+        "fr": "Stock",
+        "en": "Stock"
+      }
+    },
+    {
+      "id": "payments",
+      "labels": {
+        "fr": "Paiements",
+        "en": "Payments"
+      }
+    },
+    {
+      "id": "webhooks",
+      "labels": {
+        "fr": "Alertes sortantes",
+        "en": "Outgoing webhooks"
+      }
+    }
+  ],
+  "triggers": [
+    {
+      "id": "documents_polled",
+      "kind": "polling",
+      "config": {
+        "fields": {
+          "income": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "0",
+                    "1"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "operation": "invoice_changes",
+      "dedup": "timestamp",
+      "interval_seconds": 300,
+      "labels": {
+        "name": "connect.vosfactures.documents_polled"
+      }
+    }
+  ]
+}
