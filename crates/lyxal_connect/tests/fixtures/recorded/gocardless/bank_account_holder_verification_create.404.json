@@ -1,0 +1,51 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "bank_account_holder_verifications": {
+      "type": "confirmation_of_payee",
+      "reference": "A3241234",
+      "links": {
+        "bank_account": "BA123"
+      }
+    }
+  },
+  "request": {
+    "method": "POST",
+    "path": "/bank_account_holder_verifications",
+    "query": {},
+    "body_json": {
+      "bank_account_holder_verifications": {
+        "type": "confirmation_of_payee",
+        "reference": "A3241234",
+        "links": {
+          "bank_account": "BA123"
+        }
+      }
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "gocardless-version": "2015-07-06",
+      "content-type": "application/json"
+    },
+    "headers_present": [
+      "idempotency-key"
+    ]
+  },
+  "response": {
+    "status": 404,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "error": {
+        "errors": {
+          "0": {
+            "reason": "not_found"
+          }
+        }
+      }
+    }
+  },
+  "error": "CONNECT_REMOTE_REJECTED"
+}

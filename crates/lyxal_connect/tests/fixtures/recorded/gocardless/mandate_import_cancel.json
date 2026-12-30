@@ -1,0 +1,46 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "mandate_import_id": "exemple"
+  },
+  "request": {
+    "method": "POST",
+    "path": "/mandate_imports/exemple/actions/cancel",
+    "query": {},
+    "body_json": {},
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "gocardless-version": "2015-07-06",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "mandate_imports": {
+        "id": "IM123",
+        "created_at": "2014-01-01T12:00:00.000Z",
+        "status": "created",
+        "scheme": "bacs",
+        "links": {
+          "creditor": "CR123"
+        }
+      }
+    }
+  },
+  "output": {
+    "mandate_imports": {
+      "id": "IM123",
+      "created_at": "2014-01-01T12:00:00.000Z",
+      "status": "created",
+      "scheme": "bacs",
+      "links": {
+        "creditor": "CR123"
+      }
+    }
+  }
+}

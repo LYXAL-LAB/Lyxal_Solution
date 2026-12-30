@@ -1,0 +1,84 @@
+{
+  "connection": "oauth",
+  "scopes": [],
+  "input": {
+    "id": "PP-D-27803",
+    "evidences": [
+      {
+        "evidence_type": "CONFIRMATION_OF_RECALL"
+      }
+    ]
+  },
+  "request": {
+    "method": "POST",
+    "path": "/v1/customer/disputes/PP-D-27803/provide-evidence",
+    "query": {},
+    "body_json": {
+      "evidences": [
+        {
+          "evidence_type": "CONFIRMATION_OF_RECALL"
+        }
+      ]
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "links": [
+        {
+          "rel": "self",
+          "method": "GET",
+          "href": "https://api-m.sandbox.paypal.com/v1/customer/disputes/PP-D-27803"
+        }
+      ],
+      "warnings": [
+        {
+          "field": "document_name",
+          "value": "NewDoc.pdf",
+          "location": "body",
+          "issue": "RESOLUTION_CHECK",
+          "description": "Document resolution is too low for processing."
+        },
+        {
+          "field": "document_name",
+          "value": "NewDoc.pdf",
+          "location": "body",
+          "issue": "SHARPNESS_CHECK",
+          "description": "Document sharpness is insufficient for processing."
+        }
+      ]
+    }
+  },
+  "output": {
+    "links": [
+      {
+        "rel": "self",
+        "method": "GET",
+        "href": "https://api-m.sandbox.paypal.com/v1/customer/disputes/PP-D-27803"
+      }
+    ],
+    "warnings": [
+      {
+        "field": "document_name",
+        "value": "NewDoc.pdf",
+        "location": "body",
+        "issue": "RESOLUTION_CHECK",
+        "description": "Document resolution is too low for processing."
+      },
+      {
+        "field": "document_name",
+        "value": "NewDoc.pdf",
+        "location": "body",
+        "issue": "SHARPNESS_CHECK",
+        "description": "Document sharpness is insufficient for processing."
+      }
+    ]
+  }
+}

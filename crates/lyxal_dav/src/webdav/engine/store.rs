@@ -99,6 +99,14 @@ pub trait DavStore: Send + Sync {
         Err(DavFailure::Store)
     }
 
+    /// Compose et met en file la contre-proposition, ou le refus, que demande l'iCalendar `asked`,
+    /// déjà lisible, au nom de la personne de cette boîte de départ. Un magasin sans boîte de
+    /// départ n'y répond pas.
+    async fn propose(&self, outbox: &ResourcePath, asked: &str) -> Result<Proposed, DavFailure> {
+        let _ = (outbox, asked);
+        Err(DavFailure::Store)
+    }
+
     /// Textes d'un agenda de [`BusyPerson`] qui peuvent toucher `period`, après `after`, au plus
     /// `max_bytes` en tout.
     async fn busy_texts(
@@ -594,6 +602,24 @@ pub struct BusyCalendar {
     pub key: String,
     /// Fuseau des heures flottantes.
     pub zone: Option<Zone>,
+}
+
+/// Suite d'une contre-proposition, ou de son refus.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum Proposed {
+    /// En file pour son destinataire ; `status` : code et texte (RFC 6638 §3.2.9).
+    Sent {
+        /// À qui.
+        recipient: Address,
+        /// Par exemple `1.2;Delivered`.
+        status: &'static str,
+    },
+    /// Réunion ou occurrence inconnue de la personne.
+    Unknown,
+    /// Trop de messages envoyés.
+    Full,
+    /// Refus.
+    Refused(DavCondition),
 }
 
 /// Textes d'un agenda, sans rien d'autre.

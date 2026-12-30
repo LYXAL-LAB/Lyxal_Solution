@@ -1,10 +1,11 @@
 -- SPDX-License-Identifier: AGPL-3.0-only
 -- ============================================================================
--- FONCTIONS : invitations envoyées par courrier
+-- FONCTIONS : invitations envoyées et reçues par courrier
 -- MODULE    : lyxal_calendar
 -- ============================================================================
 -- Le worker réserve ces messages avec les autres (fn::calendar_message_claim), compose le courrier et le
--- confie à lyxal_mail. Ici : langue du texte, sort de l'envoi, échec noté dans l'événement.
+-- confie à lyxal_mail. Ici : langue du texte, sort de l'envoi, échec noté dans l'événement ; courrier reçu,
+-- mis dans la même file s'il vient de quelqu'un qui peut agir.
 
 DEFINE FUNCTION OVERWRITE fn::calendar_message_locale($author: record<auth_identity>, $tenant: record<auth_organization>) -> string {
     LET $wanted = fn::auth_locale_candidates({ identity: <string> $author, organization: <string> $tenant });
@@ -22,7 +23,7 @@ DEFINE FUNCTION OVERWRITE fn::calendar_message_settle($message: object, $status:
     LET $mailed = $message.author IS NOT NONE;
     LET $noted = $mailed AND $message.object IS NOT NONE AND record::exists($message.object);
     UPDATE $message.id SET state = IF $noted { "failed" } ELSE { "refused" }, status = IF $mailed { $status } ELSE { NONE },
-        due_at = time::now(), lease = NONE, reason = $reason;
+        due_at = time::now(), attempts = 0, lease = NONE, reason = $reason;
     RETURN NONE;
 } COMMENT "Interne : abandon d'un message ($message : { id, author, object }) : failed si un événement doit montrer l'échec, sinon refused";
 
@@ -68,17 +69,19 @@ DEFINE FUNCTION OVERWRITE fn::calendar_status_open($params: object) {
     LET $p = $report.value;
     IF !fn::calendar_can({ action: "worker" }) { RETURN fn::error_result("CALENDAR_PERMISSION_DENIED", $p.language, {}); };
     LET $now = time::now();
-    LET $due = (SELECT id, object, guest, method, status, due_at FROM calendar_message WHERE state = "failed" AND due_at <= $now ORDER BY due_at LIMIT $p.limit);
+    LET $due = (SELECT id, object, guest, method, status, attempts, due_at FROM calendar_message WHERE state = "failed" AND due_at <= $now ORDER BY due_at LIMIT $p.limit);
     LET $found = array::distinct($due.object).map(|$object| {
         LET $row = IF $object IS NONE { NONE } ELSE { (SELECT id AS object, tenant, collection, seq FROM ONLY $object WHERE collection.state = "active") };
         LET $about = $due.filter(|$one| $one.object = $object);
         -- Événement supprimé depuis, ou invité prévenu de nouveau : plus rien à noter
         IF $row == NONE { UPDATE $about.id SET state = "refused"; RETURN NONE; };
+        -- Un échec impossible à noter passe derrière les autres au lieu de rester en tête
+        FOR $one IN $about { UPDATE $one.id SET attempts += 1, due_at = $now + fn::calendar_retry_delay($one.attempts + 1); };
         LET $body = (SELECT content, sealed_key FROM ONLY type::record("calendar_body", record::id($object)));
         RETURN object::extend(object::extend($row, $body), { messages: $about.map(|$one| { message: $one.id, guest: $one.guest, method: $one.method, status: $one.status }) });
     });
     RETURN fn::result_ok($found.filter(|$one| $one != NONE));
-} COMMENT "Événements où noter l'échec d'un courrier ({ limit (messages, 50) }) : [{ object, tenant, collection, seq, content, sealed_key, messages : [{ message, guest, method, status }] }] ; un échec sans événement est soldé ici. Droit : calendar.worker (session système)";
+} COMMENT "Événements où noter l'échec d'un courrier ({ limit (messages, 50) }) : [{ object, tenant, collection, seq, content, sealed_key, messages : [{ message, guest, method, status }] }] ; un échec sans événement est soldé ici, un échec rendu n'est rendu de nouveau qu'après un recul (fn::calendar_retry_delay). Droit : calendar.worker (session système)";
 
 DEFINE FUNCTION OVERWRITE fn::calendar_status_apply($params: object) {
     LET $report = fn::validation_fields_execute($params, {
@@ -103,3 +106,49 @@ DEFINE FUNCTION OVERWRITE fn::calendar_status_apply($params: object) {
     UPDATE $rows.id SET state = "refused" WHERE state = "failed";
     RETURN fn::result_ok({ stored: $write IS NOT NONE });
 } COMMENT "Note des échecs dans un événement et solde leurs messages, ensemble ({ messages (ceux de fn::calendar_status_open), write (fn::calendar_write_check) ; absent si l'événement n'a plus à changer }) : { stored }. Le Schedule-Tag reste. CALENDAR_CHANGED : l'événement ou un message a changé depuis la lecture. Droit : calendar.worker";
+
+DEFINE FUNCTION OVERWRITE fn::calendar_correspondent_known($person: object, $address: string) -> bool {
+    LET $card = fn::contacts_known({ person: { identity: <string> $person.identity, tenant: <string> $person.tenant }, address: $address });
+    IF !$card.ok { THROW $card.error.code; };
+    IF $card.data.known { RETURN true; };
+    LET $colleague = fn::calendar_schedule_people({ tenant: <string> $person.tenant, addresses: [$address] });
+    IF !$colleague.ok { THROW $colleague.error.code; };
+    RETURN !array::is_empty($colleague.data);
+} COMMENT "Interne : une invitation de $address peut-elle entrer seule dans l'agenda de $person ({ identity, tenant }) : adresse d'une fiche des carnets que la personne voit, ou d'un collègue qui a un agenda";
+
+DEFINE FUNCTION OVERWRITE fn::calendar_mail_receive($params: object) {
+    LET $report = fn::validation_fields_execute($params, {
+        account: { checks: [|$v: any| fn::validation_record($v, "mail_account")], required: true },
+        uid: { checks: [|$v: any| fn::validation_required_string($v, 1, 1024)], required: true },
+        message: { checks: [|$v: any| fn::calendar_message_check($v)], required: true },
+        language: { checks: [|$v: any| fn::validation_language_code($v, false, NONE)], default: "fr" }
+    }, "reject");
+    IF !$report.valid { RETURN fn::error_result("CALENDAR_INVALID_PARAMETERS", IF type::is_string($params.language) { $params.language } ELSE { NONE }, { fields: $report.by_field }); };
+    LET $p = $report.value;
+    IF !fn::calendar_can({ action: "worker" }) { RETURN fn::error_result("CALENDAR_PERMISSION_DENIED", $p.language, {}); };
+    LET $message = $p.message;
+    IF $message.recipient IS NOT NONE OR $message.guest IS NOT NONE { RETURN fn::error_result("CALENDAR_INVALID_PARAMETERS", $p.language, { fields: { message: ["recipient_set_by_account"] } }); };
+    IF record::exists($message.message) { RETURN fn::result_ok({ outcome: "duplicate" }); };
+    LET $account = fn::mail_account_get({ account: <string> $p.account });
+    IF !$account.ok { RETURN IF $account.error.code = "MAIL_ACCOUNT_NOT_FOUND" { fn::result_ok({ outcome: "no_calendar" }) } ELSE { $account }; };
+    LET $owner = $account.data.identity;
+    LET $tenant = $account.data.tenant;
+    IF $owner IS NONE OR $account.data.state != "active" { RETURN fn::result_ok({ outcome: "no_calendar" }); };
+    LET $able = fn::auth_members_permitted({ organization: <string> $tenant, permission: "calendar.access", identities: [<string> $owner] });
+    IF !$able.ok { RETURN $able; };
+    IF $owner NOT IN $able.data { RETURN fn::result_ok({ outcome: "no_calendar" }); };
+    LET $person = { identity: $owner, tenant: $tenant };
+    LET $sender = fn::sanitize_lowercase($message.sender);
+    -- Sa propre invitation, revenue par une liste ou une copie : l'original est déjà dans son agenda
+    IF $message.method NOT IN ["REPLY", "COUNTER"] AND $sender IN fn::calendar_addresses($person).map(|$one| string::lowercase($one)) { RETURN fn::result_ok({ outcome: "own" }); };
+    LET $here = fn::calendar_uid_elsewhere({ id: NONE, owner: $owner, tenant: $tenant }, $p.uid) != NONE;
+    IF !$here AND ($message.method != "REQUEST" OR !fn::calendar_correspondent_known($person, $sender)) { RETURN fn::result_ok({ outcome: "unknown" }); };
+    LET $day = fn::calendar_message_day($owner);
+    IF ((SELECT VALUE received FROM ONLY $day) ?? 0) >= 1000 { RETURN fn::result_ok({ outcome: "limit" }); };
+    CREATE ONLY $message.message CONTENT {
+        tenant: $tenant, recipient: $owner, by_mail: true, method: $message.method, sender: $sender,
+        size: $message.size, content: $message.content, sealed_key: $message.sealed_key
+    };
+    UPSERT $day SET origin = $owner, received = (received ?? 0) + 1 RETURN NONE;
+    RETURN fn::result_ok({ outcome: "queued" });
+} COMMENT "Met dans la file un message d'agenda reçu par courrier, dont l'hôte a vérifié l'expéditeur ({ account (mail_account), uid, message (fn::calendar_message_check, sans recipient ni guest ; identifiant tiré du courrier) }) : { outcome } : queued ; duplicate (déjà vu) ; no_calendar (compte sans personne active qui ait un agenda) ; own (la personne en est l'organisateur) ; unknown (UID absent de ses agendas, et pas une invitation d'un correspondant connu) ; limit (1 000 par personne et par jour UTC). Rien n'est rangé hors de queued. Le worker juge ensuite organisateur, invité et SEQUENCE. Droit : calendar.worker (session système)";

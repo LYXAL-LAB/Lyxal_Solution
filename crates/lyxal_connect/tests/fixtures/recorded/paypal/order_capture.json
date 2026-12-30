@@ -1,0 +1,216 @@
+{
+  "connection": "oauth",
+  "scopes": [],
+  "input": {
+    "pay_pal_client_metadata_id": "1295065d-6f34-42dc-ac65-fac0c86af250",
+    "id": "5O190127TN364715T"
+  },
+  "request": {
+    "method": "POST",
+    "path": "/v2/checkout/orders/5O190127TN364715T/capture",
+    "query": {},
+    "body_json": {},
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "paypal-client-metadata-id": "1295065d-6f34-42dc-ac65-fac0c86af250",
+      "content-type": "application/json"
+    },
+    "headers_present": [
+      "paypal-request-id"
+    ]
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "id": "5O190127TN364715T",
+      "status": "COMPLETED",
+      "payment_source": {
+        "paypal": {
+          "name": {
+            "given_name": "Camille",
+            "surname": "Exemple"
+          },
+          "email_address": "customer@example.com",
+          "account_id": "QYR5Z8XDVJNXQ",
+          "account_status": "VERIFIED"
+        }
+      },
+      "purchase_units": [
+        {
+          "reference_id": "d9f80740-38f0-11e8-b467-0ed5f89f718b",
+          "shipping": {
+            "address": {
+              "address_line_1": "1 rue Exemple",
+              "address_line_2": "Bâtiment A",
+              "admin_area_2": "Villexemple",
+              "admin_area_1": "CA",
+              "postal_code": "95131",
+              "country_code": "US"
+            }
+          },
+          "payments": {
+            "captures": [
+              {
+                "id": "3C679366HH908993F",
+                "status": "COMPLETED",
+                "amount": {
+                  "currency_code": "USD",
+                  "value": "100.00"
+                },
+                "seller_protection": {
+                  "status": "ELIGIBLE",
+                  "dispute_categories": [
+                    "ITEM_NOT_RECEIVED",
+                    "UNAUTHORIZED_TRANSACTION"
+                  ]
+                },
+                "final_capture": true,
+                "disbursement_mode": "INSTANT",
+                "seller_receivable_breakdown": {
+                  "gross_amount": {
+                    "currency_code": "USD",
+                    "value": "100.00"
+                  },
+                  "paypal_fee": {
+                    "currency_code": "USD",
+                    "value": "3.00"
+                  },
+                  "net_amount": {
+                    "currency_code": "USD",
+                    "value": "97.00"
+                  }
+                },
+                "create_time": "2018-04-01T21:20:49Z",
+                "update_time": "2018-04-01T21:20:49Z",
+                "links": [
+                  {
+                    "href": "https://api-m.paypal.com/v2/payments/captures/3C679366HH908993F",
+                    "rel": "self",
+                    "method": "GET"
+                  },
+                  {
+                    "href": "https://api-m.paypal.com/v2/payments/captures/3C679366HH908993F/refund",
+                    "rel": "refund",
+                    "method": "POST"
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ],
+      "payer": {
+        "name": {
+          "given_name": "Camille",
+          "surname": "Exemple"
+        },
+        "email_address": "customer@example.com",
+        "payer_id": "QYR5Z8XDVJNXQ"
+      },
+      "links": [
+        {
+          "href": "https://api-m.paypal.com/v2/checkout/orders/5O190127TN364715T",
+          "rel": "self",
+          "method": "GET"
+        }
+      ]
+    }
+  },
+  "output": {
+    "id": "5O190127TN364715T",
+    "status": "COMPLETED",
+    "payment_source": {
+      "paypal": {
+        "name": {
+          "given_name": "Camille",
+          "surname": "Exemple"
+        },
+        "email_address": "customer@example.com",
+        "account_id": "QYR5Z8XDVJNXQ",
+        "account_status": "VERIFIED"
+      }
+    },
+    "purchase_units": [
+      {
+        "reference_id": "d9f80740-38f0-11e8-b467-0ed5f89f718b",
+        "shipping": {
+          "address": {
+            "address_line_1": "1 rue Exemple",
+            "address_line_2": "Bâtiment A",
+            "admin_area_2": "Villexemple",
+            "admin_area_1": "CA",
+            "postal_code": "95131",
+            "country_code": "US"
+          }
+        },
+        "payments": {
+          "captures": [
+            {
+              "id": "3C679366HH908993F",
+              "status": "COMPLETED",
+              "amount": {
+                "currency_code": "USD",
+                "value": "100.00"
+              },
+              "seller_protection": {
+                "status": "ELIGIBLE",
+                "dispute_categories": [
+                  "ITEM_NOT_RECEIVED",
+                  "UNAUTHORIZED_TRANSACTION"
+                ]
+              },
+              "final_capture": true,
+              "disbursement_mode": "INSTANT",
+              "seller_receivable_breakdown": {
+                "gross_amount": {
+                  "currency_code": "USD",
+                  "value": "100.00"
+                },
+                "paypal_fee": {
+                  "currency_code": "USD",
+                  "value": "3.00"
+                },
+                "net_amount": {
+                  "currency_code": "USD",
+                  "value": "97.00"
+                }
+              },
+              "create_time": "2018-04-01T21:20:49Z",
+              "update_time": "2018-04-01T21:20:49Z",
+              "links": [
+                {
+                  "href": "https://api-m.paypal.com/v2/payments/captures/3C679366HH908993F",
+                  "rel": "self",
+                  "method": "GET"
+                },
+                {
+                  "href": "https://api-m.paypal.com/v2/payments/captures/3C679366HH908993F/refund",
+                  "rel": "refund",
+                  "method": "POST"
+                }
+              ]
+            }
+          ]
+        }
+      }
+    ],
+    "payer": {
+      "name": {
+        "given_name": "Camille",
+        "surname": "Exemple"
+      },
+      "email_address": "customer@example.com",
+      "payer_id": "QYR5Z8XDVJNXQ"
+    },
+    "links": [
+      {
+        "href": "https://api-m.paypal.com/v2/checkout/orders/5O190127TN364715T",
+        "rel": "self",
+        "method": "GET"
+      }
+    ]
+  }
+}

@@ -15,6 +15,7 @@
 
 mod answers;
 mod attendee;
+mod counter;
 mod organizer;
 mod receive;
 mod render;
@@ -40,15 +41,36 @@ pub enum Method {
     Reply,
     /// Annulation.
     Cancel,
+    /// Contre-proposition d'un invité.
+    Counter,
+    /// Refus d'une contre-proposition.
+    DeclineCounter,
 }
 
 impl Method {
+    /// Sortes que Lyxal traite.
+    pub const ALL: [Self; 5] = [
+        Self::Request,
+        Self::Reply,
+        Self::Cancel,
+        Self::Counter,
+        Self::DeclineCounter,
+    ];
+
+    /// Lit une valeur de `METHOD`, sans casse ; `None` : sorte non traitée.
+    pub fn parse(name: &str) -> Option<Self> {
+        let mut all = Self::ALL.into_iter();
+        all.find(|one| one.as_str().eq_ignore_ascii_case(name.trim()))
+    }
+
     /// Nom écrit dans `METHOD`.
     pub fn as_str(self) -> &'static str {
         match self {
             Self::Request => "REQUEST",
             Self::Reply => "REPLY",
             Self::Cancel => "CANCEL",
+            Self::Counter => "COUNTER",
+            Self::DeclineCounter => "DECLINECOUNTER",
         }
     }
 }
@@ -81,6 +103,15 @@ impl std::fmt::Debug for Message {
             .field("bytes", &self.text.len())
             .finish()
     }
+}
+
+/// Contre-proposition, ou son refus, à envoyer.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Proposal {
+    /// Message, à un seul destinataire.
+    pub message: Message,
+    /// Date d'origine de l'occurrence, en secondes ; `None` : la réunion entière.
+    pub instance: Option<i64>,
 }
 
 /// Suites d'un changement fait par le titulaire de l'agenda.
@@ -127,7 +158,12 @@ pub enum Applied {
         /// Texte entier, sans `METHOD`.
         text: String,
     },
-    /// Déjà appliqué.
+    /// Contre-proposition d'un invité, que l'organisateur accepte ou refuse : rien à ranger.
+    Proposed {
+        /// Date d'origine de l'occurrence, en secondes ; `None` : la réunion entière.
+        instance: Option<i64>,
+    },
+    /// Déjà appliqué, ou message qui ne change rien.
     Unchanged,
     /// Plus ancien que ce qui est rangé.
     Outdated,
@@ -138,6 +174,7 @@ impl std::fmt::Debug for Applied {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         match self {
             Self::Store { change, text } => write!(f, "Store({change:?}, {} octets)", text.len()),
+            Self::Proposed { .. } => f.write_str("Proposed"),
             Self::Unchanged => f.write_str("Unchanged"),
             Self::Outdated => f.write_str("Outdated"),
         }
@@ -166,6 +203,9 @@ pub enum ItipError {
     /// Réponse ou annulation sans objet rangé, ou occurrence qui n'existe pas.
     #[error("événement ou occurrence inconnu")]
     Unknown,
+    /// L'organisateur n'accepte pas de contre-proposition.
+    #[error("contre-proposition refusée d'avance")]
+    Forbidden,
     /// Message sans `METHOD`, d'une sorte que Lyxal ne traite pas, ou sans événement ni tâche.
     #[error("message non pris en charge")]
     Unsupported,
@@ -184,8 +224,8 @@ pub fn with_statuses(
     limits: &Limits,
 ) -> Result<String, DavFormatError> {
     let property = match method {
-        Method::Request | Method::Cancel => Property::Attendee,
-        Method::Reply => Property::Organizer,
+        Method::Request | Method::Cancel | Method::DeclineCounter => Property::Attendee,
+        Method::Reply | Method::Counter => Property::Organizer,
     };
     let entries = calendar
         .top_level()

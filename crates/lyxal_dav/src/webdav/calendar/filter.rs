@@ -11,7 +11,7 @@ use super::query::{
     TextMatch, TimeRange,
 };
 use crate::{
-    ical::{Calendar, Component, ComponentId, ComponentKind, Entry},
+    ical::{Calendar, Component, ComponentId, ComponentKind, Entry, Property},
     recur::{covered, expand_alarms, overlaps, Overlap},
     text::{unescape_text, Head},
     tz::ZoneResolver,
@@ -95,7 +95,11 @@ impl<'c> Judge<'c, '_> {
                 found.retain(|(id, _)| rings.contains(id));
             }
         } else if overlaps(self.calendar, &window, self.zones, self.budget) == Overlap::No {
-            found.clear();
+            // Un message de la boîte d'arrivée peut ne pas être daté : il répond toujours (RFC
+            // 6638 §2.3). Un objet d'agenda l'est.
+            found.retain(|(_, one)| {
+                *one.kind() == ComponentKind::VEvent && one.entry(&Property::Dtstart).is_none()
+            });
         }
     }
 

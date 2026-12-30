@@ -3,12 +3,12 @@
 //! Temps occupé des collègues, demandé à la boîte de départ. Les textes sont lus par la session de
 //! l'hôte et ne sortent d'ici que pour le calcul des périodes.
 
-use super::{failure, CalendarDav};
+use super::{failure, CalendarDav, ROUNDS};
 use crate::{models::*, object::datetime, schedule::addresses};
 use jiff::Timestamp;
 use lyxal_dav::{
     tz::Zone,
-    webdav::{BusyCalendar, BusyPage, BusyPerson, DavFailure},
+    webdav::{BusyCalendar, BusyPage, BusyPerson, DavFailure, Proposed},
     Address,
 };
 use lyxal_surreal::ToSql;
@@ -54,6 +54,28 @@ impl CalendarDav {
         let known: HashMap<_, _> = known.collect();
         let place = |guest| people.get(&known.get(guest)?.to_sql()).cloned();
         Ok(Some(guests.iter().map(place).collect()))
+    }
+
+    /// Contre-proposition ou refus déposé dans la boîte de départ.
+    pub(super) async fn proposal(&self, asked: &str) -> Result<Proposed, DavFailure> {
+        let mut round = 0;
+        loop {
+            round += 1;
+            let error = match self.invitations().propose(asked).await {
+                Ok(done) => {
+                    if matches!(done, Proposed::Sent { .. }) {
+                        self.signal.ring();
+                    }
+                    return Ok(done);
+                }
+                Err(error) => error,
+            };
+            match error.refusal() {
+                Some("CALENDAR_CHANGED") if round < ROUNDS => {}
+                Some("CALENDAR_MESSAGE_LIMIT") => return Ok(Proposed::Full),
+                _ => return Err(failure(error)),
+            }
+        }
     }
 
     pub(super) async fn working_hours(

@@ -6,7 +6,7 @@
 use super::query::MAX_EXPANSION;
 use crate::{
     ical::{parse_calendar, Calendar, Component, ComponentKind, Entry, Property, Value},
-    itip::MAX_ATTENDEES,
+    itip::{Method, MAX_ATTENDEES},
     recur::placed,
     tz::{Zone, ZoneResolver},
     webdav::DavCondition,
@@ -26,22 +26,33 @@ pub(in crate::webdav) struct BusyQuestion {
     pub(in crate::webdav) period: (Timestamp, Timestamp),
 }
 
-impl BusyQuestion {
-    pub(in crate::webdav) fn read(text: &[u8]) -> Result<Self, DavCondition> {
-        let calendar = parse_calendar(text, &Limits::default());
+/// Ce qu'on dépose dans une boîte de départ.
+pub(in crate::webdav) enum Posted {
+    Busy(BusyQuestion),
+    /// `COUNTER` ou `DECLINECOUNTER` : son texte.
+    Proposal(String),
+}
+
+impl Posted {
+    pub(in crate::webdav) fn read(content: Vec<u8>) -> Result<Self, DavCondition> {
+        let calendar = parse_calendar(&content, &Limits::default());
         let calendar = calendar.map_err(|_| DavCondition::ValidCalendarData)?.value;
-        question(&calendar).ok_or(DavCondition::ValidSchedulingMessage)
+        let root = calendar.roots().first();
+        let root = root.and_then(|root| calendar.component(*root));
+        let method = root.and_then(|root| Method::parse(root.text(&Property::Method)?));
+        let found = match method {
+            Some(Method::Counter | Method::DeclineCounter) => {
+                let text = calendar.source().as_str().to_string();
+                Some(Self::Proposal(text))
+            }
+            Some(Method::Request) => question(&calendar).map(Self::Busy),
+            _ => None,
+        };
+        found.ok_or(DavCondition::ValidSchedulingMessage)
     }
 }
 
 fn question(calendar: &Calendar) -> Option<BusyQuestion> {
-    let root = calendar.component(*calendar.roots().first()?)?;
-    if !root
-        .text(&Property::Method)?
-        .eq_ignore_ascii_case("REQUEST")
-    {
-        return None;
-    }
     let mut asked = calendar
         .top_level()
         .map(|(_, component)| component)

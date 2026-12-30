@@ -29,7 +29,7 @@ use lyxal_dav::{
         BusyPage, BusyPerson, CalendarScope, Collection, Content, ContentRead, DavCondition,
         DavFailure, DavKind, DavProperty, DavResource, DavStatus, DavStore, ETag, ExpectedState,
         MemberPage, NewCollection, Object, PrincipalSearch, Privilege, PropertyChange,
-        PropertyQuery, PropertyRefusal, Relocation, RelocationMode, ResourcePath, Rights,
+        PropertyQuery, PropertyRefusal, Proposed, Relocation, RelocationMode, ResourcePath, Rights,
         StoreToken, Stored, SyncChange, SyncPage, WriteRefusal,
     },
     xml::{XmlName, XmlNamespace},
@@ -494,6 +494,15 @@ impl CalendarDav {
         }))
     }
 
+    fn invitations(&self) -> Invitations {
+        Invitations {
+            host: self.host.clone(),
+            texts: self.bodies.clone(),
+            organization: self.person.organization.clone(),
+            person: self.reader(),
+        }
+    }
+
     /// Invitations que demande le passage de `old` à `new`, pour le propriétaire de l'agenda.
     async fn plan(
         &self,
@@ -503,13 +512,10 @@ impl CalendarDav {
         new: Option<Parsed>,
         keep: bool,
     ) -> Result<Result<Planned, DavCondition>, DavFailure> {
-        let invitations = Invitations {
-            host: self.host.clone(),
-            texts: self.bodies.clone(),
-            organization: self.person.organization.clone(),
-            person: self.reader(),
-        };
-        let planned = invitations.plan(calendar, object, old, new, keep).await;
+        let planned = self
+            .invitations()
+            .plan(calendar, object, old, new, keep)
+            .await;
         // Agenda disparu entre-temps : l'écriture le dira
         match planned {
             Err(error) if error.refusal() == Some("CALENDAR_NOT_FOUND") => {
@@ -592,6 +598,7 @@ impl CalendarDav {
                 expected,
                 scheduling: planned.scheduling,
                 messages: planned.messages,
+                settles: planned.settles,
                 person: sends.then(|| self.reader()),
             };
             let session = if sends { &self.host } else { &self.user };
@@ -679,6 +686,48 @@ impl CalendarDav {
                 Privilege::Unbind,
                 WriteRefusal::NotFound,
             )?));
+        }
+    }
+
+    /// Avant la suppression de son agenda, supprime une à une les réunions à venir ou en cours :
+    /// les invités, ou l'organisateur, sont prévenus (RFC 6638 §3.2.3.2). Rend ce que l'agenda
+    /// doit encore vérifier : le premier retrait a jugé la version attendue, puis l'a changée.
+    async fn cancel_meetings(
+        &self,
+        path: &ResourcePath,
+        calendar: &str,
+        mut expected: Vec<ExpectedEntry>,
+        reply: bool,
+    ) -> Written<Vec<ExpectedEntry>> {
+        let mut after = None;
+        loop {
+            let params = ObjectListParams {
+                calendar: calendar.to_string(),
+                after: after.take(),
+                from: datetime(Timestamp::now()),
+                person: Some(self.reader()),
+                ..ObjectListParams::default()
+            };
+            let Some(page) = found(self.host.object_list(params).await)? else {
+                return Ok(Ok(expected));
+            };
+            // Un agenda partagé est seulement masqué
+            if page.level != AccessLevel::Owner {
+                return Ok(Ok(expected));
+            }
+            after = page.items.last().map(|one| one.name.clone());
+            for one in page.items.iter().filter(|one| one.schedule_seq.is_some()) {
+                let expected = std::mem::take(&mut expected);
+                let place = (calendar, one.name.as_str());
+                match self.delete_object(path, place, expected, reply).await? {
+                    // Supprimée entre-temps
+                    Ok(()) | Err(WriteRefusal::NotFound) => {}
+                    Err(refusal) => return Ok(Err(refusal)),
+                }
+            }
+            if !page.more {
+                return Ok(Ok(expected));
+            }
         }
     }
 
@@ -916,6 +965,10 @@ impl DavStore for CalendarDav {
         self.colleagues(organizer, guests).await
     }
 
+    async fn propose(&self, _outbox: &ResourcePath, asked: &str) -> Result<Proposed, DavFailure> {
+        self.proposal(asked).await
+    }
+
     async fn busy_availability(
         &self,
         _outbox: &ResourcePath,
@@ -1128,6 +1181,13 @@ impl DavStore for CalendarDav {
                     .await
             }
             Place::Calendar(calendar) => calendar.to_string(),
+        };
+        let expected = match self
+            .cancel_meetings(path, &calendar, expected, reply)
+            .await?
+        {
+            Ok(expected) => expected,
+            Err(refusal) => return Ok(Err(refusal)),
         };
         let params = CalendarDeleteParams { calendar, expected };
         Ok(match self.user.collection_delete(params).await {

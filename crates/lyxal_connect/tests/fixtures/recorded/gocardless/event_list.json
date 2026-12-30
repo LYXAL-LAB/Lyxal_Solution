@@ -1,0 +1,702 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "billing_request": "BRQ123",
+    "creditor": "CR123",
+    "export": "EX123",
+    "instalment_schedule": "IS123",
+    "mandate": "MD123",
+    "outbound_payment": "OUT123",
+    "payer_authorisation": "PAU123",
+    "payment": "PM123",
+    "payment_account_transaction": "PATR123",
+    "payout": "PO123",
+    "refund": "RF123",
+    "subscription": "SB123",
+    "scheme_identifier": "SB123",
+    "parent_event": "EV123"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/events",
+    "query": {
+      "billing_request": "BRQ123",
+      "creditor": "CR123",
+      "export": "EX123",
+      "instalment_schedule": "IS123",
+      "mandate": "MD123",
+      "outbound_payment": "OUT123",
+      "payer_authorisation": "PAU123",
+      "payment": "PM123",
+      "payment_account_transaction": "PATR123",
+      "payout": "PO123",
+      "refund": "RF123",
+      "subscription": "SB123",
+      "scheme_identifier": "SB123",
+      "parent_event": "EV123"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "gocardless-version": "2015-07-06"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "events": [
+        {
+          "id": "EV123",
+          "created_at": "2014-01-01T12:00:00.000Z",
+          "resource_type": "mandates",
+          "action": "cancelled",
+          "customer_notifications": [
+            {}
+          ],
+          "details": {
+            "origin": "bank",
+            "cause": "bank_account_disabled",
+            "description": "Customer's bank account closed",
+            "scheme": "bacs",
+            "reason_code": "ADDACS-B",
+            "will_attempt_retry": true,
+            "not_retried_reason": "failure_filter_applied",
+            "bank_account_id": "BA123",
+            "currency": "GBP",
+            "property": "fx_payout_currency",
+            "item_count": 10
+          },
+          "metadata": {},
+          "resource_metadata": {},
+          "source": {
+            "type": "app",
+            "name": "Joe Bloggs"
+          },
+          "links": {
+            "billing_request": "BRQ123",
+            "billing_request_flow": "BRF123",
+            "bank_authorisation": "BAU123",
+            "payment_request_payment": "PM123",
+            "mandate_request": "MRQ123",
+            "mandate_request_mandate": "MD123",
+            "customer": "CU123",
+            "customer_bank_account": "BA123",
+            "payment": "PM123",
+            "mandate": "MD123",
+            "payer_authorisation": "PAU123",
+            "payout": "PO123",
+            "refund": "RF123",
+            "subscription": "SB123",
+            "instalment_schedule": "IS123",
+            "creditor": "CR123",
+            "parent_event": "EV123",
+            "previous_customer_bank_account": "BA123",
+            "new_customer_bank_account": "BA123",
+            "new_mandate": "MD123",
+            "organisation": "OR123",
+            "outbound_payment": "OUT123",
+            "payment_account_transaction": "PATR123",
+            "scheme_identifier": "SU123"
+          }
+        }
+      ],
+      "meta": {
+        "limit": 50,
+        "cursors": {
+          "before": "exemple",
+          "after": "exemple"
+        }
+      },
+      "linked": {
+        "billing_requests": [
+          {
+            "id": "BRQ123",
+            "purpose_code": "mortgage",
+            "payment_purpose_code": "exemple",
+            "payment_context_code": "billing_goods_and_services_in_advance",
+            "created_at": "2015-01-01T12:00:00.000Z",
+            "status": "pending",
+            "metadata": {},
+            "account_information_request": {
+              "country_code": "GB",
+              "scopes": []
+            },
+            "mandate_request": {},
+            "payment_request": {},
+            "subscription_request": {},
+            "instalment_schedule_request": {},
+            "actions": [],
+            "resources": {},
+            "links": {},
+            "fallback_enabled": false,
+            "fallback_occurred": false
+          }
+        ],
+        "creditors": [
+          {
+            "id": "CR123",
+            "created_at": "2014-01-01T12:00:00.000Z",
+            "name": "Acme",
+            "address_line1": "338-346 Goswell Road",
+            "address_line2": "Islington",
+            "address_line3": "exemple",
+            "city": "London",
+            "region": "exemple",
+            "postal_code": "EC1V 7LQ",
+            "country_code": "GB",
+            "can_create_refunds": false,
+            "bank_reference_prefix": "ACME",
+            "links": {},
+            "scheme_identifiers": [],
+            "logo_url": "https://uploads.gocardless.com/logo.png",
+            "verification_status": "action_required",
+            "merchant_responsible_for_notifications": true,
+            "mandate_imports_enabled": true,
+            "custom_payment_pages_enabled": true,
+            "fx_payout_currency": "EUR",
+            "creditor_type": "company"
+          }
+        ],
+        "instalment_schedules": [
+          {
+            "id": "IS123",
+            "created_at": "2014-01-01T12:00:00.000Z",
+            "total_amount": 1000,
+            "name": "Invoice 4404",
+            "currency": "EUR",
+            "metadata": {},
+            "status": "active",
+            "payment_errors": {
+              "0": [
+                {
+                  "field": "charge_date",
+                  "message": "must be on or after mandate's next_possible_customer_charge_date"
+                }
+              ]
+            },
+            "links": {
+              "mandate": "MD123",
+              "customer": "CU123"
+            }
+          }
+        ],
+        "mandates": [
+          {
+            "id": "MD123",
+            "created_at": "2014-01-01T12:00:00.000Z",
+            "reference": "REF-123",
+            "status": "pending_submission",
+            "scheme": "bacs",
+            "mandate_type": "bank_debit",
+            "next_possible_charge_date": "2014-10-27",
+            "next_possible_standard_ach_charge_date": "2014-10-27",
+            "payments_require_approval": false,
+            "verified_at": "2021-01-01T12:00:00.000Z",
+            "metadata": {},
+            "links": {},
+            "consent_parameters": {},
+            "authorisation_source": "web",
+            "funds_settlement": "managed",
+            "consent_type": "one_off"
+          }
+        ],
+        "outbound_payments": [
+          {
+            "id": "OUT123",
+            "created_at": "2024-01-01T12:00:00.001Z",
+            "status": "cancelled",
+            "amount": 1000,
+            "scheme": "faster_payments",
+            "currency": "GBP",
+            "execution_date": "2024-08-31",
+            "description": "Reward Payment (August 2024)",
+            "reference": "GC-QC2FI7GBEW7VCXL",
+            "is_withdrawal": true,
+            "links": {},
+            "verifications": {},
+            "metadata": {}
+          }
+        ],
+        "payer_authorisations": [
+          {
+            "id": "PA123",
+            "created_at": "2020-01-01T12:00:00.000Z",
+            "customer": {},
+            "bank_account": {},
+            "mandate": {},
+            "incomplete_fields": [],
+            "links": {},
+            "status": "created"
+          }
+        ],
+        "payment_account_transactions": [
+          {
+            "id": "PATR1234",
+            "value_date": "2014-01-01",
+            "reference": "GC-058408d9",
+            "description": "Reward Payment (August 2024)",
+            "counterparty_name": "Acme Ltd",
+            "links": {},
+            "currency": "GBP",
+            "direction": "credit",
+            "amount": 1000,
+            "balance_after_transaction": 1000
+          }
+        ],
+        "payments": [
+          {
+            "id": "PM123",
+            "created_at": "2014-01-01T12:00:00.000Z",
+            "amount": 1000,
+            "amount_refunded": 150,
+            "currency": "EUR",
+            "description": "One-off upgrade fee",
+            "charge_date": "2014-05-21",
+            "reference": "WINEBOX001",
+            "metadata": {},
+            "status": "submitted",
+            "app_fee": 100,
+            "links": {},
+            "faster_ach": false,
+            "fx": {},
+            "retry_if_possible": false,
+            "scheme": "bacs"
+          }
+        ],
+        "payouts": [
+          {
+            "id": "PO123",
+            "created_at": "2014-01-01T12:00:00.000Z",
+            "amount": 1000,
+            "deducted_fees": 20,
+            "currency": "EUR",
+            "reference": "ref-1",
+            "status": "pending",
+            "payout_type": "merchant",
+            "arrival_date": "2014-01-01",
+            "links": {},
+            "fx": {},
+            "tax_currency": "EUR",
+            "metadata": {
+              "salesforce_id": "ABCD1234"
+            }
+          }
+        ],
+        "refunds": [
+          {
+            "id": "RF123",
+            "created_at": "2014-01-01T12:00:00.000Z",
+            "amount": 150,
+            "currency": "EUR",
+            "status": "submitted",
+            "reference": "WINEBOX001",
+            "metadata": {},
+            "links": {},
+            "fx": {}
+          }
+        ],
+        "subscriptions": [
+          {
+            "id": "SB123",
+            "created_at": "2014-01-01T12:00:00.000Z",
+            "amount": 1000,
+            "name": "12 month subscription",
+            "start_date": "2014-10-21",
+            "end_date": "2015-10-21",
+            "interval": 1,
+            "interval_unit": "monthly",
+            "day_of_month": 28,
+            "currency": "EUR",
+            "month": "january",
+            "count": 5,
+            "payment_reference": "GOLDPLAN",
+            "metadata": {},
+            "status": "active",
+            "upcoming_payments": [
+              {
+                "amount": 2500,
+                "charge_date": "2014-11-03"
+              }
+            ],
+            "app_fee": 100,
+            "links": {},
+            "retry_if_possible": false,
+            "earliest_charge_date_after_resume": "2014-11-03",
+            "parent_plan_paused": false
+          }
+        ],
+        "scheme_identifiers": [
+          {
+            "id": "SU123",
+            "created_at": "2014-01-01T12:00:00.000Z",
+            "name": "exemple",
+            "scheme": "bacs",
+            "reference": "exemple",
+            "status": "pending",
+            "minimum_advance_notice": 3,
+            "can_specify_mandate_reference": false,
+            "currency": "EUR",
+            "address_line1": "221B Baker Street",
+            "address_line2": "Marylebone",
+            "address_line3": "City of Westminster",
+            "city": "London",
+            "region": "Greater London",
+            "postal_code": "NW1 6XE",
+            "country_code": "GB",
+            "email": "user@example.com",
+            "phone_number": "+44 20 1234 1234"
+          }
+        ],
+        "customers": [
+          {
+            "id": "CU123",
+            "created_at": "2014-01-01T12:00:00.000Z",
+            "email": "user@example.com",
+            "given_name": "Frank",
+            "family_name": "Osborne",
+            "company_name": "Hamilton Trading Ltd.",
+            "address_line1": "221B Baker Street",
+            "address_line2": "Marylebone",
+            "address_line3": "City of Westminster",
+            "city": "London",
+            "region": "Greater London",
+            "postal_code": "NW1 6XE",
+            "country_code": "GB",
+            "language": "en",
+            "phone_number": "+64 4 817 9999",
+            "swedish_identity_number": "556564-5404",
+            "danish_identity_number": "2205506218",
+            "metadata": {}
+          }
+        ]
+      }
+    }
+  },
+  "output": {
+    "events": [
+      {
+        "id": "EV123",
+        "created_at": "2014-01-01T12:00:00.000Z",
+        "resource_type": "mandates",
+        "action": "cancelled",
+        "customer_notifications": [
+          {}
+        ],
+        "details": {
+          "origin": "bank",
+          "cause": "bank_account_disabled",
+          "description": "Customer's bank account closed",
+          "scheme": "bacs",
+          "reason_code": "ADDACS-B",
+          "will_attempt_retry": true,
+          "not_retried_reason": "failure_filter_applied",
+          "bank_account_id": "BA123",
+          "currency": "GBP",
+          "property": "fx_payout_currency",
+          "item_count": 10
+        },
+        "metadata": {},
+        "resource_metadata": {},
+        "source": {
+          "type": "app",
+          "name": "Joe Bloggs"
+        },
+        "links": {
+          "billing_request": "BRQ123",
+          "billing_request_flow": "BRF123",
+          "bank_authorisation": "BAU123",
+          "payment_request_payment": "PM123",
+          "mandate_request": "MRQ123",
+          "mandate_request_mandate": "MD123",
+          "customer": "CU123",
+          "customer_bank_account": "BA123",
+          "payment": "PM123",
+          "mandate": "MD123",
+          "payer_authorisation": "PAU123",
+          "payout": "PO123",
+          "refund": "RF123",
+          "subscription": "SB123",
+          "instalment_schedule": "IS123",
+          "creditor": "CR123",
+          "parent_event": "EV123",
+          "previous_customer_bank_account": "BA123",
+          "new_customer_bank_account": "BA123",
+          "new_mandate": "MD123",
+          "organisation": "OR123",
+          "outbound_payment": "OUT123",
+          "payment_account_transaction": "PATR123",
+          "scheme_identifier": "SU123"
+        }
+      }
+    ],
+    "linked": {
+      "billing_requests": [
+        {
+          "id": "BRQ123",
+          "purpose_code": "mortgage",
+          "payment_purpose_code": "exemple",
+          "payment_context_code": "billing_goods_and_services_in_advance",
+          "created_at": "2015-01-01T12:00:00.000Z",
+          "status": "pending",
+          "metadata": {},
+          "account_information_request": {
+            "country_code": "GB",
+            "scopes": []
+          },
+          "mandate_request": {},
+          "payment_request": {},
+          "subscription_request": {},
+          "instalment_schedule_request": {},
+          "actions": [],
+          "resources": {},
+          "links": {},
+          "fallback_enabled": false,
+          "fallback_occurred": false
+        }
+      ],
+      "creditors": [
+        {
+          "id": "CR123",
+          "created_at": "2014-01-01T12:00:00.000Z",
+          "name": "Acme",
+          "address_line1": "338-346 Goswell Road",
+          "address_line2": "Islington",
+          "address_line3": "exemple",
+          "city": "London",
+          "region": "exemple",
+          "postal_code": "EC1V 7LQ",
+          "country_code": "GB",
+          "can_create_refunds": false,
+          "bank_reference_prefix": "ACME",
+          "links": {},
+          "scheme_identifiers": [],
+          "logo_url": "https://uploads.gocardless.com/logo.png",
+          "verification_status": "action_required",
+          "merchant_responsible_for_notifications": true,
+          "mandate_imports_enabled": true,
+          "custom_payment_pages_enabled": true,
+          "fx_payout_currency": "EUR",
+          "creditor_type": "company"
+        }
+      ],
+      "instalment_schedules": [
+        {
+          "id": "IS123",
+          "created_at": "2014-01-01T12:00:00.000Z",
+          "total_amount": 1000,
+          "name": "Invoice 4404",
+          "currency": "EUR",
+          "metadata": {},
+          "status": "active",
+          "payment_errors": {
+            "0": [
+              {
+                "field": "charge_date",
+                "message": "must be on or after mandate's next_possible_customer_charge_date"
+              }
+            ]
+          },
+          "links": {
+            "mandate": "MD123",
+            "customer": "CU123"
+          }
+        }
+      ],
+      "mandates": [
+        {
+          "id": "MD123",
+          "created_at": "2014-01-01T12:00:00.000Z",
+          "reference": "REF-123",
+          "status": "pending_submission",
+          "scheme": "bacs",
+          "mandate_type": "bank_debit",
+          "next_possible_charge_date": "2014-10-27",
+          "next_possible_standard_ach_charge_date": "2014-10-27",
+          "payments_require_approval": false,
+          "verified_at": "2021-01-01T12:00:00.000Z",
+          "metadata": {},
+          "links": {},
+          "consent_parameters": {},
+          "authorisation_source": "web",
+          "funds_settlement": "managed",
+          "consent_type": "one_off"
+        }
+      ],
+      "outbound_payments": [
+        {
+          "id": "OUT123",
+          "created_at": "2024-01-01T12:00:00.001Z",
+          "status": "cancelled",
+          "amount": 1000,
+          "scheme": "faster_payments",
+          "currency": "GBP",
+          "execution_date": "2024-08-31",
+          "description": "Reward Payment (August 2024)",
+          "reference": "GC-QC2FI7GBEW7VCXL",
+          "is_withdrawal": true,
+          "links": {},
+          "verifications": {},
+          "metadata": {}
+        }
+      ],
+      "payer_authorisations": [
+        {
+          "id": "PA123",
+          "created_at": "2020-01-01T12:00:00.000Z",
+          "customer": {},
+          "bank_account": {},
+          "mandate": {},
+          "incomplete_fields": [],
+          "links": {},
+          "status": "created"
+        }
+      ],
+      "payment_account_transactions": [
+        {
+          "id": "PATR1234",
+          "value_date": "2014-01-01",
+          "reference": "GC-058408d9",
+          "description": "Reward Payment (August 2024)",
+          "counterparty_name": "Acme Ltd",
+          "links": {},
+          "currency": "GBP",
+          "direction": "credit",
+          "amount": 1000,
+          "balance_after_transaction": 1000
+        }
+      ],
+      "payments": [
+        {
+          "id": "PM123",
+          "created_at": "2014-01-01T12:00:00.000Z",
+          "amount": 1000,
+          "amount_refunded": 150,
+          "currency": "EUR",
+          "description": "One-off upgrade fee",
+          "charge_date": "2014-05-21",
+          "reference": "WINEBOX001",
+          "metadata": {},
+          "status": "submitted",
+          "app_fee": 100,
+          "links": {},
+          "faster_ach": false,
+          "fx": {},
+          "retry_if_possible": false,
+          "scheme": "bacs"
+        }
+      ],
+      "payouts": [
+        {
+          "id": "PO123",
+          "created_at": "2014-01-01T12:00:00.000Z",
+          "amount": 1000,
+          "deducted_fees": 20,
+          "currency": "EUR",
+          "reference": "ref-1",
+          "status": "pending",
+          "payout_type": "merchant",
+          "arrival_date": "2014-01-01",
+          "links": {},
+          "fx": {},
+          "tax_currency": "EUR",
+          "metadata": {
+            "salesforce_id": "ABCD1234"
+          }
+        }
+      ],
+      "refunds": [
+        {
+          "id": "RF123",
+          "created_at": "2014-01-01T12:00:00.000Z",
+          "amount": 150,
+          "currency": "EUR",
+          "status": "submitted",
+          "reference": "WINEBOX001",
+          "metadata": {},
+          "links": {},
+          "fx": {}
+        }
+      ],
+      "subscriptions": [
+        {
+          "id": "SB123",
+          "created_at": "2014-01-01T12:00:00.000Z",
+          "amount": 1000,
+          "name": "12 month subscription",
+          "start_date": "2014-10-21",
+          "end_date": "2015-10-21",
+          "interval": 1,
+          "interval_unit": "monthly",
+          "day_of_month": 28,
+          "currency": "EUR",
+          "month": "january",
+          "count": 5,
+          "payment_reference": "GOLDPLAN",
+          "metadata": {},
+          "status": "active",
+          "upcoming_payments": [
+            {
+              "amount": 2500,
+              "charge_date": "2014-11-03"
+            }
+          ],
+          "app_fee": 100,
+          "links": {},
+          "retry_if_possible": false,
+          "earliest_charge_date_after_resume": "2014-11-03",
+          "parent_plan_paused": false
+        }
+      ],
+      "scheme_identifiers": [
+        {
+          "id": "SU123",
+          "created_at": "2014-01-01T12:00:00.000Z",
+          "name": "exemple",
+          "scheme": "bacs",
+          "reference": "exemple",
+          "status": "pending",
+          "minimum_advance_notice": 3,
+          "can_specify_mandate_reference": false,
+          "currency": "EUR",
+          "address_line1": "221B Baker Street",
+          "address_line2": "Marylebone",
+          "address_line3": "City of Westminster",
+          "city": "London",
+          "region": "Greater London",
+          "postal_code": "NW1 6XE",
+          "country_code": "GB",
+          "email": "user@example.com",
+          "phone_number": "+44 20 1234 1234"
+        }
+      ],
+      "customers": [
+        {
+          "id": "CU123",
+          "created_at": "2014-01-01T12:00:00.000Z",
+          "email": "user@example.com",
+          "given_name": "Frank",
+          "family_name": "Osborne",
+          "company_name": "Hamilton Trading Ltd.",
+          "address_line1": "221B Baker Street",
+          "address_line2": "Marylebone",
+          "address_line3": "City of Westminster",
+          "city": "London",
+          "region": "Greater London",
+          "postal_code": "NW1 6XE",
+          "country_code": "GB",
+          "language": "en",
+          "phone_number": "+64 4 817 9999",
+          "swedish_identity_number": "556564-5404",
+          "danish_identity_number": "2205506218",
+          "metadata": {}
+        }
+      ]
+    }
+  },
+  "next": {
+    "after": "exemple"
+  }
+}

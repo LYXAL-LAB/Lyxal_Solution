@@ -21,6 +21,8 @@ pub struct MaintenanceReport {
     pub messages: u64,
     /// Agendas de personnes parties : datés, rendus ou supprimés.
     pub departed: u64,
+    /// Réglages d'invitation de personnes parties : datés, rendus ou effacés.
+    pub settings: u64,
     /// Textes rescellés.
     pub keys_resealed: u64,
     /// Clés « fichiers » retirées, libérées.
@@ -55,6 +57,7 @@ impl CalendarMaintenance {
         let mut report = MaintenanceReport::default();
         for (step, count) in [
             ("departed", &mut report.departed),
+            ("settings", &mut report.settings),
             ("deleting", &mut report.deleting),
             ("tombstones", &mut report.tombstones),
             ("messages", &mut report.messages),

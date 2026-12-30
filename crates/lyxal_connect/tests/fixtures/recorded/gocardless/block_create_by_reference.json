@@ -1,0 +1,74 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "blocks": {
+      "reference_value": "CU123",
+      "active": true
+    }
+  },
+  "request": {
+    "method": "POST",
+    "path": "/blocks/block_by_ref",
+    "query": {},
+    "body_json": {
+      "blocks": {
+        "reference_value": "CU123",
+        "active": true
+      }
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "gocardless-version": "2015-07-06",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 201,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "blocks": [
+        {
+          "id": "BLC123",
+          "block_type": "email",
+          "reason_type": "identity_fraud",
+          "reason_description": "exemple",
+          "resource_reference": "example@example.com",
+          "active": true,
+          "created_at": "2014-01-01T12:00:00.000Z",
+          "updated_at": "2014-01-01T12:00:00.000Z"
+        }
+      ],
+      "meta": {
+        "limit": 50,
+        "cursors": {
+          "before": "exemple",
+          "after": "exemple"
+        }
+      }
+    }
+  },
+  "output": {
+    "blocks": [
+      {
+        "id": "BLC123",
+        "block_type": "email",
+        "reason_type": "identity_fraud",
+        "reason_description": "exemple",
+        "resource_reference": "example@example.com",
+        "active": true,
+        "created_at": "2014-01-01T12:00:00.000Z",
+        "updated_at": "2014-01-01T12:00:00.000Z"
+      }
+    ],
+    "meta": {
+      "limit": 50,
+      "cursors": {
+        "before": "exemple",
+        "after": "exemple"
+      }
+    }
+  }
+}

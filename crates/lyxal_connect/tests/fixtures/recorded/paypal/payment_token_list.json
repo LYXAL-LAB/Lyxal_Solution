@@ -1,0 +1,87 @@
+{
+  "connection": "oauth",
+  "scopes": [],
+  "input": {
+    "customer_id": "exemple",
+    "page_size": 1
+  },
+  "request": {
+    "method": "GET",
+    "path": "/v3/vault/payment-tokens",
+    "query": {
+      "customer_id": "exemple",
+      "page_size": "1"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "total_items": 1,
+      "total_pages": 1,
+      "customer": {
+        "id": "exemple",
+        "merchant_customer_id": "exemple"
+      },
+      "payment_tokens": [
+        {
+          "id": "exemple",
+          "customer": {
+            "id": "exemple",
+            "merchant_customer_id": "exemple"
+          },
+          "payment_source": {
+            "card": {},
+            "paypal": {},
+            "venmo": {},
+            "apple_pay": {}
+          },
+          "links": [
+            {
+              "href": "exemple",
+              "rel": "exemple"
+            }
+          ]
+        }
+      ],
+      "links": [
+        {
+          "href": "exemple",
+          "rel": "exemple",
+          "method": "GET"
+        }
+      ]
+    }
+  },
+  "output": {
+    "payment_tokens": [
+      {
+        "id": "exemple",
+        "customer": {
+          "id": "exemple",
+          "merchant_customer_id": "exemple"
+        },
+        "payment_source": {
+          "card": {},
+          "paypal": {},
+          "venmo": {},
+          "apple_pay": {}
+        },
+        "links": [
+          {
+            "href": "exemple",
+            "rel": "exemple"
+          }
+        ]
+      }
+    ]
+  },
+  "next": {
+    "page": 2
+  }
+}

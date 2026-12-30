@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 //! Deux versions d'un événement, puis le message de l'une remis à l'autre : tout texte écrit se
-//! relit, et rejouer un message ne change plus rien.
+//! relit, et rejouer un message ne change plus rien. Puis l'une demandée comme contre-proposition,
+//! ou refus d'une contre-proposition, de l'autre.
 #![no_main]
 
 use libfuzzer_sys::fuzz_target;
@@ -54,6 +55,10 @@ fuzz_target!(|data: &[u8]| {
                 }
                 None => assert!(data.len() > 1024, "texte illisible"),
             }
+        }
+        if let Ok(proposal) = scheduling.proposal(&old, &new) {
+            let sent = read(proposal.message.text.as_bytes(), &limits);
+            assert!(sent.is_some() || data.len() > 1024, "proposition illisible");
         }
         for sender in &people {
             let Ok(Applied::Store { text, .. }) = scheduling.receive(Some(&old), &new, sender)

@@ -1,0 +1,88 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "customer_bank_accounts": {
+      "account_number": "55779911",
+      "branch_code": "20-00-00",
+      "iban": "GB60BARC20000055779911",
+      "country_code": "GB",
+      "account_holder_name": "Billie Jean",
+      "account_type": "savings",
+      "links": {
+        "customer": "exemple"
+      }
+    }
+  },
+  "request": {
+    "method": "POST",
+    "path": "/customer_bank_accounts",
+    "query": {},
+    "body_json": {
+      "customer_bank_accounts": {
+        "account_number": "55779911",
+        "branch_code": "20-00-00",
+        "iban": "GB60BARC20000055779911",
+        "country_code": "GB",
+        "account_holder_name": "Billie Jean",
+        "account_type": "savings",
+        "links": {
+          "customer": "exemple"
+        }
+      }
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "gocardless-version": "2015-07-06",
+      "content-type": "application/json"
+    },
+    "headers_present": [
+      "idempotency-key"
+    ]
+  },
+  "response": {
+    "status": 201,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "customer_bank_accounts": {
+        "id": "BA123",
+        "created_at": "2014-01-01T12:00:00.000Z",
+        "account_holder_name": "Billie Jean",
+        "account_number_ending": "1234",
+        "account_type": "savings",
+        "country_code": "GB",
+        "currency": "EUR",
+        "bank_name": "BARCLAYS BANK PLC",
+        "bank_account_token": "bat_f975ab3c-ecee-47a1-9590-5bb1d56fa113",
+        "enabled": true,
+        "metadata": {},
+        "links": {
+          "customer": "exemple"
+        },
+        "trusted_recipient": true,
+        "payer_name_verification_result": "full"
+      }
+    }
+  },
+  "output": {
+    "customer_bank_accounts": {
+      "id": "BA123",
+      "created_at": "2014-01-01T12:00:00.000Z",
+      "account_holder_name": "Billie Jean",
+      "account_number_ending": "1234",
+      "account_type": "savings",
+      "country_code": "GB",
+      "currency": "EUR",
+      "bank_name": "BARCLAYS BANK PLC",
+      "enabled": true,
+      "metadata": {},
+      "links": {
+        "customer": "exemple"
+      },
+      "trusted_recipient": true,
+      "payer_name_verification_result": "full"
+    }
+  }
+}

@@ -1,0 +1,64 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "creditor_bank_account": {
+      "accountHolderName": "Jan Jansen",
+      "format": "iban",
+      "accountNumber": "NL02ABNA0123456789"
+    },
+    "testmode": false
+  },
+  "request": {
+    "method": "POST",
+    "path": "/v2/business-accounts/payee-verifications",
+    "query": {},
+    "body_json": {
+      "creditorBankAccount": {
+        "accountHolderName": "Jan Jansen",
+        "format": "iban",
+        "accountNumber": "NL02ABNA0123456789"
+      },
+      "testmode": false
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/json"
+    },
+    "headers_present": [
+      "idempotency-key"
+    ]
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "resource": "business-account-payee-verification",
+      "mode": "live",
+      "creditorBankAccount": {
+        "accountHolderName": "Jan Jansen",
+        "format": "iban",
+        "accountNumber": "NL02ABNA0123456789"
+      },
+      "verificationResult": {
+        "outcome": "match"
+      },
+      "createdAt": "2025-01-01T12:00:00+00:00"
+    }
+  },
+  "output": {
+    "resource": "business-account-payee-verification",
+    "mode": "live",
+    "creditorBankAccount": {
+      "accountHolderName": "Jan Jansen",
+      "format": "iban",
+      "accountNumber": "NL02ABNA0123456789"
+    },
+    "verificationResult": {
+      "outcome": "match"
+    },
+    "createdAt": "2025-01-01T12:00:00+00:00"
+  }
+}

@@ -1,0 +1,191 @@
+{
+  "id": "square",
+  "version": "0.1.0",
+  "labels": {
+    "name": "connect.square.name",
+    "description": "connect.square.description"
+  },
+  "categories": [
+    "payment"
+  ],
+  "stability": "beta",
+  "documentation": "https://developer.squareup.com/reference/square",
+  "hosts": {
+    "exact": [
+      "connect.squareup.com",
+      "connect.squareupsandbox.com"
+    ],
+    "suffixes": []
+  },
+  "base_url": "https://{environment.api}",
+  "address_labels": {
+    "environment": {
+      "source": "config",
+      "default": "production",
+      "hosts": {
+        "production": {
+          "api": "connect.squareup.com"
+        },
+        "sandbox": {
+          "api": "connect.squareupsandbox.com"
+        }
+      }
+    }
+  },
+  "auth": [
+    {
+      "kind": "bearer",
+      "apply": "bearer"
+    },
+    {
+      "kind": "oauth2_code",
+      "apply": "bearer",
+      "authorize_url": "https://{environment.api}/oauth2/authorize",
+      "token_url": "https://{environment.api}/oauth2/token",
+      "pkce": "none",
+      "client_auth": "client_secret_post",
+      "default_scopes": [
+        "MERCHANT_PROFILE_READ"
+      ],
+      "authorize_params": {
+        "session": "false"
+      }
+    }
+  ],
+  "rate_limit": {
+    "level": "connection",
+    "per_second": 10
+  },
+  "test": {
+    "operation": "merchant_whoami"
+  },
+  "whoami": {
+    "operation": "merchant_whoami"
+  },
+  "services": [
+    {
+      "id": "payments",
+      "labels": {
+        "fr": "Paiements, remboursements, versements et litiges",
+        "en": "Payments, refunds, payouts and disputes"
+      }
+    },
+    {
+      "id": "checkout",
+      "labels": {
+        "fr": "Liens de paiement",
+        "en": "Payment links"
+      }
+    },
+    {
+      "id": "orders",
+      "labels": {
+        "fr": "Commandes",
+        "en": "Orders"
+      }
+    },
+    {
+      "id": "customers",
+      "labels": {
+        "fr": "Clients, groupes et segments",
+        "en": "Customers, groups and segments"
+      }
+    },
+    {
+      "id": "catalog",
+      "labels": {
+        "fr": "Catalogue d'articles",
+        "en": "Item catalog"
+      }
+    },
+    {
+      "id": "inventory",
+      "labels": {
+        "fr": "Stocks, transferts et fournisseurs",
+        "en": "Inventory, transfers and vendors"
+      }
+    },
+    {
+      "id": "invoices",
+      "labels": {
+        "fr": "Factures",
+        "en": "Invoices"
+      }
+    },
+    {
+      "id": "subscriptions",
+      "labels": {
+        "fr": "Abonnements",
+        "en": "Subscriptions"
+      }
+    },
+    {
+      "id": "loyalty",
+      "labels": {
+        "fr": "Fidélité",
+        "en": "Loyalty"
+      }
+    },
+    {
+      "id": "gift_cards",
+      "labels": {
+        "fr": "Cartes cadeaux",
+        "en": "Gift cards"
+      }
+    },
+    {
+      "id": "bookings",
+      "labels": {
+        "fr": "Réservations",
+        "en": "Bookings"
+      }
+    },
+    {
+      "id": "team",
+      "labels": {
+        "fr": "Équipe, plannings et pointages",
+        "en": "Team, schedules and timecards"
+      }
+    },
+    {
+      "id": "merchant",
+      "labels": {
+        "fr": "Commerce, établissements et sites",
+        "en": "Merchant, locations and sites"
+      }
+    },
+    {
+      "id": "terminal",
+      "labels": {
+        "fr": "Terminaux, appareils et caisses",
+        "en": "Terminals, devices and cash drawers"
+      }
+    },
+    {
+      "id": "events",
+      "labels": {
+        "fr": "Alertes et événements",
+        "en": "Webhook subscriptions and events"
+      }
+    }
+  ],
+  "triggers": [
+    {
+      "id": "events",
+      "kind": "webhook_manual",
+      "verification": "hmac",
+      "signature": {
+        "header": "x-square-hmacsha256-signature",
+        "algorithm": "sha256",
+        "encoding": "base64",
+        "content": "url+body"
+      },
+      "secret": "supplied",
+      "event_id": "/event_id",
+      "event_type": "/type",
+      "labels": {
+        "name": "connect.square.events"
+      }
+    }
+  ]
+}

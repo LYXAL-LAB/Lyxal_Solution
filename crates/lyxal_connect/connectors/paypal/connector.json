@@ -1,0 +1,202 @@
+{
+  "id": "paypal",
+  "version": "0.1.0",
+  "labels": {
+    "name": "connect.paypal.name",
+    "description": "connect.paypal.description"
+  },
+  "categories": [
+    "payment"
+  ],
+  "stability": "beta",
+  "documentation": "https://developer.paypal.com/api/rest/",
+  "hosts": {
+    "exact": [
+      "api-m.paypal.com",
+      "api-m.sandbox.paypal.com"
+    ],
+    "suffixes": []
+  },
+  "base_url": "https://{environment.api}",
+  "address_labels": {
+    "environment": {
+      "source": "config",
+      "default": "production",
+      "hosts": {
+        "production": {
+          "api": "api-m.paypal.com"
+        },
+        "sandbox": {
+          "api": "api-m.sandbox.paypal.com"
+        }
+      }
+    }
+  },
+  "auth": [
+    {
+      "kind": "oauth2_client_credentials",
+      "apply": "bearer",
+      "token_url": "https://{environment.api}/v1/oauth2/token",
+      "client_auth": "client_secret_basic",
+      "default_scopes": [],
+      "offered_scopes": [
+        "Braintree:PaymentsReady",
+        "https://uri.paypal.com/payments/payouts",
+        "https://uri.paypal.com/services/applications/webhooks",
+        "https://uri.paypal.com/services/disputes/read",
+        "https://uri.paypal.com/services/disputes/read-buyer",
+        "https://uri.paypal.com/services/disputes/read-ebay",
+        "https://uri.paypal.com/services/disputes/read-partner",
+        "https://uri.paypal.com/services/disputes/read-seller",
+        "https://uri.paypal.com/services/disputes/update-buyer",
+        "https://uri.paypal.com/services/disputes/update-partner",
+        "https://uri.paypal.com/services/disputes/update-seller",
+        "https://uri.paypal.com/services/invoicing",
+        "https://uri.paypal.com/services/invoicing/internal",
+        "https://uri.paypal.com/services/invoicing/invoices/read",
+        "https://uri.paypal.com/services/invoicing/invoices/readwrite",
+        "https://uri.paypal.com/services/payments/client-payments-eligibility",
+        "https://uri.paypal.com/services/payments/initiatepayment",
+        "https://uri.paypal.com/services/payments/orders/client_sdk_orders_api",
+        "https://uri.paypal.com/services/payments/orders/deprecating-jssdk-migration-for-limited-merchants",
+        "https://uri.paypal.com/services/payments/payment",
+        "https://uri.paypal.com/services/payments/payment/authcapture",
+        "https://uri.paypal.com/services/payments/payments-ready",
+        "https://uri.paypal.com/services/payments/realtimepayment",
+        "https://uri.paypal.com/services/payments/refund",
+        "https://uri.paypal.com/services/reporting/balances/read",
+        "https://uri.paypal.com/services/reporting/dataapiserv/balance-net-activity/read",
+        "https://uri.paypal.com/services/reporting/dataapiserv/daily/read",
+        "https://uri.paypal.com/services/reporting/search/read",
+        "https://uri.paypal.com/services/shipping/trackers/read",
+        "https://uri.paypal.com/services/shipping/trackers/readwrite",
+        "https://uri.paypal.com/services/subscriptions",
+        "https://uri.paypal.com/services/vault/payment-tokens/read",
+        "https://uri.paypal.com/services/vault/payment-tokens/readwrite"
+      ]
+    }
+  ],
+  "rate_limit": {
+    "level": "connection",
+    "per_second": 5
+  },
+  "test": {
+    "operation": "webhook_list"
+  },
+  "services": [
+    {
+      "id": "orders",
+      "labels": {
+        "fr": "Commandes",
+        "en": "Orders"
+      }
+    },
+    {
+      "id": "tracking",
+      "labels": {
+        "fr": "Suivi des colis",
+        "en": "Shipment tracking"
+      }
+    },
+    {
+      "id": "payments",
+      "labels": {
+        "fr": "Autorisations, encaissements et remboursements",
+        "en": "Authorizations, captures and refunds"
+      }
+    },
+    {
+      "id": "invoices",
+      "labels": {
+        "fr": "Factures, remises, frais de retard et rappels",
+        "en": "Invoices, conditional rules and reminders"
+      }
+    },
+    {
+      "id": "invoice_templates",
+      "labels": {
+        "fr": "Modèles de facture",
+        "en": "Invoice templates"
+      }
+    },
+    {
+      "id": "recurring_invoices",
+      "labels": {
+        "fr": "Factures récurrentes",
+        "en": "Recurring invoices"
+      }
+    },
+    {
+      "id": "subscriptions",
+      "labels": {
+        "fr": "Formules et abonnements",
+        "en": "Plans and subscriptions"
+      }
+    },
+    {
+      "id": "products",
+      "labels": {
+        "fr": "Catalogue de produits",
+        "en": "Product catalog"
+      }
+    },
+    {
+      "id": "webhooks",
+      "labels": {
+        "fr": "Alertes : adresses et événements",
+        "en": "Webhooks and events"
+      }
+    },
+    {
+      "id": "payouts",
+      "labels": {
+        "fr": "Virements groupés",
+        "en": "Payouts"
+      }
+    },
+    {
+      "id": "reporting",
+      "labels": {
+        "fr": "Transactions, soldes et relevés",
+        "en": "Transactions, balances and reports"
+      }
+    },
+    {
+      "id": "disputes",
+      "labels": {
+        "fr": "Litiges",
+        "en": "Disputes"
+      }
+    },
+    {
+      "id": "vault",
+      "labels": {
+        "fr": "Moyens de paiement enregistrés",
+        "en": "Saved payment methods"
+      }
+    },
+    {
+      "id": "web_profiles",
+      "labels": {
+        "fr": "Présentation de la page de paiement",
+        "en": "Payment page profiles"
+      }
+    }
+  ],
+  "triggers": [
+    {
+      "id": "transactions_polled",
+      "kind": "polling",
+      "config": {
+        "fields": {},
+        "unknown_keys": "reject"
+      },
+      "operation": "transaction_changes",
+      "dedup": "key",
+      "interval_seconds": 900,
+      "labels": {
+        "name": "connect.paypal.transactions_polled"
+      }
+    }
+  ]
+}
