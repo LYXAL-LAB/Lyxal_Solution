@@ -27,10 +27,10 @@
 -- en tant que: runner
 {
     LET $op = array::find(fn::test_connector_paypal().operations, |$o| $o.id = "capture_refund");
-    LET $input = { capture_id: "2GG279541U471931P", amount: { currency_code: "EUR", value: "10.50" } };
-    LET $sent = fn::connect_declared_request($op, { input: $input, config: {}, account: {}, language: "fr" });
-    LET $refused = fn::connect_declared_response($op, { response: { status: 422, headers: {}, body: { name: "UNPROCESSABLE_ENTITY", message: "personne@exemple.test" } }, input: $input, language: "fr" });
-    RETURN fn::connect_input_check($input, $op.input).valid
+    LET $given = { capture_id: "2GG279541U471931P", amount: { currency_code: "EUR", value: "10.50" } };
+    LET $sent = fn::connect_declared_request($op, { input: $given, config: {}, account: {}, language: "fr" });
+    LET $refused = fn::connect_declared_response($op, { response: { status: 422, headers: {}, body: { name: "UNPROCESSABLE_ENTITY", message: "personne@exemple.test" } }, input: $given, language: "fr" });
+    RETURN fn::connect_input_check($given, $op.input).valid
         AND !fn::connect_input_check({ capture_id: "2GG279541U471931P", amount: { currency_code: "EUR", value: 10.5 } }, $op.input).valid
         AND $sent.method = "POST" AND $sent.path == ["v2", "payments", "captures", "2GG279541U471931P", "refund"]
         AND $sent.body.json == { amount: { currency_code: "EUR", value: "10.50" } }
