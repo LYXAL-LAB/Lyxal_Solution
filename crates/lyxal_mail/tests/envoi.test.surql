@@ -369,8 +369,9 @@ RETURN fn::essai_module([{ address: "a@ailleurs.test" }, { address: "b@beta.test
 {
     LET $message = { origin: "module", tenant: "auth_organization:alpha", identity: "auth_identity:marie", from: "marie@alpha.test", header_from: ["marie@alpha.test"], recipients: [{ address: "client@ailleurs.test" }], size: 50 };
     LET $refusal = |$change: object| fn::mail_submission_begin(object::extend($message, $change)).error.code;
-    LET $person = |$name: string| fn::mail_module_person(auth_organization:alpha, type::record("auth_identity", $name));
-    RETURN $person("marie").identity == auth_identity:marie AND $person("paul").error == "MAIL_PERMISSION_DENIED"
+    LET $marie = fn::mail_module_person(auth_organization:alpha, auth_identity:marie);
+    LET $paul = fn::mail_module_person(auth_organization:alpha, auth_identity:paul);
+    RETURN $marie.identity == auth_identity:marie AND $paul.error == "MAIL_PERMISSION_DENIED"
         AND $refusal({ from: "jean@alpha.test" }) == "MAIL_SENDER_FORBIDDEN"
         AND $refusal({ header_from: ["noreply@alpha.test"] }) == "MAIL_SENDER_FORBIDDEN"
         AND $refusal({ identity: "auth_identity:paul", from: "paul@alpha.test", header_from: ["paul@alpha.test"] }) == "MAIL_PERMISSION_DENIED"

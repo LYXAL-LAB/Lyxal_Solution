@@ -15,6 +15,7 @@ mod dav_store;
 mod http_port;
 mod imap;
 mod imaptest;
+mod imip;
 mod limits;
 mod listeners;
 mod mail_service;
