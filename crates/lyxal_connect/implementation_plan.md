@@ -5272,6 +5272,10 @@ Décisions hors plan, à valider par le CTO :
 9. **Générateur** : OpenAPI 3.2 accepté, une forme propre à cette version (méthode `QUERY`, opérations
    supplémentaires) étant refusée ; réglages `typed_texts`, `integers` avec `integer_bounds` ; une
    propriété obligatoire redéclarée par `[inputs.added]` n'est plus exigée deux fois.
+10. **Microsoft, corps libres** : sur 14, les 13 écritures d'extensions ouvertes laissaient envoyer un corps sans
+   nom, refusé par Graph. Elles sont écrites à la main (`fn::connect_op_microsoft_v0_*_extension_*_request`) :
+   nom et données en entrées, valeurs simples ou listes de valeurs simples, portée de moindre privilège exigée.
+   Les colonnes d'un élément de liste SharePoint (`item_field_update` et `fields` à la création) restent libres.
 
 **Fonctions du Core réutilisées** : règles des catalogues pour toutes les entrées. **Manquantes** : aucune.
 

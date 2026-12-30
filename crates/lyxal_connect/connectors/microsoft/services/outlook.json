@@ -6765,74 +6765,6 @@
       }
     },
     {
-      "id": "mail_folder_message_extension_create",
-      "effect": "write",
-      "labels": {
-        "fr": "Créer une extension d'un message d'un dossier de courrier",
-        "en": "Create an extension of a message of a mail folder"
-      },
-      "input": {
-        "fields": {
-          "mail_folder_id": {
-            "pipeline": [
-              {
-                "rule": "required_string",
-                "options": {
-                  "min_length": 1,
-                  "max_length": 4096
-                }
-              }
-            ],
-            "required": true
-          },
-          "message_id": {
-            "pipeline": [
-              {
-                "rule": "required_string",
-                "options": {
-                  "min_length": 1,
-                  "max_length": 4096
-                }
-              }
-            ],
-            "required": true
-          },
-          "body": {
-            "pipeline": [
-              {
-                "rule": "is_object"
-              },
-              {
-                "rule": "max_serialized_length",
-                "options": {
-                  "max_length": 65536
-                }
-              }
-            ],
-            "required": true
-          }
-        },
-        "unknown_keys": "reject"
-      },
-      "http": {
-        "method": "POST",
-        "path": [
-          "me",
-          "mailFolders",
-          "input.mail_folder_id",
-          "messages",
-          "input.message_id",
-          "extensions"
-        ],
-        "body": {
-          "json": "input.body"
-        }
-      },
-      "errors": {
-        "style": "graph"
-      }
-    },
-    {
       "id": "mail_folder_message_forward",
       "effect": "write",
       "scopes": [
@@ -10451,60 +10383,6 @@
       }
     },
     {
-      "id": "me_message_extension_create",
-      "effect": "write",
-      "labels": {
-        "fr": "Créer une extension d'un message",
-        "en": "Create an extension of a message"
-      },
-      "input": {
-        "fields": {
-          "message_id": {
-            "pipeline": [
-              {
-                "rule": "required_string",
-                "options": {
-                  "min_length": 1,
-                  "max_length": 4096
-                }
-              }
-            ],
-            "required": true
-          },
-          "body": {
-            "pipeline": [
-              {
-                "rule": "is_object"
-              },
-              {
-                "rule": "max_serialized_length",
-                "options": {
-                  "max_length": 65536
-                }
-              }
-            ],
-            "required": true
-          }
-        },
-        "unknown_keys": "reject"
-      },
-      "http": {
-        "method": "POST",
-        "path": [
-          "me",
-          "messages",
-          "input.message_id",
-          "extensions"
-        ],
-        "body": {
-          "json": "input.body"
-        }
-      },
-      "errors": {
-        "style": "graph"
-      }
-    },
-    {
       "id": "message_extension_get",
       "effect": "read",
       "labels": {
@@ -10574,73 +10452,6 @@
         "query": {
           "$select": "input.select",
           "$expand": "input.expand"
-        }
-      },
-      "errors": {
-        "style": "graph"
-      }
-    },
-    {
-      "id": "message_extension_update",
-      "effect": "write",
-      "labels": {
-        "fr": "Modifier une extension d'un message",
-        "en": "Update an extension of a message"
-      },
-      "input": {
-        "fields": {
-          "message_id": {
-            "pipeline": [
-              {
-                "rule": "required_string",
-                "options": {
-                  "min_length": 1,
-                  "max_length": 4096
-                }
-              }
-            ],
-            "required": true
-          },
-          "extension_id": {
-            "pipeline": [
-              {
-                "rule": "required_string",
-                "options": {
-                  "min_length": 1,
-                  "max_length": 4096
-                }
-              }
-            ],
-            "required": true
-          },
-          "body": {
-            "pipeline": [
-              {
-                "rule": "is_object"
-              },
-              {
-                "rule": "max_serialized_length",
-                "options": {
-                  "max_length": 65536
-                }
-              }
-            ],
-            "required": true
-          }
-        },
-        "unknown_keys": "reject"
-      },
-      "http": {
-        "method": "PATCH",
-        "path": [
-          "me",
-          "messages",
-          "input.message_id",
-          "extensions",
-          "input.extension_id"
-        ],
-        "body": {
-          "json": "input.body"
         }
       },
       "errors": {
@@ -11968,6 +11779,198 @@
       "output": {
         "pointer": "/value",
         "key": "translate_exchange_ids"
+      },
+      "errors": {
+        "style": "graph"
+      }
+    },
+    {
+      "id": "mail_folder_message_extension_create",
+      "effect": "write",
+      "scopes": [
+        "Mail.ReadWrite"
+      ],
+      "labels": {
+        "fr": "Créer une extension d'un message d'un dossier de courrier",
+        "en": "Create an extension of a message of a mail folder"
+      },
+      "input": {
+        "fields": {
+          "mail_folder_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "message_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "extension_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 256
+                }
+              }
+            ],
+            "required": true
+          },
+          "data": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "max_serialized_length",
+                "options": {
+                  "max_length": 65536
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "functions": {
+        "request": true
+      },
+      "errors": {
+        "style": "graph"
+      }
+    },
+    {
+      "id": "me_message_extension_create",
+      "effect": "write",
+      "scopes": [
+        "Mail.ReadWrite"
+      ],
+      "labels": {
+        "fr": "Créer une extension d'un message",
+        "en": "Create an extension of a message"
+      },
+      "input": {
+        "fields": {
+          "message_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "extension_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 256
+                }
+              }
+            ],
+            "required": true
+          },
+          "data": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "max_serialized_length",
+                "options": {
+                  "max_length": 65536
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "functions": {
+        "request": true
+      },
+      "errors": {
+        "style": "graph"
+      }
+    },
+    {
+      "id": "message_extension_update",
+      "effect": "write",
+      "scopes": [
+        "Mail.ReadWrite"
+      ],
+      "labels": {
+        "fr": "Modifier une extension d'un message",
+        "en": "Update an extension of a message"
+      },
+      "input": {
+        "fields": {
+          "message_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "extension_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "data": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "max_serialized_length",
+                "options": {
+                  "max_length": 65536
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "functions": {
+        "request": true
       },
       "errors": {
         "style": "graph"
