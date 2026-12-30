@@ -302,12 +302,16 @@ DEFINE FUNCTION OVERWRITE fn::mail_queue_prepare($params: object) {
 } COMMENT "Prépare un envoi à sa première réservation ({ claim, submission, return_token (26 caractères en base 32 de Crockford, tiré par OsRng ; exigé sauf pour un expéditeur vide), prefix (en-têtes DKIM-Signature et ensemble ARC à placer devant le fichier, 16 Kio au plus), malformed (message illisible) }) : dépôt authentifié, module ou rapport émis (sous-lot 7c), transfert ou redirection (sous-lot 7d : préfixe seul, sceau ARC ; adresse de retour posée au dépôt, return_token et malformed refusés en MAIL_INVALID_PARAMETERS), en file, ni préparé ni annulé (sinon MAIL_SUBMISSION_STATE_INVALID), au moins un destinataire tenu par la réservation (sinon MAIL_QUEUE_CLAIM_LOST) ; adresse de retour rp=<jeton>@<domaine de l'expéditeur>, valable 14 jours après la fin de vie de l'envoi ; message illisible (5.6.0), ou envoi différé dont la personne a perdu le droit d'envoyer (5.7.1, fn::mail_submission_departure) : destinataires en attente ou tenus en échec définitif ; { prepared, stopped (rien à envoyer), envelope_from, failed, dsn : avis dus [{ submission, action, recipients }] }. Droit : compte de service, session système";
 
 DEFINE FUNCTION OVERWRITE fn::mail_submission_departure($row: object) -> object {
-    LET $account = (SELECT tenant, identity, state, tenant.state AS tenant_state FROM ONLY $row.account);
-    IF $account == NONE OR $account.state != "active" OR $account.identity IS NONE OR ($account.tenant_state ?? "active") != "active"
-        OR fn::mail_identity_find($row.account, $row.sender_identity) IS NONE
-        OR !array::all(fn::mail_sender_allowed($row.tenant, $row.account, array::concat([$row.sender ?? ""], $row.header_from)), |$ok| $ok) { RETURN { refused: true }; };
+    LET $account = (SELECT identity, state FROM ONLY $row.account);
+    IF $account == NONE OR $account.state != "active" OR $account.identity IS NONE { RETURN { refused: true }; };
+    -- Le droit d'abord : une session qui ne peut pas lire l'organisation est une erreur, jamais une organisation absente
     LET $able = fn::auth_members_permitted({ organization: <string> $row.tenant, permission: "mail.send", identities: [<string> $account.identity] });
-    RETURN IF $able.ok { { refused: !($able.data CONTAINS $account.identity) } } ELSE { { error: $able.error.code } };
+    IF !$able.ok { RETURN { error: $able.error.code }; };
+    LET $organization = fn::auth_organization_get({ organization: <string> $row.tenant });
+    IF !$organization.ok AND $organization.error.code != "AUTH_ORGANIZATION_NOT_FOUND" { RETURN { error: $organization.error.code }; };
+    RETURN { refused: ($organization.data.state ?? NONE) != "active" OR !($able.data CONTAINS $account.identity)
+        OR fn::mail_identity_find($row.account, $row.sender_identity) IS NONE
+        OR !array::all(fn::mail_sender_allowed($row.tenant, $row.account, array::concat([$row.sender ?? ""], $row.header_from)), |$ok| $ok) };
 } COMMENT "Interne : droit d'envoyer relu au départ d'un envoi différé ($row : { tenant, account, sender, header_from, sender_identity }) : compte et organisation actifs, identité d'envoi vivante, adresses toujours permises, membre actif qui a mail.send : { refused }, ou { error } si le droit n'a pas pu être lu (l'envoi est repris plus tard)";
 
 -- ----------------------------------------------------------------------------

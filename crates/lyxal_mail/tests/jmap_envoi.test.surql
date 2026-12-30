@@ -339,7 +339,7 @@ RETURN fn::essai_depot("delai", {}) != NONE;
     fn::essai_garder("identite_alias", fn::mail_identity_list({ account: fn::essai_id("jean") }).data.identities[1].id);
 };
 
--- test: quatre dépôts différés au nom de jean
+-- test: cinq dépôts différés au nom de jean
 -- en tant que: jean
 {
     LET $hold = { request: "for;3600", seconds: 3600 };
@@ -348,11 +348,12 @@ RETURN fn::essai_depot("delai", {}) != NONE;
     fn::essai_garder("sans_adresse", <string> $begun.data.submission);
     fn::essai_depot("sans_droit", { hold: $hold });
     fn::essai_depot("suspendu", { hold: $hold });
+    fn::essai_depot("organisation", { hold: $hold });
     RETURN $begun.ok;
 };
 
 -- préparation: envois différés clos
-{ FOR $name IN ["sans_identite", "sans_adresse", "sans_droit", "suspendu"] { fn::essai_clore(fn::essai_id($name)); }; };
+{ FOR $name IN ["sans_identite", "sans_adresse", "sans_droit", "suspendu", "organisation"] { fn::essai_clore(fn::essai_id($name)); }; };
 
 -- test: identité retirée pendant le différé : tous les destinataires en échec 5.7.1, avis dû, rien à envoyer
 {
@@ -389,6 +390,19 @@ RETURN fn::essai_depot("delai", {}) != NONE;
     RETURN $gone.stopped AND $gone.failed == 2 AND array::len($gone.dsn[0].recipients) == 2 AND $off == { refused: true } AND fn::mail_submission_departure($row) == { refused: false };
 };
 
+-- test: organisation suspendue pendant le différé : même refus 5.7.1, avis dû
+{
+    UPDATE auth_organization:alpha SET state = "suspended";
+    LET $gone = fn::essai_partir("organisation").data;
+    UPDATE auth_organization:alpha SET state = "active";
+    LET $rows = fn::mail_jmap_submission_recipients({ account: fn::essai_id("jean"), submissions: [fn::essai_id("organisation")] }).data.submissions[0].recipients;
+    RETURN $gone.stopped AND $gone.failed == 2 AND $gone.dsn[0].action == "failed" AND $rows.enhanced == ["5.7.1", "5.7.1"];
+};
+
+-- test: droit illisible par la session : une erreur, l'envoi est repris plus tard, jamais refusé
+-- en tant que: worker
+RETURN fn::mail_submission_departure((SELECT * FROM ONLY type::record(fn::essai_id("organisation")))) == { error: "AUTH_PERMISSION_DENIED" };
+
 -- test: date déjà passée : départ immédiat, aucun différé noté
 RETURN fn::mail_submission_jmap(type::record(fn::essai_id("jean")), ["jean@alpha.test"], { email_id: fn::essai_id("email_jean"), sender_identity: fn::essai_id("identite_jean"), hold: { request: "until;x", until: time::now() - 1d } }, time::now()).hold IS NONE;
 
@@ -396,7 +410,7 @@ RETURN fn::mail_submission_jmap(type::record(fn::essai_id("jean")), ["jean@alpha
 {
     LET $found = fn::mail_jmap_submission_query({ account: fn::essai_id("jean") }).data;
     LET $ids = fn::mail_jmap_submission_list({ account: fn::essai_id("jean") }).data.submissions.map(|$s| record::id($s.id));
-    RETURN array::sort($found.submissions.id) == array::sort($ids) AND array::len($ids) == 9 AND $found.state == fn::essai_etat()
+    RETURN array::sort($found.submissions.id) == array::sort($ids) AND array::len($ids) == 10 AND $found.state == fn::essai_etat()
         AND object::keys($found.submissions[0]) == ["email_id", "id", "send_at", "sender_identity", "thread", "undo"]
         AND array::len(fn::mail_jmap_submission_list({ account: fn::essai_id("jean"), limit: 3 }).data.submissions) == 3;
 };
