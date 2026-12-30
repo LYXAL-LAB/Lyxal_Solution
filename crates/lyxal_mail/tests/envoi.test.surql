@@ -82,11 +82,11 @@
         IF !$closed.ok { THROW $closed.error.code; };
         RETURN <string> $begun.data.submission;
     };
-    -- Échéancier tenu : la seconde de chaque destinataire programmé y figure, et sa clé de lecture (due_second) est posée
+    -- Échéancier tenu : clé de lecture (due_second) de chaque destinataire programmé, aucune pour les autres
     DEFINE FUNCTION OVERWRITE fn::essai_echeancier() -> bool {
         LET $scheduled = (SELECT next_attempt_at, due_second FROM mail_queue_recipient WHERE state = "scheduled");
         LET $others = (SELECT VALUE due_second FROM mail_queue_recipient WHERE state != "scheduled");
-        RETURN $scheduled.all(|$r| record::exists(fn::mail_queue_due_key($r.next_attempt_at)) AND $r.due_second == time::unix($r.next_attempt_at))
+        RETURN $scheduled.all(|$r| $r.due_second == time::unix($r.next_attempt_at))
             AND $others.all(|$s| $s IS NONE);
     };
     DEFINE FUNCTION OVERWRITE fn::essai_evenements($kind: string) -> array {
@@ -228,7 +228,7 @@ RETURN fn::mail_submission_commit({ submission: fn::essai_id("depot"), object: "
             [1, "marie@alpha.test", "alpha.test", true, "scheduled", 0, auth_identity:jean, "submission"]
         ]
         AND $rows[0].id == fn::mail_queue_recipient_key($submission, 0)
-        AND fn::essai_echeancier() AND array::len(SELECT * FROM mail_queue_due) >= 1
+        AND fn::essai_echeancier()
         AND array::len(SELECT * FROM event_outbox WHERE string::starts_with(event_type, "mail.submission")) == 0;
 };
 

@@ -79,7 +79,7 @@ CASCADE`) : une organisation supprimée emporte tout son courrier. Seule la list
 | `mail_thread` | Fils d'un compte vus par JMAP (sous-lot 12a) : voir « État actuel : synchronisation JMAP » |
 | `mail_upload` | Fichiers téléversés par JMAP et pas encore utilisés (sous-lot 12e) : voir « État actuel : JMAP en écriture » |
 | `mail_upload_account` | Une fiche par compte, écrite à chaque réservation d'un téléversement : deux réservations simultanées ne comptent jamais la même place |
-| `mail_submission`, `mail_queue_recipient`, `mail_queue_due`, `mail_queue_destination`, `mail_dkim_key`, `mail_send_counter` | Envoi (lot 6) : voir « État actuel : envoi » |
+| `mail_submission`, `mail_queue_recipient`, `mail_queue_destination`, `mail_dkim_key`, `mail_send_counter` | Envoi (lot 6) : voir « État actuel : envoi » |
 | `mail_domain_dns` | Publication DNS d'un domaine par `lyxal_infra` : voir « État actuel : publication DNS » |
 | `mail_search_doc` | Index plein texte (lot 9) : voir « État actuel : index plein texte » |
 | `mail_sieve_script`, `mail_sieve_seen` | Filtres Sieve (lot 10) : voir « État actuel : filtres Sieve » |
@@ -1679,7 +1679,6 @@ réception (6f) s'appuient sur ces fonctions.
 | :--- | :--- |
 | `mail_submission` | Envoi `mail_submission:s<UUID v7 en hexadécimal>` : origine (`submission` : dépôt authentifié ; `module` : contrat public ; `forward` : transfert ; `dsn` : avis vers l'extérieur), compte et titulaire, expéditeur, adresses des champs d'en-tête contrôlées, adresse d'enveloppe et jeton de retour (unique, lisible du compte de service seulement), référence du module appelant, contenu (fichier chiffré `queue/<clé>.eml` du bucket `lyxal-mail`), préfixe (`DKIM-Signature`, compte de service seulement), demande d'avis (`RET`, `ENVID`), réception d'origine d'un transfert (`spf`, `envelope_dkim`), états `pending` → `queued` → `done`, destinataires ouverts, abandon, fin de vie (`expire_hours`) |
 | `mail_queue_recipient` | Destinataire en file `⟨<clé de l'envoi>_<10^3 + rang>⟩` : adresse, domaine, route locale, `NOTIFY`, `ORCPT`, état (`scheduled`, `running`, `delivered`, `relayed`, `failed`, `expired`, `canceled`, `bounced`), essais, échéance, bail et jeton de réservation (compte de service seulement), dernier résultat (étape, codes, texte assaini, serveur, TLS), retard, avis produits |
-| `mail_queue_due` | Échéancier par seconde `⟨<10^10 + seconde Unix>⟩` (E5, mesure du sous-lot 6d) : une fiche par seconde où des destinataires sont programmés, posée par l'événement des destinataires, jamais remise à jour ; les destinataires d'une seconde se lisent par l'index d'égalité `due_second` (calculé), les baux expirés par l'index `(state, locked_until)` ; secondes vides retirées par la maintenance, sautées d'ici là par la réservation ; fermé à l'écriture directe |
 | `mail_queue_destination` | Suspension d'une destination injoignable (5 min doublé, 2 h au plus) et échecs consécutifs |
 | `mail_dkim_key` | Fiche publique d'une clé DKIM (`rsa-sha256` 2 048 bits, `ed25519-sha256`) : sélecteur, `p=`, chemin du secret `mail/dkim/<domaine>/<sélecteur>` (compte de service seulement), `pending` → `active` ; `dns_state` : état de son enregistrement dans `lyxal_infra` |
 | `mail_send_counter` | Limites d'envoi : messages et destinataires d'un compte par jour UTC, messages des modules d'une organisation par heure, transferts par jour ; pris par l'événement de création d'un envoi, rendus à l'abandon, purgés |
@@ -1717,7 +1716,7 @@ même organisation, et au nom de la même personne, rend l'envoi déjà en file.
 | `fn::mail_submission_begin` | Dépôt pending : droit, expéditeur (une seule règle, `fn::mail_sender_allowed`, revérifiée par la garde), destinataires, taille, limites ; transfert ou avis : clé d'idempotence exigée, envoi déjà en file sous cette clé rendu tel quel (`queued`) | `mail.send`, `mail.relay` ou session système, `mail.worker` (transfert, avis, module au nom d'une personne) |
 | `fn::mail_submission_commit` | Fichier contrôlé, destinataires mis en file (route locale posée), une transaction | compte de service, session système ; `mail.relay` pour un module |
 | `fn::mail_submission_abort`, `_get`, `_cancel` | Abandon (compteurs rendus), lecture, annulation des destinataires en attente | titulaire, `mail.relay` (modules), compte de service ; jamais un administrateur |
-| `fn::mail_queue_claim` | Réservation par une plage bornée de l'échéancier : échus et baux expirés (reprise après un arrêt brutal, sans essai compté), destinations suspendues et domaines saturés écartés, jeton et bail | compte de service, session système |
+| `fn::mail_queue_claim` | Réservation dans l'ordre des échéances, par pages bornées de l'index `due_second` : échus et baux expirés (reprise après un arrêt brutal, sans essai compté), destinations suspendues et domaines saturés écartés, jeton et bail | compte de service, session système |
 | `fn::mail_queue_renew`, `_prepare`, `_complete`, `_fail`, `_release` | Bail renouvelé ; préparation à la première réservation (jeton de retour, préfixe, message illisible) ; remises, échecs (échéance suivante, retard une fois, expiration 4.4.7, suspension) ; rendu sans essai ; toujours sous la garde du jeton (`lost`, `MAIL_QUEUE_CLAIM_LOST`) | idem |
 | `fn::mail_queue_dsn_done`, `_stats`, `_purge` | Avis produits notés une fois ; mesures ; maintenance (fichiers des envois finis, envois de plus de 14 jours, dépôts abandonnés, jetons et compteurs échus) | idem |
 | `fn::mail_return_record` | Avis reçu sur une adresse de retour : chaque élément (`final_recipient`, `original_recipient`, `action`, `status`, `diagnostic`) désigne le destinataire de l'envoi dont l'adresse est l'adresse finale ou d'origine (casse ignorée) ; un échec d'un destinataire remis ou relayé → `bounced` ; les autres comptés | idem |
@@ -1740,55 +1739,41 @@ Banc : `tests/envoi.test.surql`, `file.test.surql`, `dkim.test.surql`, `retours.
 (droits d'expéditeur et usurpations, limites et compteurs, clôture, isolement des
 organisations et de l'administrateur, contrat des modules, réservation et garde du jeton,
 reprise d'un bail expiré, tentatives, retard, expiration, suspension, avis dus une fois,
-événements sans donnée personnelle, échéancier égal à la table, adresses de retour) ;
+événements sans donnée personnelle, clé de lecture de chaque destinataire programmé, adresses de retour) ;
 `tests/it/queue.rs` (wrappers, reprise d'un bail, contrat des modules appelé par le nom des
 fonctions sans type de `lyxal_mail`).
 
-**Mesure de la réservation** (binaire `surreal` 3.3.4, serveur en mémoire par HTTP, une
-requête par appel, session racine : chaque requête paie environ 22 ms d'authentification
-Basic, comprises dans les chiffres ; machine de développement à 4 cœurs partagés ; banc Python du
-sous-lot, file de 100 000 destinataires programmés le lendemain, puis 500 échus ; 20
-réservations rendues aussitôt). Avant (sous-lot 6c, une fiche de l'échéancier par destinataire,
-retirée à chaque réservation et à chaque résultat) : 1,8 ms par destinataire réservé, dont
-1,35 ms pour le `DELETE` ; 500 destinataires : médiane 908 ms, p95 1 073 ms ; même code relancé
-au sous-lot 6d dans une file de 10 000 : 500 en 944 ms (p95 1 031 ms), **50 en 120 ms (p95
-144 ms)**. Cause mesurée au sous-lot 6d : un `DELETE` coûte environ 1 ms dans une
-base de Lyxal OS quelle que soit la table, proportionnellement au nombre de tables définies (0,14
-ms avec 100 tables, 0,27 ms avec 100 tables à champs `REFERENCE`, 0,01 ms dans une base vide),
-même par lot (`DELETE` de 500 fiches en une instruction : même coût par fiche) ; un `UPDATE` ou
-un `CREATE` coûte environ 0,015 ms. Ces chiffres sont ceux du moteur en mémoire : sur disque,
-un `DELETE` coûte 10 à 33 ms (RocksDB) ou 3,5 à 10 ms (SurrealKV). Choix (voies du plan comparées, `ROADMAP.md`) :
+**Mesure de la réservation** (binaire `surreal` 3.3.4 par HTTP, une requête par appel, environ
+25 ms d'authentification comprises dans les réservations ; machine de développement partagée).
+La réservation lit l'index d'un seul champ `due_second` (seconde Unix de l'échéance, calculée,
+absente hors de l'état `scheduled`) : nommé par `WITH INDEX`, entre deux bornes et sans
+`ORDER BY`, SurrealDB 3.3.4 y arrête une lecture à `LIMIT` et rend les secondes dans l'ordre ; les
+destinataires d'une page sont ensuite triés par échéance, la dernière seconde d'une page pleine étant
+relue entière. Aucune fiche d'échéancier n'est tenue ni retirée : un `DELETE` coûte de 10 à 33 ms
+sur RocksDB. Un domaine trouvé suspendu dans une page n'est plus rendu dans les suivantes.
 
-* **index seul** (repli du plan) écarté tel quel : dans une fonction, SurrealDB 3.3.4 n'applique
-  pas `LIMIT` au parcours d'un index (constat P1, confirmé : 20 000 échus lus pour en rendre 500,
-  65 ms de plus ; `LIMIT` n'arrête le parcours que si l'index est
-  nommé par `WITH INDEX`, porte un seul champ et que la requête n'a pas d'`ORDER BY`) et ne borne une lecture d'index par dates que d'un côté (l'autre borne est un
-  filtre : avec 100 000 programmés plus tard, toute la fin de l'index est parcourue) ; une borne
-  exactement à la seconde ronde ne rendait même aucune ligne dans une fonction ;
-* **fiches réutilisées** : impossible pour une clé qui porte l'instant (l'identifiant d'une fiche
-  ne change pas) ; garder les fiches périmées et les purger plus tard reporterait le même
-  `DELETE` (environ 2 par destinataire envoyé) sur la maintenance ;
-* **retenu : échéancier par seconde** (fiches jamais retirées à la réservation, plage
-  d'identifiants bornée qui respecte `LIMIT`) + **égalité d'index** sur un entier calculé
-  (`due_second`) pour les destinataires d'une seconde + **lots plus petits** (50 par
-  réservation, réglage `outbound.claim_batch`, plusieurs lectures au fil de l'envoi). Le `DELETE`
-  ne reste qu'une fois par seconde passée et vide, à la maintenance seule. Chaque page de la
-  réservation part de la première seconde non vide : avec 0, 100, 900 ou 3 000 secondes vides en
-  tête, 20 destinataires se réservent en 44, 44, 45 et 48 ms (RocksDB, base de l'hôte, dont
-  environ 25 ms d'authentification).
+| Lecture seule, 100 destinataires demandés | RocksDB | SurrealKV |
+| :--- | :--- | :--- |
+| 1 800 échus sur quinze minutes | 39 ms | 49 ms |
+| 1 800 échus écartés (domaine exclu, destination suspendue) devant 700 autres | 105 ms | 69 ms |
+| 1 300 échus dans deux secondes | 62 ms | 63 ms |
+| rien d'échu, après 5 600 destinataires passés | 11 ms | 7 ms |
 
-Après (même banc, secondes vides du chargement retirées par la maintenance comme en service) :
-500 destinataires parmi 100 000 : médiane 241 ms, p95 253 ms (4 fois moins) ; **50 destinataires :
-médiane 58 ms, p95 72 ms**, soit environ 36 ms et 0,45 ms par destinataire réservé, hors
-authentification. Le reste est le coût d'un `UPDATE` d'un destinataire avec ses gardes et ses
-quatre événements (0,2 ms sans aucun événement, mesure isolée). Objectif retenu par le CTO :
-**0,5 ms par destinataire réservé au plus** (500 en 250 ms environ, soit 2 000 destinataires par
-seconde et par nœud), **tenu** ; les 20 ms pour 500 du plan supposaient moins de 0,04 ms par
-destinataire, sous le coût d'un `UPDATE` seul dans une fonction de SurrealDB 3.3.4. Les écritures des
-résultats (`_complete`, `_fail`) ne paient plus de `DELETE` non plus (1,35 ms de moins par
-destinataire envoyé). Base embarquée dans un binaire d'essai non optimisé (`tests/it/outbound.rs`,
-`measure_claim_in_a_large_queue`, 10 000 en attente) : 50 en 80 ms, 500 en 641 ms (moteur
-SurrealDB compilé sans optimisation : non représentatif).
+| Réservation, 5 passes, base complète de l'hôte (150 tables) | RocksDB | SurrealKV |
+| :--- | :--- | :--- |
+| 20 destinataires, aucune seconde déjà vidée devant | 73 ms | 54 ms |
+| 20 destinataires, derrière 900 secondes vidées | 68 ms | 78 ms |
+| 20 destinataires, derrière 3 000 secondes vidées | 62 ms | 60 ms |
+| 50 destinataires, dans une file de 20 000 à venir | 97 ms | non mesuré |
+| 500 destinataires, dans la même file | 358 ms | non mesuré |
+| 50 destinataires, derrière 17 000 échus vers une destination suspendue | 325 ms | non mesuré |
+
+Un `UPDATE` d'un destinataire avec ses gardes et ses quatre événements fait l'essentiel d'une
+réservation (0,2 ms sans aucun événement, mesure isolée). Objectif retenu par le CTO :
+**0,5 ms par destinataire réservé au plus**, soit 2 000 destinataires par seconde et par nœud. Mesuré
+ici à 0,67 ms par lot de 500 (333 ms hors authentification) sur une machine déjà chargée au-delà de
+ses 4 cœurs : à remesurer sur une machine au repos. Les écritures des résultats (`_complete`,
+`_fail`) ne font aucun `DELETE`.
 
 ## État actuel : worker d'envoi (sous-lot 6d du lot 6)
 
@@ -1810,10 +1795,9 @@ Décisions E2 à E13, E18, E22, E24, E28. Rust : `src/outbound/`, `src/dkim.rs`,
 
 Journal (décision E28) : une ligne par transaction (envoi, nombre de destinataires, destination
 désignée par une empreinte BLAKE3 de 12 caractères, sauf `log_recipient_domain = "full"`, route,
-étape, durée), sans adresse ni contenu. Changements de 6c faits ici : échéancier par seconde (voir
-ci-dessus), `iprev` `none` accepté pour une remise sans réseau (route locale, avis),
-`created_at` rendu par `fn::mail_dkim_pending` (sonde), `seconds` rendu par
-`fn::mail_queue_purge`, `not_before` de `fn::mail_queue_release` jamais dans le passé.
+étape, durée), sans adresse ni contenu. `iprev` `none` est accepté pour une
+remise sans réseau (route locale, avis) ; `not_before` de `fn::mail_queue_release` n'est jamais dans
+le passé.
 
 Essais : `tests/it/outbound.rs` contre un faux MX scripté sur une socket locale (envoi signé
 vérifié par notre vérificateur, en-tête sur-signé ajouté → `fail`, `PIPELINING`, STARTTLS et

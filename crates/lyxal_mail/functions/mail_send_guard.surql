@@ -6,8 +6,8 @@
 -- Appelées par les événements de events/mail_guards.surql, dans la transaction de chaque
 -- écriture des envois et des destinataires en file, quelle qu'en soit l'origine. Un événement
 -- s'exécute avec les droits de la base mais voit l'identité de l'appelant : la garde refuse ce
--- qui casserait un invariant (THROW du code rendu) ; les effets tiennent les compteurs d'envoi,
--- l'échéancier par seconde (mail_queue_due) et le compte des destinataires ouverts de l'envoi.
+-- qui casserait un invariant (THROW du code rendu) ; les effets tiennent les compteurs d'envoi
+-- et le compte des destinataires ouverts de l'envoi.
 
 -- ----------------------------------------------------------------------------
 -- fn::mail_queue_worker_writer (interne)
@@ -181,11 +181,6 @@ DEFINE FUNCTION OVERWRITE fn::mail_submission_event_payload($recipient: object) 
 
 DEFINE FUNCTION OVERWRITE fn::mail_queue_recipient_apply($previous: any, $next: any) -> none {
     LET $row = $next ?? $previous;
-    -- Échéancier : seconde de l'échéance posée si elle manque (jamais remise à jour ni retirée ici)
-    IF $next IS NOT NONE AND $next.state = "scheduled" AND ($previous IS NONE OR $previous.state != "scheduled" OR $previous.next_attempt_at != $next.next_attempt_at) {
-        LET $second = fn::mail_queue_due_key($next.next_attempt_at);
-        IF !record::exists($second) { CREATE $second CONTENT { at: fn::mail_queue_due_second($next.next_attempt_at) }; };
-    };
     -- Destinataires ouverts de l'envoi ; le dernier fini termine l'envoi (jeton de retour : 14 jours)
     LET $final = ["delivered", "relayed", "failed", "expired", "canceled", "bounced"];
     LET $was_open = $previous IS NOT NONE AND $previous.state NOTINSIDE $final;
@@ -198,4 +193,4 @@ DEFINE FUNCTION OVERWRITE fn::mail_queue_recipient_apply($previous: any, $next: 
         };
     };
     RETURN NONE;
-} COMMENT "Interne : effets d'une écriture d'un destinataire en file ($previous, $next) : seconde de l'échéance posée dans l'échéancier mail_queue_due quand un destinataire y est programmé et qu'elle manque (décision E5 ; aucun retrait ici : un DELETE coûte environ 1 ms) ; compte des destinataires ouverts de l'envoi ; au dernier destinataire fini d'un envoi en file : envoi done, adresse de retour valable 14 jours";
+} COMMENT "Interne : effets d'une écriture d'un destinataire en file ($previous, $next) : compte des destinataires ouverts de l'envoi ; au dernier destinataire fini d'un envoi en file : envoi done, adresse de retour valable 14 jours";

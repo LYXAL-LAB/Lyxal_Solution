@@ -6,11 +6,10 @@
 -- Appelées par le worker d'envoi (lyxal_mail:mail.outbound) de chaque nœud de lyxal-groupware,
 -- sous la session système ou un compte de service (mail.worker), plan du lot 6 §5 (décisions E2
 -- à E7). La réservation (fn::mail_queue_claim) lit les baux expirés après un arrêt brutal (index
--- (state, locked_until), repris sans essai compté), puis les secondes de l'échéancier
--- mail_queue_due par une plage bornée, de l'origine à l'instant présent, et pour chacune ses
--- destinataires échus par l'index due_second. Les secondes vides sont retirées par la maintenance
--- seule (un DELETE coûte de 4 à 30 ms sur disque). Toute écriture d'un résultat exige le jeton de la réservation et un bail non échu (garde, « fencing ») : sinon le
--- destinataire est rendu dans lost, ou MAIL_QUEUE_CLAIM_LOST quand tout le lot est perdu, et rien
+-- (state, locked_until), repris sans essai compté), puis les destinataires échus par pages de
+-- l'index due_second, dans l'ordre de leur échéance : aucune fiche à part à tenir ni à retirer (un
+-- DELETE coûte de 4 à 30 ms sur disque). Toute écriture d'un résultat exige le jeton de la
+-- réservation et un bail non échu (garde, « fencing ») : sinon le destinataire est rendu dans lost, ou MAIL_QUEUE_CLAIM_LOST quand tout le lot est perdu, et rien
 -- n'est écrit pour lui. Les éléments des lots du worker sont contrôlés par appels directs des
 -- primitives de lyxal_core et fn::validation_checks_report (décision E32 du CTO,
 -- .agents/AGENTS.md §5.7.8) ; les fonctions appelées une fois par passage gardent
@@ -27,14 +26,6 @@ DEFINE FUNCTION OVERWRITE fn::mail_queue_recipient_key_text($submission: record<
 DEFINE FUNCTION OVERWRITE fn::mail_queue_recipient_key($submission: record<mail_submission>, $rank: int) -> record<mail_queue_recipient> {
     RETURN type::record("mail_queue_recipient", fn::mail_queue_recipient_key_text($submission, $rank));
 } COMMENT "Interne : identifiant du destinataire de rang $rank (0 à 999 ; 1 000 : borne haute exclue d'une plage) de l'envoi $submission (mail_queue_recipient:⟨<clé de l'envoi>_<10^3 + rang>⟩) : les destinataires d'un envoi se lisent par une plage bornée";
-
-DEFINE FUNCTION OVERWRITE fn::mail_queue_due_key($at: datetime) -> record<mail_queue_due> {
-    RETURN type::record("mail_queue_due", <string> (10000000000 + time::unix($at)));
-} COMMENT "Interne : identifiant de la seconde de l'échéancier qui contient l'instant $at (mail_queue_due:⟨<10^10 + seconde Unix>⟩, décision E5) : l'ordre des clés est celui des secondes";
-
-DEFINE FUNCTION OVERWRITE fn::mail_queue_due_second($at: datetime) -> datetime {
-    RETURN time::floor($at, 1s);
-} COMMENT "Interne : début de la seconde qui contient l'instant $at (champ at d'une fiche de l'échéancier)";
 
 DEFINE FUNCTION OVERWRITE fn::mail_queue_held($recipient: record<mail_queue_recipient>, $claim: string, $now: datetime) -> option<object> {
     LET $row = (SELECT * FROM ONLY $recipient);
@@ -149,40 +140,37 @@ DEFINE FUNCTION OVERWRITE fn::mail_queue_due_blocked($rows: array, $excluded: ar
     RETURN array::union($excluded, $suspended);
 } COMMENT "Interne : domaines écartés d'une réservation parmi ceux de $rows : domaines saturés du nœud ($excluded) et destinations suspendues à l'instant $now";
 
-DEFINE FUNCTION OVERWRITE fn::mail_queue_due_second_read($second: object, $now: datetime) -> array {
-    -- Égalité sur l'index de la seconde : seuls les destinataires programmés dans cette seconde sont lus
-    LET $key = time::unix($second.at);
-    RETURN (SELECT id, domain, next_attempt_at FROM mail_queue_recipient WHERE due_second = $key AND next_attempt_at <= $now ORDER BY next_attempt_at);
-} COMMENT "Interne : destinataires programmés (scheduled) d'une seconde de l'échéancier ($second : { id, at }) lus par l'index de leur seconde (due_second), échus à l'instant $now, dans l'ordre des échéances : [{ id, domain, next_attempt_at }]";
-
 DEFINE FUNCTION OVERWRITE fn::mail_queue_due_read($now: datetime, $limit: int, $excluded: array) -> array {
     -- Baux expirés (reprise après un arrêt brutal) : index (state, locked_until), seuls les baux échus sont lus
     LET $expired = (SELECT id, domain, locked_until FROM mail_queue_recipient WHERE state = "running" AND locked_until <= $now ORDER BY locked_until);
     LET $blocked = fn::mail_queue_due_blocked($expired, $excluded, $now);
     LET $start = array::slice(array::filter($expired, |$d| $d.domain NOTINSIDE $blocked), 0, $limit);
     LET $last = time::unix($now);
-    LET $upper = <string> (10000000000 + $last + 1);
-    -- Secondes de l'échéancier par pages de 100 (10 au plus) : des destinataires d'une destination
-    -- suspendue ou d'un domaine exclu en tête n'affament pas les autres. Chaque page part de la
-    -- première seconde qui a encore un destinataire programmé : les secondes vides qui la précèdent,
-    -- quel que soit leur nombre avant le passage de la maintenance, ne sont pas lues
-    LET $state = array::fold(<array> (0..10), { rows: $start, seen: 0, done: array::len($start) >= $limit }, |$acc, $step| {
+    -- Destinataires programmés par pages (10 au plus) de l'index due_second : deux bornes, index nommé et
+    -- sans ORDER BY, la lecture s'arrête à LIMIT et rend les secondes dans l'ordre (SurrealDB 3.3.4).
+    -- Un domaine trouvé écarté dans une page n'est plus rendu dans les suivantes : une destination
+    -- suspendue en tête n'affame pas les autres
+    LET $state = array::fold(<array> (0..10), { rows: $start, blocked: $blocked, seen: -1, done: array::len($start) >= $limit }, |$acc, $step| {
         IF $acc.done { RETURN $acc; };
         LET $seen = $acc.seen;
-        LET $first = (SELECT VALUE due_second FROM mail_queue_recipient WITH INDEX mail_queue_recipient_due WHERE due_second > $seen AND due_second <= $last LIMIT 1)[0];
-        IF $first IS NONE { RETURN { rows: $acc.rows, seen: $seen, done: true }; };
-        LET $lower = <string> (10000000000 + $first);
-        LET $page = (SELECT id, at FROM type::record("mail_queue_due", $lower..$upper) LIMIT 100);
-        LET $rows = array::fold($page, $acc.rows, |$rows, $second| {
-            IF array::len($rows) >= $limit { RETURN $rows; };
-            LET $found = fn::mail_queue_due_second_read($second, $now);
-            LET $unusable = fn::mail_queue_due_blocked($found, $excluded, $now);
-            RETURN array::concat($rows, array::filter($found, |$d| $d.domain NOTINSIDE $unusable));
-        });
-        RETURN { rows: $rows, seen: IF array::len($page) = 0 { $first } ELSE { time::unix(array::last($page).at) }, done: array::len($rows) >= $limit OR array::len($page) < 100 };
+        LET $skipped = $acc.blocked;
+        LET $page = (SELECT id, domain, due_second, next_attempt_at FROM mail_queue_recipient WITH INDEX mail_queue_recipient_due
+            WHERE due_second > $seen AND due_second <= $last AND next_attempt_at <= $now AND domain NOTINSIDE $skipped LIMIT 500);
+        IF array::len($page) = 0 { RETURN object::extend($acc, { done: true }); };
+        -- Page pleine : sa dernière seconde, peut-être coupée, est relue entière
+        LET $cut = array::last($page).due_second;
+        LET $whole = array::len($page) < 500;
+        LET $found = IF $whole { $page } ELSE {
+            array::concat(array::filter($page, |$d| $d.due_second != $cut),
+                (SELECT id, domain, due_second, next_attempt_at FROM mail_queue_recipient WHERE due_second = $cut AND next_attempt_at <= $now AND domain NOTINSIDE $skipped))
+        };
+        LET $unusable = fn::mail_queue_due_blocked($found, $skipped, $now);
+        LET $rows = (SELECT id, domain, next_attempt_at FROM array::filter($found, |$d| $d.domain NOTINSIDE $unusable) ORDER BY next_attempt_at);
+        LET $all = array::concat($acc.rows, $rows);
+        RETURN { rows: $all, blocked: $unusable, seen: $cut, done: $whole OR array::len($all) >= $limit };
     });
     RETURN array::slice($state.rows, 0, $limit);
-} COMMENT "Interne : jusqu'à $limit destinataires échus à l'instant $now : [{ id, domain }], baux expirés d'abord (index (state, locked_until)), puis destinataires programmés lus seconde par seconde (secondes de l'échéancier par plages bornées de 100, 10 pages au plus, chacune depuis la première seconde non vide ; destinataires de chaque seconde par l'index due_second), destinations suspendues et domaines de $excluded écartés";
+} COMMENT "Interne : jusqu'à $limit destinataires échus à l'instant $now : [{ id, domain }], baux expirés d'abord (index (state, locked_until)), puis destinataires programmés dans l'ordre de leur échéance (index due_second, par pages de 500, 10 au plus, la dernière seconde d'une page lue entière), destinations suspendues et domaines de $excluded écartés";
 
 -- ----------------------------------------------------------------------------
 -- fn::mail_queue_claim
@@ -227,7 +215,7 @@ DEFINE FUNCTION OVERWRITE fn::mail_queue_claim($params: object) {
             };
         })
     });
-} COMMENT "Réserve des destinataires de la file ({ node (nœud qui réserve), limit (100 ; 1 à 500), lease_seconds (600 ; 60 à 1 800), exclude_domains (domaines saturés du nœud, 1 000 au plus) }) : baux expirés d'abord, puis échus lus seconde par seconde dans l'ordre de l'échéancier (lectures bornées), destinations suspendues et domaines exclus écartés ; destinataires échus (scheduled) et dont le bail a expiré (running après un arrêt brutal, sans essai compté) passés à running sous un bail et un jeton de réservation tirés ici ; { claim (NONE : rien à faire), locked_until, items : [{ recipient, submission, tenant, origin, rank, address, domain, local, notify, orcpt, attempts, account (compte d'un dépôt authentifié), sender, header_from, envelope_from, prepared (faux : fn::mail_queue_prepare avant l'envoi), content { key, object, size }, prefix, smtputf8, eight_bit, dsn, require_tls (REQUIRETLS, sous-lot 7f), tls_required_no (TLS-Required: No), size, created_at, expires_at }] }. Droit : compte de service, session système";
+} COMMENT "Réserve des destinataires de la file ({ node (nœud qui réserve), limit (100 ; 1 à 500), lease_seconds (600 ; 60 à 1 800), exclude_domains (domaines saturés du nœud, 1 000 au plus) }) : baux expirés d'abord, puis échus dans l'ordre de leur échéance (lectures bornées), destinations suspendues et domaines exclus écartés ; destinataires échus (scheduled) et dont le bail a expiré (running après un arrêt brutal, sans essai compté) passés à running sous un bail et un jeton de réservation tirés ici ; { claim (NONE : rien à faire), locked_until, items : [{ recipient, submission, tenant, origin, rank, address, domain, local, notify, orcpt, attempts, account (compte d'un dépôt authentifié), sender, header_from, envelope_from, prepared (faux : fn::mail_queue_prepare avant l'envoi), content { key, object, size }, prefix, smtputf8, eight_bit, dsn, require_tls (REQUIRETLS, sous-lot 7f), tls_required_no (TLS-Required: No), size, created_at, expires_at }] }. Droit : compte de service, session système";
 
 -- ----------------------------------------------------------------------------
 -- fn::mail_queue_renew
@@ -428,7 +416,7 @@ DEFINE FUNCTION OVERWRITE fn::mail_queue_release($params: object) {
     IF !fn::mail_can({ action: "worker" }) { RETURN fn::error_result("MAIL_PERMISSION_DENIED", $p.language, {}); };
     LET $now = time::now();
     LET $claim = <string> $p.claim;
-    -- Jamais dans le passé : une seconde passée de l'échéancier peut être retirée
+    -- Jamais dans le passé : un destinataire rendu ne passe pas devant les autres
     LET $at = IF $p.not_before IS NONE OR $p.not_before < $now { $now } ELSE { $p.not_before };
     LET $released = array::filter(array::map($p.recipients, |$r| (UPDATE ONLY $r SET state = "scheduled", next_attempt_at = $at, claim = NONE, locked_until = NONE, claimed_by = NONE
         WHERE state = "running" AND claim = $claim AND locked_until > $now)), |$row| $row IS NOT NONE).id;
@@ -546,12 +534,8 @@ DEFINE FUNCTION OVERWRITE fn::mail_queue_purge($params: object) {
     -- Adresses de retour échues, compteurs d'envoi dont la fenêtre est passée
     LET $tokens = (UPDATE mail_submission SET return_token = NONE WHERE return_token IS NOT NONE AND return_expires_at < $now);
     LET $counters = (DELETE mail_send_counter WHERE expires_at < $now RETURN BEFORE);
-    -- Secondes de l'échéancier passées depuis plus d'une minute et sans destinataire programmé
-    LET $seconds = (SELECT id, at FROM type::record("mail_queue_due", "0"..<string> (10000000000 + time::unix($now - 1m))) LIMIT $p.limit);
-    LET $empty = array::filter($seconds, |$second| array::len(fn::mail_queue_due_second_read($second, $now)) = 0).id;
-    IF array::len($empty) > 0 { DELETE $empty; };
-    RETURN fn::result_ok({ submissions: array::len($removed), contents: array::len($finished) + array::len($abandoned), tokens: array::len($tokens), counters: array::len($counters), seconds: array::len($empty) });
-} COMMENT "Maintenance de la file ({ limit : 100 }) : fichiers des envois finis supprimés (gardés 3 jours au plus tant qu'un avis final reste dû) ; envois finis depuis 14 jours retirés avec leurs destinataires ; dépôts abandonnés ou non clos dans l'heure retirés avec leur fichier (compteurs rendus) ; jetons de retour échus effacés ; compteurs d'envoi échus retirés ; secondes vides de l'échéancier retirées ; { submissions, contents, tokens, counters, seconds }. Droit : session système, ou compte de service qui gère aussi les fichiers (storage.worker)";
+    RETURN fn::result_ok({ submissions: array::len($removed), contents: array::len($finished) + array::len($abandoned), tokens: array::len($tokens), counters: array::len($counters) });
+} COMMENT "Maintenance de la file ({ limit : 100 }) : fichiers des envois finis supprimés (gardés 3 jours au plus tant qu'un avis final reste dû) ; envois finis depuis 14 jours retirés avec leurs destinataires ; dépôts abandonnés ou non clos dans l'heure retirés avec leur fichier (compteurs rendus) ; jetons de retour échus effacés ; compteurs d'envoi échus retirés ; { submissions, contents, tokens, counters }. Droit : session système, ou compte de service qui gère aussi les fichiers (storage.worker)";
 
 DEFINE FUNCTION OVERWRITE fn::mail_submission_file_remove($row: object) -> bool {
     LET $object = IF $row.content.object IS NOT NONE {

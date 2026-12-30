@@ -80,11 +80,11 @@
         IF !$closed.ok { THROW $closed.error.code; };
         RETURN <string> $begun.data.submission;
     };
-    -- Échéancier tenu : la seconde de chaque destinataire programmé y figure, et sa clé de lecture (due_second) est posée
+    -- Échéancier tenu : clé de lecture (due_second) de chaque destinataire programmé, aucune pour les autres
     DEFINE FUNCTION OVERWRITE fn::essai_echeancier() -> bool {
         LET $scheduled = (SELECT next_attempt_at, due_second FROM mail_queue_recipient WHERE state = "scheduled");
         LET $others = (SELECT VALUE due_second FROM mail_queue_recipient WHERE state != "scheduled");
-        RETURN $scheduled.all(|$r| record::exists(fn::mail_queue_due_key($r.next_attempt_at)) AND $r.due_second == time::unix($r.next_attempt_at))
+        RETURN $scheduled.all(|$r| $r.due_second == time::unix($r.next_attempt_at))
             AND $others.all(|$s| $s IS NONE);
     };
     DEFINE FUNCTION OVERWRITE fn::essai_evenements($kind: string) -> array {
@@ -495,24 +495,25 @@ RETURN array::len(fn::essai_evenements("mail.submission.failed")) == 3 AND array
         AND (SELECT VALUE return_token FROM ONLY type::record(fn::essai_id("j"))) IS NONE;
 };
 
--- test: maintenance et réservation : 1 500 secondes vides en tête n'empêchent aucune réservation, la maintenance seule les retire ; une seconde qui a un destinataire est gardée
+-- test: réservation : ordre des échéances tenu quand une page est coupée au milieu d'une seconde ; un destinataire programmé dans la seconde courante, pas encore échu, n'est pas rendu
 {
-    LET $s = type::record(fn::essai_module([{ address: "v1@vieux.test" }]));
-    LET $r = fn::mail_queue_recipient_key($s, 0);
-    UPDATE $r SET next_attempt_at = time::now() - 2m;
-    LET $kept = fn::mail_queue_due_key(time::now() - 2m);
-    -- Secondes vides très anciennes, plus que les dix pages de 100 d'une réservation
-    FOR $i IN <array> (1..1501) { CREATE type::record("mail_queue_due", <string> (10000000000 + $i)) CONTENT { at: time::from_secs($i) }; };
-    LET $claimed = fn::mail_queue_claim({ node: "n1", limit: 1, exclude_domains: ["vieux.test"] });
-    LET $empty = count(SELECT VALUE id FROM mail_queue_due WHERE at < d"1971-01-01T00:00:00Z");
-    LET $seen = fn::mail_queue_due_read(time::now(), 10, []).id CONTAINS $r;
-    LET $first = fn::mail_queue_purge({}).data.seconds;
-    LET $second = fn::mail_queue_purge({ limit: 1000 }).data.seconds;
-    LET $third = fn::mail_queue_purge({ limit: 1000 }).data.seconds;
-    RETURN $empty == 1500 AND $seen AND $first == 100 AND $second == 1000 AND $third >= 400
-        AND count(SELECT VALUE id FROM mail_queue_due WHERE at < d"1971-01-01T00:00:00Z") == 0
-        AND record::exists($kept) AND fn::essai_echeancier() AND $claimed.ok
-        AND fn::mail_queue_claim({ node: "n1", limit: 10 }).data.items.recipient CONTAINS $r;
+    LET $base = time::floor(time::now() - 2m, 1s);
+    -- 700 destinataires dans la même seconde (page de 500), millièmes tous différents et mêlés
+    FOR $n IN <array> (0..7) {
+        LET $s = type::record(fn::essai_module(array::map(<array> (0..100), |$i| { address: string::concat("o", <string> $n, "_", <string> $i, "@ordre.test") })));
+        UPDATE mail_queue_recipient SET next_attempt_at = $base + duration::from_millis((($n * 100 + rank) * 37) % 1000) WHERE submission = $s;
+    };
+    LET $s = type::record(fn::essai_module([{ address: "v1@vieux.test" }, { address: "v2@vieux.test" }]));
+    UPDATE fn::mail_queue_recipient_key($s, 0) SET next_attempt_at = $base + 1s;
+    LET $now = $base + 1500ms;
+    UPDATE fn::mail_queue_recipient_key($s, 1) SET next_attempt_at = $base + 1600ms;
+    LET $wanted = (SELECT id, next_attempt_at FROM mail_queue_recipient WHERE state = "scheduled" AND next_attempt_at <= $now ORDER BY next_attempt_at).id;
+    LET $read = fn::mail_queue_due_read($now, 1000, []).id;
+    LET $few = fn::mail_queue_due_read($now, 620, []).id;
+    LET $others = fn::mail_queue_due_read($now, 10, ["ordre.test"]);
+    UPDATE mail_queue_recipient SET next_attempt_at = time::now() + 1d WHERE domain IN ["ordre.test", "vieux.test"];
+    RETURN array::len($wanted) >= 701 AND $read == $wanted AND $few == array::slice($wanted, 0, 620)
+        AND $others.id CONTAINS fn::mail_queue_recipient_key($s, 0) AND $others.id CONTAINSNOT fn::mail_queue_recipient_key($s, 1);
 };
 
 -- test: maintenance : envois finis depuis 14 jours retirés avec leurs destinataires
@@ -531,10 +532,7 @@ RETURN array::len(fn::essai_evenements("mail.submission.failed")) == 3 AND array
     LET $tenth = fn::mail_queue_next_attempt(10, $settings, $now);
     LET $flat = fn::mail_queue_next_attempt(3, object::extend($settings, { retry_jitter_percent: 0 }), $now);
     RETURN $first >= $now + 270s AND $first <= $now + 330s AND $tenth >= $now + 108m AND $tenth <= $now + 132m AND $flat == $now + 20m
-        AND fn::mail_queue_due_second(d"2026-01-01T00:00:00.750Z") == d"2026-01-01T00:00:00Z"
         AND fn::mail_queue_recipient_key_text(mail_submission:sabc, 3) == "sabc_1003"
-        AND fn::mail_queue_due_key(d"2026-01-01T00:00:00.750Z") == type::record("mail_queue_due", <string> (10000000000 + time::unix(d"2026-01-01T00:00:00Z")))
-        AND fn::mail_queue_due_second_read({ at: d"2000-01-01T00:00:00Z" }, $now) == []
         AND fn::mail_queue_due_blocked([], ["x.test"], $now) == ["x.test"]
         AND fn::mail_queue_held(mail_queue_recipient:absent, "c", $now) IS NONE
         AND fn::mail_queue_fail_item({ recipient: mail_queue_recipient:absent, permanent: true, stage: "rcpt" }, "c", $now, $settings, NONE) IS NONE
