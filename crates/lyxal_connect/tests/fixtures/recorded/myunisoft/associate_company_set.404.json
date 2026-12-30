@@ -1,0 +1,58 @@
+{
+  "connection": "static",
+  "auth_mode": "composite_key",
+  "credentials": {
+    "parts": {
+      "api_token": "api-token-essai",
+      "third_party_secret": "third-party-secret-essai"
+    }
+  },
+  "input": {
+    "body_society_id": 1,
+    "signatory_function_id": 3,
+    "start_date": "2026-01-31",
+    "social_part": {
+      "PP": 50,
+      "NP": 0,
+      "US": 0
+    },
+    "account_id": 1,
+    "effective_date": "2026-01-31",
+    "revenu_pro": false
+  },
+  "request": {
+    "method": "POST",
+    "path": "/api/v1/associate/legal_entity",
+    "query": {},
+    "body_json": {
+      "society_id": 1,
+      "signatory_function_id": 3,
+      "start_date": "2026-01-31",
+      "social_part": {
+        "PP": 50,
+        "NP": 0,
+        "US": 0
+      },
+      "account_id": 1,
+      "effective_date": "2026-01-31",
+      "revenu_pro": false
+    },
+    "headers": {
+      "authorization": "Bearer api-token-essai",
+      "x-third-party-secret": "third-party-secret-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 404,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "error": {
+        "code": "not_found"
+      }
+    }
+  },
+  "error": "CONNECT_REMOTE_REJECTED"
+}

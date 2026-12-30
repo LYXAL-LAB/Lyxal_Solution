@@ -1,0 +1,123 @@
+{
+  "connection": "static",
+  "auth_mode": "composite_key",
+  "credentials": {
+    "parts": {
+      "api_token": "api-token-essai",
+      "third_party_secret": "third-party-secret-essai"
+    }
+  },
+  "input": {
+    "type": "e",
+    "sort": {
+      "ecr": "desc"
+    },
+    "filters": [
+      {
+        "name": "type",
+        "value": "e"
+      }
+    ]
+  },
+  "request": {
+    "method": "POST",
+    "path": "/api/v1/entries",
+    "query": {
+      "type": "e"
+    },
+    "body_json": {
+      "sort": {
+        "ecr": "desc"
+      },
+      "filters": [
+        {
+          "name": "type",
+          "value": "e"
+        }
+      ]
+    },
+    "headers": {
+      "authorization": "Bearer api-token-essai",
+      "x-third-party-secret": "third-party-secret-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "type": "Exemple",
+      "debit_total": 1,
+      "credit_total": 1,
+      "entry_array": [
+        {
+          "diary": {
+            "id": 1,
+            "code": "Exemple",
+            "label": "Exemple",
+            "diary_type_code": "Exemple"
+          },
+          "blocked": false,
+          "comment": false,
+          "entry_id": 1,
+          "date_piece": "2026-01-31",
+          "entry_date": "2026-01-31",
+          "entry_list": [
+            {
+              "debit": 1.5,
+              "label": "Exemple",
+              "piece": "",
+              "piece2": "1",
+              "account": {
+                "label": "Exemple",
+                "account_id": 1,
+                "account_number": "Exemple"
+              },
+              "currency": "Exemple",
+              "line_entry_id": 1
+            }
+          ],
+          "etablissement_id": 1
+        }
+      ]
+    }
+  },
+  "output": {
+    "type": "Exemple",
+    "debit_total": 1,
+    "credit_total": 1,
+    "entry_array": [
+      {
+        "diary": {
+          "id": 1,
+          "code": "Exemple",
+          "label": "Exemple",
+          "diary_type_code": "Exemple"
+        },
+        "blocked": false,
+        "comment": false,
+        "entry_id": 1,
+        "date_piece": "2026-01-31",
+        "entry_date": "2026-01-31",
+        "entry_list": [
+          {
+            "debit": 1.5,
+            "label": "Exemple",
+            "piece": "",
+            "piece2": "1",
+            "account": {
+              "label": "Exemple",
+              "account_id": 1,
+              "account_number": "Exemple"
+            },
+            "currency": "Exemple",
+            "line_entry_id": 1
+          }
+        ],
+        "etablissement_id": 1
+      }
+    ]
+  }
+}

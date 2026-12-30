@@ -1,0 +1,275 @@
+{
+  "operations": [
+    {
+      "id": "webhook_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les alertes sortantes",
+        "en": "List webhooks"
+      },
+      "input": {
+        "fields": {},
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "api",
+          "v1",
+          "webhook"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/code"
+      }
+    },
+    {
+      "id": "webhook_event_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les alertes d'un évènement",
+        "en": "List webhooks by event"
+      },
+      "input": {
+        "fields": {
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 128
+                }
+              }
+            ],
+            "required": true
+          },
+          "accounting_folder_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "api",
+          "v1",
+          "webhook",
+          "event",
+          "input.name",
+          "input.accounting_folder_id"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/code"
+      }
+    },
+    {
+      "id": "webhook_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire une alerte sortante",
+        "en": "Get a webhook"
+      },
+      "input": {
+        "fields": {
+          "webhook_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "api",
+          "v1",
+          "webhook",
+          "input.webhook_id"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/code"
+      }
+    },
+    {
+      "id": "webhook_delete",
+      "effect": "write",
+      "labels": {
+        "fr": "Supprimer une alerte sortante",
+        "en": "Delete a webhook"
+      },
+      "input": {
+        "fields": {
+          "webhook_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "api",
+          "v1",
+          "webhook",
+          "input.webhook_id"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/code"
+      }
+    },
+    {
+      "id": "global_webhook_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les alertes globales",
+        "en": "List global webhooks"
+      },
+      "input": {
+        "fields": {},
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "api",
+          "webhook",
+          "global"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/code"
+      }
+    },
+    {
+      "id": "global_webhook_event_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les alertes globales d'un évènement",
+        "en": "List global webhooks by event"
+      },
+      "input": {
+        "fields": {
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 128
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "api",
+          "webhook",
+          "global",
+          "event",
+          "input.name"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/code"
+      }
+    },
+    {
+      "id": "global_webhook_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire une alerte globale",
+        "en": "Get a global webhook"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "api",
+          "webhook",
+          "global",
+          "input.id"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/code"
+      }
+    },
+    {
+      "id": "global_webhook_delete",
+      "effect": "write",
+      "labels": {
+        "fr": "Supprimer une alerte globale",
+        "en": "Delete a global webhook"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "api",
+          "webhook",
+          "global",
+          "input.id"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/code"
+      }
+    }
+  ]
+}

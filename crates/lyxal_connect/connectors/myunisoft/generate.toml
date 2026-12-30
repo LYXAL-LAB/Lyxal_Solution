@@ -1,0 +1,465 @@
+# Réglages du générateur (scripts/connect/generate.py) du connecteur myunisoft (lot P4 ; plan
+# §17.48). API Partenaires de MyUnisoft : écritures, plan comptable, balance, analytique, journaux,
+# exercices, dossiers, révision, documents, utilisateurs et exports normalisés (MAD).
+#
+# MyUnisoft publie une collection Postman et des guides, sans description lisible par machine.
+# specs/myunisoft/openapi.json a été écrite pour ce connecteur d'après eux : chemins, noms, types et
+# valeurs admises ; aucun texte recopié, réponses décrites par des exemples fictifs.
+#
+# Deux accès : une clé de dossier ou une clé de cabinet. society-id désigne le dossier avec un accès
+# cabinet ; il est inutile avec une clé de dossier. Aucune clé d'idempotence : une écriture d'issue
+# inconnue n'est jamais rejouée ; entry_origin_partner_id, unique, permet de la retrouver
+# (entry_origin_get).
+# Listes : une seule réponse, sans pagination, sauf offset et limit demandés par l'appelant.
+
+# Opérations écrites à la main (functions/myunisoft.surql) : essai et « qui suis-je » (portée de la
+# clé), écritures enregistrées depuis le dernier passage (interrogation)
+keep = ["key_whoami", "entry_changes"]
+
+[connector]
+id = "myunisoft"
+version = "0.1.0"
+stability = "beta"
+categories = ["accounting"]
+documentation = "https://docs.api.myunisoft.fr/"
+# Hôte de l'appel de connexion (session), couvert par ce seul nom
+host_suffixes = ["app.prodcomptable.myunisoft.fr"]
+
+[source]
+path = "../../specs/myunisoft/openapi.json"
+url = "https://docs.api.myunisoft.fr/ et https://github.com/MyUnisoft/api-partenaires (documentation publique lue le 2026-12-30 : description écrite d'après elle)"
+license = "description écrite pour Lyxal d'après la documentation publique (faits seulement), sous la licence du crate"
+
+# composite_key : clé générée dans MyUnisoft (Paramètres > Connecteurs dossier ou Connecteurs
+# cabinet, sans échéance) et clé secrète du partenaire. session : compte fourni avec l'offre API
+# Cabinet, jeton de quatre heures ; son échéance est rendue sans fuseau, la durée publiée sert donc.
+[auth]
+entries = [
+    { kind = "composite_key", apply = "composite_key", parts = ["api_token", "third_party_secret"], headers = [{ name = "authorization", template = "Bearer {api_token}" }, { name = "x-third-party-secret", template = "{third_party_secret}" }] },
+    { kind = "session", apply = "bearer", parts = ["mail", "password", "third_party_secret"], headers = [{ name = "x-third-party-secret", template = "{third_party_secret}" }], login = { url = "https://app.prodcomptable.myunisoft.fr/api/authenticate/firm", body = { json = { mail = "secret.mail", password = "secret.password" } }, token = "/api_token", ttl_seconds = 14400 } },
+]
+
+[test]
+operation = "key_whoami"
+
+[whoami]
+operation = "key_whoami"
+
+# 20 requêtes par tranche de 10 secondes et par clé, 10 appels simultanés au plus sur une route
+[rate_limit]
+level = "connection"
+per_second = 2
+burst = 10
+
+# { error: { code, message, details } } à tout statut autre que 2xx
+[errors]
+style = "json_pointer"
+code = "/error/code"
+
+[effects]
+"POST /api/v1/document_follow_up" = "read"
+"POST /api/v1/entries" = "read"
+"POST /api/v1/export/fec" = "read"
+"GET /api/v1/mad/all" = "write"
+
+[output.formats]
+document_download = "binary"
+edi_file_download = "binary"
+general_ledger_download = "binary"
+
+# rof_tva : code du régime de TVA, pas un numéro de TVA
+[inputs]
+plain = ["rof_tva"]
+
+# Adresses ouvertes d'un document (elles portent son jeton) et mots de passe du logiciel de paie Silae
+[secrets]
+redact = ["token", "link", "thumbnail", "download", "pw_silae_secured", "pw_ws_silae_secured"]
+
+[cases]
+auth = "composite_key"
+
+[writes]
+sensitive = [
+    "account_update",
+    "associate_company_set",
+    "associate_person_set",
+    "axis_delete",
+    "bank_account_create",
+    "bank_account_delete",
+    "bank_account_update",
+    "building_delete",
+    "capital_update",
+    "entry_batch_create",
+    "entry_batch_update",
+    "entry_comment_delete",
+    "entry_create",
+    "entry_delete",
+    "entry_draft_create",
+    "establishment_close",
+    "fiscal_year_close",
+    "fiscal_year_create",
+    "fiscal_year_update",
+    "folder_archive",
+    "folder_create",
+    "folder_disable",
+    "folder_update",
+    "global_webhook_delete",
+    "journal_delete",
+    "lettering_set",
+    "repartition_key_delete",
+    "section_delete",
+    "subsidiary_set",
+    "tax_file_update",
+    "user_create",
+    "user_delete",
+    "user_update",
+    "webhook_delete",
+]
+
+[exclude]
+"POST /api/v1/invoice" = "fichier envoyé en corps binaire brut (application/octet-stream), hors du format de paquet"
+"POST /api/v1/TRA/partial" = "fichier envoyé en corps binaire brut (application/octet-stream), hors du format de paquet"
+"POST /api/v1/fec" = "fichier envoyé en corps binaire brut (application/octet-stream), hors du format de paquet"
+"POST /api/v1/csv" = "fichier envoyé en corps binaire brut (application/octet-stream), hors du format de paquet"
+"POST /api/v1/releve_bancaire" = "fichier envoyé en corps binaire brut (application/octet-stream), hors du format de paquet"
+"POST /api/v1/document/add_all_types" = "fichier envoyé en corps binaire brut (application/octet-stream), hors du format de paquet"
+"POST /api/v1/document/upload" = "fichier envoyé en corps binaire brut (application/octet-stream), hors du format de paquet"
+"POST /api/v1/immo_import" = "fichier envoyé en corps binaire brut (application/octet-stream), hors du format de paquet"
+"POST /api/v1/vehicles_import" = "fichier envoyé en corps binaire brut (application/octet-stream), hors du format de paquet"
+"POST /api/v1/loans/excel" = "fichier envoyé en corps binaire brut (application/octet-stream), hors du format de paquet"
+"POST /api/v1/accounting/import/fixed-assets" = "fichier envoyé en corps binaire brut (application/octet-stream), hors du format de paquet"
+"POST /api/v1/accounting/import/loans" = "fichier envoyé en corps binaire brut (application/octet-stream), hors du format de paquet"
+"POST /api/v1/leasings/import" = "envoi de fichier multipart (15 Mo ou plus, formes exactes non décrites)"
+"POST /api/v1/variousDocuments" = "envoi de fichier multipart attribué à une personne physique"
+"POST /api/authenticate/firm" = "appel de connexion du moyen session"
+"POST /api/authenticate" = "appel de connexion d'une personne : rend ses jetons"
+"GET /api/v1/key/info" = "servie par key_whoami, écrite à la main"
+"POST /api/v1/edi_account" = "reçoit un mot de passe en entrée"
+"PUT /api/v1/edi_account/{id}" = "reçoit un mot de passe en entrée"
+"POST /api/v1/webhook" = "reçoit l'adresse de réception, secrète ; à créer avec MyUnisoft ou par la collection publiée"
+"PATCH /api/v1/webhook/{webhookId}" = "reçoit l'adresse de réception, secrète"
+"POST /api/webhook/global" = "reçoit l'adresse de réception et un secret de signature"
+"PATCH /api/webhook/global/{id}" = "reçoit l'adresse de réception, secrète"
+"POST /api/v1/society/accountingParameters" = "objet complet dont la forme n'est décrite que par un exemple partiel"
+"PUT /api/v1/entry/line_entry/label/line_id" = "chemin ambigu : line_id est écrit en toutes lettres dans la documentation, sans dire comment désigner la ligne"
+
+[services.labels]
+mad = { fr = "Données comptables normalisées (MAD)", en = "Accounting data (MAD)" }
+firm = { fr = "Cabinet, utilisateurs et modèles", en = "Firm, users and models" }
+folders = { fr = "Dossiers, exercices et associés", en = "Folders, fiscal years and associates" }
+accounts = { fr = "Plan comptable, balance et lettrage", en = "Accounts, balance and lettering" }
+analytics = { fr = "Comptabilité analytique", en = "Analytic accounting" }
+entries = { fr = "Écritures, commentaires et exports", en = "Entries, comments and exports" }
+journals = { fr = "Journaux et comptes bancaires", en = "Journals and bank accounts" }
+review = { fr = "Révision et immobilisations", en = "Review and fixed assets" }
+documents = { fr = "Documents", en = "Documents" }
+dashboards = { fr = "Tableaux de bord", en = "Dashboards" }
+references = { fr = "Listes de référence", en = "Reference lists" }
+webhooks = { fr = "Alertes sortantes", en = "Outgoing webhooks" }
+
+[labels_fr]
+mad_entry_list = "Exporter les écritures (exercice, ou période de 12 mois au plus)"
+mad_movement_list = "Exporter les mouvements (exercice, ou période de 12 mois au plus)"
+mad_entry_get = "Lire une écriture (identifiant, numéro de facture ou identifiant partenaire)"
+mad_payment_list = "Exporter les moyens de paiement"
+mad_bank_list = "Exporter les banques"
+mad_journal_list = "Exporter les journaux"
+mad_fiscal_year_list = "Exporter les exercices"
+mad_analytic_list = "Exporter les axes et sections analytiques"
+mad_vat_list = "Exporter les paramètres de TVA"
+mad_associate_list = "Exporter les associés"
+mad_account_list = "Exporter le plan comptable"
+mad_firm_get = "Exporter le cabinet"
+mad_folder_get = "Exporter le dossier (ou tous les dossiers du cabinet)"
+mad_comment_list = "Exporter les commentaires d'un compte ou d'une écriture"
+mad_balance_get = "Exporter la balance (12 mois au plus)"
+mad_export_start = "Lancer l'export complet d'un dossier (JSON ou TRA)"
+mad_export_status = "Suivre l'export complet d'un dossier"
+user_list = "Lister les utilisateurs du cabinet"
+wallet_list = "Lister les portefeuilles"
+user_folder_list = "Lister les dossiers accessibles à un utilisateur"
+person_list = "Lister les personnes physiques"
+firm_list = "Lister les cabinets"
+folder_module_list = "Lister les formules des dossiers"
+third_party_statistic_list = "Lire les statistiques des connecteurs partenaires"
+management_center_list = "Lister les centres de gestion"
+edi_account_list = "Lister les comptes d'envoi EDI"
+profile_type_list = "Lister les types de profil"
+profile_list = "Lister les profils d'un type"
+user_create = "Créer un utilisateur (accès à MyUnisoft)"
+user_update = "Modifier un utilisateur"
+user_delete = "Désactiver un utilisateur"
+account_model_list = "Lister les plans comptables étalons"
+account_model_account_list = "Lister les comptes d'un plan comptable étalon"
+account_model_vat_list = "Lister la TVA d'un plan comptable étalon"
+account_model_journal_list = "Lister les journaux d'un plan comptable étalon"
+folder_get = "Lire le dossier, ou lister les dossiers du cabinet"
+folder_create = "Créer un dossier"
+folder_update = "Modifier un dossier (mise à jour partielle)"
+folder_archive = "Archiver un dossier (réouverture par le support seulement)"
+folder_disable = "Désactiver un dossier (irréversible sans le support)"
+folder_search = "Trouver un dossier par sa référence"
+company_public_data_get = "Lire les données publiques d'une entreprise (SIREN ou SIRET)"
+accounting_parameters_get = "Lire les paramètres comptables du dossier"
+fiscal_year_list = "Lister les exercices"
+fiscal_year_create = "Créer un exercice"
+fiscal_year_update = "Modifier un exercice"
+fiscal_year_close = "Clôturer un exercice (irréversible)"
+associate_list = "Lire le capital et les associés"
+capital_update = "Enregistrer le capital social"
+associate_person_set = "Enregistrer un associé personne physique"
+associate_company_set = "Enregistrer un associé personne morale"
+subsidiary_list = "Lister les filiales"
+subsidiary_set = "Enregistrer des filiales"
+tax_file_get = "Lire le dossier fiscal"
+tax_file_update = "Créer ou modifier le dossier fiscal"
+building_list = "Lister les immeubles"
+building_create = "Ajouter un immeuble"
+building_update = "Modifier un immeuble"
+building_delete = "Retirer des immeubles"
+establishment_create = "Ajouter un établissement"
+establishment_close = "Fermer des établissements"
+account_list = "Lister ou lire les comptes (mode 1 simplifié, mode 2 détaillé)"
+account_detail_list = "Lister les comptes avec le détail choisi"
+account_entry_list = "Lister les lignes d'écriture d'un compte"
+account_find_or_create = "Trouver un compte, ou le créer"
+account_update = "Modifier un compte (envoyer toutes ses informations)"
+account_contact_update = "Modifier les contacts d'un compte tiers"
+next_lettering_get = "Lire la prochaine lettre de lettrage"
+lettering_set = "Lettrer des lignes d'écriture"
+vat_parameter_list = "Lister les paramètres de TVA"
+payment_type_list = "Lister les moyens de paiement"
+balance_get = "Lire la balance"
+balance_detail_get = "Lire la balance (version 2, comptes de regroupement)"
+general_ledger_download = "Télécharger le grand livre (PDF ou Excel)"
+axis_list = "Lister les axes analytiques"
+axis_get = "Lire un axe analytique"
+axis_create = "Créer un axe analytique"
+axis_update = "Modifier un axe analytique"
+axis_delete = "Supprimer un axe analytique"
+default_section_get = "Lire la section par défaut d'un axe"
+section_list = "Lister les sections d'un axe"
+section_get = "Lire une section"
+section_create = "Créer une section"
+section_update = "Modifier une section"
+section_delete = "Supprimer une section"
+repartition_key_list = "Lister les clés de répartition d'un axe"
+repartition_key_get = "Lire une clé de répartition"
+repartition_key_create = "Créer une clé de répartition"
+repartition_key_update = "Modifier une clé de répartition"
+repartition_key_delete = "Supprimer une clé de répartition"
+repartition_rate_list = "Lire les taux d'une clé de répartition"
+repartition_rate_set = "Fixer les taux d'une clé de répartition (somme de 100)"
+entry_line_repartition_list = "Lire la répartition d'une ligne d'écriture"
+default_repartition_list = "Calculer la répartition par défaut d'un montant"
+entry_create = "Enregistrer une écriture comptable"
+entry_draft_create = "Déposer une écriture en attente de validation"
+entry_batch_create = "Enregistrer un lot de 100 écritures au plus"
+entry_batch_update = "Modifier un lot d'écritures"
+entry_batch_get = "Suivre un lot d'écritures (24 heures)"
+entry_delete = "Supprimer une écriture"
+entry_origin_get = "Trouver une écriture par l'identifiant du partenaire"
+entry_line_get = "Lire une écriture par l'une de ses lignes"
+entry_search = "Rechercher des écritures"
+entry_comment_create = "Commenter une écriture"
+entry_comment_update = "Modifier un commentaire d'écriture"
+entry_comment_delete = "Supprimer un commentaire d'écriture"
+flag_type_list = "Lister les types de drapeau"
+flag_request_list = "Lister les demandes d'information et de pièce"
+flag_set = "Poser ou retirer un drapeau sur une ligne d'écriture"
+fec_export = "Exporter les écritures au format FEC"
+edi_file_download = "Télécharger la déclaration EDI d'un exercice"
+yooz_reference_export = "Exporter le référentiel Yooz"
+journal_list = "Lister les journaux"
+journal_create = "Créer un journal"
+journal_update = "Modifier un journal"
+journal_delete = "Supprimer des journaux"
+bank_account_list = "Lister les comptes bancaires du dossier"
+bank_account_create = "Ajouter un compte bancaire"
+bank_account_update = "Modifier un compte bancaire"
+bank_account_delete = "Retirer des comptes bancaires"
+review_list = "Lister les dossiers de révision"
+review_model_list = "Lister les modèles de révision"
+review_cycle_list = "Lister les cycles d'un dossier de révision"
+review_task_list = "Lister les diligences d'un cycle"
+analytic_review_get = "Lire la revue analytique d'un cycle"
+fixed_asset_list = "Lister les immobilisations"
+vehicle_list = "Lister les véhicules"
+loan_list = "Lister les emprunts"
+lease_list = "Lister les crédits-bails"
+document_get = "Lire la fiche d'un document"
+document_download = "Télécharger un document"
+document_list = "Lister les documents d'un dossier"
+document_follow_up_list = "Suivre les documents déposés"
+pending_document_list = "Lister les documents à saisir"
+various_document_list = "Lister les documents divers"
+dashboard_get = "Lire le tableau de bord"
+progression_get = "Lire l'avancement du dossier"
+waiting_account_get = "Lire le compte d'attente client"
+country_list = "Lister les pays"
+currency_list = "Lister les devises et leurs taux"
+activity_code_list = "Lister les codes APE"
+legal_form_list = "Lister les formes juridiques"
+webhook_list = "Lister les alertes sortantes"
+webhook_get = "Lire une alerte sortante"
+webhook_delete = "Supprimer une alerte sortante"
+webhook_event_list = "Lister les alertes d'un évènement"
+global_webhook_list = "Lister les alertes globales"
+global_webhook_get = "Lire une alerte globale"
+global_webhook_delete = "Supprimer une alerte globale"
+global_webhook_event_list = "Lister les alertes globales d'un évènement"
+health_get = "Vérifier la disponibilité de l'API"
+
+# --- Noms stables : table tenue par generate.py (dernière table du fichier) ---
+[names]
+"DELETE /api/v1/analytics/axes/{id_axe}" = "axis_delete"
+"DELETE /api/v1/analytics/axes/{id_axe}/repartition_keys/{id_repartition_key}" = "repartition_key_delete"
+"DELETE /api/v1/analytics/sections/{id_section}" = "section_delete"
+"DELETE /api/v1/building" = "building_delete"
+"DELETE /api/v1/diary" = "journal_delete"
+"DELETE /api/v1/entry/comment/{comment_id}" = "entry_comment_delete"
+"DELETE /api/v1/entry/{entry_id}" = "entry_delete"
+"DELETE /api/v1/rib" = "bank_account_delete"
+"DELETE /api/v1/society" = "folder_archive"
+"DELETE /api/v1/user" = "user_delete"
+"DELETE /api/v1/webhook/{webhookId}" = "webhook_delete"
+"DELETE /api/webhook/global/{id}" = "global_webhook_delete"
+"GET /api/partners/health" = "health_get"
+"GET /api/v1/account" = "account_list"
+"GET /api/v1/account/entries" = "account_entry_list"
+"GET /api/v1/account/next_lettering" = "next_lettering_get"
+"GET /api/v1/account/v2" = "account_detail_list"
+"GET /api/v1/accounting/access" = "user_folder_list"
+"GET /api/v1/accounting/export/edi" = "edi_file_download"
+"GET /api/v1/accounting/export/yooz" = "yooz_reference_export"
+"GET /api/v1/analytics/axes" = "axis_list"
+"GET /api/v1/analytics/axes/{id_axe}" = "axis_get"
+"GET /api/v1/analytics/axes/{id_axe}/defaultsection" = "default_section_get"
+"GET /api/v1/analytics/axes/{id_axe}/repartition_keys" = "repartition_key_list"
+"GET /api/v1/analytics/axes/{id_axe}/repartition_keys/{id_repartition_key}" = "repartition_key_get"
+"GET /api/v1/analytics/axes/{id_axe}/sections" = "section_list"
+"GET /api/v1/analytics/line_entries/{id_line_entry}/repartitions" = "entry_line_repartition_list"
+"GET /api/v1/analytics/repartition_keys/{id_repartition_key}/repartition" = "repartition_rate_list"
+"GET /api/v1/analytics/repartitions" = "default_repartition_list"
+"GET /api/v1/analytics/sections/{id_section}" = "section_get"
+"GET /api/v1/balance_dynamique" = "balance_get"
+"GET /api/v1/balance_dynamique/v2" = "balance_detail_get"
+"GET /api/v1/building" = "building_list"
+"GET /api/v1/core/statistic/thirdParty" = "third_party_statistic_list"
+"GET /api/v1/country" = "country_list"
+"GET /api/v1/currencies" = "currency_list"
+"GET /api/v1/customer_waiting_account/widget" = "waiting_account_get"
+"GET /api/v1/dadp/analytic_review" = "analytic_review_get"
+"GET /api/v1/dadp/cycle" = "review_cycle_list"
+"GET /api/v1/dadp/dossier_revision/models" = "review_model_list"
+"GET /api/v1/dadp/dossier_revision_list" = "review_list"
+"GET /api/v1/dadp/work_program" = "review_task_list"
+"GET /api/v1/dashboard" = "dashboard_get"
+"GET /api/v1/dashboard/modules" = "folder_module_list"
+"GET /api/v1/dashboard/society/progression" = "progression_get"
+"GET /api/v1/diary" = "journal_list"
+"GET /api/v1/document/pending" = "pending_document_list"
+"GET /api/v1/document/{documentId}/data" = "document_get"
+"GET /api/v1/document/{documentId}/file" = "document_download"
+"GET /api/v1/documents/data" = "document_list"
+"GET /api/v1/entry/batch/{batch_id}" = "entry_batch_get"
+"GET /api/v1/entry/id" = "entry_origin_get"
+"GET /api/v1/entry/line_entry" = "entry_line_get"
+"GET /api/v1/flags" = "flag_type_list"
+"GET /api/v1/flags/comment_attach_doc" = "flag_request_list"
+"GET /api/v1/grand_livre" = "general_ledger_download"
+"GET /api/v1/immo" = "fixed_asset_list"
+"GET /api/v1/leasings" = "lease_list"
+"GET /api/v1/legal_form" = "legal_form_list"
+"GET /api/v1/loans" = "loan_list"
+"GET /api/v1/mad/accountingFirm" = "mad_firm_get"
+"GET /api/v1/mad/accountingFolder" = "mad_folder_get"
+"GET /api/v1/mad/accounts" = "mad_account_list"
+"GET /api/v1/mad/all" = "mad_export_start"
+"GET /api/v1/mad/all/status" = "mad_export_status"
+"GET /api/v1/mad/analytics" = "mad_analytic_list"
+"GET /api/v1/mad/associates" = "mad_associate_list"
+"GET /api/v1/mad/balance" = "mad_balance_get"
+"GET /api/v1/mad/banks" = "mad_bank_list"
+"GET /api/v1/mad/comments" = "mad_comment_list"
+"GET /api/v1/mad/entries" = "mad_entry_list"
+"GET /api/v1/mad/entry" = "mad_entry_get"
+"GET /api/v1/mad/exercices" = "mad_fiscal_year_list"
+"GET /api/v1/mad/journals" = "mad_journal_list"
+"GET /api/v1/mad/movements" = "mad_movement_list"
+"GET /api/v1/mad/payments" = "mad_payment_list"
+"GET /api/v1/mad/vats" = "mad_vat_list"
+"GET /api/v1/member" = "firm_list"
+"GET /api/v1/model/account" = "account_model_list"
+"GET /api/v1/model/account/{id}/detail" = "account_model_account_list"
+"GET /api/v1/model/account/{id}/diary" = "account_model_journal_list"
+"GET /api/v1/model/account/{id}/vat_param" = "account_model_vat_list"
+"GET /api/v1/payment_type" = "payment_type_list"
+"GET /api/v1/pers_physique" = "person_list"
+"GET /api/v1/profils" = "profile_list"
+"GET /api/v1/profils/type" = "profile_type_list"
+"GET /api/v1/rib" = "bank_account_list"
+"GET /api/v1/society" = "folder_get"
+"GET /api/v1/society/accountingParameters" = "accounting_parameters_get"
+"GET /api/v1/society/ape" = "activity_code_list"
+"GET /api/v1/society/compte_edi" = "edi_account_list"
+"GET /api/v1/society/data_gouv_fields" = "company_public_data_get"
+"GET /api/v1/society/exercice" = "fiscal_year_list"
+"GET /api/v1/society/filiale_associate" = "subsidiary_list"
+"GET /api/v1/society/fiscal_file" = "tax_file_get"
+"GET /api/v1/society/gestion_center" = "management_center_list"
+"GET /api/v1/society/search" = "folder_search"
+"GET /api/v1/society/{id_society}/associate" = "associate_list"
+"GET /api/v1/users_v2" = "user_list"
+"GET /api/v1/variousDocuments" = "various_document_list"
+"GET /api/v1/vat_param" = "vat_parameter_list"
+"GET /api/v1/vehicles" = "vehicle_list"
+"GET /api/v1/wallet" = "wallet_list"
+"GET /api/v1/webhook" = "webhook_list"
+"GET /api/v1/webhook/event/{name}/{accountingFolderId}" = "webhook_event_list"
+"GET /api/v1/webhook/{webhookId}" = "webhook_get"
+"GET /api/webhook/global" = "global_webhook_list"
+"GET /api/webhook/global/event/{name}" = "global_webhook_event_list"
+"GET /api/webhook/global/{id}" = "global_webhook_get"
+"POST /api/v1/account" = "account_find_or_create"
+"POST /api/v1/analytics/axes" = "axis_create"
+"POST /api/v1/analytics/axes/{id_axe}/repartition_keys" = "repartition_key_create"
+"POST /api/v1/analytics/axes/{id_axe}/sections" = "section_create"
+"POST /api/v1/analytics/repartition_keys/{id_repartition_key}/repartition" = "repartition_rate_set"
+"POST /api/v1/associate/legal_entity" = "associate_company_set"
+"POST /api/v1/associate/natural_person" = "associate_person_set"
+"POST /api/v1/building" = "building_create"
+"POST /api/v1/diary" = "journal_create"
+"POST /api/v1/document_follow_up" = "document_follow_up_list"
+"POST /api/v1/entries" = "entry_search"
+"POST /api/v1/entry" = "entry_create"
+"POST /api/v1/entry/batch" = "entry_batch_create"
+"POST /api/v1/entry/comment" = "entry_comment_create"
+"POST /api/v1/entry/temp" = "entry_draft_create"
+"POST /api/v1/export/fec" = "fec_export"
+"POST /api/v1/rib" = "bank_account_create"
+"POST /api/v1/society" = "folder_create"
+"POST /api/v1/society/capital" = "capital_update"
+"POST /api/v1/society/establishment" = "establishment_create"
+"POST /api/v1/society/exercice" = "fiscal_year_create"
+"POST /api/v1/society/filiale_associate" = "subsidiary_set"
+"POST /api/v1/society/fiscal_file" = "tax_file_update"
+"POST /api/v1/user" = "user_create"
+"PUT /api/v1/account" = "account_update"
+"PUT /api/v1/account/contact" = "account_contact_update"
+"PUT /api/v1/analytics/axes/{id_axe}" = "axis_update"
+"PUT /api/v1/analytics/axes/{id_axe}/repartition_keys/{id_repartition_key}" = "repartition_key_update"
+"PUT /api/v1/analytics/sections/{id_section}" = "section_update"
+"PUT /api/v1/building" = "building_update"
+"PUT /api/v1/diary" = "journal_update"
+"PUT /api/v1/disable_accounting_folder" = "folder_disable"
+"PUT /api/v1/entry/batch" = "entry_batch_update"
+"PUT /api/v1/entry/comment/{comment_id}" = "entry_comment_update"
+"PUT /api/v1/entry/lettering" = "lettering_set"
+"PUT /api/v1/flags" = "flag_set"
+"PUT /api/v1/rib/{id}" = "bank_account_update"
+"PUT /api/v1/society/closeExercice" = "fiscal_year_close"
+"PUT /api/v1/society/establishment/close" = "establishment_close"
+"PUT /api/v1/society/exercice" = "fiscal_year_update"
+"PUT /api/v1/society/{id_society}" = "folder_update"
+"PUT /api/v1/user" = "user_update"
