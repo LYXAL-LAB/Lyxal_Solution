@@ -190,6 +190,8 @@ pub struct Bench {
 
 /// Compte de courrier d'une personne et ses dossiers.
 pub struct Person {
+    /// Connexion de la personne.
+    pub client: Surreal<Any>,
     /// Session de la personne.
     pub store: MailStore,
     /// Compte (`mail_account:<clé>`).
@@ -339,7 +341,7 @@ impl Bench {
         ))
         .await
         .expect("jeton de test accepté");
-        let store = MailStore::new(user);
+        let store = MailStore::new(user.clone());
         let boxes = store
             .mailbox_list(MailboxListParams::default())
             .await
@@ -352,6 +354,7 @@ impl Bench {
                 .expect("dossier")
         };
         Person {
+            client: user,
             inbox: role("inbox"),
             archive: role("archive"),
             account,

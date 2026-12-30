@@ -7,7 +7,7 @@
 
 use std::collections::HashMap;
 
-use lyxal_mail_proto::jmap::core::error::{MethodError, SetError};
+use lyxal_mail_proto::jmap::core::error::{MethodError, MethodErrorKind, SetError};
 use lyxal_mail_proto::jmap::core::fields::Fields;
 use lyxal_mail_proto::jmap::core::method::{SetArguments, SetResponse};
 use lyxal_mail_proto::jmap::core::patch::PatchObject;
@@ -398,7 +398,10 @@ impl MailScope {
                 }
                 Ok(true)
             }
-            // Chacune garde son propre refus
+            // Chacune garde son propre refus ; celui du groupe ne dit pas laquelle est en cause
+            Err(Failure::Method(error)) if error.kind == MethodErrorKind::InvalidArguments => {
+                Ok(false)
+            }
             Err(failure) => failure.object().map(|_| false),
         }
     }
