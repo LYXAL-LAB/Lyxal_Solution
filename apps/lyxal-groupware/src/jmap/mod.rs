@@ -34,7 +34,7 @@ use lyxal_mail::jmap::service::{
 use lyxal_mail::jmap::{Download, MailJmap};
 use lyxal_mail::login::MAILBOX_PERMISSION;
 use lyxal_mail::net::{AccountGuard, AccountLimits, MemoryBudget, MemoryClass};
-use lyxal_mail::MailStore;
+use lyxal_mail::{MailStore, SearchIndex};
 use lyxal_surreal::SurrealPool;
 use serde::Serialize;
 use std::collections::BTreeMap;
@@ -123,7 +123,8 @@ enum Content {
 }
 
 impl JmapSite {
-    /// Site de la section `[jmap]` ; `store` et `content` : session système de l'hôte.
+    /// Site de la section `[jmap]` ; `store` et `content` : session système de l'hôte ; `search` :
+    /// index plein texte du nœud.
     pub(crate) fn new(
         section: &JmapSection,
         host: &str,
@@ -131,13 +132,14 @@ impl JmapSite {
         budget: MemoryBudget,
         store: MailStore,
         content: MailContent,
+        search: Option<SearchIndex>,
     ) -> Self {
         let host = host.to_ascii_lowercase();
         let limits = CoreLimits {
             max_concurrent_requests: section.concurrent_requests_per_account.into(),
             ..CoreLimits::default()
         };
-        let mail = MailJmap::new(store, content, limits);
+        let mail = MailJmap::new(store, content, search, limits);
         let base = format!("https://{host}");
         let urls = JmapUrls {
             api: format!("{base}{API}"),

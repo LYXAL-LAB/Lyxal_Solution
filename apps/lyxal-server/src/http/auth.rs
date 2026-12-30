@@ -468,8 +468,8 @@ pub(super) async fn caller(
 }
 
 /// Appelant du jeton d'accès et session SurrealDB à son nom : jeton contrôlé (signature,
-/// révocation, expiration, version des droits), puis client de l'hôte cloné et authentifié par
-/// ce jeton. Les fonctions SurrealQL et les permissions des tables décident ensuite des droits ;
+/// révocation, expiration, version des droits), puis session ouverte par ce jeton sur la connexion
+/// sans compte de l'hôte. Les fonctions SurrealQL et les permissions des tables décident ensuite des droits ;
 /// la session système de l'hôte n'est jamais utilisée.
 pub(super) async fn caller_session(
     context: &AppContext,
@@ -482,10 +482,10 @@ pub(super) async fn caller_session(
         .and_then(|v| v.to_str().ok())
         .and_then(|v| v.strip_prefix("Bearer "))
         .ok_or(ApiError::Auth(AuthError::Rejected("AUTH_SESSION_REQUIRED")))?;
-    // Session à part, clonée de la connexion fixe : le pool reste à la session système
-    let session = context.database.fixed().clone();
-    session
-        .authenticate(token.to_string())
+    let session = context
+        .database
+        .persons()
+        .open(token)
         .await
         .map_err(|error| {
             tracing::warn!(error = %error, "session SurrealDB de l'appelant refusée");

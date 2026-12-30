@@ -66,6 +66,15 @@ impl Pieces {
         Ok(Self(pieces))
     }
 
+    /// Octets de la première plage lue.
+    pub(super) fn into_first(self) -> Vec<u8> {
+        self.0
+            .into_iter()
+            .next()
+            .map(|(_, bytes)| bytes)
+            .unwrap_or_default()
+    }
+
     /// Octets d'une plage, si elle a été lue.
     pub(super) fn get(&self, range: Range<u64>) -> Option<&[u8]> {
         if range.start == range.end {

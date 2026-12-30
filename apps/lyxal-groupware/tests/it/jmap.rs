@@ -41,19 +41,19 @@ const MAIL: &str = "urn:ietf:params:jmap:mail";
 const QUOTA: &str = "urn:ietf:params:jmap:quota";
 
 /// Hôte démarré avec un support de fichiers, et jean, paul et claire (autre organisation).
-struct Host {
+pub(crate) struct Host {
     started: Started,
-    client: Surreal<Any>,
+    pub(crate) client: Surreal<Any>,
     passwords: Passwords,
     config: lyxal_groupware::config::GroupwareConfig,
     https: SocketAddr,
     root: tempfile::TempDir,
     /// Compte de jean : `mail_account:<clé>`.
-    account: String,
+    pub(crate) account: String,
 }
 
 impl Host {
-    async fn start(name: &str, extra: &str) -> Self {
+    pub(crate) async fn start(name: &str, extra: &str) -> Self {
         Self::start_on(database(name).await.into(), name, extra).await
     }
 
@@ -97,12 +97,12 @@ impl Host {
         }
     }
 
-    async fn stop(self) {
+    pub(crate) async fn stop(self) {
         self.started.runtime.stop_all().await.expect("arrêt");
         self.started.mail.close();
     }
 
-    fn memory(&self) -> u64 {
+    pub(crate) fn memory(&self) -> u64 {
         self.started.mail.snapshot().memory.used_bytes
     }
 
@@ -113,7 +113,7 @@ impl Host {
     }
 
     /// Courrier au nom de jean, comme un autre de ses logiciels.
-    async fn store(&self) -> MailStore {
+    pub(crate) async fn store(&self) -> MailStore {
         use lyxal_auth::models::ClientInfo;
         let attempt = lyxal_auth::AppPasswordAttempt {
             username: JEAN_LOGIN.to_string(),
@@ -135,7 +135,7 @@ impl Host {
     }
 
     /// Dossier de jean par son rôle : `mail_mailbox:<clé>`.
-    async fn mailbox(&self, role: &str) -> String {
+    pub(crate) async fn mailbox(&self, role: &str) -> String {
         let boxes = self
             .started
             .services
@@ -151,7 +151,12 @@ impl Host {
         found.unwrap().id.to_sql()
     }
 
-    async fn deliver(&self, store: &MailStore, mailbox: &str, raw: impl Into<Bytes>) -> Delivered {
+    pub(crate) async fn deliver(
+        &self,
+        store: &MailStore,
+        mailbox: &str,
+        raw: impl Into<Bytes>,
+    ) -> Delivered {
         let message = self
             .started
             .services
@@ -177,7 +182,7 @@ impl Host {
         Delivered { record, email }
     }
 
-    fn jean(&self) -> Client<'_> {
+    pub(crate) fn jean(&self) -> Client<'_> {
         Client {
             host: self,
             headers: basic(JEAN_LOGIN, &self.passwords.jmap),
@@ -185,15 +190,15 @@ impl Host {
     }
 }
 
-struct Delivered {
+pub(crate) struct Delivered {
     /// `mail_message:<clé>`.
-    record: String,
+    pub(crate) record: String,
     /// Identifiant JMAP.
-    email: String,
+    pub(crate) email: String,
 }
 
 /// Logiciel d'une personne ; une connexion par requête.
-struct Client<'a> {
+pub(crate) struct Client<'a> {
     host: &'a Host,
     headers: String,
 }
@@ -206,7 +211,7 @@ impl Client<'_> {
         connection.reply().await
     }
 
-    async fn session(&self) -> Value {
+    pub(crate) async fn session(&self) -> Value {
         let reply = self.send("GET", "/.well-known/jmap", "", "").await;
         assert_eq!(reply.status, 200, "{}", reply.body);
         serde_json::from_str(&reply.body).unwrap()
@@ -225,7 +230,7 @@ impl Client<'_> {
             .collect()
     }
 
-    async fn call(&self, name: &str, arguments: Value) -> Value {
+    pub(crate) async fn call(&self, name: &str, arguments: Value) -> Value {
         self.calls(json!([[name, arguments, "0"]])).await.remove(0)
     }
 }
@@ -236,7 +241,7 @@ fn request(calls: Value) -> String {
     json!({ "using": [CORE, MAIL, QUOTA], "methodCalls": calls }).to_string()
 }
 
-fn key(record: &str) -> String {
+pub(crate) fn key(record: &str) -> String {
     record.split_once(':').unwrap().1.to_string()
 }
 
@@ -251,7 +256,7 @@ fn encoded(text: &[u8]) -> String {
 }
 
 /// Message à deux corps, une pièce jointe et un message joint encodé.
-fn report(attachment: &[u8]) -> String {
+pub(crate) fn report(attachment: &[u8]) -> String {
     let joined = "From: x@ailleurs.test\r\nSubject: Joint\r\nMIME-Version: 1.0\r\nContent-Type: multipart/mixed; boundary=j\r\n\r\n--j\r\n\r\nTexte joint\r\n--j\r\nContent-Type: text/csv\r\n\r\na;b\r\n--j--\r\n";
     format!(
         "From: =?utf-8?Q?Ana=C3=AFs?= <anais@ailleurs.test>\r\nTo: jean@alpha.test\r\nSubject: =?utf-8?Q?Relev=C3=A9?=\r\nMessage-ID: <1@essai.test>\r\nDate: Tue, 01 Dec 2026 10:00:00 +0100\r\nX-Essai: un\r\nMIME-Version: 1.0\r\nContent-Type: multipart/mixed; boundary=m\r\n\r\n--m\r\nContent-Type: multipart/alternative; boundary=a\r\n\r\n--a\r\nContent-Type: text/plain; charset=utf-8\r\nContent-Transfer-Encoding: quoted-printable\r\n\r\nLe relev=C3=A9 est joint.\r\n--a\r\nContent-Type: text/html\r\n\r\n<p>Le relev&eacute; est <b>joint</b>.</p>\r\n--a--\r\n--m\r\nContent-Type: text/html; name=page.html\r\nContent-Disposition: attachment; filename=page.html\r\nContent-Transfer-Encoding: base64\r\n\r\n{}\r\n--m\r\nContent-Type: message/rfc822\r\nContent-Transfer-Encoding: base64\r\n\r\n{}\r\n--m--\r\n",
@@ -260,7 +265,7 @@ fn report(attachment: &[u8]) -> String {
     )
 }
 
-fn short(number: usize, parent: usize) -> String {
+pub(crate) fn short(number: usize, parent: usize) -> String {
     format!("From: a@ailleurs.test\r\nSubject: Re: =?utf-8?Q?Relev=C3=A9?=\r\nMessage-ID: <{number}@essai.test>\r\nIn-Reply-To: <{parent}@essai.test>\r\n\r\nTexte {number}\r\n")
 }
 
@@ -812,6 +817,17 @@ async fn nothing_crosses_an_account() {
                 json!({ "sinceState": jean_states["Email"] }),
             ),
             ("Email/parse", json!({ "blobIds": [blob] })),
+            ("Mailbox/query", json!({})),
+            ("Mailbox/queryChanges", json!({ "sinceQueryState": "1" })),
+            ("Email/query", json!({ "filter": { "text": "releve" } })),
+            (
+                "Email/queryChanges",
+                json!({ "sinceQueryState": jean_states["Email"] }),
+            ),
+            (
+                "SearchSnippet/get",
+                json!({ "emailIds": [mail.email], "filter": { "text": "releve" } }),
+            ),
             ("Quota/get", json!({ "ids": null })),
             (
                 "Quota/changes",
@@ -848,6 +864,41 @@ async fn nothing_crosses_an_account() {
                     "{name} {method}"
                 );
             }
+        }
+        // Recherche dans le sien : ni message, ni dossier, ni mot de jean
+        if let Some(mine) = accounts.first() {
+            for filter in [
+                json!({}),
+                json!({ "text": "releve" }),
+                json!({ "from": "an" }),
+                json!({ "inMailbox": key(&inbox) }),
+                json!({ "operator": "NOT", "conditions": [{ "inMailbox": key(&inbox) }] }),
+            ] {
+                let arguments =
+                    json!({ "accountId": mine, "filter": filter, "calculateTotal": true });
+                let reply = other.call("Email/query", arguments).await;
+                assert_eq!(
+                    (&reply["ids"], &reply["total"]),
+                    (&json!([]), &json!(0)),
+                    "{name}"
+                );
+            }
+            let arguments = json!({ "accountId": mine, "emailIds": [mail.email, "Einconnu"], "filter": { "text": "releve" } });
+            let reply = other.call("SearchSnippet/get", arguments).await;
+            assert_eq!(reply["notFound"], json!([mail.email, "Einconnu"]), "{name}");
+            assert_eq!(reply["list"], json!([]));
+            let state = json!(
+                other
+                    .call("Email/get", json!({ "accountId": mine, "ids": [] }))
+                    .await["state"]
+            );
+            let arguments = json!({ "accountId": mine, "sinceQueryState": state, "filter": { "inMailbox": key(&inbox) } });
+            let reply = other.call("Email/queryChanges", arguments).await;
+            assert_eq!(reply["type"], "cannotCalculateChanges", "{name}");
+            let reply = other
+                .call("Mailbox/query", json!({ "accountId": mine }))
+                .await;
+            assert!(!reply.to_string().contains(&key(&inbox)), "{name}");
         }
         // Contenus : une seule réponse, celle de l'absence
         let mine = accounts.first().unwrap_or(&account);
@@ -999,13 +1050,7 @@ async fn a_refused_request_says_only_what_the_standard_asks() {
     // Méthodes des sous-lots suivants, et capacité non citée
     let account = key(&host.account);
     let own = json!({ "accountId": account });
-    for method in [
-        "Email/query",
-        "Email/set",
-        "Mailbox/set",
-        "Identity/get",
-        "x",
-    ] {
+    for method in ["Email/set", "Mailbox/set", "Identity/get", "x"] {
         let reply = jean.call(method, own.clone()).await;
         assert_eq!(reply["type"], "unknownMethod", "{method}");
     }
@@ -1238,7 +1283,8 @@ async fn jmap_measures() {
     for number in 0..messages {
         let raw = format!(
             "{}{}",
-            short(number, number / 3),
+            // Fils de trois messages
+            short(number, number - number % 3),
             "Une ligne de texte.\r\n".repeat(100)
         );
         emails.push(host.deliver(&store, &inbox, raw).await);
@@ -1334,6 +1380,51 @@ async fn jmap_measures() {
             json!([["Mailbox/get", { "accountId": account, "ids": null }, "0"]]),
         ),
         (
+            "Email/query de 50 puis Email/get métadonnées, un dossier",
+            json!([
+                ["Email/query", { "accountId": account, "filter": { "inMailbox": key(&inbox) }, "limit": 50 }, "0"],
+                ["Email/get", { "accountId": account, "#ids": { "resultOf": "0", "name": "Email/query", "path": "/ids" }, "properties": light }, "1"]
+            ]),
+        ),
+        (
+            "Email/query de 50 fils puis Email/get métadonnées, un dossier",
+            json!([
+                ["Email/query", { "accountId": account, "filter": { "inMailbox": key(&inbox) }, "limit": 50, "collapseThreads": true, "calculateTotal": true }, "0"],
+                ["Email/get", { "accountId": account, "#ids": { "resultOf": "0", "name": "Email/query", "path": "/ids" }, "properties": light }, "1"]
+            ]),
+        ),
+        (
+            "Email/query de 50 puis Email/get métadonnées, tout le compte",
+            json!([
+                ["Email/query", { "accountId": account, "limit": 50 }, "0"],
+                ["Email/get", { "accountId": account, "#ids": { "resultOf": "0", "name": "Email/query", "path": "/ids" }, "properties": light }, "1"]
+            ]),
+        ),
+        (
+            "Email/query de 50, non lus d'un dossier",
+            json!([["Email/query", { "accountId": account, "filter": { "inMailbox": key(&inbox), "notKeyword": "$seen" }, "limit": 50 }, "0"]]),
+        ),
+        (
+            "Email/query de 50, un mot-clé dans le fil",
+            json!([["Email/query", { "accountId": account, "filter": { "someInThreadHaveKeyword": "$seen" }, "limit": 50 }, "0"]]),
+        ),
+        (
+            "Email/query de 50, texte rare (un message)",
+            json!([["Email/query", { "accountId": account, "filter": { "text": "4321" }, "limit": 50 }, "0"]]),
+        ),
+        (
+            "Email/queryChanges de 100 drapeaux",
+            json!([["Email/queryChanges", { "accountId": account, "sinceQueryState": since }, "0"]]),
+        ),
+        (
+            "Mailbox/query de 96 dossiers en arbre",
+            json!([["Mailbox/query", { "accountId": account, "sortAsTree": true }, "0"]]),
+        ),
+        (
+            "SearchSnippet/get de 50",
+            json!([["SearchSnippet/get", { "accountId": account, "emailIds": page(1), "filter": { "body": "ligne" } }, "0"]]),
+        ),
+        (
             "Thread/get de 50",
             json!([
                 ["Email/get", { "accountId": account, "ids": page(1), "properties": ["threadId"] }, "0"],
@@ -1342,6 +1433,25 @@ async fn jmap_measures() {
         ),
     ] {
         let times = measure(100, 200, |_| api(calls.clone())).await;
+        println!("{name} : {times:?} ms");
+    }
+    for (name, query) in [
+        (
+            "Email/query, compte entier trié par sujet",
+            json!({ "sort": [{ "property": "subject" }], "limit": 50 }),
+        ),
+        (
+            "Email/query, texte présent partout",
+            json!({ "filter": { "text": "ligne" }, "limit": 50 }),
+        ),
+        (
+            "Email/query, tous les fils du compte",
+            json!({ "collapseThreads": true, "calculateTotal": true, "limit": 50 }),
+        ),
+    ] {
+        let mut query = query;
+        query["accountId"] = json!(account);
+        let times = measure(10, 200, |_| api(json!([["Email/query", query, "0"]]))).await;
         println!("{name} : {times:?} ms");
     }
     host.stop().await;

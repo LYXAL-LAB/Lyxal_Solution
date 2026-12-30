@@ -12,9 +12,11 @@ pub(super) fn method_error(error: impl Into<MailError>) -> MethodError {
     let error = error.into();
     let code = error.code();
     match code.as_str() {
-        "MAIL_CHANGES_UNAVAILABLE" | "MAIL_CHANGES_TOO_OLD" => {
+        "MAIL_CHANGES_UNAVAILABLE" | "MAIL_CHANGES_TOO_OLD" | "MAIL_QUERY_CHANGES_UNSUPPORTED" => {
             MethodErrorKind::CannotCalculateChanges.into()
         }
+        "MAIL_QUERY_CHANGES_TOO_MANY" => MethodErrorKind::TooManyChanges.into(),
+        "MAIL_SEARCH_LIMIT" => MethodErrorKind::UnsupportedFilter.into(),
         "MAIL_ACCOUNT_NOT_FOUND" | "MAIL_PERMISSION_DENIED" => {
             MethodErrorKind::AccountNotFound.into()
         }
@@ -52,11 +54,19 @@ mod tests {
     fn each_code_has_its_kind() {
         use MethodErrorKind::{
             AccountNotFound, CannotCalculateChanges, InvalidArguments, ServerFail,
-            ServerUnavailable,
+            ServerUnavailable, TooManyChanges, UnsupportedFilter,
         };
         for (code, retryable, kind) in [
             ("MAIL_CHANGES_UNAVAILABLE", false, CannotCalculateChanges),
             ("MAIL_CHANGES_TOO_OLD", false, CannotCalculateChanges),
+            (
+                "MAIL_QUERY_CHANGES_UNSUPPORTED",
+                false,
+                CannotCalculateChanges,
+            ),
+            ("MAIL_QUERY_CHANGES_TOO_MANY", false, TooManyChanges),
+            ("MAIL_QUERY_CURSOR_INVALID", false, ServerFail),
+            ("MAIL_SEARCH_LIMIT", false, UnsupportedFilter),
             ("MAIL_ACCOUNT_NOT_FOUND", false, AccountNotFound),
             ("MAIL_PERMISSION_DENIED", false, AccountNotFound),
             ("MAIL_INVALID_PARAMETERS", false, InvalidArguments),

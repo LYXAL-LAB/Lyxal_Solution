@@ -19,6 +19,7 @@ mod imip;
 mod imip_received;
 mod imip_software;
 mod jmap;
+mod jmap_search;
 mod limits;
 mod listeners;
 mod mail_service;

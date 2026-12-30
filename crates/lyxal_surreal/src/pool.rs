@@ -34,8 +34,8 @@ use crate::error::LyxalSurrealError;
 /// Une copie du pool (`Clone`) partage les mêmes clients et le même tour. Un client rendu par
 /// le pool ne doit recevoir aucun changement d'état de session (`authenticate`, `invalidate`,
 /// `signin`, `use_ns`, `use_db`, `set`) : tous les clients doivent rester dans le même état.
-/// Pour une session d'utilisateur, cloner le client fixe (`fixed().clone()` ouvre une session
-/// à part sur la même connexion) et authentifier la copie.
+/// La session d'une personne ne vient pas d'un pool de la session système : l'hôte l'ouvre sur
+/// une connexion sans compte (`lyxal_host::persons`).
 #[derive(Clone)]
 pub struct SurrealPool {
     shared: Arc<Shared>,
@@ -129,8 +129,7 @@ impl SurrealPool {
     }
 
     /// Connexion fixe du pool : toujours le même client. Pour ce qui tient à une connexion
-    /// (requête `LIVE`, session d'utilisateur clonée puis authentifiée) ou n'a pas à être
-    /// réparti (installation, moteur du runtime).
+    /// (requête `LIVE`) ou n'a pas à être réparti (installation, moteur du runtime).
     pub fn fixed(&self) -> &Surreal<Any> {
         &self.shared.first
     }

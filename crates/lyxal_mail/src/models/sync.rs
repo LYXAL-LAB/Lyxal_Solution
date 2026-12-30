@@ -2,13 +2,15 @@
 
 //! Lecture et synchronisation JMAP d'un compte (`fn::mail_account_scope`, `fn::mail_jmap_states`,
 //! `fn::mail_jmap_mailboxes`, `fn::mail_email_get`, `fn::mail_email_changes`,
-//! `fn::mail_thread_changes`, `fn::mail_mailbox_changes`).
+//! `fn::mail_thread_changes`, `fn::mail_mailbox_changes`, `fn::mail_email_query`,
+//! `fn::mail_email_query_changes`).
 
 // `Value` : nommé par le code dérivé des types aplatis (`flatten`)
 use lyxal_surreal::{SurrealValue, Value};
 
 use super::content::ContentLocation;
-use super::message::MessageEnvelope;
+use super::message::{MessageEnvelope, SearchNode};
+use super::search::AccountTexts;
 use super::types::{MailDatetime, MailRecordId, MailValue};
 
 /// Paramètres de `fn::mail_account_scope`, de `fn::mail_jmap_states` et de
@@ -223,5 +225,125 @@ pub struct EmailRows {
     /// Vrai, sans aucun message : le compte en a plus de 500 et aucun n'est nommé.
     pub more: bool,
     /// État (`Email`), lu avec eux.
+    pub state: i64,
+}
+
+/// Paramètres de `fn::mail_email_query`. Construits par
+/// [`AccountGrant::query`](crate::AccountGrant::query).
+#[derive(Debug, Clone, Default, SurrealValue)]
+pub struct EmailQueryParams {
+    /// Compte (`mail_account:<clé>` ; absent : celui de la session).
+    pub account: Option<String>,
+    /// Programme de critères (absent : tous les messages).
+    pub criteria: Option<Vec<SearchNode>>,
+    /// Fenêtre prise dans ce dossier seulement (`mail_mailbox:<clé>`).
+    pub mailbox: Option<String>,
+    /// Suite d'une fenêtre : son `next`.
+    pub after: Option<String>,
+    /// Messages évalués au lieu d'une fenêtre : 1 000 clés de `mail_message` au plus.
+    pub messages: Option<Vec<String>>,
+    /// Ensembles des feuilles [`SearchNode::Text`] (exigés avec elles).
+    pub texts: Option<AccountTexts>,
+    /// Fiches parcourues au plus (500 par défaut, 5 000 au plus).
+    pub limit: Option<i64>,
+    /// Rendre les clés de tri.
+    pub keys: bool,
+}
+
+/// Clés de tri d'un message.
+#[derive(Clone, SurrealValue)]
+pub struct EmailSortKeys {
+    /// Date de l'en-tête, à défaut celle de réception.
+    pub sent_at: MailDatetime,
+    /// Taille en clair, en octets.
+    pub size: i64,
+    /// Nom ou adresse du premier expéditeur, en minuscules.
+    pub from: String,
+    /// Nom ou adresse du premier destinataire, en minuscules.
+    pub to: String,
+    /// Sujet de base.
+    pub subject: String,
+    /// `\Seen`.
+    pub seen: bool,
+    /// `\Answered`.
+    pub answered: bool,
+    /// `\Flagged`.
+    pub flagged: bool,
+    /// `\Draft`.
+    pub draft: bool,
+    /// Mots-clés, en minuscules.
+    pub keywords: Vec<String>,
+}
+
+impl std::fmt::Debug for EmailSortKeys {
+    /// Sans adresse ni sujet.
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("EmailSortKeys").finish_non_exhaustive()
+    }
+}
+
+/// Message d'une fenêtre de `fn::mail_email_query`.
+#[derive(Debug, Clone, SurrealValue)]
+pub struct FoundEmail {
+    /// Clé de sa fiche `mail_message`.
+    pub uid: String,
+    /// Identifiant JMAP.
+    pub id: String,
+    /// Fil.
+    pub thread: String,
+    /// Date de réception.
+    pub received_at: MailDatetime,
+    /// Clés de tri, si elles sont demandées.
+    pub keys: Option<EmailSortKeys>,
+}
+
+/// Résultat de `fn::mail_email_query`.
+#[derive(Debug, Clone, SurrealValue)]
+pub struct EmailQueryPage {
+    /// Messages visibles de la fenêtre, du plus récent au plus ancien ; seuls ceux de `matched`
+    /// satisfont les critères.
+    pub rows: Vec<FoundEmail>,
+    /// Clés de fiche qui satisfont les critères ; absent : toutes.
+    pub matched: Option<Vec<String>>,
+    /// Parmi elles, celles dont le texte reste à vérifier dans le message.
+    pub unindexed: Vec<String>,
+    /// `after` de la fenêtre suivante ; absent : plus rien.
+    pub next: Option<String>,
+    /// État (`Email`), lu avec la fenêtre.
+    pub state: i64,
+}
+
+/// Paramètres de `fn::mail_email_query_changes`.
+#[derive(Debug, Clone, SurrealValue)]
+pub struct EmailQueryChangesParams {
+    /// Compte (`mail_account:<clé>` ; absent : celui de la session).
+    pub account: Option<String>,
+    /// État (`Email`) de la requête d'origine.
+    pub since: i64,
+    /// Dossier de la requête (`mail_mailbox:<clé>` ; absent : tout le compte).
+    pub mailbox: Option<String>,
+    /// Changements au plus.
+    pub max_changes: Option<i64>,
+}
+
+/// Message apparu dans les résultats d'une requête, et son rang par réception décroissante.
+#[derive(Debug, Clone, PartialEq, Eq, SurrealValue)]
+pub struct RankedEmail {
+    /// Identifiant JMAP.
+    pub id: String,
+    /// Rang, à partir de zéro.
+    pub rank: i64,
+}
+
+/// Résultat de `fn::mail_email_query_changes`.
+#[derive(Debug, Clone, PartialEq, Eq, SurrealValue)]
+pub struct EmailQueryChanges {
+    /// À retirer d'abord.
+    pub removed: Vec<String>,
+    /// À placer ensuite, par rang croissant.
+    pub added: Vec<RankedEmail>,
+    /// Nombre de résultats.
+    pub total: i64,
+    /// État courant.
     pub state: i64,
 }

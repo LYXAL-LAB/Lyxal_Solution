@@ -316,10 +316,10 @@ destinataires, délais, limites de session). L'hôte lui remet :
   (`AUTH_APP_PASSWORD_NO_PERMISSION`) sont traduits en `LoginRefusal::Forbidden`, comme une
   permission absente : même réponse qu'un mauvais mot de passe pour le client, mesure
   `forbidden` à part, pour tous les protocoles ;
-* pour chaque connexion réussie, un client SurrealDB **au nom de l'utilisateur** : clone de la
-  connexion fixe, authentifié par le jeton d'accès (accès `lyxal_auth_<emplacement>` défini par
-  `lyxal-server`), renouvelé par `AppPasswordService::renew` une minute avant son expiration ;
-  le pool reste à la session système ;
+* pour chaque connexion réussie, un client SurrealDB **au nom de l'utilisateur** : session de la
+  connexion sans compte (`lyxal_host::persons`), rendue une fois le jeton d'accès accepté (accès
+  `lyxal_auth_<emplacement>` défini par `lyxal-server`) ; `AppPasswordService::renew` en ouvre
+  une neuve une minute avant l'expiration ; le pool reste à la session système ;
 * la session système (destinataires des domaines de l'installation, fichier et clôture du
   dépôt), le service du courrier (écriture chiffrée), l'antivirus de `[storage.antivirus]`, le
   budget mémoire et la liste de blocage du nœud (aucun bannissement écrit par le dépôt).
@@ -611,10 +611,11 @@ Section `[dav]`, désactivée par défaut. Services inscrits, chacun annoncé et
 Code : `src/net/https.rs`, `src/dav/`, `src/web/` (connexion, corps, réponses longues et mesures,
 communs avec JMAP), `src/login.rs` (connexion commune à tous les protocoles).
 
-## 4 terdecies. JMAP : courrier (sous-lot 12c de `lyxal_mail`)
+## 4 terdecies. JMAP : courrier (sous-lots 12c et 12d de `lyxal_mail`)
 
-Section `[jmap]`, désactivée par défaut. Lecture et synchronisation d'une boîte ; méthodes :
-[`lyxal_mail`](../../crates/lyxal_mail/README.md), « JMAP en lecture ».
+Section `[jmap]`, désactivée par défaut. Lecture, synchronisation et recherche dans une boîte ;
+méthodes : [`lyxal_mail`](../../crates/lyxal_mail/README.md), « JMAP en lecture » et « recherche
+JMAP ». La recherche dans le texte demande l'index du nœud (`[search]`).
 
 | Adresse | Réponse |
 | :--- | :--- |
