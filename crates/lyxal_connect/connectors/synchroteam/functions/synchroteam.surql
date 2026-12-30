@@ -67,14 +67,17 @@ DEFINE FUNCTION OVERWRITE fn::connect_op_synchroteam_v0_job_changes_response($p:
     LET $first = $p.input.cursor IS NONE;
     LET $since = $p.input.cursor ?? "2000-01-01 00:00:00";
     LET $fresh = IF $first { [] } ELSE { array::filter($jobs, |$j| $j.updated >= $since) };
-    LET $items = array::map($fresh, |$j| {
+    -- top : date la plus récente de la première page, gardée de page en page ; ce qui est modifié
+    -- pendant la lecture (plus récent que top) est laissé à la passe d'après
+    LET $top = $p.page.top ?? array::max(array::concat([$since], $jobs.updated));
+    LET $kept = array::filter($fresh, |$j| $j.updated <= $top);
+    LET $items = array::map($kept, |$j| {
         key: $j.job.id + "|" + $j.updated,
         type: IF $j.created != NONE AND $j.created >= $since { "job.created" } ELSE { "job.updated" },
         data: { id: $j.job.id, num: $j.job.num, my_id: $j.job.myId, status: $j.job.status, priority: $j.job.priority, customer_id: $j.job.customer.id, site_id: $j.job.site.id, equipment_id: $j.job.equipment.id, technician_id: $j.job.technician.id, type_id: $j.job.type.id, scheduled_start: $j.job.scheduledStart, scheduled_end: $j.job.scheduledEnd, created_at: $j.created, updated_at: $j.updated }
     });
-    LET $top = array::max(array::concat([$p.page.top ?? $since], $jobs.updated));
     IF !$first AND array::len($fresh) = array::len($jobs) AND array::len($jobs) >= 100 {
         RETURN fn::result_ok({ output: { items: $items }, next: { page: ($p.page.page ?? 1) + 1, top: $top } });
     };
     RETURN fn::result_ok({ output: { items: $items, cursor: $top } });
-} COMMENT "Synchroteam GET /job/list : lit la réponse (interventions modifiées depuis le curseur : clé = intervention et date de modification, type job.created ou job.updated, dates telles que le service les écrit, fuseau non documenté ; curseur = date la plus récente, sur la dernière page ; page suivante = { page, top } tant qu'une page pleine est toute nouvelle ; premier passage : curseur seul)" PERMISSIONS FULL;
+} COMMENT "Synchroteam GET /job/list : lit la réponse (interventions modifiées depuis le curseur : clé = intervention et date de modification, type job.created ou job.updated, dates telles que le service les écrit, fuseau non documenté ; curseur = date la plus récente de la première page, rendue sur la dernière ; page suivante = { page, top } tant qu'une page pleine est toute nouvelle ; premier passage : curseur seul)" PERMISSIONS FULL;

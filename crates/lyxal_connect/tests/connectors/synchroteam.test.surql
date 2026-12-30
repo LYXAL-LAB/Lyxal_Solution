@@ -38,6 +38,8 @@
         AND ($request({}, NONE)).changedSince IS NONE AND ($request({}, NONE)).pageSize = "1"
         AND $next.data.next == { page: 2, top: "2026-12-02 09:00:00" } AND $next.data.output.cursor IS NONE AND array::len($next.data.output.items) = 100
         AND $last.data.output.items.key == ["265_500|2026-12-01 11:00:00"] AND $last.data.output.cursor = "2026-12-02 09:00:00"
+        -- Modifiée pendant la lecture (plus récente que top) : laissée à la passe d'après
+        AND ($read([$job(2, "03/12/2026 09:00:00")], "2026-12-01 10:00:00", $next.data.next)).data.output == { items: [], cursor: "2026-12-02 09:00:00" }
         AND ($read([$job(1, "02/12/2026 09:00:00")], NONE, NONE)).data.output == { items: [], cursor: "2026-12-02 09:00:00" }
         AND ($read([], NONE, NONE)).data.output == { items: [], cursor: "2000-01-01 00:00:00" }
         AND ($read([{ id: "265_1", dateModified: "hier" }], NONE, NONE)).error.code = "CONNECT_RESPONSE_INVALID";

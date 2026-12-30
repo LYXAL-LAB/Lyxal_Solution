@@ -53,6 +53,30 @@ class PagedLists(unittest.TestCase):
         paged["http"]["query"].pop("before")
         self.assertEqual(self.failures({**paged, "max_pages": 50}), ([], []))
 
+    def test_a_package_names_the_hosts_of_all_its_addresses(self):
+        def failures(header: dict) -> list[str]:
+            with tempfile.TemporaryDirectory() as place:
+                directory = Path(place) / "essai"
+                directory.mkdir()
+                (directory / "connector.json").write_text(json.dumps(header), encoding="utf-8")
+                return check.undeclared_hosts(directory)
+
+        region = {"source": "config", "hosts": {"eu": {"api": "eu.essai.test"}, "us": {"api": "us.essai.test"}}}
+        chosen = {"base_url": "https://{region.api}/v1", "address_labels": {"region": region}}
+        # Défaut de Dashdoc et Samsara (lot P6) : aucun hôte
+        self.assertEqual(failures({**chosen, "hosts": {"exact": [], "suffixes": []}}), ["essai : aucun hôte déclaré (hosts)"])
+        # Un hôte du choix oublié, puis une adresse de jeton ailleurs
+        self.assertEqual(len(failures({**chosen, "hosts": {"exact": ["eu.essai.test"]}})), 1)
+        both = {**chosen, "hosts": {"exact": ["eu.essai.test", "us.essai.test"]}}
+        self.assertEqual(failures(both), [])
+        self.assertEqual(len(failures({**both, "auth": [{"kind": "oauth2_code", "token_url": "https://autre.test/token"}]})), 1)
+        # Étiquette libre : un suffixe la couvre, un nom exact non
+        shop = {"base_url": "https://{shop}.essai.test"}
+        self.assertEqual(failures({**shop, "hosts": {"suffixes": ["essai.test"]}}), [])
+        self.assertEqual(len(failures({**shop, "hosts": {"exact": ["essai.test"]}})), 1)
+        # Adresse choisie par la personne : aucun hôte à déclarer
+        self.assertEqual(failures({"destination": "user_chosen"}), [])
+
     def test_own_response_function_of_a_list_declares_max_pages(self):
         own = {"id": "widget_list", "functions": {"request": True, "response": True}}
         self.assertEqual([len(f) for f in self.failures(own)], [0, 1])
