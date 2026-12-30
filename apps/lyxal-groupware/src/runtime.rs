@@ -8,7 +8,7 @@
 //! courrier et exécuteurs du planificateur, puis démarrage.
 
 use crate::config::GroupwareConfig;
-use crate::dav::{DavService, DavSite};
+use crate::dav::{DavService, DavSite, ImportWorker};
 use crate::error::GroupwareError;
 use crate::modules;
 use crate::net::bind::BoundListener;
@@ -187,7 +187,7 @@ async fn start_inner(
     .with_spam_metrics(services.mail.spam.clone());
     // Écoute HTTPS (politiques MTA-STS, DAV), sous les limites des écoutes de courrier
     if !https.is_empty() {
-        let worker = https_worker(
+        let (worker, imports) = https_worker(
             config,
             https,
             std::mem::take(&mut services.dav),
@@ -198,6 +198,9 @@ async fn start_inner(
         )?;
         mail = mail.with_https_metrics(Some(worker.metrics()));
         runtime.register_worker(Arc::new(worker))?;
+        if let Some(imports) = imports {
+            runtime.register_worker(Arc::new(imports))?;
+        }
     }
     for worker in mail.workers()? {
         runtime.register_worker(worker)?;
@@ -241,7 +244,7 @@ async fn start_inner(
     })
 }
 
-/// Worker de l'écoute HTTPS et ses sites.
+/// Worker de l'écoute HTTPS et ses sites, et celui des imports de fichiers.
 fn https_worker(
     config: &GroupwareConfig,
     sockets: HttpsSockets,
@@ -250,7 +253,7 @@ fn https_worker(
     host: &MailHost,
     net: &MailNet,
     budget: MemoryBudget,
-) -> Result<HttpsWorker, GroupwareError> {
+) -> Result<(HttpsWorker, Option<ImportWorker>), GroupwareError> {
     let invalid = |message: &str| GroupwareError::Configuration {
         message: message.to_string(),
     };
@@ -275,12 +278,10 @@ fn https_worker(
     } else {
         None
     };
+    let imports = dav.as_ref().map(|site| site.import_worker());
+    let imports = imports.transpose()?.flatten();
     let policy = PolicyService::new(host.system.clone(), config.mta_sts_mx());
-    HttpsWorker::new(
-        config,
-        sockets,
-        store,
-        net.acceptance(),
-        Sites { policy, dav },
-    )
+    let sites = Sites { policy, dav };
+    let worker = HttpsWorker::new(config, sockets, store, net.acceptance(), sites)?;
+    Ok((worker, imports))
 }

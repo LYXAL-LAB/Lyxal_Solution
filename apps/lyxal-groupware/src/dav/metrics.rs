@@ -25,6 +25,10 @@ pub(super) enum Route {
     Collection,
     /// Ce qu'il contient.
     Object,
+    /// Fichier remis à importer.
+    Import,
+    /// Suivi d'un import.
+    ImportStatus,
     /// Toute autre adresse, ou requête refusée avant de la lire.
     Other,
 }
@@ -38,6 +42,8 @@ impl Route {
             Self::Home => "home",
             Self::Collection => "collection",
             Self::Object => "object",
+            Self::Import => "import",
+            Self::ImportStatus => "import_status",
             Self::Other => "other",
         }
     }

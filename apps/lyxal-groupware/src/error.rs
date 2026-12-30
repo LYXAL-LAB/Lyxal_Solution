@@ -236,6 +236,46 @@ pub(crate) const DAV_UNAVAILABLE: GroupwareErrorInfo = GroupwareErrorInfo {
     label: "Service DAV indisponible",
 };
 
+/// Écriture non permise.
+pub(crate) const API_FORBIDDEN: GroupwareErrorInfo = GroupwareErrorInfo {
+    code: "GROUPWARE_API_FORBIDDEN",
+    category: "authorization",
+    http_status: 403,
+    retryable: false,
+    message: "This collection cannot be written",
+    label: "Écriture non permise",
+};
+
+/// Adresse inconnue.
+pub(crate) const API_NOT_FOUND: GroupwareErrorInfo = GroupwareErrorInfo {
+    code: "GROUPWARE_API_NOT_FOUND",
+    category: "not_found",
+    http_status: 404,
+    retryable: false,
+    message: "Unknown address",
+    label: "Adresse inconnue",
+};
+
+/// Type de contenu refusé.
+pub(crate) const API_MEDIA_TYPE: GroupwareErrorInfo = GroupwareErrorInfo {
+    code: "GROUPWARE_API_MEDIA_TYPE",
+    category: "validation",
+    http_status: 415,
+    retryable: false,
+    message: "The content type is not accepted",
+    label: "Type de contenu refusé",
+};
+
+/// Fichier non reçu à temps.
+pub(crate) const API_TIMEOUT: GroupwareErrorInfo = GroupwareErrorInfo {
+    code: "GROUPWARE_API_TIMEOUT",
+    category: "timeout",
+    http_status: 408,
+    retryable: true,
+    message: "The file was not received in time",
+    label: "Fichier non reçu à temps",
+};
+
 /// Toutes les erreurs de l'hôte.
 pub const GROUPWARE_ERROR_CATALOG: &[GroupwareErrorInfo] = &[
     CONFIGURATION_INVALID,
@@ -253,7 +293,31 @@ pub const GROUPWARE_ERROR_CATALOG: &[GroupwareErrorInfo] = &[
     DAV_RATE_LIMITED,
     DAV_TOO_LARGE,
     DAV_UNAVAILABLE,
+    API_FORBIDDEN,
+    API_NOT_FOUND,
+    API_MEDIA_TYPE,
+    API_TIMEOUT,
 ];
+
+impl GroupwareErrorInfo {
+    /// Erreur au format `LyxalError`, sans détail interne : message générique du code.
+    pub fn to_lyxal_error(&self) -> LyxalError {
+        LyxalError {
+            code: self.code.to_string(),
+            message: self.message.to_string(),
+            label: self.label.to_string(),
+            description: None,
+            resolution: None,
+            category: self.category.to_string(),
+            severity: "error".to_string(),
+            http_status: Some(self.http_status),
+            retryable: self.retryable,
+            documentation: json!({}),
+            metadata: json!({}),
+            details: json!({}),
+        }
+    }
+}
 
 impl GroupwareError {
     /// Description de l'erreur : celle du catalogue de l'hôte, ou celle du runtime pour une
@@ -291,21 +355,7 @@ impl GroupwareError {
 
     /// Erreur au format `LyxalError`, sans détail interne : message générique du code.
     pub fn to_lyxal_error(&self) -> LyxalError {
-        let info = self.info();
-        LyxalError {
-            code: info.code.to_string(),
-            message: info.message.to_string(),
-            label: info.label.to_string(),
-            description: None,
-            resolution: None,
-            category: info.category.to_string(),
-            severity: "error".to_string(),
-            http_status: Some(info.http_status),
-            retryable: info.retryable,
-            documentation: json!({}),
-            metadata: json!({}),
-            details: json!({}),
-        }
+        self.info().to_lyxal_error()
     }
 }
 

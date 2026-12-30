@@ -21,9 +21,9 @@ use surrealdb::Surreal;
 use tokio::io::{AsyncBufReadExt, AsyncReadExt, AsyncWriteExt, BufReader};
 use tokio::net::{TcpListener, TcpStream, UdpSocket};
 
-use crate::dav::{basic, configured, delivered, Connection, Reply, DAV, EVENT, HOST};
+use crate::dav::{basic, configured, delivered_on, Connection, Reply, DAV, EVENT, HOST};
 use crate::submission::{run, value, Passwords, JEAN_LOGIN};
-use crate::support::{Captured, TestCertificates};
+use crate::support::{database, Captured, TestCertificates};
 
 pub(crate) const JEAN: &str = "jean@alpha.test";
 pub(crate) const CLIENT: &str = "client@ailleurs.test";
@@ -167,6 +167,10 @@ impl Site {
     }
 
     pub(crate) async fn start_with(name: &str, more: &str) -> Self {
+        Self::start_on(database(name).await.into(), name, more).await
+    }
+
+    pub(crate) async fn start_on(database: Database, name: &str, more: &str) -> Self {
         let certificates = TestCertificates::new();
         let files = tempfile::tempdir().unwrap();
         let (port, received) = server().await;
@@ -175,7 +179,8 @@ impl Site {
             files.path().display(),
             dns().await,
         );
-        let (started, database, passwords, https) = delivered(&certificates, name, &extra).await;
+        let (started, database, passwords, https) =
+            delivered_on(database, &certificates, name, &extra).await;
         let client = database.fixed().clone();
         let identity: String = value(
             &client,
@@ -204,6 +209,11 @@ impl Site {
         let mut connection = Connection::open(self.https, HOST).await;
         connection.send(method, path, &headers, body).await;
         connection.reply().await
+    }
+
+    /// En-tête de connexion de jean.
+    pub(crate) fn basic(&self) -> String {
+        basic(JEAN_LOGIN, &self.passwords.dav)
     }
 
     pub(crate) async fn put(&self, name: &str, text: &str) {

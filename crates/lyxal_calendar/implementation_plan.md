@@ -625,7 +625,7 @@ POST …/import ─► connexion, place dans le nœud, droit d'écrire, corps lu
 worker : découpage du texte ─► par lot de 100 éléments (ou 4 Mio) :
    lecture et contrôle hors boucle ─► fn::*_import_plan (déjà là ? ailleurs ?) ─► comparaison des textes déchiffrés
    ─► scellement en parallèle ─► fn::*_put_many ─► fn::*_import_progress
-             ─► fn::*_import_close : done, failed (code) ou interrupted
+             ─► fn::*_import_progress, une dernière fois : done, failed (code) ou interrupted
 ```
 
 * **Un élément illisible ne fait pas échouer le fichier.** `lyxal_dav` découpe d'abord le texte, sans l'interpréter,
@@ -639,22 +639,21 @@ worker : découpage du texte ─► par lot de 100 éléments (ou 4 Mio) :
 | Fonction | Paramètres → données | Droit |
 | :--- | :--- | :--- |
 | `fn::calendar_import_open` | `{ calendar, size, options: { on_duplicate, elsewhere }, person }` → `{ import }` | système, au nom d'une personne qui écrit |
-| `fn::calendar_import_plan` | `{ calendar, options, items: [{ uid, size, meeting }] (1 à 100), person }` → `{ items: [{ action, object, seq, content, sealed_key }] }` ; `action` : `create`, `replace`, `skip`, `elsewhere`, `meeting` ; le texte n'est rendu que si la taille est la même | idem |
-| `fn::calendar_object_put_many` | `{ calendar, items (1 à 100), options, person }` → `{ created, replaced, skipped, elsewhere, refused: [{ index, code }], stopped }` | idem |
-| `fn::calendar_import_progress` | `{ import, counts, issues }` (totaux depuis le début, donc rejouable) → `{ import }` | système |
-| `fn::calendar_import_close` | `{ import, state, error?, counts, issues }` → `{ import }` | système |
+| `fn::calendar_import_plan` | `{ calendar, options, items: [{ uid, size, meeting }] (1 à 100), person }` → `{ items: [{ action, object, content, sealed_key }] }` ; `action` : `create`, `replace`, `skip`, `elsewhere`, `meeting` ; le texte n'est rendu que si la taille est la même | idem |
+| `fn::calendar_object_put_many` | `{ calendar, options, items (1 à 100), person }` → `{ outcomes }` : par élément, `create`, `replace`, `skip`, `elsewhere` ou le code de son refus | idem |
+| `fn::calendar_import_progress` | `{ import, total, counts, issues, state, error }` (totaux depuis le début, donc rejouable ; un état autre que `running` est définitif) → `{ import }` | système |
 | `fn::calendar_import_get` | `{ import }` → suivi | l'auteur |
-| `fn::contacts_import_open`, `_plan`, `_progress`, `_close`, `_get`, `fn::contacts_card_put_many` | mêmes formes ; `book`, option `similar` (`import`, `skip`) à la place d'`elsewhere` | idem |
-| internes : `fn::calendar_import_check`, `_item_check`, `_options_check`, `_decide`, `_write` ; `fn::contacts_import_*` de mêmes noms, `fn::contacts_card_store` et `fn::contacts_card_similar` | contrôle des entrées, décision par élément (une seule fois, pour `_plan` et `_put_many`), suivi | — |
+| `fn::contacts_import_open`, `_plan`, `_progress`, `_get`, `fn::contacts_card_put_many` | mêmes formes ; `book`, option `similar` (`import`, `skip`) à la place d'`elsewhere` ; `outcomes: [{ outcome, similar }]` | idem |
+| internes : `fn::calendar_import_options_check`, `_counts_check`, `_issue_check`, `_item_check`, `_target`, `_decide`, `_write` ; `fn::contacts_import_*` de mêmes noms, `fn::contacts_card_store`, `fn::contacts_card_similar` et `fn::contacts_person_check` | contrôle des entrées, droit de la personne relu à chaque lot, décision par élément (une seule fois, pour `_plan` et `_put_many`), écriture | — |
 
-`fn::calendar_purge` et `fn::contacts_purge` gagnent l'étape `imports` : suivi sans battement depuis 5 minutes
+`fn::calendar_purge` et `fn::contacts_purge` gagnent l'étape `imports` : suivi sans battement depuis 2 minutes
 passé à `interrupted`, suivis de plus de 30 jours effacés.
 
 ### 11.3 Codes
 
 `CALENDAR_IMPORT_NOT_FOUND` (404), `_BUSY` (409), `_TOO_LARGE` (413), `_UNREADABLE` (422) ; de plus, au rapport :
 `_METHOD` (fichier de réponse ou d'annulation), `_ITEM_INVALID` (élément illisible), `_MEETING` (réunion gérée ici,
-non remplacée). `CONTACTS_IMPORT_*` : de même sans `_METHOD` ni `_MEETING`, avec `_SIMILAR` (fiche semblable).
+non remplacée), `_ATTENDEES` (trop d'invités pour y poser `SCHEDULE-AGENT`). `CONTACTS_IMPORT_*` : de même sans `_METHOD` ni `_MEETING`, avec `_SIMILAR` (fiche semblable).
 
 ### 11.4 Possibilités SurrealDB évaluées pour le 20b
 
@@ -662,7 +661,7 @@ non remplacée). `CONTACTS_IMPORT_*` : de même sans `_METHOD` ni `_MEETING`, av
 | :--- | :--- |
 | Transactions | **utilisée** : un lot de 100 par appel ; une erreur de la base annule le lot entier, un refus ne touche que son élément |
 | Index unique | **utilisée** : `running_for` (personne d'un import en cours, `NONE` sinon) ; deux ouvertures simultanées, une seule passe |
-| Index composé | **utilisée** : `(identity, created_at)` ; `(book, display_name)` sur les fiches, pour trouver une fiche semblable |
+| Index composé | **utilisée** : `(state, heartbeat_at)` et `created_at` pour le nettoyage ; `(book, display_name)` sur les fiches, pour trouver une fiche semblable |
 | Objets imbriqués | **utilisée** : `options`, `counts`, `issues` |
 | `DEFINE EVENT` | **utilisée** : `*.import.finished` au passage hors de `running` |
 | Permissions | **utilisée** : `SELECT` au seul auteur, dans son organisation |
@@ -683,3 +682,13 @@ non remplacée). `CONTACTS_IMPORT_*` : de même sans `_METHOD` ni `_MEETING`, av
 | Panne de la base ou du coffre-fort : `interrupted`, comme un arrêt ; droit perdu, limite ou quota atteints : `failed` avec le code | remettre le fichier suffit dans le premier cas seulement |
 | Adresse : `GET /api/v1/imports/<id>` où l'identifiant nomme sa table (`calendar_import:…`, `contacts_import:…`) | une seule route pour les deux modules, sans table commune |
 | Options par l'adresse : `duplicates=skip\|replace`, `elsewhere=skip\|import`, `similar=import\|skip` | le corps est le fichier |
+| Silence de 2 minutes, et non 5, avant de dire un import interrompu | un lot dure moins de 10 s ; la personne attend moins pour recommencer |
+| Contrôle ordinaire (`fn::validation_fields_execute`) gardé pour les lots, D8 non retenue pour l'instant | mesuré : 250 à 300 ms par lot de 100, contre 91 à 134 ms par la forme directe, sur 0,95 à 1,68 s d'écriture. À reprendre si les objectifs du §5.2 doivent être tenus sur une petite machine |
+| Adresse électronique de plus de 320 caractères laissée dans le texte de la fiche, hors des champs de recherche | refuser la fiche perdrait un contact |
+| Élément dont l'`UID` est déjà dans le lot traité au lot suivant | la même règle « déjà là » décide pour lui |
+| `UID` absent tiré de l'empreinte BLAKE3 du texte (`lyxal_crypto`) | le même fichier remis n'ajoute rien |
+| Type de contenu exigé (`text/calendar` ; `text/vcard`, `text/x-vcard`, `text/directory`) | un autre site ne peut pas faire envoyer un fichier par le navigateur d'une personne connectée |
+| Droit d'écrire contrôlé avant de lire le corps, puis à l'ouverture et à chaque lot | 20 Mio ne sont pas reçus pour rien ; un partage retiré arrête l'import |
+| Troisième import sur un nœud : `429` avec `Retry-After: 30` ; fichier à recevoir en 2 minutes (`408`) | la personne recommence ; une place n'est pas tenue par un client lent |
+| Un seul worker `lyxal_calendar:calendar.import` pour les deux modules | la limite de deux imports est celle du nœud |
+| Refus de l'hôte `GROUPWARE_API_FORBIDDEN`, `_NOT_FOUND`, `_MEDIA_TYPE`, `_TIMEOUT` ; les autres sont ceux de DAV (`GROUPWARE_DAV_*`), au contrat `{ ok, data, error }` | même connexion et mêmes limites que DAV |

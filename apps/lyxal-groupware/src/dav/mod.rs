@@ -14,6 +14,7 @@
 
 mod body;
 mod error;
+mod import;
 mod metrics;
 mod site;
 
@@ -33,6 +34,9 @@ use base64::Engine;
 pub(crate) use body::Answers;
 use body::{RequestMemory, CHUNK};
 use error::DavError;
+use import::ImportQueue;
+pub(crate) use import::ImportWorker;
+pub use import::{ImportEnd, ImportOwner, Importer, PendingImport};
 use lyxal_auth::models::ClientInfo;
 use lyxal_auth::services::{AppPasswordAttempt, AppProtocol};
 use lyxal_crypto::{SecretBytes, SecretString};
@@ -74,6 +78,8 @@ pub struct DavService {
     pub home: XmlName,
     /// Magasin de tout ce qui est sous son segment.
     pub store: OpenStore,
+    /// Import de fichiers.
+    pub import: Option<Arc<dyn Importer>>,
 }
 
 impl DavService {
@@ -127,6 +133,7 @@ pub(crate) struct DavSite {
     /// En-tête `DAV`.
     capabilities: HeaderValue,
     metrics: Arc<DavMetrics>,
+    imports: ImportQueue,
 }
 
 impl DavSite {
@@ -161,6 +168,7 @@ impl DavSite {
             sync_prefix: format!("https://{host}/ns/sync/"),
             capabilities: HeaderValue::from_str(&capabilities).ok()?,
             metrics: Arc::new(DavMetrics::default()),
+            imports: ImportQueue::default(),
         })
     }
 
@@ -192,6 +200,9 @@ impl DavSite {
             headers.insert("dav", self.capabilities.clone());
             headers.insert(header::ALLOW, HeaderValue::from_static(METHODS));
             return finish(response, record);
+        }
+        if request.uri().path().starts_with(import::API) {
+            return self.import(request, link, record).await;
         }
         let (session, guard) = match self.admit(request.headers(), link).await {
             Ok(admitted) => admitted,

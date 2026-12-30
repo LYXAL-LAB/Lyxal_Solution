@@ -3,7 +3,7 @@
 **État : modèle de données et règles (sous-lot 16a), magasin WebDAV et maintenance (16b), recherches et
 création CalDAV (16c), requêtes des logiciels rejouées (16d), export, restauration et conformité (16e), servis par `lyxal-groupware`, qui annonce
 `calendar-access`.** Aucun logiciel d'agenda réel n'a encore été essayé ; partage et temps occupé servis (17) ; invitations entre collègues (18b1), disponibilités (18b2), `Schedule-Tag`, heures de travail et agenda par
-défaut (18b3), invitations envoyées (18c) et reçues (18d) par courrier, contre-propositions (18e) servies ; suite : JMAP
+défaut (18b3), invitations envoyées (18c) et reçues (18d) par courrier, contre-propositions (18e) servies ; fichiers `.ics` importés (20b) ; suite : abonnement `.ics`, rappels et JMAP
 (lot 20) ([`ROADMAP.md`](ROADMAP.md)).
 
 Le programme courrier, agendas et contacts (architecture, 23 lots, décisions F1 à F5 et P1 à P15
@@ -41,6 +41,7 @@ deux restent séparés. La couche de protocole (XML DAV, iCalendar) est dans
 | `calendar_inbox` | réglages de la boîte d'arrivée d'une personne : agenda par défaut, heures de travail chiffrées |
 | `calendar_message_day` | messages envoyés par une personne en un jour |
 | `calendar_message_receipt` | reçu d'un message arrivé par courrier : son identifiant et l'organisation, 30 jours |
+| `calendar_import` | suivi d'un fichier importé : état, comptes, rang et code des 100 premiers éléments signalés ; ni fichier, ni titre ; 30 jours |
 | `calendar_settings` | limites de l'installation et des organisations, disponibilités ouvertes ou non |
 
 * **Numéros.** Chaque écriture d'un objet avance d'un le numéro (`seq`) de son agenda, que l'objet
@@ -217,6 +218,27 @@ que la partie `text/calendar`, et la range chiffrée dans la même file que les 
   posées à la boîte de départ rendent `BUSY-UNAVAILABLE`, sans aucun titre ; `free-busy-query`, qui parle
   d'un seul agenda, n'en dit rien.
 
+### Import d'un fichier `.ics`
+
+`POST /api/v1/calendars/<agenda>/import` ([hôte](../../apps/lyxal-groupware/README.md#import-de-fichiers-ics-et-vcf-sous-lot-20b)) :
+20 Mio et 10 000 éléments au plus, par une personne qui écrit dans l'agenda.
+
+* **Rien de perdu en silence.** Le fichier est découpé sans être interprété, puis chaque élément est lu
+  seul : un élément refusé ne touche que lui, et le suivi donne son rang et son code. Une série et ses
+  exceptions, où qu'elles soient dans le fichier, comptent pour un élément, avec ses fuseaux.
+* **Remis, il n'ajoute rien.** Un élément identique est compté `unchanged` ; le même `UID` avec un autre texte
+  est gardé (`duplicates=skip`) ou remplacé (`replace`). Un `UID` absent est tiré du texte, donc le même à
+  chaque fois.
+* **Déjà dans un autre agenda** du propriétaire : laissé là-bas (`elsewhere=skip`), ou importé aussi. Une
+  réunion n'est jamais copiée d'un agenda à l'autre.
+* **Personne n'est prévenu**, ni à l'import, ni quand la réunion change ou disparaît ensuite : l'organisateur
+  et les participants reçoivent `SCHEDULE-AGENT=NONE`. `METHOD:PUBLISH` et `REQUEST` sont ignorés ; un
+  fichier de réponse, d'annulation ou de contre-proposition est refusé (`CALENDAR_IMPORT_METHOD`). Une
+  réunion que Lyxal gère déjà n'est pas remplacée (`CALENDAR_IMPORT_MEETING`).
+* **Lots de 100**, une transaction chacun ; le droit de la personne est relu à chaque lot. Droit perdu,
+  limite ou quota atteint : `failed`, et ce qui est rangé reste. Hôte arrêté ou base en panne :
+  `interrupted`.
+
 ## Fonctions publiques
 
 | Fonction | Rôle |
@@ -239,6 +261,9 @@ que la partie `text/calendar`, et la range chiffrée dans la même file que les 
 | `fn::calendar_inbox_settings`, `_set` | agenda par défaut et heures de travail |
 | `fn::calendar_busy_people`, `fn::calendar_busy_texts`, `fn::calendar_busy_availability` | temps occupé et heures de travail d'un collègue (session système) |
 | `fn::calendar_settings_get`, `_set` | limites |
+| `fn::calendar_import_open`, `_plan`, `_progress` | import d'un fichier : ouverture, ce que devient chaque élément, avancement (session système) |
+| `fn::calendar_object_put_many` | écriture d'un lot de 100 objets importés (session système, au nom d'une personne) |
+| `fn::calendar_import_get` | suivi, pour la personne qui a remis le fichier |
 | `fn::calendar_purge`, `fn::calendar_sync_reset` | maintenance |
 | `fn::calendar_key_reseal_list`, `fn::calendar_key_reseal` | clés des textes après une rotation de la clé « fichiers » |
 
@@ -246,7 +271,7 @@ Les lectures d'objets acceptent `person`, réservé à la session système : l'h
 personne dont il vient de contrôler le droit.
 
 Événements, sans nom, UID ni adresse : `calendar.collection.created`, `.updated`, `.deleted`,
-`calendar.object.changed`, `calendar.schedule.received`, `.failed`, `calendar.access.granted`, `.revoked`.
+`calendar.object.changed`, `calendar.schedule.received`, `.failed`, `calendar.import.finished` (comptes), `calendar.access.granted`, `.revoked`.
 Abonnements : `mail.submission.failed` et `.bounced`, pour l'hôte `lyxal_groupware`.
 
 Mesures de bout en bout, chiffrement compris (`tests/it/measures.rs` : 10 000 objets d'1 Kio dans
@@ -271,6 +296,7 @@ fermeture par ligne coûte cinq fois plus.
 | `CalendarStore` | appels typés des fonctions `fn::calendar_*` |
 | `CalendarDav` | magasin du moteur de `lyxal_dav` pour une personne |
 | `sealed_texts` | chiffrement des textes par `lyxal_secrets::SealedTexts` |
+| `CalendarImports` | range un fichier `.ics` dans un agenda |
 | `CalendarMaintenance` | suppressions, agendas et réglages des personnes parties, textes rescellés après une rotation puis ancienne clé libérée |
 | `CalendarScheduleWorker`, `ScheduleSignal` | remise des invitations ; son réveil |
 | `InvitationMail` | compose un courrier et le dépose dans la file de `lyxal_mail` |
@@ -413,7 +439,7 @@ Lyxal. Chaque élément porté est inscrit dans [`SOURCES.md`](SOURCES.md).
 | :- | :--- |
 | 16 — CalDAV | Création du module : agendas, événements, recherche par période, lecture groupée, propriétés Apple |
 | 18 — Planification | iTIP / iMIP : invitations internes et par e-mail, réponses, contre-propositions |
-| 20 — JMAP agendas et contacts | JSCalendar, méthodes JMAP, abonnement `.ics`, import, rappels |
+| 20 — JMAP agendas et contacts | Import (20b, réalisé) ; abonnement `.ics`, rappels, JSCalendar, méthodes JMAP |
 | 21, 22 — Durcissement, essais réels, clôture | Conformité, essais sur appareils réels, audit |
 
 Prérequis : lots 1 (mots de passe d'application, réalisé), 3 (hôte), 14 et 15 (`lyxal_dav`) ;

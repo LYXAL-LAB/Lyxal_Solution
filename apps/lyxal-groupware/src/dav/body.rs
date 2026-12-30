@@ -60,10 +60,7 @@ pub(super) async fn receive(
         return Ok((Vec::new(), memory));
     }
     let max = limits.xml.max_input_bytes;
-    let announced = request
-        .headers()
-        .get(header::CONTENT_LENGTH)
-        .and_then(|value| value.to_str().ok()?.parse::<usize>().ok());
+    let announced = announced(&request);
     if announced.is_some_and(|length| length > max) {
         return Err(DavError::TooLarge);
     }
@@ -82,14 +79,46 @@ pub(super) async fn receive(
     }
     let body = request.into_body().into_data_stream();
     let read = read_all(body, announced, max, &mut reservation);
-    let bytes = tokio::time::timeout(BODY_TIMEOUT, read)
-        .await
-        .map_err(|_| DavError::Timeout)??;
+    let bytes = tokio::time::timeout(BODY_TIMEOUT, read).await;
+    let bytes = bytes.map_err(|_| DavError::Timeout)??;
     if !reservation.reserve_to(whole(bytes.len())) {
         return Err(DavError::Unavailable);
     }
     let body = reservation.reserved();
     Ok((bytes, RequestMemory { reservation, body }))
+}
+
+/// Lit un fichier de `max` octets au plus en moins de `delay`, réservé avec `work` octets pour la
+/// suite.
+pub(super) async fn file(
+    request: Request,
+    max: usize,
+    work: u64,
+    delay: Duration,
+    budget: &MemoryBudget,
+) -> Result<(Vec<u8>, MemoryReservation), DavError> {
+    let announced = announced(&request);
+    if announced.is_some_and(|length| length > max) {
+        return Err(DavError::TooLarge);
+    }
+    let mut reservation = budget.reservation(MemoryClass::Read, budget.limit());
+    if !reservation.reserve_to(work + announced.unwrap_or_default() as u64) {
+        return Err(DavError::Unavailable);
+    }
+    let body = request.into_body().into_data_stream();
+    let read = read_all(body, announced, max, &mut reservation);
+    let bytes = tokio::time::timeout(delay, read).await;
+    let bytes = bytes.map_err(|_| DavError::Timeout)??;
+    // Sans longueur annoncée, la place lue a d'abord été prise sur `work`
+    if !reservation.reserve_to(work + bytes.capacity() as u64) {
+        return Err(DavError::Unavailable);
+    }
+    Ok((bytes, reservation))
+}
+
+fn announced(request: &Request) -> Option<usize> {
+    let length = request.headers().get(header::CONTENT_LENGTH)?;
+    length.to_str().ok()?.parse().ok()
 }
 
 async fn read_all(

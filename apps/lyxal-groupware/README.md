@@ -598,6 +598,33 @@ Section `[dav]`, désactivée par défaut. Services inscrits, chacun annoncé et
   machine, 400 requêtes) : `PROPFIND` connecté, médiane 4,9 ms, 95ᵉ centile 6,9 ms (objectif : 10 ms).
   Refus : 22 ms en médiane, compte inconnu ou mauvais mot de passe, sans écart entre les deux.
 
+### Import de fichiers `.ics` et `.vcf` (sous-lot 20b)
+
+Sur le même nom, avec le même mot de passe d'application et les mêmes limites par compte. Réponses JSON au
+contrat `{ ok, data, error }`.
+
+| Demande | Réponse |
+| :--- | :--- |
+| `POST /api/v1/calendars/<agenda>/import`, `Content-Type: text/calendar` ; choix `?duplicates=skip\|replace&elsewhere=skip\|import` | `202 { import }` |
+| `POST /api/v1/contacts/<carnet>/import`, `Content-Type: text/vcard` (`text/x-vcard`, `text/directory`) ; choix `?duplicates=skip\|replace&similar=import\|skip` | `202 { import }` |
+| `GET /api/v1/imports/<import>` | état, comptes, rang et code des 100 premiers éléments signalés |
+
+`<agenda>` et `<carnet>` : dernier segment de l'adresse DAV de la personne. Le premier choix est celui par
+défaut ; leur sens est dans [`lyxal_calendar`](../../crates/lyxal_calendar/README.md#import-dun-fichier-ics)
+et [`lyxal_contacts`](../../crates/lyxal_contacts/README.md#import-dun-fichier-vcf).
+
+* **Fichier** : 20 Mio (`413`), reçu en 2 minutes (`408`), en mémoire seulement ; sa taille et 32 Mio de
+  travail sont réservés avant la lecture et rendus à la fin de l'import (`503` si le budget manque).
+* **Deux imports à la fois par nœud** (`429`, `Retry-After: 30`), un par personne et par module (`409`). Le
+  droit d'écrire est contrôlé avant de lire le corps.
+* **Worker** `lyxal_calendar:calendar.import`, pour les deux modules. À l'arrêt du nœud, le lot en cours se
+  termine et le suivi se dit `interrupted` ; après une panne, il le dit au bout de 2 minutes. Remettre le
+  même fichier reprend sans doublon.
+* **Mesures** : `imports.done`, `.interrupted`, `.failed`, `.written`, `.refused`, `.micros`,
+  `limited.imports` ; journal : issue, octets, comptes et durée. Ni nom, ni adresse, ni identifiant.
+
+### Conformité
+
 * **Conformité des agendas** : `scripts/conformance/caldav.sh`, résultats dans
   [`lyxal_calendar`](../../crates/lyxal_calendar/README.md#conformité).
 * **Conformité `litmus`** 0.13 (outil extérieur, 27 décembre 2026, magasin d'essai, TLS) : suites
@@ -742,8 +769,12 @@ installées avec le socle (hors empreinte du socle), contrôlées contre `src/er
 | `GROUPWARE_DAV_BAD_REQUEST` | Requête DAV illisible (`400`) |
 | `GROUPWARE_DAV_UNAUTHORIZED` | Connexion DAV refusée, quelle que soit la raison (`401`) |
 | `GROUPWARE_DAV_RATE_LIMITED` | Trop de requêtes DAV pour ce compte (`429`) |
-| `GROUPWARE_DAV_TOO_LARGE` | Corps de plus de 1 Mio (`413`), trop d'adresses (`403`) |
+| `GROUPWARE_DAV_TOO_LARGE` | Corps de plus de 1 Mio, ou de 20 Mio à importer (`413`), trop d'adresses (`403`) |
 | `GROUPWARE_DAV_UNAVAILABLE` | Mémoire, base ou clés indisponibles (`503`) |
+| `GROUPWARE_API_FORBIDDEN` | Import dans un agenda ou un carnet que la personne lit seulement (`403`) |
+| `GROUPWARE_API_NOT_FOUND` | Adresse de `/api/v1/` inconnue, ou hors des droits du mot de passe (`404`) |
+| `GROUPWARE_API_MEDIA_TYPE` | Type du fichier à importer absent ou refusé (`415`) |
+| `GROUPWARE_API_TIMEOUT` | Fichier à importer non reçu en 2 minutes (`408`) |
 | `GROUPWARE_DNS_UNAVAILABLE` | Écoute `smtp` déclarée, mais résolveur DNS impossible à construire (configuration DNS du système illisible, aucun serveur) : arrêt avant l'installation des modules |
 | `GROUPWARE_SHUTDOWN_SIGNAL_FAILED` | Signal d'arrêt indisponible |
 | `GROUPWARE_TELEMETRY_INIT_FAILED` | Journal non initialisé |
