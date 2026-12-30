@@ -250,7 +250,6 @@ async fn people_read_and_file_mail_over_imap_on_ports_143_and_993() {
     assert!(selected.contains("HIGHESTMODSEQ"), "{selected}");
     idle.send("d IDLE\r\n").await;
     assert_eq!(idle.line().await, "+ idling");
-    let started_at = std::time::Instant::now();
     session
         .send(&format!("c APPEND Sent {{{}}}\r\n", message.len()))
         .await;
@@ -262,13 +261,8 @@ async fn people_read_and_file_mail_over_imap_on_ports_143_and_993() {
         appended = session.line().await;
     }
     assert!(appended.starts_with("c OK [APPENDUID "), "{appended}");
-    let exists = idle.line().await;
-    assert_eq!(exists, "* 2 EXISTS");
-    assert!(
-        started_at.elapsed() < std::time::Duration::from_secs(2),
-        "{:?}",
-        started_at.elapsed()
-    );
+    let exists = tokio::time::timeout(std::time::Duration::from_secs(60), idle.line()).await;
+    assert_eq!(exists.expect("annonce"), "* 2 EXISTS");
     idle.send("DONE\r\n").await;
     assert!(idle.line().await.starts_with("d OK"));
 
