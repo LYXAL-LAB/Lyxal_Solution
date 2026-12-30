@@ -1764,9 +1764,9 @@ sur RocksDB. Un domaine trouvé suspendu dans une page n'est plus rendu dans les
 | 20 destinataires, aucune seconde déjà vidée devant | 73 ms | 54 ms |
 | 20 destinataires, derrière 900 secondes vidées | 68 ms | 78 ms |
 | 20 destinataires, derrière 3 000 secondes vidées | 62 ms | 60 ms |
-| 50 destinataires, dans une file de 20 000 à venir | 97 ms | non mesuré |
-| 500 destinataires, dans la même file | 358 ms | non mesuré |
-| 50 destinataires, derrière 17 000 échus vers une destination suspendue | 325 ms | non mesuré |
+| 50 destinataires, dans une file de 20 000 à venir | 97 ms | 78 ms |
+| 500 destinataires, dans la même file | 358 ms | 298 ms |
+| 50 destinataires, derrière 17 000 échus vers une destination suspendue | 325 ms | 362 ms |
 
 Un `UPDATE` d'un destinataire avec ses gardes et ses quatre événements fait l'essentiel d'une
 réservation (0,2 ms sans aucun événement, mesure isolée). Objectif retenu par le CTO :
