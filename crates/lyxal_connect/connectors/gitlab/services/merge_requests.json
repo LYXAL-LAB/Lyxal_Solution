@@ -1,0 +1,7124 @@
+{
+  "operations": [
+    {
+      "id": "group_merge_request_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les demandes de fusion d'un groupe",
+        "en": "List all group merge requests"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "author_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "nullable": true
+          },
+          "author_username": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "assignee_id": {
+            "pipeline": [
+              {
+                "rule": "allowed_types",
+                "options": {
+                  "allowed_types": [
+                    "int",
+                    "string"
+                  ]
+                }
+              }
+            ]
+          },
+          "assignee_username": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "reviewer_username": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "labels": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "milestone": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "my_reaction_emoji": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "reviewer_id": {
+            "pipeline": [
+              {
+                "rule": "allowed_types",
+                "options": {
+                  "allowed_types": [
+                    "int",
+                    "string"
+                  ]
+                }
+              }
+            ]
+          },
+          "state": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "opened",
+                    "closed",
+                    "locked",
+                    "merged",
+                    "all"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "order_by": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "created_at",
+                    "label_priority",
+                    "milestone_due",
+                    "popularity",
+                    "priority",
+                    "title",
+                    "updated_at",
+                    "merged_at"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "sort": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "asc",
+                    "desc"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "with_labels_details": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ],
+            "nullable": true
+          },
+          "with_merge_status_recheck": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ],
+            "nullable": true
+          },
+          "created_after": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "created_before": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "updated_after": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "updated_before": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "merged_after": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "merged_before": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "view": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "simple"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "scope": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "created-by-me",
+                    "assigned-to-me",
+                    "created_by_me",
+                    "assigned_to_me",
+                    "reviews_for_me",
+                    "all"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "source_branch": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "source_project_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "nullable": true
+          },
+          "target_branch": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "search": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "in": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "wip": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "yes",
+                    "no"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "draft": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ],
+            "nullable": true
+          },
+          "not_author_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "nullable": true
+          },
+          "not_author_username": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "not_assignee_id": {
+            "pipeline": [
+              {
+                "rule": "allowed_types",
+                "options": {
+                  "allowed_types": [
+                    "int",
+                    "string"
+                  ]
+                }
+              }
+            ]
+          },
+          "not_assignee_username": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "not_reviewer_username": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "not_labels": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "not_milestone": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "not_my_reaction_emoji": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "not_reviewer_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "nullable": true
+          },
+          "deployed_before": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "deployed_after": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "environment": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "merge_user_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "nullable": true
+          },
+          "merge_user_username": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "approver_ids": {
+            "pipeline": [
+              {
+                "rule": "allowed_types",
+                "options": {
+                  "allowed_types": [
+                    "array",
+                    "string"
+                  ]
+                }
+              }
+            ]
+          },
+          "approved_by_ids": {
+            "pipeline": [
+              {
+                "rule": "allowed_types",
+                "options": {
+                  "allowed_types": [
+                    "array",
+                    "string"
+                  ]
+                }
+              }
+            ]
+          },
+          "approved_by_usernames": {
+            "pipeline": [
+              {
+                "rule": "allowed_types",
+                "options": {
+                  "allowed_types": [
+                    "array",
+                    "string"
+                  ]
+                }
+              }
+            ]
+          },
+          "page": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "nullable": true
+          },
+          "per_page": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "max_value": 100
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "non_archived": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "api",
+          "v4",
+          "groups",
+          "input.id",
+          "merge_requests"
+        ],
+        "query": {
+          "author_id": "input.author_id",
+          "author_username": "input.author_username",
+          "assignee_id": "input.assignee_id",
+          "assignee_username": "input.assignee_username",
+          "reviewer_username": "input.reviewer_username",
+          "labels": "input.labels",
+          "milestone": "input.milestone",
+          "my_reaction_emoji": "input.my_reaction_emoji",
+          "reviewer_id": "input.reviewer_id",
+          "state": "input.state",
+          "order_by": "input.order_by",
+          "sort": "input.sort",
+          "with_labels_details": "input.with_labels_details",
+          "with_merge_status_recheck": "input.with_merge_status_recheck",
+          "created_after": "input.created_after",
+          "created_before": "input.created_before",
+          "updated_after": "input.updated_after",
+          "updated_before": "input.updated_before",
+          "merged_after": "input.merged_after",
+          "merged_before": "input.merged_before",
+          "view": "input.view",
+          "scope": "input.scope",
+          "source_branch": "input.source_branch",
+          "source_project_id": "input.source_project_id",
+          "target_branch": "input.target_branch",
+          "search": "input.search",
+          "in": "input.in",
+          "wip": "input.wip",
+          "draft": "input.draft",
+          "not[author_id]": "input.not_author_id",
+          "not[author_username]": "input.not_author_username",
+          "not[assignee_id]": "input.not_assignee_id",
+          "not[assignee_username]": "input.not_assignee_username",
+          "not[reviewer_username]": "input.not_reviewer_username",
+          "not[labels]": "input.not_labels",
+          "not[milestone]": "input.not_milestone",
+          "not[my_reaction_emoji]": "input.not_my_reaction_emoji",
+          "not[reviewer_id]": "input.not_reviewer_id",
+          "deployed_before": "input.deployed_before",
+          "deployed_after": "input.deployed_after",
+          "environment": "input.environment",
+          "merge_user_id": "input.merge_user_id",
+          "merge_user_username": "input.merge_user_username",
+          "approver_ids": "input.approver_ids",
+          "approved_by_ids": "input.approved_by_ids",
+          "approved_by_usernames": "input.approved_by_usernames",
+          "page": "input.page",
+          "per_page": "input.per_page",
+          "non_archived": "input.non_archived"
+        }
+      },
+      "pagination": {
+        "style": "page_number",
+        "param": "page",
+        "size": "input.per_page"
+      },
+      "max_pages": 50,
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "merge_request_all_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les demandes de fusion de tous ses projets",
+        "en": "List all merge requests"
+      },
+      "input": {
+        "fields": {
+          "author_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "nullable": true
+          },
+          "author_username": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "assignee_id": {
+            "pipeline": [
+              {
+                "rule": "allowed_types",
+                "options": {
+                  "allowed_types": [
+                    "int",
+                    "string"
+                  ]
+                }
+              }
+            ]
+          },
+          "assignee_username": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "reviewer_username": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "labels": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "milestone": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "my_reaction_emoji": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "reviewer_id": {
+            "pipeline": [
+              {
+                "rule": "allowed_types",
+                "options": {
+                  "allowed_types": [
+                    "int",
+                    "string"
+                  ]
+                }
+              }
+            ]
+          },
+          "state": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "opened",
+                    "closed",
+                    "locked",
+                    "merged",
+                    "all"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "order_by": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "created_at",
+                    "label_priority",
+                    "milestone_due",
+                    "popularity",
+                    "priority",
+                    "title",
+                    "updated_at",
+                    "merged_at"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "sort": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "asc",
+                    "desc"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "with_labels_details": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ],
+            "nullable": true
+          },
+          "with_merge_status_recheck": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ],
+            "nullable": true
+          },
+          "created_after": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "created_before": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "updated_after": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "updated_before": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "merged_after": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "merged_before": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "view": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "simple"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "scope": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "created-by-me",
+                    "assigned-to-me",
+                    "created_by_me",
+                    "assigned_to_me",
+                    "reviews_for_me",
+                    "all"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "source_branch": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "source_project_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "nullable": true
+          },
+          "target_branch": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "search": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "in": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "wip": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "yes",
+                    "no"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "draft": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ],
+            "nullable": true
+          },
+          "not_author_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "nullable": true
+          },
+          "not_author_username": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "not_assignee_id": {
+            "pipeline": [
+              {
+                "rule": "allowed_types",
+                "options": {
+                  "allowed_types": [
+                    "int",
+                    "string"
+                  ]
+                }
+              }
+            ]
+          },
+          "not_assignee_username": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "not_reviewer_username": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "not_labels": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "not_milestone": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "not_my_reaction_emoji": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "not_reviewer_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "nullable": true
+          },
+          "deployed_before": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "deployed_after": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "environment": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "merge_user_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "nullable": true
+          },
+          "merge_user_username": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "approver_ids": {
+            "pipeline": [
+              {
+                "rule": "allowed_types",
+                "options": {
+                  "allowed_types": [
+                    "array",
+                    "string"
+                  ]
+                }
+              }
+            ]
+          },
+          "approved_by_ids": {
+            "pipeline": [
+              {
+                "rule": "allowed_types",
+                "options": {
+                  "allowed_types": [
+                    "array",
+                    "string"
+                  ]
+                }
+              }
+            ]
+          },
+          "approved_by_usernames": {
+            "pipeline": [
+              {
+                "rule": "allowed_types",
+                "options": {
+                  "allowed_types": [
+                    "array",
+                    "string"
+                  ]
+                }
+              }
+            ]
+          },
+          "page": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "nullable": true
+          },
+          "per_page": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "max_value": 100
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "non_archived": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "api",
+          "v4",
+          "merge_requests"
+        ],
+        "query": {
+          "author_id": "input.author_id",
+          "author_username": "input.author_username",
+          "assignee_id": "input.assignee_id",
+          "assignee_username": "input.assignee_username",
+          "reviewer_username": "input.reviewer_username",
+          "labels": "input.labels",
+          "milestone": "input.milestone",
+          "my_reaction_emoji": "input.my_reaction_emoji",
+          "reviewer_id": "input.reviewer_id",
+          "state": "input.state",
+          "order_by": "input.order_by",
+          "sort": "input.sort",
+          "with_labels_details": "input.with_labels_details",
+          "with_merge_status_recheck": "input.with_merge_status_recheck",
+          "created_after": "input.created_after",
+          "created_before": "input.created_before",
+          "updated_after": "input.updated_after",
+          "updated_before": "input.updated_before",
+          "merged_after": "input.merged_after",
+          "merged_before": "input.merged_before",
+          "view": "input.view",
+          "scope": "input.scope",
+          "source_branch": "input.source_branch",
+          "source_project_id": "input.source_project_id",
+          "target_branch": "input.target_branch",
+          "search": "input.search",
+          "in": "input.in",
+          "wip": "input.wip",
+          "draft": "input.draft",
+          "not[author_id]": "input.not_author_id",
+          "not[author_username]": "input.not_author_username",
+          "not[assignee_id]": "input.not_assignee_id",
+          "not[assignee_username]": "input.not_assignee_username",
+          "not[reviewer_username]": "input.not_reviewer_username",
+          "not[labels]": "input.not_labels",
+          "not[milestone]": "input.not_milestone",
+          "not[my_reaction_emoji]": "input.not_my_reaction_emoji",
+          "not[reviewer_id]": "input.not_reviewer_id",
+          "deployed_before": "input.deployed_before",
+          "deployed_after": "input.deployed_after",
+          "environment": "input.environment",
+          "merge_user_id": "input.merge_user_id",
+          "merge_user_username": "input.merge_user_username",
+          "approver_ids": "input.approver_ids",
+          "approved_by_ids": "input.approved_by_ids",
+          "approved_by_usernames": "input.approved_by_usernames",
+          "page": "input.page",
+          "per_page": "input.per_page",
+          "non_archived": "input.non_archived"
+        }
+      },
+      "pagination": {
+        "style": "page_number",
+        "param": "page",
+        "size": "input.per_page"
+      },
+      "max_pages": 50,
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "merge_request_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les demandes de fusion d'un projet",
+        "en": "List all project merge requests"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "allowed_types",
+                "options": {
+                  "allowed_types": [
+                    "int",
+                    "string"
+                  ]
+                }
+              }
+            ],
+            "required": true
+          },
+          "author_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "nullable": true
+          },
+          "author_username": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "assignee_id": {
+            "pipeline": [
+              {
+                "rule": "allowed_types",
+                "options": {
+                  "allowed_types": [
+                    "int",
+                    "string"
+                  ]
+                }
+              }
+            ]
+          },
+          "assignee_username": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "reviewer_username": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "labels": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "milestone": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "my_reaction_emoji": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "reviewer_id": {
+            "pipeline": [
+              {
+                "rule": "allowed_types",
+                "options": {
+                  "allowed_types": [
+                    "int",
+                    "string"
+                  ]
+                }
+              }
+            ]
+          },
+          "state": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "opened",
+                    "closed",
+                    "locked",
+                    "merged",
+                    "all"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "order_by": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "created_at",
+                    "label_priority",
+                    "milestone_due",
+                    "popularity",
+                    "priority",
+                    "title",
+                    "updated_at",
+                    "merged_at"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "sort": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "asc",
+                    "desc"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "with_labels_details": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ],
+            "nullable": true
+          },
+          "with_merge_status_recheck": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ],
+            "nullable": true
+          },
+          "created_after": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "created_before": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "updated_after": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "updated_before": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "merged_after": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "merged_before": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "view": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "simple"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "scope": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "created-by-me",
+                    "assigned-to-me",
+                    "created_by_me",
+                    "assigned_to_me",
+                    "reviews_for_me",
+                    "all"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "source_branch": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "source_project_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "nullable": true
+          },
+          "target_branch": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "search": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "in": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "wip": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "yes",
+                    "no"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "draft": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ],
+            "nullable": true
+          },
+          "not_author_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "nullable": true
+          },
+          "not_author_username": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "not_assignee_id": {
+            "pipeline": [
+              {
+                "rule": "allowed_types",
+                "options": {
+                  "allowed_types": [
+                    "int",
+                    "string"
+                  ]
+                }
+              }
+            ]
+          },
+          "not_assignee_username": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "not_reviewer_username": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "not_labels": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "not_milestone": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "not_my_reaction_emoji": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "not_reviewer_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "nullable": true
+          },
+          "deployed_before": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "deployed_after": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "environment": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "merge_user_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "nullable": true
+          },
+          "merge_user_username": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "approver_ids": {
+            "pipeline": [
+              {
+                "rule": "allowed_types",
+                "options": {
+                  "allowed_types": [
+                    "array",
+                    "string"
+                  ]
+                }
+              }
+            ]
+          },
+          "approved_by_ids": {
+            "pipeline": [
+              {
+                "rule": "allowed_types",
+                "options": {
+                  "allowed_types": [
+                    "array",
+                    "string"
+                  ]
+                }
+              }
+            ]
+          },
+          "approved_by_usernames": {
+            "pipeline": [
+              {
+                "rule": "allowed_types",
+                "options": {
+                  "allowed_types": [
+                    "array",
+                    "string"
+                  ]
+                }
+              }
+            ]
+          },
+          "page": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "nullable": true
+          },
+          "per_page": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "max_value": 100
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "iids": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "api",
+          "v4",
+          "projects",
+          "input.id",
+          "merge_requests"
+        ],
+        "query": {
+          "author_id": "input.author_id",
+          "author_username": "input.author_username",
+          "assignee_id": "input.assignee_id",
+          "assignee_username": "input.assignee_username",
+          "reviewer_username": "input.reviewer_username",
+          "labels": "input.labels",
+          "milestone": "input.milestone",
+          "my_reaction_emoji": "input.my_reaction_emoji",
+          "reviewer_id": "input.reviewer_id",
+          "state": "input.state",
+          "order_by": "input.order_by",
+          "sort": "input.sort",
+          "with_labels_details": "input.with_labels_details",
+          "with_merge_status_recheck": "input.with_merge_status_recheck",
+          "created_after": "input.created_after",
+          "created_before": "input.created_before",
+          "updated_after": "input.updated_after",
+          "updated_before": "input.updated_before",
+          "merged_after": "input.merged_after",
+          "merged_before": "input.merged_before",
+          "view": "input.view",
+          "scope": "input.scope",
+          "source_branch": "input.source_branch",
+          "source_project_id": "input.source_project_id",
+          "target_branch": "input.target_branch",
+          "search": "input.search",
+          "in": "input.in",
+          "wip": "input.wip",
+          "draft": "input.draft",
+          "not[author_id]": "input.not_author_id",
+          "not[author_username]": "input.not_author_username",
+          "not[assignee_id]": "input.not_assignee_id",
+          "not[assignee_username]": "input.not_assignee_username",
+          "not[reviewer_username]": "input.not_reviewer_username",
+          "not[labels]": "input.not_labels",
+          "not[milestone]": "input.not_milestone",
+          "not[my_reaction_emoji]": "input.not_my_reaction_emoji",
+          "not[reviewer_id]": "input.not_reviewer_id",
+          "deployed_before": "input.deployed_before",
+          "deployed_after": "input.deployed_after",
+          "environment": "input.environment",
+          "merge_user_id": "input.merge_user_id",
+          "merge_user_username": "input.merge_user_username",
+          "approver_ids": "input.approver_ids",
+          "approved_by_ids": "input.approved_by_ids",
+          "approved_by_usernames": "input.approved_by_usernames",
+          "page": "input.page",
+          "per_page": "input.per_page",
+          "iids": "input.iids"
+        }
+      },
+      "pagination": {
+        "style": "page_number",
+        "param": "page",
+        "size": "input.per_page"
+      },
+      "max_pages": 50,
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "merge_request_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Créer une demande de fusion",
+        "en": "Create a merge request"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "allowed_types",
+                "options": {
+                  "allowed_types": [
+                    "int",
+                    "string"
+                  ]
+                }
+              }
+            ],
+            "required": true
+          },
+          "title": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true,
+            "nullable": true
+          },
+          "source_branch": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true,
+            "nullable": true
+          },
+          "target_branch": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true,
+            "nullable": true
+          },
+          "target_project_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "nullable": true
+          },
+          "assignee_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "nullable": true
+          },
+          "assignee_ids": {
+            "pipeline": [
+              {
+                "rule": "array_integers"
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "reviewer_ids": {
+            "pipeline": [
+              {
+                "rule": "array_integers"
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "description": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 1000000
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "labels": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "add_labels": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "remove_labels": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "milestone_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "nullable": true
+          },
+          "milestone": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 255
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "remove_source_branch": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ],
+            "nullable": true
+          },
+          "allow_collaboration": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ],
+            "nullable": true
+          },
+          "allow_maintainer_to_push": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ],
+            "nullable": true
+          },
+          "squash": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ],
+            "nullable": true
+          },
+          "merge_after": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "approvals_before_merge": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "api",
+          "v4",
+          "projects",
+          "input.id",
+          "merge_requests"
+        ],
+        "body": {
+          "json": {
+            "title": "input.title",
+            "source_branch": "input.source_branch",
+            "target_branch": "input.target_branch",
+            "target_project_id": "input.target_project_id",
+            "assignee_id": "input.assignee_id",
+            "assignee_ids": "input.assignee_ids",
+            "reviewer_ids": "input.reviewer_ids",
+            "description": "input.description",
+            "labels": "input.labels",
+            "add_labels": "input.add_labels",
+            "remove_labels": "input.remove_labels",
+            "milestone_id": "input.milestone_id",
+            "milestone": "input.milestone",
+            "remove_source_branch": "input.remove_source_branch",
+            "allow_collaboration": "input.allow_collaboration",
+            "allow_maintainer_to_push": "input.allow_maintainer_to_push",
+            "squash": "input.squash",
+            "merge_after": "input.merge_after",
+            "approvals_before_merge": "input.approvals_before_merge"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "merge_request_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire une demande de fusion",
+        "en": "Retrieve a merge request"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "allowed_types",
+                "options": {
+                  "allowed_types": [
+                    "int",
+                    "string"
+                  ]
+                }
+              }
+            ],
+            "required": true
+          },
+          "merge_request_iid": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "render_html": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ],
+            "nullable": true
+          },
+          "include_diverged_commits_count": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ],
+            "nullable": true
+          },
+          "include_rebase_in_progress": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "api",
+          "v4",
+          "projects",
+          "input.id",
+          "merge_requests",
+          "input.merge_request_iid"
+        ],
+        "query": {
+          "render_html": "input.render_html",
+          "include_diverged_commits_count": "input.include_diverged_commits_count",
+          "include_rebase_in_progress": "input.include_rebase_in_progress"
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "merge_request_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier une demande de fusion",
+        "en": "Update a merge request"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "allowed_types",
+                "options": {
+                  "allowed_types": [
+                    "int",
+                    "string"
+                  ]
+                }
+              }
+            ],
+            "required": true
+          },
+          "merge_request_iid": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "title": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "target_branch": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "state_event": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "close",
+                    "reopen"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "discussion_locked": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ],
+            "nullable": true
+          },
+          "lock_version": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 0,
+                  "max_value": 2147483647
+                }
+              }
+            ]
+          },
+          "assignee_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "nullable": true
+          },
+          "assignee_ids": {
+            "pipeline": [
+              {
+                "rule": "array_integers"
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "reviewer_ids": {
+            "pipeline": [
+              {
+                "rule": "array_integers"
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "description": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 1000000
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "labels": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "add_labels": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "remove_labels": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "milestone_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "nullable": true
+          },
+          "milestone": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 255
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "remove_source_branch": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ],
+            "nullable": true
+          },
+          "allow_collaboration": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ],
+            "nullable": true
+          },
+          "allow_maintainer_to_push": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ],
+            "nullable": true
+          },
+          "squash": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ],
+            "nullable": true
+          },
+          "merge_after": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "approvals_before_merge": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PUT",
+        "path": [
+          "api",
+          "v4",
+          "projects",
+          "input.id",
+          "merge_requests",
+          "input.merge_request_iid"
+        ],
+        "body": {
+          "json": {
+            "title": "input.title",
+            "target_branch": "input.target_branch",
+            "state_event": "input.state_event",
+            "discussion_locked": "input.discussion_locked",
+            "lock_version": "input.lock_version",
+            "assignee_id": "input.assignee_id",
+            "assignee_ids": "input.assignee_ids",
+            "reviewer_ids": "input.reviewer_ids",
+            "description": "input.description",
+            "labels": "input.labels",
+            "add_labels": "input.add_labels",
+            "remove_labels": "input.remove_labels",
+            "milestone_id": "input.milestone_id",
+            "milestone": "input.milestone",
+            "remove_source_branch": "input.remove_source_branch",
+            "allow_collaboration": "input.allow_collaboration",
+            "allow_maintainer_to_push": "input.allow_maintainer_to_push",
+            "squash": "input.squash",
+            "merge_after": "input.merge_after",
+            "approvals_before_merge": "input.approvals_before_merge"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "merge_request_delete",
+      "effect": "write",
+      "labels": {
+        "fr": "Supprimer une demande de fusion",
+        "en": "Delete a merge request"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "allowed_types",
+                "options": {
+                  "allowed_types": [
+                    "int",
+                    "string"
+                  ]
+                }
+              }
+            ],
+            "required": true
+          },
+          "merge_request_iid": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "api",
+          "v4",
+          "projects",
+          "input.id",
+          "merge_requests",
+          "input.merge_request_iid"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "merge_request_spent_time_add",
+      "effect": "write",
+      "labels": {
+        "fr": "Ajouter du temps passé au suivi d'une demande de fusion",
+        "en": "Add spent time for a merge request"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "allowed_types",
+                "options": {
+                  "allowed_types": [
+                    "int",
+                    "string"
+                  ]
+                }
+              }
+            ],
+            "required": true
+          },
+          "merge_request_iid": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "duration": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true,
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "api",
+          "v4",
+          "projects",
+          "input.id",
+          "merge_requests",
+          "input.merge_request_iid",
+          "add_spent_time"
+        ],
+        "body": {
+          "json": {
+            "duration": "input.duration"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "merge_request_approval_rule_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les règles d'approbation d'une demande de fusion",
+        "en": "List all approval rules for a merge request"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "allowed_types",
+                "options": {
+                  "allowed_types": [
+                    "int",
+                    "string"
+                  ]
+                }
+              }
+            ],
+            "required": true
+          },
+          "merge_request_iid": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "page": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "nullable": true
+          },
+          "per_page": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "max_value": 100
+                }
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "api",
+          "v4",
+          "projects",
+          "input.id",
+          "merge_requests",
+          "input.merge_request_iid",
+          "approval_rules"
+        ],
+        "query": {
+          "page": "input.page",
+          "per_page": "input.per_page"
+        }
+      },
+      "pagination": {
+        "style": "page_number",
+        "param": "page",
+        "size": "input.per_page"
+      },
+      "max_pages": 50,
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "merge_request_approval_rule_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Créer une règle d'approbation d'une demande de fusion",
+        "en": "Create an approval rule for a merge request"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "allowed_types",
+                "options": {
+                  "allowed_types": [
+                    "int",
+                    "string"
+                  ]
+                }
+              }
+            ],
+            "required": true
+          },
+          "merge_request_iid": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true,
+            "nullable": true
+          },
+          "approvals_required": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true,
+            "nullable": true
+          },
+          "approval_project_rule_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "nullable": true
+          },
+          "user_ids": {
+            "pipeline": [
+              {
+                "rule": "array_integers"
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "group_ids": {
+            "pipeline": [
+              {
+                "rule": "array_integers"
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "usernames": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "api",
+          "v4",
+          "projects",
+          "input.id",
+          "merge_requests",
+          "input.merge_request_iid",
+          "approval_rules"
+        ],
+        "body": {
+          "json": {
+            "name": "input.name",
+            "approvals_required": "input.approvals_required",
+            "approval_project_rule_id": "input.approval_project_rule_id",
+            "user_ids": "input.user_ids",
+            "group_ids": "input.group_ids",
+            "usernames": "input.usernames"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "merge_request_approval_rule_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire une règle d'approbation d'une demande de fusion",
+        "en": "Retrieve an approval rule for a specific merge request"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "allowed_types",
+                "options": {
+                  "allowed_types": [
+                    "int",
+                    "string"
+                  ]
+                }
+              }
+            ],
+            "required": true
+          },
+          "merge_request_iid": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "approval_rule_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "api",
+          "v4",
+          "projects",
+          "input.id",
+          "merge_requests",
+          "input.merge_request_iid",
+          "approval_rules",
+          "input.approval_rule_id"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "merge_request_approval_rule_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier une règle d'approbation d'une demande de fusion",
+        "en": "Update an approval rule for a merge request"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "allowed_types",
+                "options": {
+                  "allowed_types": [
+                    "int",
+                    "string"
+                  ]
+                }
+              }
+            ],
+            "required": true
+          },
+          "merge_request_iid": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "approval_rule_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "approvals_required": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "nullable": true
+          },
+          "user_ids": {
+            "pipeline": [
+              {
+                "rule": "array_integers"
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "group_ids": {
+            "pipeline": [
+              {
+                "rule": "array_integers"
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "usernames": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "remove_hidden_groups": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PUT",
+        "path": [
+          "api",
+          "v4",
+          "projects",
+          "input.id",
+          "merge_requests",
+          "input.merge_request_iid",
+          "approval_rules",
+          "input.approval_rule_id"
+        ],
+        "body": {
+          "json": {
+            "name": "input.name",
+            "approvals_required": "input.approvals_required",
+            "user_ids": "input.user_ids",
+            "group_ids": "input.group_ids",
+            "usernames": "input.usernames",
+            "remove_hidden_groups": "input.remove_hidden_groups"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "merge_request_approval_rule_delete",
+      "effect": "write",
+      "labels": {
+        "fr": "Supprimer une règle d'approbation d'une demande de fusion",
+        "en": "Delete an approval rule for a merge request"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "allowed_types",
+                "options": {
+                  "allowed_types": [
+                    "int",
+                    "string"
+                  ]
+                }
+              }
+            ],
+            "required": true
+          },
+          "merge_request_iid": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "approval_rule_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "api",
+          "v4",
+          "projects",
+          "input.id",
+          "merge_requests",
+          "input.merge_request_iid",
+          "approval_rules",
+          "input.approval_rule_id"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "merge_request_approval_state_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire l'état des règles d'approbation",
+        "en": "Retrieve approval details for a merge request"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "allowed_types",
+                "options": {
+                  "allowed_types": [
+                    "int",
+                    "string"
+                  ]
+                }
+              }
+            ],
+            "required": true
+          },
+          "merge_request_iid": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "api",
+          "v4",
+          "projects",
+          "input.id",
+          "merge_requests",
+          "input.merge_request_iid",
+          "approval_state"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "merge_request_approval_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire les approbations d'une demande de fusion",
+        "en": "Retrieve approval state for a merge request"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "allowed_types",
+                "options": {
+                  "allowed_types": [
+                    "int",
+                    "string"
+                  ]
+                }
+              }
+            ],
+            "required": true
+          },
+          "merge_request_iid": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "api",
+          "v4",
+          "projects",
+          "input.id",
+          "merge_requests",
+          "input.merge_request_iid",
+          "approvals"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "merge_request_approve",
+      "effect": "write",
+      "labels": {
+        "fr": "Approuver une demande de fusion",
+        "en": "Approve merge request"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "allowed_types",
+                "options": {
+                  "allowed_types": [
+                    "int",
+                    "string"
+                  ]
+                }
+              }
+            ],
+            "required": true
+          },
+          "merge_request_iid": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "sha": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "publish_review": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ],
+            "nullable": true
+          },
+          "approval_password": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "api",
+          "v4",
+          "projects",
+          "input.id",
+          "merge_requests",
+          "input.merge_request_iid",
+          "approve"
+        ],
+        "body": {
+          "json": {
+            "sha": "input.sha",
+            "publish_review": "input.publish_review",
+            "approval_password": "input.approval_password"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "merge_request_auto_merge_cancel",
+      "effect": "write",
+      "labels": {
+        "fr": "Annuler la fusion automatique",
+        "en": "Cancel auto merge"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "allowed_types",
+                "options": {
+                  "allowed_types": [
+                    "int",
+                    "string"
+                  ]
+                }
+              }
+            ],
+            "required": true
+          },
+          "merge_request_iid": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "api",
+          "v4",
+          "projects",
+          "input.id",
+          "merge_requests",
+          "input.merge_request_iid",
+          "cancel_auto_merge"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "merge_request_closed_issue_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les tickets fermés par une demande de fusion",
+        "en": "List all issues that close on merge"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "allowed_types",
+                "options": {
+                  "allowed_types": [
+                    "int",
+                    "string"
+                  ]
+                }
+              }
+            ],
+            "required": true
+          },
+          "page": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "nullable": true
+          },
+          "per_page": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "max_value": 100
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "merge_request_iid": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "api",
+          "v4",
+          "projects",
+          "input.id",
+          "merge_requests",
+          "input.merge_request_iid",
+          "closes_issues"
+        ],
+        "query": {
+          "page": "input.page",
+          "per_page": "input.per_page"
+        }
+      },
+      "pagination": {
+        "style": "page_number",
+        "param": "page",
+        "size": "input.per_page"
+      },
+      "max_pages": 50,
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "merge_request_commit_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les commits d'une demande de fusion",
+        "en": "Retrieve merge request commits"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "allowed_types",
+                "options": {
+                  "allowed_types": [
+                    "int",
+                    "string"
+                  ]
+                }
+              }
+            ],
+            "required": true
+          },
+          "merge_request_iid": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "page": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "nullable": true
+          },
+          "per_page": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "max_value": 100
+                }
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "api",
+          "v4",
+          "projects",
+          "input.id",
+          "merge_requests",
+          "input.merge_request_iid",
+          "commits"
+        ],
+        "query": {
+          "page": "input.page",
+          "per_page": "input.per_page"
+        }
+      },
+      "pagination": {
+        "style": "page_number",
+        "param": "page",
+        "size": "input.per_page"
+      },
+      "max_pages": 50,
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "merge_request_diff_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les différences d'une demande de fusion",
+        "en": "List all merge request diffs"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "allowed_types",
+                "options": {
+                  "allowed_types": [
+                    "int",
+                    "string"
+                  ]
+                }
+              }
+            ],
+            "required": true
+          },
+          "merge_request_iid": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "page": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "nullable": true
+          },
+          "per_page": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "max_value": 100
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "unidiff": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "api",
+          "v4",
+          "projects",
+          "input.id",
+          "merge_requests",
+          "input.merge_request_iid",
+          "diffs"
+        ],
+        "query": {
+          "page": "input.page",
+          "per_page": "input.per_page",
+          "unidiff": "input.unidiff"
+        }
+      },
+      "pagination": {
+        "style": "page_number",
+        "param": "page",
+        "size": "input.per_page"
+      },
+      "max_pages": 50,
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "merge_request_draft_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les commentaires en brouillon d'une demande de fusion",
+        "en": "List all merge request draft notes"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "merge_request_iid": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "api",
+          "v4",
+          "projects",
+          "input.id",
+          "merge_requests",
+          "input.merge_request_iid",
+          "draft_notes"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "merge_request_draft_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Créer un commentaire en brouillon",
+        "en": "Create a draft note"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "merge_request_iid": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "note": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 1000000
+                }
+              }
+            ],
+            "required": true,
+            "nullable": true
+          },
+          "in_reply_to_discussion_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "commit_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "resolve_discussion": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ],
+            "nullable": true
+          },
+          "position": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "base_sha": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "required": true,
+                        "nullable": true
+                      },
+                      "start_sha": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "required": true,
+                        "nullable": true
+                      },
+                      "head_sha": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "required": true,
+                        "nullable": true
+                      },
+                      "position_type": {
+                        "pipeline": [
+                          {
+                            "rule": "enum",
+                            "options": {
+                              "allowed": [
+                                "text",
+                                "image",
+                                "file"
+                              ],
+                              "case_sensitive": true
+                            }
+                          }
+                        ],
+                        "required": true
+                      },
+                      "new_path": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "new_line": {
+                        "pipeline": [
+                          {
+                            "rule": "integer"
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "old_path": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "old_line": {
+                        "pipeline": [
+                          {
+                            "rule": "integer"
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "width": {
+                        "pipeline": [
+                          {
+                            "rule": "integer"
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "height": {
+                        "pipeline": [
+                          {
+                            "rule": "integer"
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "x": {
+                        "pipeline": [
+                          {
+                            "rule": "integer"
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "y": {
+                        "pipeline": [
+                          {
+                            "rule": "integer"
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "line_range": {
+                        "pipeline": [
+                          {
+                            "rule": "is_object"
+                          },
+                          {
+                            "rule": "max_serialized_length",
+                            "options": {
+                              "max_length": 65536
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "api",
+          "v4",
+          "projects",
+          "input.id",
+          "merge_requests",
+          "input.merge_request_iid",
+          "draft_notes"
+        ],
+        "body": {
+          "json": {
+            "note": "input.note",
+            "in_reply_to_discussion_id": "input.in_reply_to_discussion_id",
+            "commit_id": "input.commit_id",
+            "resolve_discussion": "input.resolve_discussion",
+            "position": "input.position"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "merge_request_draft_publish_all",
+      "effect": "write",
+      "labels": {
+        "fr": "Publier tous ses commentaires en brouillon",
+        "en": "Publish all pending draft notes"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "merge_request_iid": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "reviewer_state": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "requested_changes",
+                    "reviewed"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "note": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 1000000
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "internal": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ],
+            "nullable": true
+          },
+          "ids": {
+            "pipeline": [
+              {
+                "rule": "array_integers"
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "api",
+          "v4",
+          "projects",
+          "input.id",
+          "merge_requests",
+          "input.merge_request_iid",
+          "draft_notes",
+          "bulk_publish"
+        ],
+        "body": {
+          "json": {
+            "reviewer_state": "input.reviewer_state",
+            "note": "input.note",
+            "internal": "input.internal",
+            "ids": "input.ids"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "merge_request_draft_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire un commentaire en brouillon",
+        "en": "Retrieve a draft note"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "merge_request_iid": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "draft_note_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "api",
+          "v4",
+          "projects",
+          "input.id",
+          "merge_requests",
+          "input.merge_request_iid",
+          "draft_notes",
+          "input.draft_note_id"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "merge_request_draft_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier un commentaire en brouillon",
+        "en": "Update a draft note"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "merge_request_iid": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "draft_note_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "note": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 1000000
+                }
+              }
+            ]
+          },
+          "position": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "base_sha": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "required": true,
+                        "nullable": true
+                      },
+                      "start_sha": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "required": true,
+                        "nullable": true
+                      },
+                      "head_sha": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "required": true,
+                        "nullable": true
+                      },
+                      "position_type": {
+                        "pipeline": [
+                          {
+                            "rule": "enum",
+                            "options": {
+                              "allowed": [
+                                "text",
+                                "image",
+                                "file"
+                              ],
+                              "case_sensitive": true
+                            }
+                          }
+                        ],
+                        "required": true
+                      },
+                      "new_path": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "new_line": {
+                        "pipeline": [
+                          {
+                            "rule": "integer"
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "old_path": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "old_line": {
+                        "pipeline": [
+                          {
+                            "rule": "integer"
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "width": {
+                        "pipeline": [
+                          {
+                            "rule": "integer"
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "height": {
+                        "pipeline": [
+                          {
+                            "rule": "integer"
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "x": {
+                        "pipeline": [
+                          {
+                            "rule": "integer"
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "y": {
+                        "pipeline": [
+                          {
+                            "rule": "integer"
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "line_range": {
+                        "pipeline": [
+                          {
+                            "rule": "is_object"
+                          },
+                          {
+                            "rule": "max_serialized_length",
+                            "options": {
+                              "max_length": 65536
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PUT",
+        "path": [
+          "api",
+          "v4",
+          "projects",
+          "input.id",
+          "merge_requests",
+          "input.merge_request_iid",
+          "draft_notes",
+          "input.draft_note_id"
+        ],
+        "body": {
+          "json": {
+            "note": "input.note",
+            "position": "input.position"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "merge_request_draft_delete",
+      "effect": "write",
+      "labels": {
+        "fr": "Supprimer un commentaire en brouillon",
+        "en": "Delete a draft note"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "merge_request_iid": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "draft_note_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "api",
+          "v4",
+          "projects",
+          "input.id",
+          "merge_requests",
+          "input.merge_request_iid",
+          "draft_notes",
+          "input.draft_note_id"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "merge_request_draft_publish",
+      "effect": "write",
+      "labels": {
+        "fr": "Publier un commentaire en brouillon",
+        "en": "Publish a draft note"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "merge_request_iid": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "draft_note_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PUT",
+        "path": [
+          "api",
+          "v4",
+          "projects",
+          "input.id",
+          "merge_requests",
+          "input.merge_request_iid",
+          "draft_notes",
+          "input.draft_note_id",
+          "publish"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "merge_request_merge",
+      "effect": "write",
+      "labels": {
+        "fr": "Fusionner une demande de fusion",
+        "en": "Merge a merge request"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "allowed_types",
+                "options": {
+                  "allowed_types": [
+                    "int",
+                    "string"
+                  ]
+                }
+              }
+            ],
+            "required": true
+          },
+          "merge_request_iid": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "merge_commit_message": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "squash_commit_message": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "should_remove_source_branch": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ],
+            "nullable": true
+          },
+          "merge_when_pipeline_succeeds": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ],
+            "nullable": true
+          },
+          "auto_merge": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ],
+            "nullable": true
+          },
+          "sha": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "squash": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ],
+            "nullable": true
+          },
+          "skip_merge_train": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PUT",
+        "path": [
+          "api",
+          "v4",
+          "projects",
+          "input.id",
+          "merge_requests",
+          "input.merge_request_iid",
+          "merge"
+        ],
+        "body": {
+          "json": {
+            "merge_commit_message": "input.merge_commit_message",
+            "squash_commit_message": "input.squash_commit_message",
+            "should_remove_source_branch": "input.should_remove_source_branch",
+            "merge_when_pipeline_succeeds": "input.merge_when_pipeline_succeeds",
+            "auto_merge": "input.auto_merge",
+            "sha": "input.sha",
+            "squash": "input.squash",
+            "skip_merge_train": "input.skip_merge_train"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "merge_request_merge_ref_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Préparer le résultat de la fusion sans fusionner",
+        "en": "Merge to default merge ref path"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "allowed_types",
+                "options": {
+                  "allowed_types": [
+                    "int",
+                    "string"
+                  ]
+                }
+              }
+            ],
+            "required": true
+          },
+          "merge_request_iid": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "api",
+          "v4",
+          "projects",
+          "input.id",
+          "merge_requests",
+          "input.merge_request_iid",
+          "merge_ref"
+        ]
+      },
+      "output": {
+        "format": "any"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "merge_request_participant_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les participants d'une demande de fusion",
+        "en": "Retrieve merge request participants"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "allowed_types",
+                "options": {
+                  "allowed_types": [
+                    "int",
+                    "string"
+                  ]
+                }
+              }
+            ],
+            "required": true
+          },
+          "merge_request_iid": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "api",
+          "v4",
+          "projects",
+          "input.id",
+          "merge_requests",
+          "input.merge_request_iid",
+          "participants"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "merge_request_pipeline_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les pipelines d'une demande de fusion",
+        "en": "List all merge request pipelines"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "allowed_types",
+                "options": {
+                  "allowed_types": [
+                    "int",
+                    "string"
+                  ]
+                }
+              }
+            ],
+            "required": true
+          },
+          "merge_request_iid": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "api",
+          "v4",
+          "projects",
+          "input.id",
+          "merge_requests",
+          "input.merge_request_iid",
+          "pipelines"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "merge_request_pipeline_run",
+      "effect": "write",
+      "labels": {
+        "fr": "Lancer un pipeline pour une demande de fusion",
+        "en": "Create a merge request pipeline"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "allowed_types",
+                "options": {
+                  "allowed_types": [
+                    "int",
+                    "string"
+                  ]
+                }
+              }
+            ],
+            "required": true
+          },
+          "merge_request_iid": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "async": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "api",
+          "v4",
+          "projects",
+          "input.id",
+          "merge_requests",
+          "input.merge_request_iid",
+          "pipelines"
+        ],
+        "body": {
+          "json": {
+            "async": "input.async"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "merge_request_raw_diff_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire les différences brutes d'une demande de fusion",
+        "en": "Retrieve merge request raw diffs"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "allowed_types",
+                "options": {
+                  "allowed_types": [
+                    "int",
+                    "string"
+                  ]
+                }
+              }
+            ],
+            "required": true
+          },
+          "merge_request_iid": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "api",
+          "v4",
+          "projects",
+          "input.id",
+          "merge_requests",
+          "input.merge_request_iid",
+          "raw_diffs"
+        ]
+      },
+      "output": {
+        "format": "text"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "merge_request_rebase",
+      "effect": "write",
+      "labels": {
+        "fr": "Rebaser la branche d'une demande de fusion",
+        "en": "Rebase a merge request"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "allowed_types",
+                "options": {
+                  "allowed_types": [
+                    "int",
+                    "string"
+                  ]
+                }
+              }
+            ],
+            "required": true
+          },
+          "merge_request_iid": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "skip_ci": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PUT",
+        "path": [
+          "api",
+          "v4",
+          "projects",
+          "input.id",
+          "merge_requests",
+          "input.merge_request_iid",
+          "rebase"
+        ],
+        "body": {
+          "json": {
+            "skip_ci": "input.skip_ci"
+          }
+        }
+      },
+      "output": {
+        "format": "any"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "merge_request_related_issue_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les tickets liés à une demande de fusion",
+        "en": "List all issues related to the merge request"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "allowed_types",
+                "options": {
+                  "allowed_types": [
+                    "int",
+                    "string"
+                  ]
+                }
+              }
+            ],
+            "required": true
+          },
+          "page": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "nullable": true
+          },
+          "per_page": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "max_value": 100
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "merge_request_iid": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "api",
+          "v4",
+          "projects",
+          "input.id",
+          "merge_requests",
+          "input.merge_request_iid",
+          "related_issues"
+        ],
+        "query": {
+          "page": "input.page",
+          "per_page": "input.per_page"
+        }
+      },
+      "pagination": {
+        "style": "page_number",
+        "param": "page",
+        "size": "input.per_page"
+      },
+      "max_pages": 50,
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "merge_request_approval_reset",
+      "effect": "write",
+      "labels": {
+        "fr": "Effacer les approbations d'une demande de fusion",
+        "en": "Reset approvals for a merge request"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "allowed_types",
+                "options": {
+                  "allowed_types": [
+                    "int",
+                    "string"
+                  ]
+                }
+              }
+            ],
+            "required": true
+          },
+          "merge_request_iid": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PUT",
+        "path": [
+          "api",
+          "v4",
+          "projects",
+          "input.id",
+          "merge_requests",
+          "input.merge_request_iid",
+          "reset_approvals"
+        ]
+      },
+      "output": {
+        "format": "any"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "merge_request_spent_time_reset",
+      "effect": "write",
+      "labels": {
+        "fr": "Remettre à zéro le temps passé d'une demande de fusion",
+        "en": "Reset spent time for a merge request"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "allowed_types",
+                "options": {
+                  "allowed_types": [
+                    "int",
+                    "string"
+                  ]
+                }
+              }
+            ],
+            "required": true
+          },
+          "merge_request_iid": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "api",
+          "v4",
+          "projects",
+          "input.id",
+          "merge_requests",
+          "input.merge_request_iid",
+          "reset_spent_time"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "merge_request_time_estimate_reset",
+      "effect": "write",
+      "labels": {
+        "fr": "Remettre à zéro le temps estimé d'une demande de fusion",
+        "en": "Reset the estimated time for a merge request"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "allowed_types",
+                "options": {
+                  "allowed_types": [
+                    "int",
+                    "string"
+                  ]
+                }
+              }
+            ],
+            "required": true
+          },
+          "merge_request_iid": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "api",
+          "v4",
+          "projects",
+          "input.id",
+          "merge_requests",
+          "input.merge_request_iid",
+          "reset_time_estimate"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "merge_request_reviewer_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les relecteurs d'une demande de fusion",
+        "en": "Retrieve merge request reviewers"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "allowed_types",
+                "options": {
+                  "allowed_types": [
+                    "int",
+                    "string"
+                  ]
+                }
+              }
+            ],
+            "required": true
+          },
+          "merge_request_iid": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "api",
+          "v4",
+          "projects",
+          "input.id",
+          "merge_requests",
+          "input.merge_request_iid",
+          "reviewers"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "merge_request_time_estimate_set",
+      "effect": "write",
+      "labels": {
+        "fr": "Définir le temps estimé d'une demande de fusion",
+        "en": "Set the estimated time for a merge request"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "allowed_types",
+                "options": {
+                  "allowed_types": [
+                    "int",
+                    "string"
+                  ]
+                }
+              }
+            ],
+            "required": true
+          },
+          "merge_request_iid": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "duration": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true,
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "api",
+          "v4",
+          "projects",
+          "input.id",
+          "merge_requests",
+          "input.merge_request_iid",
+          "time_estimate"
+        ],
+        "body": {
+          "json": {
+            "duration": "input.duration"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "merge_request_time_stats_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire le suivi du temps d'une demande de fusion",
+        "en": "Retrieve time tracking stats for a merge request"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "allowed_types",
+                "options": {
+                  "allowed_types": [
+                    "int",
+                    "string"
+                  ]
+                }
+              }
+            ],
+            "required": true
+          },
+          "merge_request_iid": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "api",
+          "v4",
+          "projects",
+          "input.id",
+          "merge_requests",
+          "input.merge_request_iid",
+          "time_stats"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "merge_request_todo_add",
+      "effect": "write",
+      "labels": {
+        "fr": "Ajouter une demande de fusion à ses tâches",
+        "en": "Create a to-do item for an issuable"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "merge_request_iid": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "api",
+          "v4",
+          "projects",
+          "input.id",
+          "merge_requests",
+          "input.merge_request_iid",
+          "todo"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "merge_request_unapprove",
+      "effect": "write",
+      "labels": {
+        "fr": "Retirer son approbation",
+        "en": "Unapprove a merge request"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "allowed_types",
+                "options": {
+                  "allowed_types": [
+                    "int",
+                    "string"
+                  ]
+                }
+              }
+            ],
+            "required": true
+          },
+          "merge_request_iid": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "api",
+          "v4",
+          "projects",
+          "input.id",
+          "merge_requests",
+          "input.merge_request_iid",
+          "unapprove"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "merge_request_version_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les versions des différences d'une demande de fusion",
+        "en": "Retrieve merge request diff versions"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "allowed_types",
+                "options": {
+                  "allowed_types": [
+                    "int",
+                    "string"
+                  ]
+                }
+              }
+            ],
+            "required": true
+          },
+          "merge_request_iid": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "page": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "nullable": true
+          },
+          "per_page": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "max_value": 100
+                }
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "api",
+          "v4",
+          "projects",
+          "input.id",
+          "merge_requests",
+          "input.merge_request_iid",
+          "versions"
+        ],
+        "query": {
+          "page": "input.page",
+          "per_page": "input.per_page"
+        }
+      },
+      "pagination": {
+        "style": "page_number",
+        "param": "page",
+        "size": "input.per_page"
+      },
+      "max_pages": 50,
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "merge_request_version_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire une version des différences d'une demande de fusion",
+        "en": "Retrieve a merge request diff version"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "allowed_types",
+                "options": {
+                  "allowed_types": [
+                    "int",
+                    "string"
+                  ]
+                }
+              }
+            ],
+            "required": true
+          },
+          "merge_request_iid": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "version_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "unidiff": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "api",
+          "v4",
+          "projects",
+          "input.id",
+          "merge_requests",
+          "input.merge_request_iid",
+          "versions",
+          "input.version_id"
+        ],
+        "query": {
+          "unidiff": "input.unidiff"
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "merge_request_thread_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les discussions d'une demande de fusion",
+        "en": "List all discussions for a merge request"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "noteable_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "page": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "nullable": true
+          },
+          "per_page": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "max_value": 100
+                }
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "api",
+          "v4",
+          "projects",
+          "input.id",
+          "merge_requests",
+          "input.noteable_id",
+          "discussions"
+        ],
+        "query": {
+          "page": "input.page",
+          "per_page": "input.per_page"
+        }
+      },
+      "pagination": {
+        "style": "page_number",
+        "param": "page",
+        "size": "input.per_page"
+      },
+      "max_pages": 50,
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "merge_request_thread_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Créer une discussion d'une demande de fusion",
+        "en": "Create a merge request discussion"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "noteable_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "body": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 1000000
+                }
+              }
+            ],
+            "required": true,
+            "nullable": true
+          },
+          "created_at": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "position": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "base_sha": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "required": true,
+                        "nullable": true
+                      },
+                      "start_sha": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "required": true,
+                        "nullable": true
+                      },
+                      "head_sha": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "required": true,
+                        "nullable": true
+                      },
+                      "position_type": {
+                        "pipeline": [
+                          {
+                            "rule": "enum",
+                            "options": {
+                              "allowed": [
+                                "text",
+                                "image",
+                                "file"
+                              ],
+                              "case_sensitive": true
+                            }
+                          }
+                        ],
+                        "required": true
+                      },
+                      "new_path": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "new_line": {
+                        "pipeline": [
+                          {
+                            "rule": "integer"
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "old_path": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "old_line": {
+                        "pipeline": [
+                          {
+                            "rule": "integer"
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "width": {
+                        "pipeline": [
+                          {
+                            "rule": "integer"
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "height": {
+                        "pipeline": [
+                          {
+                            "rule": "integer"
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "x": {
+                        "pipeline": [
+                          {
+                            "rule": "integer"
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "y": {
+                        "pipeline": [
+                          {
+                            "rule": "integer"
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "line_range": {
+                        "pipeline": [
+                          {
+                            "rule": "is_object"
+                          },
+                          {
+                            "rule": "max_serialized_length",
+                            "options": {
+                              "max_length": 65536
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "api",
+          "v4",
+          "projects",
+          "input.id",
+          "merge_requests",
+          "input.noteable_id",
+          "discussions"
+        ],
+        "body": {
+          "json": {
+            "body": "input.body",
+            "created_at": "input.created_at",
+            "position": "input.position"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "merge_request_thread_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire une discussion d'une demande de fusion",
+        "en": "Retrieve a discussion for a merge request"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "discussion_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "noteable_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "api",
+          "v4",
+          "projects",
+          "input.id",
+          "merge_requests",
+          "input.noteable_id",
+          "discussions",
+          "input.discussion_id"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "merge_request_thread_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier une discussion d'une demande de fusion",
+        "en": "Resolve or unresolve a merge request discussion"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "noteable_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "discussion_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "resolved": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ],
+            "required": true,
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PUT",
+        "path": [
+          "api",
+          "v4",
+          "projects",
+          "input.id",
+          "merge_requests",
+          "input.noteable_id",
+          "discussions",
+          "input.discussion_id"
+        ],
+        "body": {
+          "json": {
+            "resolved": "input.resolved"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "merge_request_thread_note_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les messages d'une discussion de fusion",
+        "en": "List comments in a merge request discussion"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "discussion_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "noteable_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "api",
+          "v4",
+          "projects",
+          "input.id",
+          "merge_requests",
+          "input.noteable_id",
+          "discussions",
+          "input.discussion_id",
+          "notes"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "merge_request_thread_note_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Créer un message d'une discussion de fusion",
+        "en": "Add a comment to a merge request discussion"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "noteable_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "discussion_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "body": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 1000000
+                }
+              }
+            ],
+            "required": true,
+            "nullable": true
+          },
+          "created_at": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "api",
+          "v4",
+          "projects",
+          "input.id",
+          "merge_requests",
+          "input.noteable_id",
+          "discussions",
+          "input.discussion_id",
+          "notes"
+        ],
+        "body": {
+          "json": {
+            "body": "input.body",
+            "created_at": "input.created_at"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "merge_request_thread_note_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire un message d'une discussion de fusion",
+        "en": "Retrieve a comment from a merge request discussion"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "noteable_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "discussion_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "note_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "api",
+          "v4",
+          "projects",
+          "input.id",
+          "merge_requests",
+          "input.noteable_id",
+          "discussions",
+          "input.discussion_id",
+          "notes",
+          "input.note_id"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "merge_request_thread_note_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier un message d'une discussion de fusion",
+        "en": "Update a comment in a merge request discussion"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "noteable_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "discussion_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "note_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "body": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 1000000
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "resolved": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PUT",
+        "path": [
+          "api",
+          "v4",
+          "projects",
+          "input.id",
+          "merge_requests",
+          "input.noteable_id",
+          "discussions",
+          "input.discussion_id",
+          "notes",
+          "input.note_id"
+        ],
+        "body": {
+          "json": {
+            "body": "input.body",
+            "resolved": "input.resolved"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "merge_request_thread_note_delete",
+      "effect": "write",
+      "labels": {
+        "fr": "Supprimer un message d'une discussion de fusion",
+        "en": "Delete a comment from a merge request discussion"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "noteable_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "discussion_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "note_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "api",
+          "v4",
+          "projects",
+          "input.id",
+          "merge_requests",
+          "input.noteable_id",
+          "discussions",
+          "input.discussion_id",
+          "notes",
+          "input.note_id"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "merge_request_note_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les commentaires d'une demande de fusion",
+        "en": "List all merge request notes"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "noteable_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "order_by": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "created_at",
+                    "updated_at"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "sort": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "asc",
+                    "desc"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "activity_filter": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "all_notes",
+                    "only_comments",
+                    "only_activity"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "page": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "nullable": true
+          },
+          "per_page": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "max_value": 100
+                }
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "api",
+          "v4",
+          "projects",
+          "input.id",
+          "merge_requests",
+          "input.noteable_id",
+          "notes"
+        ],
+        "query": {
+          "order_by": "input.order_by",
+          "sort": "input.sort",
+          "activity_filter": "input.activity_filter",
+          "page": "input.page",
+          "per_page": "input.per_page"
+        }
+      },
+      "pagination": {
+        "style": "page_number",
+        "param": "page",
+        "size": "input.per_page"
+      },
+      "max_pages": 50,
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "merge_request_note_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Créer un commentaire d'une demande de fusion",
+        "en": "Create a merge request note"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "noteable_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "body": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 1000000
+                }
+              }
+            ],
+            "required": true,
+            "nullable": true
+          },
+          "confidential": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ],
+            "nullable": true
+          },
+          "internal": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ],
+            "nullable": true
+          },
+          "created_at": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "merge_request_diff_head_sha": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "api",
+          "v4",
+          "projects",
+          "input.id",
+          "merge_requests",
+          "input.noteable_id",
+          "notes"
+        ],
+        "body": {
+          "json": {
+            "body": "input.body",
+            "confidential": "input.confidential",
+            "internal": "input.internal",
+            "created_at": "input.created_at",
+            "merge_request_diff_head_sha": "input.merge_request_diff_head_sha"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "merge_request_note_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire un commentaire d'une demande de fusion",
+        "en": "Retrieve a merge request note"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "note_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "noteable_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "api",
+          "v4",
+          "projects",
+          "input.id",
+          "merge_requests",
+          "input.noteable_id",
+          "notes",
+          "input.note_id"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "merge_request_note_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier un commentaire d'une demande de fusion",
+        "en": "Update a merge request note"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "noteable_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "note_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "body": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 1000000
+                }
+              }
+            ]
+          },
+          "confidential": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PUT",
+        "path": [
+          "api",
+          "v4",
+          "projects",
+          "input.id",
+          "merge_requests",
+          "input.noteable_id",
+          "notes",
+          "input.note_id"
+        ],
+        "body": {
+          "json": {
+            "body": "input.body",
+            "confidential": "input.confidential"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "merge_request_note_delete",
+      "effect": "write",
+      "labels": {
+        "fr": "Supprimer un commentaire d'une demande de fusion",
+        "en": "Delete a merge request note"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "noteable_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "note_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "api",
+          "v4",
+          "projects",
+          "input.id",
+          "merge_requests",
+          "input.noteable_id",
+          "notes",
+          "input.note_id"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "merge_request_subscribe",
+      "effect": "write",
+      "labels": {
+        "fr": "S'abonner à une demande de fusion",
+        "en": "Subscribe to a merge request"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "subscribable_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "api",
+          "v4",
+          "projects",
+          "input.id",
+          "merge_requests",
+          "input.subscribable_id",
+          "subscribe"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "merge_request_unsubscribe",
+      "effect": "write",
+      "labels": {
+        "fr": "Se désabonner d'une demande de fusion",
+        "en": "Unsubscribe to a merge request"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "subscribable_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "api",
+          "v4",
+          "projects",
+          "input.id",
+          "merge_requests",
+          "input.subscribable_id",
+          "unsubscribe"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "merge_request_changes",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les demandes de fusion d'un projet créées ou modifiées depuis une date",
+        "en": "List project merge requests created or updated since a date"
+      },
+      "input": {
+        "fields": {
+          "project_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 1024
+                }
+              }
+            ],
+            "required": true
+          },
+          "cursor": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "require_timezone": true
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "functions": {
+        "request": true,
+        "response": true
+      },
+      "max_pages": 10
+    }
+  ]
+}

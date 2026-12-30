@@ -1,0 +1,2950 @@
+{
+  "operations": [
+    {
+      "id": "project_ci_config_check",
+      "effect": "read",
+      "labels": {
+        "fr": "Vérifier la configuration d'intégration d'un projet",
+        "en": "Validate existing CI/CD configuration"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "allowed_types",
+                "options": {
+                  "allowed_types": [
+                    "int",
+                    "string"
+                  ]
+                }
+              }
+            ],
+            "required": true
+          },
+          "sha": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "content_ref": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "dry_run": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ],
+            "nullable": true
+          },
+          "include_jobs": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ],
+            "nullable": true
+          },
+          "ref": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "dry_run_ref": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "api",
+          "v4",
+          "projects",
+          "input.id",
+          "ci",
+          "lint"
+        ],
+        "query": {
+          "sha": "input.sha",
+          "content_ref": "input.content_ref",
+          "dry_run": "input.dry_run",
+          "include_jobs": "input.include_jobs",
+          "ref": "input.ref",
+          "dry_run_ref": "input.dry_run_ref"
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "ci_config_check",
+      "effect": "write",
+      "labels": {
+        "fr": "Vérifier un texte de configuration d'intégration",
+        "en": "Validate a CI/CD configuration"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "allowed_types",
+                "options": {
+                  "allowed_types": [
+                    "int",
+                    "string"
+                  ]
+                }
+              }
+            ],
+            "required": true
+          },
+          "content": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 1000000
+                }
+              }
+            ],
+            "required": true,
+            "nullable": true
+          },
+          "dry_run": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ],
+            "nullable": true
+          },
+          "include_jobs": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ],
+            "nullable": true
+          },
+          "ref": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "api",
+          "v4",
+          "projects",
+          "input.id",
+          "ci",
+          "lint"
+        ],
+        "body": {
+          "json": {
+            "content": "input.content",
+            "dry_run": "input.dry_run",
+            "include_jobs": "input.include_jobs",
+            "ref": "input.ref"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "job_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les tâches d'intégration d'un projet",
+        "en": "List all jobs for a project"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "allowed_types",
+                "options": {
+                  "allowed_types": [
+                    "int",
+                    "string"
+                  ]
+                }
+              }
+            ],
+            "required": true
+          },
+          "scope": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "enum",
+                      "options": {
+                        "allowed": [
+                          "created",
+                          "waiting_for_resource",
+                          "preparing",
+                          "waiting_for_callback",
+                          "pending",
+                          "running",
+                          "success",
+                          "failed",
+                          "canceling",
+                          "canceled",
+                          "skipped",
+                          "manual",
+                          "scheduled"
+                        ],
+                        "case_sensitive": true
+                      }
+                    }
+                  ]
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "ref": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "page": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "nullable": true
+          },
+          "per_page": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "max_value": 100
+                }
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "api",
+          "v4",
+          "projects",
+          "input.id",
+          "jobs"
+        ],
+        "query": {
+          "scope": "input.scope",
+          "ref": "input.ref",
+          "page": "input.page",
+          "per_page": "input.per_page"
+        }
+      },
+      "pagination": {
+        "style": "page_number",
+        "param": "page",
+        "size": "input.per_page"
+      },
+      "max_pages": 50,
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "job_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire une tâche d'intégration",
+        "en": "Retrieve a job"
+      },
+      "input": {
+        "fields": {
+          "job_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "id": {
+            "pipeline": [
+              {
+                "rule": "allowed_types",
+                "options": {
+                  "allowed_types": [
+                    "int",
+                    "string"
+                  ]
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "api",
+          "v4",
+          "projects",
+          "input.id",
+          "jobs",
+          "input.job_id"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "job_artifact_archive_download",
+      "effect": "read",
+      "labels": {
+        "fr": "Télécharger l'archive des fichiers produits par une tâche",
+        "en": "Download an artifact from a job"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "allowed_types",
+                "options": {
+                  "allowed_types": [
+                    "int",
+                    "string"
+                  ]
+                }
+              }
+            ],
+            "required": true
+          },
+          "job_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "file_type": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "accessibility",
+                    "api_fuzzing",
+                    "archive",
+                    "cobertura",
+                    "jacoco",
+                    "codequality",
+                    "container_scanning",
+                    "dast",
+                    "dependency_scanning",
+                    "dotenv",
+                    "junit",
+                    "license_scanning",
+                    "lsif",
+                    "metrics",
+                    "performance",
+                    "browser_performance",
+                    "load_performance",
+                    "sast",
+                    "secret_detection",
+                    "requirements",
+                    "requirements_v2",
+                    "cluster_image_scanning",
+                    "cyclonedx",
+                    "sarif"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "job_token": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "download_mode": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "proxy",
+                    "direct"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "api",
+          "v4",
+          "projects",
+          "input.id",
+          "jobs",
+          "input.job_id",
+          "artifacts"
+        ],
+        "query": {
+          "file_type": "input.file_type",
+          "job_token": "input.job_token",
+          "download_mode": "input.download_mode"
+        }
+      },
+      "output": {
+        "format": "binary"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "job_artifact_delete",
+      "effect": "write",
+      "labels": {
+        "fr": "Supprimer les fichiers produits par une tâche",
+        "en": "Delete job artifacts"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "allowed_types",
+                "options": {
+                  "allowed_types": [
+                    "int",
+                    "string"
+                  ]
+                }
+              }
+            ],
+            "required": true
+          },
+          "job_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "api",
+          "v4",
+          "projects",
+          "input.id",
+          "jobs",
+          "input.job_id",
+          "artifacts"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "job_artifact_keep",
+      "effect": "write",
+      "labels": {
+        "fr": "Garder les fichiers produits par une tâche",
+        "en": "Retain job artifacts"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "allowed_types",
+                "options": {
+                  "allowed_types": [
+                    "int",
+                    "string"
+                  ]
+                }
+              }
+            ],
+            "required": true
+          },
+          "job_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "api",
+          "v4",
+          "projects",
+          "input.id",
+          "jobs",
+          "input.job_id",
+          "artifacts",
+          "keep"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "job_artifact_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les fichiers produits par une tâche",
+        "en": "List all files in an artifacts archive"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "allowed_types",
+                "options": {
+                  "allowed_types": [
+                    "int",
+                    "string"
+                  ]
+                }
+              }
+            ],
+            "required": true
+          },
+          "job_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "path": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "recursive": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ],
+            "nullable": true
+          },
+          "job_token": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "page": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "nullable": true
+          },
+          "per_page": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "max_value": 100
+                }
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "api",
+          "v4",
+          "projects",
+          "input.id",
+          "jobs",
+          "input.job_id",
+          "artifacts",
+          "tree"
+        ],
+        "query": {
+          "path": "input.path",
+          "recursive": "input.recursive",
+          "job_token": "input.job_token",
+          "page": "input.page",
+          "per_page": "input.per_page"
+        }
+      },
+      "pagination": {
+        "style": "page_number",
+        "param": "page",
+        "size": "input.per_page"
+      },
+      "max_pages": 50,
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "job_artifact_download",
+      "effect": "read",
+      "labels": {
+        "fr": "Télécharger un fichier produit par une tâche",
+        "en": "Download a specific file from artifacts archive"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "allowed_types",
+                "options": {
+                  "allowed_types": [
+                    "int",
+                    "string"
+                  ]
+                }
+              }
+            ],
+            "required": true
+          },
+          "job_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "artifact_path": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "job_token": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "api",
+          "v4",
+          "projects",
+          "input.id",
+          "jobs",
+          "input.job_id",
+          "artifacts",
+          "input.artifact_path"
+        ],
+        "query": {
+          "job_token": "input.job_token"
+        }
+      },
+      "output": {
+        "format": "binary"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "job_cancel",
+      "effect": "write",
+      "labels": {
+        "fr": "Annuler une tâche d'intégration",
+        "en": "Cancel a job"
+      },
+      "input": {
+        "fields": {
+          "job_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "id": {
+            "pipeline": [
+              {
+                "rule": "allowed_types",
+                "options": {
+                  "allowed_types": [
+                    "int",
+                    "string"
+                  ]
+                }
+              }
+            ],
+            "required": true
+          },
+          "force": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "api",
+          "v4",
+          "projects",
+          "input.id",
+          "jobs",
+          "input.job_id",
+          "cancel"
+        ],
+        "body": {
+          "json": {
+            "force": "input.force"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "job_erase",
+      "effect": "write",
+      "labels": {
+        "fr": "Effacer le journal et les fichiers d'une tâche",
+        "en": "Erase a job"
+      },
+      "input": {
+        "fields": {
+          "job_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "id": {
+            "pipeline": [
+              {
+                "rule": "allowed_types",
+                "options": {
+                  "allowed_types": [
+                    "int",
+                    "string"
+                  ]
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "api",
+          "v4",
+          "projects",
+          "input.id",
+          "jobs",
+          "input.job_id",
+          "erase"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "job_play",
+      "effect": "write",
+      "labels": {
+        "fr": "Lancer une tâche manuelle",
+        "en": "Run a job"
+      },
+      "input": {
+        "fields": {
+          "job_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "id": {
+            "pipeline": [
+              {
+                "rule": "allowed_types",
+                "options": {
+                  "allowed_types": [
+                    "int",
+                    "string"
+                  ]
+                }
+              }
+            ],
+            "required": true
+          },
+          "job_variables_attributes": {
+            "pipeline": [
+              {
+                "rule": "array_objects",
+                "options": {
+                  "allow_empty_objects": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "is_object"
+                    },
+                    {
+                      "rule": "max_serialized_length",
+                      "options": {
+                        "max_length": 65536
+                      }
+                    }
+                  ]
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "job_inputs": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "max_serialized_length",
+                "options": {
+                  "max_length": 65536
+                }
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "api",
+          "v4",
+          "projects",
+          "input.id",
+          "jobs",
+          "input.job_id",
+          "play"
+        ],
+        "body": {
+          "json": {
+            "job_variables_attributes": "input.job_variables_attributes",
+            "job_inputs": "input.job_inputs"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "job_retry",
+      "effect": "write",
+      "labels": {
+        "fr": "Relancer une tâche d'intégration",
+        "en": "Retry a job"
+      },
+      "input": {
+        "fields": {
+          "job_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "id": {
+            "pipeline": [
+              {
+                "rule": "allowed_types",
+                "options": {
+                  "allowed_types": [
+                    "int",
+                    "string"
+                  ]
+                }
+              }
+            ],
+            "required": true
+          },
+          "inputs": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "max_serialized_length",
+                "options": {
+                  "max_length": 65536
+                }
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "api",
+          "v4",
+          "projects",
+          "input.id",
+          "jobs",
+          "input.job_id",
+          "retry"
+        ],
+        "body": {
+          "json": {
+            "inputs": "input.inputs"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "job_log_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire le journal d'une tâche",
+        "en": "Get a trace of a specific job of a project"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "allowed_types",
+                "options": {
+                  "allowed_types": [
+                    "int",
+                    "string"
+                  ]
+                }
+              }
+            ],
+            "required": true
+          },
+          "job_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "byte_offset": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 0
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "byte_limit": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 512000
+                }
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "api",
+          "v4",
+          "projects",
+          "input.id",
+          "jobs",
+          "input.job_id",
+          "trace"
+        ],
+        "query": {
+          "byte_offset": "input.byte_offset",
+          "byte_limit": "input.byte_limit"
+        }
+      },
+      "output": {
+        "format": "text"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "pipeline_run",
+      "effect": "write",
+      "labels": {
+        "fr": "Lancer un pipeline",
+        "en": "Create a pipeline"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "ref": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true,
+            "nullable": true
+          },
+          "variables": {
+            "pipeline": [
+              {
+                "rule": "array_objects",
+                "options": {
+                  "allow_empty_objects": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "is_object"
+                    },
+                    {
+                      "rule": "max_serialized_length",
+                      "options": {
+                        "max_length": 65536
+                      }
+                    }
+                  ]
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "inputs": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "max_serialized_length",
+                "options": {
+                  "max_length": 65536
+                }
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "api",
+          "v4",
+          "projects",
+          "input.id",
+          "pipeline"
+        ],
+        "body": {
+          "json": {
+            "ref": "input.ref",
+            "variables": "input.variables",
+            "inputs": "input.inputs"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "pipeline_schedule_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les planifications de pipelines",
+        "en": "List all pipeline schedules"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "allowed_types",
+                "options": {
+                  "allowed_types": [
+                    "int",
+                    "string"
+                  ]
+                }
+              }
+            ],
+            "required": true
+          },
+          "page": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "nullable": true
+          },
+          "per_page": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "max_value": 100
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "scope": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "active",
+                    "inactive"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "api",
+          "v4",
+          "projects",
+          "input.id",
+          "pipeline_schedules"
+        ],
+        "query": {
+          "page": "input.page",
+          "per_page": "input.per_page",
+          "scope": "input.scope"
+        }
+      },
+      "pagination": {
+        "style": "page_number",
+        "param": "page",
+        "size": "input.per_page"
+      },
+      "max_pages": 50,
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "pipeline_schedule_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Créer une planification de pipeline",
+        "en": "Create a pipeline schedule"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "allowed_types",
+                "options": {
+                  "allowed_types": [
+                    "int",
+                    "string"
+                  ]
+                }
+              }
+            ],
+            "required": true
+          },
+          "description": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 1000000
+                }
+              }
+            ],
+            "required": true,
+            "nullable": true
+          },
+          "ref": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "cron": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true,
+            "nullable": true
+          },
+          "cron_timezone": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "active": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ],
+            "nullable": true
+          },
+          "inputs": {
+            "pipeline": [
+              {
+                "rule": "array_objects",
+                "options": {
+                  "allow_empty_objects": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "is_object"
+                    },
+                    {
+                      "rule": "max_serialized_length",
+                      "options": {
+                        "max_length": 65536
+                      }
+                    }
+                  ]
+                }
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "api",
+          "v4",
+          "projects",
+          "input.id",
+          "pipeline_schedules"
+        ],
+        "body": {
+          "json": {
+            "description": "input.description",
+            "ref": "input.ref",
+            "cron": "input.cron",
+            "cron_timezone": "input.cron_timezone",
+            "active": "input.active",
+            "inputs": "input.inputs"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "pipeline_schedule_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire une planification de pipeline",
+        "en": "Retrieve a pipeline schedule"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "allowed_types",
+                "options": {
+                  "allowed_types": [
+                    "int",
+                    "string"
+                  ]
+                }
+              }
+            ],
+            "required": true
+          },
+          "pipeline_schedule_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "api",
+          "v4",
+          "projects",
+          "input.id",
+          "pipeline_schedules",
+          "input.pipeline_schedule_id"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "pipeline_schedule_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier une planification de pipeline",
+        "en": "Update a pipeline schedule"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "allowed_types",
+                "options": {
+                  "allowed_types": [
+                    "int",
+                    "string"
+                  ]
+                }
+              }
+            ],
+            "required": true
+          },
+          "pipeline_schedule_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "description": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 1000000
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "ref": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "cron": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "cron_timezone": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "active": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ],
+            "nullable": true
+          },
+          "inputs": {
+            "pipeline": [
+              {
+                "rule": "array_objects",
+                "options": {
+                  "allow_empty_objects": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "is_object"
+                    },
+                    {
+                      "rule": "max_serialized_length",
+                      "options": {
+                        "max_length": 65536
+                      }
+                    }
+                  ]
+                }
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PUT",
+        "path": [
+          "api",
+          "v4",
+          "projects",
+          "input.id",
+          "pipeline_schedules",
+          "input.pipeline_schedule_id"
+        ],
+        "body": {
+          "json": {
+            "description": "input.description",
+            "ref": "input.ref",
+            "cron": "input.cron",
+            "cron_timezone": "input.cron_timezone",
+            "active": "input.active",
+            "inputs": "input.inputs"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "pipeline_schedule_delete",
+      "effect": "write",
+      "labels": {
+        "fr": "Supprimer une planification de pipeline",
+        "en": "Delete a pipeline schedule"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "allowed_types",
+                "options": {
+                  "allowed_types": [
+                    "int",
+                    "string"
+                  ]
+                }
+              }
+            ],
+            "required": true
+          },
+          "pipeline_schedule_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "api",
+          "v4",
+          "projects",
+          "input.id",
+          "pipeline_schedules",
+          "input.pipeline_schedule_id"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "pipeline_schedule_pipeline_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les pipelines lancés par une planification",
+        "en": "List all pipelines triggered by a pipeline schedule"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "allowed_types",
+                "options": {
+                  "allowed_types": [
+                    "int",
+                    "string"
+                  ]
+                }
+              }
+            ],
+            "required": true
+          },
+          "page": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "nullable": true
+          },
+          "per_page": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "max_value": 100
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "pipeline_schedule_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "scope": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "running",
+                    "pending",
+                    "finished",
+                    "branches",
+                    "tags"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "status": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "created",
+                    "waiting_for_resource",
+                    "preparing",
+                    "waiting_for_callback",
+                    "pending",
+                    "running",
+                    "success",
+                    "failed",
+                    "canceling",
+                    "canceled",
+                    "skipped",
+                    "manual",
+                    "scheduled"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "updated_before": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "updated_after": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "created_before": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "created_after": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "sort": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "asc",
+                    "desc"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "api",
+          "v4",
+          "projects",
+          "input.id",
+          "pipeline_schedules",
+          "input.pipeline_schedule_id",
+          "pipelines"
+        ],
+        "query": {
+          "page": "input.page",
+          "per_page": "input.per_page",
+          "scope": "input.scope",
+          "status": "input.status",
+          "updated_before": "input.updated_before",
+          "updated_after": "input.updated_after",
+          "created_before": "input.created_before",
+          "created_after": "input.created_after",
+          "sort": "input.sort"
+        }
+      },
+      "pagination": {
+        "style": "page_number",
+        "param": "page",
+        "size": "input.per_page"
+      },
+      "max_pages": 50,
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "pipeline_schedule_play",
+      "effect": "write",
+      "labels": {
+        "fr": "Lancer une planification de pipeline tout de suite",
+        "en": "Run a pipeline schedule"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "allowed_types",
+                "options": {
+                  "allowed_types": [
+                    "int",
+                    "string"
+                  ]
+                }
+              }
+            ],
+            "required": true
+          },
+          "pipeline_schedule_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "api",
+          "v4",
+          "projects",
+          "input.id",
+          "pipeline_schedules",
+          "input.pipeline_schedule_id",
+          "play"
+        ]
+      },
+      "output": {
+        "format": "any"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "pipeline_schedule_own",
+      "effect": "write",
+      "labels": {
+        "fr": "Devenir propriétaire d'une planification de pipeline",
+        "en": "Create or update ownership of a pipeline schedule"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "allowed_types",
+                "options": {
+                  "allowed_types": [
+                    "int",
+                    "string"
+                  ]
+                }
+              }
+            ],
+            "required": true
+          },
+          "pipeline_schedule_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "api",
+          "v4",
+          "projects",
+          "input.id",
+          "pipeline_schedules",
+          "input.pipeline_schedule_id",
+          "take_ownership"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "pipeline_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les pipelines d'un projet",
+        "en": "List all project pipelines"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "page": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "nullable": true
+          },
+          "per_page": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "max_value": 100
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "scope": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "running",
+                    "pending",
+                    "finished",
+                    "branches",
+                    "tags"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "status": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "created",
+                    "waiting_for_resource",
+                    "preparing",
+                    "waiting_for_callback",
+                    "pending",
+                    "running",
+                    "success",
+                    "failed",
+                    "canceling",
+                    "canceled",
+                    "skipped",
+                    "manual",
+                    "scheduled"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "ref": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "sha": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "yaml_errors": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ],
+            "nullable": true
+          },
+          "username": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "updated_before": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "updated_after": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "created_before": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "created_after": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "order_by": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "id",
+                    "status",
+                    "ref",
+                    "updated_at",
+                    "user_id"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "sort": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "asc",
+                    "desc"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "source": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "unknown",
+                    "push",
+                    "web",
+                    "trigger",
+                    "schedule",
+                    "api",
+                    "external",
+                    "pipeline",
+                    "chat",
+                    "webide",
+                    "merge_request_event",
+                    "external_pull_request_event",
+                    "parent_pipeline",
+                    "ondemand_dast_scan",
+                    "ondemand_dast_validation",
+                    "security_orchestration_policy",
+                    "container_registry_push",
+                    "duo_workflow",
+                    "pipeline_execution_policy_schedule",
+                    "dependency_management_security_update",
+                    "environment_service"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "iids": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "ids": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "api",
+          "v4",
+          "projects",
+          "input.id",
+          "pipelines"
+        ],
+        "query": {
+          "page": "input.page",
+          "per_page": "input.per_page",
+          "scope": "input.scope",
+          "status": "input.status",
+          "ref": "input.ref",
+          "sha": "input.sha",
+          "yaml_errors": "input.yaml_errors",
+          "username": "input.username",
+          "updated_before": "input.updated_before",
+          "updated_after": "input.updated_after",
+          "created_before": "input.created_before",
+          "created_after": "input.created_after",
+          "order_by": "input.order_by",
+          "sort": "input.sort",
+          "source": "input.source",
+          "name": "input.name",
+          "iids": "input.iids",
+          "ids": "input.ids"
+        }
+      },
+      "pagination": {
+        "style": "page_number",
+        "param": "page",
+        "size": "input.per_page"
+      },
+      "max_pages": 50,
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "pipeline_latest_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire le dernier pipeline d'une branche",
+        "en": "Retrieve the latest pipeline"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "ref": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "api",
+          "v4",
+          "projects",
+          "input.id",
+          "pipelines",
+          "latest"
+        ],
+        "query": {
+          "ref": "input.ref"
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "pipeline_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire un pipeline",
+        "en": "Retrieve a pipeline"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "pipeline_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "api",
+          "v4",
+          "projects",
+          "input.id",
+          "pipelines",
+          "input.pipeline_id"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "pipeline_delete",
+      "effect": "write",
+      "labels": {
+        "fr": "Supprimer un pipeline",
+        "en": "Delete a pipeline"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "pipeline_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "api",
+          "v4",
+          "projects",
+          "input.id",
+          "pipelines",
+          "input.pipeline_id"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "pipeline_cancel",
+      "effect": "write",
+      "labels": {
+        "fr": "Annuler un pipeline",
+        "en": "Cancel all jobs for a pipeline"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "pipeline_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "api",
+          "v4",
+          "projects",
+          "input.id",
+          "pipelines",
+          "input.pipeline_id",
+          "cancel"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "pipeline_job_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les tâches d'un pipeline",
+        "en": "List all jobs by pipeline"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "pipeline_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "include_retried": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ],
+            "nullable": true
+          },
+          "scope": {
+            "pipeline": [
+              {
+                "rule": "allowed_types",
+                "options": {
+                  "allowed_types": [
+                    "array",
+                    "string"
+                  ]
+                }
+              }
+            ]
+          },
+          "page": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "nullable": true
+          },
+          "per_page": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "max_value": 100
+                }
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "api",
+          "v4",
+          "projects",
+          "input.id",
+          "pipelines",
+          "input.pipeline_id",
+          "jobs"
+        ],
+        "query": {
+          "include_retried": "input.include_retried",
+          "scope": "input.scope",
+          "page": "input.page",
+          "per_page": "input.per_page"
+        }
+      },
+      "pagination": {
+        "style": "page_number",
+        "param": "page",
+        "size": "input.per_page"
+      },
+      "max_pages": 50,
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "pipeline_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Renommer un pipeline",
+        "en": "Update pipeline metadata"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "pipeline_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true,
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PUT",
+        "path": [
+          "api",
+          "v4",
+          "projects",
+          "input.id",
+          "pipelines",
+          "input.pipeline_id",
+          "metadata"
+        ],
+        "body": {
+          "json": {
+            "name": "input.name"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "pipeline_retry",
+      "effect": "write",
+      "labels": {
+        "fr": "Relancer un pipeline",
+        "en": "Retry jobs in a pipeline"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "pipeline_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "api",
+          "v4",
+          "projects",
+          "input.id",
+          "pipelines",
+          "input.pipeline_id",
+          "retry"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "pipeline_test_report_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire le rapport de tests d'un pipeline",
+        "en": "Retrieve a test report for a pipeline"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "pipeline_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "api",
+          "v4",
+          "projects",
+          "input.id",
+          "pipelines",
+          "input.pipeline_id",
+          "test_report"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "pipeline_test_summary_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire le résumé des tests d'un pipeline",
+        "en": "Retrieve a test report summary for a pipeline"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "pipeline_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "api",
+          "v4",
+          "projects",
+          "input.id",
+          "pipelines",
+          "input.pipeline_id",
+          "test_report_summary"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "pipeline_trigger_job_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les tâches de déclenchement d'un pipeline",
+        "en": "List all trigger jobs by pipeline"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "pipeline_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "scope": {
+            "pipeline": [
+              {
+                "rule": "allowed_types",
+                "options": {
+                  "allowed_types": [
+                    "array",
+                    "string"
+                  ]
+                }
+              }
+            ]
+          },
+          "page": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "nullable": true
+          },
+          "per_page": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "max_value": 100
+                }
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "api",
+          "v4",
+          "projects",
+          "input.id",
+          "pipelines",
+          "input.pipeline_id",
+          "trigger_jobs"
+        ],
+        "query": {
+          "scope": "input.scope",
+          "page": "input.page",
+          "per_page": "input.per_page"
+        }
+      },
+      "pagination": {
+        "style": "page_number",
+        "param": "page",
+        "size": "input.per_page"
+      },
+      "max_pages": 50,
+      "errors": {
+        "style": "http_status"
+      }
+    }
+  ]
+}

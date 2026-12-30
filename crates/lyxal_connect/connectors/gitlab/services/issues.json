@@ -1,0 +1,6293 @@
+{
+  "operations": [
+    {
+      "id": "group_issue_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les tickets d'un groupe",
+        "en": "List all issues for a group"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "with_labels_details": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ],
+            "nullable": true
+          },
+          "state": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "opened",
+                    "closed",
+                    "all"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "closed_by_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "nullable": true
+          },
+          "order_by": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "created_at",
+                    "due_date",
+                    "label_priority",
+                    "milestone_due",
+                    "popularity",
+                    "priority",
+                    "relative_position",
+                    "title",
+                    "updated_at",
+                    "weight"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "sort": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "asc",
+                    "desc"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "due_date": {
+            "pipeline": [
+              {
+                "rule": "enum_any",
+                "options": {
+                  "allowed_values": [
+                    "0",
+                    "any",
+                    "today",
+                    "tomorrow",
+                    "overdue",
+                    "week",
+                    "month",
+                    "next_month_and_previous_two_weeks",
+                    ""
+                  ]
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "issue_type": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "issue",
+                    "incident",
+                    "test_case",
+                    "requirement",
+                    "task",
+                    "ticket"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "labels": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "milestone": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "milestone_id": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "Any",
+                    "None",
+                    "Upcoming",
+                    "Started"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "iids": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "search": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "in": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "author_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "nullable": true
+          },
+          "author_username": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "assignee_id": {
+            "pipeline": [
+              {
+                "rule": "allowed_types",
+                "options": {
+                  "allowed_types": [
+                    "int",
+                    "string"
+                  ]
+                }
+              }
+            ]
+          },
+          "assignee_username": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "created_after": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "created_before": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "updated_after": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "updated_before": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "not_labels": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "not_milestone": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "not_milestone_id": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "Any",
+                    "None",
+                    "Upcoming",
+                    "Started"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "not_iids": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "not_author_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "nullable": true
+          },
+          "not_author_username": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "not_assignee_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "nullable": true
+          },
+          "not_assignee_username": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "not_weight": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "nullable": true
+          },
+          "not_iteration_id": {
+            "pipeline": [
+              {
+                "rule": "allowed_types",
+                "options": {
+                  "allowed_types": [
+                    "int",
+                    "string"
+                  ]
+                }
+              }
+            ]
+          },
+          "not_iteration_title": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "scope": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "created-by-me",
+                    "assigned-to-me",
+                    "created_by_me",
+                    "assigned_to_me",
+                    "all"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "my_reaction_emoji": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "confidential": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ],
+            "nullable": true
+          },
+          "weight": {
+            "pipeline": [
+              {
+                "rule": "allowed_types",
+                "options": {
+                  "allowed_types": [
+                    "int",
+                    "string"
+                  ]
+                }
+              }
+            ]
+          },
+          "epic_id": {
+            "pipeline": [
+              {
+                "rule": "allowed_types",
+                "options": {
+                  "allowed_types": [
+                    "int",
+                    "string"
+                  ]
+                }
+              }
+            ]
+          },
+          "health_status": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "on_track",
+                    "needs_attention",
+                    "at_risk",
+                    "none",
+                    "any"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "iteration_id": {
+            "pipeline": [
+              {
+                "rule": "allowed_types",
+                "options": {
+                  "allowed_types": [
+                    "int",
+                    "string"
+                  ]
+                }
+              }
+            ]
+          },
+          "iteration_title": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "page": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "nullable": true
+          },
+          "per_page": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "max_value": 100
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "non_archived": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "api",
+          "v4",
+          "groups",
+          "input.id",
+          "issues"
+        ],
+        "query": {
+          "with_labels_details": "input.with_labels_details",
+          "state": "input.state",
+          "closed_by_id": "input.closed_by_id",
+          "order_by": "input.order_by",
+          "sort": "input.sort",
+          "due_date": "input.due_date",
+          "issue_type": "input.issue_type",
+          "labels": "input.labels",
+          "milestone": "input.milestone",
+          "milestone_id": "input.milestone_id",
+          "iids": "input.iids",
+          "search": "input.search",
+          "in": "input.in",
+          "author_id": "input.author_id",
+          "author_username": "input.author_username",
+          "assignee_id": "input.assignee_id",
+          "assignee_username": "input.assignee_username",
+          "created_after": "input.created_after",
+          "created_before": "input.created_before",
+          "updated_after": "input.updated_after",
+          "updated_before": "input.updated_before",
+          "not[labels]": "input.not_labels",
+          "not[milestone]": "input.not_milestone",
+          "not[milestone_id]": "input.not_milestone_id",
+          "not[iids]": "input.not_iids",
+          "not[author_id]": "input.not_author_id",
+          "not[author_username]": "input.not_author_username",
+          "not[assignee_id]": "input.not_assignee_id",
+          "not[assignee_username]": "input.not_assignee_username",
+          "not[weight]": "input.not_weight",
+          "not[iteration_id]": "input.not_iteration_id",
+          "not[iteration_title]": "input.not_iteration_title",
+          "scope": "input.scope",
+          "my_reaction_emoji": "input.my_reaction_emoji",
+          "confidential": "input.confidential",
+          "weight": "input.weight",
+          "epic_id": "input.epic_id",
+          "health_status": "input.health_status",
+          "iteration_id": "input.iteration_id",
+          "iteration_title": "input.iteration_title",
+          "page": "input.page",
+          "per_page": "input.per_page",
+          "non_archived": "input.non_archived"
+        }
+      },
+      "pagination": {
+        "style": "page_number",
+        "param": "page",
+        "size": "input.per_page"
+      },
+      "max_pages": 50,
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "group_issue_statistics_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Compter les tickets d'un groupe",
+        "en": "Retrieve issues statistics for a group"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "labels": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "milestone": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "milestone_id": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "Any",
+                    "None",
+                    "Upcoming",
+                    "Started"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "iids": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "search": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "in": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "author_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "nullable": true
+          },
+          "author_username": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "assignee_id": {
+            "pipeline": [
+              {
+                "rule": "allowed_types",
+                "options": {
+                  "allowed_types": [
+                    "int",
+                    "string"
+                  ]
+                }
+              }
+            ]
+          },
+          "assignee_username": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "created_after": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "created_before": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "updated_after": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "updated_before": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "not_labels": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "not_milestone": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "not_milestone_id": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "Any",
+                    "None",
+                    "Upcoming",
+                    "Started"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "not_iids": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "not_author_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "nullable": true
+          },
+          "not_author_username": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "not_assignee_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "nullable": true
+          },
+          "not_assignee_username": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "not_weight": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "nullable": true
+          },
+          "not_iteration_id": {
+            "pipeline": [
+              {
+                "rule": "allowed_types",
+                "options": {
+                  "allowed_types": [
+                    "int",
+                    "string"
+                  ]
+                }
+              }
+            ]
+          },
+          "not_iteration_title": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "scope": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "created-by-me",
+                    "assigned-to-me",
+                    "created_by_me",
+                    "assigned_to_me",
+                    "all"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "my_reaction_emoji": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "confidential": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ],
+            "nullable": true
+          },
+          "weight": {
+            "pipeline": [
+              {
+                "rule": "allowed_types",
+                "options": {
+                  "allowed_types": [
+                    "int",
+                    "string"
+                  ]
+                }
+              }
+            ]
+          },
+          "epic_id": {
+            "pipeline": [
+              {
+                "rule": "allowed_types",
+                "options": {
+                  "allowed_types": [
+                    "int",
+                    "string"
+                  ]
+                }
+              }
+            ]
+          },
+          "health_status": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "on_track",
+                    "needs_attention",
+                    "at_risk",
+                    "none",
+                    "any"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "iteration_id": {
+            "pipeline": [
+              {
+                "rule": "allowed_types",
+                "options": {
+                  "allowed_types": [
+                    "int",
+                    "string"
+                  ]
+                }
+              }
+            ]
+          },
+          "iteration_title": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "api",
+          "v4",
+          "groups",
+          "input.id",
+          "issues_statistics"
+        ],
+        "query": {
+          "labels": "input.labels",
+          "milestone": "input.milestone",
+          "milestone_id": "input.milestone_id",
+          "iids": "input.iids",
+          "search": "input.search",
+          "in": "input.in",
+          "author_id": "input.author_id",
+          "author_username": "input.author_username",
+          "assignee_id": "input.assignee_id",
+          "assignee_username": "input.assignee_username",
+          "created_after": "input.created_after",
+          "created_before": "input.created_before",
+          "updated_after": "input.updated_after",
+          "updated_before": "input.updated_before",
+          "not[labels]": "input.not_labels",
+          "not[milestone]": "input.not_milestone",
+          "not[milestone_id]": "input.not_milestone_id",
+          "not[iids]": "input.not_iids",
+          "not[author_id]": "input.not_author_id",
+          "not[author_username]": "input.not_author_username",
+          "not[assignee_id]": "input.not_assignee_id",
+          "not[assignee_username]": "input.not_assignee_username",
+          "not[weight]": "input.not_weight",
+          "not[iteration_id]": "input.not_iteration_id",
+          "not[iteration_title]": "input.not_iteration_title",
+          "scope": "input.scope",
+          "my_reaction_emoji": "input.my_reaction_emoji",
+          "confidential": "input.confidential",
+          "weight": "input.weight",
+          "epic_id": "input.epic_id",
+          "health_status": "input.health_status",
+          "iteration_id": "input.iteration_id",
+          "iteration_title": "input.iteration_title"
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "issue_all_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les tickets de tous ses projets",
+        "en": "List all issues for the currently authenticated user"
+      },
+      "input": {
+        "fields": {
+          "with_labels_details": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ],
+            "nullable": true
+          },
+          "state": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "opened",
+                    "closed",
+                    "all"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "closed_by_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "nullable": true
+          },
+          "order_by": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "created_at",
+                    "due_date",
+                    "label_priority",
+                    "milestone_due",
+                    "popularity",
+                    "priority",
+                    "relative_position",
+                    "title",
+                    "updated_at",
+                    "weight"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "sort": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "asc",
+                    "desc"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "due_date": {
+            "pipeline": [
+              {
+                "rule": "enum_any",
+                "options": {
+                  "allowed_values": [
+                    "0",
+                    "any",
+                    "today",
+                    "tomorrow",
+                    "overdue",
+                    "week",
+                    "month",
+                    "next_month_and_previous_two_weeks",
+                    ""
+                  ]
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "issue_type": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "issue",
+                    "incident",
+                    "test_case",
+                    "requirement",
+                    "task",
+                    "ticket"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "labels": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "milestone": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "milestone_id": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "Any",
+                    "None",
+                    "Upcoming",
+                    "Started"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "iids": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "search": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "in": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "author_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "nullable": true
+          },
+          "author_username": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "assignee_id": {
+            "pipeline": [
+              {
+                "rule": "allowed_types",
+                "options": {
+                  "allowed_types": [
+                    "int",
+                    "string"
+                  ]
+                }
+              }
+            ]
+          },
+          "assignee_username": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "created_after": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "created_before": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "updated_after": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "updated_before": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "not_labels": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "not_milestone": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "not_milestone_id": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "Any",
+                    "None",
+                    "Upcoming",
+                    "Started"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "not_iids": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "not_author_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "nullable": true
+          },
+          "not_author_username": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "not_assignee_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "nullable": true
+          },
+          "not_assignee_username": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "not_weight": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "nullable": true
+          },
+          "not_iteration_id": {
+            "pipeline": [
+              {
+                "rule": "allowed_types",
+                "options": {
+                  "allowed_types": [
+                    "int",
+                    "string"
+                  ]
+                }
+              }
+            ]
+          },
+          "not_iteration_title": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "scope": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "created-by-me",
+                    "assigned-to-me",
+                    "created_by_me",
+                    "assigned_to_me",
+                    "all"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "my_reaction_emoji": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "confidential": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ],
+            "nullable": true
+          },
+          "weight": {
+            "pipeline": [
+              {
+                "rule": "allowed_types",
+                "options": {
+                  "allowed_types": [
+                    "int",
+                    "string"
+                  ]
+                }
+              }
+            ]
+          },
+          "epic_id": {
+            "pipeline": [
+              {
+                "rule": "allowed_types",
+                "options": {
+                  "allowed_types": [
+                    "int",
+                    "string"
+                  ]
+                }
+              }
+            ]
+          },
+          "health_status": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "on_track",
+                    "needs_attention",
+                    "at_risk",
+                    "none",
+                    "any"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "iteration_id": {
+            "pipeline": [
+              {
+                "rule": "allowed_types",
+                "options": {
+                  "allowed_types": [
+                    "int",
+                    "string"
+                  ]
+                }
+              }
+            ]
+          },
+          "iteration_title": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "page": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "nullable": true
+          },
+          "per_page": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "max_value": 100
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "non_archived": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "api",
+          "v4",
+          "issues"
+        ],
+        "query": {
+          "with_labels_details": "input.with_labels_details",
+          "state": "input.state",
+          "closed_by_id": "input.closed_by_id",
+          "order_by": "input.order_by",
+          "sort": "input.sort",
+          "due_date": "input.due_date",
+          "issue_type": "input.issue_type",
+          "labels": "input.labels",
+          "milestone": "input.milestone",
+          "milestone_id": "input.milestone_id",
+          "iids": "input.iids",
+          "search": "input.search",
+          "in": "input.in",
+          "author_id": "input.author_id",
+          "author_username": "input.author_username",
+          "assignee_id": "input.assignee_id",
+          "assignee_username": "input.assignee_username",
+          "created_after": "input.created_after",
+          "created_before": "input.created_before",
+          "updated_after": "input.updated_after",
+          "updated_before": "input.updated_before",
+          "not[labels]": "input.not_labels",
+          "not[milestone]": "input.not_milestone",
+          "not[milestone_id]": "input.not_milestone_id",
+          "not[iids]": "input.not_iids",
+          "not[author_id]": "input.not_author_id",
+          "not[author_username]": "input.not_author_username",
+          "not[assignee_id]": "input.not_assignee_id",
+          "not[assignee_username]": "input.not_assignee_username",
+          "not[weight]": "input.not_weight",
+          "not[iteration_id]": "input.not_iteration_id",
+          "not[iteration_title]": "input.not_iteration_title",
+          "scope": "input.scope",
+          "my_reaction_emoji": "input.my_reaction_emoji",
+          "confidential": "input.confidential",
+          "weight": "input.weight",
+          "epic_id": "input.epic_id",
+          "health_status": "input.health_status",
+          "iteration_id": "input.iteration_id",
+          "iteration_title": "input.iteration_title",
+          "page": "input.page",
+          "per_page": "input.per_page",
+          "non_archived": "input.non_archived"
+        }
+      },
+      "pagination": {
+        "style": "page_number",
+        "param": "page",
+        "size": "input.per_page"
+      },
+      "max_pages": 50,
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "issue_all_statistics_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Compter les tickets de tous ses projets",
+        "en": "Retrieve issues statistics for the currently authenticated user"
+      },
+      "input": {
+        "fields": {
+          "labels": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "milestone": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "milestone_id": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "Any",
+                    "None",
+                    "Upcoming",
+                    "Started"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "iids": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "search": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "in": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "author_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "nullable": true
+          },
+          "author_username": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "assignee_id": {
+            "pipeline": [
+              {
+                "rule": "allowed_types",
+                "options": {
+                  "allowed_types": [
+                    "int",
+                    "string"
+                  ]
+                }
+              }
+            ]
+          },
+          "assignee_username": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "created_after": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "created_before": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "updated_after": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "updated_before": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "not_labels": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "not_milestone": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "not_milestone_id": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "Any",
+                    "None",
+                    "Upcoming",
+                    "Started"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "not_iids": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "not_author_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "nullable": true
+          },
+          "not_author_username": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "not_assignee_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "nullable": true
+          },
+          "not_assignee_username": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "not_weight": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "nullable": true
+          },
+          "not_iteration_id": {
+            "pipeline": [
+              {
+                "rule": "allowed_types",
+                "options": {
+                  "allowed_types": [
+                    "int",
+                    "string"
+                  ]
+                }
+              }
+            ]
+          },
+          "not_iteration_title": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "scope": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "created_by_me",
+                    "assigned_to_me",
+                    "all"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "my_reaction_emoji": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "confidential": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ],
+            "nullable": true
+          },
+          "weight": {
+            "pipeline": [
+              {
+                "rule": "allowed_types",
+                "options": {
+                  "allowed_types": [
+                    "int",
+                    "string"
+                  ]
+                }
+              }
+            ]
+          },
+          "epic_id": {
+            "pipeline": [
+              {
+                "rule": "allowed_types",
+                "options": {
+                  "allowed_types": [
+                    "int",
+                    "string"
+                  ]
+                }
+              }
+            ]
+          },
+          "health_status": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "on_track",
+                    "needs_attention",
+                    "at_risk",
+                    "none",
+                    "any"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "iteration_id": {
+            "pipeline": [
+              {
+                "rule": "allowed_types",
+                "options": {
+                  "allowed_types": [
+                    "int",
+                    "string"
+                  ]
+                }
+              }
+            ]
+          },
+          "iteration_title": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "api",
+          "v4",
+          "issues_statistics"
+        ],
+        "query": {
+          "labels": "input.labels",
+          "milestone": "input.milestone",
+          "milestone_id": "input.milestone_id",
+          "iids": "input.iids",
+          "search": "input.search",
+          "in": "input.in",
+          "author_id": "input.author_id",
+          "author_username": "input.author_username",
+          "assignee_id": "input.assignee_id",
+          "assignee_username": "input.assignee_username",
+          "created_after": "input.created_after",
+          "created_before": "input.created_before",
+          "updated_after": "input.updated_after",
+          "updated_before": "input.updated_before",
+          "not[labels]": "input.not_labels",
+          "not[milestone]": "input.not_milestone",
+          "not[milestone_id]": "input.not_milestone_id",
+          "not[iids]": "input.not_iids",
+          "not[author_id]": "input.not_author_id",
+          "not[author_username]": "input.not_author_username",
+          "not[assignee_id]": "input.not_assignee_id",
+          "not[assignee_username]": "input.not_assignee_username",
+          "not[weight]": "input.not_weight",
+          "not[iteration_id]": "input.not_iteration_id",
+          "not[iteration_title]": "input.not_iteration_title",
+          "scope": "input.scope",
+          "my_reaction_emoji": "input.my_reaction_emoji",
+          "confidential": "input.confidential",
+          "weight": "input.weight",
+          "epic_id": "input.epic_id",
+          "health_status": "input.health_status",
+          "iteration_id": "input.iteration_id",
+          "iteration_title": "input.iteration_title"
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "issue_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les tickets",
+        "en": "List all project issues"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "allowed_types",
+                "options": {
+                  "allowed_types": [
+                    "int",
+                    "string"
+                  ]
+                }
+              }
+            ],
+            "required": true
+          },
+          "with_labels_details": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ],
+            "nullable": true
+          },
+          "state": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "opened",
+                    "closed",
+                    "all"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "closed_by_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "nullable": true
+          },
+          "order_by": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "created_at",
+                    "due_date",
+                    "label_priority",
+                    "milestone_due",
+                    "popularity",
+                    "priority",
+                    "relative_position",
+                    "title",
+                    "updated_at",
+                    "weight"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "sort": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "asc",
+                    "desc"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "due_date": {
+            "pipeline": [
+              {
+                "rule": "enum_any",
+                "options": {
+                  "allowed_values": [
+                    "0",
+                    "any",
+                    "today",
+                    "tomorrow",
+                    "overdue",
+                    "week",
+                    "month",
+                    "next_month_and_previous_two_weeks",
+                    ""
+                  ]
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "issue_type": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "issue",
+                    "incident",
+                    "test_case",
+                    "requirement",
+                    "task",
+                    "ticket"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "labels": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "milestone": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "milestone_id": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "Any",
+                    "None",
+                    "Upcoming",
+                    "Started"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "iids": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "search": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "in": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "author_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "nullable": true
+          },
+          "author_username": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "assignee_id": {
+            "pipeline": [
+              {
+                "rule": "allowed_types",
+                "options": {
+                  "allowed_types": [
+                    "int",
+                    "string"
+                  ]
+                }
+              }
+            ]
+          },
+          "assignee_username": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "created_after": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "created_before": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "updated_after": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "updated_before": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "not_labels": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "not_milestone": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "not_milestone_id": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "Any",
+                    "None",
+                    "Upcoming",
+                    "Started"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "not_iids": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "not_author_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "nullable": true
+          },
+          "not_author_username": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "not_assignee_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "nullable": true
+          },
+          "not_assignee_username": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "not_weight": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "nullable": true
+          },
+          "not_iteration_id": {
+            "pipeline": [
+              {
+                "rule": "allowed_types",
+                "options": {
+                  "allowed_types": [
+                    "int",
+                    "string"
+                  ]
+                }
+              }
+            ]
+          },
+          "not_iteration_title": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "scope": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "created-by-me",
+                    "assigned-to-me",
+                    "created_by_me",
+                    "assigned_to_me",
+                    "all"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "my_reaction_emoji": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "confidential": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ],
+            "nullable": true
+          },
+          "weight": {
+            "pipeline": [
+              {
+                "rule": "allowed_types",
+                "options": {
+                  "allowed_types": [
+                    "int",
+                    "string"
+                  ]
+                }
+              }
+            ]
+          },
+          "epic_id": {
+            "pipeline": [
+              {
+                "rule": "allowed_types",
+                "options": {
+                  "allowed_types": [
+                    "int",
+                    "string"
+                  ]
+                }
+              }
+            ]
+          },
+          "health_status": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "on_track",
+                    "needs_attention",
+                    "at_risk",
+                    "none",
+                    "any"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "iteration_id": {
+            "pipeline": [
+              {
+                "rule": "allowed_types",
+                "options": {
+                  "allowed_types": [
+                    "int",
+                    "string"
+                  ]
+                }
+              }
+            ]
+          },
+          "iteration_title": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "page": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "nullable": true
+          },
+          "per_page": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "max_value": 100
+                }
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "api",
+          "v4",
+          "projects",
+          "input.id",
+          "issues"
+        ],
+        "query": {
+          "with_labels_details": "input.with_labels_details",
+          "state": "input.state",
+          "closed_by_id": "input.closed_by_id",
+          "order_by": "input.order_by",
+          "sort": "input.sort",
+          "due_date": "input.due_date",
+          "issue_type": "input.issue_type",
+          "labels": "input.labels",
+          "milestone": "input.milestone",
+          "milestone_id": "input.milestone_id",
+          "iids": "input.iids",
+          "search": "input.search",
+          "in": "input.in",
+          "author_id": "input.author_id",
+          "author_username": "input.author_username",
+          "assignee_id": "input.assignee_id",
+          "assignee_username": "input.assignee_username",
+          "created_after": "input.created_after",
+          "created_before": "input.created_before",
+          "updated_after": "input.updated_after",
+          "updated_before": "input.updated_before",
+          "not[labels]": "input.not_labels",
+          "not[milestone]": "input.not_milestone",
+          "not[milestone_id]": "input.not_milestone_id",
+          "not[iids]": "input.not_iids",
+          "not[author_id]": "input.not_author_id",
+          "not[author_username]": "input.not_author_username",
+          "not[assignee_id]": "input.not_assignee_id",
+          "not[assignee_username]": "input.not_assignee_username",
+          "not[weight]": "input.not_weight",
+          "not[iteration_id]": "input.not_iteration_id",
+          "not[iteration_title]": "input.not_iteration_title",
+          "scope": "input.scope",
+          "my_reaction_emoji": "input.my_reaction_emoji",
+          "confidential": "input.confidential",
+          "weight": "input.weight",
+          "epic_id": "input.epic_id",
+          "health_status": "input.health_status",
+          "iteration_id": "input.iteration_id",
+          "iteration_title": "input.iteration_title",
+          "page": "input.page",
+          "per_page": "input.per_page"
+        }
+      },
+      "pagination": {
+        "style": "page_number",
+        "param": "page",
+        "size": "input.per_page"
+      },
+      "max_pages": 50,
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "issue_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Créer un ticket",
+        "en": "Create an issue"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "allowed_types",
+                "options": {
+                  "allowed_types": [
+                    "int",
+                    "string"
+                  ]
+                }
+              }
+            ],
+            "required": true
+          },
+          "title": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true,
+            "nullable": true
+          },
+          "created_at": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "merge_request_to_resolve_discussions_of": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "nullable": true
+          },
+          "discussion_to_resolve": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "iid": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "nullable": true
+          },
+          "description": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 1000000
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "assignee_ids": {
+            "pipeline": [
+              {
+                "rule": "array_integers"
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "assignee_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "nullable": true
+          },
+          "milestone_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "nullable": true
+          },
+          "milestone": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 255
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "labels": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "add_labels": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "remove_labels": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "due_date": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "start_date": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "confidential": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "discussion_locked": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ],
+            "nullable": true
+          },
+          "issue_type": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "issue",
+                    "incident",
+                    "test_case",
+                    "requirement",
+                    "task",
+                    "ticket"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "severity": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "unknown",
+                    "low",
+                    "medium",
+                    "high",
+                    "critical"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "weight": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "nullable": true
+          },
+          "epic_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "nullable": true
+          },
+          "epic_iid": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "api",
+          "v4",
+          "projects",
+          "input.id",
+          "issues"
+        ],
+        "body": {
+          "json": {
+            "title": "input.title",
+            "created_at": "input.created_at",
+            "merge_request_to_resolve_discussions_of": "input.merge_request_to_resolve_discussions_of",
+            "discussion_to_resolve": "input.discussion_to_resolve",
+            "iid": "input.iid",
+            "description": "input.description",
+            "assignee_ids": "input.assignee_ids",
+            "assignee_id": "input.assignee_id",
+            "milestone_id": "input.milestone_id",
+            "milestone": "input.milestone",
+            "labels": "input.labels",
+            "add_labels": "input.add_labels",
+            "remove_labels": "input.remove_labels",
+            "due_date": "input.due_date",
+            "start_date": "input.start_date",
+            "confidential": "input.confidential",
+            "discussion_locked": "input.discussion_locked",
+            "issue_type": "input.issue_type",
+            "severity": "input.severity",
+            "weight": "input.weight",
+            "epic_id": "input.epic_id",
+            "epic_iid": "input.epic_iid"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "issue_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire un ticket",
+        "en": "Retrieve a project issue"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "allowed_types",
+                "options": {
+                  "allowed_types": [
+                    "int",
+                    "string"
+                  ]
+                }
+              }
+            ],
+            "required": true
+          },
+          "issue_iid": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "api",
+          "v4",
+          "projects",
+          "input.id",
+          "issues",
+          "input.issue_iid"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "issue_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier un ticket",
+        "en": "Update an issue"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "allowed_types",
+                "options": {
+                  "allowed_types": [
+                    "int",
+                    "string"
+                  ]
+                }
+              }
+            ],
+            "required": true
+          },
+          "issue_iid": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "title": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "updated_at": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              }
+            ]
+          },
+          "state_event": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "reopen",
+                    "close"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "lock_version": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 0,
+                  "max_value": 2147483647
+                }
+              }
+            ]
+          },
+          "description": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 1000000
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "assignee_ids": {
+            "pipeline": [
+              {
+                "rule": "array_integers"
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "assignee_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "nullable": true
+          },
+          "milestone_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "nullable": true
+          },
+          "milestone": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 255
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "labels": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "add_labels": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "remove_labels": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "due_date": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "start_date": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "confidential": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "discussion_locked": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ],
+            "nullable": true
+          },
+          "issue_type": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "issue",
+                    "incident",
+                    "test_case",
+                    "requirement",
+                    "task",
+                    "ticket"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "severity": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "unknown",
+                    "low",
+                    "medium",
+                    "high",
+                    "critical"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "weight": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "nullable": true
+          },
+          "epic_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "nullable": true
+          },
+          "epic_iid": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "nullable": true
+          },
+          "created_at": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PUT",
+        "path": [
+          "api",
+          "v4",
+          "projects",
+          "input.id",
+          "issues",
+          "input.issue_iid"
+        ],
+        "body": {
+          "json": {
+            "title": "input.title",
+            "updated_at": "input.updated_at",
+            "state_event": "input.state_event",
+            "lock_version": "input.lock_version",
+            "description": "input.description",
+            "assignee_ids": "input.assignee_ids",
+            "assignee_id": "input.assignee_id",
+            "milestone_id": "input.milestone_id",
+            "milestone": "input.milestone",
+            "labels": "input.labels",
+            "add_labels": "input.add_labels",
+            "remove_labels": "input.remove_labels",
+            "due_date": "input.due_date",
+            "start_date": "input.start_date",
+            "confidential": "input.confidential",
+            "discussion_locked": "input.discussion_locked",
+            "issue_type": "input.issue_type",
+            "severity": "input.severity",
+            "weight": "input.weight",
+            "epic_id": "input.epic_id",
+            "epic_iid": "input.epic_iid",
+            "created_at": "input.created_at"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "issue_delete",
+      "effect": "write",
+      "labels": {
+        "fr": "Supprimer un ticket",
+        "en": "Delete an issue"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "allowed_types",
+                "options": {
+                  "allowed_types": [
+                    "int",
+                    "string"
+                  ]
+                }
+              }
+            ],
+            "required": true
+          },
+          "issue_iid": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "api",
+          "v4",
+          "projects",
+          "input.id",
+          "issues",
+          "input.issue_iid"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "issue_spent_time_add",
+      "effect": "write",
+      "labels": {
+        "fr": "Ajouter du temps passé au suivi d'un ticket",
+        "en": "Add spent time for an issue"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "allowed_types",
+                "options": {
+                  "allowed_types": [
+                    "int",
+                    "string"
+                  ]
+                }
+              }
+            ],
+            "required": true
+          },
+          "issue_iid": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "duration": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true,
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "api",
+          "v4",
+          "projects",
+          "input.id",
+          "issues",
+          "input.issue_iid",
+          "add_spent_time"
+        ],
+        "body": {
+          "json": {
+            "duration": "input.duration"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "issue_clone",
+      "effect": "write",
+      "labels": {
+        "fr": "Copier un ticket dans un projet",
+        "en": "Clone an issue"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "allowed_types",
+                "options": {
+                  "allowed_types": [
+                    "int",
+                    "string"
+                  ]
+                }
+              }
+            ],
+            "required": true
+          },
+          "issue_iid": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "to_project_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true,
+            "nullable": true
+          },
+          "with_notes": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "api",
+          "v4",
+          "projects",
+          "input.id",
+          "issues",
+          "input.issue_iid",
+          "clone"
+        ],
+        "body": {
+          "json": {
+            "to_project_id": "input.to_project_id",
+            "with_notes": "input.with_notes"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "issue_closing_merge_request_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les demandes de fusion qui ferment un ticket",
+        "en": "List all merge requests that close an issue on merge"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "allowed_types",
+                "options": {
+                  "allowed_types": [
+                    "int",
+                    "string"
+                  ]
+                }
+              }
+            ],
+            "required": true
+          },
+          "issue_iid": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "api",
+          "v4",
+          "projects",
+          "input.id",
+          "issues",
+          "input.issue_iid",
+          "closed_by"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "issue_link_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les tickets liés à un ticket",
+        "en": "List all issue links"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "allowed_types",
+                "options": {
+                  "allowed_types": [
+                    "int",
+                    "string"
+                  ]
+                }
+              }
+            ],
+            "required": true
+          },
+          "issue_iid": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "api",
+          "v4",
+          "projects",
+          "input.id",
+          "issues",
+          "input.issue_iid",
+          "links"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "issue_link_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Créer un lien entre deux tickets",
+        "en": "Create an issue link"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "allowed_types",
+                "options": {
+                  "allowed_types": [
+                    "int",
+                    "string"
+                  ]
+                }
+              }
+            ],
+            "required": true
+          },
+          "issue_iid": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "target_project_id": {
+            "pipeline": [
+              {
+                "rule": "allowed_types",
+                "options": {
+                  "allowed_types": [
+                    "int",
+                    "string"
+                  ]
+                }
+              }
+            ],
+            "required": true
+          },
+          "target_issue_iid": {
+            "pipeline": [
+              {
+                "rule": "allowed_types",
+                "options": {
+                  "allowed_types": [
+                    "int",
+                    "string"
+                  ]
+                }
+              }
+            ],
+            "required": true
+          },
+          "link_type": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "relates_to",
+                    "blocks",
+                    "is_blocked_by"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "api",
+          "v4",
+          "projects",
+          "input.id",
+          "issues",
+          "input.issue_iid",
+          "links"
+        ],
+        "body": {
+          "json": {
+            "target_project_id": "input.target_project_id",
+            "target_issue_iid": "input.target_issue_iid",
+            "link_type": "input.link_type"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "issue_link_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire un lien entre deux tickets",
+        "en": "Retrieve an issue link"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "allowed_types",
+                "options": {
+                  "allowed_types": [
+                    "int",
+                    "string"
+                  ]
+                }
+              }
+            ],
+            "required": true
+          },
+          "issue_iid": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "issue_link_id": {
+            "pipeline": [
+              {
+                "rule": "allowed_types",
+                "options": {
+                  "allowed_types": [
+                    "int",
+                    "string"
+                  ]
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "api",
+          "v4",
+          "projects",
+          "input.id",
+          "issues",
+          "input.issue_iid",
+          "links",
+          "input.issue_link_id"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "issue_link_delete",
+      "effect": "write",
+      "labels": {
+        "fr": "Supprimer un lien entre deux tickets",
+        "en": "Delete an issue link"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "allowed_types",
+                "options": {
+                  "allowed_types": [
+                    "int",
+                    "string"
+                  ]
+                }
+              }
+            ],
+            "required": true
+          },
+          "issue_iid": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "issue_link_id": {
+            "pipeline": [
+              {
+                "rule": "allowed_types",
+                "options": {
+                  "allowed_types": [
+                    "int",
+                    "string"
+                  ]
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "api",
+          "v4",
+          "projects",
+          "input.id",
+          "issues",
+          "input.issue_iid",
+          "links",
+          "input.issue_link_id"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "issue_move",
+      "effect": "write",
+      "labels": {
+        "fr": "Déplacer un ticket vers un autre projet",
+        "en": "Move an issue"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "allowed_types",
+                "options": {
+                  "allowed_types": [
+                    "int",
+                    "string"
+                  ]
+                }
+              }
+            ],
+            "required": true
+          },
+          "issue_iid": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "to_project_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true,
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "api",
+          "v4",
+          "projects",
+          "input.id",
+          "issues",
+          "input.issue_iid",
+          "move"
+        ],
+        "body": {
+          "json": {
+            "to_project_id": "input.to_project_id"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "issue_participant_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les participants d'un ticket",
+        "en": "List all participants in an issue"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "allowed_types",
+                "options": {
+                  "allowed_types": [
+                    "int",
+                    "string"
+                  ]
+                }
+              }
+            ],
+            "required": true
+          },
+          "issue_iid": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "api",
+          "v4",
+          "projects",
+          "input.id",
+          "issues",
+          "input.issue_iid",
+          "participants"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "issue_related_merge_request_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les demandes de fusion liées à un ticket",
+        "en": "List all merge requests related to an issue"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "allowed_types",
+                "options": {
+                  "allowed_types": [
+                    "int",
+                    "string"
+                  ]
+                }
+              }
+            ],
+            "required": true
+          },
+          "issue_iid": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "api",
+          "v4",
+          "projects",
+          "input.id",
+          "issues",
+          "input.issue_iid",
+          "related_merge_requests"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "issue_reorder",
+      "effect": "write",
+      "labels": {
+        "fr": "Changer la position d'un ticket",
+        "en": "Update the order of an issue"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "allowed_types",
+                "options": {
+                  "allowed_types": [
+                    "int",
+                    "string"
+                  ]
+                }
+              }
+            ],
+            "required": true
+          },
+          "issue_iid": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "move_after_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "nullable": true
+          },
+          "move_before_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PUT",
+        "path": [
+          "api",
+          "v4",
+          "projects",
+          "input.id",
+          "issues",
+          "input.issue_iid",
+          "reorder"
+        ],
+        "body": {
+          "json": {
+            "move_after_id": "input.move_after_id",
+            "move_before_id": "input.move_before_id"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "issue_spent_time_reset",
+      "effect": "write",
+      "labels": {
+        "fr": "Remettre à zéro le temps passé d'un ticket",
+        "en": "Reset spent time for an issue"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "allowed_types",
+                "options": {
+                  "allowed_types": [
+                    "int",
+                    "string"
+                  ]
+                }
+              }
+            ],
+            "required": true
+          },
+          "issue_iid": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "api",
+          "v4",
+          "projects",
+          "input.id",
+          "issues",
+          "input.issue_iid",
+          "reset_spent_time"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "issue_time_estimate_reset",
+      "effect": "write",
+      "labels": {
+        "fr": "Remettre à zéro le temps estimé d'un ticket",
+        "en": "Reset the estimated time for an issue"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "allowed_types",
+                "options": {
+                  "allowed_types": [
+                    "int",
+                    "string"
+                  ]
+                }
+              }
+            ],
+            "required": true
+          },
+          "issue_iid": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "api",
+          "v4",
+          "projects",
+          "input.id",
+          "issues",
+          "input.issue_iid",
+          "reset_time_estimate"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "issue_time_estimate_set",
+      "effect": "write",
+      "labels": {
+        "fr": "Définir le temps estimé d'un ticket",
+        "en": "Set the estimated time for an issue"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "allowed_types",
+                "options": {
+                  "allowed_types": [
+                    "int",
+                    "string"
+                  ]
+                }
+              }
+            ],
+            "required": true
+          },
+          "issue_iid": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "duration": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true,
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "api",
+          "v4",
+          "projects",
+          "input.id",
+          "issues",
+          "input.issue_iid",
+          "time_estimate"
+        ],
+        "body": {
+          "json": {
+            "duration": "input.duration"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "issue_time_stats_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire le suivi du temps d'un ticket",
+        "en": "Retrieve time tracking stats for an issue"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "allowed_types",
+                "options": {
+                  "allowed_types": [
+                    "int",
+                    "string"
+                  ]
+                }
+              }
+            ],
+            "required": true
+          },
+          "issue_iid": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "api",
+          "v4",
+          "projects",
+          "input.id",
+          "issues",
+          "input.issue_iid",
+          "time_stats"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "issue_todo_add",
+      "effect": "write",
+      "labels": {
+        "fr": "Ajouter un ticket à ses tâches",
+        "en": "Create a to-do item for an issuable"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "issue_iid": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "api",
+          "v4",
+          "projects",
+          "input.id",
+          "issues",
+          "input.issue_iid",
+          "todo"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "issue_thread_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les discussions d'un ticket",
+        "en": "List all discussions for an issue"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "noteable_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "page": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "nullable": true
+          },
+          "per_page": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "max_value": 100
+                }
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "api",
+          "v4",
+          "projects",
+          "input.id",
+          "issues",
+          "input.noteable_id",
+          "discussions"
+        ],
+        "query": {
+          "page": "input.page",
+          "per_page": "input.per_page"
+        }
+      },
+      "pagination": {
+        "style": "page_number",
+        "param": "page",
+        "size": "input.per_page"
+      },
+      "max_pages": 50,
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "issue_thread_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Créer une discussion d'un ticket",
+        "en": "Create an issue discussion"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "noteable_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "body": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 1000000
+                }
+              }
+            ],
+            "required": true,
+            "nullable": true
+          },
+          "created_at": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "api",
+          "v4",
+          "projects",
+          "input.id",
+          "issues",
+          "input.noteable_id",
+          "discussions"
+        ],
+        "body": {
+          "json": {
+            "body": "input.body",
+            "created_at": "input.created_at"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "issue_thread_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire une discussion d'un ticket",
+        "en": "Retrieve a discussion for an issue"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "discussion_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "noteable_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "api",
+          "v4",
+          "projects",
+          "input.id",
+          "issues",
+          "input.noteable_id",
+          "discussions",
+          "input.discussion_id"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "issue_thread_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier une discussion d'un ticket",
+        "en": "Resolve or unresolve an issue discussion"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "noteable_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "discussion_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "resolved": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ],
+            "required": true,
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PUT",
+        "path": [
+          "api",
+          "v4",
+          "projects",
+          "input.id",
+          "issues",
+          "input.noteable_id",
+          "discussions",
+          "input.discussion_id"
+        ],
+        "body": {
+          "json": {
+            "resolved": "input.resolved"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "issue_thread_note_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les messages d'une discussion d'un ticket",
+        "en": "List comments in an issue discussion"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "discussion_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "noteable_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "api",
+          "v4",
+          "projects",
+          "input.id",
+          "issues",
+          "input.noteable_id",
+          "discussions",
+          "input.discussion_id",
+          "notes"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "issue_thread_note_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Créer un message d'une discussion d'un ticket",
+        "en": "Add a comment to an issue discussion"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "noteable_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "discussion_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "body": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 1000000
+                }
+              }
+            ],
+            "required": true,
+            "nullable": true
+          },
+          "created_at": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "api",
+          "v4",
+          "projects",
+          "input.id",
+          "issues",
+          "input.noteable_id",
+          "discussions",
+          "input.discussion_id",
+          "notes"
+        ],
+        "body": {
+          "json": {
+            "body": "input.body",
+            "created_at": "input.created_at"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "issue_thread_note_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire un message d'une discussion d'un ticket",
+        "en": "Retrieve a comment from an issue discussion"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "noteable_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "discussion_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "note_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "api",
+          "v4",
+          "projects",
+          "input.id",
+          "issues",
+          "input.noteable_id",
+          "discussions",
+          "input.discussion_id",
+          "notes",
+          "input.note_id"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "issue_thread_note_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier un message d'une discussion d'un ticket",
+        "en": "Update a comment in an issue discussion"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "noteable_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "discussion_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "note_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "body": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 1000000
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "resolved": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PUT",
+        "path": [
+          "api",
+          "v4",
+          "projects",
+          "input.id",
+          "issues",
+          "input.noteable_id",
+          "discussions",
+          "input.discussion_id",
+          "notes",
+          "input.note_id"
+        ],
+        "body": {
+          "json": {
+            "body": "input.body",
+            "resolved": "input.resolved"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "issue_thread_note_delete",
+      "effect": "write",
+      "labels": {
+        "fr": "Supprimer un message d'une discussion d'un ticket",
+        "en": "Delete a comment from an issue discussion"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "noteable_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "discussion_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "note_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "api",
+          "v4",
+          "projects",
+          "input.id",
+          "issues",
+          "input.noteable_id",
+          "discussions",
+          "input.discussion_id",
+          "notes",
+          "input.note_id"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "issue_note_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les commentaires d'un ticket",
+        "en": "List all issue notes"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "noteable_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "order_by": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "created_at",
+                    "updated_at"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "sort": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "asc",
+                    "desc"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "activity_filter": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "all_notes",
+                    "only_comments",
+                    "only_activity"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "page": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "nullable": true
+          },
+          "per_page": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "max_value": 100
+                }
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "api",
+          "v4",
+          "projects",
+          "input.id",
+          "issues",
+          "input.noteable_id",
+          "notes"
+        ],
+        "query": {
+          "order_by": "input.order_by",
+          "sort": "input.sort",
+          "activity_filter": "input.activity_filter",
+          "page": "input.page",
+          "per_page": "input.per_page"
+        }
+      },
+      "pagination": {
+        "style": "page_number",
+        "param": "page",
+        "size": "input.per_page"
+      },
+      "max_pages": 50,
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "issue_note_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Créer un commentaire d'un ticket",
+        "en": "Create an issue note"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "noteable_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "body": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 1000000
+                }
+              }
+            ],
+            "required": true,
+            "nullable": true
+          },
+          "confidential": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ],
+            "nullable": true
+          },
+          "internal": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ],
+            "nullable": true
+          },
+          "created_at": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "merge_request_diff_head_sha": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "api",
+          "v4",
+          "projects",
+          "input.id",
+          "issues",
+          "input.noteable_id",
+          "notes"
+        ],
+        "body": {
+          "json": {
+            "body": "input.body",
+            "confidential": "input.confidential",
+            "internal": "input.internal",
+            "created_at": "input.created_at",
+            "merge_request_diff_head_sha": "input.merge_request_diff_head_sha"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "issue_note_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire un commentaire d'un ticket",
+        "en": "Retrieve an issue note"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "note_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "noteable_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "api",
+          "v4",
+          "projects",
+          "input.id",
+          "issues",
+          "input.noteable_id",
+          "notes",
+          "input.note_id"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "issue_note_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier un commentaire d'un ticket",
+        "en": "Update an issue note"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "noteable_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "note_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "body": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 1000000
+                }
+              }
+            ]
+          },
+          "confidential": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PUT",
+        "path": [
+          "api",
+          "v4",
+          "projects",
+          "input.id",
+          "issues",
+          "input.noteable_id",
+          "notes",
+          "input.note_id"
+        ],
+        "body": {
+          "json": {
+            "body": "input.body",
+            "confidential": "input.confidential"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "issue_note_delete",
+      "effect": "write",
+      "labels": {
+        "fr": "Supprimer un commentaire d'un ticket",
+        "en": "Delete an issue note"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "noteable_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "note_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "api",
+          "v4",
+          "projects",
+          "input.id",
+          "issues",
+          "input.noteable_id",
+          "notes",
+          "input.note_id"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "issue_subscribe",
+      "effect": "write",
+      "labels": {
+        "fr": "S'abonner à un ticket",
+        "en": "Subscribe to an issue"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "subscribable_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "api",
+          "v4",
+          "projects",
+          "input.id",
+          "issues",
+          "input.subscribable_id",
+          "subscribe"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "issue_unsubscribe",
+      "effect": "write",
+      "labels": {
+        "fr": "Se désabonner d'un ticket",
+        "en": "Unsubscribe to an issue"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "subscribable_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "api",
+          "v4",
+          "projects",
+          "input.id",
+          "issues",
+          "input.subscribable_id",
+          "unsubscribe"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "issue_statistics_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Compter les tickets d'un projet",
+        "en": "Retrieve issues statistics for a project"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "allowed_types",
+                "options": {
+                  "allowed_types": [
+                    "int",
+                    "string"
+                  ]
+                }
+              }
+            ],
+            "required": true
+          },
+          "labels": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "milestone": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "milestone_id": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "Any",
+                    "None",
+                    "Upcoming",
+                    "Started"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "iids": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "search": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "in": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "author_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "nullable": true
+          },
+          "author_username": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "assignee_id": {
+            "pipeline": [
+              {
+                "rule": "allowed_types",
+                "options": {
+                  "allowed_types": [
+                    "int",
+                    "string"
+                  ]
+                }
+              }
+            ]
+          },
+          "assignee_username": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "created_after": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "created_before": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "updated_after": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "updated_before": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "not_labels": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "not_milestone": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "not_milestone_id": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "Any",
+                    "None",
+                    "Upcoming",
+                    "Started"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "not_iids": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "not_author_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "nullable": true
+          },
+          "not_author_username": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "not_assignee_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "nullable": true
+          },
+          "not_assignee_username": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "not_weight": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "nullable": true
+          },
+          "not_iteration_id": {
+            "pipeline": [
+              {
+                "rule": "allowed_types",
+                "options": {
+                  "allowed_types": [
+                    "int",
+                    "string"
+                  ]
+                }
+              }
+            ]
+          },
+          "not_iteration_title": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "scope": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "created-by-me",
+                    "assigned-to-me",
+                    "created_by_me",
+                    "assigned_to_me",
+                    "all"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "my_reaction_emoji": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "confidential": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ],
+            "nullable": true
+          },
+          "weight": {
+            "pipeline": [
+              {
+                "rule": "allowed_types",
+                "options": {
+                  "allowed_types": [
+                    "int",
+                    "string"
+                  ]
+                }
+              }
+            ]
+          },
+          "epic_id": {
+            "pipeline": [
+              {
+                "rule": "allowed_types",
+                "options": {
+                  "allowed_types": [
+                    "int",
+                    "string"
+                  ]
+                }
+              }
+            ]
+          },
+          "health_status": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "on_track",
+                    "needs_attention",
+                    "at_risk",
+                    "none",
+                    "any"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "iteration_id": {
+            "pipeline": [
+              {
+                "rule": "allowed_types",
+                "options": {
+                  "allowed_types": [
+                    "int",
+                    "string"
+                  ]
+                }
+              }
+            ]
+          },
+          "iteration_title": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "api",
+          "v4",
+          "projects",
+          "input.id",
+          "issues_statistics"
+        ],
+        "query": {
+          "labels": "input.labels",
+          "milestone": "input.milestone",
+          "milestone_id": "input.milestone_id",
+          "iids": "input.iids",
+          "search": "input.search",
+          "in": "input.in",
+          "author_id": "input.author_id",
+          "author_username": "input.author_username",
+          "assignee_id": "input.assignee_id",
+          "assignee_username": "input.assignee_username",
+          "created_after": "input.created_after",
+          "created_before": "input.created_before",
+          "updated_after": "input.updated_after",
+          "updated_before": "input.updated_before",
+          "not[labels]": "input.not_labels",
+          "not[milestone]": "input.not_milestone",
+          "not[milestone_id]": "input.not_milestone_id",
+          "not[iids]": "input.not_iids",
+          "not[author_id]": "input.not_author_id",
+          "not[author_username]": "input.not_author_username",
+          "not[assignee_id]": "input.not_assignee_id",
+          "not[assignee_username]": "input.not_assignee_username",
+          "not[weight]": "input.not_weight",
+          "not[iteration_id]": "input.not_iteration_id",
+          "not[iteration_title]": "input.not_iteration_title",
+          "scope": "input.scope",
+          "my_reaction_emoji": "input.my_reaction_emoji",
+          "confidential": "input.confidential",
+          "weight": "input.weight",
+          "epic_id": "input.epic_id",
+          "health_status": "input.health_status",
+          "iteration_id": "input.iteration_id",
+          "iteration_title": "input.iteration_title"
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "issue_changes",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les tickets d'un projet créés ou modifiés depuis une date",
+        "en": "List project issues created or updated since a date"
+      },
+      "input": {
+        "fields": {
+          "project_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 1024
+                }
+              }
+            ],
+            "required": true
+          },
+          "cursor": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "require_timezone": true
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "functions": {
+        "request": true,
+        "response": true
+      },
+      "max_pages": 10
+    }
+  ]
+}

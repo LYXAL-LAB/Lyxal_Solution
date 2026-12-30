@@ -1,0 +1,75 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "config": {
+    "base_url": "https://gitlab.example"
+  },
+  "input": {
+    "id": "exemple",
+    "content": "exemple"
+  },
+  "request": {
+    "method": "POST",
+    "path": "/api/v4/projects/exemple/ci/lint",
+    "query": {},
+    "body_json": {
+      "content": "exemple"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "valid": false,
+      "errors": [
+        "variables config should be a hash of key value pairs"
+      ],
+      "warnings": [
+        "jobs:job may allow multiple pipelines ..."
+      ],
+      "merged_yaml": "---\\n:another_test:\\n  :stage: test\\n\n          :script: echo 2\\n:test:\\n  :stage: test\\n  :script: echo 1\\n",
+      "includes": [
+        {
+          "blob": "https://gitlab.com/root/example-project/-/blob/..."
+        }
+      ],
+      "jobs": [
+        {
+          "name": "test",
+          "script": [
+            "ls"
+          ]
+        }
+      ]
+    }
+  },
+  "output": {
+    "valid": false,
+    "errors": [
+      "variables config should be a hash of key value pairs"
+    ],
+    "warnings": [
+      "jobs:job may allow multiple pipelines ..."
+    ],
+    "merged_yaml": "---\\n:another_test:\\n  :stage: test\\n\n          :script: echo 2\\n:test:\\n  :stage: test\\n  :script: echo 1\\n",
+    "includes": [
+      {
+        "blob": "https://gitlab.com/root/example-project/-/blob/..."
+      }
+    ],
+    "jobs": [
+      {
+        "name": "test",
+        "script": [
+          "ls"
+        ]
+      }
+    ]
+  }
+}

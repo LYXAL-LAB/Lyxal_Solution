@@ -1,0 +1,83 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "config": {
+    "base_url": "https://gitlab.example"
+  },
+  "input": {
+    "id": "11",
+    "pipeline_id": 18
+  },
+  "request": {
+    "method": "GET",
+    "path": "/api/v4/projects/11/pipelines/18/test_report_summary",
+    "query": {},
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "total": {
+        "time": 0.42,
+        "count": 2,
+        "success": 2,
+        "failed": 0,
+        "skipped": 0,
+        "error": 0,
+        "suite_error": null
+      },
+      "test_suites": [
+        {
+          "name": "test",
+          "total_time": 1904,
+          "total_count": 3363,
+          "success_count": 3351,
+          "failed_count": 0,
+          "skipped_count": 12,
+          "error_count": 0,
+          "suite_error": "JUnit XML parsing failed: 1:1: FATAL: Document is empty",
+          "test_cases": [
+            {}
+          ],
+          "build_ids": [
+            66004
+          ]
+        }
+      ]
+    }
+  },
+  "output": {
+    "total": {
+      "time": 0.42,
+      "count": 2,
+      "success": 2,
+      "failed": 0,
+      "skipped": 0,
+      "error": 0,
+      "suite_error": null
+    },
+    "test_suites": [
+      {
+        "name": "test",
+        "total_time": 1904,
+        "total_count": 3363,
+        "success_count": 3351,
+        "failed_count": 0,
+        "skipped_count": 12,
+        "error_count": 0,
+        "suite_error": "JUnit XML parsing failed: 1:1: FATAL: Document is empty",
+        "test_cases": [
+          {}
+        ],
+        "build_ids": [
+          66004
+        ]
+      }
+    ]
+  }
+}

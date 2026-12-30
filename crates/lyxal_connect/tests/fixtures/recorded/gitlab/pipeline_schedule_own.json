@@ -1,0 +1,143 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "config": {
+    "base_url": "https://gitlab.example"
+  },
+  "input": {
+    "id": 18,
+    "pipeline_schedule_id": 13
+  },
+  "request": {
+    "method": "POST",
+    "path": "/api/v4/projects/18/pipeline_schedules/13/take_ownership",
+    "query": {},
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 201,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "id": 13,
+      "description": "Test schedule pipeline",
+      "ref": "develop",
+      "cron": "* * * * *",
+      "cron_timezone": "Asia/Tokyo",
+      "next_run_at": "2017-05-19T13:41:00.000Z",
+      "active": true,
+      "created_at": "2017-05-19T13:31:08.849Z",
+      "updated_at": "2017-05-19T13:40:17.727Z",
+      "owner": {
+        "id": 1,
+        "username": "admin",
+        "public_email": "john@example.com",
+        "name": "Administrator",
+        "state": "active",
+        "locked": false,
+        "avatar_url": "https://gravatar.com/avatar/1",
+        "avatar_path": "/user/avatar/28/The-Big-Lebowski-400-400.png",
+        "custom_attributes": [
+          {
+            "key": "foo",
+            "value": "bar"
+          }
+        ],
+        "web_url": "https://gitlab.example.com/root"
+      },
+      "inputs": [
+        {
+          "name": "exemple",
+          "value": "exemple"
+        }
+      ],
+      "last_pipeline": {
+        "id": 1,
+        "iid": 2,
+        "project_id": 3,
+        "sha": "0ec9e58fdfca6cdd6652c083c9edb53abc0bad52",
+        "ref": "feature-branch",
+        "status": "success",
+        "source": "push",
+        "created_at": "2022-10-21T16:49:48.000+02:00",
+        "updated_at": "2022-10-21T16:49:48.000+02:00",
+        "web_url": "https://gitlab.example.com/gitlab-org/gitlab-foss/-/pipelines/61"
+      },
+      "variables": [
+        {
+          "variable_type": "env_var",
+          "key": "TEST_VARIABLE_1",
+          "value": "TEST_1",
+          "hidden": false,
+          "protected": false,
+          "masked": false,
+          "raw": false,
+          "environment_scope": "*",
+          "description": "This variable is being used for ..."
+        }
+      ]
+    }
+  },
+  "output": {
+    "id": 13,
+    "description": "Test schedule pipeline",
+    "ref": "develop",
+    "cron": "* * * * *",
+    "cron_timezone": "Asia/Tokyo",
+    "next_run_at": "2017-05-19T13:41:00.000Z",
+    "active": true,
+    "created_at": "2017-05-19T13:31:08.849Z",
+    "updated_at": "2017-05-19T13:40:17.727Z",
+    "owner": {
+      "id": 1,
+      "username": "admin",
+      "public_email": "john@example.com",
+      "name": "Administrator",
+      "state": "active",
+      "locked": false,
+      "avatar_url": "https://gravatar.com/avatar/1",
+      "avatar_path": "/user/avatar/28/The-Big-Lebowski-400-400.png",
+      "custom_attributes": [
+        {
+          "key": "foo",
+          "value": "bar"
+        }
+      ],
+      "web_url": "https://gitlab.example.com/root"
+    },
+    "inputs": [
+      {
+        "name": "exemple",
+        "value": "exemple"
+      }
+    ],
+    "last_pipeline": {
+      "id": 1,
+      "iid": 2,
+      "project_id": 3,
+      "sha": "0ec9e58fdfca6cdd6652c083c9edb53abc0bad52",
+      "ref": "feature-branch",
+      "status": "success",
+      "source": "push",
+      "created_at": "2022-10-21T16:49:48.000+02:00",
+      "updated_at": "2022-10-21T16:49:48.000+02:00",
+      "web_url": "https://gitlab.example.com/gitlab-org/gitlab-foss/-/pipelines/61"
+    },
+    "variables": [
+      {
+        "variable_type": "env_var",
+        "key": "TEST_VARIABLE_1",
+        "value": "TEST_1",
+        "hidden": false,
+        "protected": false,
+        "masked": false,
+        "raw": false,
+        "environment_scope": "*",
+        "description": "This variable is being used for ..."
+      }
+    ]
+  }
+}

@@ -1,0 +1,77 @@
+-- lyxal-test: assertions
+-- Connecteur gitlab (lot P5, travail d'équipe) : opérations déclarées sur une adresse saisie, « qui
+-- suis-je » et interrogation des tickets et des demandes de fusion en fonctions propres.
+-- connecteurs: gitlab
+--
+-- identité runner: { "id": "connect_runner:runner" }
+
+-- test: données : adresse saisie, moyens, deux webhooks (jeton de signature, jeton secret), corps exigés
+-- en tant que: runner
+{
+    LET $pkg = fn::test_connector_gitlab();
+    LET $op = |$id: string| array::find($pkg.operations, |$o| $o.id = $id);
+    LET $note = ($op("issue_note_create")).input;
+    LET $file = $op("file_get");
+    LET $request = fn::connect_declared_request($file, { input: { id: "atelier/site", file_path: "src/devis.py", ref: "main" }, config: {}, account: {}, language: "fr" });
+    RETURN $pkg.header.destination = "user_chosen" AND $pkg.header.base_url IS NONE
+        AND $pkg.header.auth.kind == ["bearer", "oauth2_code"]
+        AND $pkg.header.triggers.id == ["events", "events_token", "issues_polled", "merge_requests_polled"]
+        AND $pkg.header.triggers[0].signature.secret_prefix = "whsec_" AND $pkg.header.triggers[1].verification = "shared_token"
+        AND array::len($pkg.operations) = 373
+        AND array::last(($op("merge_request_merge")).http.path) = "merge"
+        AND (fn::connect_input_check({ id: 4, noteable_id: 3, body: "Vu" }, $note)).valid
+        AND !(fn::connect_input_check({ id: 4, noteable_id: 3 }, $note)).valid
+        AND $request.path == ["api", "v4", "projects", "atelier/site", "repository", "files", "src/devis.py"];
+};
+
+-- test: listes : page suivante tant que la page est pleine, une page courte ou vide finit
+-- en tant que: runner
+{
+    LET $ops = fn::test_connector_gitlab().operations;
+    LET $read = |$id: string, $body: any, $input: object| fn::connect_declared_response(array::find($ops, |$o| $o.id = $id), { response: { status: 200, headers: {}, body: $body }, input: $input, language: "fr" });
+    RETURN ($read("issue_list", [{ id: 1 }, { id: 2 }], { id: 4, per_page: 2 })).data.next == { page: 2 }
+        AND ($read("issue_list", [], { id: 4, per_page: 2 })).data.next IS NONE
+        AND ($read("project_search", [{ id: 1 }], { id: "4", search: "a", scope: "issues", per_page: 1 })).data.next == { page: 2 };
+};
+
+-- test: user_whoami : numéro et nom d'utilisateur ; erreurs classées, texte de GitLab jamais recopié
+-- en tant que: runner
+{
+    LET $call = |$status: int, $headers: object, $body: any| fn::connect_op_gitlab_v0_user_whoami_response({ response: { status: $status, headers: $headers, body: $body }, input: {}, language: "fr" });
+    RETURN ($call(200, {}, { id: 12, username: "camille.exemple" })).data.output == { account_id: "12", account_label: "camille.exemple" }
+        AND ($call(200, {}, { id: 12 })).error.code = "CONNECT_RESPONSE_INVALID"
+        AND ($call(401, {}, { message: "401 Unauthorized" })).error.code = "CONNECT_REMOTE_AUTH_FAILED"
+        AND ($call(403, {}, { error: "insufficient_scope" })).error.details == { status: 403 }
+        AND ($call(429, { "retry-after": "10" }, {})).error.details == { status: 429, retry_after: "10" }
+        AND ($call(502, {}, NONE)).error.code = "CONNECT_REMOTE_UNAVAILABLE";
+};
+
+-- test: issue_changes, premier passage : l'élément modifié en dernier donne le curseur, rien de signalé
+-- en tant que: runner
+{
+    LET $request = fn::connect_op_gitlab_v0_issue_changes_request({ input: { project_id: "atelier/site" }, config: {}, account: {}, language: "fr" });
+    LET $read = |$list: array| fn::connect_op_gitlab_v0_issue_changes_response({ response: { status: 200, headers: {}, body: $list }, input: { project_id: "4" }, language: "fr" });
+    RETURN $request.path == ["api", "v4", "projects", "atelier/site", "issues"]
+        AND $request.query == { scope: "all", order_by: "updated_at", sort: "desc", per_page: 1 }
+        AND ($read([{ id: 1, updated_at: "2026-01-15T11:00:00.250+01:00" }])).data == { output: { items: [], cursor: "2026-01-15T10:00:00.250Z" } }
+        AND ($read([])).data.output.cursor = "2000-01-01T00:00:00.000Z"
+        AND ($read([{ id: 1, updated_at: "hier" }])).error.code = "CONNECT_RESPONSE_INVALID";
+};
+
+-- test: merge_request_changes : borne au curseur, type selon la création, page pleine suivie, dix au plus
+-- en tant que: runner
+{
+    LET $given = { project_id: "4", cursor: "2026-01-15T10:00:00.000Z" };
+    LET $request = fn::connect_op_gitlab_v0_merge_request_changes_request({ input: $given, page: { top: $given.cursor, count: 1 }, config: {}, account: {}, language: "fr" });
+    LET $old = { id: 1, iid: 1, title: "Toiture", state: "opened", created_at: "2026-01-10T09:00:00.000Z", updated_at: "2026-01-15T10:00:00.250Z" };
+    LET $new = { id: 2, iid: 2, title: "Isolation", state: "opened", created_at: "2026-01-15T11:00:00.000Z", updated_at: "2026-01-15T11:00:00.000Z" };
+    LET $read = |$list: array, $count: int| (fn::connect_op_gitlab_v0_merge_request_changes_response({ response: { status: 200, headers: {}, body: $list }, input: $given, page: { top: $given.cursor, count: $count }, language: "fr" })).data;
+    LET $short = $read([$old, $new], 1);
+    LET $full = array::repeat($new, 100);
+    RETURN $request.path[4] = "merge_requests" AND $request.query.page = 2 AND $request.query.sort = "asc" AND $request.query.updated_after = $given.cursor
+        AND $short.output.items.key == ["1|2026-01-15T10:00:00.250Z", "2|2026-01-15T11:00:00.000Z"]
+        AND $short.output.items.type == ["merge_request.updated", "merge_request.created"]
+        AND $short.output.cursor = "2026-01-15T11:00:00.000Z" AND $short.next IS NONE
+        AND ($read($full, 1)).next == { top: "2026-01-15T11:00:00.000Z", count: 2 } AND ($read($full, 1)).output.cursor IS NONE
+        AND ($read($full, 9)).next IS NONE AND ($read($full, 9)).output.cursor = "2026-01-15T11:00:00.000Z";
+};

@@ -1,0 +1,53 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "config": {
+    "base_url": "https://gitlab.example"
+  },
+  "input": {
+    "id": "exemple",
+    "page": 1,
+    "per_page": 1
+  },
+  "request": {
+    "method": "GET",
+    "path": "/api/v4/groups/exemple/invitations",
+    "query": {
+      "page": "1",
+      "per_page": "1"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": [
+      {
+        "access_level": "exemple",
+        "created_at": "2026-01-15T10:00:00Z",
+        "expires_at": "2026-01-15",
+        "invite_email": "exemple",
+        "invite_token": "exemple",
+        "user_name": "exemple",
+        "created_by_name": "exemple"
+      }
+    ]
+  },
+  "output": [
+    {
+      "access_level": "exemple",
+      "created_at": "2026-01-15T10:00:00Z",
+      "expires_at": "2026-01-15",
+      "invite_email": "exemple",
+      "user_name": "exemple",
+      "created_by_name": "exemple"
+    }
+  ],
+  "next": {
+    "page": 2
+  }
+}

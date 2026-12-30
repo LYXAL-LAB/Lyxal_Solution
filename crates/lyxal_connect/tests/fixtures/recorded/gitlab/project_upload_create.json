@@ -1,0 +1,44 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "config": {
+    "base_url": "https://gitlab.example"
+  },
+  "input": {
+    "id": "4",
+    "filename": "notes.txt",
+    "content_type": "text/plain",
+    "content_base64": "Qm9uam91ciAhCg=="
+  },
+  "request": {
+    "method": "POST",
+    "path": "/api/v4/projects/4/uploads",
+    "query": {},
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    },
+    "body_contains": [
+      "Content-Disposition: form-data; name=\"file\"; filename=\"notes.txt\""
+    ]
+  },
+  "response": {
+    "status": 201,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "id": 5,
+      "alt": "notes",
+      "url": "/uploads/exemple/notes.txt",
+      "full_path": "/-/project/4/uploads/exemple/notes.txt",
+      "markdown": "[notes.txt](/uploads/exemple/notes.txt)"
+    }
+  },
+  "output": {
+    "id": 5,
+    "alt": "notes",
+    "url": "/uploads/exemple/notes.txt",
+    "full_path": "/-/project/4/uploads/exemple/notes.txt",
+    "markdown": "[notes.txt](/uploads/exemple/notes.txt)"
+  }
+}
