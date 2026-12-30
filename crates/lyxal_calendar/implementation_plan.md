@@ -586,3 +586,113 @@ primitive nouvelle.
 `tests/recus.test.surql`, essais de `src/schedule/incoming.rs` (courriers hostiles) ; `lyxal_contacts` : `tests/completion.test.surql` ;
 `lyxal-groupware`, du message reçu en SMTP jusqu'à l'agenda lu en CalDAV, avec un DNS d'essai qui publie SPF et DMARC (`tests/it/imip_received.rs`) : invitation, mise à jour, annulation,
 réponse, rejeu, chaque refus, et deux organisations de l'installation.
+
+## 18e — Conformité, contre-propositions, logiciels simulés
+
+**À valider par le CTO.**
+
+### Ce que font les logiciels (sources publiques)
+
+| Logiciel | Contre-proposition | Source |
+| :--- | :--- | :--- |
+| Outlook, Exchange | propose un début et une fin, rien d'autre ; `COUNTER` d'un seul événement et d'un seul `ATTENDEE`, **sans `ORGANIZER`**, avec `X-MS-OLK-ORIGINALSTART` et `X-MS-OLK-ORIGINALEND` ; acceptée, l'organisateur déplace la réunion ; ne sait pas envoyer `DECLINECOUNTER` | [MS-STANOICAL] §2.2.118, 2.2.122, 2.2.123 ; [MS-OXCICAL] |
+| Thunderbird | affiche le `COUNTER` reçu par courrier, compare `SEQUENCE`, respecte `X-MICROSOFT-DISALLOW-COUNTER` ; refuser envoie `DECLINECOUNTER`, accepter modifie l'événement | `calendar/base/modules/utils/calItipUtils.sys.mjs` |
+| Google Agenda | « Proposer une autre heure », avec Exchange aussi ; forme du message **non établie** (aucun exemple brut public trouvé) | annonce Google Workspace, juillet 2018 |
+| Apple Calendrier | **non établi** : aucune documentation ni source trouvée | — |
+
+Stalwart, sabre et CalDAVTester ne traitent pas `COUNTER`.
+
+### Contre-propositions
+
+1. **Reçue**, par courrier (mêmes contrôles qu'au 18d) ou d'un collègue : `Scheduling::receive` vérifie que le
+   titulaire organise la réunion, que l'expéditeur y est invité, qu'il n'y a qu'un événement, daté, et que
+   `SEQUENCE` n'est pas dépassée. Rend `Applied::Proposed { instance }`. **Rien n'est écrit dans la réunion**, ni
+   la date ni la réponse de l'invité.
+2. **Montrée** : le message `COUNTER` appliqué est dans la boîte d'arrivée CalDAV de l'organisateur, et
+   `calendar.schedule.received` le signale avec sa méthode (sans donnée personnelle). Une nouvelle proposition du même invité pour la
+   même occurrence remplace la précédente.
+3. **Acceptée** : l'organisateur modifie sa réunion ; la mise à jour part à tous (18a). Nouvelle date,
+   annulation ou suppression : les propositions de la réunion sont retirées de sa boîte.
+4. **Refusée** : `POST` d'un iCalendar `METHOD:DECLINECOUNTER` sur la boîte de départ ; le refus part à l'invité,
+   collègue ou par courrier, et la proposition est retirée. L'effacer de la boîte d'arrivée la retire sans
+   prévenir.
+5. **Envoyée** : `POST` d'un `METHOD:COUNTER` sur la boîte de départ d'un invité. Refusée si l'organisateur
+   l'interdit (`X-MICROSOFT-DISALLOW-COUNTER:TRUE`).
+
+Le texte envoyé est toujours recomposé depuis la copie rangée : d'une demande, on ne prend que `UID`,
+`RECURRENCE-ID`, les dates, `LOCATION`, `COMMENT`, le `PARTSTAT` de l'auteur ou, pour un refus, l'invité visé. `DECLINECOUNTER` reçu : visible
+dans la boîte d'arrivée, sans autre effet.
+
+### Moteur (`lyxal_dav::itip`)
+
+* `Method::Counter`, `Method::DeclineCounter` ; `Applied::Proposed` ; `Scheduling::propose(stored, asked)` et
+  `Scheduling::decline(stored, asked)` rendent `Proposal { message, instance }` ; `ItipError::Forbidden`.
+* Corrigé par la revue : `REPLY` sans `ORGANIZER` accepté (**toutes les réponses d'Outlook étaient refusées**) ;
+  `SCHEDULE-STATUS` écrit à la réponse (`REQUEST-STATUS`, sinon `2.0` ; RFC 6638 §4.2) ; `COMMENT` de l'invité
+  transmis dans sa réponse ; `SCHEDULE-FORCE-SEND` inconnu ignoré et noté `2.3` (§7.2).
+
+### Protocole
+
+`POST` sur la boîte de départ : la RFC 6638 n'y prévoit que les disponibilités. Un `METHOD` `COUNTER` ou
+`DECLINECOUNTER` y est une **extension Lyxal**, pour son interface ; réponse `schedule-response`, un
+destinataire, `1.2` ou `1.1`. Refus : `valid-scheduling-message` (400), `valid-organizer` (403, au nom d'un
+autre), 404 (réunion inconnue). Aucun logiciel du commerce ne s'en sert : Thunderbird et Outlook écrivent par
+courrier, chemin 1.
+
+### Fonctions SurrealQL (`functions/calendar_proposal.surql`)
+
+| Fonction | Rôle |
+| :--- | :--- |
+| `fn::calendar_proposal_open` | Réunion d'un `UID` dans les agendas de la personne, avec son texte chiffré, ses adresses et le fuseau |
+| `fn::calendar_proposal_send` | Met en file une contre-proposition ou un refus, sans écrire la réunion ; un refus retire la proposition |
+| `fn::calendar_proposals_close` (interne) | Retire de la boîte d'arrivée les propositions d'une réunion, toutes ou celles d'un auteur pour une occurrence |
+
+Étendues : `fn::calendar_message_check`, `fn::calendar_schedule_apply` (`proposal`), `fn::calendar_object_put`
+(`reschedules`), `fn::calendar_object_delete`, `fn::calendar_mail_receive`. `calendar_message` : méthodes
+`COUNTER` et `DECLINECOUNTER`, `object` posé aussi pour une proposition reçue, champ nouveau `instance` (date
+d'origine de l'occurrence).
+
+Codes d'erreur : aucun nouveau (`CALENDAR_OBJECT_NOT_FOUND`, `CALENDAR_CHANGED`, `CALENDAR_MESSAGE_LIMIT`,
+`CALENDAR_PERMISSION_DENIED`, `CALENDAR_INVALID_PARAMETERS`). Événement : aucun nouveau. Bornes : une proposition compte dans les 1 000 messages par personne et par
+jour, envoyés comme reçus ; 1 Mio par demande ; une proposition ouverte par invité et par occurrence.
+
+### Nos courriers jugés indésirables
+
+Mesuré avec les règles embarquées, invitation signée : 4,5 = `FROM_INVALID` 2 + `ENV_FROM_INVALID` 2 +
+`MIME_MA_MISSING_HTML` 1 + deux fois 0,1 − 0,7 (DKIM et DMARC). Les deux premières viennent des domaines
+`.test` de l'essai, absents de la liste des suffixes publics : à prouver avec un domaine réel. Le reste vient
+de notre forme, corrigée :
+
+* partie `text/html` de même contenu que le texte ;
+* réponse, contre-proposition et refus : `multipart/alternative` seul, sans `multipart/mixed` d'une seule partie ;
+* textes en `quoted-printable` au lieu de Base64 ; objet et nom écrits en clair quand ils sont en ASCII.
+
+Ni règle, ni poids, ni seuil changés ; aucune exception.
+
+### Fonctions Core et cryptographie
+
+Core : `fn::validation_*`, rien à ajouter. Cryptographie : aucune primitive nouvelle.
+
+### Possibilités SurrealDB évaluées
+
+| Possibilité | Décision |
+| :--- | :--- |
+| Table à part pour les propositions | non : le message appliqué est la proposition, déjà chiffré, purgé, rescellé et montré par la boîte d'arrivée |
+| Transactions | proposition rangée et précédente retirée ensemble ; refus mis en file et proposition retirée ensemble |
+| Index | (`object`, `guest`) sert aussi à retrouver les propositions d'une réunion |
+| Références (`REFERENCE ON DELETE`) | non sur `object` : un courrier d'annulation survit à la réunion ; retrait explicite |
+| Événements (`DEFINE EVENT`) | `calendar.schedule.received` porte déjà la méthode |
+| `LIVE`, `CHANGEFEED`, relations, séquences, vues, champs calculés, plein texte, vecteurs, champs souples | sans objet |
+
+### Décisions hors plan
+
+* Le `PARTSTAT` d'un `COUNTER` n'est pas appliqué : une contre-proposition ne change rien seule. Un invité qui
+  « refuse et propose » dans Outlook reste donc « sans réponse » jusqu'à la décision.
+* `POST` d'une contre-proposition : extension Lyxal (ci-dessus).
+* Exigences de la RFC 6638 non prises : voir la revue du `README.md`.
+
+### Preuves
+
+`crates/lyxal_dav/tests/itip.rs` ; `tests/propositions.test.surql` ; à travers l'hôte, `tests/it/imip_software.rs`
+(formes d'Outlook, Gmail, Apple et Thunderbird, dans les deux sens), `tests/it/proposals.rs` ; score anti-spam de nos
+courriers, essai permanent ; fuzzing de `itip`.
