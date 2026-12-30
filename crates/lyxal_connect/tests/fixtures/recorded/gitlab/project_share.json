@@ -1,0 +1,47 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "config": {
+    "base_url": "https://gitlab.example"
+  },
+  "input": {
+    "id": "exemple",
+    "group_id": 1,
+    "group_access": 10
+  },
+  "request": {
+    "method": "POST",
+    "path": "/api/v4/projects/exemple/share",
+    "query": {},
+    "body_json": {
+      "group_id": 1,
+      "group_access": 10
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 201,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "id": 1,
+      "project_id": 1,
+      "group_id": 1,
+      "group_access": 10,
+      "expires_at": "2016-09-26",
+      "member_role_id": 12
+    }
+  },
+  "output": {
+    "id": 1,
+    "project_id": 1,
+    "group_id": 1,
+    "group_access": 10,
+    "expires_at": "2016-09-26",
+    "member_role_id": 12
+  }
+}

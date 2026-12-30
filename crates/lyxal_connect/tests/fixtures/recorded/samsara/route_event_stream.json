@@ -1,0 +1,93 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "config": {
+    "region": "eu"
+  },
+  "input": {},
+  "request": {
+    "method": "GET",
+    "path": "/route-events/stream",
+    "query": {},
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": [
+        {
+          "eventDetails": {
+            "stopEtaUpdated": {
+              "etaMs": "1640995200000",
+              "etaUpdatedAtMs": "1640995100000"
+            },
+            "stopTaskCompleted": {
+              "taskId": "789",
+              "taskType": "form"
+            },
+            "stopTaskSkipped": {
+              "taskId": "789",
+              "taskType": "form"
+            }
+          },
+          "eventTime": "2019-06-13T19:08:25Z",
+          "eventType": "stopArrived",
+          "happenedAtTime": "2019-06-13T19:08:25Z",
+          "id": "550e8400-e29b-41d4-a716-446655440000",
+          "route": {
+            "externalIds": {},
+            "id": "494123"
+          },
+          "stop": {
+            "externalIds": {},
+            "id": "141414"
+          }
+        }
+      ],
+      "pagination": {
+        "endCursor": "MjkY",
+        "hasNextPage": true
+      }
+    }
+  },
+  "output": {
+    "stream": [
+      {
+        "eventDetails": {
+          "stopEtaUpdated": {
+            "etaMs": "1640995200000",
+            "etaUpdatedAtMs": "1640995100000"
+          },
+          "stopTaskCompleted": {
+            "taskId": "789",
+            "taskType": "form"
+          },
+          "stopTaskSkipped": {
+            "taskId": "789",
+            "taskType": "form"
+          }
+        },
+        "eventTime": "2019-06-13T19:08:25Z",
+        "eventType": "stopArrived",
+        "happenedAtTime": "2019-06-13T19:08:25Z",
+        "id": "550e8400-e29b-41d4-a716-446655440000",
+        "route": {
+          "externalIds": {},
+          "id": "494123"
+        },
+        "stop": {
+          "externalIds": {},
+          "id": "141414"
+        }
+      }
+    ]
+  },
+  "next": {
+    "after": "MjkY"
+  }
+}

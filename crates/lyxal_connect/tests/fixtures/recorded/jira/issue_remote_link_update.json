@@ -1,0 +1,78 @@
+{
+  "connection": "oauth",
+  "scopes": [
+    "write:jira-work"
+  ],
+  "config": {
+    "cloud_id": "0b2a4c1e-0000-4000-8000-000000000001"
+  },
+  "input": {
+    "issue_id_or_key": "10000",
+    "link_id": "10000",
+    "application": {
+      "name": "My Acme Tracker",
+      "type": "com.acme.tracker"
+    },
+    "global_id": "system=http://www.mycompany.com/support&id=1",
+    "object": {
+      "icon": {
+        "title": "Support Ticket",
+        "url16x16": "http://www.mycompany.com/support/ticket.png"
+      },
+      "status": {
+        "icon": {
+          "link": "http://www.mycompany.com/support?id=1&details=closed",
+          "title": "Case Closed",
+          "url16x16": "http://www.mycompany.com/support/resolved.png"
+        },
+        "resolved": true
+      },
+      "summary": "Customer support issue",
+      "title": "TSTSUP-111",
+      "url": "http://www.mycompany.com/support?id=1"
+    },
+    "relationship": "causes"
+  },
+  "request": {
+    "method": "PUT",
+    "path": "/ex/jira/0b2a4c1e-0000-4000-8000-000000000001/rest/api/3/issue/10000/remotelink/10000",
+    "query": {},
+    "body_json": {
+      "application": {
+        "name": "My Acme Tracker",
+        "type": "com.acme.tracker"
+      },
+      "globalId": "system=http://www.mycompany.com/support&id=1",
+      "object": {
+        "icon": {
+          "title": "Support Ticket",
+          "url16x16": "http://www.mycompany.com/support/ticket.png"
+        },
+        "status": {
+          "icon": {
+            "link": "http://www.mycompany.com/support?id=1&details=closed",
+            "title": "Case Closed",
+            "url16x16": "http://www.mycompany.com/support/resolved.png"
+          },
+          "resolved": true
+        },
+        "summary": "Customer support issue",
+        "title": "TSTSUP-111",
+        "url": "http://www.mycompany.com/support?id=1"
+      },
+      "relationship": "causes"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {}
+  },
+  "output": {}
+}

@@ -23,22 +23,24 @@ use lyxal_connect::{
     DefinitionInstaller, EmbeddedPackage, Endpoints, ExecuteRequest, OAuthFlow, RunnerKey,
     StartRequest, StaticCredentials, TokenSettings, TokenSource, ABBY, ACTIVECAMPAIGN, ACUITY,
     AGORAPULSE, AIRCALL, AIRTABLE, ALGOLIA, ALMA, ANKORSTORE, ANNUAIRE_ADMINISTRATION, API_CARTO,
-    API_GEO, ASANA, ATTIO, AXONAUT, BAMBOOHR, BASEROW, BDNB, BITLY, BOAMP, BODACC, BOX, BOXTAL,
-    BREVO, BRIDGE, CALENDLY, CAL_COM, CHARGEBEE, CHIFT, CHORUS_PRO, CLICKUP, CLOSE, CRISP,
-    DATA_ADEME, DATA_ECONOMIE, DATA_FAIR, DATA_LAPOSTE, DISCORD, DOLIBARR, DROPBOX, DROPCONTACT,
-    EVOLIZ, FACTORIAL, FATHOM, FIGMA, FINTECTURE, FOLK, FRESHDESK, FRESHSERVICE, FRONT,
-    GEOPLATEFORME, GITHUB, GOCARDLESS, GOOGLE, GRIST, HELLOASSO, HTTP, HUBSPOT, HUNTER, IADVIZE,
-    INFOMANIAK, INFO_FINANCIERE, INPI_RNE, INQOM, INSEE_MELODI, INSEE_METADONNEES, INSEE_SERIES,
-    INSEE_SIRENE, INTERCOM, JOTFORM, JOURNAL_OFFICIEL, JOURS_FERIES, JUDILIBRE, KLAVIYO,
-    LA_BONNE_ALTERNANCE, LEGIFRANCE, LEMLIST, LINEAR, LIVESTORM, LUCCA, MAGENTO, MAILCHIMP,
-    MAILERLITE, MAILGUN, MAILJET, MICROSOFT, MOLLIE, MONDAY, MON_ENTREPRISE, MYUNISOFT, NOCRM,
-    NOTION, ODOO, OPENDATASOFT, OPEN_URSSAF, OVHCLOUD, PANDADOC, PAYFIT, PAYPAL, PAYPLUG,
-    PENNYLANE, PIPEDRIVE, POSTHOG, PRESTASHOP, PROCORE, QONTO, QUICKBOOKS, RECHERCHE_ENTREPRISES,
-    RINGOVER, RNB, SAGE_ACCOUNTING, SAGE_ACTIVE, SALESFORCE, SCALEWAY, SELLSY, SENDCLOUD, SENDGRID,
-    SHOPIFY, SLACK, SPENDESK, SQUARE, STANCER, STRIPE, SUMUP, SURVEYMONKEY, SWAN, TALEEZ, TALLY,
-    TEST_AUTH, TEST_DISCOVERY, TEST_ECHO, TEST_GRAPHQL, TEST_OPENAPI, TEST_REGION, TEST_SHOP,
-    TEST_STONE, TODOIST, TRELLO, TWILIO, TYPEFORM, URSSAF_TIERS_PRESTATION, VOSFACTURES, WEBFLOW,
-    WEBSTAT, WEEZEVENT, WHATSAPP, WOOCOMMERCE, WORDPRESS, XERO, YOUSIGN, ZENDESK, ZOHO_CRM, ZOOM,
+    API_GEO, ASANA, ATTIO, AXONAUT, BAMBOOHR, BASEROW, BDNB, BITBUCKET, BITLY, BOAMP, BODACC, BOX,
+    BOXTAL, BREVO, BRIDGE, CALENDLY, CAL_COM, CHARGEBEE, CHIFT, CHORUS_PRO, CLICKUP, CLOSE,
+    CONFLUENCE, CRISP, DASHDOC, DATA_ADEME, DATA_ECONOMIE, DATA_FAIR, DATA_LAPOSTE, DISCORD,
+    DOLIBARR, DROPBOX, DROPCONTACT, EVOLIZ, FACTORIAL, FATHOM, FIGMA, FINTECTURE, FOLK, FRESHDESK,
+    FRESHSERVICE, FRONT, GEOPLATEFORME, GITHUB, GITLAB, GOCARDLESS, GOOGLE, GRIST, HELLOASSO, HTTP,
+    HUBSPOT, HUNTER, IADVIZE, INFOMANIAK, INFO_FINANCIERE, INPI_RNE, INQOM, INSEE_MELODI,
+    INSEE_METADONNEES, INSEE_SERIES, INSEE_SIRENE, INTERCOM, JIRA, JOTFORM, JOURNAL_OFFICIEL,
+    JOURS_FERIES, JUDILIBRE, KIZEO_FORMS, KLAVIYO, LA_BONNE_ALTERNANCE, LEGIFRANCE, LEMLIST,
+    LINEAR, LIVESTORM, LUCCA, MAGENTO, MAILCHIMP, MAILERLITE, MAILGUN, MAILJET, MAPOTEMPO,
+    MICROSOFT, MIRO, MOLLIE, MONDAY, MON_ENTREPRISE, MYUNISOFT, NOCRM, NOTION, ODOO, OPENDATASOFT,
+    OPEN_URSSAF, OVHCLOUD, PANDADOC, PAYFIT, PAYPAL, PAYPLUG, PENNYLANE, PIPEDRIVE, POSTHOG,
+    PRESTASHOP, PROCORE, QONTO, QUICKBOOKS, RECHERCHE_ENTREPRISES, RINGOVER, RNB, SAGE_ACCOUNTING,
+    SAGE_ACTIVE, SALESFORCE, SAMSARA, SCALEWAY, SELLSY, SENDCLOUD, SENDGRID, SHOPIFY, SLACK,
+    SMARTSHEET, SPENDESK, SQUARE, STANCER, STRIPE, SUMUP, SURVEYMONKEY, SWAN, SYNCHROTEAM, TALEEZ,
+    TALLY, TEST_AUTH, TEST_DISCOVERY, TEST_ECHO, TEST_GRAPHQL, TEST_OPENAPI, TEST_REGION,
+    TEST_SHOP, TEST_STONE, TODOIST, TRELLO, TWILIO, TYPEFORM, URSSAF_TIERS_PRESTATION, VOSFACTURES,
+    WEBFLOW, WEBSTAT, WEEZEVENT, WHATSAPP, WOOCOMMERCE, WORDPRESS, XERO, YOUSIGN, YUMAN, ZENDESK,
+    ZOHO_CRM, ZOOM,
 };
 use lyxal_crypto::{EncryptionKey, KeyId, ResolvedKey, SecretBytes, SecretString};
 use lyxal_outbound::{HttpSettings, OutboundClient, RetryPolicy, StaticResolver};
@@ -291,6 +293,21 @@ const HOSTS: &[&str] = &[
     "api.fr.active.sage.com",
     "api.es.active.sage.com",
     "sbcauth.sage.fr",
+    "api.atlassian.com",
+    "api.bitbucket.org",
+    "api.miro.com",
+    "forms.kizeo.com",
+    "api.yuman.io",
+    "ws.synchroteam.com",
+    "api.dashdoc.eu",
+    "app.mapotempo.com",
+    "api.eu.samsara.com",
+    "api.smartsheet.com",
+    "api.smartsheet.eu",
+    "api.smartsheet.au",
+    "gitlab.example",
+    "essai.api.media.atlassian.com",
+    "essai.bbuseruploads.s3.amazonaws.com",
 ];
 
 /// Banc d'exécution : base, connecteurs installés (release), coffre-fort, faux fournisseur,
@@ -1885,6 +1902,18 @@ const REPLAY_GROUPS: &[&[&str]] = &[
         "myunisoft",
         "sage_active",
     ],
+    // Lot P5 : travail d'équipe
+    &["jira", "confluence"],
+    &["gitlab", "bitbucket", "miro", "smartsheet"],
+    // Lot P6 : terrain, transport et flotte
+    &[
+        "kizeo_forms",
+        "yuman",
+        "synchroteam",
+        "dashdoc",
+        "mapotempo",
+        "samsara",
+    ],
     &[
         "http",
         "test_shop",
@@ -2031,6 +2060,18 @@ pub fn package(id: &str) -> EmbeddedPackage {
         "vosfactures" => VOSFACTURES,
         "myunisoft" => MYUNISOFT,
         "sage_active" => SAGE_ACTIVE,
+        "jira" => JIRA,
+        "confluence" => CONFLUENCE,
+        "gitlab" => GITLAB,
+        "bitbucket" => BITBUCKET,
+        "miro" => MIRO,
+        "kizeo_forms" => KIZEO_FORMS,
+        "yuman" => YUMAN,
+        "synchroteam" => SYNCHROTEAM,
+        "dashdoc" => DASHDOC,
+        "mapotempo" => MAPOTEMPO,
+        "samsara" => SAMSARA,
+        "smartsheet" => SMARTSHEET,
         "payplug" => PAYPLUG,
         "paypal" => PAYPAL,
         "square" => SQUARE,
@@ -2273,8 +2314,23 @@ async fn recorded_cases_lot_p4() {
 }
 
 #[tokio::test]
-async fn recorded_cases_v1_and_test_connectors() {
+async fn recorded_cases_lot_p5_atlassian() {
     replay_group(40).await;
+}
+
+#[tokio::test]
+async fn recorded_cases_lot_p5() {
+    replay_group(41).await;
+}
+
+#[tokio::test]
+async fn recorded_cases_lot_p6() {
+    replay_group(42).await;
+}
+
+#[tokio::test]
+async fn recorded_cases_v1_and_test_connectors() {
+    replay_group(43).await;
 }
 
 /// Rejoue les cas enregistrés des connecteurs du groupe `index` de `REPLAY_GROUPS`.
@@ -2285,7 +2341,7 @@ async fn replay_group(index: usize) {
     let user = marie(&world).await;
     run(
         &world.bench.client,
-        "UPSERT connect_settings:installation MERGE { http_allowed_hosts: { exact: ['api.crm.exemple.test', 'boutique.example', 'erp.example', 'portail.example', 'site.example'], suffixes: [] } };",
+        "UPSERT connect_settings:installation MERGE { http_allowed_hosts: { exact: ['api.crm.exemple.test', 'boutique.example', 'erp.example', 'gitlab.example', 'portail.example', 'site.example'], suffixes: [] } };",
     )
     .await;
     let root = std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures/recorded");

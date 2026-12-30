@@ -1,0 +1,2297 @@
+{
+  "operations": [
+    {
+      "id": "workorder_demand_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les demandes d'intervention",
+        "en": "List work order requests"
+      },
+      "input": {
+        "fields": {
+          "page": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "per_page": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 100
+                }
+              }
+            ]
+          },
+          "direction": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "asc",
+                    "desc"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "embed": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "workorder_demands"
+        ],
+        "query": {
+          "page": "input.page",
+          "per_page": "input.per_page",
+          "direction": "input.direction",
+          "embed": "input.embed"
+        }
+      },
+      "pagination": {
+        "style": "page_number",
+        "param": "page",
+        "size": "input.per_page"
+      },
+      "max_pages": 100,
+      "output": {
+        "pointer": "/items",
+        "key": "workorder_demands"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "workorder_demand_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Créer une demande d'intervention",
+        "en": "Create a work order request"
+      },
+      "input": {
+        "fields": {
+          "title": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "description": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "client_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "site_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "user_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "contact_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "material_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "demander": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "reject_comment": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "external_reference": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "external_reference_vendor": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "category_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "fields": {
+            "pipeline": [
+              {
+                "rule": "array_objects",
+                "options": {
+                  "allow_empty_objects": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "is_object"
+                    },
+                    {
+                      "rule": "object",
+                      "options": {
+                        "schema": {
+                          "fields": {
+                            "blueprint_id": {
+                              "pipeline": [
+                                {
+                                  "rule": "integer"
+                                }
+                              ]
+                            },
+                            "name": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ]
+                            },
+                            "value": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ]
+                            }
+                          },
+                          "unknown_keys": "reject"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "workorder_demands"
+        ],
+        "body": {
+          "json": {
+            "title": "input.title",
+            "description": "input.description",
+            "client_id": "input.client_id",
+            "site_id": "input.site_id",
+            "user_id": "input.user_id",
+            "contact_id": "input.contact_id",
+            "material_id": "input.material_id",
+            "demander": "input.demander",
+            "reject_comment": "input.reject_comment",
+            "external_reference": "input.external_reference",
+            "external_reference_vendor": "input.external_reference_vendor",
+            "category_id": "input.category_id",
+            "fields": "input.fields"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "workorder_demand_category_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les catégories de demandes d'intervention",
+        "en": "List work order request categories"
+      },
+      "input": {
+        "fields": {},
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "workorder_demands",
+          "categories"
+        ]
+      },
+      "output": {
+        "pointer": "/items",
+        "key": "categories"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "workorder_demand_field_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les champs personnalisés de demandes d'intervention",
+        "en": "List custom fields of work order requests"
+      },
+      "input": {
+        "fields": {},
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "workorder_demands",
+          "fields"
+        ]
+      },
+      "output": {
+        "pointer": "/items",
+        "key": "fields"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "workorder_demand_search",
+      "effect": "read",
+      "labels": {
+        "fr": "Chercher des demandes d'intervention",
+        "en": "Search work order requests"
+      },
+      "input": {
+        "fields": {
+          "page": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "per_page": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 100
+                }
+              }
+            ]
+          },
+          "direction": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "asc",
+                    "desc"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "embed": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "search": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "filter": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "client": {
+                        "pipeline": [
+                          {
+                            "rule": "integer"
+                          }
+                        ]
+                      },
+                      "site": {
+                        "pipeline": [
+                          {
+                            "rule": "integer"
+                          }
+                        ]
+                      },
+                      "material": {
+                        "pipeline": [
+                          {
+                            "rule": "integer"
+                          }
+                        ]
+                      },
+                      "category": {
+                        "pipeline": [
+                          {
+                            "rule": "integer"
+                          }
+                        ]
+                      },
+                      "status": {
+                        "pipeline": [
+                          {
+                            "rule": "enum",
+                            "options": {
+                              "allowed": [
+                                "Open",
+                                "Accepted",
+                                "Rejected",
+                                "Closed"
+                              ],
+                              "case_sensitive": true
+                            }
+                          }
+                        ]
+                      },
+                      "period": {
+                        "pipeline": [
+                          {
+                            "rule": "enum",
+                            "options": {
+                              "allowed": [
+                                "created_at",
+                                "updated_at"
+                              ],
+                              "case_sensitive": true
+                            }
+                          }
+                        ]
+                      },
+                      "from": {
+                        "pipeline": [
+                          {
+                            "rule": "date_string"
+                          }
+                        ]
+                      },
+                      "to": {
+                        "pipeline": [
+                          {
+                            "rule": "date_string"
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "workorder_demands",
+          "filter"
+        ],
+        "query": {
+          "page": "input.page",
+          "per_page": "input.per_page",
+          "direction": "input.direction",
+          "embed": "input.embed"
+        },
+        "body": {
+          "json": {
+            "search": "input.search",
+            "filter": "input.filter"
+          }
+        }
+      },
+      "pagination": {
+        "style": "page_number",
+        "param": "page",
+        "size": "input.per_page"
+      },
+      "max_pages": 100,
+      "output": {
+        "pointer": "/items",
+        "key": "workorder_demands"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "workorder_demand_stats",
+      "effect": "read",
+      "labels": {
+        "fr": "Calculer des statistiques sur les demandes d'intervention",
+        "en": "Compute statistics on work order requests"
+      },
+      "input": {
+        "fields": {
+          "aggregate": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "count",
+                    "sum",
+                    "average",
+                    "minimum",
+                    "maximum"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "field": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "group_by": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          },
+          "search": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "filter": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "client": {
+                        "pipeline": [
+                          {
+                            "rule": "integer"
+                          }
+                        ]
+                      },
+                      "site": {
+                        "pipeline": [
+                          {
+                            "rule": "integer"
+                          }
+                        ]
+                      },
+                      "material": {
+                        "pipeline": [
+                          {
+                            "rule": "integer"
+                          }
+                        ]
+                      },
+                      "category": {
+                        "pipeline": [
+                          {
+                            "rule": "integer"
+                          }
+                        ]
+                      },
+                      "status": {
+                        "pipeline": [
+                          {
+                            "rule": "enum",
+                            "options": {
+                              "allowed": [
+                                "Open",
+                                "Accepted",
+                                "Rejected",
+                                "Closed"
+                              ],
+                              "case_sensitive": true
+                            }
+                          }
+                        ]
+                      },
+                      "period": {
+                        "pipeline": [
+                          {
+                            "rule": "enum",
+                            "options": {
+                              "allowed": [
+                                "created_at",
+                                "updated_at"
+                              ],
+                              "case_sensitive": true
+                            }
+                          }
+                        ]
+                      },
+                      "from": {
+                        "pipeline": [
+                          {
+                            "rule": "date_string"
+                          }
+                        ]
+                      },
+                      "to": {
+                        "pipeline": [
+                          {
+                            "rule": "date_string"
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "workorder_demands",
+          "stats"
+        ],
+        "body": {
+          "json": {
+            "aggregate": "input.aggregate",
+            "field": "input.field",
+            "group_by": "input.group_by",
+            "search": "input.search",
+            "filter": "input.filter"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "workorder_demand_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire une demande d'intervention",
+        "en": "Get a work order request"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "workorder_demands",
+          "input.id"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "workorder_demand_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier une demande d'intervention",
+        "en": "Update a work order request"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "title": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "description": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "demander": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "fields": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "max_serialized_length",
+                "options": {
+                  "max_length": 65536
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PATCH",
+        "path": [
+          "workorder_demands",
+          "input.id"
+        ],
+        "body": {
+          "json": {
+            "title": "input.title",
+            "description": "input.description",
+            "demander": "input.demander",
+            "fields": "input.fields"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "workorder_demand_delete",
+      "effect": "write",
+      "labels": {
+        "fr": "Supprimer une demande d'intervention",
+        "en": "Delete a work order request"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "workorder_demands",
+          "input.id"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "workorder_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les interventions",
+        "en": "List work orders"
+      },
+      "input": {
+        "fields": {
+          "page": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "per_page": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 100
+                }
+              }
+            ]
+          },
+          "direction": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "asc",
+                    "desc"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "order": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "created_at",
+                    "updated_at",
+                    "name",
+                    "date_planned",
+                    "date_started",
+                    "date_done"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "embed": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "workorders"
+        ],
+        "query": {
+          "page": "input.page",
+          "per_page": "input.per_page",
+          "direction": "input.direction",
+          "order": "input.order",
+          "embed": "input.embed"
+        }
+      },
+      "pagination": {
+        "style": "page_number",
+        "param": "page",
+        "size": "input.per_page"
+      },
+      "max_pages": 100,
+      "output": {
+        "pointer": "/items",
+        "key": "workorders",
+        "redact": [
+          "signature_url"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "workorder_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Créer une intervention",
+        "en": "Create a work order"
+      },
+      "input": {
+        "fields": {
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "workorder_type": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "Reactive",
+                    "Preventive",
+                    "Installation"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "title": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "description": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "address": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "site_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "manager_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "technician_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "contact_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "quote_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "date_planned": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              }
+            ],
+            "required": true
+          },
+          "date_started": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              }
+            ]
+          },
+          "date_done": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              }
+            ]
+          },
+          "report": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "signer": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "creator": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "predicted_duration": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ]
+          },
+          "external_reference": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "external_reference_vendor": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "category_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "fields": {
+            "pipeline": [
+              {
+                "rule": "array_objects",
+                "options": {
+                  "allow_empty_objects": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "is_object"
+                    },
+                    {
+                      "rule": "object",
+                      "options": {
+                        "schema": {
+                          "fields": {
+                            "blueprint_id": {
+                              "pipeline": [
+                                {
+                                  "rule": "integer"
+                                }
+                              ]
+                            },
+                            "name": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ]
+                            },
+                            "value": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ]
+                            }
+                          },
+                          "unknown_keys": "reject"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "workorders"
+        ],
+        "body": {
+          "json": {
+            "name": "input.name",
+            "workorder_type": "input.workorder_type",
+            "title": "input.title",
+            "description": "input.description",
+            "address": "input.address",
+            "site_id": "input.site_id",
+            "manager_id": "input.manager_id",
+            "technician_id": "input.technician_id",
+            "contact_id": "input.contact_id",
+            "quote_id": "input.quote_id",
+            "date_planned": "input.date_planned",
+            "date_started": "input.date_started",
+            "date_done": "input.date_done",
+            "report": "input.report",
+            "signer": "input.signer",
+            "creator": "input.creator",
+            "predicted_duration": "input.predicted_duration",
+            "external_reference": "input.external_reference",
+            "external_reference_vendor": "input.external_reference_vendor",
+            "category_id": "input.category_id",
+            "fields": "input.fields"
+          }
+        }
+      },
+      "output": {
+        "redact": [
+          "signature_url"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "workorder_category_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les catégories d'interventions",
+        "en": "List work order categories"
+      },
+      "input": {
+        "fields": {},
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "workorders",
+          "categories"
+        ]
+      },
+      "output": {
+        "pointer": "/items",
+        "key": "categories"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "workorder_custom_form_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les formulaires proposés pour les interventions",
+        "en": "List the custom forms available for work orders"
+      },
+      "input": {
+        "fields": {},
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "workorders",
+          "custom_forms"
+        ]
+      },
+      "output": {
+        "pointer": "/items",
+        "key": "custom_forms"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "workorder_field_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les champs personnalisés d'interventions",
+        "en": "List custom fields of work orders"
+      },
+      "input": {
+        "fields": {},
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "workorders",
+          "fields"
+        ]
+      },
+      "output": {
+        "pointer": "/items",
+        "key": "fields"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "workorder_search",
+      "effect": "read",
+      "labels": {
+        "fr": "Chercher des interventions",
+        "en": "Search work orders"
+      },
+      "input": {
+        "fields": {
+          "page": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "per_page": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 100
+                }
+              }
+            ]
+          },
+          "direction": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "asc",
+                    "desc"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "order": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "created_at",
+                    "updated_at",
+                    "name",
+                    "date_planned",
+                    "date_started",
+                    "date_done"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "embed": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "search": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "filter": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "client": {
+                        "pipeline": [
+                          {
+                            "rule": "integer"
+                          }
+                        ]
+                      },
+                      "site": {
+                        "pipeline": [
+                          {
+                            "rule": "integer"
+                          }
+                        ]
+                      },
+                      "manager": {
+                        "pipeline": [
+                          {
+                            "rule": "integer"
+                          }
+                        ]
+                      },
+                      "technician": {
+                        "pipeline": [
+                          {
+                            "rule": "integer"
+                          }
+                        ]
+                      },
+                      "contact": {
+                        "pipeline": [
+                          {
+                            "rule": "integer"
+                          }
+                        ]
+                      },
+                      "status": {
+                        "pipeline": [
+                          {
+                            "rule": "enum",
+                            "options": {
+                              "allowed": [
+                                "Open",
+                                "Scheduled",
+                                "In progress",
+                                "Closed"
+                              ],
+                              "case_sensitive": true
+                            }
+                          }
+                        ]
+                      },
+                      "workorder_type": {
+                        "pipeline": [
+                          {
+                            "rule": "enum",
+                            "options": {
+                              "allowed": [
+                                "Reactive",
+                                "Preventive",
+                                "Installation"
+                              ],
+                              "case_sensitive": true
+                            }
+                          }
+                        ]
+                      },
+                      "category": {
+                        "pipeline": [
+                          {
+                            "rule": "integer"
+                          }
+                        ]
+                      },
+                      "period": {
+                        "pipeline": [
+                          {
+                            "rule": "enum",
+                            "options": {
+                              "allowed": [
+                                "created_at",
+                                "updated_at",
+                                "date_planned",
+                                "date_started",
+                                "date_done"
+                              ],
+                              "case_sensitive": true
+                            }
+                          }
+                        ]
+                      },
+                      "from": {
+                        "pipeline": [
+                          {
+                            "rule": "date_string"
+                          }
+                        ]
+                      },
+                      "to": {
+                        "pipeline": [
+                          {
+                            "rule": "date_string"
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "workorders",
+          "filter"
+        ],
+        "query": {
+          "page": "input.page",
+          "per_page": "input.per_page",
+          "direction": "input.direction",
+          "order": "input.order",
+          "embed": "input.embed"
+        },
+        "body": {
+          "json": {
+            "search": "input.search",
+            "filter": "input.filter"
+          }
+        }
+      },
+      "pagination": {
+        "style": "page_number",
+        "param": "page",
+        "size": "input.per_page"
+      },
+      "max_pages": 100,
+      "output": {
+        "pointer": "/items",
+        "key": "workorders",
+        "redact": [
+          "signature_url"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "workorder_stats",
+      "effect": "read",
+      "labels": {
+        "fr": "Calculer des statistiques sur les interventions",
+        "en": "Compute statistics on work orders"
+      },
+      "input": {
+        "fields": {
+          "aggregate": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "count",
+                    "sum",
+                    "average",
+                    "minimum",
+                    "maximum"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "field": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "group_by": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          },
+          "search": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "filter": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "client": {
+                        "pipeline": [
+                          {
+                            "rule": "integer"
+                          }
+                        ]
+                      },
+                      "site": {
+                        "pipeline": [
+                          {
+                            "rule": "integer"
+                          }
+                        ]
+                      },
+                      "manager": {
+                        "pipeline": [
+                          {
+                            "rule": "integer"
+                          }
+                        ]
+                      },
+                      "technician": {
+                        "pipeline": [
+                          {
+                            "rule": "integer"
+                          }
+                        ]
+                      },
+                      "contact": {
+                        "pipeline": [
+                          {
+                            "rule": "integer"
+                          }
+                        ]
+                      },
+                      "status": {
+                        "pipeline": [
+                          {
+                            "rule": "enum",
+                            "options": {
+                              "allowed": [
+                                "Open",
+                                "Scheduled",
+                                "In progress",
+                                "Closed"
+                              ],
+                              "case_sensitive": true
+                            }
+                          }
+                        ]
+                      },
+                      "workorder_type": {
+                        "pipeline": [
+                          {
+                            "rule": "enum",
+                            "options": {
+                              "allowed": [
+                                "Reactive",
+                                "Preventive",
+                                "Installation"
+                              ],
+                              "case_sensitive": true
+                            }
+                          }
+                        ]
+                      },
+                      "category": {
+                        "pipeline": [
+                          {
+                            "rule": "integer"
+                          }
+                        ]
+                      },
+                      "period": {
+                        "pipeline": [
+                          {
+                            "rule": "enum",
+                            "options": {
+                              "allowed": [
+                                "created_at",
+                                "updated_at",
+                                "date_planned",
+                                "date_started",
+                                "date_done"
+                              ],
+                              "case_sensitive": true
+                            }
+                          }
+                        ]
+                      },
+                      "from": {
+                        "pipeline": [
+                          {
+                            "rule": "date_string"
+                          }
+                        ]
+                      },
+                      "to": {
+                        "pipeline": [
+                          {
+                            "rule": "date_string"
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "workorders",
+          "stats"
+        ],
+        "body": {
+          "json": {
+            "aggregate": "input.aggregate",
+            "field": "input.field",
+            "group_by": "input.group_by",
+            "search": "input.search",
+            "filter": "input.filter"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "workorder_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire une intervention",
+        "en": "Get a work order"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "workorders",
+          "input.id"
+        ]
+      },
+      "output": {
+        "redact": [
+          "signature_url"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "workorder_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier une intervention",
+        "en": "Update a work order"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "title": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "description": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "date_planned": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              }
+            ]
+          },
+          "address": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "predicted_duration": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ]
+          },
+          "fields": {
+            "pipeline": [
+              {
+                "rule": "array_objects",
+                "options": {
+                  "allow_empty_objects": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "is_object"
+                    },
+                    {
+                      "rule": "object",
+                      "options": {
+                        "schema": {
+                          "fields": {
+                            "blueprint_id": {
+                              "pipeline": [
+                                {
+                                  "rule": "integer"
+                                }
+                              ]
+                            },
+                            "name": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ]
+                            },
+                            "value": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ]
+                            }
+                          },
+                          "unknown_keys": "reject"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PATCH",
+        "path": [
+          "workorders",
+          "input.id"
+        ],
+        "body": {
+          "json": {
+            "title": "input.title",
+            "description": "input.description",
+            "date_planned": "input.date_planned",
+            "address": "input.address",
+            "predicted_duration": "input.predicted_duration",
+            "fields": "input.fields"
+          }
+        }
+      },
+      "output": {
+        "redact": [
+          "signature_url"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "workorder_delete",
+      "effect": "write",
+      "labels": {
+        "fr": "Supprimer une intervention",
+        "en": "Delete a work order"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "workorders",
+          "input.id"
+        ]
+      },
+      "output": {
+        "redact": [
+          "signature_url"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "workorder_custom_form_add",
+      "effect": "write",
+      "labels": {
+        "fr": "Ajouter un formulaire à une intervention",
+        "en": "Add a custom form to a work order"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "body_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "workorders",
+          "input.id",
+          "custom_forms"
+        ],
+        "body": {
+          "json": {
+            "id": "input.body_id"
+          }
+        }
+      },
+      "output": {
+        "redact": [
+          "signature_url"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "workorder_custom_form_remove",
+      "effect": "write",
+      "labels": {
+        "fr": "Retirer un formulaire d'une intervention",
+        "en": "Remove a custom form from a work order"
+      },
+      "input": {
+        "fields": {
+          "workorder_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "path_workorder_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "workorders",
+          "input.path_workorder_id",
+          "custom_forms",
+          "input.id"
+        ]
+      },
+      "output": {
+        "redact": [
+          "signature_url"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "workorder_material_add",
+      "effect": "write",
+      "labels": {
+        "fr": "Ajouter un équipement à une intervention",
+        "en": "Add a piece of equipment to a work order"
+      },
+      "input": {
+        "fields": {
+          "workorder_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "workorders",
+          "input.workorder_id",
+          "materials"
+        ],
+        "body": {
+          "json": {
+            "id": "input.id"
+          }
+        }
+      },
+      "output": {
+        "redact": [
+          "signature_url"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "workorder_material_remove",
+      "effect": "write",
+      "labels": {
+        "fr": "Retirer un équipement d'une intervention",
+        "en": "Remove a piece of equipment from a work order"
+      },
+      "input": {
+        "fields": {
+          "workorder_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "path_workorder_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "workorders",
+          "input.path_workorder_id",
+          "materials",
+          "input.id"
+        ]
+      },
+      "output": {
+        "redact": [
+          "signature_url"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "workorder_changes",
+      "effect": "read",
+      "max_pages": 10,
+      "labels": {
+        "fr": "Lister les interventions créées ou modifiées",
+        "en": "List new or updated work orders"
+      },
+      "input": {
+        "fields": {
+          "cursor": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$"
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "functions": {
+        "request": true,
+        "response": true
+      },
+      "output": {
+        "redact": [
+          "signature_url"
+        ]
+      }
+    }
+  ]
+}

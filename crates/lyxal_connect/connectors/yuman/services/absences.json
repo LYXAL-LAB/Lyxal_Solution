@@ -1,0 +1,573 @@
+{
+  "operations": [
+    {
+      "id": "absence_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les absences",
+        "en": "List absences"
+      },
+      "input": {
+        "fields": {
+          "page": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "per_page": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 100
+                }
+              }
+            ]
+          },
+          "direction": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "asc",
+                    "desc"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "order": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "created_at",
+                    "updated_at",
+                    "name"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "embed": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "absences"
+        ],
+        "query": {
+          "page": "input.page",
+          "per_page": "input.per_page",
+          "direction": "input.direction",
+          "order": "input.order",
+          "embed": "input.embed"
+        }
+      },
+      "pagination": {
+        "style": "page_number",
+        "param": "page",
+        "size": "input.per_page"
+      },
+      "max_pages": 100,
+      "output": {
+        "pointer": "/items",
+        "key": "absences"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "absence_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Créer une absence",
+        "en": "Create an absence"
+      },
+      "input": {
+        "fields": {
+          "start_date": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              }
+            ]
+          },
+          "end_date": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              }
+            ]
+          },
+          "reason": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "user_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "all_day": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "on_call_duty": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "external_reference": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "external_reference_vendor": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "category_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "absences"
+        ],
+        "body": {
+          "json": {
+            "start_date": "input.start_date",
+            "end_date": "input.end_date",
+            "reason": "input.reason",
+            "user_id": "input.user_id",
+            "all_day": "input.all_day",
+            "on_call_duty": "input.on_call_duty",
+            "external_reference": "input.external_reference",
+            "external_reference_vendor": "input.external_reference_vendor",
+            "category_id": "input.category_id"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "absence_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire une absence",
+        "en": "Get an absence"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "absences",
+          "input.id"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "absence_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier une absence",
+        "en": "Update an absence"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "start_date": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              }
+            ]
+          },
+          "end_date": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              }
+            ]
+          },
+          "reason": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "user_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "all_day": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "on_call_duty": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "external_reference": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "external_reference_vendor": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "category_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PATCH",
+        "path": [
+          "absences",
+          "input.id"
+        ],
+        "body": {
+          "json": {
+            "start_date": "input.start_date",
+            "end_date": "input.end_date",
+            "reason": "input.reason",
+            "user_id": "input.user_id",
+            "all_day": "input.all_day",
+            "on_call_duty": "input.on_call_duty",
+            "external_reference": "input.external_reference",
+            "external_reference_vendor": "input.external_reference_vendor",
+            "category_id": "input.category_id"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "absence_delete",
+      "effect": "write",
+      "labels": {
+        "fr": "Supprimer une absence",
+        "en": "Delete an absence"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "absences",
+          "input.id"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "user_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les utilisateurs",
+        "en": "List users"
+      },
+      "input": {
+        "fields": {
+          "page": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "per_page": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 100
+                }
+              }
+            ]
+          },
+          "direction": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "asc",
+                    "desc"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "order": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "created_at",
+                    "updated_at",
+                    "name",
+                    "email"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "embed": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "users"
+        ],
+        "query": {
+          "page": "input.page",
+          "per_page": "input.per_page",
+          "direction": "input.direction",
+          "order": "input.order",
+          "embed": "input.embed"
+        }
+      },
+      "pagination": {
+        "style": "page_number",
+        "param": "page",
+        "size": "input.per_page"
+      },
+      "max_pages": 100,
+      "output": {
+        "pointer": "/items",
+        "key": "users"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "user_field_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les champs personnalisés d'utilisateurs",
+        "en": "List custom fields of users"
+      },
+      "input": {
+        "fields": {},
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "users",
+          "fields"
+        ]
+      },
+      "output": {
+        "pointer": "/items",
+        "key": "fields"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "user_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire un utilisateur",
+        "en": "Get a user"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "embed": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "users",
+          "input.id"
+        ],
+        "query": {
+          "embed": "input.embed"
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    }
+  ]
+}

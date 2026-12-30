@@ -1,0 +1,50 @@
+{
+  "connection": "oauth",
+  "scopes": [
+    "pullrequest"
+  ],
+  "input": {
+    "pull_request_id": 1,
+    "repo_slug": "exemple",
+    "workspace": "exemple"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/2.0/repositories/exemple/exemple/pullrequests/1/mergeability/checks",
+    "query": {},
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "size": 1,
+      "values": [
+        {
+          "type": "pullrequest_state_check",
+          "status": "PASSED",
+          "required": false,
+          "blocking": false
+        }
+      ],
+      "next": "https://api.bitbucket.org/2.0/page-2"
+    }
+  },
+  "output": {
+    "checks": [
+      {
+        "type": "pullrequest_state_check",
+        "status": "PASSED",
+        "required": false,
+        "blocking": false
+      }
+    ]
+  },
+  "next": {
+    "url": "https://api.bitbucket.org/2.0/page-2"
+  }
+}

@@ -15,7 +15,7 @@ racine du dépôt ; chaque lot a son propre plan, validé par le CTO avant toute
 
 | Lot | Contenu pour ce crate | Sources principales | Prérequis |
 | :- | :--- | :--- | :--- |
-| 12 — JMAP courrier (lecture, synchronisation et recherche faites, sous-lots 12a à 12d) | Écriture, téléversement, dépôt, identités, push, WebSocket, Sieve | Stalwart `jmap` | lots 6, 8 |
+| 12 — JMAP courrier (lecture, synchronisation, recherche et écriture faites, sous-lots 12a à 12e) | Dépôt, identités, push, WebSocket, Sieve | Stalwart `jmap` | lots 6, 8 |
 | 13 — Administration du courrier | Routes HTTP (domaines, clés DKIM et rotation, contrôle DNS, file, quarantaine), certificats automatiques, configuration automatique des logiciels | Stalwart `common/network/{acme,autoconfig}` ; Mox `autotls` | lot 6 |
 | 21 — Durcissement et conformité | Fuzzing, essais de charge, suites de conformité (décision P10), corrections | Bancs de Mox transposés | lots 12, 20 |
 | 22 — Essais réels et clôture | Essais ci-dessous, audit `lyxal-audit`, procédures d'exploitation, documents définitifs | — | lot 21, moyens P11 |
@@ -250,6 +250,15 @@ Mesures : [`README.md`](README.md), section « Mesures ».
 * **Aperçu à froid (lot 12).** 450 ms au 95ᵉ centile pour 50 messages (objectif 300 ms), et
   500 ms pour 50 extraits de recherche : une ouverture de fichier par message, huit à la fois. À
   revoir hôte optimisé, ou aperçu rangé à la remise.
+* **Suppressions lentes de SurrealDB (sous-lot 12e).** Supprimer une fiche coûte d'autant plus que la
+  base a de tables, et surtout sur RocksDB : à chaque suppression, la base relit les champs de toutes
+  ses tables pour savoir si une référence peut viser la fiche. Par suppression, 20 dans une
+  transaction, base de 166 tables (courrier, agendas, contacts, notifications) : RocksDB, 20 à 24 ms
+  en 3.3.4 et 22 à 28 ms en 3.3.5, donc aucun gain à changer de version ; SurrealKV et mémoire,
+  environ 3 ms. Avec 12 tables, RocksDB : environ 2 ms. Déplacer ou effacer un message retire trois
+  fiches, soit environ 0,12 s par message dans l'hôte sur RocksDB, machine chargée, en IMAP comme en
+  JMAP. Remède : moins de suppressions par message (la fiche de la vue par date du compte est retirée
+  puis recréée à l'identique par un déplacement).
 * **Coût d'un déplacement et d'un effacement (lot 12).** Le socle JMAP ajoute 27 % à un déplacement
   par lot de 100 (13,4 à 17,1 ms par message) et environ un tiers à un effacement, `\Deleted` posé
   compris (10,3 à 13,8 ms) : fil, vue par date et compteurs y sont tenus fiche par fiche. Même

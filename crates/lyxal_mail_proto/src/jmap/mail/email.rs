@@ -348,6 +348,13 @@ pub fn flag_of(keyword: &str) -> Option<Flag> {
     Some(system_flag(keyword.as_str()).unwrap_or(Flag::Keyword(keyword)))
 }
 
+/// Drapeau qu'un logiciel JMAP peut poser ou retirer ; `None` s'il est mal formé, et pour
+/// `$deleted` : c'est le nom que la base donne à `\Deleted`, absent de JMAP.
+fn written_flag(keyword: &str) -> Option<Flag> {
+    flag_of(keyword)
+        .filter(|flag| !matches!(flag, Flag::Keyword(keyword) if keyword.as_str() == "$deleted"))
+}
+
 fn system_flag(keyword: &str) -> Option<Flag> {
     Some(match keyword {
         "$seen" => Flag::Seen,
@@ -378,7 +385,7 @@ pub(super) fn read_keywords(fields: &mut Fields) -> Result<Option<Vec<Flag>>, Se
     let Some(TrueSet(names)) = fields.nullable("keywords") else {
         return Ok(None);
     };
-    let flags: Option<HashSet<Flag>> = names.iter().map(|name| flag_of(name)).collect();
+    let flags: Option<HashSet<Flag>> = names.iter().map(|name| written_flag(name)).collect();
     let Some(flags) = flags else {
         fields.reject("keywords");
         return Ok(None);
@@ -545,7 +552,7 @@ impl EmailUpdate {
                     change(&mut update.mailboxes, inner, value, IdRef::new)
                 }
                 (Some(EmailProperty::Keywords), _) => {
-                    change(&mut update.keywords, inner, value, flag_of)
+                    change(&mut update.keywords, inner, value, written_flag)
                 }
                 (
                     Some(
@@ -716,6 +723,16 @@ mod tests {
             (17, 10)
         );
         assert_eq!(parse.body.max_value_bytes, None);
+    }
+
+    #[test]
+    fn refuse_de_poser_deleted() {
+        for patch in [
+            json!({"keywords/$deleted": true}),
+            json!({"keywords": {"$Deleted": true}}),
+        ] {
+            assert_eq!(update(patch).unwrap_err().kind(), "invalidProperties");
+        }
     }
 
     #[test]

@@ -7,6 +7,7 @@
 //! | :--- | :--- |
 //! | `GET /.well-known/jmap` | objet session |
 //! | `POST /jmap/api` | requête |
+//! | `POST /jmap/upload/<compte>/` | fichier téléversé |
 //! | `GET /jmap/download/<compte>/<contenu>/<nom>?type=` | contenu |
 //!
 //! Connexion, limites et mémoire : `crate::web`. Un contenu téléchargé vient d'inconnus : il est
@@ -17,7 +18,7 @@ mod error;
 use crate::config::JmapSection;
 use crate::error::JMAP_UNAVAILABLE;
 use crate::login::{AppLogins, UserSession};
-use crate::web::body::{self, whole, Cut, BODY_TIMEOUT, CHUNK};
+use crate::web::body::{self, whole, Cut, Reception, BODY_TIMEOUT, CHUNK};
 use crate::web::metrics::{Record, WebMetrics};
 use crate::web::{Door, Link};
 use axum::body::{Body, Bytes};
@@ -34,15 +35,24 @@ use lyxal_mail::jmap::service::{
 use lyxal_mail::jmap::{Download, MailJmap};
 use lyxal_mail::login::MAILBOX_PERMISSION;
 use lyxal_mail::net::{AccountGuard, AccountLimits, MemoryBudget, MemoryClass};
-use lyxal_mail::{MailStore, SearchIndex};
+use lyxal_mail::{MailIngest, MailStore, SearchIndex};
 use lyxal_surreal::SurrealPool;
 use serde::Serialize;
 use std::collections::BTreeMap;
 use std::sync::Arc;
+use std::time::Duration;
+use tokio::time::Instant;
 
 const WELL_KNOWN: &str = "/.well-known/jmap";
 const API: &str = "/jmap/api";
 const DOWNLOAD: &str = "/jmap/download/";
+const UPLOAD: &str = "/jmap/upload/";
+/// Un téléversement est coupé sans octet pendant ce temps…
+const UPLOAD_IDLE: Duration = Duration::from_secs(30);
+/// … et après ce temps en tout.
+const UPLOAD_TIMEOUT: Duration = Duration::from_secs(600);
+/// Attente demandée quand le compte a tous ses téléversements en cours.
+const RETRY_UPLOAD: Duration = Duration::from_secs(5);
 /// Mémoire d'un contenu remis en flux : morceaux déchiffrés et décodés en attente.
 const STREAM_BYTES: u64 = 256 * 1024;
 /// Nom de fichier proposé au plus, en octets.
@@ -61,13 +71,27 @@ pub(crate) struct JmapSite {
     max_response_bytes: u64,
     server: Arc<JmapServer>,
     mail: MailJmap,
+    /// Places de téléversement de chaque compte.
+    uploads: Arc<AccountLimits>,
     metrics: Arc<WebMetrics>,
+}
+
+/// Courrier du nœud, sous la session système de l'hôte.
+pub(crate) struct MailParts {
+    pub(crate) store: MailStore,
+    pub(crate) content: MailContent,
+    pub(crate) ingest: MailIngest,
+    /// Index plein texte.
+    pub(crate) search: Option<SearchIndex>,
 }
 
 /// Ce qui est servi à une adresse.
 enum Route<'a> {
     Session,
     Api,
+    Upload {
+        account: &'a str,
+    },
     Download {
         account: &'a str,
         blob: &'a str,
@@ -87,6 +111,11 @@ impl<'a> Route<'a> {
                 name,
             });
         }
+        if let Some(rest) = path.strip_prefix(UPLOAD) {
+            let account = rest.strip_suffix('/')?;
+            return (!account.is_empty() && !account.contains('/'))
+                .then_some(Self::Upload { account });
+        }
         match path {
             WELL_KNOWN => Some(Self::Session),
             API => Some(Self::Api),
@@ -98,13 +127,14 @@ impl<'a> Route<'a> {
         match self {
             Self::Session => "session",
             Self::Api => "api",
+            Self::Upload { .. } => "upload",
             Self::Download { .. } => "download",
         }
     }
 
     fn method(&self) -> Method {
         match self {
-            Self::Api => Method::POST,
+            Self::Api | Self::Upload { .. } => Method::POST,
             Self::Session | Self::Download { .. } => Method::GET,
         }
     }
@@ -123,29 +153,33 @@ enum Content {
 }
 
 impl JmapSite {
-    /// Site de la section `[jmap]` ; `store` et `content` : session système de l'hôte ; `search` :
-    /// index plein texte du nœud.
+    /// Site de la section `[jmap]`.
     pub(crate) fn new(
         section: &JmapSection,
         host: &str,
         logins: AppLogins,
         budget: MemoryBudget,
-        store: MailStore,
-        content: MailContent,
-        search: Option<SearchIndex>,
+        parts: MailParts,
     ) -> Self {
         let host = host.to_ascii_lowercase();
         let limits = CoreLimits {
             max_concurrent_requests: section.concurrent_requests_per_account.into(),
             ..CoreLimits::default()
         };
-        let mail = MailJmap::new(store, content, search, limits);
+        let mail = MailJmap::new(
+            parts.store,
+            parts.content,
+            parts.ingest,
+            budget.clone(),
+            parts.search,
+            limits,
+        );
         let base = format!("https://{host}");
         let urls = JmapUrls {
             api: format!("{base}{API}"),
             download: format!("{base}{DOWNLOAD}{{accountId}}/{{blobId}}/{{name}}?type={{type}}"),
-            // Adresses exigées dans une session, servies par les sous-lots 12f et 12h
-            upload: format!("{base}/jmap/upload/{{accountId}}/"),
+            upload: format!("{base}{UPLOAD}{{accountId}}/"),
+            // Adresse exigée dans une session, servie par le sous-lot 12h
             event_source: format!(
                 "{base}/jmap/eventsource/?types={{types}}&closeafter={{closeafter}}&ping={{ping}}"
             ),
@@ -167,6 +201,11 @@ impl JmapSite {
             max_response_bytes: section.max_response_bytes,
             server: Arc::new(JmapServer::new(vec![Arc::new(mail.clone())], limits, urls)),
             mail,
+            // La cadence est celle des requêtes, comptée à l'entrée
+            uploads: Arc::new(AccountLimits::new(
+                u32::try_from(limits.max_concurrent_upload).unwrap_or(u32::MAX),
+                u32::MAX,
+            )),
             metrics,
         }
     }
@@ -192,10 +231,19 @@ impl JmapSite {
         if parts.method != route.method() {
             return refuse(JmapError::Method(route.method()), record);
         }
-        let (session, guard) = match self.door.admit(&parts.headers, link).await {
+        let (session, mut guard) = match self.door.admit(&parts.headers, link).await {
             Ok(admitted) => admitted,
             Err(refused) => return refuse(refused.into(), record),
         };
+        // Un téléversement prend une place à part, et rend celle des requêtes
+        if matches!(route, Route::Upload { .. }) {
+            let Some(place) = self.uploads.acquire(guard.account()) else {
+                self.metrics.count("limited.concurrent", 1);
+                return refuse(JmapError::ConcurrentUpload(RETRY_UPLOAD), record);
+            };
+            // L'affectation libère la place des requêtes
+            guard = place;
+        }
         let request = Request::from_parts(parts.clone(), body);
         let answered = self.answer(&route, request, session, link, &mut record);
         match answered.await {
@@ -247,6 +295,7 @@ impl JmapSite {
                     content: Content::Text(text.into(), meter),
                 })
             }
+            Route::Upload { account } => self.upload(user, account, request, record).await,
             Route::Download {
                 account,
                 blob,
@@ -258,6 +307,38 @@ impl JmapSite {
                     .await
             }
         }
+    }
+
+    /// Range un fichier au fur et à mesure de sa réception ; coupé, il n'en reste rien.
+    async fn upload(
+        &self,
+        user: SurrealPool,
+        account: &str,
+        request: Request,
+        record: &mut Record,
+    ) -> Result<Reply, JmapError> {
+        let (parts, body) = request.into_parts();
+        let header = |name: HeaderName| parts.headers.get(name)?.to_str().ok();
+        let media_type = header(header::CONTENT_TYPE)
+            .and_then(|text| text.split(';').next())
+            .map(|media| media.trim().to_ascii_lowercase())
+            .filter(|media| is_media_type(media));
+        let size = header(header::CONTENT_LENGTH).and_then(|text| text.parse().ok());
+        let reception = Arc::new(Reception::default());
+        let content = reception.stream(body, UPLOAD_IDLE, Instant::now() + UPLOAD_TIMEOUT);
+        let stored = self.mail.upload(user, account, media_type, size, content);
+        let stored = stored.await;
+        record.received = reception.received();
+        if let Some(cut) = reception.failure() {
+            return Err(cut.into());
+        }
+        let text = serde_json::to_vec(&stored?).map_err(|_| JmapError::Failed)?;
+        let mut meter = Meter::new(self.budget.reservation(MemoryClass::Read, 64 * 1024));
+        meter.take(text.len() as u64)?;
+        Ok(Reply {
+            headers: json(),
+            content: Content::Text(text.into(), meter),
+        })
     }
 
     /// Lit le corps d'une requête, puis l'analyse, hors de la boucle asynchrone s'il est long.
@@ -523,7 +604,10 @@ mod tests {
             ("/jmap/download/a/b", None),
             ("/jmap/download/a/b/c/d", None),
             ("/jmap/api/", None),
-            ("/jmap/upload/a/", None),
+            ("/jmap/upload/a/", Some("upload")),
+            ("/jmap/upload/a", None),
+            ("/jmap/upload/a/b/", None),
+            ("/jmap/upload//", None),
         ] {
             assert_eq!(Route::of(path).map(|route| route.name()), name, "{path}");
             assert!(serves(path));

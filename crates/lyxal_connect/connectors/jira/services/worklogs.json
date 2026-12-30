@@ -1,0 +1,1164 @@
+{
+  "operations": [
+    {
+      "id": "time_tracking_provider_get",
+      "effect": "read",
+      "scopes": [
+        "manage:jira-configuration"
+      ],
+      "labels": {
+        "fr": "Lire le fournisseur de suivi du temps",
+        "en": "Get selected time tracking provider"
+      },
+      "input": {
+        "fields": {},
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "rest",
+          "api",
+          "3",
+          "configuration",
+          "timetracking"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "time_tracking_provider_set",
+      "effect": "write",
+      "scopes": [
+        "manage:jira-configuration"
+      ],
+      "labels": {
+        "fr": "Choisir le fournisseur de suivi du temps",
+        "en": "Select time tracking provider"
+      },
+      "input": {
+        "fields": {
+          "key": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PUT",
+        "path": [
+          "rest",
+          "api",
+          "3",
+          "configuration",
+          "timetracking"
+        ],
+        "body": {
+          "json": {
+            "key": "input.key",
+            "name": "input.name"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "time_tracking_provider_list",
+      "effect": "read",
+      "scopes": [
+        "manage:jira-configuration"
+      ],
+      "labels": {
+        "fr": "Lister les fournisseurs de suivi du temps",
+        "en": "Get all time tracking providers"
+      },
+      "input": {
+        "fields": {},
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "rest",
+          "api",
+          "3",
+          "configuration",
+          "timetracking",
+          "list"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "time_tracking_settings_get",
+      "effect": "read",
+      "scopes": [
+        "manage:jira-configuration"
+      ],
+      "labels": {
+        "fr": "Lire les réglages du suivi du temps",
+        "en": "Get time tracking settings"
+      },
+      "input": {
+        "fields": {},
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "rest",
+          "api",
+          "3",
+          "configuration",
+          "timetracking",
+          "options"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "time_tracking_settings_update",
+      "effect": "write",
+      "scopes": [
+        "manage:jira-configuration"
+      ],
+      "labels": {
+        "fr": "Modifier les réglages du suivi du temps",
+        "en": "Set time tracking settings"
+      },
+      "input": {
+        "fields": {
+          "default_unit": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "minute",
+                    "hour",
+                    "day",
+                    "week"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          },
+          "time_format": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "pretty",
+                    "days",
+                    "hours"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          },
+          "working_days_per_week": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ],
+            "required": true
+          },
+          "working_hours_per_day": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PUT",
+        "path": [
+          "rest",
+          "api",
+          "3",
+          "configuration",
+          "timetracking",
+          "options"
+        ],
+        "body": {
+          "json": {
+            "defaultUnit": "input.default_unit",
+            "timeFormat": "input.time_format",
+            "workingDaysPerWeek": "input.working_days_per_week",
+            "workingHoursPerDay": "input.working_hours_per_day"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "worklog_list",
+      "effect": "read",
+      "scopes": [
+        "read:jira-work"
+      ],
+      "labels": {
+        "fr": "Lister les saisies de temps d'un ticket",
+        "en": "Get issue worklogs"
+      },
+      "input": {
+        "fields": {
+          "issue_id_or_key": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "start_at": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "max_results": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "started_after": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "started_before": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "expand": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "rest",
+          "api",
+          "3",
+          "issue",
+          "input.issue_id_or_key",
+          "worklog"
+        ],
+        "query": {
+          "startAt": "input.start_at",
+          "maxResults": "input.max_results",
+          "startedAfter": "input.started_after",
+          "startedBefore": "input.started_before",
+          "expand": "input.expand"
+        }
+      },
+      "pagination": {
+        "style": "offset_limit",
+        "param": "startAt"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/worklogs",
+        "key": "worklogs"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "worklog_create",
+      "effect": "write",
+      "scopes": [
+        "write:jira-work"
+      ],
+      "labels": {
+        "fr": "Créer une saisie de temps",
+        "en": "Add worklog"
+      },
+      "input": {
+        "fields": {
+          "issue_id_or_key": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "notify_users": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "adjust_estimate": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "new",
+                    "leave",
+                    "manual",
+                    "auto"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "new_estimate": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "reduce_by": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "expand": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "override_editable_flag": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "comment": {
+            "pipeline": [
+              {
+                "rule": "max_serialized_length",
+                "options": {
+                  "max_length": 262144
+                }
+              }
+            ]
+          },
+          "properties": {
+            "pipeline": [
+              {
+                "rule": "array_objects",
+                "options": {
+                  "allow_empty_objects": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "is_object"
+                    },
+                    {
+                      "rule": "max_serialized_length",
+                      "options": {
+                        "max_length": 65536
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "started": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "time_spent": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "time_spent_seconds": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "visibility": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "identifier": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "type": {
+                        "pipeline": [
+                          {
+                            "rule": "enum",
+                            "options": {
+                              "allowed": [
+                                "group",
+                                "role"
+                              ],
+                              "case_sensitive": true
+                            }
+                          }
+                        ]
+                      },
+                      "value": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "keep"
+                  }
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "rest",
+          "api",
+          "3",
+          "issue",
+          "input.issue_id_or_key",
+          "worklog"
+        ],
+        "query": {
+          "notifyUsers": "input.notify_users",
+          "adjustEstimate": "input.adjust_estimate",
+          "newEstimate": "input.new_estimate",
+          "reduceBy": "input.reduce_by",
+          "expand": "input.expand",
+          "overrideEditableFlag": "input.override_editable_flag"
+        },
+        "body": {
+          "json": {
+            "comment": "input.comment",
+            "properties": "input.properties",
+            "started": "input.started",
+            "timeSpent": "input.time_spent",
+            "timeSpentSeconds": "input.time_spent_seconds",
+            "visibility": "input.visibility"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "worklog_get",
+      "effect": "read",
+      "scopes": [
+        "read:jira-work"
+      ],
+      "labels": {
+        "fr": "Lire une saisie de temps",
+        "en": "Get worklog"
+      },
+      "input": {
+        "fields": {
+          "issue_id_or_key": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "expand": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "rest",
+          "api",
+          "3",
+          "issue",
+          "input.issue_id_or_key",
+          "worklog",
+          "input.id"
+        ],
+        "query": {
+          "expand": "input.expand"
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "worklog_update",
+      "effect": "write",
+      "scopes": [
+        "write:jira-work"
+      ],
+      "labels": {
+        "fr": "Modifier une saisie de temps",
+        "en": "Update worklog"
+      },
+      "input": {
+        "fields": {
+          "issue_id_or_key": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "notify_users": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "adjust_estimate": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "new",
+                    "leave",
+                    "manual",
+                    "auto"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "new_estimate": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "expand": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "override_editable_flag": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "comment": {
+            "pipeline": [
+              {
+                "rule": "max_serialized_length",
+                "options": {
+                  "max_length": 262144
+                }
+              }
+            ]
+          },
+          "properties": {
+            "pipeline": [
+              {
+                "rule": "array_objects",
+                "options": {
+                  "allow_empty_objects": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "is_object"
+                    },
+                    {
+                      "rule": "max_serialized_length",
+                      "options": {
+                        "max_length": 65536
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "started": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "time_spent": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "time_spent_seconds": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "visibility": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "identifier": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "type": {
+                        "pipeline": [
+                          {
+                            "rule": "enum",
+                            "options": {
+                              "allowed": [
+                                "group",
+                                "role"
+                              ],
+                              "case_sensitive": true
+                            }
+                          }
+                        ]
+                      },
+                      "value": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "keep"
+                  }
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PUT",
+        "path": [
+          "rest",
+          "api",
+          "3",
+          "issue",
+          "input.issue_id_or_key",
+          "worklog",
+          "input.id"
+        ],
+        "query": {
+          "notifyUsers": "input.notify_users",
+          "adjustEstimate": "input.adjust_estimate",
+          "newEstimate": "input.new_estimate",
+          "expand": "input.expand",
+          "overrideEditableFlag": "input.override_editable_flag"
+        },
+        "body": {
+          "json": {
+            "comment": "input.comment",
+            "properties": "input.properties",
+            "started": "input.started",
+            "timeSpent": "input.time_spent",
+            "timeSpentSeconds": "input.time_spent_seconds",
+            "visibility": "input.visibility"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "worklog_delete",
+      "effect": "write",
+      "scopes": [
+        "write:jira-work"
+      ],
+      "labels": {
+        "fr": "Supprimer une saisie de temps",
+        "en": "Delete worklog"
+      },
+      "input": {
+        "fields": {
+          "issue_id_or_key": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "notify_users": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "adjust_estimate": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "new",
+                    "leave",
+                    "manual",
+                    "auto"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "new_estimate": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "increase_by": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "override_editable_flag": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "rest",
+          "api",
+          "3",
+          "issue",
+          "input.issue_id_or_key",
+          "worklog",
+          "input.id"
+        ],
+        "query": {
+          "notifyUsers": "input.notify_users",
+          "adjustEstimate": "input.adjust_estimate",
+          "newEstimate": "input.new_estimate",
+          "increaseBy": "input.increase_by",
+          "overrideEditableFlag": "input.override_editable_flag"
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "worklog_deleted_list",
+      "effect": "read",
+      "scopes": [
+        "read:jira-work"
+      ],
+      "labels": {
+        "fr": "Lister les saisies de temps supprimées depuis une date",
+        "en": "Get IDs of deleted worklogs"
+      },
+      "input": {
+        "fields": {
+          "since": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "rest",
+          "api",
+          "3",
+          "worklog",
+          "deleted"
+        ],
+        "query": {
+          "since": "input.since"
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "worklog_batch_get",
+      "effect": "read",
+      "scopes": [
+        "read:jira-work"
+      ],
+      "labels": {
+        "fr": "Lire plusieurs saisies de temps par identifiants",
+        "en": "Get worklogs"
+      },
+      "input": {
+        "fields": {
+          "expand": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "ids": {
+            "pipeline": [
+              {
+                "rule": "array_integers"
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "rest",
+          "api",
+          "3",
+          "worklog",
+          "list"
+        ],
+        "query": {
+          "expand": "input.expand"
+        },
+        "body": {
+          "json": {
+            "ids": "input.ids"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "worklog_updated_list",
+      "effect": "read",
+      "scopes": [
+        "read:jira-work"
+      ],
+      "labels": {
+        "fr": "Lister les saisies de temps modifiées depuis une date",
+        "en": "Get IDs of updated worklogs"
+      },
+      "input": {
+        "fields": {
+          "since": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "expand": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "rest",
+          "api",
+          "3",
+          "worklog",
+          "updated"
+        ],
+        "query": {
+          "since": "input.since",
+          "expand": "input.expand"
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    }
+  ]
+}

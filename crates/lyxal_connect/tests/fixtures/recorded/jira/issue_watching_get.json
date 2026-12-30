@@ -1,0 +1,40 @@
+{
+  "connection": "oauth",
+  "scopes": [
+    "read:jira-work"
+  ],
+  "config": {
+    "cloud_id": "0b2a4c1e-0000-4000-8000-000000000001"
+  },
+  "input": {
+    "issue_ids": [
+      "10001",
+      "10002",
+      "10005"
+    ]
+  },
+  "request": {
+    "method": "POST",
+    "path": "/ex/jira/0b2a4c1e-0000-4000-8000-000000000001/rest/api/3/issue/watching",
+    "query": {},
+    "body_json": {
+      "issueIds": [
+        "10001",
+        "10002",
+        "10005"
+      ]
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": "{\"issuesIsWatching\":{\"10001\":true,\"10002\":false,\"10005\":true}}"
+  },
+  "output": "{\"issuesIsWatching\":{\"10001\":true,\"10002\":false,\"10005\":true}}"
+}

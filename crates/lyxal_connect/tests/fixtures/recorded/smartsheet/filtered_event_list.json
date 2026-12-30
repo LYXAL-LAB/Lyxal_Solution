@@ -1,0 +1,84 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "config": {
+    "region": "eu"
+  },
+  "input": {
+    "stream_position": "XyzAb1234cdefghijklmnofpq"
+  },
+  "request": {
+    "method": "POST",
+    "path": "/2.0/filteredEvents",
+    "query": {},
+    "body_json": {
+      "streamPosition": "XyzAb1234cdefghijklmnofpq"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "nextStreamPosition": "XyzAb1234cdefghijklmnofpq",
+      "moreAvailable": true,
+      "data": [
+        {
+          "eventId": "2.1.iI9WIpaEAhjz-0hV0eGw2lOEoKDqoRUP00NJv2RvAyKoOvyws63zsfpTBqda5tb33ylcz2JdGVC9Rfa2FRJKQg",
+          "objectType": "SHEET",
+          "action": "UPDATE",
+          "objectId": 345678901234,
+          "objectIdStr": "345678901234",
+          "eventTimestamp": "2025-05-24T14:15:22Z",
+          "userId": 123457654321,
+          "requestUserId": 133445566778,
+          "accessTokenName": "Test token",
+          "source": "WEB_APP",
+          "additionalDetails": {
+            "emailAddress": "jane.doe@smartsheet.com",
+            "sourceIpAddress": "248.253.157.32"
+          }
+        }
+      ],
+      "unavailableSheetIds": [
+        "exemple"
+      ],
+      "unavailableWorkspaceIds": [
+        "exemple"
+      ]
+    }
+  },
+  "output": {
+    "nextStreamPosition": "XyzAb1234cdefghijklmnofpq",
+    "moreAvailable": true,
+    "data": [
+      {
+        "eventId": "2.1.iI9WIpaEAhjz-0hV0eGw2lOEoKDqoRUP00NJv2RvAyKoOvyws63zsfpTBqda5tb33ylcz2JdGVC9Rfa2FRJKQg",
+        "objectType": "SHEET",
+        "action": "UPDATE",
+        "objectId": 345678901234,
+        "objectIdStr": "345678901234",
+        "eventTimestamp": "2025-05-24T14:15:22Z",
+        "userId": 123457654321,
+        "requestUserId": 133445566778,
+        "accessTokenName": "Test token",
+        "source": "WEB_APP",
+        "additionalDetails": {
+          "emailAddress": "jane.doe@smartsheet.com",
+          "sourceIpAddress": "248.253.157.32"
+        }
+      }
+    ],
+    "unavailableSheetIds": [
+      "exemple"
+    ],
+    "unavailableWorkspaceIds": [
+      "exemple"
+    ]
+  }
+}

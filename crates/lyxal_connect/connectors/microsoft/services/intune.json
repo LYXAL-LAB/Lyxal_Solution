@@ -12338,234 +12338,6 @@
       }
     },
     {
-      "id": "vpp_token_create",
-      "effect": "write",
-      "scopes": [
-        "DeviceManagementServiceConfig.ReadWrite.All"
-      ],
-      "scopes_any": [
-        [
-          "DeviceManagementServiceConfig.ReadWrite.All"
-        ],
-        [
-          "DeviceManagementConfiguration.ReadWrite.All"
-        ]
-      ],
-      "labels": {
-        "fr": "Créer un jeton VPP",
-        "en": "Create a vpp token"
-      },
-      "input": {
-        "fields": {
-          "id": {
-            "pipeline": [
-              {
-                "rule": "required_string",
-                "options": {
-                  "min_length": 1,
-                  "max_length": 4096
-                }
-              }
-            ]
-          },
-          "odata_type": {
-            "pipeline": [
-              {
-                "rule": "required_string",
-                "options": {
-                  "min_length": 1,
-                  "max_length": 4096
-                }
-              }
-            ]
-          },
-          "apple_id": {
-            "pipeline": [
-              {
-                "rule": "required_string",
-                "options": {
-                  "min_length": 1,
-                  "max_length": 4096
-                }
-              }
-            ],
-            "nullable": true
-          },
-          "automatically_update_apps": {
-            "pipeline": [
-              {
-                "rule": "boolean"
-              }
-            ]
-          },
-          "country_or_region": {
-            "pipeline": [
-              {
-                "rule": "required_string",
-                "options": {
-                  "min_length": 1,
-                  "max_length": 4096
-                }
-              }
-            ],
-            "nullable": true
-          },
-          "expiration_date_time": {
-            "pipeline": [
-              {
-                "rule": "iso8601",
-                "options": {
-                  "allow_fractional_seconds": true
-                }
-              },
-              {
-                "rule": "regex",
-                "options": {
-                  "pattern": "^[0-9]{4,}-(0[1-9]|1[012])-(0[1-9]|[12][0-9]|3[01])T([01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9]([.][0-9]{1,12})?(Z|[+-][0-9][0-9]:[0-9][0-9])$"
-                }
-              }
-            ]
-          },
-          "last_modified_date_time": {
-            "pipeline": [
-              {
-                "rule": "iso8601",
-                "options": {
-                  "allow_fractional_seconds": true
-                }
-              },
-              {
-                "rule": "regex",
-                "options": {
-                  "pattern": "^[0-9]{4,}-(0[1-9]|1[012])-(0[1-9]|[12][0-9]|3[01])T([01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9]([.][0-9]{1,12})?(Z|[+-][0-9][0-9]:[0-9][0-9])$"
-                }
-              }
-            ]
-          },
-          "last_sync_date_time": {
-            "pipeline": [
-              {
-                "rule": "iso8601",
-                "options": {
-                  "allow_fractional_seconds": true
-                }
-              },
-              {
-                "rule": "regex",
-                "options": {
-                  "pattern": "^[0-9]{4,}-(0[1-9]|1[012])-(0[1-9]|[12][0-9]|3[01])T([01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9]([.][0-9]{1,12})?(Z|[+-][0-9][0-9]:[0-9][0-9])$"
-                }
-              }
-            ]
-          },
-          "last_sync_status": {
-            "pipeline": [
-              {
-                "rule": "enum",
-                "options": {
-                  "allowed": [
-                    "none",
-                    "inProgress",
-                    "completed",
-                    "failed"
-                  ],
-                  "case_sensitive": true
-                }
-              }
-            ]
-          },
-          "organization_name": {
-            "pipeline": [
-              {
-                "rule": "required_string",
-                "options": {
-                  "min_length": 1,
-                  "max_length": 4096
-                }
-              }
-            ],
-            "nullable": true
-          },
-          "state": {
-            "pipeline": [
-              {
-                "rule": "enum",
-                "options": {
-                  "allowed": [
-                    "unknown",
-                    "valid",
-                    "expired",
-                    "invalid",
-                    "assignedToExternalMDM"
-                  ],
-                  "case_sensitive": true
-                }
-              }
-            ]
-          },
-          "token": {
-            "pipeline": [
-              {
-                "rule": "required_string",
-                "options": {
-                  "min_length": 1,
-                  "max_length": 4096
-                }
-              }
-            ],
-            "nullable": true
-          },
-          "vpp_token_account_type": {
-            "pipeline": [
-              {
-                "rule": "enum",
-                "options": {
-                  "allowed": [
-                    "business",
-                    "education"
-                  ],
-                  "case_sensitive": true
-                }
-              }
-            ]
-          }
-        },
-        "unknown_keys": "reject"
-      },
-      "http": {
-        "method": "POST",
-        "path": [
-          "deviceAppManagement",
-          "vppTokens"
-        ],
-        "body": {
-          "json": {
-            "id": "input.id",
-            "@odata.type": "input.odata_type",
-            "appleId": "input.apple_id",
-            "automaticallyUpdateApps": "input.automatically_update_apps",
-            "countryOrRegion": "input.country_or_region",
-            "expirationDateTime": "input.expiration_date_time",
-            "lastModifiedDateTime": "input.last_modified_date_time",
-            "lastSyncDateTime": "input.last_sync_date_time",
-            "lastSyncStatus": "input.last_sync_status",
-            "organizationName": "input.organization_name",
-            "state": "input.state",
-            "token": "input.token",
-            "vppTokenAccountType": "input.vpp_token_account_type"
-          }
-        }
-      },
-      "output": {
-        "redact": [
-          "token"
-        ]
-      },
-      "errors": {
-        "style": "graph"
-      }
-    },
-    {
       "id": "vpp_token_get",
       "effect": "read",
       "scopes": [
@@ -12827,18 +12599,6 @@
               }
             ]
           },
-          "token": {
-            "pipeline": [
-              {
-                "rule": "required_string",
-                "options": {
-                  "min_length": 1,
-                  "max_length": 4096
-                }
-              }
-            ],
-            "nullable": true
-          },
           "vpp_token_account_type": {
             "pipeline": [
               {
@@ -12876,7 +12636,6 @@
             "lastSyncStatus": "input.last_sync_status",
             "organizationName": "input.organization_name",
             "state": "input.state",
-            "token": "input.token",
             "vppTokenAccountType": "input.vpp_token_account_type"
           }
         }
@@ -23957,18 +23716,6 @@
             ],
             "nullable": true
           },
-          "product_key": {
-            "pipeline": [
-              {
-                "rule": "required_string",
-                "options": {
-                  "min_length": 1,
-                  "max_length": 4096
-                }
-              }
-            ],
-            "nullable": true
-          },
           "serial_number": {
             "pipeline": [
               {
@@ -24008,7 +23755,6 @@
             "groupTag": "input.group_tag",
             "hardwareIdentifier": "input.hardware_identifier",
             "importId": "input.import_id",
-            "productKey": "input.product_key",
             "serialNumber": "input.serial_number",
             "state": "input.state"
           }
@@ -24120,18 +23866,6 @@
                               "nullable": true
                             },
                             "importId": {
-                              "pipeline": [
-                                {
-                                  "rule": "required_string",
-                                  "options": {
-                                    "min_length": 1,
-                                    "max_length": 4096
-                                  }
-                                }
-                              ],
-                              "nullable": true
-                            },
-                            "productKey": {
                               "pipeline": [
                                 {
                                   "rule": "required_string",
@@ -24372,18 +24106,6 @@
             ],
             "nullable": true
           },
-          "product_key": {
-            "pipeline": [
-              {
-                "rule": "required_string",
-                "options": {
-                  "min_length": 1,
-                  "max_length": 4096
-                }
-              }
-            ],
-            "nullable": true
-          },
           "serial_number": {
             "pipeline": [
               {
@@ -24424,7 +24146,6 @@
             "groupTag": "input.group_tag",
             "hardwareIdentifier": "input.hardware_identifier",
             "importId": "input.import_id",
-            "productKey": "input.product_key",
             "serialNumber": "input.serial_number",
             "state": "input.state"
           }
@@ -29113,18 +28834,6 @@
             ],
             "nullable": true
           },
-          "mac_os_unlock_code": {
-            "pipeline": [
-              {
-                "rule": "required_string",
-                "options": {
-                  "min_length": 1,
-                  "max_length": 4096
-                }
-              }
-            ],
-            "nullable": true
-          },
           "persist_esim_data_plan": {
             "pipeline": [
               {
@@ -29148,7 +28857,6 @@
           "json": {
             "keepEnrollmentData": "input.keep_enrollment_data",
             "keepUserData": "input.keep_user_data",
-            "macOsUnlockCode": "input.mac_os_unlock_code",
             "persistEsimDataPlan": "input.persist_esim_data_plan"
           }
         }
@@ -40061,18 +39769,6 @@
             ],
             "nullable": true
           },
-          "ad_domain_password": {
-            "pipeline": [
-              {
-                "rule": "required_string",
-                "options": {
-                  "min_length": 1,
-                  "max_length": 4096
-                }
-              }
-            ],
-            "nullable": true
-          },
           "ad_domain_username": {
             "pipeline": [
               {
@@ -40285,7 +39981,6 @@
             "id": "input.id",
             "@odata.type": "input.odata_type",
             "adDomainName": "input.ad_domain_name",
-            "adDomainPassword": "input.ad_domain_password",
             "adDomainUsername": "input.ad_domain_username",
             "alternateResourceUrl": "input.alternate_resource_url",
             "connectionType": "input.connection_type",
@@ -41640,18 +41335,6 @@
             ],
             "nullable": true
           },
-          "product_key": {
-            "pipeline": [
-              {
-                "rule": "required_string",
-                "options": {
-                  "min_length": 1,
-                  "max_length": 4096
-                }
-              }
-            ],
-            "nullable": true
-          },
           "purchase_order_identifier": {
             "pipeline": [
               {
@@ -41746,7 +41429,6 @@
             "managedDeviceId": "input.managed_device_id",
             "manufacturer": "input.manufacturer",
             "model": "input.model",
-            "productKey": "input.product_key",
             "purchaseOrderIdentifier": "input.purchase_order_identifier",
             "resourceName": "input.resource_name",
             "serialNumber": "input.serial_number",
@@ -42006,18 +41688,6 @@
             ],
             "nullable": true
           },
-          "product_key": {
-            "pipeline": [
-              {
-                "rule": "required_string",
-                "options": {
-                  "min_length": 1,
-                  "max_length": 4096
-                }
-              }
-            ],
-            "nullable": true
-          },
           "purchase_order_identifier": {
             "pipeline": [
               {
@@ -42113,7 +41783,6 @@
             "managedDeviceId": "input.managed_device_id",
             "manufacturer": "input.manufacturer",
             "model": "input.model",
-            "productKey": "input.product_key",
             "purchaseOrderIdentifier": "input.purchase_order_identifier",
             "resourceName": "input.resource_name",
             "serialNumber": "input.serial_number",

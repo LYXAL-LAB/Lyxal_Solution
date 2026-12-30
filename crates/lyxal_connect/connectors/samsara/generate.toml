@@ -1,0 +1,1171 @@
+# Réglages du générateur (scripts/connect/generate.py) du connecteur samsara (lot P6 ; plan §17.50).
+# API de Samsara : véhicules, remorques et engins, chauffeurs, tournées, documents et formulaires,
+# maintenance, sécurité, carburant, capteurs, organisation.
+#
+# Description publiée par l'éditeur sans licence : non recopiée dans le dépôt ; régénérer :
+#   python3 -I scripts/connect/generate.py crates/lyxal_connect/connectors/samsara --spec <fichier>
+#
+# Région du compte (choix fermé d'hôtes region : eu pour l'Europe et le Royaume-Uni, ca pour le
+# Canada, us pour les États-Unis et le Mexique) : jamais devinée, à choisir.
+#
+# Webhooks : signés sur « v1:<horodatage>:<corps> », contenu que lyxal_connect n'offre pas
+# (CONNECTORS.md §14) ; déclencheurs par interrogation à la place.
+
+# Organisation du jeton (essai, « qui suis-je »), changements des tournées et formulaires remplis
+# (déclencheurs routes_polled et form_submissions_polled), écrits à la main :
+# functions/samsara.surql
+keep = ["organization_whoami", "route_changes", "form_submission_changes"]
+
+[connector]
+id = "samsara"
+version = "0.1.0"
+stability = "beta"
+categories = ["logistics"]
+documentation = "https://developers.samsara.com/docs/rest-api-overview"
+base_url = "https://{region.api}"
+max_pages = 100
+
+[source]
+url = "https://developers.samsara.com/openapi/samsara-api.json"
+download = "https://developers.samsara.com/openapi/samsara-api.json"
+license = "aucune : non recopiée dans le dépôt (empreinte dans coverage.md, relevée en décembre 2026), lue pour les noms, chemins et schémas"
+
+# Jeton d'API d'une organisation (« Settings > API Tokens »), ou application OAuth 2.0 (« Settings >
+# OAuth 2.0 ») : jeton d'une heure, client en HTTP Basic
+[auth]
+entries = [
+    { kind = "bearer", apply = "bearer" },
+    { kind = "oauth2_code", authorize_url = "https://{region.api}/oauth2/authorize", token_url = "https://{region.api}/oauth2/token", client_auth = "client_secret_basic", pkce = "none", default_scopes = ["admin:read"], offered_scopes = ["admin:write"], apply = "bearer" },
+]
+
+[test]
+operation = "organization_whoami"
+
+[whoami]
+operation = "organization_whoami"
+
+# 100 requêtes par minute pour une écriture, 5 par seconde pour la plupart des listes
+[rate_limit]
+level = "connection"
+per_second = 5
+
+[errors]
+style = "http_status"
+
+# Opérations stables seulement
+[scope]
+reason = "hors du périmètre retenu au lot P6 (version stable de l'API)"
+
+[[scope.rules]]
+tag = "Beta APIs"
+keep = false
+reason = "version d'essai, que Samsara peut changer sans préavis"
+
+[[scope.rules]]
+tag = "Preview APIs"
+keep = false
+reason = "aperçu, réservé aux organisations invitées"
+
+[[scope.rules]]
+tag = "Legacy APIs"
+keep = false
+reason = "ancienne version, remplacée"
+
+[[scope.rules]]
+tag = "Legacy"
+keep = false
+reason = "ancienne version, remplacée"
+
+[[scope.rules]]
+path = "/.*"
+
+[services.map]
+"Vehicles" = "fleet"
+"Vehicle Locations" = "fleet"
+"Vehicle Stats" = "fleet"
+"Trailers" = "fleet"
+"Trailer Assignments" = "fleet"
+"Equipment" = "fleet"
+"Fleet" = "fleet"
+"Trips" = "fleet"
+"Location and Speed" = "fleet"
+"Speeding Intervals" = "fleet"
+"Idling" = "fleet"
+"CARB CTC" = "fleet"
+"Gateways" = "fleet"
+"Assets" = "fleet"
+"Drivers" = "drivers"
+"Driver-Vehicle Assignments" = "drivers"
+"Driver-Trailer Assignments" = "drivers"
+"Carrier Proposed Assignments" = "drivers"
+"Hours of Service" = "drivers"
+"Tachograph (EU Only)" = "drivers"
+"Messages" = "drivers"
+"Driver QR Codes" = "drivers"
+"Auth Token for Driver" = "drivers"
+"Routes" = "routes"
+"Route Events" = "routes"
+"Hubs" = "routes"
+"Plans" = "routes"
+"Addresses" = "routes"
+"Live Sharing Links" = "routes"
+"Documents" = "documents"
+"Forms" = "documents"
+"Issues" = "documents"
+"Maintenance" = "maintenance"
+"Work Orders" = "maintenance"
+"Preventive Maintenance" = "maintenance"
+"Maintenance Sites" = "maintenance"
+"Safety" = "safety"
+"Safety Scores" = "safety"
+"Coaching" = "safety"
+"TrainingAssignments" = "safety"
+"TrainingCourses" = "safety"
+"Media" = "safety"
+"Alerts" = "safety"
+"Fuel and Energy" = "fuel"
+"IFTA" = "fuel"
+"Sensors" = "sensors"
+"Industrial" = "sensors"
+"Readings" = "sensors"
+"Users" = "organization"
+"Tags" = "organization"
+"Contacts" = "organization"
+"Attributes" = "organization"
+"Settings" = "organization"
+"Organization Info" = "organization"
+"Webhooks" = "organization"
+
+# Lectures en POST
+[effects]
+"POST /v1/machines/history" = "read"
+"POST /v1/machines/list" = "read"
+"POST /v1/sensors/cargo" = "read"
+"POST /v1/sensors/door" = "read"
+"POST /v1/sensors/history" = "read"
+"POST /v1/sensors/humidity" = "read"
+"POST /v1/sensors/list" = "read"
+"POST /v1/sensors/temperature" = "read"
+
+# Commande d'une machine, état de service légal d'un chauffeur, réglages de conformité
+[writes]
+sensitive = ["industrial_asset_data_output_write", "driver_duty_status_set", "setting_compliance_update"]
+
+[exclude]
+"POST /fleet/drivers/auth-token" = "rend un jeton de connexion d'un chauffeur"
+"GET /drivers/qr-codes" = "rend le code de connexion d'un chauffeur"
+"POST /drivers/qr-codes" = "rend le code de connexion d'un chauffeur"
+"POST /webhooks" = "rend la clé de signature du webhook"
+"PATCH /webhooks/{id}" = "rend la clé de signature du webhook"
+"POST /fleet/drivers" = "exige le mot de passe du chauffeur : création dans Samsara"
+"POST /live-shares" = "rend un lien public de suivi d'un véhicule"
+"POST /fleet/documents/pdfs" = "prépare un fichier rendu par une adresse signée"
+"GET /fleet/documents/pdfs/{id}" = "rend l'adresse signée d'un fichier"
+"POST /form-submissions/pdf-exports" = "rend l'adresse signée d'un fichier"
+"GET /form-submissions/pdf-exports" = "rend l'adresse signée d'un fichier"
+"POST /ifta-detail/csv" = "prépare un fichier rendu par une adresse signée"
+"GET /ifta-detail/csv/{id}" = "rend l'adresse signée d'un fichier"
+"GET /fleet/drivers/tachograph-files/history" = "rend l'adresse signée d'un fichier"
+"GET /fleet/vehicles/tachograph-files/history" = "rend l'adresse signée d'un fichier"
+"GET /v1/fleet/assets/{asset_id}/locations" = "même opération que /v1/fleet/assets/{assetId}/locations"
+"GET /v1/fleet/assets/{asset_id}/reefer" = "même opération que /v1/fleet/assets/{assetId}/reefer"
+
+[inputs]
+comma_lists = true
+# Numéros écrits librement (« 111-222-3344 » dans la documentation)
+plain = ["phone"]
+# Valeur d'une mesure : texte, nombre ou objet selon la mesure (reading_ingest)
+untyped_values = true
+
+# Adresses signées des pièces (photos, signatures, documents), liens publics de suivi, code de la
+# carte d'un chauffeur, clé de signature d'un webhook et adresse de rappel
+[secrets]
+redact = ["url", "urlExpiresAt", "urlExpiryTime", "downloadUrl", "downloadUrlExpiresAtTime", "liveSharingUrl", "currentIdCardCode", "secretKey"]
+
+[inputs.body_omitted]
+"PATCH /fleet/drivers/{id}" = ["password", "currentIdCardCode"]
+
+# Un flux rend toujours un curseur : la fin de liste se lit dans hasNextPage
+[pagination.operations]
+document_type_list = { style = "cursor_param", param = "after", next = "/pagination/endCursor", has_more = "/pagination/hasNextPage" }
+document_list = { style = "cursor_param", param = "after", next = "/pagination/endCursor", has_more = "/pagination/hasNextPage" }
+form_submission_stream = { style = "cursor_param", param = "after", next = "/pagination/endCursor", has_more = "/pagination/hasNextPage" }
+form_template_list = { style = "cursor_param", param = "after", next = "/pagination/endCursor", has_more = "/pagination/hasNextPage" }
+issue_stream = { style = "cursor_param", param = "after", next = "/pagination/endCursor", has_more = "/pagination/hasNextPage" }
+driver_trailer_assignment_list = { style = "cursor_param", param = "after", next = "/pagination/endCursor", has_more = "/pagination/hasNextPage" }
+carrier_proposed_assignment_list = { style = "cursor_param", param = "after", next = "/pagination/endCursor", has_more = "/pagination/hasNextPage" }
+driver_vehicle_assignment_list = { style = "cursor_param", param = "after", next = "/pagination/endCursor", has_more = "/pagination/hasNextPage" }
+driver_list = { style = "cursor_param", param = "after", next = "/pagination/endCursor", has_more = "/pagination/hasNextPage" }
+driver_tachograph_activity_history = { style = "cursor_param", param = "after", next = "/pagination/endCursor", has_more = "/pagination/hasNextPage" }
+hos_clock_list = { style = "cursor_param", param = "after", next = "/pagination/endCursor", has_more = "/pagination/hasNextPage" }
+hos_daily_log_list = { style = "cursor_param", param = "after", next = "/pagination/endCursor", has_more = "/pagination/hasNextPage" }
+hos_log_list = { style = "cursor_param", param = "after", next = "/pagination/endCursor", has_more = "/pagination/hasNextPage" }
+hos_violation_list = { style = "cursor_param", param = "after", next = "/pagination/endCursor", has_more = "/pagination/hasNextPage" }
+asset_list = { style = "cursor_param", param = "after", next = "/pagination/endCursor", has_more = "/pagination/hasNextPage" }
+asset_location_and_speed_stream = { style = "cursor_param", param = "after", next = "/pagination/endCursor", has_more = "/pagination/hasNextPage" }
+carb_ctc_vehicle_list = { style = "cursor_param", param = "after", next = "/pagination/endCursor", has_more = "/pagination/hasNextPage" }
+carb_ctc_vehicle_history = { style = "cursor_param", param = "after", next = "/pagination/endCursor", has_more = "/pagination/hasNextPage" }
+equipment_list = { style = "cursor_param", param = "after", next = "/pagination/endCursor", has_more = "/pagination/hasNextPage" }
+equipment_location_list = { style = "cursor_param", param = "after", next = "/pagination/endCursor", has_more = "/pagination/hasNextPage" }
+equipment_location_feed = { style = "cursor_param", param = "after", next = "/pagination/endCursor", has_more = "/pagination/hasNextPage" }
+equipment_location_history = { style = "cursor_param", param = "after", next = "/pagination/endCursor", has_more = "/pagination/hasNextPage" }
+equipment_stat_list = { style = "cursor_param", param = "after", next = "/pagination/endCursor", has_more = "/pagination/hasNextPage" }
+equipment_stat_feed = { style = "cursor_param", param = "after", next = "/pagination/endCursor", has_more = "/pagination/hasNextPage" }
+equipment_stat_history = { style = "cursor_param", param = "after", next = "/pagination/endCursor", has_more = "/pagination/hasNextPage" }
+trailer_list = { style = "cursor_param", param = "after", next = "/pagination/endCursor", has_more = "/pagination/hasNextPage" }
+trailer_stat_list = { style = "cursor_param", param = "after", next = "/pagination/endCursor", has_more = "/pagination/hasNextPage" }
+trailer_stat_feed = { style = "cursor_param", param = "after", next = "/pagination/endCursor", has_more = "/pagination/hasNextPage" }
+trailer_stat_history = { style = "cursor_param", param = "after", next = "/pagination/endCursor", has_more = "/pagination/hasNextPage" }
+vehicle_list = { style = "cursor_param", param = "after", next = "/pagination/endCursor", has_more = "/pagination/hasNextPage" }
+vehicle_location_list = { style = "cursor_param", param = "after", next = "/pagination/endCursor", has_more = "/pagination/hasNextPage" }
+vehicle_location_feed = { style = "cursor_param", param = "after", next = "/pagination/endCursor", has_more = "/pagination/hasNextPage" }
+vehicle_location_history = { style = "cursor_param", param = "after", next = "/pagination/endCursor", has_more = "/pagination/hasNextPage" }
+vehicle_stat_list = { style = "cursor_param", param = "after", next = "/pagination/endCursor", has_more = "/pagination/hasNextPage" }
+vehicle_stat_feed = { style = "cursor_param", param = "after", next = "/pagination/endCursor", has_more = "/pagination/hasNextPage" }
+vehicle_stat_history = { style = "cursor_param", param = "after", next = "/pagination/endCursor", has_more = "/pagination/hasNextPage" }
+gateway_list = { style = "cursor_param", param = "after", next = "/pagination/endCursor", has_more = "/pagination/hasNextPage" }
+idling_event_list = { style = "cursor_param", param = "after", next = "/pagination/endCursor", has_more = "/pagination/hasNextPage" }
+speeding_interval_stream = { style = "cursor_param", param = "after", next = "/pagination/endCursor", has_more = "/pagination/hasNextPage" }
+trip_stream = { style = "cursor_param", param = "after", next = "/pagination/endCursor", has_more = "/pagination/hasNextPage" }
+vehicle_location_list_v1 = { style = "cursor_param", param = "after", next = "/pagination/endCursor", has_more = "/pagination/hasNextPage" }
+driver_fuel_energy_report = { style = "cursor_param", param = "after", next = "/pagination/endCursor", has_more = "/pagination/hasNextPage" }
+ifta_vehicle_report = { style = "cursor_param", param = "after", next = "/pagination/endCursor", has_more = "/pagination/hasNextPage" }
+vehicle_fuel_energy_report = { style = "cursor_param", param = "after", next = "/pagination/endCursor", has_more = "/pagination/hasNextPage" }
+preferred_station_list = { style = "cursor_param", param = "after", next = "/pagination/endCursor", has_more = "/pagination/hasNextPage" }
+defect_type_list = { style = "cursor_param", param = "after", next = "/pagination/endCursor", has_more = "/pagination/hasNextPage" }
+defect_stream = { style = "cursor_param", param = "after", next = "/pagination/endCursor", has_more = "/pagination/hasNextPage" }
+dvir_stream = { style = "cursor_param", param = "after", next = "/pagination/endCursor", has_more = "/pagination/hasNextPage" }
+vendor_category_list = { style = "cursor_param", param = "after", next = "/pagination/endCursor", has_more = "/pagination/hasNextPage" }
+vendor_location_list = { style = "cursor_param", param = "after", next = "/pagination/endCursor", has_more = "/pagination/hasNextPage" }
+vendor_list = { style = "cursor_param", param = "after", next = "/pagination/endCursor", has_more = "/pagination/hasNextPage" }
+maintenance_part_list = { style = "cursor_param", param = "after", next = "/pagination/endCursor", has_more = "/pagination/hasNextPage" }
+maintenance_part_inventory_location_list = { style = "cursor_param", param = "after", next = "/pagination/endCursor", has_more = "/pagination/hasNextPage" }
+maintenance_part_transaction_list = { style = "cursor_param", param = "after", next = "/pagination/endCursor", has_more = "/pagination/hasNextPage" }
+maintenance_preventive_schedule_list = { style = "cursor_param", param = "after", next = "/pagination/endCursor", has_more = "/pagination/hasNextPage" }
+maintenance_preventive_upcoming_list = { style = "cursor_param", param = "after", next = "/pagination/endCursor", has_more = "/pagination/hasNextPage" }
+maintenance_purchase_order_list = { style = "cursor_param", param = "after", next = "/pagination/endCursor", has_more = "/pagination/hasNextPage" }
+maintenance_service_task_list = { style = "cursor_param", param = "after", next = "/pagination/endCursor", has_more = "/pagination/hasNextPage" }
+maintenance_site_list = { style = "cursor_param", param = "after", next = "/pagination/endCursor", has_more = "/pagination/hasNextPage" }
+maintenance_technician_shift_list = { style = "cursor_param", param = "after", next = "/pagination/endCursor", has_more = "/pagination/hasNextPage" }
+maintenance_time_entry_stream = { style = "cursor_param", param = "after", next = "/pagination/endCursor", has_more = "/pagination/hasNextPage" }
+maintenance_warranty_list = { style = "cursor_param", param = "after", next = "/pagination/endCursor", has_more = "/pagination/hasNextPage" }
+maintenance_warranty_asset_list = { style = "cursor_param", param = "after", next = "/pagination/endCursor", has_more = "/pagination/hasNextPage" }
+maintenance_warranty_claim_list = { style = "cursor_param", param = "after", next = "/pagination/endCursor", has_more = "/pagination/hasNextPage" }
+maintenance_work_order_list = { style = "cursor_param", param = "after", next = "/pagination/endCursor", has_more = "/pagination/hasNextPage" }
+maintenance_work_order_stream = { style = "cursor_param", param = "after", next = "/pagination/endCursor", has_more = "/pagination/hasNextPage" }
+attribute_list = { style = "cursor_param", param = "after", next = "/pagination/endCursor", has_more = "/pagination/hasNextPage" }
+contact_list = { style = "cursor_param", param = "after", next = "/pagination/endCursor", has_more = "/pagination/hasNextPage" }
+tag_list = { style = "cursor_param", param = "after", next = "/pagination/endCursor", has_more = "/pagination/hasNextPage" }
+user_role_list = { style = "cursor_param", param = "after", next = "/pagination/endCursor", has_more = "/pagination/hasNextPage" }
+user_list = { style = "cursor_param", param = "after", next = "/pagination/endCursor", has_more = "/pagination/hasNextPage" }
+webhook_list = { style = "cursor_param", param = "after", next = "/pagination/endCursor", has_more = "/pagination/hasNextPage" }
+address_list = { style = "cursor_param", param = "after", next = "/pagination/endCursor", has_more = "/pagination/hasNextPage" }
+route_list = { style = "cursor_param", param = "after", next = "/pagination/endCursor", has_more = "/pagination/hasNextPage" }
+route_update_feed = { style = "cursor_param", param = "after", next = "/pagination/endCursor", has_more = "/pagination/hasNextPage" }
+hub_capacity_list = { style = "cursor_param", param = "after", next = "/pagination/endCursor", has_more = "/pagination/hasNextPage" }
+hub_custom_property_list = { style = "cursor_param", param = "after", next = "/pagination/endCursor", has_more = "/pagination/hasNextPage" }
+hub_location_list = { style = "cursor_param", param = "after", next = "/pagination/endCursor", has_more = "/pagination/hasNextPage" }
+hub_plan_route_list = { style = "cursor_param", param = "after", next = "/pagination/endCursor", has_more = "/pagination/hasNextPage" }
+hub_plan_list = { style = "cursor_param", param = "after", next = "/pagination/endCursor", has_more = "/pagination/hasNextPage" }
+hub_skill_list = { style = "cursor_param", param = "after", next = "/pagination/endCursor", has_more = "/pagination/hasNextPage" }
+hub_list = { style = "cursor_param", param = "after", next = "/pagination/endCursor", has_more = "/pagination/hasNextPage" }
+live_share_list = { style = "cursor_param", param = "after", next = "/pagination/endCursor", has_more = "/pagination/hasNextPage" }
+route_event_stream = { style = "cursor_param", param = "after", next = "/pagination/endCursor", has_more = "/pagination/hasNextPage" }
+alert_configuration_list = { style = "cursor_param", param = "after", next = "/pagination/endCursor", has_more = "/pagination/hasNextPage" }
+alert_incident_stream = { style = "cursor_param", param = "after", next = "/pagination/endCursor", has_more = "/pagination/hasNextPage" }
+camera_media_list = { style = "cursor_param", param = "after", next = "/pagination/endCursor", has_more = "/pagination/hasNextPage" }
+coaching_driver_coach_assignment_list = { style = "cursor_param", param = "after", next = "/pagination/endCursor", has_more = "/pagination/hasNextPage" }
+coaching_session_stream = { style = "cursor_param", param = "after", next = "/pagination/endCursor", has_more = "/pagination/hasNextPage" }
+safety_event_list = { style = "cursor_param", param = "after", next = "/pagination/endCursor", has_more = "/pagination/hasNextPage" }
+safety_event_stream = { style = "cursor_param", param = "after", next = "/pagination/endCursor", has_more = "/pagination/hasNextPage" }
+safety_score_driver_list = { style = "cursor_param", param = "after", next = "/pagination/endCursor", has_more = "/pagination/hasNextPage" }
+safety_score_tag_list = { style = "cursor_param", param = "after", next = "/pagination/endCursor", has_more = "/pagination/hasNextPage" }
+safety_score_vehicle_list = { style = "cursor_param", param = "after", next = "/pagination/endCursor", has_more = "/pagination/hasNextPage" }
+training_assignment_stream = { style = "cursor_param", param = "after", next = "/pagination/endCursor", has_more = "/pagination/hasNextPage" }
+training_course_list = { style = "cursor_param", param = "after", next = "/pagination/endCursor", has_more = "/pagination/hasNextPage" }
+industrial_asset_list = { style = "cursor_param", param = "after", next = "/pagination/endCursor", has_more = "/pagination/hasNextPage" }
+industrial_data_input_list = { style = "cursor_param", param = "after", next = "/pagination/endCursor", has_more = "/pagination/hasNextPage" }
+industrial_data_input_data_point_list = { style = "cursor_param", param = "after", next = "/pagination/endCursor", has_more = "/pagination/hasNextPage" }
+industrial_data_input_data_point_feed = { style = "cursor_param", param = "after", next = "/pagination/endCursor", has_more = "/pagination/hasNextPage" }
+industrial_data_input_data_point_history = { style = "cursor_param", param = "after", next = "/pagination/endCursor", has_more = "/pagination/hasNextPage" }
+reading_definition_list = { style = "cursor_param", param = "after", next = "/pagination/endCursor", has_more = "/pagination/hasNextPage" }
+reading_history = { style = "cursor_param", param = "after", next = "/pagination/endCursor", has_more = "/pagination/hasNextPage" }
+reading_latest_list = { style = "cursor_param", param = "after", next = "/pagination/endCursor", has_more = "/pagination/hasNextPage" }
+
+[cases]
+config = { region = "eu" }
+
+# Exemples de la description contraires à son propre schéma, remplacés
+[cases.input.gateway_delete]
+id = "ABCD-123-EFG"
+
+[cases.input.industrial_asset_data_output_write]
+values = { sortie-exemple = 1 }
+
+[cases.input.industrial_asset_update]
+parent_id = "actif-exemple"
+
+[cases.input.maintenance_work_order_create]
+priority = "High"
+
+[cases.input.maintenance_work_order_update]
+priority = "High"
+
+[cases.replace]
+"jane.jones@yahoo.com" = "camille.martin@exemple.test"
+"susan.jones@example.com" = "dominique.exemple@exemple.test"
+"Christopher 'The Handyman' Zhen" = "Technicien Exemple"
+"Charlie's Dining Services" = "Client Exemple"
+"Ramen Tatsunoya" = "Client Exemple"
+"Bob Smith" = "Camille Martin"
+"John Doe" = "Dominique Exemple"
+"Jane Mechanic" = "Technicien Exemple"
+"Susan Bob" = "Claude Exemple"
+"Susan Jones" = "Claude Exemple"
+"SusanJones" = "chauffeur.exemple"
+"Pilot Travel Center #432" = "Station Exemple"
+"Samsara HQ" = "Dépôt Exemple"
+"350 Rhode Island St Ste. 400S, San Francisco, CA 94103" = "1 rue de l'Exemple, 33000 Bordeaux"
+"350 Rhode Island St, San Francisco CA, 94103" = "1 rue de l'Exemple, 33000 Bordeaux"
+"350 Rhode Island St, San Francisco, CA" = "1 rue de l'Exemple, 33000 Bordeaux"
+"1990 Alameda Street, San Francisco, CA 94103" = "2 rue de l'Exemple, 33000 Bordeaux"
+"5558234327" = "0500000000"
+
+# >>> libellés
+[services.labels.fleet]
+fr = "Véhicules, remorques et engins"
+en = "Vehicles, trailers and equipment"
+
+[services.labels.drivers]
+fr = "Chauffeurs"
+en = "Drivers"
+
+[services.labels.routes]
+fr = "Tournées et adresses"
+en = "Routes and addresses"
+
+[services.labels.documents]
+fr = "Documents et formulaires"
+en = "Documents and forms"
+
+[services.labels.maintenance]
+fr = "Maintenance"
+en = "Maintenance"
+
+[services.labels.safety]
+fr = "Sécurité et alertes"
+en = "Safety and alerts"
+
+[services.labels.fuel]
+fr = "Carburant"
+en = "Fuel"
+
+[services.labels.sensors]
+fr = "Capteurs et mesures"
+en = "Sensors and readings"
+
+[services.labels.organization]
+fr = "Organisation"
+en = "Organization"
+
+[labels_fr]
+address_create = "Créer une adresse"
+address_delete = "Supprimer une adresse"
+address_get = "Lire une adresse"
+address_list = "Lister les adresses"
+address_update = "Modifier une adresse"
+alert_configuration_create = "Créer une alerte"
+alert_configuration_delete = "Supprimer une alerte"
+alert_configuration_list = "Lister les alertes"
+alert_configuration_update = "Modifier une alerte"
+alert_incident_stream = "Suivre les incidents des alertes depuis une date"
+asset_create = "Créer un équipement"
+asset_delete = "Supprimer un équipement"
+asset_list = "Lister les équipements"
+asset_location_and_speed_stream = "Suivre les positions et vitesses des équipements depuis une date"
+asset_location_history = "Lire les positions passées d'un équipement"
+asset_location_list = "Lister les positions des équipements"
+asset_reefer_get = "Lire les relevés d'une remorque frigorifique"
+asset_reefer_list = "Lister les relevés des remorques frigorifiques"
+asset_update = "Modifier un équipement"
+attribute_create = "Créer un attribut"
+attribute_delete = "Supprimer un attribut"
+attribute_get = "Lire un attribut"
+attribute_list = "Lister les attributs"
+attribute_update = "Modifier un attribut"
+camera_media_list = "Lister les médias des caméras"
+camera_media_retrieval_create = "Créer une demande de média"
+camera_media_retrieval_get = "Lire une demande de média"
+carb_ctc_vehicle_history = "Lire l'historique des contrôles CARB CTC"
+carb_ctc_vehicle_list = "Lister les véhicules inscrits au contrôle CARB CTC"
+carrier_proposed_assignment_create = "Créer une affectation proposée"
+carrier_proposed_assignment_delete = "Supprimer une affectation proposée"
+carrier_proposed_assignment_list = "Lister les affectations proposées"
+coaching_driver_coach_assignment_list = "Lister les affectations des formateurs"
+coaching_driver_coach_assignment_set = "Affecter un formateur à un chauffeur"
+coaching_session_stream = "Suivre les séances de formation depuis une date"
+contact_create = "Créer un contact"
+contact_delete = "Supprimer un contact"
+contact_get = "Lire un contact"
+contact_list = "Lister les contacts"
+contact_update = "Modifier un contact"
+defect_get = "Lire un défaut"
+defect_stream = "Suivre les défauts depuis une date"
+defect_type_list = "Lister les types de défaut"
+defect_update = "Modifier un défaut"
+dispatch_route_delete = "Supprimer une tournée et ses répétitions"
+document_create = "Créer un document"
+document_delete = "Supprimer un document"
+document_get = "Lire un document"
+document_list = "Lister les documents"
+document_type_list = "Lister les types de document"
+driver_daily_log_update = "Compléter le journal d'activité d'un chauffeur"
+driver_duty_status_set = "Fixer l'état de service d'un chauffeur"
+driver_fuel_energy_report = "Lire la consommation par chauffeur"
+driver_get = "Lire un chauffeur"
+driver_list = "Lister les chauffeurs"
+driver_message_list = "Lister les messages aux chauffeurs"
+driver_message_send = "Envoyer un message à des chauffeurs"
+driver_qr_code_revoke = "Révoquer le QR code d'un chauffeur"
+driver_safety_score_get = "Lire la note de sécurité d'un chauffeur"
+driver_sign_out = "Déconnecter un chauffeur"
+driver_tachograph_activity_history = "Lire l'activité des tachygraphes"
+driver_trailer_assignment_create = "Créer l'affectation d'une remorque à un chauffeur"
+driver_trailer_assignment_list = "Lister les affectations des remorques aux chauffeurs"
+driver_trailer_assignment_update = "Modifier l'affectation d'une remorque à un chauffeur"
+driver_update = "Modifier un chauffeur"
+driver_vehicle_assignment_create = "Créer l'affectation d'un véhicule à un chauffeur"
+driver_vehicle_assignment_delete = "Supprimer l'affectation d'un véhicule à un chauffeur"
+driver_vehicle_assignment_list = "Lister les affectations des véhicules aux chauffeurs"
+driver_vehicle_assignment_update = "Modifier l'affectation d'un véhicule à un chauffeur"
+dvir_create = "Créer un contrôle du véhicule"
+dvir_get = "Lire un contrôle du véhicule"
+dvir_resolve = "Clore un contrôle du véhicule"
+dvir_stream = "Suivre les contrôles des véhicules depuis une date"
+equipment_get = "Lire un engin"
+equipment_list = "Lister les engins"
+equipment_location_feed = "Suivre les positions des engins"
+equipment_location_history = "Lire l'historique : positions des engins"
+equipment_location_list = "Lister les dernières positions des engins"
+equipment_stat_feed = "Suivre les relevés des engins"
+equipment_stat_history = "Lire l'historique : relevés des engins"
+equipment_stat_list = "Lister les derniers relevés des engins"
+form_submission_create = "Créer un formulaire rempli"
+form_submission_list = "Lister des formulaires remplis"
+form_submission_stream = "Suivre les formulaires remplis depuis une date"
+form_submission_update = "Modifier un formulaire rempli"
+form_template_list = "Lister les modèles de formulaire"
+fuel_purchase_create = "Créer un achat de carburant"
+gateway_create = "Créer un boîtier"
+gateway_delete = "Supprimer un boîtier"
+gateway_list = "Lister les boîtiers"
+hos_authentication_log_list = "Lister les connexions des chauffeurs"
+hos_clock_list = "Lister les compteurs d'heures de service"
+hos_daily_log_list = "Lister les journaux d'activité par jour"
+hos_log_list = "Lister les journaux d'activité"
+hos_violation_list = "Lister les dépassements des heures de service"
+hub_capacity_list = "Lister les capacités d'un centre"
+hub_custom_property_list = "Lister les propriétés personnalisées d'un centre"
+hub_list = "Lister les centres"
+hub_location_create = "Créer un lieu d'un centre"
+hub_location_list = "Lister les lieux d'un centre"
+hub_location_update = "Modifier un lieu d'un centre"
+hub_plan_create = "Créer un plan de tournées"
+hub_plan_list = "Lister les plans d'un centre"
+hub_plan_order_create = "Créer des commandes dans un plan"
+hub_plan_route_list = "Lister les tournées d'un plan"
+hub_skill_list = "Lister les compétences d'un centre"
+idling_event_list = "Lister les périodes de ralenti"
+ifta_jurisdiction_report = "Lire les rapports IFTA par territoire"
+ifta_vehicle_report = "Lire les rapports IFTA par véhicule"
+industrial_asset_create = "Créer un équipement industriel"
+industrial_asset_data_output_write = "Commander les sorties d'un équipement industriel"
+industrial_asset_delete = "Supprimer un équipement industriel"
+industrial_asset_list = "Lister les équipements industriels"
+industrial_asset_update = "Modifier un équipement industriel"
+industrial_data_input_data_point_feed = "Suivre les valeurs des entrées de données"
+industrial_data_input_data_point_history = "Lire l'historique : valeurs des entrées de données"
+industrial_data_input_data_point_list = "Lister les dernières valeurs des entrées de données"
+industrial_data_input_list = "Lister les entrées de données"
+industrial_vision_camera_list = "Lister les caméras industrielles"
+industrial_vision_camera_program_list = "Lister les programmes d'une caméra"
+industrial_vision_camera_run_list = "Lister les exécutions d'une caméra"
+industrial_vision_run_get = "Lire une exécution d'une caméra"
+industrial_vision_run_latest = "Lire la dernière exécution d'une caméra"
+industrial_vision_run_list = "Lister les exécutions des caméras"
+issue_create = "Créer un problème"
+issue_list = "Lister les problèmes"
+issue_stream = "Suivre les problèmes depuis une date"
+issue_update = "Modifier un problème"
+live_share_delete = "Supprimer un lien de suivi"
+live_share_list = "Lister les liens de suivi"
+live_share_update = "Modifier un lien de suivi"
+machine_history_get = "Lire l'historique des machines"
+machine_list = "Lister les machines"
+maintenance_invoice_scan_create = "Créer la lecture d'une facture"
+maintenance_part_create = "Créer une pièce"
+maintenance_part_delete = "Supprimer une pièce"
+maintenance_part_inventory_location_create = "Créer le stock d'une pièce"
+maintenance_part_inventory_location_list = "Lister les stocks des pièces"
+maintenance_part_inventory_location_update = "Modifier le stock d'une pièce"
+maintenance_part_list = "Lister les pièces"
+maintenance_part_stock_movement_create = "Créer un mouvement de stock"
+maintenance_part_transaction_list = "Lister les mouvements de pièces"
+maintenance_part_update = "Modifier une pièce"
+maintenance_preventive_resolve = "Clore une échéance d'entretien"
+maintenance_preventive_schedule_create = "Créer un entretien périodique"
+maintenance_preventive_schedule_list = "Lister les entretiens périodiques"
+maintenance_preventive_schedule_update = "Modifier un entretien périodique"
+maintenance_preventive_upcoming_list = "Lister les échéances d'entretien"
+maintenance_preventive_upcoming_update = "Modifier une échéance d'entretien"
+maintenance_purchase_order_create = "Créer un bon de commande"
+maintenance_purchase_order_delete = "Supprimer un bon de commande"
+maintenance_purchase_order_list = "Lister les bons de commande"
+maintenance_purchase_order_update = "Modifier un bon de commande"
+maintenance_service_task_list = "Lister les tâches d'entretien"
+maintenance_site_create = "Créer un atelier"
+maintenance_site_list = "Lister les ateliers"
+maintenance_site_update = "Modifier un atelier"
+maintenance_technician_shift_create = "Créer un service de technicien"
+maintenance_technician_shift_list = "Lister les services des techniciens"
+maintenance_technician_shift_update = "Modifier un service de technicien"
+maintenance_time_entry_stream = "Suivre les heures des techniciens depuis une date"
+maintenance_warranty_asset_list = "Lister les équipements sous garantie"
+maintenance_warranty_asset_replace = "Remplacer les équipements d'une garantie"
+maintenance_warranty_claim_create = "Créer une demande de garantie"
+maintenance_warranty_claim_delete = "Supprimer une demande de garantie"
+maintenance_warranty_claim_list = "Lister les demandes de garantie"
+maintenance_warranty_claim_update = "Modifier une demande de garantie"
+maintenance_warranty_create = "Créer une garantie"
+maintenance_warranty_delete = "Supprimer une garantie"
+maintenance_warranty_list = "Lister les garanties"
+maintenance_warranty_update = "Modifier une garantie"
+maintenance_work_order_create = "Créer un ordre de travail"
+maintenance_work_order_delete = "Supprimer un ordre de travail"
+maintenance_work_order_list = "Lister les ordres de travail"
+maintenance_work_order_stream = "Suivre les ordres de travail depuis une date"
+maintenance_work_order_update = "Modifier un ordre de travail"
+organization_get = "Lire l'organisation"
+preferred_station_create = "Créer une station-service préférée"
+preferred_station_delete = "Supprimer une station-service préférée"
+preferred_station_get = "Lire une station-service préférée"
+preferred_station_list = "Lister les stations-service préférées"
+preferred_station_update = "Modifier une station-service préférée"
+reading_definition_list = "Lister les définitions des mesures"
+reading_history = "Lire l'historique des mesures"
+reading_ingest = "Envoyer des mesures"
+reading_latest_list = "Lister les dernières mesures"
+route_create = "Créer une tournée"
+route_delete = "Supprimer une tournée"
+route_event_stream = "Suivre les événements des tournées depuis une date"
+route_get = "Lire une tournée"
+route_list = "Lister les tournées"
+route_update = "Modifier une tournée"
+route_update_feed = "Suivre les changements des tournées"
+safety_event_list = "Lister les événements de sécurité"
+safety_event_stream = "Suivre les événements de sécurité depuis une date"
+safety_score_driver_list = "Lister les notes de sécurité des chauffeurs"
+safety_score_tag_group_get = "Lire la note de sécurité d'un groupe d'étiquettes"
+safety_score_tag_list = "Lister les notes de sécurité des étiquettes"
+safety_score_vehicle_list = "Lister les notes de sécurité des véhicules"
+sensor_cargo_get = "Lire l'état du chargement"
+sensor_door_get = "Lire l'état des portes"
+sensor_history_get = "Lire l'historique des capteurs"
+sensor_humidity_get = "Lire l'humidité"
+sensor_list = "Lister les capteurs"
+sensor_temperature_get = "Lire la température"
+setting_compliance_get = "Lire les réglages de conformité"
+setting_compliance_update = "Modifier les réglages de conformité"
+setting_driver_app_get = "Lire les réglages de l'application des chauffeurs"
+setting_driver_app_update = "Modifier les réglages de l'application des chauffeurs"
+setting_safety_get = "Lire les réglages de sécurité"
+speeding_interval_stream = "Suivre les excès de vitesse depuis une date"
+tag_create = "Créer une étiquette"
+tag_delete = "Supprimer une étiquette"
+tag_get = "Lire une étiquette"
+tag_list = "Lister les étiquettes"
+tag_replace = "Remplacer une étiquette"
+tag_update = "Modifier une étiquette"
+trailer_assignment_get = "Lire les affectations d'une remorque"
+trailer_assignment_list = "Lister les affectations des remorques"
+trailer_create = "Créer une remorque"
+trailer_delete = "Supprimer une remorque"
+trailer_get = "Lire une remorque"
+trailer_list = "Lister les remorques"
+trailer_stat_feed = "Suivre les relevés des remorques"
+trailer_stat_history = "Lire l'historique : relevés des remorques"
+trailer_stat_list = "Lister les derniers relevés des remorques"
+trailer_update = "Modifier une remorque"
+training_assignment_create = "Créer une formation attribuée"
+training_assignment_delete = "Supprimer une formation attribuée"
+training_assignment_stream = "Suivre les formations attribuées depuis une date"
+training_assignment_update = "Modifier une formation attribuée"
+training_course_list = "Lister les formations"
+trip_stream = "Suivre les trajets depuis une date"
+user_create = "Créer un utilisateur"
+user_delete = "Supprimer un utilisateur"
+user_get = "Lire un utilisateur"
+user_list = "Lister les utilisateurs"
+user_role_list = "Lister les rôles"
+user_update = "Modifier un utilisateur"
+vehicle_fault_list = "Lister les véhicules en défaut"
+vehicle_fuel_energy_report = "Lire la consommation par véhicule"
+vehicle_get = "Lire un véhicule"
+vehicle_list = "Lister les véhicules"
+vehicle_location_feed = "Suivre les positions des véhicules"
+vehicle_location_history = "Lire l'historique : positions des véhicules"
+vehicle_location_list = "Lister les dernières positions des véhicules"
+vehicle_location_list_v1 = "Lister les positions des véhicules (version 1)"
+vehicle_safety_score_get = "Lire la note de sécurité d'un véhicule"
+vehicle_stat_feed = "Suivre les relevés des véhicules"
+vehicle_stat_history = "Lire l'historique : relevés des véhicules"
+vehicle_stat_list = "Lister les derniers relevés des véhicules"
+vehicle_trip_list = "Lister les trajets d'un véhicule"
+vehicle_update = "Modifier un véhicule"
+vendor_category_list = "Lister les catégories de fournisseurs"
+vendor_create = "Créer un fournisseur"
+vendor_delete = "Supprimer un fournisseur"
+vendor_list = "Lister les fournisseurs"
+vendor_location_create = "Créer une adresse de fournisseur"
+vendor_location_delete = "Supprimer une adresse de fournisseur"
+vendor_location_list = "Lister les adresses des fournisseurs"
+vendor_location_update = "Modifier une adresse de fournisseur"
+vendor_update = "Modifier un fournisseur"
+webhook_delete = "Supprimer un webhook"
+webhook_get = "Lire un webhook"
+webhook_list = "Lister les webhooks"
+
+[labels_en]
+address_create = "Create an address"
+address_delete = "Delete an address"
+address_get = "Get an address"
+address_list = "List addresss"
+address_update = "Update an address"
+alert_configuration_create = "Create an alert configuration"
+alert_configuration_delete = "Delete an alert configuration"
+alert_configuration_list = "List alert configurations"
+alert_configuration_update = "Update an alert configuration"
+alert_incident_stream = "Follow alert incidents from a date"
+asset_create = "Create an asset"
+asset_delete = "Delete an asset"
+asset_list = "List assets"
+asset_location_and_speed_stream = "Follow asset locations and speeds from a date"
+asset_location_history = "Get past locations of an asset"
+asset_location_list = "List asset locations"
+asset_reefer_get = "Get the stats of a reefer"
+asset_reefer_list = "List reefer stats"
+asset_update = "Update an asset"
+attribute_create = "Create an attribute"
+attribute_delete = "Delete an attribute"
+attribute_get = "Get an attribute"
+attribute_list = "List attributes"
+attribute_update = "Update an attribute"
+camera_media_list = "List camera media"
+camera_media_retrieval_create = "Create a media retrieval request"
+camera_media_retrieval_get = "Get a media retrieval request"
+carb_ctc_vehicle_history = "Get the CARB CTC collection history"
+carb_ctc_vehicle_list = "List vehicles enrolled in CARB CTC"
+carrier_proposed_assignment_create = "Create a carrier proposed assignment"
+carrier_proposed_assignment_delete = "Delete a carrier proposed assignment"
+carrier_proposed_assignment_list = "List carrier proposed assignments"
+coaching_driver_coach_assignment_list = "List driver coach assignments"
+coaching_driver_coach_assignment_set = "Assign a coach to a driver"
+coaching_session_stream = "Follow coaching sessions from a date"
+contact_create = "Create a contact"
+contact_delete = "Delete a contact"
+contact_get = "Get a contact"
+contact_list = "List contacts"
+contact_update = "Update a contact"
+defect_get = "Get a defect"
+defect_stream = "Follow defects from a date"
+defect_type_list = "List defect types"
+defect_update = "Update a defect"
+dispatch_route_delete = "Delete a route and its future recurrences"
+document_create = "Create a document"
+document_delete = "Delete a document"
+document_get = "Get a document"
+document_list = "List documents"
+document_type_list = "List document types"
+driver_daily_log_update = "Update the daily log of a driver"
+driver_duty_status_set = "Set the duty status of a driver"
+driver_fuel_energy_report = "Get fuel and energy reports by driver"
+driver_get = "Get a driver"
+driver_list = "List drivers"
+driver_message_list = "List driver messages"
+driver_message_send = "Send a message to drivers"
+driver_qr_code_revoke = "Revoke the QR code of a driver"
+driver_safety_score_get = "Get the safety score of a driver"
+driver_sign_out = "Sign out a driver"
+driver_tachograph_activity_history = "Get driver tachograph activity"
+driver_trailer_assignment_create = "Create a driver trailer assignment"
+driver_trailer_assignment_list = "List driver trailer assignments"
+driver_trailer_assignment_update = "Update a driver trailer assignment"
+driver_update = "Update a driver"
+driver_vehicle_assignment_create = "Create a driver vehicle assignment"
+driver_vehicle_assignment_delete = "Delete a driver vehicle assignment"
+driver_vehicle_assignment_list = "List driver vehicle assignments"
+driver_vehicle_assignment_update = "Update a driver vehicle assignment"
+dvir_create = "Create a vehicle inspection"
+dvir_get = "Get a vehicle inspection"
+dvir_resolve = "Resolve a vehicle inspection"
+dvir_stream = "Follow vehicle inspections from a date"
+equipment_get = "Get a unit of equipment"
+equipment_list = "List equipment"
+equipment_location_feed = "Follow equipment locations"
+equipment_location_history = "Get the history of equipment locations"
+equipment_location_list = "List latest equipment locations"
+equipment_stat_feed = "Follow equipment stats"
+equipment_stat_history = "Get the history of equipment stats"
+equipment_stat_list = "List latest equipment stats"
+form_submission_create = "Create a form submission"
+form_submission_list = "List form submissions"
+form_submission_stream = "Follow form submissions from a date"
+form_submission_update = "Update a form submission"
+form_template_list = "List form templates"
+fuel_purchase_create = "Create a fuel purchase"
+gateway_create = "Create a gateway"
+gateway_delete = "Delete a gateway"
+gateway_list = "List gateways"
+hos_authentication_log_list = "List driver sign-ins and sign-outs"
+hos_clock_list = "List hours-of-service clocks"
+hos_daily_log_list = "List hours-of-service daily logs"
+hos_log_list = "List hours-of-service logs"
+hos_violation_list = "List hours-of-service violations"
+hub_capacity_list = "List hub capacities"
+hub_custom_property_list = "List custom properties of a hub"
+hub_list = "List hubs"
+hub_location_create = "Create a hub location"
+hub_location_list = "List hub locations"
+hub_location_update = "Update a hub location"
+hub_plan_create = "Create a hub plan"
+hub_plan_list = "List hub plans"
+hub_plan_order_create = "Create the orders of a plan"
+hub_plan_route_list = "List routes of a plan"
+hub_skill_list = "List hub skills"
+idling_event_list = "List idling events"
+ifta_jurisdiction_report = "Get IFTA reports by jurisdiction"
+ifta_vehicle_report = "Get IFTA reports by vehicle"
+industrial_asset_create = "Create an industrial asset"
+industrial_asset_data_output_write = "Write the data outputs of an industrial asset"
+industrial_asset_delete = "Delete an industrial asset"
+industrial_asset_list = "List industrial assets"
+industrial_asset_update = "Update an industrial asset"
+industrial_data_input_data_point_feed = "Follow data points of data inputs"
+industrial_data_input_data_point_history = "Get the history of data points of data inputs"
+industrial_data_input_data_point_list = "List latest data points of data inputs"
+industrial_data_input_list = "List industrial data inputs"
+industrial_vision_camera_list = "List industrial vision cameras"
+industrial_vision_camera_program_list = "List programs of a camera"
+industrial_vision_camera_run_list = "List runs of a camera"
+industrial_vision_run_get = "Get a camera run"
+industrial_vision_run_latest = "Get the latest run of a camera"
+industrial_vision_run_list = "List camera runs"
+issue_create = "Create an issue"
+issue_list = "List issues"
+issue_stream = "Follow issues from a date"
+issue_update = "Update an issue"
+live_share_delete = "Delete a live sharing link"
+live_share_list = "List live sharing links"
+live_share_update = "Update a live sharing link"
+machine_history_get = "Get the history of machines"
+machine_list = "List machines"
+maintenance_invoice_scan_create = "Create an invoice scan"
+maintenance_part_create = "Create a part"
+maintenance_part_delete = "Delete a part"
+maintenance_part_inventory_location_create = "Create a part inventory location"
+maintenance_part_inventory_location_list = "List part inventory locations"
+maintenance_part_inventory_location_update = "Update a part inventory location"
+maintenance_part_list = "List parts"
+maintenance_part_stock_movement_create = "Create a stock movement"
+maintenance_part_transaction_list = "List maintenance part transactions"
+maintenance_part_update = "Update a part"
+maintenance_preventive_resolve = "Resolve a preventive maintenance"
+maintenance_preventive_schedule_create = "Create a preventive maintenance schedule"
+maintenance_preventive_schedule_list = "List preventive maintenance schedules"
+maintenance_preventive_schedule_update = "Update a preventive maintenance schedule"
+maintenance_preventive_upcoming_list = "List upcoming preventive maintenance"
+maintenance_preventive_upcoming_update = "Update an upcoming preventive maintenance"
+maintenance_purchase_order_create = "Create a purchase order"
+maintenance_purchase_order_delete = "Delete a purchase order"
+maintenance_purchase_order_list = "List purchase orders"
+maintenance_purchase_order_update = "Update a purchase order"
+maintenance_service_task_list = "List maintenance service tasks"
+maintenance_site_create = "Create a maintenance site"
+maintenance_site_list = "List maintenance sites"
+maintenance_site_update = "Update a maintenance site"
+maintenance_technician_shift_create = "Create a technician shift"
+maintenance_technician_shift_list = "List technician shifts"
+maintenance_technician_shift_update = "Update a technician shift"
+maintenance_time_entry_stream = "Follow time entries from a date"
+maintenance_warranty_asset_list = "List assets under warranty"
+maintenance_warranty_asset_replace = "Replace the assets of a warranty"
+maintenance_warranty_claim_create = "Create a warranty claim"
+maintenance_warranty_claim_delete = "Delete a warranty claim"
+maintenance_warranty_claim_list = "List warranty claims"
+maintenance_warranty_claim_update = "Update a warranty claim"
+maintenance_warranty_create = "Create a warranty"
+maintenance_warranty_delete = "Delete a warranty"
+maintenance_warranty_list = "List warranties"
+maintenance_warranty_update = "Update a warranty"
+maintenance_work_order_create = "Create a work order"
+maintenance_work_order_delete = "Delete a work order"
+maintenance_work_order_list = "List work orders"
+maintenance_work_order_stream = "Follow work orders from a date"
+maintenance_work_order_update = "Update a work order"
+organization_get = "Get the organization"
+preferred_station_create = "Create a preferred fuel station"
+preferred_station_delete = "Delete a preferred fuel station"
+preferred_station_get = "Get a preferred fuel station"
+preferred_station_list = "List preferred fuel stations"
+preferred_station_update = "Update a preferred fuel station"
+reading_definition_list = "List reading definitions"
+reading_history = "Get the history of readings"
+reading_ingest = "Ingest readings"
+reading_latest_list = "List latest readings"
+route_create = "Create a route"
+route_delete = "Delete a route"
+route_event_stream = "Follow route events from a date"
+route_get = "Get a route"
+route_list = "List routes"
+route_update = "Update a route"
+route_update_feed = "Follow route updates"
+safety_event_list = "List safety events"
+safety_event_stream = "Follow safety events from a date"
+safety_score_driver_list = "List safety scores of drivers"
+safety_score_tag_group_get = "Get the combined safety score of tags"
+safety_score_tag_list = "List safety scores of tags"
+safety_score_vehicle_list = "List safety scores of vehicles"
+sensor_cargo_get = "Get the cargo status"
+sensor_door_get = "Get the door status"
+sensor_history_get = "Get the history of sensors"
+sensor_humidity_get = "Get the humidity"
+sensor_list = "List sensors"
+sensor_temperature_get = "Get the temperature"
+setting_compliance_get = "Get the compliance settings"
+setting_compliance_update = "Update the compliance settings"
+setting_driver_app_get = "Get the driver app settings"
+setting_driver_app_update = "Update the driver app settings"
+setting_safety_get = "Get the safety settings"
+speeding_interval_stream = "Follow speeding intervals from a date"
+tag_create = "Create a tag"
+tag_delete = "Delete a tag"
+tag_get = "Get a tag"
+tag_list = "List tags"
+tag_replace = "Replace a tag"
+tag_update = "Update a tag"
+trailer_assignment_get = "Get the assignments of a trailer"
+trailer_assignment_list = "List the assignments of a trailers"
+trailer_create = "Create a trailer"
+trailer_delete = "Delete a trailer"
+trailer_get = "Get a trailer"
+trailer_list = "List trailers"
+trailer_stat_feed = "Follow trailer stats"
+trailer_stat_history = "Get the history of trailer stats"
+trailer_stat_list = "List latest trailer stats"
+trailer_update = "Update a trailer"
+training_assignment_create = "Create a training assignment"
+training_assignment_delete = "Delete a training assignment"
+training_assignment_stream = "Follow training assignments from a date"
+training_assignment_update = "Update a training assignment"
+training_course_list = "List training courses"
+trip_stream = "Follow trips from a date"
+user_create = "Create a user"
+user_delete = "Delete a user"
+user_get = "Get a user"
+user_list = "List users"
+user_role_list = "List user roles"
+user_update = "Update a user"
+vehicle_fault_list = "List vehicle faults"
+vehicle_fuel_energy_report = "Get fuel and energy reports by vehicle"
+vehicle_get = "Get a vehicle"
+vehicle_list = "List vehicles"
+vehicle_location_feed = "Follow vehicle locations"
+vehicle_location_history = "Get the history of vehicle locations"
+vehicle_location_list = "List latest vehicle locations"
+vehicle_location_list_v1 = "List vehicle locations (version 1)"
+vehicle_safety_score_get = "Get the safety score of a vehicle"
+vehicle_stat_feed = "Follow vehicle stats"
+vehicle_stat_history = "Get the history of vehicle stats"
+vehicle_stat_list = "List latest vehicle stats"
+vehicle_trip_list = "List trips of a vehicle"
+vehicle_update = "Update a vehicle"
+vendor_category_list = "List vendor categories"
+vendor_create = "Create a vendor"
+vendor_delete = "Delete a vendor"
+vendor_list = "List vendors"
+vendor_location_create = "Create a vendor location"
+vendor_location_delete = "Delete a vendor location"
+vendor_location_list = "List vendor locations"
+vendor_location_update = "Update a vendor location"
+vendor_update = "Update a vendor"
+webhook_delete = "Delete a webhook"
+webhook_get = "Get a webhook"
+webhook_list = "List webhooks"
+
+# --- Noms stables : table tenue par generate.py (dernière table du fichier) ---
+[names]
+"DELETE /addresses/{id}" = "address_delete"
+"DELETE /alerts/configurations" = "alert_configuration_delete"
+"DELETE /assets" = "asset_delete"
+"DELETE /attributes/{id}" = "attribute_delete"
+"DELETE /contacts/{id}" = "contact_delete"
+"DELETE /drivers/qr-codes" = "driver_qr_code_revoke"
+"DELETE /fleet/carrier-proposed-assignments/{id}" = "carrier_proposed_assignment_delete"
+"DELETE /fleet/documents/{id}" = "document_delete"
+"DELETE /fleet/driver-vehicle-assignments" = "driver_vehicle_assignment_delete"
+"DELETE /fleet/maintenance/vendor-locations" = "vendor_location_delete"
+"DELETE /fleet/maintenance/vendors" = "vendor_delete"
+"DELETE /fleet/routes/{id}" = "route_delete"
+"DELETE /fleet/trailers/{id}" = "trailer_delete"
+"DELETE /gateways/{id}" = "gateway_delete"
+"DELETE /industrial/assets/{id}" = "industrial_asset_delete"
+"DELETE /live-shares" = "live_share_delete"
+"DELETE /maintenance/parts" = "maintenance_part_delete"
+"DELETE /maintenance/purchase-orders" = "maintenance_purchase_order_delete"
+"DELETE /maintenance/warranties" = "maintenance_warranty_delete"
+"DELETE /maintenance/warranty-claims" = "maintenance_warranty_claim_delete"
+"DELETE /maintenance/work-orders" = "maintenance_work_order_delete"
+"DELETE /preferred-stations" = "preferred_station_delete"
+"DELETE /tags/{id}" = "tag_delete"
+"DELETE /training-assignments" = "training_assignment_delete"
+"DELETE /users/{id}" = "user_delete"
+"DELETE /v1/fleet/dispatch/routes/{route_id_or_external_id}" = "dispatch_route_delete"
+"DELETE /webhooks/{id}" = "webhook_delete"
+"GET /addresses" = "address_list"
+"GET /addresses/{id}" = "address_get"
+"GET /alerts/configurations" = "alert_configuration_list"
+"GET /alerts/incidents/stream" = "alert_incident_stream"
+"GET /assets" = "asset_list"
+"GET /assets/location-and-speed/stream" = "asset_location_and_speed_stream"
+"GET /attributes" = "attribute_list"
+"GET /attributes/{id}" = "attribute_get"
+"GET /cameras/media" = "camera_media_list"
+"GET /cameras/media/retrieval" = "camera_media_retrieval_get"
+"GET /coaching/driver-coach-assignments" = "coaching_driver_coach_assignment_list"
+"GET /coaching/sessions/stream" = "coaching_session_stream"
+"GET /contacts" = "contact_list"
+"GET /contacts/{id}" = "contact_get"
+"GET /defect-types" = "defect_type_list"
+"GET /defects/stream" = "defect_stream"
+"GET /defects/{id}" = "defect_get"
+"GET /driver-trailer-assignments" = "driver_trailer_assignment_list"
+"GET /dvirs/stream" = "dvir_stream"
+"GET /dvirs/{id}" = "dvir_get"
+"GET /fleet/carb-ctc/vehicles" = "carb_ctc_vehicle_list"
+"GET /fleet/carb-ctc/vehicles/history" = "carb_ctc_vehicle_history"
+"GET /fleet/carrier-proposed-assignments" = "carrier_proposed_assignment_list"
+"GET /fleet/document-types" = "document_type_list"
+"GET /fleet/documents" = "document_list"
+"GET /fleet/documents/{id}" = "document_get"
+"GET /fleet/driver-vehicle-assignments" = "driver_vehicle_assignment_list"
+"GET /fleet/drivers" = "driver_list"
+"GET /fleet/drivers/tachograph-activity/history" = "driver_tachograph_activity_history"
+"GET /fleet/drivers/{id}" = "driver_get"
+"GET /fleet/equipment" = "equipment_list"
+"GET /fleet/equipment/locations" = "equipment_location_list"
+"GET /fleet/equipment/locations/feed" = "equipment_location_feed"
+"GET /fleet/equipment/locations/history" = "equipment_location_history"
+"GET /fleet/equipment/stats" = "equipment_stat_list"
+"GET /fleet/equipment/stats/feed" = "equipment_stat_feed"
+"GET /fleet/equipment/stats/history" = "equipment_stat_history"
+"GET /fleet/equipment/{id}" = "equipment_get"
+"GET /fleet/hos/clocks" = "hos_clock_list"
+"GET /fleet/hos/daily-logs" = "hos_daily_log_list"
+"GET /fleet/hos/logs" = "hos_log_list"
+"GET /fleet/hos/violations" = "hos_violation_list"
+"GET /fleet/maintenance/vendor-categories" = "vendor_category_list"
+"GET /fleet/maintenance/vendor-locations" = "vendor_location_list"
+"GET /fleet/maintenance/vendors" = "vendor_list"
+"GET /fleet/reports/drivers/fuel-energy" = "driver_fuel_energy_report"
+"GET /fleet/reports/ifta/jurisdiction" = "ifta_jurisdiction_report"
+"GET /fleet/reports/ifta/vehicle" = "ifta_vehicle_report"
+"GET /fleet/reports/vehicles/fuel-energy" = "vehicle_fuel_energy_report"
+"GET /fleet/routes" = "route_list"
+"GET /fleet/routes/audit-logs/feed" = "route_update_feed"
+"GET /fleet/routes/{id}" = "route_get"
+"GET /fleet/settings/compliance" = "setting_compliance_get"
+"GET /fleet/settings/driver-app" = "setting_driver_app_get"
+"GET /fleet/settings/safety" = "setting_safety_get"
+"GET /fleet/trailers" = "trailer_list"
+"GET /fleet/trailers/stats" = "trailer_stat_list"
+"GET /fleet/trailers/stats/feed" = "trailer_stat_feed"
+"GET /fleet/trailers/stats/history" = "trailer_stat_history"
+"GET /fleet/trailers/{id}" = "trailer_get"
+"GET /fleet/vehicles" = "vehicle_list"
+"GET /fleet/vehicles/locations" = "vehicle_location_list"
+"GET /fleet/vehicles/locations/feed" = "vehicle_location_feed"
+"GET /fleet/vehicles/locations/history" = "vehicle_location_history"
+"GET /fleet/vehicles/stats" = "vehicle_stat_list"
+"GET /fleet/vehicles/stats/feed" = "vehicle_stat_feed"
+"GET /fleet/vehicles/stats/history" = "vehicle_stat_history"
+"GET /fleet/vehicles/{id}" = "vehicle_get"
+"GET /form-submissions" = "form_submission_list"
+"GET /form-submissions/stream" = "form_submission_stream"
+"GET /form-templates" = "form_template_list"
+"GET /gateways" = "gateway_list"
+"GET /hub/capacities" = "hub_capacity_list"
+"GET /hub/customProperties" = "hub_custom_property_list"
+"GET /hub/locations" = "hub_location_list"
+"GET /hub/plan/routes" = "hub_plan_route_list"
+"GET /hub/plans" = "hub_plan_list"
+"GET /hub/skills" = "hub_skill_list"
+"GET /hubs" = "hub_list"
+"GET /idling/events" = "idling_event_list"
+"GET /industrial/assets" = "industrial_asset_list"
+"GET /industrial/data-inputs" = "industrial_data_input_list"
+"GET /industrial/data-inputs/data-points" = "industrial_data_input_data_point_list"
+"GET /industrial/data-inputs/data-points/feed" = "industrial_data_input_data_point_feed"
+"GET /industrial/data-inputs/data-points/history" = "industrial_data_input_data_point_history"
+"GET /issues" = "issue_list"
+"GET /issues/stream" = "issue_stream"
+"GET /live-shares" = "live_share_list"
+"GET /maintenance/parts" = "maintenance_part_list"
+"GET /maintenance/parts/inventory-location" = "maintenance_part_inventory_location_list"
+"GET /maintenance/parts/transactions" = "maintenance_part_transaction_list"
+"GET /maintenance/preventive/schedules" = "maintenance_preventive_schedule_list"
+"GET /maintenance/preventive/upcoming" = "maintenance_preventive_upcoming_list"
+"GET /maintenance/purchase-orders" = "maintenance_purchase_order_list"
+"GET /maintenance/service-tasks" = "maintenance_service_task_list"
+"GET /maintenance/sites" = "maintenance_site_list"
+"GET /maintenance/technician-shifts" = "maintenance_technician_shift_list"
+"GET /maintenance/time-entries/stream" = "maintenance_time_entry_stream"
+"GET /maintenance/warranties" = "maintenance_warranty_list"
+"GET /maintenance/warranties/assets" = "maintenance_warranty_asset_list"
+"GET /maintenance/warranty-claims" = "maintenance_warranty_claim_list"
+"GET /maintenance/work-orders" = "maintenance_work_order_list"
+"GET /maintenance/work-orders/stream" = "maintenance_work_order_stream"
+"GET /me" = "organization_get"
+"GET /preferred-stations" = "preferred_station_list"
+"GET /preferred-stations/{id}" = "preferred_station_get"
+"GET /readings/definitions" = "reading_definition_list"
+"GET /readings/history" = "reading_history"
+"GET /readings/latest" = "reading_latest_list"
+"GET /route-events/stream" = "route_event_stream"
+"GET /safety-events" = "safety_event_list"
+"GET /safety-events/stream" = "safety_event_stream"
+"GET /safety-scores/drivers" = "safety_score_driver_list"
+"GET /safety-scores/tag-group" = "safety_score_tag_group_get"
+"GET /safety-scores/tags" = "safety_score_tag_list"
+"GET /safety-scores/vehicles" = "safety_score_vehicle_list"
+"GET /speeding-intervals/stream" = "speeding_interval_stream"
+"GET /tags" = "tag_list"
+"GET /tags/{id}" = "tag_get"
+"GET /training-assignments/stream" = "training_assignment_stream"
+"GET /training-courses" = "training_course_list"
+"GET /trips/stream" = "trip_stream"
+"GET /user-roles" = "user_role_list"
+"GET /users" = "user_list"
+"GET /users/{id}" = "user_get"
+"GET /v1/fleet/assets/locations" = "asset_location_list"
+"GET /v1/fleet/assets/reefers" = "asset_reefer_list"
+"GET /v1/fleet/assets/{assetId}/locations" = "asset_location_history"
+"GET /v1/fleet/assets/{assetId}/reefer" = "asset_reefer_get"
+"GET /v1/fleet/drivers/{driverId}/safety/score" = "driver_safety_score_get"
+"GET /v1/fleet/hos_authentication_logs" = "hos_authentication_log_list"
+"GET /v1/fleet/locations" = "vehicle_location_list_v1"
+"GET /v1/fleet/maintenance/list" = "vehicle_fault_list"
+"GET /v1/fleet/messages" = "driver_message_list"
+"GET /v1/fleet/trailers/assignments" = "trailer_assignment_list"
+"GET /v1/fleet/trailers/{trailerId}/assignments" = "trailer_assignment_get"
+"GET /v1/fleet/trips" = "vehicle_trip_list"
+"GET /v1/fleet/vehicles/{vehicleId}/safety/score" = "vehicle_safety_score_get"
+"GET /v1/industrial/vision/cameras" = "industrial_vision_camera_list"
+"GET /v1/industrial/vision/cameras/{camera_id}/programs" = "industrial_vision_camera_program_list"
+"GET /v1/industrial/vision/run/camera/{camera_id}" = "industrial_vision_run_latest"
+"GET /v1/industrial/vision/runs" = "industrial_vision_run_list"
+"GET /v1/industrial/vision/runs/{camera_id}" = "industrial_vision_camera_run_list"
+"GET /v1/industrial/vision/runs/{camera_id}/{program_id}/{started_at_ms}" = "industrial_vision_run_get"
+"GET /webhooks" = "webhook_list"
+"GET /webhooks/{id}" = "webhook_get"
+"PATCH /addresses/{id}" = "address_update"
+"PATCH /alerts/configurations" = "alert_configuration_update"
+"PATCH /assets" = "asset_update"
+"PATCH /attributes/{id}" = "attribute_update"
+"PATCH /contacts/{id}" = "contact_update"
+"PATCH /driver-trailer-assignments" = "driver_trailer_assignment_update"
+"PATCH /fleet/defects/{id}" = "defect_update"
+"PATCH /fleet/driver-vehicle-assignments" = "driver_vehicle_assignment_update"
+"PATCH /fleet/drivers/{id}" = "driver_update"
+"PATCH /fleet/dvirs/{id}" = "dvir_resolve"
+"PATCH /fleet/maintenance/vendor-locations" = "vendor_location_update"
+"PATCH /fleet/maintenance/vendors" = "vendor_update"
+"PATCH /fleet/routes/{id}" = "route_update"
+"PATCH /fleet/settings/compliance" = "setting_compliance_update"
+"PATCH /fleet/settings/driver-app" = "setting_driver_app_update"
+"PATCH /fleet/trailers/{id}" = "trailer_update"
+"PATCH /fleet/vehicles/{id}" = "vehicle_update"
+"PATCH /form-submissions" = "form_submission_update"
+"PATCH /hos/daily-logs/log-meta-data" = "driver_daily_log_update"
+"PATCH /hub/location/{id}" = "hub_location_update"
+"PATCH /industrial/assets/{id}" = "industrial_asset_update"
+"PATCH /industrial/assets/{id}/data-outputs" = "industrial_asset_data_output_write"
+"PATCH /issues" = "issue_update"
+"PATCH /live-shares" = "live_share_update"
+"PATCH /maintenance/parts" = "maintenance_part_update"
+"PATCH /maintenance/parts/inventory-location" = "maintenance_part_inventory_location_update"
+"PATCH /maintenance/preventive/schedules" = "maintenance_preventive_schedule_update"
+"PATCH /maintenance/preventive/upcoming" = "maintenance_preventive_upcoming_update"
+"PATCH /maintenance/purchase-orders" = "maintenance_purchase_order_update"
+"PATCH /maintenance/sites" = "maintenance_site_update"
+"PATCH /maintenance/technician-shifts" = "maintenance_technician_shift_update"
+"PATCH /maintenance/warranties" = "maintenance_warranty_update"
+"PATCH /maintenance/warranty-claims" = "maintenance_warranty_claim_update"
+"PATCH /maintenance/work-orders" = "maintenance_work_order_update"
+"PATCH /preferred-stations" = "preferred_station_update"
+"PATCH /tags/{id}" = "tag_update"
+"PATCH /training-assignments" = "training_assignment_update"
+"PATCH /users/{id}" = "user_update"
+"POST /addresses" = "address_create"
+"POST /alerts/configurations" = "alert_configuration_create"
+"POST /assets" = "asset_create"
+"POST /attributes" = "attribute_create"
+"POST /cameras/media/retrieval" = "camera_media_retrieval_create"
+"POST /contacts" = "contact_create"
+"POST /driver-trailer-assignments" = "driver_trailer_assignment_create"
+"POST /fleet/carrier-proposed-assignments" = "carrier_proposed_assignment_create"
+"POST /fleet/documents" = "document_create"
+"POST /fleet/driver-vehicle-assignments" = "driver_vehicle_assignment_create"
+"POST /fleet/drivers/remote-sign-out" = "driver_sign_out"
+"POST /fleet/dvirs" = "dvir_create"
+"POST /fleet/maintenance/vendor-locations" = "vendor_location_create"
+"POST /fleet/maintenance/vendors" = "vendor_create"
+"POST /fleet/routes" = "route_create"
+"POST /fleet/trailers" = "trailer_create"
+"POST /form-submissions" = "form_submission_create"
+"POST /fuel-purchase" = "fuel_purchase_create"
+"POST /gateways" = "gateway_create"
+"POST /hub/locations" = "hub_location_create"
+"POST /hub/plan" = "hub_plan_create"
+"POST /hub/plan/orders" = "hub_plan_order_create"
+"POST /industrial/assets" = "industrial_asset_create"
+"POST /issues" = "issue_create"
+"POST /maintenance/invoice-scans" = "maintenance_invoice_scan_create"
+"POST /maintenance/parts" = "maintenance_part_create"
+"POST /maintenance/parts/inventory-location" = "maintenance_part_inventory_location_create"
+"POST /maintenance/parts/stock-movements" = "maintenance_part_stock_movement_create"
+"POST /maintenance/preventive/resolve" = "maintenance_preventive_resolve"
+"POST /maintenance/preventive/schedules" = "maintenance_preventive_schedule_create"
+"POST /maintenance/purchase-orders" = "maintenance_purchase_order_create"
+"POST /maintenance/sites" = "maintenance_site_create"
+"POST /maintenance/technician-shifts" = "maintenance_technician_shift_create"
+"POST /maintenance/warranties" = "maintenance_warranty_create"
+"POST /maintenance/warranties/assets/replace" = "maintenance_warranty_asset_replace"
+"POST /maintenance/warranty-claims" = "maintenance_warranty_claim_create"
+"POST /maintenance/work-orders" = "maintenance_work_order_create"
+"POST /preferred-stations" = "preferred_station_create"
+"POST /readings" = "reading_ingest"
+"POST /tags" = "tag_create"
+"POST /training-assignments" = "training_assignment_create"
+"POST /users" = "user_create"
+"POST /v1/fleet/drivers/{driver_id}/hos/duty_status" = "driver_duty_status_set"
+"POST /v1/fleet/messages" = "driver_message_send"
+"POST /v1/machines/history" = "machine_history_get"
+"POST /v1/machines/list" = "machine_list"
+"POST /v1/sensors/cargo" = "sensor_cargo_get"
+"POST /v1/sensors/door" = "sensor_door_get"
+"POST /v1/sensors/history" = "sensor_history_get"
+"POST /v1/sensors/humidity" = "sensor_humidity_get"
+"POST /v1/sensors/list" = "sensor_list"
+"POST /v1/sensors/temperature" = "sensor_temperature_get"
+"PUT /coaching/driver-coach-assignments" = "coaching_driver_coach_assignment_set"
+"PUT /tags/{id}" = "tag_replace"

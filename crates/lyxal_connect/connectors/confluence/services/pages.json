@@ -1,0 +1,2265 @@
+{
+  "operations": [
+    {
+      "id": "content_type_match",
+      "effect": "read",
+      "scopes": [
+        "read:content.metadata:confluence"
+      ],
+      "labels": {
+        "fr": "Trouver le type de contenus à partir de leurs identifiants",
+        "en": "Convert content ids to content types"
+      },
+      "input": {
+        "fields": {
+          "content_ids": {
+            "pipeline": [
+              {
+                "rule": "array"
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 100
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "allowed_types",
+                      "options": {
+                        "allowed_types": [
+                          "decimal",
+                          "float",
+                          "int",
+                          "string"
+                        ]
+                      }
+                    }
+                  ]
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "wiki",
+          "api",
+          "v2",
+          "content",
+          "convert-ids-to-types"
+        ],
+        "body": {
+          "json": {
+            "contentIds": "input.content_ids"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "page_create",
+      "effect": "write",
+      "scopes": [
+        "write:page:confluence"
+      ],
+      "labels": {
+        "fr": "Créer une page",
+        "en": "Create page"
+      },
+      "input": {
+        "fields": {
+          "embedded": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "private": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "root_level": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "body": {
+            "pipeline": [
+              {
+                "rule": "max_serialized_length",
+                "options": {
+                  "max_length": 1000000
+                }
+              }
+            ]
+          },
+          "parent_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "space_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "status": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "current",
+                    "draft"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "subtype": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "live"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "title": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "wiki",
+          "api",
+          "v2",
+          "pages"
+        ],
+        "query": {
+          "embedded": "input.embedded",
+          "private": "input.private",
+          "root-level": "input.root_level"
+        },
+        "body": {
+          "json": {
+            "body": "input.body",
+            "parentId": "input.parent_id",
+            "spaceId": "input.space_id",
+            "status": "input.status",
+            "subtype": "input.subtype",
+            "title": "input.title"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "page_get",
+      "effect": "read",
+      "scopes": [
+        "read:page:confluence"
+      ],
+      "labels": {
+        "fr": "Lire une page",
+        "en": "Get page by id"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "body_format": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "storage",
+                    "atlas_doc_format",
+                    "view",
+                    "export_view",
+                    "anonymous_export_view",
+                    "styled_view",
+                    "editor"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "get_draft": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "status": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "enum",
+                      "options": {
+                        "allowed": [
+                          "current",
+                          "archived",
+                          "trashed",
+                          "deleted",
+                          "historical",
+                          "draft"
+                        ],
+                        "case_sensitive": true
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "version": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "include_labels": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "include_properties": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "include_operations": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "include_likes": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "include_versions": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "include_version": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "include_favorited_by_current_user_status": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "include_webresources": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "include_collaborators": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "include_direct_children": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "wiki",
+          "api",
+          "v2",
+          "pages",
+          "input.id"
+        ],
+        "query": {
+          "body-format": "input.body_format",
+          "get-draft": "input.get_draft",
+          "status": "input.status",
+          "version": "input.version",
+          "include-labels": "input.include_labels",
+          "include-properties": "input.include_properties",
+          "include-operations": "input.include_operations",
+          "include-likes": "input.include_likes",
+          "include-versions": "input.include_versions",
+          "include-version": "input.include_version",
+          "include-favorited-by-current-user-status": "input.include_favorited_by_current_user_status",
+          "include-webresources": "input.include_webresources",
+          "include-collaborators": "input.include_collaborators",
+          "include-direct-children": "input.include_direct_children"
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "page_update",
+      "effect": "write",
+      "scopes": [
+        "write:page:confluence"
+      ],
+      "labels": {
+        "fr": "Modifier une page",
+        "en": "Update page"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "body": {
+            "pipeline": [
+              {
+                "rule": "max_serialized_length",
+                "options": {
+                  "max_length": 1000000
+                }
+              }
+            ],
+            "required": true
+          },
+          "body_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "owner_id": {
+            "pipeline": [
+              {
+                "rule": "max_serialized_length",
+                "options": {
+                  "max_length": 65536
+                }
+              }
+            ]
+          },
+          "parent_id": {
+            "pipeline": [
+              {
+                "rule": "max_serialized_length",
+                "options": {
+                  "max_length": 65536
+                }
+              }
+            ]
+          },
+          "space_id": {
+            "pipeline": [
+              {
+                "rule": "max_serialized_length",
+                "options": {
+                  "max_length": 65536
+                }
+              }
+            ]
+          },
+          "status": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "current",
+                    "draft"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          },
+          "title": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "version": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "message": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ]
+                      },
+                      "number": {
+                        "pipeline": [
+                          {
+                            "rule": "integer"
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PUT",
+        "path": [
+          "wiki",
+          "api",
+          "v2",
+          "pages",
+          "input.id"
+        ],
+        "body": {
+          "json": {
+            "body": "input.body",
+            "id": "input.body_id",
+            "ownerId": "input.owner_id",
+            "parentId": "input.parent_id",
+            "spaceId": "input.space_id",
+            "status": "input.status",
+            "title": "input.title",
+            "version": "input.version"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "page_delete",
+      "effect": "write",
+      "scopes": [
+        "delete:page:confluence"
+      ],
+      "labels": {
+        "fr": "Supprimer une page",
+        "en": "Delete page"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "purge": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "draft": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "wiki",
+          "api",
+          "v2",
+          "pages",
+          "input.id"
+        ],
+        "query": {
+          "purge": "input.purge",
+          "draft": "input.draft"
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "page_ancestor_list",
+      "effect": "read",
+      "scopes": [
+        "read:content.metadata:confluence"
+      ],
+      "labels": {
+        "fr": "Lister les éléments parents d'une page",
+        "en": "Get all ancestors of page"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 250
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "wiki",
+          "api",
+          "v2",
+          "pages",
+          "input.id",
+          "ancestors"
+        ],
+        "query": {
+          "limit": "input.limit"
+        }
+      },
+      "output": {
+        "pointer": "/results",
+        "key": "ancestors"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "page_title_update",
+      "effect": "write",
+      "scopes": [
+        "write:page:confluence"
+      ],
+      "labels": {
+        "fr": "Modifier le titre d'une page",
+        "en": "Update page title"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "status": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "current",
+                    "draft"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          },
+          "title": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PUT",
+        "path": [
+          "wiki",
+          "api",
+          "v2",
+          "pages",
+          "input.id",
+          "title"
+        ],
+        "body": {
+          "json": {
+            "status": "input.status",
+            "title": "input.title"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "page_archive",
+      "effect": "write",
+      "scopes": [
+        "write:confluence-content"
+      ],
+      "labels": {
+        "fr": "Archiver des pages",
+        "en": "Archive pages"
+      },
+      "input": {
+        "fields": {
+          "pages": {
+            "pipeline": [
+              {
+                "rule": "array_objects",
+                "options": {
+                  "allow_empty_objects": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 300
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "is_object"
+                    },
+                    {
+                      "rule": "max_serialized_length",
+                      "options": {
+                        "max_length": 65536
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "suppress_notifications": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "wiki",
+          "rest",
+          "api",
+          "content",
+          "archive"
+        ],
+        "body": {
+          "json": {
+            "pages": "input.pages",
+            "suppressNotifications": "input.suppress_notifications"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "page_copy",
+      "effect": "write",
+      "scopes": [
+        "write:confluence-content"
+      ],
+      "labels": {
+        "fr": "Copier une page",
+        "en": "Copy single page"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "expand": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "body": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "editor2": {
+                        "pipeline": [
+                          {
+                            "rule": "is_object"
+                          },
+                          {
+                            "rule": "max_serialized_length",
+                            "options": {
+                              "max_length": 65536
+                            }
+                          }
+                        ]
+                      },
+                      "storage": {
+                        "pipeline": [
+                          {
+                            "rule": "is_object"
+                          },
+                          {
+                            "rule": "max_serialized_length",
+                            "options": {
+                              "max_length": 65536
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ]
+          },
+          "copy_attachments": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "copy_custom_contents": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "copy_labels": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "copy_permissions": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "copy_properties": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "destination": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "type": {
+                        "pipeline": [
+                          {
+                            "rule": "enum",
+                            "options": {
+                              "allowed": [
+                                "space",
+                                "existing_page",
+                                "parent_page",
+                                "parent_content"
+                              ],
+                              "case_sensitive": true
+                            }
+                          }
+                        ],
+                        "required": true
+                      },
+                      "value": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "required": true
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ],
+            "required": true
+          },
+          "page_title": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "wiki",
+          "rest",
+          "api",
+          "content",
+          "input.id",
+          "copy"
+        ],
+        "query": {
+          "expand": "input.expand"
+        },
+        "body": {
+          "json": {
+            "body": "input.body",
+            "copyAttachments": "input.copy_attachments",
+            "copyCustomContents": "input.copy_custom_contents",
+            "copyLabels": "input.copy_labels",
+            "copyPermissions": "input.copy_permissions",
+            "copyProperties": "input.copy_properties",
+            "destination": "input.destination",
+            "pageTitle": "input.page_title"
+          }
+        }
+      },
+      "output": {
+        "redact": [
+          "mediaToken",
+          "token"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "page_tree_delete",
+      "effect": "write",
+      "scopes": [
+        "write:confluence-content"
+      ],
+      "labels": {
+        "fr": "Mettre à la corbeille une page et toutes celles qu'elle contient",
+        "en": "Delete page tree"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "wiki",
+          "rest",
+          "api",
+          "content",
+          "input.id",
+          "pageTree"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "page_tree_copy",
+      "effect": "write",
+      "scopes": [
+        "write:confluence-content"
+      ],
+      "labels": {
+        "fr": "Copier une page et toutes celles qu'elle contient",
+        "en": "Copy page hierarchy"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "copy_attachments": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "copy_custom_contents": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "copy_descendants": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "copy_labels": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "copy_permissions": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "copy_properties": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "destination_page_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "title_options": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "prefix": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ]
+                      },
+                      "replace": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ]
+                      },
+                      "search": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "wiki",
+          "rest",
+          "api",
+          "content",
+          "input.id",
+          "pagehierarchy",
+          "copy"
+        ],
+        "body": {
+          "json": {
+            "copyAttachments": "input.copy_attachments",
+            "copyCustomContents": "input.copy_custom_contents",
+            "copyDescendants": "input.copy_descendants",
+            "copyLabels": "input.copy_labels",
+            "copyPermissions": "input.copy_permissions",
+            "copyProperties": "input.copy_properties",
+            "destinationPageId": "input.destination_page_id",
+            "titleOptions": "input.title_options"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "content_version_restore",
+      "effect": "write",
+      "scopes": [
+        "write:confluence-content"
+      ],
+      "labels": {
+        "fr": "Restaurer une version d'un contenu",
+        "en": "Restore content version"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "expand": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "operation_key": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "restore"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          },
+          "params": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "message": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "required": true
+                      },
+                      "restoreTitle": {
+                        "pipeline": [
+                          {
+                            "rule": "boolean"
+                          }
+                        ]
+                      },
+                      "versionNumber": {
+                        "pipeline": [
+                          {
+                            "rule": "integer"
+                          }
+                        ],
+                        "required": true
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "wiki",
+          "rest",
+          "api",
+          "content",
+          "input.id",
+          "version"
+        ],
+        "query": {
+          "expand": "input.expand"
+        },
+        "body": {
+          "json": {
+            "operationKey": "input.operation_key",
+            "params": "input.params"
+          }
+        }
+      },
+      "output": {
+        "redact": [
+          "mediaToken",
+          "token"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "content_version_delete",
+      "effect": "write",
+      "scopes": [
+        "write:confluence-content"
+      ],
+      "labels": {
+        "fr": "Supprimer une version d'un contenu",
+        "en": "Delete content version"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "version_number": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "wiki",
+          "rest",
+          "api",
+          "content",
+          "input.id",
+          "version",
+          "input.version_number"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "page_move",
+      "effect": "write",
+      "scopes": [
+        "write:confluence-content"
+      ],
+      "labels": {
+        "fr": "Déplacer une page",
+        "en": "Move a page to a new location relative to a target page"
+      },
+      "input": {
+        "fields": {
+          "page_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "position": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "before",
+                    "after",
+                    "append"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          },
+          "target_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PUT",
+        "path": [
+          "wiki",
+          "rest",
+          "api",
+          "content",
+          "input.page_id",
+          "move",
+          "input.position",
+          "input.target_id"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "label_page_list",
+      "effect": "read",
+      "scopes": [
+        "read:page:confluence"
+      ],
+      "labels": {
+        "fr": "Lister les pages d'une étiquette",
+        "en": "Get pages for label"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "space_id": {
+            "pipeline": [
+              {
+                "rule": "array_integers"
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 100
+                }
+              }
+            ]
+          },
+          "body_format": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "storage",
+                    "atlas_doc_format"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "sort": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "id",
+                    "-id",
+                    "created-date",
+                    "-created-date",
+                    "modified-date",
+                    "-modified-date",
+                    "title",
+                    "-title"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "cursor": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 250
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "wiki",
+          "api",
+          "v2",
+          "labels",
+          "input.id",
+          "pages"
+        ],
+        "query": {
+          "space-id": "input.space_id",
+          "body-format": "input.body_format",
+          "sort": "input.sort",
+          "cursor": "input.cursor",
+          "limit": "input.limit"
+        }
+      },
+      "pagination": {
+        "style": "cursor_param",
+        "param": "cursor",
+        "next": "/_links/next"
+      },
+      "max_pages": 50,
+      "functions": {
+        "response": true
+      }
+    },
+    {
+      "id": "page_list",
+      "effect": "read",
+      "scopes": [
+        "read:page:confluence"
+      ],
+      "labels": {
+        "fr": "Lister les pages",
+        "en": "Get pages"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "array_integers"
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 250
+                }
+              }
+            ]
+          },
+          "space_id": {
+            "pipeline": [
+              {
+                "rule": "array_integers"
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 100
+                }
+              }
+            ]
+          },
+          "sort": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "id",
+                    "-id",
+                    "created-date",
+                    "-created-date",
+                    "modified-date",
+                    "-modified-date",
+                    "title",
+                    "-title"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "status": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "enum",
+                      "options": {
+                        "allowed": [
+                          "current",
+                          "archived",
+                          "deleted",
+                          "trashed"
+                        ],
+                        "case_sensitive": true
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "title": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "body_format": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "storage",
+                    "atlas_doc_format"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "subtype": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "live",
+                    "page"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "cursor": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 250
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "wiki",
+          "api",
+          "v2",
+          "pages"
+        ],
+        "query": {
+          "id": "input.id",
+          "space-id": "input.space_id",
+          "sort": "input.sort",
+          "status": "input.status",
+          "title": "input.title",
+          "body-format": "input.body_format",
+          "subtype": "input.subtype",
+          "cursor": "input.cursor",
+          "limit": "input.limit"
+        }
+      },
+      "pagination": {
+        "style": "cursor_param",
+        "param": "cursor",
+        "next": "/_links/next"
+      },
+      "max_pages": 50,
+      "functions": {
+        "response": true
+      }
+    },
+    {
+      "id": "page_descendant_list",
+      "effect": "read",
+      "scopes": [
+        "read:hierarchical-content:confluence"
+      ],
+      "labels": {
+        "fr": "Lister tous les éléments rangés sous une page",
+        "en": "Get descendants of page"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 250
+                }
+              }
+            ]
+          },
+          "depth": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 10
+                }
+              }
+            ]
+          },
+          "cursor": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "wiki",
+          "api",
+          "v2",
+          "pages",
+          "input.id",
+          "descendants"
+        ],
+        "query": {
+          "limit": "input.limit",
+          "depth": "input.depth",
+          "cursor": "input.cursor"
+        }
+      },
+      "pagination": {
+        "style": "cursor_param",
+        "param": "cursor",
+        "next": "/_links/next"
+      },
+      "max_pages": 50,
+      "functions": {
+        "response": true
+      }
+    },
+    {
+      "id": "page_child_list",
+      "effect": "read",
+      "scopes": [
+        "read:hierarchical-content:confluence"
+      ],
+      "labels": {
+        "fr": "Lister les éléments enfants d'une page",
+        "en": "Get direct children of a page"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "cursor": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 250
+                }
+              }
+            ]
+          },
+          "sort": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "wiki",
+          "api",
+          "v2",
+          "pages",
+          "input.id",
+          "direct-children"
+        ],
+        "query": {
+          "cursor": "input.cursor",
+          "limit": "input.limit",
+          "sort": "input.sort"
+        }
+      },
+      "pagination": {
+        "style": "cursor_param",
+        "param": "cursor",
+        "next": "/_links/next"
+      },
+      "max_pages": 50,
+      "functions": {
+        "response": true
+      }
+    },
+    {
+      "id": "space_page_list",
+      "effect": "read",
+      "scopes": [
+        "read:page:confluence"
+      ],
+      "labels": {
+        "fr": "Lister les pages d'un espace",
+        "en": "Get pages in space"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "depth": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "all",
+                    "root"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "sort": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "id",
+                    "-id",
+                    "created-date",
+                    "-created-date",
+                    "modified-date",
+                    "-modified-date",
+                    "title",
+                    "-title"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "status": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "enum",
+                      "options": {
+                        "allowed": [
+                          "current",
+                          "archived",
+                          "deleted",
+                          "trashed"
+                        ],
+                        "case_sensitive": true
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "title": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "body_format": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "storage",
+                    "atlas_doc_format"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "cursor": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 250
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "wiki",
+          "api",
+          "v2",
+          "spaces",
+          "input.id",
+          "pages"
+        ],
+        "query": {
+          "depth": "input.depth",
+          "sort": "input.sort",
+          "status": "input.status",
+          "title": "input.title",
+          "body-format": "input.body_format",
+          "cursor": "input.cursor",
+          "limit": "input.limit"
+        }
+      },
+      "pagination": {
+        "style": "cursor_param",
+        "param": "cursor",
+        "next": "/_links/next"
+      },
+      "max_pages": 50,
+      "functions": {
+        "response": true
+      }
+    },
+    {
+      "id": "content_search",
+      "effect": "read",
+      "scopes": [
+        "search:confluence"
+      ],
+      "labels": {
+        "fr": "Rechercher des contenus en CQL",
+        "en": "Search content by CQL"
+      },
+      "input": {
+        "fields": {
+          "cql": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "cqlcontext": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "expand": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "cursor": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 0
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "wiki",
+          "rest",
+          "api",
+          "content",
+          "search"
+        ],
+        "query": {
+          "cql": "input.cql",
+          "cqlcontext": "input.cqlcontext",
+          "expand": "input.expand",
+          "cursor": "input.cursor",
+          "limit": "input.limit"
+        }
+      },
+      "pagination": {
+        "style": "cursor_param",
+        "param": "cursor",
+        "next": "/_links/next"
+      },
+      "max_pages": 50,
+      "functions": {
+        "response": true
+      },
+      "output": {
+        "redact": [
+          "mediaToken",
+          "token"
+        ]
+      }
+    },
+    {
+      "id": "page_changes",
+      "effect": "read",
+      "scopes": [
+        "read:page:confluence"
+      ],
+      "labels": {
+        "fr": "Lister les pages créées ou modifiées depuis une date",
+        "en": "List pages created or updated since a date"
+      },
+      "input": {
+        "fields": {
+          "space_id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9]{1,32}$"
+                }
+              }
+            ]
+          },
+          "cursor": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "functions": {
+        "request": true,
+        "response": true
+      },
+      "max_pages": 10
+    }
+  ]
+}

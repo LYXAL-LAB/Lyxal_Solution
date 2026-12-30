@@ -1,0 +1,83 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "config": {
+    "region": "eu"
+  },
+  "input": {
+    "end_time": "exemple",
+    "start_time": "exemple"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/safety-scores/vehicles",
+    "query": {
+      "endTime": "exemple",
+      "startTime": "exemple"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": [
+        {
+          "behaviors": [
+            {
+              "behaviorType": "acceleration",
+              "count": 5,
+              "scoreImpact": -18.91020325321117
+            }
+          ],
+          "driveDistanceMeters": 2207296,
+          "driveTimeMilliseconds": 136997730,
+          "speeding": [
+            {
+              "durationMilliseconds": 178773,
+              "scoreImpact": -0.13049340306587562,
+              "speedingType": "light"
+            }
+          ],
+          "vehicleId": "5678",
+          "vehicleScore": 92
+        }
+      ],
+      "pagination": {
+        "endCursor": "MjkY",
+        "hasNextPage": true
+      }
+    }
+  },
+  "output": {
+    "vehicles": [
+      {
+        "behaviors": [
+          {
+            "behaviorType": "acceleration",
+            "count": 5,
+            "scoreImpact": -18.91020325321117
+          }
+        ],
+        "driveDistanceMeters": 2207296,
+        "driveTimeMilliseconds": 136997730,
+        "speeding": [
+          {
+            "durationMilliseconds": 178773,
+            "scoreImpact": -0.13049340306587562,
+            "speedingType": "light"
+          }
+        ],
+        "vehicleId": "5678",
+        "vehicleScore": 92
+      }
+    ]
+  },
+  "next": {
+    "after": "MjkY"
+  }
+}

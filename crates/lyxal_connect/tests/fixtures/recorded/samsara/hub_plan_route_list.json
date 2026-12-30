@@ -1,0 +1,121 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "config": {
+    "region": "eu"
+  },
+  "input": {
+    "plan_id": "exemple"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/hub/plan/routes",
+    "query": {
+      "planId": "exemple"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": [
+        {
+          "cost": 125.5,
+          "createdAt": "2024-04-10T10:30:00Z",
+          "dispatchRouteId": "123456",
+          "distanceMeters": 15420,
+          "driver": {
+            "id": "12345",
+            "name": "Driver Bob"
+          },
+          "durationSeconds": 3600,
+          "hubId": "550e8400-e29b-41d4-a716-446655440000",
+          "id": "950e8400-e29b-41d4-a716-446655440005",
+          "isEdited": false,
+          "isPinned": false,
+          "name": "Route 1",
+          "orgLocationTimezone": "America/Los_Angeles",
+          "planId": "850e8400-e29b-41d4-a716-446655440003",
+          "quantities": [
+            {
+              "capacityId": "f1e2d3c4-b5a6-9870-fedc-ba0987654321",
+              "quantity": 750
+            }
+          ],
+          "scheduledRouteEndTime": "2019-06-13T19:08:25Z",
+          "scheduledRouteStartTime": "2024-04-10T08:00:00Z",
+          "stops": [
+            {
+              "id": "c3d4e5f6-a7b8-9012-cdef-345678901234",
+              "name": "Stop 1",
+              "scheduledArrivalTime": "2024-04-10T09:00:00Z",
+              "scheduledDepartureTime": "2024-04-10T09:30:00Z"
+            }
+          ],
+          "type": "dynamic",
+          "updatedAt": "2024-04-10T10:30:00Z",
+          "vehicle": {
+            "id": "67890",
+            "name": "Fleet Truck #1"
+          }
+        }
+      ],
+      "pagination": {
+        "endCursor": "YXJyYXljb25uZWN0aW9uOjEwMA==",
+        "hasNextPage": true
+      }
+    }
+  },
+  "output": {
+    "routes": [
+      {
+        "cost": 125.5,
+        "createdAt": "2024-04-10T10:30:00Z",
+        "dispatchRouteId": "123456",
+        "distanceMeters": 15420,
+        "driver": {
+          "id": "12345",
+          "name": "Driver Bob"
+        },
+        "durationSeconds": 3600,
+        "hubId": "550e8400-e29b-41d4-a716-446655440000",
+        "id": "950e8400-e29b-41d4-a716-446655440005",
+        "isEdited": false,
+        "isPinned": false,
+        "name": "Route 1",
+        "orgLocationTimezone": "America/Los_Angeles",
+        "planId": "850e8400-e29b-41d4-a716-446655440003",
+        "quantities": [
+          {
+            "capacityId": "f1e2d3c4-b5a6-9870-fedc-ba0987654321",
+            "quantity": 750
+          }
+        ],
+        "scheduledRouteEndTime": "2019-06-13T19:08:25Z",
+        "scheduledRouteStartTime": "2024-04-10T08:00:00Z",
+        "stops": [
+          {
+            "id": "c3d4e5f6-a7b8-9012-cdef-345678901234",
+            "name": "Stop 1",
+            "scheduledArrivalTime": "2024-04-10T09:00:00Z",
+            "scheduledDepartureTime": "2024-04-10T09:30:00Z"
+          }
+        ],
+        "type": "dynamic",
+        "updatedAt": "2024-04-10T10:30:00Z",
+        "vehicle": {
+          "id": "67890",
+          "name": "Fleet Truck #1"
+        }
+      }
+    ]
+  },
+  "next": {
+    "after": "YXJyYXljb25uZWN0aW9uOjEwMA=="
+  }
+}

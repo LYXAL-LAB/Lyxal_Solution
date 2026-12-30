@@ -1,0 +1,52 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "config": {
+    "region": "eu"
+  },
+  "input": {
+    "max_items": 100,
+    "last_key": "abcDefGhIjKlMnOpQrStUvWxYz"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/2.0/workspaces",
+    "query": {
+      "maxItems": "100",
+      "lastKey": "abcDefGhIjKlMnOpQrStUvWxYz"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "lastKey": "abcDefGhIjKlMnOpQrStUvWxYz",
+      "data": [
+        {
+          "id": 2,
+          "name": "exemple",
+          "accessLevel": "ADMIN",
+          "permalink": "exemple"
+        }
+      ]
+    }
+  },
+  "output": {
+    "workspaces": [
+      {
+        "id": 2,
+        "name": "exemple",
+        "accessLevel": "ADMIN",
+        "permalink": "exemple"
+      }
+    ]
+  },
+  "next": {
+    "lastKey": "abcDefGhIjKlMnOpQrStUvWxYz"
+  }
+}

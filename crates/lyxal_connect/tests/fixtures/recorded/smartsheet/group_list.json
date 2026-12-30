@@ -1,0 +1,59 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "config": {
+    "region": "eu"
+  },
+  "input": {
+    "page_size": 1
+  },
+  "request": {
+    "method": "GET",
+    "path": "/2.0/groups",
+    "query": {
+      "pageSize": "1"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "pageNumber": 1,
+      "pageSize": 50,
+      "totalPages": 25,
+      "totalCount": 1000,
+      "data": [
+        {
+          "id": 4583173393803140,
+          "name": "Group 1",
+          "description": "My group",
+          "owner": "john.doe@smartsheet.com",
+          "ownerId": 2331373580117892,
+          "createdAt": "exemple",
+          "modifiedAt": "exemple"
+        }
+      ]
+    }
+  },
+  "output": {
+    "groups": [
+      {
+        "id": 4583173393803140,
+        "name": "Group 1",
+        "description": "My group",
+        "owner": "john.doe@smartsheet.com",
+        "ownerId": 2331373580117892,
+        "createdAt": "exemple",
+        "modifiedAt": "exemple"
+      }
+    ]
+  },
+  "next": {
+    "page": 2
+  }
+}

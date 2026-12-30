@@ -7,6 +7,10 @@
 //! moments ; après chaque synchronisation, leur état est identique à une lecture complète, pour
 //! les messages, les fils, les dossiers et leurs compteurs (recalculés ici, sans la base).
 //!
+//! Une partie des écritures passe par les méthodes JMAP (sous-lot 12e), plusieurs objets par
+//! appel : leur `oldState` est l'état d'avant, leur `newState` celui d'après, et chaque objet
+//! annoncé fait est exactement comme demandé.
+//!
 //! D'autres clients tiennent une liste par `fn::mail_email_query_changes` (sous-lot 12d), du
 //! compte entier ou d'un dossier : à chaque synchronisation, elle est identique, dans le même
 //! ordre, à la requête relancée.
@@ -24,7 +28,9 @@ use lyxal_mail::models::{
 };
 use lyxal_mail::{AccountGrant, Delivery, DeliveryFlags, MailError, MailResult};
 use lyxal_surreal::{SurrealValue, ToSql};
+use serde_json::{json, Map, Value};
 
+use crate::jmap_write::Jmap;
 use crate::support::{bench, code, Bench, Person};
 
 /// Objets d'un type : identifiant → (propriétés, compteurs).
@@ -100,6 +106,7 @@ struct Scene<'a> {
     rng: fastrand::Rng,
     messages: usize,
     folders: usize,
+    jmap: Jmap,
 }
 
 impl Scene<'_> {
@@ -535,6 +542,229 @@ impl Scene<'_> {
     }
 }
 
+/// Clé d'une fiche.
+fn key(record: &str) -> String {
+    record.split_once(':').expect("fiche").1.to_owned()
+}
+
+fn ids_of(answer: &Value, name: &str) -> BTreeSet<String> {
+    match &answer[name] {
+        Value::Null => BTreeSet::new(),
+        Value::Array(ids) => ids.iter().map(|id| id.as_str().unwrap().into()).collect(),
+        Value::Object(ids) => ids.keys().cloned().collect(),
+        other => panic!("{name} : {other}"),
+    }
+}
+
+impl Scene<'_> {
+    /// Un appel JMAP tiré au hasard, contrôlé contre une lecture complète.
+    async fn write_by_jmap(&mut self, truth: &Truth) {
+        let on_emails = self.rng.f32() < 0.6;
+        let (method, arguments) = if on_emails {
+            ("Email/set", self.email_set(truth))
+        } else {
+            ("Mailbox/set", self.mailbox_set(truth))
+        };
+        let kind = if on_emails {
+            Kind::Email
+        } else {
+            Kind::Mailbox
+        };
+        let answer = self.jmap.call(method, arguments.clone()).await;
+        let now = self.truth().await;
+        let state = |truth: &Truth| json!(format!("1.{}", kind.state(&truth.states)));
+        let told = format!("{method} {arguments} → {answer}");
+        assert_eq!(answer["oldState"], state(truth), "{told}");
+        assert_eq!(answer["newState"], state(&now), "{told}");
+        let (earlier, later) = (&truth.objects[kind as usize], &now.objects[kind as usize]);
+        let (updated, destroyed) = (ids_of(&answer, "updated"), ids_of(&answer, "destroyed"));
+        let mut gone: BTreeSet<String> = earlier.keys().cloned().collect();
+        gone.retain(|id| !later.contains_key(id));
+        assert_eq!(gone, destroyed, "{told}");
+        let created: BTreeSet<String> = answer["created"]
+            .as_object()
+            .into_iter()
+            .flatten()
+            .map(|(_, made)| made["id"].as_str().unwrap().to_owned())
+            .collect();
+        let new: BTreeSet<String> = later
+            .keys()
+            .filter(|id| !earlier.contains_key(*id))
+            .cloned()
+            .collect();
+        assert_eq!(new, created, "{told}");
+        for (id, before_after) in later {
+            // Compteurs exceptés : ils suivent aussi les autres objets
+            let same = earlier.get(id).is_none_or(|old| old.0 == before_after.0);
+            assert!(
+                same || updated.contains(id),
+                "{id} changé sans être annoncé : {told}"
+            );
+        }
+        for id in updated.iter().filter(|id| !destroyed.contains(*id)) {
+            let patch = &arguments["update"][id];
+            if on_emails {
+                let row = now.rows.iter().find(|row| row.email_id == *id);
+                self.email_as_asked(row.expect("message annoncé modifié"), patch, &told);
+            } else {
+                let found = now
+                    .boxes
+                    .iter()
+                    .find(|found| key(&found.id.to_sql()) == *id);
+                let found = found.expect("dossier annoncé modifié");
+                if let Some(name) = patch.get("name") {
+                    assert_eq!(*name, found.name, "{told}");
+                }
+                if let Some(parent) = patch.get("parentId") {
+                    let above = found.parent.as_ref().map(|above| key(&above.to_sql()));
+                    assert_eq!(*parent, json!(above), "{told}");
+                }
+                if let Some(role) = patch.get("role") {
+                    assert_eq!(*role, json!(found.role), "{told}");
+                }
+            }
+        }
+    }
+
+    fn email_as_asked(&self, row: &Row, patch: &Value, told: &str) {
+        for (path, asked) in patch.as_object().unwrap() {
+            let held = |keyword: &str| match keyword {
+                "$seen" => row.seen,
+                "$flagged" => row.flagged,
+                "$draft" => row.draft,
+                "$answered" => row.answered,
+                other => row.keywords.iter().any(|name| name == other),
+            };
+            if let Some(keyword) = path.strip_prefix("keywords/") {
+                assert_eq!(held(keyword), *asked == json!(true), "{told}");
+            } else if path == "keywords" {
+                for keyword in ["$seen", "$flagged", "$draft", "$answered", "lot"] {
+                    assert_eq!(held(keyword), asked.get(keyword).is_some(), "{told}");
+                }
+            } else {
+                let mailbox = asked.as_object().unwrap().keys().next().unwrap();
+                assert_eq!(key(&row.mailbox), *mailbox, "{told}");
+            }
+        }
+    }
+
+    fn email_set(&mut self, truth: &Truth) -> Value {
+        let any_box = |rng: &mut fastrand::Rng| {
+            let found = &truth.boxes[rng.usize(..truth.boxes.len())];
+            key(&found.id.to_sql())
+        };
+        let mut create = Map::new();
+        for rank in 0..self.rng.usize(0..=2) {
+            self.messages += 1;
+            let number = self.messages;
+            let parent = self.rng.usize(0..number);
+            create.insert(
+                format!("c{rank}"),
+                json!({
+                    "mailboxIds": { any_box(&mut self.rng): true },
+                    "keywords": if self.rng.bool() { json!({ "$draft": true }) } else { json!({}) },
+                    "subject": format!("S{number}"),
+                    "messageId": [format!("m{number}@essai.test")],
+                    "inReplyTo": [format!("m{parent}@essai.test")],
+                    "bodyValues": { "t": { "value": "Texte" } },
+                    "textBody": [{ "partId": "t", "type": "text/plain" }],
+                }),
+            );
+        }
+        let mut update = Map::new();
+        let count = self.rng.usize(0..=4).min(truth.rows.len());
+        // Le même changement pour tous, ou chacun le sien
+        let shared = self.rng.bool().then(|| self.email_patch(truth));
+        for row in self.rng.choose_multiple(&truth.rows, count) {
+            let patch = match &shared {
+                Some(patch) => patch.clone(),
+                None => self.email_patch(truth),
+            };
+            update.insert(row.email_id.clone(), patch);
+        }
+        let count = self.rng.usize(0..=2).min(truth.rows.len());
+        let destroy = self.rng.choose_multiple(&truth.rows, count);
+        let destroy: Vec<&str> = destroy.iter().map(|row| row.email_id.as_str()).collect();
+        json!({ "create": create, "update": update, "destroy": destroy })
+    }
+
+    fn email_patch(&mut self, truth: &Truth) -> Value {
+        let mut patch = Map::new();
+        if self.rng.bool() {
+            let found = &truth.boxes[self.rng.usize(..truth.boxes.len())];
+            let mailbox = key(&found.id.to_sql());
+            patch.insert("mailboxIds".into(), json!({ mailbox: true }));
+        }
+        let all = ["$seen", "$flagged", "$draft", "$answered", "lot"];
+        let count = self.rng.usize(0..=3);
+        let names = self.rng.choose_multiple(all, count);
+        if self.rng.bool() {
+            let names = names.into_iter().map(|name| (name.to_owned(), json!(true)));
+            patch.insert("keywords".into(), Value::Object(names.collect()));
+        } else {
+            for name in names {
+                let value = if self.rng.bool() {
+                    json!(true)
+                } else {
+                    Value::Null
+                };
+                patch.insert(format!("keywords/{name}"), value);
+            }
+        }
+        Value::Object(patch)
+    }
+
+    fn mailbox_set(&mut self, truth: &Truth) -> Value {
+        let keys: Vec<String> = truth.boxes.iter().map(|b| key(&b.id.to_sql())).collect();
+        let ordinary: Vec<&Mailbox> = truth.boxes.iter().filter(|b| b.role.is_none()).collect();
+        let mut create = Map::new();
+        for rank in 0..self.rng.usize(0..=2) {
+            self.folders += 1;
+            // Le second peut être le parent du premier : l'ordre de la liste ne compte pas
+            let parent = match self.rng.u32(0..3) {
+                0 => json!("#c1"),
+                1 => json!(self.rng.choice(&keys).unwrap()),
+                _ => Value::Null,
+            };
+            let parent = if rank == 1 && parent == json!("#c1") {
+                Value::Null
+            } else {
+                parent
+            };
+            let made = json!({ "name": format!("Dossier {}", self.folders), "parentId": parent, "isSubscribed": self.rng.bool() });
+            create.insert(format!("c{rank}"), made);
+        }
+        let mut update = Map::new();
+        if ordinary.len() >= 2 && self.rng.f32() < 0.5 {
+            // Deux dossiers échangent leurs noms et leurs places
+            let pair = self.rng.choose_multiple(&ordinary, 2);
+            for (one, two) in [(pair[0], pair[1]), (pair[1], pair[0])] {
+                let parent = two.parent.as_ref().map(|above| key(&above.to_sql()));
+                let patch = json!({ "name": two.name, "parentId": parent });
+                update.insert(key(&one.id.to_sql()), patch);
+            }
+        } else if let Some(found) = self.rng.choice(&truth.boxes) {
+            let patch = match self.rng.u32(0..4) {
+                0 => json!({ "parentId": self.rng.choice(&keys) }),
+                1 => json!({ "sortOrder": self.rng.u32(0..100), "isSubscribed": self.rng.bool() }),
+                2 => json!({ "role": if found.role.is_some() { None } else { Some("trash") } }),
+                _ => {
+                    self.folders += 1;
+                    json!({ "name": format!("Dossier {}", self.folders) })
+                }
+            };
+            update.insert(key(&found.id.to_sql()), patch);
+        }
+        let count = self.rng.usize(0..=2).min(ordinary.len());
+        let destroy = self.rng.choose_multiple(&ordinary, count);
+        let destroy: Vec<String> = destroy.iter().map(|b| key(&b.id.to_sql())).collect();
+        json!({
+            "create": create, "update": update, "destroy": destroy,
+            "onDestroyRemoveEmails": self.rng.bool()
+        })
+    }
+}
+
 async fn replay(seed: u64, steps: usize) {
     println!("graine {seed}, {steps} écritures");
     let bench = bench().await;
@@ -550,6 +780,7 @@ async fn replay(seed: u64, steps: usize) {
         rng: fastrand::Rng::with_seed(seed),
         messages: 0,
         folders: 0,
+        jmap: Jmap::open(&bench, &jean).await,
     };
     let mut truth = scene.truth().await;
     let mut clients: Vec<Client> = [1, 2, 3, 7, 500]
@@ -570,7 +801,9 @@ async fn replay(seed: u64, steps: usize) {
         })
         .collect();
     for step in 0..steps {
-        if let Err(error) = scene.write(&truth).await {
+        if scene.rng.f32() < 0.4 {
+            scene.write_by_jmap(&truth).await;
+        } else if let Err(error) = scene.write(&truth).await {
             // Refus attendus d'une suite tirée au hasard : emboîtement, dossier non vide, rôle pris
             assert!(
                 error.code().starts_with("MAIL_"),

@@ -84,3 +84,30 @@ IF !record::exists(error_definition:MAIL_QUERY_CURSOR_INVALID) THEN (
         }
     }
 ) END;
+
+IF !record::exists(error_definition:MAIL_STATE_MISMATCH) THEN (
+    CREATE error_definition:MAIL_STATE_MISMATCH CONTENT {
+        code: "MAIL_STATE_MISMATCH",
+        module: "mail",
+        domain: "jmap",
+        category: "conflict",
+        severity: "error",
+        message: "Account state has changed",
+        default_language: "fr",
+        http_status: 409,
+        retryable: false,
+        enabled: true,
+        translations: {
+            fr: {
+                label: "État dépassé",
+                description: "Le compte a changé depuis l'état connu de votre logiciel ; rien n'a été écrit.",
+                resolution: "Synchronisez le compte, puis recommencez."
+            },
+            en: {
+                label: "Stale state",
+                description: "The account has changed since the state known by your client; nothing was written.",
+                resolution: "Synchronise the account, then try again."
+            }
+        }
+    }
+) END;

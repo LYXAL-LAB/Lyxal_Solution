@@ -1,0 +1,55 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "config": {
+    "base_url": "https://gitlab.example"
+  },
+  "input": {
+    "id": "exemple",
+    "created_after": "2019-03-15T08:00:00Z",
+    "created_before": "2019-03-15T08:00:00Z",
+    "updated_after": "2019-03-15T08:00:00Z",
+    "updated_before": "2019-03-15T08:00:00Z",
+    "merged_after": "2019-03-15T08:00:00Z",
+    "merged_before": "2019-03-15T08:00:00Z",
+    "in": "title,description",
+    "deployed_before": "2019-03-15T08:00:00Z",
+    "deployed_after": "2019-03-15T08:00:00Z",
+    "environment": "production",
+    "page": 1,
+    "per_page": 1
+  },
+  "request": {
+    "method": "GET",
+    "path": "/api/v4/groups/exemple/merge_requests",
+    "query": {
+      "created_after": "2019-03-15T08:00:00Z",
+      "created_before": "2019-03-15T08:00:00Z",
+      "updated_after": "2019-03-15T08:00:00Z",
+      "updated_before": "2019-03-15T08:00:00Z",
+      "merged_after": "2019-03-15T08:00:00Z",
+      "merged_before": "2019-03-15T08:00:00Z",
+      "in": "title,description",
+      "deployed_before": "2019-03-15T08:00:00Z",
+      "deployed_after": "2019-03-15T08:00:00Z",
+      "environment": "production",
+      "page": "1",
+      "per_page": "1"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "requests": 3,
+  "response": {
+    "status": 429,
+    "headers": {
+      "content-type": "application/json",
+      "retry-after": "0"
+    },
+    "body": {
+      "message": "Erreur d'essai"
+    }
+  },
+  "error": "CONNECT_REMOTE_RATE_LIMITED"
+}

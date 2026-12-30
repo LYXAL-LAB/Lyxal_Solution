@@ -1,0 +1,72 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "config": {
+    "region": "eu"
+  },
+  "input": {
+    "start_ms": 1,
+    "end_ms": 1
+  },
+  "request": {
+    "method": "GET",
+    "path": "/v1/fleet/assets/reefers",
+    "query": {
+      "startMs": "1",
+      "endMs": "1"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": [
+        {
+          "assetType": "Thermo King",
+          "id": 1,
+          "name": "Reefer 123",
+          "reeferStats": {
+            "ambientAirTemperature": [],
+            "dischargeAirTemperature": [],
+            "engineHours": [],
+            "fuelPercentage": [],
+            "powerStatus": [],
+            "reeferAlarms": [],
+            "returnAirTemperature": [],
+            "setPoint": []
+          }
+        }
+      ],
+      "pagination": {
+        "endCursor": "MTU5MTEzNjA2OTU0MzQ3",
+        "hasNextPage": false,
+        "hasPrevPage": false,
+        "startCursor": "MTU5MTEzNjA2OTU0MzQ3"
+      }
+    }
+  },
+  "output": {
+    "reefers": [
+      {
+        "assetType": "Thermo King",
+        "id": 1,
+        "name": "Reefer 123",
+        "reeferStats": {
+          "ambientAirTemperature": [],
+          "dischargeAirTemperature": [],
+          "engineHours": [],
+          "fuelPercentage": [],
+          "powerStatus": [],
+          "reeferAlarms": [],
+          "returnAirTemperature": [],
+          "setPoint": []
+        }
+      }
+    ]
+  }
+}

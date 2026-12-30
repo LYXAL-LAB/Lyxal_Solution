@@ -664,7 +664,7 @@ impl MailScope {
 }
 
 /// Référence d'un dossier désigné par le client.
-fn mailbox_record(key: &str) -> String {
+pub(super) fn mailbox_record(key: &str) -> String {
     RecordId::new("mail_mailbox", key).to_sql()
 }
 

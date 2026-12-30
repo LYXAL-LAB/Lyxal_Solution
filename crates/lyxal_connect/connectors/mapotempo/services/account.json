@@ -1,0 +1,1972 @@
+{
+  "operations": [
+    {
+      "id": "customer_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire le compte de l'entreprise",
+        "en": "Get the customer account"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "0.1",
+          "customers",
+          "input.id"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "customer_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier le compte de l'entreprise",
+        "en": "Update the customer account"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "ref": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "internal_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "end_subscription": {
+            "pipeline": [
+              {
+                "rule": "date_string"
+              }
+            ]
+          },
+          "max_vehicles": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "billing_email": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "enable_end_subscription_email": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "visit_duration": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "setup_duration": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "default_country": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "router_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "router_dimension": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "time",
+                    "distance"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "speed_multiplier": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ]
+          },
+          "optimization_max_split_size": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "optimization_cluster_size": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "optimization_time": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ]
+          },
+          "optimization_minimal_time": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ]
+          },
+          "optimization_stop_soft_upper_bound": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ]
+          },
+          "optimization_vehicle_soft_upper_bound": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ]
+          },
+          "optimization_cost_waiting_time": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ]
+          },
+          "optimization_free_approach": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "optimization_free_return": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "optimization_force_start": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "optimization_strategy": {
+            "pipeline": [
+              {
+                "rule": "enum_any",
+                "options": {
+                  "allowed_values": [
+                    "",
+                    "min_cost",
+                    "min_km",
+                    "min_vehicles",
+                    "balance_cost",
+                    "balance_km",
+                    "clustering"
+                  ]
+                }
+              }
+            ]
+          },
+          "prefer_same_vehicle_at_same_location": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "avoid_first_waiting_time": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "optimization_allow_traffic": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "print_planning_annotating": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "print_header": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "print_stop_time": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "print_map": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "print_barcode": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "code128"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "print_gps_coordinates": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "business_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "enable_external_callback": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "external_callback_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "external_callback_url": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "external_callback_headers": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "advanced_options": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "custom_attributes_def": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "custom_attributes": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "enable_auto_data_cleaning": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "enable_plannings_auto_data_cleaning": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "enable_visits_auto_data_cleaning": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "enable_destinations_auto_data_cleaning": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "enable_tags_auto_data_cleaning": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "enable_visit_status_change": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "auto_data_cleaning_period": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "enable_group_destinations": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "enable_characteristics": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "characteristics": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          },
+          "enable_auto_optimization": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "auto_optimization_time": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              }
+            ]
+          },
+          "auto_optimization_visit_day": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "auto_optimization_visits_without_date": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "auto_optimization_vehicle_usage_set_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "enable_autosend_to_fleet": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "autosend_to_fleet_time": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              }
+            ]
+          },
+          "subscription_type": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "subscription_reference": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "devices": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "router_options": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "traffic": {
+                        "pipeline": [
+                          {
+                            "rule": "boolean"
+                          }
+                        ]
+                      },
+                      "track": {
+                        "pipeline": [
+                          {
+                            "rule": "boolean"
+                          }
+                        ]
+                      },
+                      "motorway": {
+                        "pipeline": [
+                          {
+                            "rule": "boolean"
+                          }
+                        ]
+                      },
+                      "toll": {
+                        "pipeline": [
+                          {
+                            "rule": "boolean"
+                          }
+                        ]
+                      },
+                      "trailers": {
+                        "pipeline": [
+                          {
+                            "rule": "integer"
+                          }
+                        ]
+                      },
+                      "weight": {
+                        "pipeline": [
+                          {
+                            "rule": "number"
+                          }
+                        ]
+                      },
+                      "weight_per_axle": {
+                        "pipeline": [
+                          {
+                            "rule": "number"
+                          }
+                        ]
+                      },
+                      "height": {
+                        "pipeline": [
+                          {
+                            "rule": "number"
+                          }
+                        ]
+                      },
+                      "width": {
+                        "pipeline": [
+                          {
+                            "rule": "number"
+                          }
+                        ]
+                      },
+                      "length": {
+                        "pipeline": [
+                          {
+                            "rule": "number"
+                          }
+                        ]
+                      },
+                      "hazardous_goods": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ]
+                      },
+                      "max_walk_distance": {
+                        "pipeline": [
+                          {
+                            "rule": "number"
+                          }
+                        ]
+                      },
+                      "approach": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ]
+                      },
+                      "snap": {
+                        "pipeline": [
+                          {
+                            "rule": "number"
+                          }
+                        ]
+                      },
+                      "strict_restriction": {
+                        "pipeline": [
+                          {
+                            "rule": "boolean"
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ]
+          },
+          "update_fleet": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PUT",
+        "path": [
+          "0.1",
+          "customers",
+          "input.id"
+        ],
+        "body": {
+          "json": {
+            "ref": "input.ref",
+            "name": "input.name",
+            "internal_name": "input.internal_name",
+            "end_subscription": "input.end_subscription",
+            "max_vehicles": "input.max_vehicles",
+            "billing_email": "input.billing_email",
+            "enable_end_subscription_email": "input.enable_end_subscription_email",
+            "visit_duration": "input.visit_duration",
+            "setup_duration": "input.setup_duration",
+            "default_country": "input.default_country",
+            "router_id": "input.router_id",
+            "router_dimension": "input.router_dimension",
+            "speed_multiplier": "input.speed_multiplier",
+            "optimization_max_split_size": "input.optimization_max_split_size",
+            "optimization_cluster_size": "input.optimization_cluster_size",
+            "optimization_time": "input.optimization_time",
+            "optimization_minimal_time": "input.optimization_minimal_time",
+            "optimization_stop_soft_upper_bound": "input.optimization_stop_soft_upper_bound",
+            "optimization_vehicle_soft_upper_bound": "input.optimization_vehicle_soft_upper_bound",
+            "optimization_cost_waiting_time": "input.optimization_cost_waiting_time",
+            "optimization_free_approach": "input.optimization_free_approach",
+            "optimization_free_return": "input.optimization_free_return",
+            "optimization_force_start": "input.optimization_force_start",
+            "optimization_strategy": "input.optimization_strategy",
+            "prefer_same_vehicle_at_same_location": "input.prefer_same_vehicle_at_same_location",
+            "avoid_first_waiting_time": "input.avoid_first_waiting_time",
+            "optimization_allow_traffic": "input.optimization_allow_traffic",
+            "print_planning_annotating": "input.print_planning_annotating",
+            "print_header": "input.print_header",
+            "print_stop_time": "input.print_stop_time",
+            "print_map": "input.print_map",
+            "print_barcode": "input.print_barcode",
+            "print_gps_coordinates": "input.print_gps_coordinates",
+            "business_name": "input.business_name",
+            "enable_external_callback": "input.enable_external_callback",
+            "external_callback_name": "input.external_callback_name",
+            "external_callback_url": "input.external_callback_url",
+            "external_callback_headers": "input.external_callback_headers",
+            "advanced_options": "input.advanced_options",
+            "custom_attributes_def": "input.custom_attributes_def",
+            "custom_attributes": "input.custom_attributes",
+            "enable_auto_data_cleaning": "input.enable_auto_data_cleaning",
+            "enable_plannings_auto_data_cleaning": "input.enable_plannings_auto_data_cleaning",
+            "enable_visits_auto_data_cleaning": "input.enable_visits_auto_data_cleaning",
+            "enable_destinations_auto_data_cleaning": "input.enable_destinations_auto_data_cleaning",
+            "enable_tags_auto_data_cleaning": "input.enable_tags_auto_data_cleaning",
+            "enable_visit_status_change": "input.enable_visit_status_change",
+            "auto_data_cleaning_period": "input.auto_data_cleaning_period",
+            "enable_group_destinations": "input.enable_group_destinations",
+            "enable_characteristics": "input.enable_characteristics",
+            "characteristics": "input.characteristics",
+            "enable_auto_optimization": "input.enable_auto_optimization",
+            "auto_optimization_time": "input.auto_optimization_time",
+            "auto_optimization_visit_day": "input.auto_optimization_visit_day",
+            "auto_optimization_visits_without_date": "input.auto_optimization_visits_without_date",
+            "auto_optimization_vehicle_usage_set_id": "input.auto_optimization_vehicle_usage_set_id",
+            "enable_autosend_to_fleet": "input.enable_autosend_to_fleet",
+            "autosend_to_fleet_time": "input.autosend_to_fleet_time",
+            "subscription_type": "input.subscription_type",
+            "subscription_reference": "input.subscription_reference",
+            "devices": "input.devices",
+            "router_options": "input.router_options",
+            "update_fleet": "input.update_fleet"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "deliverable_unit_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les unités livrables",
+        "en": "List deliverable units"
+      },
+      "input": {
+        "fields": {
+          "ids": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          },
+          "label_like": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "ref_like": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "words_mask": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "0.1",
+          "deliverable_units"
+        ],
+        "query": {
+          "ids[]": "input.ids",
+          "label_like": "input.label_like",
+          "ref_like": "input.ref_like",
+          "words_mask": "input.words_mask"
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "deliverable_unit_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Créer une unité livrable",
+        "en": "Create a deliverable unit"
+      },
+      "input": {
+        "fields": {
+          "ref": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "label": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "icon": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "default_quantity": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ]
+          },
+          "default_capacity": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ]
+          },
+          "minimum_load": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ]
+          },
+          "optimization_overload_multiplier": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ]
+          },
+          "custom_attributes": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "default_codes": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "0.1",
+          "deliverable_units"
+        ],
+        "body": {
+          "json": {
+            "ref": "input.ref",
+            "label": "input.label",
+            "icon": "input.icon",
+            "default_quantity": "input.default_quantity",
+            "default_capacity": "input.default_capacity",
+            "minimum_load": "input.minimum_load",
+            "optimization_overload_multiplier": "input.optimization_overload_multiplier",
+            "custom_attributes": "input.custom_attributes",
+            "default_codes": "input.default_codes"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "deliverable_unit_delete_many",
+      "effect": "write",
+      "labels": {
+        "fr": "Supprimer plusieurs unités livrables",
+        "en": "Delete several deliverable units"
+      },
+      "input": {
+        "fields": {
+          "ids": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "0.1",
+          "deliverable_units"
+        ],
+        "body": {
+          "json": {
+            "ids": "input.ids"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "deliverable_unit_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire une unité livrable",
+        "en": "Get a deliverable unit"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "0.1",
+          "deliverable_units",
+          "input.id"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "deliverable_unit_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier une unité livrable",
+        "en": "Update a deliverable unit"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "ref": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "label": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "icon": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "default_quantity": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ]
+          },
+          "default_capacity": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ]
+          },
+          "minimum_load": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ]
+          },
+          "optimization_overload_multiplier": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ]
+          },
+          "custom_attributes": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "default_codes": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PUT",
+        "path": [
+          "0.1",
+          "deliverable_units",
+          "input.id"
+        ],
+        "body": {
+          "json": {
+            "ref": "input.ref",
+            "label": "input.label",
+            "icon": "input.icon",
+            "default_quantity": "input.default_quantity",
+            "default_capacity": "input.default_capacity",
+            "minimum_load": "input.minimum_load",
+            "optimization_overload_multiplier": "input.optimization_overload_multiplier",
+            "custom_attributes": "input.custom_attributes",
+            "default_codes": "input.default_codes"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "deliverable_unit_delete",
+      "effect": "write",
+      "labels": {
+        "fr": "Supprimer une unité livrable",
+        "en": "Delete a deliverable unit"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "0.1",
+          "deliverable_units",
+          "input.id"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "layer_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les fonds de carte",
+        "en": "List map layers"
+      },
+      "input": {
+        "fields": {},
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "0.1",
+          "layers"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "tag_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les étiquettes",
+        "en": "List tags"
+      },
+      "input": {
+        "fields": {
+          "ids": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          },
+          "label_like": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "ref_like": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "words_mask": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "0.1",
+          "tags"
+        ],
+        "query": {
+          "ids[]": "input.ids",
+          "label_like": "input.label_like",
+          "ref_like": "input.ref_like",
+          "words_mask": "input.words_mask"
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "tag_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Créer une étiquette",
+        "en": "Create a tag"
+      },
+      "input": {
+        "fields": {
+          "ref": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "label": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "color": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "icon": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "icon_size": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "small",
+                    "medium",
+                    "large"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "custom_attributes": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "0.1",
+          "tags"
+        ],
+        "body": {
+          "json": {
+            "ref": "input.ref",
+            "label": "input.label",
+            "color": "input.color",
+            "icon": "input.icon",
+            "icon_size": "input.icon_size",
+            "custom_attributes": "input.custom_attributes"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "tag_delete_many",
+      "effect": "write",
+      "labels": {
+        "fr": "Supprimer plusieurs étiquettes",
+        "en": "Delete several tags"
+      },
+      "input": {
+        "fields": {
+          "ids": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "0.1",
+          "tags"
+        ],
+        "query": {
+          "ids[]": "input.ids"
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "tag_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire une étiquette",
+        "en": "Get a tag"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "0.1",
+          "tags",
+          "input.id"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "tag_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier une étiquette",
+        "en": "Update a tag"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "ref": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "label": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "color": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "icon": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "icon_size": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "small",
+                    "medium",
+                    "large"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "custom_attributes": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PUT",
+        "path": [
+          "0.1",
+          "tags",
+          "input.id"
+        ],
+        "body": {
+          "json": {
+            "ref": "input.ref",
+            "label": "input.label",
+            "color": "input.color",
+            "icon": "input.icon",
+            "icon_size": "input.icon_size",
+            "custom_attributes": "input.custom_attributes"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "tag_delete",
+      "effect": "write",
+      "labels": {
+        "fr": "Supprimer une étiquette",
+        "en": "Delete a tag"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "0.1",
+          "tags",
+          "input.id"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "tag_visit_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les visites d'une étiquette",
+        "en": "List visits of a tag"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "0.1",
+          "tags",
+          "input.id",
+          "visits"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "user_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les utilisateurs",
+        "en": "List users"
+      },
+      "input": {
+        "fields": {
+          "email": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "0.1",
+          "users"
+        ],
+        "query": {
+          "email": "input.email"
+        }
+      },
+      "output": {
+        "redact": [
+          "api_key"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "user_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire un utilisateur",
+        "en": "Get a user"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "0.1",
+          "users",
+          "input.id"
+        ]
+      },
+      "output": {
+        "redact": [
+          "api_key"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "user_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier un utilisateur",
+        "en": "Update a user"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "ref": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "email": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "customer_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "layer_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "url_click2call": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "prefered_unit": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "locale": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "enable_email_automation": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "custom_attributes": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PUT",
+        "path": [
+          "0.1",
+          "users",
+          "input.id"
+        ],
+        "body": {
+          "json": {
+            "ref": "input.ref",
+            "email": "input.email",
+            "customer_id": "input.customer_id",
+            "layer_id": "input.layer_id",
+            "url_click2call": "input.url_click2call",
+            "prefered_unit": "input.prefered_unit",
+            "locale": "input.locale",
+            "enable_email_automation": "input.enable_email_automation",
+            "custom_attributes": "input.custom_attributes"
+          }
+        }
+      },
+      "output": {
+        "redact": [
+          "api_key"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    }
+  ]
+}

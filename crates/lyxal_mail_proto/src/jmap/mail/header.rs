@@ -7,6 +7,7 @@ use std::fmt;
 
 use mail_parser::HeaderForm as ParserForm;
 use serde_json::Value;
+use time::OffsetDateTime;
 use unicode_normalization::{is_nfc, UnicodeNormalization};
 
 use super::address::{addresses, grouped_addresses, is_one_line, EmailAddress, EmailAddressGroup};
@@ -418,6 +419,20 @@ impl<'a> HeaderFields<'a> {
     }
 }
 
+/// Date de réception d'un message : celle de son premier champ `Received`, le dernier ajouté
+/// (RFC 8621 §4.8). `None` s'il n'y en a pas, ou si sa date ne se lit pas.
+pub fn received_at(message: &[u8]) -> Option<OffsetDateTime> {
+    let fields = HeaderFields::parse(message);
+    let trace = fields
+        .iter()
+        .find(|field| field.name.eq_ignore_ascii_case("received"))?;
+    let date = trace.value.get(memchr::memrchr(b';', trace.value)? + 1..)?;
+    match HeaderForm::Date.read(date)? {
+        HeaderValue::Date(date) => Some(date.get()),
+        _ => None,
+    }
+}
+
 /// Longueur du champ de tête, lignes de suite et fin de ligne comprises.
 fn field_length(field: &[u8]) -> usize {
     let blank = field.starts_with(b"\n") || field.starts_with(b"\r\n");
@@ -567,6 +582,22 @@ mod tests {
                 valid,
                 "{form:?} {value}"
             );
+        }
+    }
+
+    #[test]
+    fn date_la_reception_par_le_dernier_serveur() {
+        let message = b"Return-Path: <a@b.test>\r\n\
+            Received: from x (y [192.0.2.1]) by z; Tue, 1 Jul 2003\r\n 10:52:37 +0200 (CEST)\r\n\
+            Received: from a by b; Tue, 1 Jul 2003 08:00:00 +0000\r\n\r\nReceived: from corps; non";
+        let date = received_at(message).unwrap();
+        assert_eq!(date.unix_timestamp(), 1_057_049_557);
+        for message in [
+            &b"Subject: a\r\n\r\nReceived: b; Tue, 1 Jul 2003 08:00:00 +0000"[..],
+            b"Received: sans date\r\n\r\n",
+            b"Received: by b; demain\r\n\r\n",
+        ] {
+            assert_eq!(received_at(message), None);
         }
     }
 }

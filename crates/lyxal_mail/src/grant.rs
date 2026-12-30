@@ -15,11 +15,13 @@
 //!   `fn::mail_mailbox_changes` ;
 //! * recherche JMAP (sous-lot 12d) : [`AccountGrant::query`] → `fn::mail_email_query`, et
 //!   [`SearchIndex::resolve_account`](crate::SearchIndex::resolve_account) →
-//!   `fn::mail_search_account_resolve`.
+//!   `fn::mail_search_account_resolve` ;
+//! * écriture JMAP (sous-lot 12e) : `fn::mail_email_create`, `_update` et `_destroy`,
+//!   `fn::mail_jmap_mailbox_*` et `fn::mail_upload_*`, avec le compte de la preuve.
 //!
 //! Un seul `fn::mail_can` au nom de l'utilisateur par commande, par photographie ou par requête.
 //! Les deux premières fonctions refusent toute autre identité que la session système et un dossier
-//! d'un autre compte que celui contrôlé ; celles de JMAP filtrent chaque lecture par compte.
+//! d'un autre compte que celui contrôlé ; celles de JMAP filtrent chaque lecture et chaque écriture par compte.
 
 use crate::error::MailResult;
 use crate::models::{

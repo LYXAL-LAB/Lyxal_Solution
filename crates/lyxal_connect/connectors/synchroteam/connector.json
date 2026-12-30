@@ -1,0 +1,156 @@
+{
+  "id": "synchroteam",
+  "version": "0.1.0",
+  "labels": {
+    "name": "connect.synchroteam.name",
+    "description": "connect.synchroteam.description"
+  },
+  "categories": [
+    "productivity"
+  ],
+  "stability": "beta",
+  "documentation": "https://api.synchroteam.com/",
+  "hosts": {
+    "exact": [
+      "ws.synchroteam.com"
+    ],
+    "suffixes": []
+  },
+  "base_url": "https://ws.synchroteam.com/api/v3",
+  "auth": [
+    {
+      "kind": "basic",
+      "apply": "basic"
+    }
+  ],
+  "rate_limit": {
+    "level": "connection",
+    "per_second": 10
+  },
+  "test": {
+    "operation": "team_list"
+  },
+  "services": [
+    {
+      "id": "activities",
+      "labels": {
+        "fr": "Activités",
+        "en": "Activities"
+      }
+    },
+    {
+      "id": "settings",
+      "labels": {
+        "fr": "Champs personnalisés et taxes",
+        "en": "Custom fields and taxes"
+      }
+    },
+    {
+      "id": "customers",
+      "labels": {
+        "fr": "Clients",
+        "en": "Customers"
+      }
+    },
+    {
+      "id": "sites",
+      "labels": {
+        "fr": "Sites",
+        "en": "Sites"
+      }
+    },
+    {
+      "id": "equipment",
+      "labels": {
+        "fr": "Équipements",
+        "en": "Equipment"
+      }
+    },
+    {
+      "id": "jobs",
+      "labels": {
+        "fr": "Interventions",
+        "en": "Jobs"
+      }
+    },
+    {
+      "id": "reports",
+      "labels": {
+        "fr": "Rapports",
+        "en": "Reports"
+      }
+    },
+    {
+      "id": "contracts",
+      "labels": {
+        "fr": "Contrats",
+        "en": "Contracts"
+      }
+    },
+    {
+      "id": "projects",
+      "labels": {
+        "fr": "Projets",
+        "en": "Projects"
+      }
+    },
+    {
+      "id": "recurrences",
+      "labels": {
+        "fr": "Récurrences",
+        "en": "Recurrences"
+      }
+    },
+    {
+      "id": "users",
+      "labels": {
+        "fr": "Utilisateurs, équipes et messages",
+        "en": "Users, teams and messages"
+      }
+    },
+    {
+      "id": "attachments",
+      "labels": {
+        "fr": "Pièces jointes",
+        "en": "Attachments"
+      }
+    },
+    {
+      "id": "parts",
+      "labels": {
+        "fr": "Pièces et stock",
+        "en": "Parts and stock"
+      }
+    },
+    {
+      "id": "invoices",
+      "labels": {
+        "fr": "Factures, devis et avoirs",
+        "en": "Invoices, quotations and credit notes"
+      }
+    },
+    {
+      "id": "timeline",
+      "labels": {
+        "fr": "Fil et tâches",
+        "en": "Timeline and tasks"
+      }
+    }
+  ],
+  "triggers": [
+    {
+      "id": "jobs_polled",
+      "kind": "polling",
+      "operation": "job_changes",
+      "dedup": "key",
+      "interval_seconds": 300,
+      "config": {
+        "fields": {},
+        "unknown_keys": "reject"
+      },
+      "labels": {
+        "name": "connect.synchroteam.jobs_polled"
+      }
+    }
+  ]
+}

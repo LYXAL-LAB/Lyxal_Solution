@@ -1,0 +1,69 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "config": {
+    "environment": "production"
+  },
+  "input": {
+    "site_slug": "exemple",
+    "company": {
+      "remote_id": "COMP789"
+    }
+  },
+  "request": {
+    "method": "POST",
+    "path": "/api/v4/flow/sites/exemple/slots/draft/",
+    "query": {},
+    "body_json": {
+      "company": {
+        "remote_id": "COMP789"
+      }
+    },
+    "headers": {
+      "authorization": "Token jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 201,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "uid": "550e8400-e29b-41d4-a716-446655440000",
+      "company": {
+        "pk": 123,
+        "remote_id": "COMP789",
+        "name": "Acme Corporation"
+      },
+      "state": "draft",
+      "note": "Special delivery instructions",
+      "fields": {
+        "references": [
+          "ORDER123",
+          "SHIPMENT456"
+        ],
+        "Order Number": "12345",
+        "Delivery Instructions": "Use back door"
+      }
+    }
+  },
+  "output": {
+    "uid": "550e8400-e29b-41d4-a716-446655440000",
+    "company": {
+      "pk": 123,
+      "remote_id": "COMP789",
+      "name": "Acme Corporation"
+    },
+    "state": "draft",
+    "note": "Special delivery instructions",
+    "fields": {
+      "references": [
+        "ORDER123",
+        "SHIPMENT456"
+      ],
+      "Order Number": "12345",
+      "Delivery Instructions": "Use back door"
+    }
+  }
+}

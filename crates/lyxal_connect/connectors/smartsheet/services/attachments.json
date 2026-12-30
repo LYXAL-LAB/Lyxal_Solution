@@ -1,0 +1,873 @@
+{
+  "operations": [
+    {
+      "id": "sheet_attachment_list",
+      "effect": "read",
+      "scopes": [
+        "READ_SHEETS"
+      ],
+      "labels": {
+        "fr": "Lister les pièces jointes d'une feuille",
+        "en": "List attachments"
+      },
+      "input": {
+        "fields": {
+          "sheet_id": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ],
+            "required": true
+          },
+          "page": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ]
+          },
+          "page_size": {
+            "pipeline": [
+              {
+                "rule": "number",
+                "options": {
+                  "max_value": 100
+                }
+              }
+            ],
+            "default": 100
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "sheets",
+          "input.sheet_id",
+          "attachments"
+        ],
+        "query": {
+          "page": "input.page",
+          "pageSize": "input.page_size"
+        }
+      },
+      "pagination": {
+        "style": "page_number",
+        "param": "page",
+        "size": "input.page_size",
+        "total": "/totalCount"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/data",
+        "key": "attachments",
+        "redact": [
+          "url"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errorCode"
+      }
+    },
+    {
+      "id": "sheet_attachment_create",
+      "effect": "write",
+      "scopes": [
+        "WRITE_SHEETS"
+      ],
+      "labels": {
+        "fr": "Joindre un lien à une feuille",
+        "en": "Attach file or URL to sheet"
+      },
+      "input": {
+        "fields": {
+          "sheet_id": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ],
+            "required": true
+          },
+          "attachment_sub_type": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "DOCUMENT",
+                    "DRAWING",
+                    "FOLDER",
+                    "PDF",
+                    "PRESENTATION",
+                    "SPREADSHEET"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "attachment_type": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "BOX_COM",
+                    "DROPBOX",
+                    "EGNYTE",
+                    "EVERNOTE",
+                    "FILE",
+                    "GOOGLE_DRIVE",
+                    "LINK",
+                    "ONEDRIVE",
+                    "TRELLO"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "description": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "url": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "sheets",
+          "input.sheet_id",
+          "attachments"
+        ],
+        "body": {
+          "json": {
+            "attachmentSubType": "input.attachment_sub_type",
+            "attachmentType": "input.attachment_type",
+            "description": "input.description",
+            "name": "input.name",
+            "url": "input.url"
+          }
+        }
+      },
+      "output": {
+        "redact": [
+          "url"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errorCode"
+      }
+    },
+    {
+      "id": "sheet_attachment_get",
+      "effect": "read",
+      "scopes": [
+        "READ_SHEETS"
+      ],
+      "labels": {
+        "fr": "Lire une pièce jointe d'une feuille",
+        "en": "Get attachment"
+      },
+      "input": {
+        "fields": {
+          "sheet_id": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ],
+            "required": true
+          },
+          "attachment_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "sheets",
+          "input.sheet_id",
+          "attachments",
+          "input.attachment_id"
+        ]
+      },
+      "output": {
+        "redact": [
+          "url"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errorCode"
+      }
+    },
+    {
+      "id": "sheet_attachment_delete",
+      "effect": "write",
+      "scopes": [
+        "WRITE_SHEETS"
+      ],
+      "labels": {
+        "fr": "Supprimer une pièce jointe d'une feuille",
+        "en": "Delete attachment"
+      },
+      "input": {
+        "fields": {
+          "sheet_id": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ],
+            "required": true
+          },
+          "attachment_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "sheets",
+          "input.sheet_id",
+          "attachments",
+          "input.attachment_id"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errorCode"
+      }
+    },
+    {
+      "id": "sheet_attachment_version_list",
+      "effect": "read",
+      "scopes": [
+        "READ_SHEETS"
+      ],
+      "labels": {
+        "fr": "Lister les versions d'une pièce jointe",
+        "en": "List versions"
+      },
+      "input": {
+        "fields": {
+          "sheet_id": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ],
+            "required": true
+          },
+          "attachment_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "page": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ]
+          },
+          "page_size": {
+            "pipeline": [
+              {
+                "rule": "number",
+                "options": {
+                  "max_value": 100
+                }
+              }
+            ],
+            "default": 100
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "sheets",
+          "input.sheet_id",
+          "attachments",
+          "input.attachment_id",
+          "versions"
+        ],
+        "query": {
+          "page": "input.page",
+          "pageSize": "input.page_size"
+        }
+      },
+      "pagination": {
+        "style": "page_number",
+        "param": "page",
+        "size": "input.page_size",
+        "total": "/totalCount"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/data",
+        "key": "versions",
+        "redact": [
+          "url"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errorCode"
+      }
+    },
+    {
+      "id": "sheet_attachment_version_delete",
+      "effect": "write",
+      "scopes": [
+        "WRITE_SHEETS"
+      ],
+      "labels": {
+        "fr": "Supprimer toutes les versions d'une pièce jointe",
+        "en": "Delete all versions"
+      },
+      "input": {
+        "fields": {
+          "sheet_id": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ],
+            "required": true
+          },
+          "attachment_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "sheets",
+          "input.sheet_id",
+          "attachments",
+          "input.attachment_id",
+          "versions"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errorCode"
+      }
+    },
+    {
+      "id": "sheet_comment_attachment_create",
+      "effect": "write",
+      "scopes": [
+        "WRITE_SHEETS"
+      ],
+      "labels": {
+        "fr": "Joindre un lien à un commentaire",
+        "en": "Attach file or URL to comment"
+      },
+      "input": {
+        "fields": {
+          "sheet_id": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ],
+            "required": true
+          },
+          "comment_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "attachment_sub_type": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "DOCUMENT",
+                    "DRAWING",
+                    "FOLDER",
+                    "PDF",
+                    "PRESENTATION",
+                    "SPREADSHEET"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "attachment_type": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "BOX_COM",
+                    "DROPBOX",
+                    "EGNYTE",
+                    "EVERNOTE",
+                    "FILE",
+                    "GOOGLE_DRIVE",
+                    "LINK",
+                    "ONEDRIVE",
+                    "TRELLO"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "description": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "url": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "sheets",
+          "input.sheet_id",
+          "comments",
+          "input.comment_id",
+          "attachments"
+        ],
+        "body": {
+          "json": {
+            "attachmentSubType": "input.attachment_sub_type",
+            "attachmentType": "input.attachment_type",
+            "description": "input.description",
+            "name": "input.name",
+            "url": "input.url"
+          }
+        }
+      },
+      "output": {
+        "redact": [
+          "url"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errorCode"
+      }
+    },
+    {
+      "id": "sheet_discussion_attachment_list",
+      "effect": "read",
+      "scopes": [
+        "READ_SHEETS"
+      ],
+      "labels": {
+        "fr": "Lister les pièces jointes d'une discussion",
+        "en": "List discussion attachments"
+      },
+      "input": {
+        "fields": {
+          "sheet_id": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ],
+            "required": true
+          },
+          "discussion_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "page": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ]
+          },
+          "page_size": {
+            "pipeline": [
+              {
+                "rule": "number",
+                "options": {
+                  "max_value": 100
+                }
+              }
+            ],
+            "default": 100
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "sheets",
+          "input.sheet_id",
+          "discussions",
+          "input.discussion_id",
+          "attachments"
+        ],
+        "query": {
+          "page": "input.page",
+          "pageSize": "input.page_size"
+        }
+      },
+      "pagination": {
+        "style": "page_number",
+        "param": "page",
+        "size": "input.page_size",
+        "total": "/totalCount"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/data",
+        "key": "attachments",
+        "redact": [
+          "url"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errorCode"
+      }
+    },
+    {
+      "id": "sheet_row_attachment_list",
+      "effect": "read",
+      "scopes": [
+        "READ_SHEETS"
+      ],
+      "labels": {
+        "fr": "Lister les pièces jointes d'une ligne",
+        "en": "List row attachments"
+      },
+      "input": {
+        "fields": {
+          "sheet_id": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ],
+            "required": true
+          },
+          "row_id": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ],
+            "required": true
+          },
+          "page": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ]
+          },
+          "page_size": {
+            "pipeline": [
+              {
+                "rule": "number",
+                "options": {
+                  "max_value": 100
+                }
+              }
+            ],
+            "default": 100
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "sheets",
+          "input.sheet_id",
+          "rows",
+          "input.row_id",
+          "attachments"
+        ],
+        "query": {
+          "page": "input.page",
+          "pageSize": "input.page_size"
+        }
+      },
+      "pagination": {
+        "style": "page_number",
+        "param": "page",
+        "size": "input.page_size",
+        "total": "/totalCount"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/data",
+        "key": "attachments",
+        "redact": [
+          "url"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errorCode"
+      }
+    },
+    {
+      "id": "sheet_row_attachment_create",
+      "effect": "write",
+      "scopes": [
+        "WRITE_SHEETS"
+      ],
+      "labels": {
+        "fr": "Joindre un lien à une ligne",
+        "en": "Attach file or URL to row"
+      },
+      "input": {
+        "fields": {
+          "sheet_id": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ],
+            "required": true
+          },
+          "row_id": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ],
+            "required": true
+          },
+          "attachment_sub_type": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "DOCUMENT",
+                    "DRAWING",
+                    "FOLDER",
+                    "PDF",
+                    "PRESENTATION",
+                    "SPREADSHEET"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "attachment_type": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "BOX_COM",
+                    "DROPBOX",
+                    "EGNYTE",
+                    "EVERNOTE",
+                    "FILE",
+                    "GOOGLE_DRIVE",
+                    "LINK",
+                    "ONEDRIVE",
+                    "TRELLO"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "description": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "url": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "sheets",
+          "input.sheet_id",
+          "rows",
+          "input.row_id",
+          "attachments"
+        ],
+        "body": {
+          "json": {
+            "attachmentSubType": "input.attachment_sub_type",
+            "attachmentType": "input.attachment_type",
+            "description": "input.description",
+            "name": "input.name",
+            "url": "input.url"
+          }
+        }
+      },
+      "output": {
+        "redact": [
+          "url"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errorCode"
+      }
+    }
+  ]
+}

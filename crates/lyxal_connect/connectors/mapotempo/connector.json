@@ -1,0 +1,85 @@
+{
+  "id": "mapotempo",
+  "version": "0.1.0",
+  "labels": {
+    "name": "connect.mapotempo.name",
+    "description": "connect.mapotempo.description"
+  },
+  "categories": [
+    "logistics"
+  ],
+  "stability": "beta",
+  "documentation": "https://app.mapotempo.com/api",
+  "hosts": {
+    "exact": [
+      "app.mapotempo.com"
+    ],
+    "suffixes": []
+  },
+  "base_url": "https://app.mapotempo.com/api",
+  "auth": [
+    {
+      "kind": "bearer",
+      "apply": "bearer",
+      "token_template": "{token}"
+    }
+  ],
+  "rate_limit": {
+    "level": "connection",
+    "per_second": 2
+  },
+  "test": {
+    "operation": "store_list"
+  },
+  "services": [
+    {
+      "id": "destinations",
+      "labels": {
+        "fr": "Destinations et visites",
+        "en": "Destinations and visits"
+      }
+    },
+    {
+      "id": "plannings",
+      "labels": {
+        "fr": "Plannings et tournées",
+        "en": "Plannings and routes"
+      }
+    },
+    {
+      "id": "vehicles",
+      "labels": {
+        "fr": "Véhicules",
+        "en": "Vehicles"
+      }
+    },
+    {
+      "id": "stores",
+      "labels": {
+        "fr": "Dépôts et géocodage",
+        "en": "Stores and geocoding"
+      }
+    },
+    {
+      "id": "zonings",
+      "labels": {
+        "fr": "Zonages",
+        "en": "Zonings"
+      }
+    },
+    {
+      "id": "devices",
+      "labels": {
+        "fr": "Appareils et suivi",
+        "en": "Devices and tracking"
+      }
+    },
+    {
+      "id": "account",
+      "labels": {
+        "fr": "Compte, étiquettes et unités",
+        "en": "Account, tags and units"
+      }
+    }
+  ]
+}

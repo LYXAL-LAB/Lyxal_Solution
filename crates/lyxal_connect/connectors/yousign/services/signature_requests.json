@@ -2662,17 +2662,6 @@
             ],
             "nullable": true
           },
-          "password": {
-            "pipeline": [
-              {
-                "rule": "required_string",
-                "options": {
-                  "min_length": 1,
-                  "max_length": 4096
-                }
-              }
-            ]
-          },
           "name": {
             "pipeline": [
               {
@@ -2814,7 +2803,6 @@
           "json": {
             "nature": "input.nature",
             "insert_after_id": "input.insert_after_id",
-            "password": "input.password",
             "name": "input.name",
             "initials": "input.initials",
             "excluded_approvers": "input.excluded_approvers",
@@ -4939,24 +4927,6 @@
             ],
             "required": true
           },
-          "otp": {
-            "pipeline": [
-              {
-                "rule": "required_string",
-                "options": {
-                  "min_length": 1,
-                  "max_length": 4096
-                }
-              },
-              {
-                "rule": "regex",
-                "options": {
-                  "pattern": "^[0-9]{6}$"
-                }
-              }
-            ],
-            "nullable": true
-          },
           "ip_address": {
             "pipeline": [
               {
@@ -4993,7 +4963,6 @@
         ],
         "body": {
           "json": {
-            "otp": "input.otp",
             "ip_address": "input.ip_address",
             "consent_given_at": "input.consent_given_at"
           }

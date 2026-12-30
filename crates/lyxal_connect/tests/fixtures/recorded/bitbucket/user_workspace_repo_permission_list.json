@@ -1,0 +1,71 @@
+{
+  "connection": "oauth",
+  "scopes": [
+    "account",
+    "repository"
+  ],
+  "input": {
+    "workspace": "exemple"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/2.0/user/workspaces/exemple/permissions/repositories",
+    "query": {},
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "pagelen": 10,
+      "values": [
+        {
+          "type": "repository_permission",
+          "user": {
+            "type": "user",
+            "nickname": "jessyeh",
+            "display_name": "Jessica Yeh",
+            "uuid": "{d301abfa-d676-4ee0-88be-962ce7443567}"
+          },
+          "repository": {
+            "type": "repository",
+            "name": "bits",
+            "full_name": "bitbucket/bits",
+            "uuid": "{85d67b4e-571d-44e9-a507-fa476935aa98}"
+          },
+          "permission": "admin"
+        }
+      ],
+      "page": 1,
+      "size": 1,
+      "next": "https://api.bitbucket.org/2.0/page-2"
+    }
+  },
+  "output": {
+    "repositories": [
+      {
+        "type": "repository_permission",
+        "user": {
+          "type": "user",
+          "nickname": "jessyeh",
+          "display_name": "Jessica Yeh",
+          "uuid": "{d301abfa-d676-4ee0-88be-962ce7443567}"
+        },
+        "repository": {
+          "type": "repository",
+          "name": "bits",
+          "full_name": "bitbucket/bits",
+          "uuid": "{85d67b4e-571d-44e9-a507-fa476935aa98}"
+        },
+        "permission": "admin"
+      }
+    ]
+  },
+  "next": {
+    "url": "https://api.bitbucket.org/2.0/page-2"
+  }
+}

@@ -1,0 +1,60 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "config": {
+    "environment": "production"
+  },
+  "input": {
+    "role": "signatory"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/api/v4/wam/contacts/",
+    "query": {
+      "role": "signatory"
+    },
+    "headers": {
+      "authorization": "Token jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "count": 1,
+      "next": "https://api.dashdoc.eu/api/v4/page-2",
+      "previous": "exemple",
+      "results": [
+        {
+          "uid": "123e4567-e89b-12d3-a456-426614174000",
+          "company_id": 123,
+          "roles": [
+            "signatory",
+            "notification"
+          ],
+          "email": "contact@example.com",
+          "full_name": "Camille Exemple"
+        }
+      ]
+    }
+  },
+  "output": {
+    "contacts": [
+      {
+        "uid": "123e4567-e89b-12d3-a456-426614174000",
+        "company_id": 123,
+        "roles": [
+          "signatory",
+          "notification"
+        ],
+        "email": "contact@example.com",
+        "full_name": "Camille Exemple"
+      }
+    ]
+  },
+  "next": {
+    "url": "https://api.dashdoc.eu/api/v4/page-2"
+  }
+}

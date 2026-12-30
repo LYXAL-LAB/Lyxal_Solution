@@ -403,56 +403,6 @@
         "style": "json_pointer",
         "code": "/code"
       }
-    },
-    {
-      "id": "sender_validate",
-      "effect": "write",
-      "labels": {
-        "fr": "Valider un expéditeur par code à usage unique",
-        "en": "Validate a sender using OTP"
-      },
-      "input": {
-        "fields": {
-          "sender_id": {
-            "pipeline": [
-              {
-                "rule": "integer"
-              }
-            ],
-            "required": true
-          },
-          "otp": {
-            "pipeline": [
-              {
-                "rule": "integer",
-                "options": {
-                  "min_value": 100000,
-                  "max_value": 999999
-                }
-              }
-            ],
-            "required": true
-          }
-        },
-        "unknown_keys": "reject"
-      },
-      "http": {
-        "method": "PUT",
-        "path": [
-          "senders",
-          "input.sender_id",
-          "validate"
-        ],
-        "body": {
-          "json": {
-            "otp": "input.otp"
-          }
-        }
-      },
-      "errors": {
-        "style": "json_pointer",
-        "code": "/code"
-      }
     }
   ]
 }

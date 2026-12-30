@@ -1,0 +1,79 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "config": {
+    "base_url": "https://gitlab.example"
+  },
+  "input": {
+    "id": "exemple",
+    "page": 1,
+    "per_page": 1,
+    "sha": "exemple"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/api/v4/projects/exemple/repository/commits/exemple/comments",
+    "query": {
+      "page": "1",
+      "per_page": "1"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": [
+      {
+        "note": "this doc is really nice",
+        "path": "README.md",
+        "line": 11,
+        "line_type": "new",
+        "author": {
+          "id": 1,
+          "username": "admin",
+          "public_email": "john@example.com",
+          "name": "Administrator",
+          "state": "active",
+          "locked": false,
+          "avatar_url": "https://gravatar.com/avatar/1",
+          "avatar_path": "/user/avatar/28/The-Big-Lebowski-400-400.png",
+          "custom_attributes": [
+            {}
+          ],
+          "web_url": "https://gitlab.example.com/root"
+        },
+        "created_at": "2016-01-19T09:44:55.600Z"
+      }
+    ]
+  },
+  "output": [
+    {
+      "note": "this doc is really nice",
+      "path": "README.md",
+      "line": 11,
+      "line_type": "new",
+      "author": {
+        "id": 1,
+        "username": "admin",
+        "public_email": "john@example.com",
+        "name": "Administrator",
+        "state": "active",
+        "locked": false,
+        "avatar_url": "https://gravatar.com/avatar/1",
+        "avatar_path": "/user/avatar/28/The-Big-Lebowski-400-400.png",
+        "custom_attributes": [
+          {}
+        ],
+        "web_url": "https://gitlab.example.com/root"
+      },
+      "created_at": "2016-01-19T09:44:55.600Z"
+    }
+  ],
+  "next": {
+    "page": 2
+  }
+}

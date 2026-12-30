@@ -1,0 +1,122 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "config": {
+    "region": "eu"
+  },
+  "input": {
+    "report_id": 2
+  },
+  "request": {
+    "method": "GET",
+    "path": "/2.0/reports/2/definition",
+    "query": {},
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "filters": {
+        "operator": "AND",
+        "criteria": [
+          {
+            "column": {
+              "title": "Primary Column",
+              "type": "TEXT_NUMBER",
+              "primary": true
+            },
+            "operator": "EQUAL",
+            "values": [
+              "Test"
+            ]
+          }
+        ]
+      },
+      "groupingCriteria": [
+        {
+          "column": {
+            "title": "Primary Column",
+            "type": "TEXT_NUMBER",
+            "primary": true
+          },
+          "sortingDirection": "ASCENDING",
+          "isExpanded": true
+        }
+      ],
+      "summarizingCriteria": [
+        {
+          "column": {
+            "title": "Primary Column",
+            "type": "TEXT_NUMBER",
+            "primary": true
+          },
+          "aggregationType": "COUNT"
+        }
+      ],
+      "sortingCriteria": [
+        {
+          "column": {
+            "title": "Primary Column",
+            "type": "TEXT_NUMBER",
+            "primary": true
+          },
+          "sortingDirection": "ASCENDING"
+        }
+      ]
+    }
+  },
+  "output": {
+    "filters": {
+      "operator": "AND",
+      "criteria": [
+        {
+          "column": {
+            "title": "Primary Column",
+            "type": "TEXT_NUMBER",
+            "primary": true
+          },
+          "operator": "EQUAL",
+          "values": [
+            "Test"
+          ]
+        }
+      ]
+    },
+    "groupingCriteria": [
+      {
+        "column": {
+          "title": "Primary Column",
+          "type": "TEXT_NUMBER",
+          "primary": true
+        },
+        "sortingDirection": "ASCENDING",
+        "isExpanded": true
+      }
+    ],
+    "summarizingCriteria": [
+      {
+        "column": {
+          "title": "Primary Column",
+          "type": "TEXT_NUMBER",
+          "primary": true
+        },
+        "aggregationType": "COUNT"
+      }
+    ],
+    "sortingCriteria": [
+      {
+        "column": {
+          "title": "Primary Column",
+          "type": "TEXT_NUMBER",
+          "primary": true
+        },
+        "sortingDirection": "ASCENDING"
+      }
+    ]
+  }
+}

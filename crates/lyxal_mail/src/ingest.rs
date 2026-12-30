@@ -14,6 +14,10 @@
 //! 4. `fn::mail_content_attach` sous la session système ;
 //! 5. `fn::mail_message_create` sous la session de l'appelant.
 //!
+//! Un message écrit, importé ou copié par JMAP suit le même chemin ([`MailIngest::store_content`]),
+//! sous la session système après une preuve `AccountGrant` ; un fichier téléversé aussi, en flux
+//! ([`MailIngest::store_upload`], `fn::mail_upload_*`).
+//!
 //! **Remise d'un message reçu par SMTP** ([`MailIngest::receive`], plan du lot 5, §9 et §10.3),
 //! sous la session système de l'hôte, en quatre allers-retours par compte au lieu de six :
 //!
@@ -44,6 +48,7 @@
 //! conflit de transaction est rejouée, trois fois au plus.
 
 use bytes::Bytes;
+use futures::{Stream, StreamExt};
 use lyxal_mail_proto::mime::{parse, parse_deposit, MimeLimits, ParsedMessage};
 use lyxal_storage::models::{
     Bucket, BucketCreateParams, BucketListParams, ObjectGetParams, StoredObject,
@@ -51,16 +56,17 @@ use lyxal_storage::models::{
 use lyxal_storage::{PutRequest, StorageService};
 use lyxal_surreal::{ConflictReplay, LyxalSurrealError, RecordId, ToSql};
 use std::collections::HashMap;
-use std::convert::Infallible;
+use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex, PoisonError};
 
 use crate::delivery::{AccountQueue, DeliveryOutcome, QueueStats};
 use crate::error::{MailError, MailResult};
 use crate::mime::{delivery_item, message_params, DeliveryFlags};
 use crate::models::{
-    ContentAttachParams, ContentBeginParams, DeliveryBeginParams, DeliveryLearn,
-    DeliveryReservation, DeliverySieve, DeliveryTarget, MailDatetime, MailRecordId, Message,
-    Reception,
+    ContentAttachParams, ContentBeginParams, ContentReservation, DeliveryBeginParams,
+    DeliveryLearn, DeliveryReservation, DeliverySieve, DeliveryTarget, MailDatetime, MailRecordId,
+    Message, Reception, UploadBeginParams, UploadCommitParams, UploadReleaseParams,
+    UploadReservation, UploadStored,
 };
 use crate::net::{MemoryBudget, MemoryClass, MemoryReservation};
 use crate::search::{SearchIndex, SearchTerms};
@@ -79,6 +85,9 @@ pub(crate) const CONFLICT_REPLAY: ConflictReplay = ConflictReplay::new(3);
 const BUCKET_PAGE: i64 = 1_000;
 /// Organisations dont le bucket du courrier est gardé en mémoire (au-delà : table vidée).
 const KNOWN_BUCKETS: usize = 4_096;
+
+/// Mémoire d'un fichier écrit en flux : deux parties du stockage, l'une remplie et l'autre envoyée.
+pub(crate) const UPLOAD_MEMORY: u64 = 2 * lyxal_storage::PART_SIZE as u64;
 
 /// Message à déposer par son titulaire.
 #[derive(Debug, Clone)]
@@ -215,11 +224,41 @@ impl MailIngest {
     /// Dépose un message au nom de l'appelant (`caller` : sa session, qui détermine ses droits)
     /// et rend le message inscrit.
     pub async fn deliver(&self, caller: &MailStore, delivery: Delivery) -> MailResult<Message> {
-        let (size, declared, _reservation) = self.admit(&delivery.raw)?;
+        let _reservation = self.admit(&delivery.raw)?;
         let parsed = parse_deposit(&delivery.raw, &self.limits)?;
+        let reserved = self
+            .store_content(caller, &delivery.account, delivery.raw.clone())
+            .await?;
+        let params = message_params(
+            &parsed,
+            reserved.content.to_sql(),
+            delivery.mailbox,
+            delivery.received_at.unwrap_or_else(MailDatetime::now),
+            delivery.flags,
+        );
+        // Inscription refusée : contenu et fichier retirés ensemble par la maintenance
+        let message = CONFLICT_REPLAY
+            .run(|| caller.message_create(params.clone()))
+            .await?;
+        if let Ok(account) = RecordId::parse_simple(&delivery.account) {
+            self.index(&reserved, &account, delivery.raw).await;
+        }
+        Ok(message)
+    }
+
+    /// Range un message, sans l'inscrire : contenu réservé sous la session `caller` (celle du
+    /// titulaire, ou celle de l'hôte après une preuve `AccountGrant`), fichier chiffré, lien.
+    pub(crate) async fn store_content(
+        &self,
+        caller: &MailStore,
+        account: &str,
+        raw: Bytes,
+    ) -> MailResult<ContentReservation> {
+        self.ready()?;
+        let size = raw.len() as u64;
         let begin = ContentBeginParams {
-            account: delivery.account.clone(),
-            size: declared,
+            account: account.to_string(),
+            size: i64::try_from(size).unwrap_or(i64::MAX),
             protection: None,
         };
         let reserved = CONFLICT_REPLAY
@@ -230,7 +269,7 @@ impl MailIngest {
                 &reserved.tenant,
                 &reserved.bucket_name,
                 &reserved.key,
-                delivery.raw.clone(),
+                raw,
                 size,
             )
             .await?;
@@ -244,31 +283,103 @@ impl MailIngest {
         {
             return Err(self.abandon(&object_id, error.into()).await);
         }
-        let params = message_params(
-            &parsed,
-            reserved.content.to_sql(),
-            delivery.mailbox,
-            delivery.received_at.unwrap_or_else(MailDatetime::now),
-            delivery.flags,
-        );
-        // Inscription refusée : contenu et fichier retirés ensemble par la maintenance
-        let message = CONFLICT_REPLAY
-            .run(|| caller.message_create(params.clone()))
-            .await?;
+        Ok(reserved)
+    }
+
+    /// Indexe un message inscrit ; un échec laisse le contenu au worker.
+    pub(crate) async fn index(
+        &self,
+        reserved: &ContentReservation,
+        account: &MailRecordId,
+        raw: Bytes,
+    ) {
         if let Some(search) = &self.search {
-            if let Ok(account) = RecordId::parse_simple(&delivery.account) {
-                search
-                    .index_new(
-                        &reserved.tenant,
-                        &account,
-                        &reserved.content,
-                        None,
-                        delivery.raw,
-                    )
-                    .await;
+            search
+                .index_new(&reserved.tenant, account, &reserved.content, None, raw)
+                .await;
+        }
+    }
+
+    /// Range un fichier téléversé, lu en flux, après une preuve `AccountGrant` : place réservée,
+    /// fichier chiffré, fiche. Au-delà de la taille permise, la lecture s'arrête
+    /// (`MAIL_MESSAGE_TOO_LARGE`) ; en échec, la place est rendue. Mémoire :
+    /// [`UPLOAD_MEMORY`], à compter par l'appelant.
+    pub(crate) async fn store_upload<S, E>(
+        &self,
+        params: UploadBeginParams,
+        content: S,
+    ) -> MailResult<UploadStored>
+    where
+        S: Stream<Item = Result<Bytes, E>> + Send,
+        E: std::fmt::Display + Send,
+    {
+        self.ready()?;
+        let reserved = CONFLICT_REPLAY
+            .run(|| self.system.upload_begin(params.clone()))
+            .await?;
+        let max = u64::try_from(reserved.max_size).unwrap_or_default();
+        let too_large = AtomicBool::new(false);
+        let mut read = 0;
+        let content = content.map(|chunk| {
+            let chunk = chunk.map_err(|error| error.to_string())?;
+            read += chunk.len() as u64;
+            if read > max {
+                too_large.store(true, Ordering::Relaxed);
+                return Err("fichier trop grand".to_string());
+            }
+            Ok(chunk)
+        });
+        let stored = self.write_upload(&reserved, &params, content).await;
+        if stored.is_err() {
+            let release = UploadReleaseParams {
+                account: params.account,
+                upload: reserved.upload,
+            };
+            let released = CONFLICT_REPLAY
+                .run(|| self.system.upload_release(release.clone()))
+                .await;
+            if let Err(error) = released.map_err(MailError::from) {
+                tracing::warn!(code = %error.code(), "place d'un téléversement non rendue : retirée par la maintenance");
             }
         }
-        Ok(message)
+        if too_large.load(Ordering::Relaxed) {
+            return Err(MailError::Refused {
+                code: "MAIL_MESSAGE_TOO_LARGE".to_string(),
+                retryable: false,
+            });
+        }
+        stored
+    }
+
+    async fn write_upload(
+        &self,
+        reserved: &UploadReservation,
+        params: &UploadBeginParams,
+        content: impl Stream<Item = Result<Bytes, String>> + Send,
+    ) -> MailResult<UploadStored> {
+        // Le type annoncé par le client reste dans la fiche : il ne concerne pas le stockage
+        let object = self
+            .put_file(
+                &reserved.tenant,
+                &reserved.bucket_name,
+                &reserved.key,
+                content,
+                params.size.and_then(|size| u64::try_from(size).ok()),
+                ("upload", "application/octet-stream"),
+            )
+            .await?;
+        let commit = UploadCommitParams {
+            account: params.account.clone(),
+            upload: reserved.upload.clone(),
+            object: object.clone(),
+        };
+        match CONFLICT_REPLAY
+            .run(|| self.system.upload_commit(commit.clone()))
+            .await
+        {
+            Ok(stored) => Ok(stored),
+            Err(error) => Err(self.abandon(&object, error.into()).await),
+        }
     }
 
     /// Remet un message reçu par SMTP à un compte, sous la session système : inscrit à son tour
@@ -296,11 +407,12 @@ impl MailIngest {
         raw: &Bytes,
         delivery_key: &str,
     ) -> MailResult<Reservation> {
-        let (size, declared, memory) = self.admit(raw)?;
+        let memory = self.admit(raw)?;
+        let size = raw.len() as u64;
         let parsed = parse(raw, &self.limits)?;
         let begin = DeliveryBeginParams {
             account: account.to_string(),
-            size: declared,
+            size: i64::try_from(size).unwrap_or(i64::MAX),
             delivery_key: delivery_key.to_string(),
         };
         match CONFLICT_REPLAY
@@ -390,8 +502,24 @@ impl MailIngest {
     }
 
     /// Contrôles avant tout dépôt : support et service de clés présents, mémoire du message
-    /// réservée sur le budget. Rend la taille du message et sa réservation.
-    fn admit(&self, raw: &Bytes) -> MailResult<(u64, i64, Option<MemoryReservation>)> {
+    /// réservée sur le budget. Rend sa réservation.
+    fn admit(&self, raw: &Bytes) -> MailResult<Option<MemoryReservation>> {
+        self.ready()?;
+        let Some(budget) = &self.memory else {
+            return Ok(None);
+        };
+        let size = raw.len() as u64;
+        let mut reservation = budget.reservation(MemoryClass::Inbound, size);
+        if reservation.try_reserve_within_limit(size).is_err() {
+            return Err(MailError::Unavailable(
+                "mémoire des dépôts épuisée".to_string(),
+            ));
+        }
+        Ok(Some(reservation))
+    }
+
+    /// Support de stockage et service de clés présents.
+    fn ready(&self) -> MailResult<()> {
         if !self.storage.is_configured() {
             return Err(MailError::Unavailable(
                 "aucun support de stockage configuré".to_string(),
@@ -402,22 +530,7 @@ impl MailIngest {
                 "service de clés des fichiers absent (clé maîtresse du coffre-fort)".to_string(),
             ));
         }
-        let too_large = |_| MailError::Unavailable("message trop grand".to_string());
-        let size = u64::try_from(raw.len()).map_err(too_large)?;
-        let declared = i64::try_from(size).map_err(too_large)?;
-        let reservation = match &self.memory {
-            Some(budget) => {
-                let mut reservation = budget.reservation(MemoryClass::Inbound, size);
-                if reservation.try_reserve_within_limit(size).is_err() {
-                    return Err(MailError::Unavailable(
-                        "mémoire des dépôts épuisée".to_string(),
-                    ));
-                }
-                Some(reservation)
-            }
-            None => None,
-        };
-        Ok((size, declared, reservation))
+        Ok(())
     }
 
     /// Écrit le fichier chiffré d'un message à la clé réservée, dans le bucket du courrier de
@@ -435,8 +548,8 @@ impl MailIngest {
             tenant,
             bucket_name,
             key,
-            raw,
-            size,
+            one(raw),
+            Some(size),
             (FILE_NAME, CONTENT_TYPE),
         )
         .await
@@ -458,8 +571,8 @@ impl MailIngest {
             tenant,
             MAIL_BUCKET,
             key,
-            raw,
-            size,
+            one(raw),
+            Some(size),
             ("model.bin", "application/octet-stream"),
         )
         .await
@@ -503,8 +616,8 @@ impl MailIngest {
         tenant: &MailRecordId,
         bucket_name: &str,
         key: &str,
-        raw: Bytes,
-        size: u64,
+        content: impl Stream<Item = Result<Bytes, String>> + Send,
+        size: Option<u64>,
         (filename, content_type): (&str, &str),
     ) -> MailResult<String> {
         let scope = tenant.to_sql();
@@ -517,9 +630,9 @@ impl MailIngest {
                     key: key.to_string(),
                     filename: filename.to_string(),
                     content_type: Some(content_type.to_string()),
-                    size: Some(size),
+                    size,
                 },
-                futures::stream::iter([Ok::<Bytes, Infallible>(raw)]),
+                content,
             )
             .await;
         match written {
@@ -622,6 +735,11 @@ impl MailIngest {
             }
         }
     }
+}
+
+/// Contenu déjà en mémoire, en flux.
+fn one(raw: Bytes) -> impl Stream<Item = Result<Bytes, String>> + Send {
+    futures::stream::iter([Ok(raw)])
 }
 
 /// Identifiant du bucket du courrier s'il est chiffré ; un bucket en clair fait refuser le

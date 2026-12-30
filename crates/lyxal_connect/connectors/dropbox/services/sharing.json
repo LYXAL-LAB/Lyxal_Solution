@@ -488,17 +488,6 @@
                           }
                         ]
                       },
-                      "link_password": {
-                        "pipeline": [
-                          {
-                            "rule": "required_string",
-                            "options": {
-                              "min_length": 1,
-                              "max_length": 4096
-                            }
-                          }
-                        ]
-                      },
                       "expires": {
                         "pipeline": [
                           {
@@ -939,17 +928,6 @@
                 }
               }
             ]
-          },
-          "link_password": {
-            "pipeline": [
-              {
-                "rule": "required_string",
-                "options": {
-                  "min_length": 1,
-                  "max_length": 4096
-                }
-              }
-            ]
           }
         },
         "unknown_keys": "reject"
@@ -963,8 +941,7 @@
         "body": {
           "json": {
             "url": "input.url",
-            "path": "input.path",
-            "link_password": "input.link_password"
+            "path": "input.path"
           }
         }
       },
@@ -1950,17 +1927,6 @@
                           }
                         ]
                       },
-                      "link_password": {
-                        "pipeline": [
-                          {
-                            "rule": "required_string",
-                            "options": {
-                              "min_length": 1,
-                              "max_length": 4096
-                            }
-                          }
-                        ]
-                      },
                       "expires": {
                         "pipeline": [
                           {
@@ -2785,38 +2751,6 @@
                             }
                           }
                         ]
-                      },
-                      "password": {
-                        "pipeline": [
-                          {
-                            "rule": "is_object"
-                          },
-                          {
-                            "rule": "object",
-                            "options": {
-                              "schema": {
-                                "fields": {
-                                  ".tag": {
-                                    "pipeline": [
-                                      {
-                                        "rule": "enum",
-                                        "options": {
-                                          "allowed": [
-                                            "remove_password",
-                                            "set_password"
-                                          ],
-                                          "case_sensitive": true
-                                        }
-                                      }
-                                    ],
-                                    "required": true
-                                  }
-                                },
-                                "unknown_keys": "keep"
-                              }
-                            }
-                          }
-                        ]
                       }
                     },
                     "unknown_keys": "reject"
@@ -3328,38 +3262,6 @@
                             }
                           }
                         ]
-                      },
-                      "password": {
-                        "pipeline": [
-                          {
-                            "rule": "is_object"
-                          },
-                          {
-                            "rule": "object",
-                            "options": {
-                              "schema": {
-                                "fields": {
-                                  ".tag": {
-                                    "pipeline": [
-                                      {
-                                        "rule": "enum",
-                                        "options": {
-                                          "allowed": [
-                                            "remove_password",
-                                            "set_password"
-                                          ],
-                                          "case_sensitive": true
-                                        }
-                                      }
-                                    ],
-                                    "required": true
-                                  }
-                                },
-                                "unknown_keys": "keep"
-                              }
-                            }
-                          }
-                        ]
                       }
                     },
                     "unknown_keys": "reject"
@@ -3661,38 +3563,6 @@
                                           "allowed": [
                                             "remove_expiry",
                                             "set_expiry"
-                                          ],
-                                          "case_sensitive": true
-                                        }
-                                      }
-                                    ],
-                                    "required": true
-                                  }
-                                },
-                                "unknown_keys": "keep"
-                              }
-                            }
-                          }
-                        ]
-                      },
-                      "password": {
-                        "pipeline": [
-                          {
-                            "rule": "is_object"
-                          },
-                          {
-                            "rule": "object",
-                            "options": {
-                              "schema": {
-                                "fields": {
-                                  ".tag": {
-                                    "pipeline": [
-                                      {
-                                        "rule": "enum",
-                                        "options": {
-                                          "allowed": [
-                                            "remove_password",
-                                            "set_password"
                                           ],
                                           "case_sensitive": true
                                         }

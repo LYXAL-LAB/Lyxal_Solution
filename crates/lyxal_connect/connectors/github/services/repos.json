@@ -10869,17 +10869,6 @@
                           }
                         ]
                       },
-                      "secret": {
-                        "pipeline": [
-                          {
-                            "rule": "required_string",
-                            "options": {
-                              "min_length": 1,
-                              "max_length": 4096
-                            }
-                          }
-                        ]
-                      },
                       "insecure_ssl": {
                         "pipeline": [
                           {
@@ -11077,17 +11066,6 @@
                         ]
                       },
                       "content_type": {
-                        "pipeline": [
-                          {
-                            "rule": "required_string",
-                            "options": {
-                              "min_length": 1,
-                              "max_length": 4096
-                            }
-                          }
-                        ]
-                      },
-                      "secret": {
                         "pipeline": [
                           {
                             "rule": "required_string",
@@ -11392,17 +11370,6 @@
               }
             ]
           },
-          "secret": {
-            "pipeline": [
-              {
-                "rule": "required_string",
-                "options": {
-                  "min_length": 1,
-                  "max_length": 4096
-                }
-              }
-            ]
-          },
           "insecure_ssl": {
             "pipeline": [
               {
@@ -11439,7 +11406,6 @@
           "json": {
             "url": "input.url",
             "content_type": "input.content_type",
-            "secret": "input.secret",
             "insecure_ssl": "input.insecure_ssl"
           }
         }
@@ -13253,122 +13219,6 @@
         "headers": {
           "accept": "application/vnd.github+json",
           "x-github-api-version": "2022-11-28"
-        }
-      },
-      "errors": {
-        "style": "github"
-      }
-    },
-    {
-      "id": "repo_page_deployment_create",
-      "effect": "write",
-      "labels": {
-        "fr": "Créer un déploiement GitHub Pages",
-        "en": "Create a GitHub Pages deployment"
-      },
-      "input": {
-        "fields": {
-          "owner": {
-            "pipeline": [
-              {
-                "rule": "required_string",
-                "options": {
-                  "min_length": 1,
-                  "max_length": 4096
-                }
-              }
-            ],
-            "required": true
-          },
-          "repo": {
-            "pipeline": [
-              {
-                "rule": "required_string",
-                "options": {
-                  "min_length": 1,
-                  "max_length": 4096
-                }
-              }
-            ],
-            "required": true
-          },
-          "artifact_id": {
-            "pipeline": [
-              {
-                "rule": "number"
-              }
-            ]
-          },
-          "artifact_url": {
-            "pipeline": [
-              {
-                "rule": "required_string",
-                "options": {
-                  "min_length": 1,
-                  "max_length": 4096
-                }
-              }
-            ]
-          },
-          "environment": {
-            "pipeline": [
-              {
-                "rule": "required_string",
-                "options": {
-                  "min_length": 1,
-                  "max_length": 4096
-                }
-              }
-            ]
-          },
-          "pages_build_version": {
-            "pipeline": [
-              {
-                "rule": "required_string",
-                "options": {
-                  "min_length": 1,
-                  "max_length": 4096
-                }
-              }
-            ],
-            "required": true
-          },
-          "oidc_token": {
-            "pipeline": [
-              {
-                "rule": "required_string",
-                "options": {
-                  "min_length": 1,
-                  "max_length": 4096
-                }
-              }
-            ],
-            "required": true
-          }
-        },
-        "unknown_keys": "reject"
-      },
-      "http": {
-        "method": "POST",
-        "path": [
-          "repos",
-          "input.owner",
-          "input.repo",
-          "pages",
-          "deployments"
-        ],
-        "headers": {
-          "accept": "application/vnd.github+json",
-          "x-github-api-version": "2022-11-28"
-        },
-        "body": {
-          "json": {
-            "artifact_id": "input.artifact_id",
-            "artifact_url": "input.artifact_url",
-            "environment": "input.environment",
-            "pages_build_version": "input.pages_build_version",
-            "oidc_token": "input.oidc_token"
-          }
         }
       },
       "errors": {

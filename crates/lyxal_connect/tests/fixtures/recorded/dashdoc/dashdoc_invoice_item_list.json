@@ -1,0 +1,60 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "config": {
+    "environment": "production"
+  },
+  "input": {},
+  "request": {
+    "method": "GET",
+    "path": "/api/v4/dashdoc-invoice-items/",
+    "query": {},
+    "headers": {
+      "authorization": "Token jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "count": 1,
+      "next": "https://exemple.test/a",
+      "previous": "https://exemple.test/a",
+      "results": [
+        {
+          "uid": "a5438c2d-39ef-42d6-8af5-b549fa7a3510",
+          "description": "Transport",
+          "line_description": "Transport service",
+          "account_code": "706000",
+          "enabled": true,
+          "tax_code": {
+            "dashdoc_id": "FR_200",
+            "tax_rate": "20.00",
+            "tax_type": "VAT"
+          }
+        }
+      ]
+    }
+  },
+  "output": {
+    "dashdoc_invoice_items": [
+      {
+        "uid": "a5438c2d-39ef-42d6-8af5-b549fa7a3510",
+        "description": "Transport",
+        "line_description": "Transport service",
+        "account_code": "706000",
+        "enabled": true,
+        "tax_code": {
+          "dashdoc_id": "FR_200",
+          "tax_rate": "20.00",
+          "tax_type": "VAT"
+        }
+      }
+    ]
+  },
+  "next": {
+    "url": "https://exemple.test/a"
+  }
+}

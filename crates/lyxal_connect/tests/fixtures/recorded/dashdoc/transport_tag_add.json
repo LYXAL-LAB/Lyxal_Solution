@@ -1,0 +1,67 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "config": {
+    "environment": "production"
+  },
+  "input": {
+    "uid": "0190a2b4-7c1e-7d3a-9f00-1234567890ab",
+    "body": [
+      {
+        "pk": 1
+      },
+      {
+        "name": "Urgent"
+      },
+      {
+        "name": "Fragile",
+        "color": "#E5291D",
+        "tag_group_name": "Handling"
+      }
+    ]
+  },
+  "request": {
+    "method": "POST",
+    "path": "/api/v4/transports/0190a2b4-7c1e-7d3a-9f00-1234567890ab/tags/add/",
+    "query": {},
+    "body_json": [
+      {
+        "pk": 1
+      },
+      {
+        "name": "Urgent"
+      },
+      {
+        "name": "Fragile",
+        "color": "#E5291D",
+        "tag_group_name": "Handling"
+      }
+    ],
+    "headers": {
+      "authorization": "Token jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": [
+      {
+        "pk": 1,
+        "name": "Urgent",
+        "color": "#E5291D",
+        "tag_group_id": 1
+      }
+    ]
+  },
+  "output": [
+    {
+      "pk": 1,
+      "name": "Urgent",
+      "color": "#E5291D",
+      "tag_group_id": 1
+    }
+  ]
+}

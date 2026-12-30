@@ -1,0 +1,63 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "config": {
+    "base_url": "https://gitlab.example"
+  },
+  "input": {
+    "id": "exemple",
+    "sha": "exemple",
+    "page": 1,
+    "per_page": 1
+  },
+  "request": {
+    "method": "GET",
+    "path": "/api/v4/projects/exemple/repository/commits/exemple/diff",
+    "query": {
+      "page": "1",
+      "per_page": "1"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": [
+      {
+        "diff": "@@ -71,6 +71,8 @@\\n...",
+        "collapsed": false,
+        "too_large": false,
+        "new_path": "doc/update/5.4-to-6.0.md",
+        "old_path": "doc/update/5.4-to-6.0.md",
+        "a_mode": "100755",
+        "b_mode": "100644",
+        "new_file": false,
+        "renamed_file": false,
+        "deleted_file": false,
+        "generated_file": false
+      }
+    ]
+  },
+  "output": [
+    {
+      "diff": "@@ -71,6 +71,8 @@\\n...",
+      "collapsed": false,
+      "too_large": false,
+      "new_path": "doc/update/5.4-to-6.0.md",
+      "old_path": "doc/update/5.4-to-6.0.md",
+      "a_mode": "100755",
+      "b_mode": "100644",
+      "new_file": false,
+      "renamed_file": false,
+      "deleted_file": false,
+      "generated_file": false
+    }
+  ],
+  "next": {
+    "page": 2
+  }
+}

@@ -1,0 +1,60 @@
+{
+  "connection": "oauth",
+  "scopes": [
+    "project:admin"
+  ],
+  "input": {
+    "project_key": "exemple",
+    "selected_user_id": "exemple",
+    "workspace": "exemple",
+    "permission": "read"
+  },
+  "request": {
+    "method": "PUT",
+    "path": "/2.0/workspaces/exemple/projects/exemple/permissions-config/users/exemple",
+    "query": {},
+    "body_json": {
+      "permission": "read"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "type": "project_user_permission",
+      "user": {
+        "type": "user",
+        "display_name": "Colin Cameron",
+        "uuid": "{d301aafa-d676-4ee0-88be-962be7417567}",
+        "account_id": "557058:ba8948b2-49da-43a9-9e8b-e7249b8e324a"
+      },
+      "permission": "write",
+      "links": {
+        "self": {
+          "href": "https://api.bitbucket.org/2.0/workspaces/atlassian_tutorial/projects/PRJ/permissions-config/users/557058:ba8948b2-49da-43a9-9e8b-e7249b8e324a"
+        }
+      }
+    }
+  },
+  "output": {
+    "type": "project_user_permission",
+    "user": {
+      "type": "user",
+      "display_name": "Colin Cameron",
+      "uuid": "{d301aafa-d676-4ee0-88be-962be7417567}",
+      "account_id": "557058:ba8948b2-49da-43a9-9e8b-e7249b8e324a"
+    },
+    "permission": "write",
+    "links": {
+      "self": {
+        "href": "https://api.bitbucket.org/2.0/workspaces/atlassian_tutorial/projects/PRJ/permissions-config/users/557058:ba8948b2-49da-43a9-9e8b-e7249b8e324a"
+      }
+    }
+  }
+}

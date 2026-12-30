@@ -1,0 +1,54 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "config": {
+    "region": "eu"
+  },
+  "input": {
+    "driver_ids": [
+      111,
+      222,
+      333
+    ],
+    "text": "This is a message."
+  },
+  "request": {
+    "method": "POST",
+    "path": "/v1/fleet/messages",
+    "query": {},
+    "body_json": {
+      "driverIds": [
+        111,
+        222,
+        333
+      ],
+      "text": "This is a message."
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": [
+        {
+          "driverId": 555,
+          "text": "This is a message."
+        }
+      ]
+    }
+  },
+  "output": {
+    "data": [
+      {
+        "driverId": 555,
+        "text": "This is a message."
+      }
+    ]
+  }
+}

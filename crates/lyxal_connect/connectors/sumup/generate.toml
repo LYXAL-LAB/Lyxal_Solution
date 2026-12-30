@@ -92,6 +92,8 @@ en = "Sales"
 "PUT /v0.1/checkouts/{checkout_id}" = "traitement d'un paiement avec les données de la carte (numéro, cryptogramme) dans le corps : données de carte jamais reçues ni transmises par Lyxal (PCI DSS) ; le payeur règle par le widget ou la page de paiement de SumUp"
 "PUT /v0.2/checkouts/{checkout_id}/apple-pay-session" = "session Apple Pay demandée par le navigateur du payeur pendant le paiement, jamais par un serveur tiers"
 "POST /v0.1/merchants/{merchant_code}/tokens" = "la réponse porte un jeton d'accès du compte marchand (une opération ne rend jamais de secret)"
+"PATCH /v0.1/merchants/{merchant_code}/readers/{reader_id}/settings" = "ne règle que le code de verrouillage du terminal : un secret ne passe jamais par une opération"
+"POST /v0.1/merchants/{merchant_code}/readers" = "demande le code d'appairage affiché par le terminal : à appairer depuis l'application SumUp, jamais par une opération"
 
 # Clé d'API du compte marchand (Dashboard SumUp, sup_sk_…) en Bearer, ou OAuth 2.0 par code
 # (application enregistrée dans le Dashboard) : identifiants du client dans le corps de la demande
@@ -192,13 +194,11 @@ payout_list = "Lister les versements d'un compte marchand"
 reader_checkout_create = "Lancer un paiement sur un lecteur de carte"
 reader_checkout_get = "Lire un paiement lancé sur un lecteur de carte"
 reader_checkout_terminate = "Interrompre le paiement en cours sur un lecteur de carte"
-reader_create = "Associer un lecteur de carte à un compte marchand"
 reader_delete = "Supprimer un lecteur de carte"
 reader_get = "Lire un lecteur de carte"
 reader_go_checkout_create = "Lancer un paiement sur un terminal SumUp Go"
 reader_list = "Lister les lecteurs de carte d'un compte marchand"
 reader_setting_get = "Lire les réglages d'un lecteur de carte"
-reader_setting_update = "Modifier les réglages d'un lecteur de carte"
 reader_status_get = "Lire l'état d'un lecteur de carte"
 reader_update = "Modifier un lecteur de carte"
 receipt_get = "Lire le reçu d'une transaction"
@@ -214,6 +214,11 @@ transaction_get = "Lire une transaction"
 transaction_list = "Lister les transactions d'un compte marchand"
 transaction_refund = "Rembourser une transaction"
 
+# Un secret ne passe jamais par une opération déclarée (lot P5, CONNECTORS.md §11.2)
+[inputs.body_omitted]
+"POST /v0.1/merchants/{merchant_code}/members" = ["password"]
+"PUT /v0.1/merchants/{merchant_code}/members/{member_id}" = ["user/password"]
+
 # Secrets rendus par les réponses (lot F4, CONNECTORS.md §11.2) : retirés par Rust avant toute
 # fonction, ou acceptés avec leur raison
 [secrets]
@@ -221,6 +226,9 @@ redact = ["passcode"]
 
 [secrets.exceptions]
 token = "référence d'une carte enregistrée, à remettre à l'encaissement : sans effet sans la clé du marchand"
+
+[secrets.inputs]
+"customer_payment_instrument_deactivate:token" = "référence d'une carte enregistrée, à désactiver : sans effet sans la clé du marchand"
 
 # --- Noms stables : table tenue par generate.py (dernière table du fichier) ---
 [names]
@@ -255,12 +263,10 @@ token = "référence d'une carte enregistrée, à remettre à l'encaissement : s
 "GET /v2.1/merchants/{merchant_code}/transactions/history" = "transaction_list"
 "PATCH /v0.1/checkouts/{checkout_id}" = "checkout_update"
 "PATCH /v0.1/merchants/{merchant_code}/readers/{reader_id}" = "reader_update"
-"PATCH /v0.1/merchants/{merchant_code}/readers/{reader_id}/settings" = "reader_setting_update"
 "PATCH /v0.1/merchants/{merchant_code}/roles/{role_id}" = "role_update"
 "POST /v0.1/checkouts" = "checkout_create"
 "POST /v0.1/customers" = "customer_create"
 "POST /v0.1/merchants/{merchant_code}/members" = "member_create"
-"POST /v0.1/merchants/{merchant_code}/readers" = "reader_create"
 "POST /v0.1/merchants/{merchant_code}/readers/{reader_id}/checkout" = "reader_checkout_create"
 "POST /v0.1/merchants/{merchant_code}/readers/{reader_id}/terminate" = "reader_checkout_terminate"
 "POST /v0.1/merchants/{merchant_code}/roles" = "role_create"

@@ -1,0 +1,59 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "config": {
+    "base_url": "https://gitlab.example"
+  },
+  "input": {
+    "id": "exemple",
+    "merge_request_iid": 1,
+    "page": 1,
+    "per_page": 1
+  },
+  "request": {
+    "method": "GET",
+    "path": "/api/v4/projects/exemple/merge_requests/1/versions",
+    "query": {
+      "page": "1",
+      "per_page": "1"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": [
+      {
+        "id": 1,
+        "head_commit_sha": "1234abcd",
+        "base_commit_sha": "1234abcd",
+        "start_commit_sha": "1234abcd",
+        "created_at": "2022-01-31T15:10:45.080Z",
+        "merge_request_id": 1,
+        "state": "collected",
+        "real_size": "1",
+        "patch_id_sha": "1234abcd"
+      }
+    ]
+  },
+  "output": [
+    {
+      "id": 1,
+      "head_commit_sha": "1234abcd",
+      "base_commit_sha": "1234abcd",
+      "start_commit_sha": "1234abcd",
+      "created_at": "2022-01-31T15:10:45.080Z",
+      "merge_request_id": 1,
+      "state": "collected",
+      "real_size": "1",
+      "patch_id_sha": "1234abcd"
+    }
+  ],
+  "next": {
+    "page": 2
+  }
+}

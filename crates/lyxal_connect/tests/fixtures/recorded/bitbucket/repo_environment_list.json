@@ -1,0 +1,50 @@
+{
+  "connection": "oauth",
+  "scopes": [
+    "pipeline"
+  ],
+  "input": {
+    "workspace": "exemple",
+    "repo_slug": "exemple"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/2.0/repositories/exemple/exemple/environments",
+    "query": {},
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "page": 1,
+      "values": [
+        {
+          "type": "exemple",
+          "uuid": "exemple",
+          "name": "exemple"
+        }
+      ],
+      "size": 1,
+      "pagelen": 1,
+      "next": "https://exemple.test/a",
+      "previous": "https://exemple.test/a"
+    }
+  },
+  "output": {
+    "environments": [
+      {
+        "type": "exemple",
+        "uuid": "exemple",
+        "name": "exemple"
+      }
+    ]
+  },
+  "next": {
+    "url": "https://exemple.test/a"
+  }
+}

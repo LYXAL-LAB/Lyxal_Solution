@@ -1,0 +1,30 @@
+{
+  "connection": "oauth",
+  "scopes": [
+    "read:jira-work"
+  ],
+  "config": {
+    "cloud_id": "0b2a4c1e-0000-4000-8000-000000000001"
+  },
+  "input": {
+    "issue_ids_or_keys": "exemple"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/ex/jira/0b2a4c1e-0000-4000-8000-000000000001/rest/api/3/bulk/issues/transition",
+    "query": {
+      "issueIdsOrKeys": "exemple"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": "{\"availableTransitions\":[{\"isTransitionsFiltered\":false,\"issues\":[\"EPIC-1\",\"TASK-1\"],\"transitions\":[{\"to\":{\"statusId\":10001,\"statusName\":\"To Do\"},\"transitionId\":11,\"transitionName\":\"To Do\"},{\"to\":{\"statusId\":10002,\"statusName\":\"In Progress\"},\"transitionId\":21,\"transitionName\":\"In Progress\"},{\"to\":{\"statusId\":10003,\"statusName\":\"Done\"},\"transitionId\":31,\"transitionName\":\"Done\"}]},{\"isTransitionsFiltered\":true,\"issues\":[\"BUG-1\"],\"transitions\":[{\"to\":{\"statusId\":10004,\"statusName\":\"To Do bug\"},\"transitionId\":41,\"transitionName\":\"To Do bug\"},{\"to\":{\"statusId\":10005,\"statusName\":\"Triage\"},\"transitionId\":51,\"transitionName\":\"Triage\"}]}]}"
+  },
+  "output": "{\"availableTransitions\":[{\"isTransitionsFiltered\":false,\"issues\":[\"EPIC-1\",\"TASK-1\"],\"transitions\":[{\"to\":{\"statusId\":10001,\"statusName\":\"To Do\"},\"transitionId\":11,\"transitionName\":\"To Do\"},{\"to\":{\"statusId\":10002,\"statusName\":\"In Progress\"},\"transitionId\":21,\"transitionName\":\"In Progress\"},{\"to\":{\"statusId\":10003,\"statusName\":\"Done\"},\"transitionId\":31,\"transitionName\":\"Done\"}]},{\"isTransitionsFiltered\":true,\"issues\":[\"BUG-1\"],\"transitions\":[{\"to\":{\"statusId\":10004,\"statusName\":\"To Do bug\"},\"transitionId\":41,\"transitionName\":\"To Do bug\"},{\"to\":{\"statusId\":10005,\"statusName\":\"Triage\"},\"transitionId\":51,\"transitionName\":\"Triage\"}]}]}"
+}

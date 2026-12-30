@@ -1,0 +1,87 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "config": {
+    "region": "eu"
+  },
+  "input": {
+    "happened_at_time_start": "exemple"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/maintenance/parts/transactions",
+    "query": {
+      "happenedAtTimeStart": "exemple"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": [
+        {
+          "batch": "12345",
+          "createdAtTime": "2019-06-13T19:08:25Z",
+          "createdByUserId": "12345",
+          "fromPlaceId": "12345",
+          "happenedAtTime": "2019-06-13T19:08:25Z",
+          "id": "12345",
+          "notes": "12345",
+          "part": {
+            "id": "281474976710656"
+          },
+          "placeId": "12345",
+          "purchaseOrder": "12345",
+          "quantity": 123.45,
+          "resultingQuantity": 123.45,
+          "toPlaceId": "12345",
+          "transactionType": "Unknown",
+          "unitCost": 123.45,
+          "vendorId": "12345",
+          "workOrder": {
+            "id": "281474976710656"
+          }
+        }
+      ],
+      "pagination": {
+        "endCursor": "MjkY",
+        "hasNextPage": true
+      }
+    }
+  },
+  "output": {
+    "transactions": [
+      {
+        "batch": "12345",
+        "createdAtTime": "2019-06-13T19:08:25Z",
+        "createdByUserId": "12345",
+        "fromPlaceId": "12345",
+        "happenedAtTime": "2019-06-13T19:08:25Z",
+        "id": "12345",
+        "notes": "12345",
+        "part": {
+          "id": "281474976710656"
+        },
+        "placeId": "12345",
+        "purchaseOrder": "12345",
+        "quantity": 123.45,
+        "resultingQuantity": 123.45,
+        "toPlaceId": "12345",
+        "transactionType": "Unknown",
+        "unitCost": 123.45,
+        "vendorId": "12345",
+        "workOrder": {
+          "id": "281474976710656"
+        }
+      }
+    ]
+  },
+  "next": {
+    "after": "MjkY"
+  }
+}

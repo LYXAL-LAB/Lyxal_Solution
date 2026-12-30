@@ -1,0 +1,92 @@
+{
+  "connection": "oauth",
+  "scopes": [
+    "project:admin"
+  ],
+  "input": {
+    "project_key": "exemple",
+    "workspace": "exemple"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/2.0/workspaces/exemple/projects/exemple/branching-model",
+    "query": {},
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "development": {
+        "name": "master",
+        "use_mainbranch": true
+      },
+      "production": {
+        "name": "production",
+        "use_mainbranch": false
+      },
+      "branch_types": [
+        {
+          "kind": "release",
+          "prefix": "release/"
+        },
+        {
+          "kind": "hotfix",
+          "prefix": "hotfix/"
+        },
+        {
+          "kind": "feature",
+          "prefix": "feature/"
+        },
+        {
+          "kind": "bugfix",
+          "prefix": "bugfix/"
+        }
+      ],
+      "type": "project_branching_model",
+      "links": {
+        "self": {
+          "href": "https://api.bitbucket.org/.../branching-model"
+        }
+      }
+    }
+  },
+  "output": {
+    "development": {
+      "name": "master",
+      "use_mainbranch": true
+    },
+    "production": {
+      "name": "production",
+      "use_mainbranch": false
+    },
+    "branch_types": [
+      {
+        "kind": "release",
+        "prefix": "release/"
+      },
+      {
+        "kind": "hotfix",
+        "prefix": "hotfix/"
+      },
+      {
+        "kind": "feature",
+        "prefix": "feature/"
+      },
+      {
+        "kind": "bugfix",
+        "prefix": "bugfix/"
+      }
+    ],
+    "type": "project_branching_model",
+    "links": {
+      "self": {
+        "href": "https://api.bitbucket.org/.../branching-model"
+      }
+    }
+  }
+}

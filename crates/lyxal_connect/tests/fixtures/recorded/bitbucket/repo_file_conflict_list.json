@@ -1,0 +1,60 @@
+{
+  "connection": "oauth",
+  "scopes": [
+    "repository"
+  ],
+  "input": {
+    "repo_slug": "exemple",
+    "spec": "exemple",
+    "workspace": "exemple"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/2.0/repositories/exemple/exemple/file-conflicts/exemple",
+    "query": {},
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "pagelen": 500,
+      "page": 1,
+      "size": 2,
+      "values": [
+        {
+          "path": "src/main/App.java",
+          "scenario": "content",
+          "message": "File modified in both source and destination"
+        },
+        {
+          "path": "README.md",
+          "scenario": "content",
+          "message": "File modified in both source and destination"
+        }
+      ],
+      "next": "https://api.bitbucket.org/2.0/page-2"
+    }
+  },
+  "output": {
+    "conflicts": [
+      {
+        "path": "src/main/App.java",
+        "scenario": "content",
+        "message": "File modified in both source and destination"
+      },
+      {
+        "path": "README.md",
+        "scenario": "content",
+        "message": "File modified in both source and destination"
+      }
+    ]
+  },
+  "next": {
+    "url": "https://api.bitbucket.org/2.0/page-2"
+  }
+}

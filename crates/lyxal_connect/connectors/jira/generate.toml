@@ -1,0 +1,936 @@
+# Réglages du générateur (scripts/connect/generate.py) du connecteur jira (lot P5 ; plan §17.49).
+# API REST v3 de Jira Cloud : tickets, commentaires, temps passé, pièces jointes, recherche JQL,
+# projets, versions, champs, types et états, personnes. Générée depuis la description OpenAPI
+# publiée par Atlassian (licence Apache 2.0), puis relue (plan §6.3).
+
+# « Qui suis-je » et interrogation (functions/jira.surql) ; pièces jointes, envoyées avec un en-tête propre
+# et téléchargées sans redirection
+keep = ["user_whoami", "issue_changes", "issue_attachment_upload", "attachment_download", "attachment_thumbnail_download"]
+
+[connector]
+id = "jira"
+version = "0.1.0"
+stability = "beta"
+categories = ["productivity", "developer"]
+documentation = "https://developer.atlassian.com/cloud/jira/platform/rest/v3/intro/"
+# Une seule adresse pour les deux moyens : Atlassian sert par api.atlassian.com les jetons OAuth et
+# les jetons d'API à portées choisies ; cloud_id est l'identifiant du site
+base_url = "https://api.atlassian.com/ex/jira/{cloud_id}"
+max_pages = 50
+
+[source]
+path = "../../specs/jira/openapi.json.gz"
+url = "https://developer.atlassian.com/cloud/jira/platform/swagger-v3.v3.json"
+license = "Apache-2.0"
+
+# Jeton d'API à portées (adresse du compte et jeton, en Basic) ; un jeton sans portées ne vaut que sur
+# <site>.atlassian.net et n'est pas repris. OAuth 2.0 par code (« OAuth 2.0 (3LO) ») : jeton d'une
+# heure, renouvellement tournant avec offline_access ; PKCE et révocation non décrits.
+[auth]
+entries = [
+    { kind = "basic", apply = "basic" },
+    { kind = "oauth2_code", apply = "bearer", authorize_url = "https://auth.atlassian.com/authorize", token_url = "https://auth.atlassian.com/oauth/token", pkce = "none", client_auth = "client_secret_post", scope_separator = " ", default_scopes = ["read:jira-user", "read:jira-work", "write:jira-work", "offline_access"], authorize_params = { audience = "api.atlassian.com", prompt = "consent" } },
+]
+
+[test]
+operation = "user_whoami"
+
+[whoami]
+operation = "user_whoami"
+
+# Débit : 100 lectures ou créations par seconde pour un site (25 dans l'offre gratuite) et un budget
+# de points par heure ; le 429 et son Retry-After font foi
+[rate_limit]
+level = "connection"
+per_second = 10
+
+# { errorMessages: [], errors: { champ: texte } } : aucun code, le texte n'est jamais recopié
+[errors]
+style = "http_status"
+
+[scope]
+reason = "administration du site (écrans, processus, schémas de droits et de notifications, avatars) ou réservé aux applications Connect et Forge"
+
+[[scope.rules]]
+tag = "(Issues|Issue bulk operations|Issue properties|Issue watchers|Issue votes|Issue remote links|Issue links|Labels|Tasks)"
+service = "issues"
+
+[[scope.rules]]
+tag = "(Issue comments)"
+service = "comments"
+
+[[scope.rules]]
+tag = "(Issue worklogs|Time tracking)"
+service = "worklogs"
+
+[[scope.rules]]
+tag = "(Issue attachments)"
+service = "attachments"
+
+[[scope.rules]]
+tag = "(Issue search|JQL|Filters|Filter sharing)"
+service = "search"
+
+[[scope.rules]]
+tag = "(Projects|Project roles|Project role actors|Project types|Project categories|Project features|Project properties|Project key and name validation)"
+service = "projects"
+
+[[scope.rules]]
+tag = "(Project versions|Project components)"
+service = "versions"
+
+[[scope.rules]]
+tag = "(Issue fields|Issue custom field options|Issue custom field contexts)"
+service = "fields"
+
+[[scope.rules]]
+tag = "(Issue types|Issue link types|Issue priorities|Issue resolutions|Workflow statuses|Workflow status categories|Status|Issue security level)"
+service = "referentials"
+
+[[scope.rules]]
+tag = "(Dashboards)"
+service = "dashboards"
+
+[[scope.rules]]
+tag = "(Users|User search|Groups|Group and user picker|Myself|Permissions|Server info)"
+service = "users"
+
+[exclude]
+"GET /rest/api/3/myself" = "écrite à la main : user_whoami"
+"GET /rest/api/3/attachment/{id}/expand/human" = "expérimentale : l'éditeur la modifie sans préavis"
+"GET /rest/api/3/attachment/{id}/expand/raw" = "expérimentale : l'éditeur la modifie sans préavis"
+"POST /rest/api/3/dashboard" = "expérimentale : l'éditeur la modifie sans préavis"
+"PUT /rest/api/3/dashboard/bulk/edit" = "expérimentale : l'éditeur la modifie sans préavis"
+"GET /rest/api/3/dashboard/gadgets" = "expérimentale : l'éditeur la modifie sans préavis"
+"GET /rest/api/3/dashboard/{dashboardId}/gadget" = "expérimentale : l'éditeur la modifie sans préavis"
+"POST /rest/api/3/dashboard/{dashboardId}/gadget" = "expérimentale : l'éditeur la modifie sans préavis"
+"DELETE /rest/api/3/dashboard/{dashboardId}/gadget/{gadgetId}" = "expérimentale : l'éditeur la modifie sans préavis"
+"PUT /rest/api/3/dashboard/{dashboardId}/gadget/{gadgetId}" = "expérimentale : l'éditeur la modifie sans préavis"
+"DELETE /rest/api/3/dashboard/{id}" = "expérimentale : l'éditeur la modifie sans préavis"
+"PUT /rest/api/3/dashboard/{id}" = "expérimentale : l'éditeur la modifie sans préavis"
+"POST /rest/api/3/dashboard/{id}/copy" = "expérimentale : l'éditeur la modifie sans préavis"
+"GET /rest/api/3/events" = "expérimentale : l'éditeur la modifie sans préavis"
+"GET /rest/api/3/field/{fieldId}/association/project" = "expérimentale : l'éditeur la modifie sans préavis"
+"GET /rest/api/3/field/{fieldId}/context/defaultValues" = "expérimentale : l'éditeur la modifie sans préavis"
+"PUT /rest/api/3/field/{fieldId}/context/defaultValues" = "expérimentale : l'éditeur la modifie sans préavis"
+"PUT /rest/api/3/filter/{id}/owner" = "expérimentale : l'éditeur la modifie sans préavis"
+"GET /rest/api/3/invalid-jqls-access-log" = "expérimentale : l'éditeur la modifie sans préavis"
+"POST /rest/api/3/issue/archive" = "expérimentale : l'éditeur la modifie sans préavis"
+"PUT /rest/api/3/issue/archive" = "expérimentale : l'éditeur la modifie sans préavis"
+"GET /rest/api/3/issue/limit/adf/report" = "expérimentale : l'éditeur la modifie sans préavis"
+"GET /rest/api/3/issue/limit/report" = "expérimentale : l'éditeur la modifie sans préavis"
+"PUT /rest/api/3/issue/unarchive" = "expérimentale : l'éditeur la modifie sans préavis"
+"DELETE /rest/api/3/issue/{issueIdOrKey}/worklog" = "expérimentale : l'éditeur la modifie sans préavis"
+"POST /rest/api/3/issue/{issueIdOrKey}/worklog/move" = "expérimentale : l'éditeur la modifie sans préavis"
+"PUT /rest/api/3/issues/archive/export" = "expérimentale : l'éditeur la modifie sans préavis"
+"POST /rest/api/3/jql/sanitize" = "expérimentale : l'éditeur la modifie sans préavis"
+"GET /rest/api/3/project/recent" = "expérimentale : l'éditeur la modifie sans préavis"
+"POST /rest/api/3/project/{projectIdOrKey}/delete" = "expérimentale : l'éditeur la modifie sans préavis"
+"POST /rest/api/3/project/{projectIdOrKey}/restore" = "expérimentale : l'éditeur la modifie sans préavis"
+"GET /rest/api/3/projects/fields" = "expérimentale : l'éditeur la modifie sans préavis"
+"POST /rest/api/3/resolution" = "expérimentale : l'éditeur la modifie sans préavis"
+"PUT /rest/api/3/resolution/default" = "expérimentale : l'éditeur la modifie sans préavis"
+"PUT /rest/api/3/resolution/move" = "expérimentale : l'éditeur la modifie sans préavis"
+"DELETE /rest/api/3/resolution/{id}" = "expérimentale : l'éditeur la modifie sans préavis"
+"PUT /rest/api/3/resolution/{id}" = "expérimentale : l'éditeur la modifie sans préavis"
+"POST /rest/api/3/task/{taskId}/cancel" = "expérimentale : l'éditeur la modifie sans préavis"
+"GET /rest/api/3/user/bulk" = "expérimentale : l'éditeur la modifie sans préavis"
+"GET /rest/api/3/user/bulk/migration" = "expérimentale : l'éditeur la modifie sans préavis"
+"GET /rest/api/3/attachment/content/{id}" = "écrite à la main (contenu demandé sans redirection) : attachment_download"
+"GET /rest/api/3/attachment/thumbnail/{id}" = "écrite à la main (contenu demandé sans redirection) : attachment_thumbnail_download"
+"POST /rest/api/3/issue/{issueIdOrKey}/attachments" = "écrite à la main (en-tête X-Atlassian-Token exigé) : issue_attachment_upload"
+"GET /rest/api/3/user/email" = "réservée aux applications approuvées par Atlassian"
+"GET /rest/api/3/user/email/bulk" = "réservée aux applications approuvées par Atlassian"
+"PUT /rest/api/3/filter/{id}/columns" = "colonnes d'affichage envoyées en formulaire ou multipart"
+"PUT /rest/api/3/user/columns" = "colonnes d'affichage envoyées en formulaire ou multipart"
+"POST /rest/api/3/issuetype/{id}/avatar2" = "image envoyée brute dans le corps, avatar"
+
+[inputs]
+max_depth = 1
+# Début d'un temps passé : Jira attend « 2026-01-15T09:00:00.000+0000 », décalage sans deux-points,
+# que la règle iso8601 du Core refuse
+plain = ["started"]
+
+# Lectures dont les critères sont dans le corps
+[effects]
+"POST /rest/api/3/comment/list" = "read"
+"POST /rest/api/3/changelog/bulkfetch" = "read"
+"POST /rest/api/3/field/{fieldId}/context/mapping" = "read"
+"POST /rest/api/3/issue/bulkfetch" = "read"
+"POST /rest/api/3/issue/{issueIdOrKey}/changelog/list" = "read"
+"POST /rest/api/3/issue/watching" = "read"
+"POST /rest/api/3/jql/autocompletedata" = "read"
+"POST /rest/api/3/jql/match" = "read"
+"POST /rest/api/3/jql/parse" = "read"
+"POST /rest/api/3/jql/pdcleaner" = "read"
+"POST /rest/api/3/permissions/check" = "read"
+"POST /rest/api/3/permissions/project" = "read"
+"POST /rest/api/3/search/approximate-count" = "read"
+"POST /rest/api/3/search/jql" = "read"
+"POST /rest/api/3/worklog/list" = "read"
+
+# Requêtes JQL : aucune limite publiée
+[inputs.text_lengths]
+jql = 20000
+
+[inputs.object_sizes]
+# Champs d'un ticket : la description et les champs de texte sont des documents ADF (Atlassian
+# Document Format, JSON), 32 767 caractères de texte au plus chacun
+fields = 524288
+update = 524288
+body = 262144
+comment = 262144
+
+[inputs.required]
+issue_create = ["fields"]
+comment_create = ["body"]
+comment_update = ["body"]
+issue_transition = ["transition"]
+issue_search = ["jql"]
+issue_search_get = ["jql"]
+
+# Décalage startAt : Jira peut rendre moins que demandé et la description contredit le sens de
+# « total » (« number of items returned ») : seule une page vide finit la liste
+[pagination.operations]
+comment_list = { style = "offset_limit", param = "startAt" }
+component_list = { style = "offset_limit", param = "startAt" }
+dashboard_list = { style = "offset_limit", param = "startAt" }
+dashboard_search = { style = "offset_limit", param = "startAt" }
+field_context_issue_type_list = { style = "offset_limit", param = "startAt" }
+field_context_list = { style = "offset_limit", param = "startAt" }
+field_context_match = { style = "offset_limit", param = "startAt" }
+field_context_option_list = { style = "offset_limit", param = "startAt" }
+field_context_project_list = { style = "offset_limit", param = "startAt" }
+field_search = { style = "offset_limit", param = "startAt" }
+field_trashed_list = { style = "offset_limit", param = "startAt" }
+filter_search = { style = "offset_limit", param = "startAt" }
+group_list = { style = "offset_limit", param = "startAt" }
+group_member_list = { style = "offset_limit", param = "startAt" }
+issue_changelog_list = { style = "offset_limit", param = "startAt" }
+issue_create_field_list = { style = "offset_limit", param = "startAt" }
+issue_create_type_list = { style = "offset_limit", param = "startAt" }
+label_list = { style = "offset_limit", param = "startAt" }
+priority_list = { style = "offset_limit", param = "startAt" }
+project_component_page_list = { style = "offset_limit", param = "startAt" }
+project_list = { style = "offset_limit", param = "startAt" }
+project_version_page_list = { style = "offset_limit", param = "startAt" }
+resolution_list = { style = "offset_limit", param = "startAt" }
+security_scheme_member_list = { style = "offset_limit", param = "startAt" }
+status_search = { style = "offset_limit", param = "startAt" }
+user_default_list = { style = "offset_limit", param = "startAt" }
+user_list = { style = "offset_limit", param = "startAt" }
+user_query = { style = "offset_limit", param = "startAt" }
+user_query_key_list = { style = "offset_limit", param = "startAt" }
+worklog_list = { style = "offset_limit", param = "startAt" }
+issue_search = { style = "body_cursor", field = "nextPageToken", next = "/nextPageToken" }
+issue_search_get = { style = "page_token", param = "nextPageToken", next = "/nextPageToken" }
+changelog_batch_list = { style = "body_cursor", field = "nextPageToken", next = "/nextPageToken" }
+status_issue_type_usage_list = { style = "page_token", param = "nextPageToken", next = "/issueTypes/nextPageToken" }
+status_project_usage_list = { style = "page_token", param = "nextPageToken", next = "/projects/nextPageToken" }
+status_workflow_usage_list = { style = "page_token", param = "nextPageToken", next = "/workflows/nextPageToken" }
+
+[output.operations]
+issue_link_type_list = { pointer = "/issueLinkTypes", key = "link_types" }
+issue_suggest = { pointer = "/sections", key = "sections" }
+jql_match = { pointer = "/matches", key = "matches" }
+jql_parse = { pointer = "/queries", key = "queries" }
+permission_project_list = { pointer = "/projects", key = "projects" }
+issue_property_key_list = { pointer = "/keys", key = "keys" }
+project_property_key_list = { pointer = "/keys", key = "keys" }
+dashboard_item_property_key_list = { pointer = "/keys", key = "keys" }
+changelog_batch_list = { pointer = "/issueChangeLogs", key = "changelogs" }
+comment_list = { pointer = "/comments", key = "comments" }
+component_list = { pointer = "/values", key = "components" }
+dashboard_list = { pointer = "/dashboards", key = "dashboards" }
+dashboard_search = { pointer = "/values", key = "dashboards" }
+field_context_issue_type_list = { pointer = "/values", key = "mappings" }
+field_context_list = { pointer = "/values", key = "contexts" }
+field_context_match = { pointer = "/values", key = "contexts" }
+field_context_option_list = { pointer = "/values", key = "options" }
+field_context_project_list = { pointer = "/values", key = "mappings" }
+field_search = { pointer = "/values", key = "fields" }
+field_trashed_list = { pointer = "/values", key = "fields" }
+filter_search = { pointer = "/values", key = "filters" }
+group_list = { pointer = "/values", key = "groups" }
+group_member_list = { pointer = "/values", key = "users" }
+issue_changelog_list = { pointer = "/values", key = "changelogs" }
+issue_create_field_list = { pointer = "/fields", key = "fields" }
+issue_create_type_list = { pointer = "/issueTypes", key = "issue_types" }
+issue_search = { pointer = "/issues", key = "issues" }
+issue_search_get = { pointer = "/issues", key = "issues" }
+label_list = { pointer = "/values", key = "labels" }
+priority_list = { pointer = "/values", key = "priorities" }
+project_component_page_list = { pointer = "/values", key = "components" }
+project_list = { pointer = "/values", key = "projects" }
+project_version_page_list = { pointer = "/values", key = "versions" }
+resolution_list = { pointer = "/values", key = "resolutions" }
+security_scheme_member_list = { pointer = "/values", key = "members" }
+status_issue_type_usage_list = { pointer = "/issueTypes/values", key = "issue_types" }
+status_project_usage_list = { pointer = "/projects/values", key = "projects" }
+status_search = { pointer = "/values", key = "statuses" }
+status_workflow_usage_list = { pointer = "/workflows/values", key = "workflows" }
+user_query = { pointer = "/values", key = "users" }
+user_query_key_list = { pointer = "/values", key = "user_keys" }
+worklog_list = { pointer = "/worklogs", key = "worklogs" }
+
+[writes]
+sensitive = [
+    "attachment_delete",
+    "comment_delete",
+    "component_delete",
+    "dashboard_item_property_delete",
+    "field_context_delete",
+    "field_context_issue_type_remove",
+    "field_context_option_delete",
+    "field_context_option_replace",
+    "field_context_project_remove",
+    "field_delete",
+    "field_trash",
+    "filter_column_reset",
+    "filter_default_share_scope_set",
+    "filter_delete",
+    "filter_favourite_remove",
+    "filter_permission_create",
+    "filter_permission_delete",
+    "group_create",
+    "group_delete",
+    "group_member_add",
+    "group_member_remove",
+    "issue_bulk_delete",
+    "issue_bulk_edit",
+    "issue_bulk_move",
+    "issue_bulk_transition",
+    "issue_delete",
+    "issue_link_delete",
+    "issue_link_type_delete",
+    "issue_notify",
+    "issue_property_batch_delete",
+    "issue_property_batch_set",
+    "issue_property_bulk_set",
+    "issue_property_delete",
+    "issue_property_multi_set",
+    "issue_remote_link_delete",
+    "issue_remote_link_global_delete",
+    "issue_type_delete",
+    "issue_vote_remove",
+    "issue_watcher_remove",
+    "my_preference_delete",
+    "priority_default_set",
+    "priority_delete",
+    "project_archive",
+    "project_category_delete",
+    "project_delete",
+    "project_property_delete",
+    "project_role_actor_add",
+    "project_role_actor_remove",
+    "project_role_actor_set",
+    "role_actor_add",
+    "role_actor_remove",
+    "role_delete",
+    "role_replace",
+    "status_batch_delete",
+    "status_batch_update",
+    "time_tracking_provider_set",
+    "time_tracking_settings_update",
+    "user_column_reset",
+    "user_create",
+    "user_delete",
+    "version_merge",
+    "version_related_work_delete",
+    "version_replace",
+    "worklog_delete",
+]
+
+# Un secret ne passe jamais par une opération déclarée (lot P5, CONNECTORS.md §11.2)
+[inputs.body_omitted]
+"POST /rest/api/3/user" = ["password"]
+
+[cases]
+config = { cloud_id = "0b2a4c1e-0000-4000-8000-000000000001" }
+
+[services.labels.issues]
+fr = "Tickets"
+en = "Issues"
+
+[services.labels.comments]
+fr = "Commentaires"
+en = "Comments"
+
+[services.labels.worklogs]
+fr = "Temps passé"
+en = "Worklogs"
+
+[services.labels.attachments]
+fr = "Pièces jointes"
+en = "Attachments"
+
+[services.labels.search]
+fr = "Recherche et filtres"
+en = "Search and filters"
+
+[services.labels.projects]
+fr = "Projets"
+en = "Projects"
+
+[services.labels.versions]
+fr = "Versions et composants"
+en = "Versions and components"
+
+[services.labels.fields]
+fr = "Champs"
+en = "Fields"
+
+[services.labels.referentials]
+fr = "Types, priorités et états"
+en = "Types, priorities and statuses"
+
+[services.labels.dashboards]
+fr = "Tableaux de bord"
+en = "Dashboards"
+
+[services.labels.users]
+fr = "Personnes, groupes et droits"
+en = "People, groups and permissions"
+
+[labels_fr]
+attachment_delete = "Supprimer une pièce jointe"
+attachment_download = "Télécharger une pièce jointe"
+attachment_get = "Lire une pièce jointe"
+attachment_settings_get = "Lire les réglages des pièces jointes"
+changelog_batch_list = "Lister l'historique de plusieurs tickets"
+comment_batch_get = "Lire plusieurs commentaires par identifiants"
+comment_create = "Créer un commentaire"
+comment_delete = "Supprimer un commentaire"
+comment_get = "Lire un commentaire"
+comment_list = "Lister les commentaires d'un ticket"
+comment_update = "Modifier un commentaire"
+component_create = "Créer un composant"
+component_delete = "Supprimer un composant"
+component_get = "Lire un composant"
+component_issue_count_get = "Lire le nombre de tickets d'un composant"
+component_list = "Lister les composants de projets"
+component_update = "Modifier un composant"
+dashboard_get = "Lire un tableau de bord"
+dashboard_item_property_delete = "Supprimer une propriété d'un gadget de tableau de bord"
+dashboard_item_property_get = "Lire une propriété d'un gadget de tableau de bord"
+dashboard_item_property_key_list = "Lister les clés des propriétés d'un gadget de tableau de bord"
+dashboard_item_property_set = "Définir une propriété d'un gadget de tableau de bord"
+dashboard_list = "Lister les tableaux de bord"
+dashboard_search = "Rechercher des tableaux de bord"
+field_context_create = "Créer un contexte d'un champ personnalisé"
+field_context_delete = "Supprimer un contexte d'un champ personnalisé"
+field_context_issue_type_add = "Ajouter des types de ticket à un contexte d'un champ"
+field_context_issue_type_list = "Lister les types de ticket des contextes d'un champ"
+field_context_issue_type_remove = "Retirer des types de ticket d'un contexte d'un champ"
+field_context_list = "Lister les contextes d'un champ personnalisé"
+field_context_match = "Trouver le contexte d'un champ pour des projets et types de ticket"
+field_context_option_create = "Créer des options d'un champ personnalisé dans un contexte"
+field_context_option_delete = "Supprimer une option d'un champ personnalisé dans un contexte"
+field_context_option_list = "Lister les options d'un champ personnalisé dans un contexte"
+field_context_option_move = "Réordonner les options d'un champ personnalisé"
+field_context_option_replace = "Remplacer une option d'un champ dans les tickets"
+field_context_option_update = "Modifier les options d'un champ personnalisé dans un contexte"
+field_context_project_add = "Attribuer un contexte d'un champ à des projets"
+field_context_project_list = "Lister les projets des contextes d'un champ"
+field_context_project_remove = "Retirer des projets d'un contexte d'un champ"
+field_context_update = "Modifier un contexte d'un champ personnalisé"
+field_create = "Créer un champ personnalisé"
+field_delete = "Supprimer un champ personnalisé"
+field_list = "Lister les champs"
+field_option_get = "Lire une option d'un champ personnalisé"
+field_restore = "Restaurer un champ mis à la corbeille"
+field_search = "Rechercher des champs"
+field_trash = "Mettre un champ à la corbeille"
+field_trashed_list = "Lister les champs mis à la corbeille"
+field_update = "Modifier un champ personnalisé"
+filter_column_list = "Lister les colonnes d'un filtre"
+filter_column_reset = "Rétablir les colonnes d'un filtre"
+filter_create = "Créer un filtre"
+filter_default_share_scope_get = "Lire le partage par défaut des filtres"
+filter_default_share_scope_set = "Définir le partage par défaut des filtres"
+filter_delete = "Supprimer un filtre"
+filter_favourite_add = "Ajouter un filtre à ses favoris"
+filter_favourite_list = "Lister les filtres favoris"
+filter_favourite_remove = "Retirer un filtre de ses favoris"
+filter_get = "Lire un filtre"
+filter_mine_list = "Lister ses propres filtres"
+filter_permission_create = "Partager un filtre"
+filter_permission_delete = "Supprimer un partage d'un filtre"
+filter_permission_get = "Lire un partage d'un filtre"
+filter_permission_list = "Lister les partages d'un filtre"
+filter_search = "Rechercher des filtres"
+filter_update = "Modifier un filtre"
+group_create = "Créer un groupe"
+group_delete = "Supprimer un groupe"
+group_list = "Lister les groupes"
+group_member_add = "Ajouter une personne à un groupe"
+group_member_list = "Lister les membres d'un groupe"
+group_member_remove = "Retirer une personne d'un groupe"
+group_search = "Rechercher des groupes"
+issue_assignee_set = "Assigner un ticket"
+issue_batch_get = "Lire plusieurs tickets"
+issue_bulk_create = "Créer plusieurs tickets"
+issue_bulk_delete = "Supprimer plusieurs tickets"
+issue_bulk_edit = "Modifier plusieurs tickets"
+issue_bulk_editable_field_list = "Lister les champs modifiables sur plusieurs tickets"
+issue_bulk_move = "Déplacer plusieurs tickets"
+issue_bulk_operation_get = "Lire l'avancement d'une opération sur plusieurs tickets"
+issue_bulk_transition = "Faire changer d'état plusieurs tickets"
+issue_bulk_transition_list = "Lister les transitions possibles de plusieurs tickets"
+issue_bulk_unwatch = "Ne plus observer plusieurs tickets"
+issue_bulk_watch = "Observer plusieurs tickets"
+issue_changelog_batch_get = "Lire des modifications d'un ticket par identifiants"
+issue_changelog_list = "Lister l'historique d'un ticket"
+issue_count = "Compter les tickets qui répondent à une requête JQL"
+issue_create = "Créer un ticket"
+issue_create_field_list = "Lister les champs de création d'un type de ticket"
+issue_create_type_list = "Lister les types de ticket qu'on peut créer dans un projet"
+issue_delete = "Supprimer un ticket"
+issue_edit_field_list = "Lister les champs modifiables d'un ticket"
+issue_get = "Lire un ticket"
+issue_link_create = "Créer un lien entre deux tickets"
+issue_link_delete = "Supprimer un lien entre deux tickets"
+issue_link_get = "Lire un lien entre deux tickets"
+issue_link_type_create = "Créer un type de lien entre tickets"
+issue_link_type_delete = "Supprimer un type de lien entre tickets"
+issue_link_type_get = "Lire un type de lien entre tickets"
+issue_link_type_list = "Lister les types de lien entre tickets"
+issue_link_type_update = "Modifier un type de lien entre tickets"
+issue_notify = "Envoyer une notification au sujet d'un ticket"
+issue_property_batch_delete = "Supprimer une propriété de plusieurs tickets"
+issue_property_batch_set = "Définir plusieurs propriétés sur plusieurs tickets"
+issue_property_bulk_set = "Définir une propriété sur plusieurs tickets"
+issue_property_delete = "Supprimer une propriété d'un ticket"
+issue_property_get = "Lire une propriété d'un ticket"
+issue_property_key_list = "Lister les clés des propriétés d'un ticket"
+issue_property_multi_set = "Définir des propriétés différentes ticket par ticket"
+issue_property_set = "Définir une propriété d'un ticket"
+issue_remote_link_delete = "Supprimer un lien externe d'un ticket"
+issue_remote_link_get = "Lire un lien externe d'un ticket"
+issue_remote_link_global_delete = "Supprimer un lien externe d'un ticket par son identifiant global"
+issue_remote_link_list = "Lister les liens externes d'un ticket"
+issue_remote_link_set = "Créer ou modifier un lien externe d'un ticket"
+issue_remote_link_update = "Modifier un lien externe d'un ticket"
+issue_search = "Rechercher des tickets en JQL"
+issue_search_get = "Rechercher des tickets en JQL (requête courte)"
+issue_suggest = "Proposer des tickets à partir d'un texte"
+issue_transition = "Faire changer d'état un ticket"
+issue_transition_list = "Lister les transitions possibles d'un ticket"
+issue_type_alternative_list = "Lister les types de ticket de remplacement"
+issue_type_create = "Créer un type de ticket"
+issue_type_delete = "Supprimer un type de ticket"
+issue_type_get = "Lire un type de ticket"
+issue_type_list = "Lister les types de ticket"
+issue_type_project_list = "Lister les types de ticket d'un projet"
+issue_type_update = "Modifier un type de ticket"
+issue_update = "Modifier un ticket"
+issue_vote_add = "Voter pour un ticket"
+issue_vote_get = "Lire les votes d'un ticket"
+issue_vote_remove = "Retirer son vote d'un ticket"
+issue_watcher_add = "Ajouter un observateur à un ticket"
+issue_watcher_list = "Lister les observateurs d'un ticket"
+issue_watcher_remove = "Retirer un observateur d'un ticket"
+issue_watching_get = "Savoir si la personne observe des tickets"
+jql_match = "Vérifier si des tickets répondent à des requêtes JQL"
+jql_parse = "Analyser des requêtes JQL"
+jql_reference_get = "Lire les champs et fonctions utilisables en JQL"
+jql_reference_search = "Lire les champs et fonctions JQL de projets donnés"
+jql_suggestion_list = "Lister les valeurs proposées pour un champ JQL"
+jql_user_convert = "Remplacer les noms de personnes par leurs identifiants dans des requêtes JQL"
+label_list = "Lister les étiquettes"
+my_locale_get = "Lire sa langue"
+my_permission_list = "Lister ses propres droits"
+my_preference_delete = "Supprimer une préférence personnelle"
+my_preference_get = "Lire une préférence personnelle"
+my_preference_set = "Définir une préférence personnelle"
+permission_check = "Vérifier des droits sur des projets et des tickets"
+permission_list = "Lister tous les droits existants"
+permission_project_list = "Lister les projets où la personne a des droits donnés"
+priority_create = "Créer une priorité"
+priority_default_set = "Définir la priorité par défaut"
+priority_delete = "Supprimer une priorité"
+priority_get = "Lire une priorité"
+priority_list = "Lister les priorités"
+priority_move = "Réordonner les priorités"
+priority_update = "Modifier une priorité"
+project_archive = "Archiver un projet"
+project_category_create = "Créer une catégorie de projet"
+project_category_delete = "Supprimer une catégorie de projet"
+project_category_get = "Lire une catégorie de projet"
+project_category_list = "Lister les catégories de projet"
+project_category_update = "Modifier une catégorie de projet"
+project_component_list = "Lister tous les composants d'un projet"
+project_component_page_list = "Lister les composants d'un projet, par pages"
+project_create = "Créer un projet"
+project_delete = "Supprimer un projet"
+project_feature_list = "Lister les fonctionnalités d'un projet"
+project_feature_set = "Activer ou désactiver une fonctionnalité d'un projet"
+project_get = "Lire un projet"
+project_hierarchy_get = "Lire la hiérarchie des types de ticket d'un projet"
+project_key_check = "Vérifier une clé de projet"
+project_key_suggest = "Proposer une clé de projet libre"
+project_list = "Lister les projets"
+project_name_suggest = "Proposer un nom de projet libre"
+project_notification_scheme_get = "Lire le schéma de notification d'un projet"
+project_property_delete = "Supprimer une propriété d'un projet"
+project_property_get = "Lire une propriété d'un projet"
+project_property_key_list = "Lister les clés des propriétés d'un projet"
+project_property_set = "Définir une propriété d'un projet"
+project_role_actor_add = "Ajouter des membres à un rôle d'un projet"
+project_role_actor_remove = "Retirer un membre d'un rôle d'un projet"
+project_role_actor_set = "Remplacer les membres d'un rôle d'un projet"
+project_role_detail_list = "Lister le détail des rôles d'un projet"
+project_role_get = "Lire un rôle d'un projet et ses membres"
+project_role_list = "Lister les rôles d'un projet"
+project_status_list = "Lister les états des tickets d'un projet"
+project_type_accessible_get = "Lire un type de projet accessible à la personne"
+project_type_get = "Lire un type de projet"
+project_type_licensed_list = "Lister les types de projet compris dans la licence"
+project_type_list = "Lister les types de projet"
+project_update = "Modifier un projet"
+project_version_list = "Lister toutes les versions d'un projet"
+project_version_page_list = "Lister les versions d'un projet, par pages"
+resolution_get = "Lire une résolution"
+resolution_list = "Lister les résolutions"
+role_actor_add = "Ajouter des membres par défaut à un rôle de projet"
+role_actor_list = "Lister les membres par défaut d'un rôle de projet"
+role_actor_remove = "Retirer un membre par défaut d'un rôle de projet"
+role_create = "Créer un rôle de projet"
+role_delete = "Supprimer un rôle de projet"
+role_get = "Lire un rôle de projet"
+role_list = "Lister les rôles de projet"
+role_replace = "Remplacer un rôle de projet"
+role_update = "Modifier un rôle de projet"
+security_level_get = "Lire un niveau de sécurité de ticket"
+security_scheme_member_list = "Lister les membres des niveaux d'un schéma de sécurité"
+server_info_get = "Lire les informations de l'instance Jira"
+status_batch_create = "Créer plusieurs états"
+status_batch_delete = "Supprimer plusieurs états"
+status_batch_get = "Lire plusieurs états par identifiants"
+status_batch_update = "Modifier plusieurs états"
+status_category_get = "Lire une catégorie d'état"
+status_category_list = "Lister les catégories d'état"
+status_get = "Lire un état de ticket"
+status_issue_type_usage_list = "Lister les types de ticket d'un projet qui utilisent un état"
+status_list = "Lister les états de ticket"
+status_name_batch_get = "Lire plusieurs états par leurs noms"
+status_project_usage_list = "Lister les projets qui utilisent un état"
+status_search = "Rechercher des états"
+status_workflow_usage_list = "Lister les processus qui utilisent un état"
+task_get = "Lire l'avancement d'une tâche longue"
+time_tracking_provider_get = "Lire le fournisseur de suivi du temps"
+time_tracking_provider_list = "Lister les fournisseurs de suivi du temps"
+time_tracking_provider_set = "Choisir le fournisseur de suivi du temps"
+time_tracking_settings_get = "Lire les réglages du suivi du temps"
+time_tracking_settings_update = "Modifier les réglages du suivi du temps"
+user_assignable_project_search = "Rechercher les personnes assignables dans des projets"
+user_assignable_search = "Rechercher les personnes assignables à un ticket"
+user_browse_search = "Rechercher les personnes qui peuvent voir des tickets"
+user_column_list = "Lister les colonnes par défaut d'une personne"
+user_column_reset = "Rétablir les colonnes par défaut d'une personne"
+user_create = "Créer (inviter) une personne"
+user_default_list = "Lister toutes les personnes (point par défaut)"
+user_delete = "Supprimer une personne"
+user_get = "Lire une personne"
+user_group_list = "Lister les groupes d'une personne"
+user_group_search = "Rechercher des personnes et des groupes"
+user_list = "Lister toutes les personnes"
+user_permission_search = "Rechercher les personnes qui ont des droits donnés"
+user_query = "Rechercher des personnes par requête structurée"
+user_query_key_list = "Lister les clés des personnes qui répondent à une requête"
+user_search = "Rechercher des personnes"
+user_suggest = "Proposer des personnes à partir d'un texte"
+version_create = "Créer une version d'un projet"
+version_get = "Lire une version d'un projet"
+version_issue_count_get = "Lire le nombre de tickets d'une version"
+version_merge = "Fusionner deux versions"
+version_move = "Changer la place d'une version"
+version_related_work_create = "Créer un travail lié à une version"
+version_related_work_delete = "Supprimer un travail lié à une version"
+version_related_work_list = "Lister les travaux liés à une version"
+version_related_work_update = "Modifier un travail lié à une version"
+version_replace = "Supprimer une version en la remplaçant"
+version_unresolved_count_get = "Lire le nombre de tickets non résolus d'une version"
+version_update = "Modifier une version d'un projet"
+worklog_batch_get = "Lire plusieurs saisies de temps par identifiants"
+worklog_create = "Créer une saisie de temps"
+worklog_delete = "Supprimer une saisie de temps"
+worklog_deleted_list = "Lister les saisies de temps supprimées depuis une date"
+worklog_get = "Lire une saisie de temps"
+worklog_list = "Lister les saisies de temps d'un ticket"
+worklog_update = "Modifier une saisie de temps"
+worklog_updated_list = "Lister les saisies de temps modifiées depuis une date"
+
+# Valeur d'une propriété sans type dans la description : objet ou liste ici, comme les textes riches
+# (untyped_values lèverait la borne de taille de ces derniers) ; l'exemple est un texte
+[cases.input.issue_property_batch_delete]
+current_value = { etat = "ancien" }
+
+# --- Noms stables : table tenue par generate.py (dernière table du fichier) ---
+[names]
+"DELETE /rest/api/3/attachment/{id}" = "attachment_delete"
+"DELETE /rest/api/3/component/{id}" = "component_delete"
+"DELETE /rest/api/3/dashboard/{dashboardId}/items/{itemId}/properties/{propertyKey}" = "dashboard_item_property_delete"
+"DELETE /rest/api/3/field/{fieldId}/context/{contextId}" = "field_context_delete"
+"DELETE /rest/api/3/field/{fieldId}/context/{contextId}/option/{optionId}" = "field_context_option_delete"
+"DELETE /rest/api/3/field/{fieldId}/context/{contextId}/option/{optionId}/issue" = "field_context_option_replace"
+"DELETE /rest/api/3/field/{id}" = "field_delete"
+"DELETE /rest/api/3/filter/{id}" = "filter_delete"
+"DELETE /rest/api/3/filter/{id}/columns" = "filter_column_reset"
+"DELETE /rest/api/3/filter/{id}/favourite" = "filter_favourite_remove"
+"DELETE /rest/api/3/filter/{id}/permission/{permissionId}" = "filter_permission_delete"
+"DELETE /rest/api/3/group" = "group_delete"
+"DELETE /rest/api/3/group/user" = "group_member_remove"
+"DELETE /rest/api/3/issue/properties/{propertyKey}" = "issue_property_batch_delete"
+"DELETE /rest/api/3/issue/{issueIdOrKey}" = "issue_delete"
+"DELETE /rest/api/3/issue/{issueIdOrKey}/comment/{id}" = "comment_delete"
+"DELETE /rest/api/3/issue/{issueIdOrKey}/properties/{propertyKey}" = "issue_property_delete"
+"DELETE /rest/api/3/issue/{issueIdOrKey}/remotelink" = "issue_remote_link_global_delete"
+"DELETE /rest/api/3/issue/{issueIdOrKey}/remotelink/{linkId}" = "issue_remote_link_delete"
+"DELETE /rest/api/3/issue/{issueIdOrKey}/votes" = "issue_vote_remove"
+"DELETE /rest/api/3/issue/{issueIdOrKey}/watchers" = "issue_watcher_remove"
+"DELETE /rest/api/3/issue/{issueIdOrKey}/worklog/{id}" = "worklog_delete"
+"DELETE /rest/api/3/issueLink/{linkId}" = "issue_link_delete"
+"DELETE /rest/api/3/issueLinkType/{issueLinkTypeId}" = "issue_link_type_delete"
+"DELETE /rest/api/3/issuetype/{id}" = "issue_type_delete"
+"DELETE /rest/api/3/mypreferences" = "my_preference_delete"
+"DELETE /rest/api/3/priority/{id}" = "priority_delete"
+"DELETE /rest/api/3/project/{projectIdOrKey}" = "project_delete"
+"DELETE /rest/api/3/project/{projectIdOrKey}/properties/{propertyKey}" = "project_property_delete"
+"DELETE /rest/api/3/project/{projectIdOrKey}/role/{id}" = "project_role_actor_remove"
+"DELETE /rest/api/3/projectCategory/{id}" = "project_category_delete"
+"DELETE /rest/api/3/role/{id}" = "role_delete"
+"DELETE /rest/api/3/role/{id}/actors" = "role_actor_remove"
+"DELETE /rest/api/3/statuses" = "status_batch_delete"
+"DELETE /rest/api/3/user" = "user_delete"
+"DELETE /rest/api/3/user/columns" = "user_column_reset"
+"DELETE /rest/api/3/version/{versionId}/relatedwork/{relatedWorkId}" = "version_related_work_delete"
+"GET /rest/api/3/attachment/meta" = "attachment_settings_get"
+"GET /rest/api/3/attachment/{id}" = "attachment_get"
+"GET /rest/api/3/bulk/issues/fields" = "issue_bulk_editable_field_list"
+"GET /rest/api/3/bulk/issues/transition" = "issue_bulk_transition_list"
+"GET /rest/api/3/bulk/queue/{taskId}" = "issue_bulk_operation_get"
+"GET /rest/api/3/component" = "component_list"
+"GET /rest/api/3/component/{id}" = "component_get"
+"GET /rest/api/3/component/{id}/relatedIssueCounts" = "component_issue_count_get"
+"GET /rest/api/3/configuration/timetracking" = "time_tracking_provider_get"
+"GET /rest/api/3/configuration/timetracking/list" = "time_tracking_provider_list"
+"GET /rest/api/3/configuration/timetracking/options" = "time_tracking_settings_get"
+"GET /rest/api/3/customFieldOption/{id}" = "field_option_get"
+"GET /rest/api/3/dashboard" = "dashboard_list"
+"GET /rest/api/3/dashboard/search" = "dashboard_search"
+"GET /rest/api/3/dashboard/{dashboardId}/items/{itemId}/properties" = "dashboard_item_property_key_list"
+"GET /rest/api/3/dashboard/{dashboardId}/items/{itemId}/properties/{propertyKey}" = "dashboard_item_property_get"
+"GET /rest/api/3/dashboard/{id}" = "dashboard_get"
+"GET /rest/api/3/field" = "field_list"
+"GET /rest/api/3/field/search" = "field_search"
+"GET /rest/api/3/field/search/trashed" = "field_trashed_list"
+"GET /rest/api/3/field/{fieldId}/context" = "field_context_list"
+"GET /rest/api/3/field/{fieldId}/context/issuetypemapping" = "field_context_issue_type_list"
+"GET /rest/api/3/field/{fieldId}/context/projectmapping" = "field_context_project_list"
+"GET /rest/api/3/field/{fieldId}/context/{contextId}/option" = "field_context_option_list"
+"GET /rest/api/3/filter/defaultShareScope" = "filter_default_share_scope_get"
+"GET /rest/api/3/filter/favourite" = "filter_favourite_list"
+"GET /rest/api/3/filter/my" = "filter_mine_list"
+"GET /rest/api/3/filter/search" = "filter_search"
+"GET /rest/api/3/filter/{id}" = "filter_get"
+"GET /rest/api/3/filter/{id}/columns" = "filter_column_list"
+"GET /rest/api/3/filter/{id}/permission" = "filter_permission_list"
+"GET /rest/api/3/filter/{id}/permission/{permissionId}" = "filter_permission_get"
+"GET /rest/api/3/group/bulk" = "group_list"
+"GET /rest/api/3/group/member" = "group_member_list"
+"GET /rest/api/3/groups/picker" = "group_search"
+"GET /rest/api/3/groupuserpicker" = "user_group_search"
+"GET /rest/api/3/issue/createmeta/{projectIdOrKey}/issuetypes" = "issue_create_type_list"
+"GET /rest/api/3/issue/createmeta/{projectIdOrKey}/issuetypes/{issueTypeId}" = "issue_create_field_list"
+"GET /rest/api/3/issue/picker" = "issue_suggest"
+"GET /rest/api/3/issue/{issueIdOrKey}" = "issue_get"
+"GET /rest/api/3/issue/{issueIdOrKey}/changelog" = "issue_changelog_list"
+"GET /rest/api/3/issue/{issueIdOrKey}/comment" = "comment_list"
+"GET /rest/api/3/issue/{issueIdOrKey}/comment/{id}" = "comment_get"
+"GET /rest/api/3/issue/{issueIdOrKey}/editmeta" = "issue_edit_field_list"
+"GET /rest/api/3/issue/{issueIdOrKey}/properties" = "issue_property_key_list"
+"GET /rest/api/3/issue/{issueIdOrKey}/properties/{propertyKey}" = "issue_property_get"
+"GET /rest/api/3/issue/{issueIdOrKey}/remotelink" = "issue_remote_link_list"
+"GET /rest/api/3/issue/{issueIdOrKey}/remotelink/{linkId}" = "issue_remote_link_get"
+"GET /rest/api/3/issue/{issueIdOrKey}/transitions" = "issue_transition_list"
+"GET /rest/api/3/issue/{issueIdOrKey}/votes" = "issue_vote_get"
+"GET /rest/api/3/issue/{issueIdOrKey}/watchers" = "issue_watcher_list"
+"GET /rest/api/3/issue/{issueIdOrKey}/worklog" = "worklog_list"
+"GET /rest/api/3/issue/{issueIdOrKey}/worklog/{id}" = "worklog_get"
+"GET /rest/api/3/issueLink/{linkId}" = "issue_link_get"
+"GET /rest/api/3/issueLinkType" = "issue_link_type_list"
+"GET /rest/api/3/issueLinkType/{issueLinkTypeId}" = "issue_link_type_get"
+"GET /rest/api/3/issuesecurityschemes/{issueSecuritySchemeId}/members" = "security_scheme_member_list"
+"GET /rest/api/3/issuetype" = "issue_type_list"
+"GET /rest/api/3/issuetype/project" = "issue_type_project_list"
+"GET /rest/api/3/issuetype/{id}" = "issue_type_get"
+"GET /rest/api/3/issuetype/{id}/alternatives" = "issue_type_alternative_list"
+"GET /rest/api/3/jql/autocompletedata" = "jql_reference_get"
+"GET /rest/api/3/jql/autocompletedata/suggestions" = "jql_suggestion_list"
+"GET /rest/api/3/label" = "label_list"
+"GET /rest/api/3/mypermissions" = "my_permission_list"
+"GET /rest/api/3/mypreferences" = "my_preference_get"
+"GET /rest/api/3/mypreferences/locale" = "my_locale_get"
+"GET /rest/api/3/permissions" = "permission_list"
+"GET /rest/api/3/priority/search" = "priority_list"
+"GET /rest/api/3/priority/{id}" = "priority_get"
+"GET /rest/api/3/project/search" = "project_list"
+"GET /rest/api/3/project/type" = "project_type_list"
+"GET /rest/api/3/project/type/accessible" = "project_type_licensed_list"
+"GET /rest/api/3/project/type/{projectTypeKey}" = "project_type_get"
+"GET /rest/api/3/project/type/{projectTypeKey}/accessible" = "project_type_accessible_get"
+"GET /rest/api/3/project/{projectIdOrKey}" = "project_get"
+"GET /rest/api/3/project/{projectIdOrKey}/component" = "project_component_page_list"
+"GET /rest/api/3/project/{projectIdOrKey}/components" = "project_component_list"
+"GET /rest/api/3/project/{projectIdOrKey}/features" = "project_feature_list"
+"GET /rest/api/3/project/{projectIdOrKey}/properties" = "project_property_key_list"
+"GET /rest/api/3/project/{projectIdOrKey}/properties/{propertyKey}" = "project_property_get"
+"GET /rest/api/3/project/{projectIdOrKey}/role" = "project_role_list"
+"GET /rest/api/3/project/{projectIdOrKey}/role/{id}" = "project_role_get"
+"GET /rest/api/3/project/{projectIdOrKey}/roledetails" = "project_role_detail_list"
+"GET /rest/api/3/project/{projectIdOrKey}/statuses" = "project_status_list"
+"GET /rest/api/3/project/{projectIdOrKey}/version" = "project_version_page_list"
+"GET /rest/api/3/project/{projectIdOrKey}/versions" = "project_version_list"
+"GET /rest/api/3/project/{projectId}/hierarchy" = "project_hierarchy_get"
+"GET /rest/api/3/project/{projectKeyOrId}/notificationscheme" = "project_notification_scheme_get"
+"GET /rest/api/3/projectCategory" = "project_category_list"
+"GET /rest/api/3/projectCategory/{id}" = "project_category_get"
+"GET /rest/api/3/projectvalidate/key" = "project_key_check"
+"GET /rest/api/3/projectvalidate/validProjectKey" = "project_key_suggest"
+"GET /rest/api/3/projectvalidate/validProjectName" = "project_name_suggest"
+"GET /rest/api/3/resolution/search" = "resolution_list"
+"GET /rest/api/3/resolution/{id}" = "resolution_get"
+"GET /rest/api/3/role" = "role_list"
+"GET /rest/api/3/role/{id}" = "role_get"
+"GET /rest/api/3/role/{id}/actors" = "role_actor_list"
+"GET /rest/api/3/search/jql" = "issue_search_get"
+"GET /rest/api/3/securitylevel/{id}" = "security_level_get"
+"GET /rest/api/3/serverInfo" = "server_info_get"
+"GET /rest/api/3/status" = "status_list"
+"GET /rest/api/3/status/{idOrName}" = "status_get"
+"GET /rest/api/3/statuscategory" = "status_category_list"
+"GET /rest/api/3/statuscategory/{idOrKey}" = "status_category_get"
+"GET /rest/api/3/statuses" = "status_batch_get"
+"GET /rest/api/3/statuses/byNames" = "status_name_batch_get"
+"GET /rest/api/3/statuses/search" = "status_search"
+"GET /rest/api/3/statuses/{statusId}/project/{projectId}/issueTypeUsages" = "status_issue_type_usage_list"
+"GET /rest/api/3/statuses/{statusId}/projectUsages" = "status_project_usage_list"
+"GET /rest/api/3/statuses/{statusId}/workflowUsages" = "status_workflow_usage_list"
+"GET /rest/api/3/task/{taskId}" = "task_get"
+"GET /rest/api/3/user" = "user_get"
+"GET /rest/api/3/user/assignable/multiProjectSearch" = "user_assignable_project_search"
+"GET /rest/api/3/user/assignable/search" = "user_assignable_search"
+"GET /rest/api/3/user/columns" = "user_column_list"
+"GET /rest/api/3/user/groups" = "user_group_list"
+"GET /rest/api/3/user/permission/search" = "user_permission_search"
+"GET /rest/api/3/user/picker" = "user_suggest"
+"GET /rest/api/3/user/search" = "user_search"
+"GET /rest/api/3/user/search/query" = "user_query"
+"GET /rest/api/3/user/search/query/key" = "user_query_key_list"
+"GET /rest/api/3/user/viewissue/search" = "user_browse_search"
+"GET /rest/api/3/users" = "user_default_list"
+"GET /rest/api/3/users/search" = "user_list"
+"GET /rest/api/3/version/{id}" = "version_get"
+"GET /rest/api/3/version/{id}/relatedIssueCounts" = "version_issue_count_get"
+"GET /rest/api/3/version/{id}/relatedwork" = "version_related_work_list"
+"GET /rest/api/3/version/{id}/unresolvedIssueCount" = "version_unresolved_count_get"
+"GET /rest/api/3/worklog/deleted" = "worklog_deleted_list"
+"GET /rest/api/3/worklog/updated" = "worklog_updated_list"
+"POST /rest/api/3/bulk/issues/delete" = "issue_bulk_delete"
+"POST /rest/api/3/bulk/issues/fields" = "issue_bulk_edit"
+"POST /rest/api/3/bulk/issues/move" = "issue_bulk_move"
+"POST /rest/api/3/bulk/issues/transition" = "issue_bulk_transition"
+"POST /rest/api/3/bulk/issues/unwatch" = "issue_bulk_unwatch"
+"POST /rest/api/3/bulk/issues/watch" = "issue_bulk_watch"
+"POST /rest/api/3/changelog/bulkfetch" = "changelog_batch_list"
+"POST /rest/api/3/comment/list" = "comment_batch_get"
+"POST /rest/api/3/component" = "component_create"
+"POST /rest/api/3/field" = "field_create"
+"POST /rest/api/3/field/{fieldId}/context" = "field_context_create"
+"POST /rest/api/3/field/{fieldId}/context/mapping" = "field_context_match"
+"POST /rest/api/3/field/{fieldId}/context/{contextId}/issuetype/remove" = "field_context_issue_type_remove"
+"POST /rest/api/3/field/{fieldId}/context/{contextId}/option" = "field_context_option_create"
+"POST /rest/api/3/field/{fieldId}/context/{contextId}/project/remove" = "field_context_project_remove"
+"POST /rest/api/3/field/{id}/restore" = "field_restore"
+"POST /rest/api/3/field/{id}/trash" = "field_trash"
+"POST /rest/api/3/filter" = "filter_create"
+"POST /rest/api/3/filter/{id}/permission" = "filter_permission_create"
+"POST /rest/api/3/group" = "group_create"
+"POST /rest/api/3/group/user" = "group_member_add"
+"POST /rest/api/3/issue" = "issue_create"
+"POST /rest/api/3/issue/bulk" = "issue_bulk_create"
+"POST /rest/api/3/issue/bulkfetch" = "issue_batch_get"
+"POST /rest/api/3/issue/properties" = "issue_property_batch_set"
+"POST /rest/api/3/issue/properties/multi" = "issue_property_multi_set"
+"POST /rest/api/3/issue/watching" = "issue_watching_get"
+"POST /rest/api/3/issue/{issueIdOrKey}/changelog/list" = "issue_changelog_batch_get"
+"POST /rest/api/3/issue/{issueIdOrKey}/comment" = "comment_create"
+"POST /rest/api/3/issue/{issueIdOrKey}/notify" = "issue_notify"
+"POST /rest/api/3/issue/{issueIdOrKey}/remotelink" = "issue_remote_link_set"
+"POST /rest/api/3/issue/{issueIdOrKey}/transitions" = "issue_transition"
+"POST /rest/api/3/issue/{issueIdOrKey}/votes" = "issue_vote_add"
+"POST /rest/api/3/issue/{issueIdOrKey}/watchers" = "issue_watcher_add"
+"POST /rest/api/3/issue/{issueIdOrKey}/worklog" = "worklog_create"
+"POST /rest/api/3/issueLink" = "issue_link_create"
+"POST /rest/api/3/issueLinkType" = "issue_link_type_create"
+"POST /rest/api/3/issuetype" = "issue_type_create"
+"POST /rest/api/3/jql/autocompletedata" = "jql_reference_search"
+"POST /rest/api/3/jql/match" = "jql_match"
+"POST /rest/api/3/jql/parse" = "jql_parse"
+"POST /rest/api/3/jql/pdcleaner" = "jql_user_convert"
+"POST /rest/api/3/permissions/check" = "permission_check"
+"POST /rest/api/3/permissions/project" = "permission_project_list"
+"POST /rest/api/3/priority" = "priority_create"
+"POST /rest/api/3/project" = "project_create"
+"POST /rest/api/3/project/{projectIdOrKey}/archive" = "project_archive"
+"POST /rest/api/3/project/{projectIdOrKey}/role/{id}" = "project_role_actor_add"
+"POST /rest/api/3/projectCategory" = "project_category_create"
+"POST /rest/api/3/role" = "role_create"
+"POST /rest/api/3/role/{id}" = "role_update"
+"POST /rest/api/3/role/{id}/actors" = "role_actor_add"
+"POST /rest/api/3/search/approximate-count" = "issue_count"
+"POST /rest/api/3/search/jql" = "issue_search"
+"POST /rest/api/3/statuses" = "status_batch_create"
+"POST /rest/api/3/user" = "user_create"
+"POST /rest/api/3/version" = "version_create"
+"POST /rest/api/3/version/{id}/move" = "version_move"
+"POST /rest/api/3/version/{id}/relatedwork" = "version_related_work_create"
+"POST /rest/api/3/version/{id}/removeAndSwap" = "version_replace"
+"POST /rest/api/3/worklog/list" = "worklog_batch_get"
+"PUT /rest/api/3/component/{id}" = "component_update"
+"PUT /rest/api/3/configuration/timetracking" = "time_tracking_provider_set"
+"PUT /rest/api/3/configuration/timetracking/options" = "time_tracking_settings_update"
+"PUT /rest/api/3/dashboard/{dashboardId}/items/{itemId}/properties/{propertyKey}" = "dashboard_item_property_set"
+"PUT /rest/api/3/field/{fieldId}" = "field_update"
+"PUT /rest/api/3/field/{fieldId}/context/{contextId}" = "field_context_update"
+"PUT /rest/api/3/field/{fieldId}/context/{contextId}/issuetype" = "field_context_issue_type_add"
+"PUT /rest/api/3/field/{fieldId}/context/{contextId}/option" = "field_context_option_update"
+"PUT /rest/api/3/field/{fieldId}/context/{contextId}/option/move" = "field_context_option_move"
+"PUT /rest/api/3/field/{fieldId}/context/{contextId}/project" = "field_context_project_add"
+"PUT /rest/api/3/filter/defaultShareScope" = "filter_default_share_scope_set"
+"PUT /rest/api/3/filter/{id}" = "filter_update"
+"PUT /rest/api/3/filter/{id}/favourite" = "filter_favourite_add"
+"PUT /rest/api/3/issue/properties/{propertyKey}" = "issue_property_bulk_set"
+"PUT /rest/api/3/issue/{issueIdOrKey}" = "issue_update"
+"PUT /rest/api/3/issue/{issueIdOrKey}/assignee" = "issue_assignee_set"
+"PUT /rest/api/3/issue/{issueIdOrKey}/comment/{id}" = "comment_update"
+"PUT /rest/api/3/issue/{issueIdOrKey}/properties/{propertyKey}" = "issue_property_set"
+"PUT /rest/api/3/issue/{issueIdOrKey}/remotelink/{linkId}" = "issue_remote_link_update"
+"PUT /rest/api/3/issue/{issueIdOrKey}/worklog/{id}" = "worklog_update"
+"PUT /rest/api/3/issueLinkType/{issueLinkTypeId}" = "issue_link_type_update"
+"PUT /rest/api/3/issuetype/{id}" = "issue_type_update"
+"PUT /rest/api/3/mypreferences" = "my_preference_set"
+"PUT /rest/api/3/priority/default" = "priority_default_set"
+"PUT /rest/api/3/priority/move" = "priority_move"
+"PUT /rest/api/3/priority/{id}" = "priority_update"
+"PUT /rest/api/3/project/{projectIdOrKey}" = "project_update"
+"PUT /rest/api/3/project/{projectIdOrKey}/features/{featureKey}" = "project_feature_set"
+"PUT /rest/api/3/project/{projectIdOrKey}/properties/{propertyKey}" = "project_property_set"
+"PUT /rest/api/3/project/{projectIdOrKey}/role/{id}" = "project_role_actor_set"
+"PUT /rest/api/3/projectCategory/{id}" = "project_category_update"
+"PUT /rest/api/3/role/{id}" = "role_replace"
+"PUT /rest/api/3/statuses" = "status_batch_update"
+"PUT /rest/api/3/version/{id}" = "version_update"
+"PUT /rest/api/3/version/{id}/mergeto/{moveIssuesTo}" = "version_merge"
+"PUT /rest/api/3/version/{id}/relatedwork" = "version_related_work_update"

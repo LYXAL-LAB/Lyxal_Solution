@@ -1,0 +1,37 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "config": {
+    "base_url": "https://gitlab.example"
+  },
+  "input": {
+    "id": "exemple",
+    "issue_iid": 1
+  },
+  "request": {
+    "method": "GET",
+    "path": "/api/v4/projects/exemple/issues/1/time_stats",
+    "query": {},
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "time_estimate": 12600,
+      "total_time_spent": 3600,
+      "human_time_estimate": "3h 30m",
+      "human_total_time_spent": "1h"
+    }
+  },
+  "output": {
+    "time_estimate": 12600,
+    "total_time_spent": 3600,
+    "human_time_estimate": "3h 30m",
+    "human_total_time_spent": "1h"
+  }
+}

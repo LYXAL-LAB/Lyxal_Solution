@@ -1,0 +1,140 @@
+{
+  "id": "miro",
+  "version": "0.1.0",
+  "labels": {
+    "name": "connect.miro.name",
+    "description": "connect.miro.description"
+  },
+  "categories": [
+    "productivity"
+  ],
+  "stability": "beta",
+  "documentation": "https://developers.miro.com/reference/overview",
+  "hosts": {
+    "exact": [
+      "api.miro.com",
+      "miro.com"
+    ],
+    "suffixes": []
+  },
+  "base_url": "https://api.miro.com",
+  "auth": [
+    {
+      "kind": "oauth2_code",
+      "apply": "bearer",
+      "authorize_url": "https://miro.com/oauth/authorize",
+      "token_url": "https://api.miro.com/v1/oauth/token",
+      "pkce": "none",
+      "client_auth": "client_secret_post",
+      "default_scopes": [
+        "boards:read"
+      ],
+      "offered_scopes": [
+        "boards:write"
+      ]
+    },
+    {
+      "kind": "bearer",
+      "apply": "bearer"
+    }
+  ],
+  "rate_limit": {
+    "level": "connection",
+    "per_second": 5
+  },
+  "test": {
+    "operation": "token_whoami"
+  },
+  "whoami": {
+    "operation": "token_whoami"
+  },
+  "services": [
+    {
+      "id": "boards",
+      "labels": {
+        "fr": "Tableaux et personnes",
+        "en": "Boards and members"
+      }
+    },
+    {
+      "id": "items",
+      "labels": {
+        "fr": "Éléments d'un tableau",
+        "en": "Board items"
+      }
+    },
+    {
+      "id": "connectors",
+      "labels": {
+        "fr": "Lignes de liaison",
+        "en": "Connectors"
+      }
+    },
+    {
+      "id": "cards",
+      "labels": {
+        "fr": "Cartes",
+        "en": "Cards"
+      }
+    },
+    {
+      "id": "content",
+      "labels": {
+        "fr": "Textes, notes et formes",
+        "en": "Texts, notes and shapes"
+      }
+    },
+    {
+      "id": "media",
+      "labels": {
+        "fr": "Images, documents et contenus intégrés",
+        "en": "Images, documents and embeds"
+      }
+    },
+    {
+      "id": "groups",
+      "labels": {
+        "fr": "Cadres et groupes",
+        "en": "Frames and groups"
+      }
+    },
+    {
+      "id": "tags",
+      "labels": {
+        "fr": "Étiquettes",
+        "en": "Tags"
+      }
+    }
+  ],
+  "triggers": [
+    {
+      "id": "boards_polled",
+      "kind": "polling",
+      "operation": "board_changes",
+      "dedup": "timestamp",
+      "interval_seconds": 300,
+      "scopes": [
+        "boards:read"
+      ],
+      "config": {
+        "fields": {
+          "team_id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9]{1,32}$"
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "labels": {
+        "name": "connect.miro.boards_polled"
+      }
+    }
+  ]
+}

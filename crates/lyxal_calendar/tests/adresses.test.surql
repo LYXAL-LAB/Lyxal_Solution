@@ -227,7 +227,9 @@ RETURN (SELECT * FROM calendar_feed) == [] AND fn::calendar_feed_audit({ tenant:
 {
     LET $one = fn::calendar_feed_audit({ tenant: "auth_organization:alpha", limit: 4 }).data;
     LET $two = fn::calendar_feed_audit({ tenant: "auth_organization:alpha", limit: 10, after: <string> $one.after }).data;
-    LET $cut = fn::calendar_feed_revoke({ feed: <string> $two.items[0].feed });
+    -- Celle au niveau « details » sert encore plus bas
+    LET $other = (SELECT * FROM $two.items WHERE level = "busy")[0];
+    LET $cut = fn::calendar_feed_revoke({ feed: <string> $other.feed });
     RETURN array::len($one.items) == 4 AND array::len($two.items) == 6 AND $two.after == NONE AND $cut.ok AND array::len(fn::calendar_feed_audit({ tenant: "auth_organization:alpha" }).data.items) == 9;
 };
 

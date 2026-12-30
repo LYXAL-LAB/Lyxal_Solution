@@ -1,0 +1,71 @@
+{
+  "connection": "oauth",
+  "scopes": [
+    "repository"
+  ],
+  "input": {
+    "commit": "exemple",
+    "repo_slug": "exemple",
+    "workspace": "exemple"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/2.0/repositories/exemple/exemple/commit/exemple/statuses",
+    "query": {},
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "size": 1,
+      "page": 1,
+      "pagelen": 1,
+      "next": "https://exemple.test/a",
+      "previous": "https://exemple.test/a",
+      "values": [
+        {
+          "type": "exemple",
+          "links": {
+            "self": {},
+            "commit": {}
+          },
+          "key": "exemple",
+          "refname": "exemple",
+          "url": "exemple",
+          "state": "FAILED",
+          "name": "exemple",
+          "description": "exemple",
+          "created_on": "2026-01-15T10:00:00Z",
+          "updated_on": "2026-01-15T10:00:00Z"
+        }
+      ]
+    }
+  },
+  "output": {
+    "statuses": [
+      {
+        "type": "exemple",
+        "links": {
+          "self": {},
+          "commit": {}
+        },
+        "key": "exemple",
+        "refname": "exemple",
+        "url": "exemple",
+        "state": "FAILED",
+        "name": "exemple",
+        "description": "exemple",
+        "created_on": "2026-01-15T10:00:00Z",
+        "updated_on": "2026-01-15T10:00:00Z"
+      }
+    ]
+  },
+  "next": {
+    "url": "https://exemple.test/a"
+  }
+}

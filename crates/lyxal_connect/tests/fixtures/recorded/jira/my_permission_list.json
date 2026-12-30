@@ -1,0 +1,30 @@
+{
+  "connection": "oauth",
+  "scopes": [
+    "read:jira-work"
+  ],
+  "config": {
+    "cloud_id": "0b2a4c1e-0000-4000-8000-000000000001"
+  },
+  "input": {
+    "permissions": "BROWSE_PROJECTS,EDIT_ISSUES"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/ex/jira/0b2a4c1e-0000-4000-8000-000000000001/rest/api/3/mypermissions",
+    "query": {
+      "permissions": "BROWSE_PROJECTS,EDIT_ISSUES"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": "{\"permissions\":{\"EDIT_ISSUES\":{\"description\":\"Ability to edit issues.\",\"havePermission\":true,\"id\":\"12\",\"key\":\"EDIT_ISSUES\",\"name\":\"Edit Issues\",\"type\":\"PROJECT\"}}}"
+  },
+  "output": "{\"permissions\":{\"EDIT_ISSUES\":{\"description\":\"Ability to edit issues.\",\"havePermission\":true,\"id\":\"12\",\"key\":\"EDIT_ISSUES\",\"name\":\"Edit Issues\",\"type\":\"PROJECT\"}}}"
+}

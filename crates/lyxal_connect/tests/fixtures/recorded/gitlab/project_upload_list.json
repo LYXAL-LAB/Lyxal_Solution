@@ -1,0 +1,60 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "config": {
+    "base_url": "https://gitlab.example"
+  },
+  "input": {
+    "id": "exemple",
+    "page": 1,
+    "per_page": 1
+  },
+  "request": {
+    "method": "GET",
+    "path": "/api/v4/projects/exemple/uploads",
+    "query": {
+      "page": "1",
+      "per_page": "1"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": [
+      {
+        "id": 1,
+        "size": 1024,
+        "filename": "image.png",
+        "created_at": "2012-06-28T10:52:04Z",
+        "uploaded_by": {
+          "id": 1,
+          "username": "admin",
+          "public_email": "john@example.com",
+          "name": "Administrator"
+        }
+      }
+    ]
+  },
+  "output": [
+    {
+      "id": 1,
+      "size": 1024,
+      "filename": "image.png",
+      "created_at": "2012-06-28T10:52:04Z",
+      "uploaded_by": {
+        "id": 1,
+        "username": "admin",
+        "public_email": "john@example.com",
+        "name": "Administrator"
+      }
+    }
+  ],
+  "next": {
+    "page": 2
+  }
+}

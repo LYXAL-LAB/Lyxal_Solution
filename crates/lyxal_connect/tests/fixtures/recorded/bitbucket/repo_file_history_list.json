@@ -1,0 +1,74 @@
+{
+  "connection": "oauth",
+  "scopes": [
+    "repository"
+  ],
+  "input": {
+    "commit": "exemple",
+    "path": "exemple",
+    "repo_slug": "exemple",
+    "workspace": "exemple"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/2.0/repositories/exemple/exemple/filehistory/exemple/exemple",
+    "query": {},
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "values": [
+        {
+          "commit": {
+            "date": "2011-05-17T07:32:09+00:00"
+          },
+          "path": "README.rst"
+        },
+        {
+          "commit": {
+            "date": "2011-05-16T06:33:28+00:00"
+          },
+          "path": "README.txt"
+        },
+        {
+          "commit": {
+            "date": "2011-05-16T06:15:39+00:00"
+          },
+          "path": "README.txt"
+        }
+      ],
+      "next": "https://api.bitbucket.org/2.0/page-2"
+    }
+  },
+  "output": {
+    "commits": [
+      {
+        "commit": {
+          "date": "2011-05-17T07:32:09+00:00"
+        },
+        "path": "README.rst"
+      },
+      {
+        "commit": {
+          "date": "2011-05-16T06:33:28+00:00"
+        },
+        "path": "README.txt"
+      },
+      {
+        "commit": {
+          "date": "2011-05-16T06:15:39+00:00"
+        },
+        "path": "README.txt"
+      }
+    ]
+  },
+  "next": {
+    "url": "https://api.bitbucket.org/2.0/page-2"
+  }
+}

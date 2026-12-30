@@ -111,3 +111,84 @@ IF !record::exists(error_definition:MAIL_CONTENT_CORRUPTED) THEN (
         }
     }
 ) END;
+
+IF !record::exists(error_definition:MAIL_UPLOAD_NOT_FOUND) THEN (
+    CREATE error_definition:MAIL_UPLOAD_NOT_FOUND CONTENT {
+        code: "MAIL_UPLOAD_NOT_FOUND",
+        module: "mail",
+        domain: "contenus",
+        category: "not_found",
+        severity: "error",
+        message: "Uploaded file not found",
+        default_language: "fr",
+        http_status: 404,
+        retryable: false,
+        enabled: true,
+        translations: {
+            fr: {
+                label: "Fichier téléversé introuvable",
+                description: "Ce fichier téléversé n'existe pas, a expiré ou appartient à un autre compte.",
+                resolution: "Téléversez de nouveau le fichier."
+            },
+            en: {
+                label: "Uploaded file not found",
+                description: "This uploaded file does not exist, has expired or belongs to another account.",
+                resolution: "Upload the file again."
+            }
+        }
+    }
+) END;
+
+IF !record::exists(error_definition:MAIL_UPLOAD_STATE_INVALID) THEN (
+    CREATE error_definition:MAIL_UPLOAD_STATE_INVALID CONTENT {
+        code: "MAIL_UPLOAD_STATE_INVALID",
+        module: "mail",
+        domain: "contenus",
+        category: "conflict",
+        severity: "error",
+        message: "Invalid upload state",
+        default_language: "fr",
+        http_status: 409,
+        retryable: false,
+        enabled: true,
+        translations: {
+            fr: {
+                label: "Téléversement invalide",
+                description: "Ce téléversement est déjà terminé, a expiré ou ne correspond pas au fichier rangé.",
+                resolution: "Téléversez de nouveau le fichier."
+            },
+            en: {
+                label: "Invalid upload",
+                description: "This upload is already finished, has expired or does not match the stored file.",
+                resolution: "Upload the file again."
+            }
+        }
+    }
+) END;
+
+IF !record::exists(error_definition:MAIL_UPLOAD_QUOTA_EXCEEDED) THEN (
+    CREATE error_definition:MAIL_UPLOAD_QUOTA_EXCEEDED CONTENT {
+        code: "MAIL_UPLOAD_QUOTA_EXCEEDED",
+        module: "mail",
+        domain: "contenus",
+        category: "business",
+        severity: "error",
+        message: "Too many pending uploads",
+        default_language: "fr",
+        http_status: 409,
+        retryable: false,
+        enabled: true,
+        translations: {
+            fr: {
+                label: "Trop de fichiers en attente",
+                description: "Ce compte a atteint son volume ou son nombre de fichiers téléversés en attente (1 Gio, 1 000 fichiers).",
+                resolution: "Enregistrez les messages qui utilisent ces fichiers, ou réessayez dans une heure."
+            },
+            en: {
+                label: "Too many pending uploads",
+                description: "This account has reached its volume or number of pending uploaded files (1 GiB, 1,000 files).",
+                resolution: "Save the messages that use these files, or try again in an hour."
+            }
+        }
+    }
+) END;
