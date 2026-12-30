@@ -2,8 +2,9 @@
 -- FONCTIONS : catalogue publié (paquets) et opérations
 -- MODULE    : lyxal_connect
 -- ============================================================================
--- Catalogue publié, installation à l'activation (décision L36) : la release enregistre chaque
--- paquet embarqué (fn::connect_package_register, session système), sans DEFINE FUNCTION ni
+-- Catalogue publié, installation à l'activation (décision L36) : la tâche connect.catalog_install
+-- enregistre chaque paquet annoncé par la release (connect_catalog.surql,
+-- fn::connect_package_register, session système), sans DEFINE FUNCTION ni
 -- contrôle complet ; le paquet n'est contrôlé et installé (DefinitionInstaller, Rust) qu'au
 -- premier usage dans la base : connexion créée, connecteur réactivé, ou tâche
 -- connect.catalog_install pour une nouvelle empreinte d'un paquet déjà installé. Les opérations
@@ -44,21 +45,30 @@ DEFINE FUNCTION OVERWRITE fn::connect_package_register($params: object) {
         bundle: { checks: [|$v: any| fn::validation_max_length($v, 33554432)], required: true },
         origin: { checks: [|$v: any| fn::validation_enum($v, ["release", "publication"], true)], required: true },
         actor: { checks: [|$v: any| fn::validation_optional_string($v, 1, 128)] },
+        digest: { checks: [|$v: any| fn::validation_hexadecimal($v, 64, 64, false)] },
         language: { checks: [|$v: any| fn::validation_language_code($v, false, NONE)], default: "fr" }
     }, "reject");
     IF !$report.valid { RETURN fn::connect_invalid($params, $report.by_field); };
     LET $p = $report.value;
     IF !fn::connect_caller().system { RETURN fn::error_result("CONNECT_PERMISSION_DENIED", $p.language, {}); };
     LET $major = <int> string::split($p.version, ".")[0];
+    -- Paquet embarqué : l'annonce de la release fait foi ; un binaire qui porte une autre liasse
+    -- (ancien nœud encore en marche) n'écrit rien
+    LET $entry = IF $p.digest IS NONE { NONE } ELSE { (SELECT * FROM ONLY type::record("connect_catalog_entry", $p.connector)) };
+    IF $entry IS NOT NONE AND $entry.digest != $p.digest {
+        RETURN fn::result_ok({ connector: $p.connector, major: $major, version: $p.version, fingerprint: $p.fingerprint, action: "not_announced" });
+    };
     LET $key = type::record("connect_package", [$p.connector, $major]);
     LET $row = (SELECT version, fingerprint FROM ONLY $key);
     IF $row IS NOT NONE {
         LET $order = fn::utils_compare_versions($p.version, $row.version);
         IF $order = 0 AND $row.fingerprint = $p.fingerprint {
+            fn::connect_catalog_settle($entry);
             RETURN fn::result_ok({ connector: $p.connector, major: $major, version: $p.version, fingerprint: $p.fingerprint, action: "unchanged" });
         };
         IF $order = 0 { RETURN fn::error_result("CONNECT_DEFINITION_CHECKSUM_MISMATCH", $p.language, { connector: $p.connector, version: $p.version }); };
         IF $order < 0 {
+            fn::connect_catalog_settle($entry);
             RETURN fn::result_ok({ connector: $p.connector, major: $major, version: $row.version, fingerprint: $row.fingerprint, action: "keep_newer" });
         };
     };
@@ -110,6 +120,7 @@ DEFINE FUNCTION OVERWRITE fn::connect_package_register($params: object) {
         registered_at: time::now()
     } RETURN AFTER);
     IF $saved == NONE { RETURN fn::error_result("CONNECT_WRITE_FORBIDDEN", $p.language, { table: "connect_package" }); };
+    fn::connect_catalog_settle($entry);
     fn::connect_audit_write({
         tenant: NONE,
         action: "package.register",
@@ -119,7 +130,7 @@ DEFINE FUNCTION OVERWRITE fn::connect_package_register($params: object) {
         details: { fingerprint: $p.fingerprint, origin: $p.origin, operations: array::len($p.operations), previous_version: $row.version }
     });
     RETURN fn::result_ok({ connector: $p.connector, major: $major, version: $p.version, fingerprint: $p.fingerprint, action: "registered", previous_version: $row.version });
-} COMMENT "Session système (enregistrement à la release, PackageRegistry ; publication à chaud) : enregistre un paquet contrôlé par Rust ({ connector, version, fingerprint, header (connector.json), operations (résumés { id, service, effect, scopes, labels }), bundle (liasse, Base64), origin : release ou publication, actor }) sans rien installer : action registered (ligne connect_package:[connecteur, majeure], opérations cherchables, celles d'une version précédente jamais installée retirées), unchanged (même version, même empreinte), keep_newer (paquet plus récent gardé) ; même numéro et autre empreinte : CONNECT_DEFINITION_CHECKSUM_MISMATCH. Journal package.register. { connector, major, version, fingerprint, action, previous_version }";
+} COMMENT "Session système (enregistrement à la release, PackageRegistry ; publication à chaud) : enregistre un paquet contrôlé par Rust ({ connector, version, fingerprint, header (connector.json), operations (résumés { id, service, effect, scopes, labels }), bundle (liasse, Base64), origin : release ou publication, actor, digest (empreinte de la liasse d'un paquet embarqué) }) sans rien installer : action registered (ligne connect_package:[connecteur, majeure], opérations cherchables, celles d'une version précédente jamais installée retirées), unchanged (même version, même empreinte), keep_newer (paquet plus récent gardé), not_announced (la release annoncée porte une autre liasse de ce connecteur : rien n'est écrit) ; l'annonce de la release est soldée dans la même transaction ; même numéro et autre empreinte : CONNECT_DEFINITION_CHECKSUM_MISMATCH. Journal package.register. { connector, major, version, fingerprint, action, previous_version }";
 
 -- ----------------------------------------------------------------------------
 -- fn::connect_package_get
@@ -139,7 +150,9 @@ DEFINE FUNCTION OVERWRITE fn::connect_package_get($params: object) {
     } ELSE {
         (SELECT * FROM ONLY type::record("connect_package", [$p.connector, $p.major]))
     };
-    IF $row IS NONE { RETURN fn::error_result("CONNECT_PACKAGE_NOT_FOUND", $p.language, { connector: $p.connector, major: $p.major }); };
+    LET $entry = (SELECT state, code FROM ONLY type::record("connect_catalog_entry", $p.connector));
+    IF $row IS NONE AND $entry.state = "pending" { RETURN fn::error_result("CONNECT_CATALOG_REGISTERING", $p.language, { connector: $p.connector, major: $p.major }); };
+    IF $row IS NONE { RETURN fn::error_result("CONNECT_PACKAGE_NOT_FOUND", $p.language, { connector: $p.connector, major: $p.major, refused: $entry.code }); };
     LET $current = fn::connect_definition_current($row.connector, $row.major);
     RETURN fn::result_ok({
         connector: $row.connector,
@@ -149,9 +162,10 @@ DEFINE FUNCTION OVERWRITE fn::connect_package_get($params: object) {
         origin: $row.origin,
         author: $row.author,
         bundle: $row.bundle,
+        pending: $entry.state = "pending",
         installed: IF $current IS NONE { NONE } ELSE { { version: $current.version, fingerprint: $current.fingerprint } }
     });
-} COMMENT "Session système, connect.worker ou connect.installation.manage (installation d'un paquet, DefinitionInstaller) : paquet enregistré ({ connector, major (le plus haut si absent) }) avec sa liasse : { connector, major, version, fingerprint, origin, author, bundle, installed ({ version, fingerprint } en service, NONE si aucune) }. CONNECT_PACKAGE_NOT_FOUND";
+} COMMENT "Session système, connect.worker ou connect.installation.manage (installation d'un paquet, DefinitionInstaller) : paquet enregistré ({ connector, major (le plus haut si absent) }) avec sa liasse : { connector, major, version, fingerprint, origin, author, bundle, pending (vrai : la release annonce une nouvelle liasse, pas encore enregistrée), installed ({ version, fingerprint } en service, NONE si aucune) }. CONNECT_CATALOG_REGISTERING (paquet de la release, enregistrement en cours), CONNECT_PACKAGE_NOT_FOUND";
 
 -- ----------------------------------------------------------------------------
 -- fn::connect_package_summary (interne)
@@ -212,8 +226,8 @@ DEFINE FUNCTION OVERWRITE fn::connect_package_list($params: object) {
         |$r| fn::connect_package_summary($r)
     ), |$i| $p.installed IS NONE OR ($i.install_state != "none") = $p.installed);
     LET $page = fn::utils_collection_paginate($items, $p.cursor, $p.limit);
-    RETURN fn::result_ok({ items: $page.items, total: $page.total, next: IF $p.cursor < $page.page_count { $p.cursor + 1 } ELSE { NONE } });
-} COMMENT "Catalogue publié ({ tenant, category, query (recherche plein texte dans les identifiants, les libellés traduits du connecteur et de ses catégories et les libellés des services), installed (vrai : paquets installés ; faux : jamais installés), cursor (numéro de page, 1 par défaut), limit (500 au plus) }) : paquets enregistrés des connecteurs permis pour la portée, par identifiant puis majeure décroissante : { items ({ connector, major, version, fingerprint, origin, labels, categories, stability, services, operation_count, install_state : none, current ou stale (version en service d'une autre empreinte), installed_version }), total, next (page suivante, NONE sur la dernière) }. Droit connect.catalog.read (installation : connect.installation.manage)";
+    RETURN fn::result_ok({ items: $page.items, total: $page.total, next: IF $p.cursor < $page.page_count { $p.cursor + 1 } ELSE { NONE }, catalog: fn::connect_catalog_progress() });
+} COMMENT "Catalogue publié ({ tenant, category, query (recherche plein texte dans les identifiants, les libellés traduits du connecteur et de ses catégories et les libellés des services), installed (vrai : paquets installés ; faux : jamais installés), cursor (numéro de page, 1 par défaut), limit (500 au plus) }) : paquets enregistrés des connecteurs permis pour la portée, par identifiant puis majeure décroissante : { items ({ connector, major, version, fingerprint, origin, labels, categories, stability, services, operation_count, install_state : none, current ou stale (version en service d'une autre empreinte), installed_version }), total, next (page suivante, NONE sur la dernière), catalog ({ state : registering (paquets de la release encore en cours d'enregistrement), ready ou failed, registered, refused, total } ; NONE sans release annoncée) }. Droit connect.catalog.read (installation : connect.installation.manage)";
 
 -- ----------------------------------------------------------------------------
 -- fn::connect_operations_register
@@ -433,5 +447,5 @@ DEFINE FUNCTION OVERWRITE fn::connect_operation_search($params: object) {
         scopes: $r.scopes,
         label: $r.labels[$p.language] ?? $r.labels.fr,
         installed: $r.installed_at IS NOT NONE
-    }), partial: array::len($found) > 500 });
-} COMMENT "Recherche par opération ({ tenant, query (plein texte : libellés du paquet en français et en anglais, identifiants), category, connector, service (préfiltres), limit (50 au plus) }) dans les opérations des paquets enregistrés des connecteurs permis, par pertinence (BM25, parmi les 500 premières trouvées) puis connecteur et opération : { items ({ operation (<connecteur>@<majeure>/<opération>), connector, major, version, service, effect, scopes, label (dans la langue demandée), installed }), partial (plus de 500 opérations trouvées : affiner la requête ou préfiltrer) }. Droit connect.catalog.read";
+    }), partial: array::len($found) > 500, catalog: fn::connect_catalog_progress() });
+} COMMENT "Recherche par opération ({ tenant, query (plein texte : libellés du paquet en français et en anglais, identifiants), category, connector, service (préfiltres), limit (50 au plus) }) dans les opérations des paquets enregistrés des connecteurs permis, par pertinence (BM25, parmi les 500 premières trouvées) puis connecteur et opération : { items ({ operation (<connecteur>@<majeure>/<opération>), connector, major, version, service, effect, scopes, label (dans la langue demandée), installed }), partial (plus de 500 opérations trouvées : affiner la requête ou préfiltrer), catalog (avancement du catalogue, comme fn::connect_package_list : une recherche est incomplète tant que state est registering) }. Droit connect.catalog.read";

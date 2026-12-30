@@ -352,6 +352,10 @@ async fn a_caller_without_the_task_permission_cannot_run_a_host_task() {
         .expose_secret()
         .to_string();
     let store = SchedulerStore::new(client.clone());
+    // Exécutions hors échéance déjà demandées : enregistrement du catalogue des connecteurs,
+    // lancé par l'annonce de la release
+    const REQUESTED: &str = "RETURN count(SELECT * FROM scheduler_run WHERE origin != 'schedule');";
+    let requested = count(&client, REQUESTED).await;
 
     for task in HOST_TASKS {
         let schedule = schedule_of(&store, task).await;
@@ -389,13 +393,6 @@ async fn a_caller_without_the_task_permission_cannot_run_a_host_task() {
     }
     // Aucun déclenchement refusé n'a créé d'exécution (une échéance normale du planificateur,
     // d'origine `schedule`, peut tomber pendant l'essai : elle n'est pas comptée)
-    assert_eq!(
-        count(
-            &client,
-            "RETURN count(SELECT * FROM scheduler_run WHERE origin != 'schedule');"
-        )
-        .await,
-        0
-    );
+    assert_eq!(count(&client, REQUESTED).await, requested);
     started.runtime.stop_all().await.expect("arrêt");
 }

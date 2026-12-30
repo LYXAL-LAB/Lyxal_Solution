@@ -82,7 +82,7 @@ async fn start_peer(client: &Surreal<Any>) -> Arc<LyxalRuntime> {
         ))
         .expect("exécuteur");
 
-    let packages = modules::packages(client)
+    let packages = modules::packages(client, &Default::default())
         .expect("packages")
         .into_iter()
         .filter(|package| PEER_MODULES.contains(&package.id().as_str()))

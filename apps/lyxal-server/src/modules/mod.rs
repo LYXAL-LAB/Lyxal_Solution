@@ -14,7 +14,7 @@ pub mod secrets;
 mod storage;
 pub mod tasks;
 
-use crate::config::AppConfig;
+use crate::config::{AppConfig, ConnectConfig};
 use crate::error::ServerError;
 use lyxal_host::database::Database;
 use lyxal_host::modules::{manifest, EmbeddedModule, ManifestModule};
@@ -85,13 +85,17 @@ pub async fn install_foundation(
 }
 
 /// Packages de tous les modules hébergés, avec leur implémentation `LyxalModule` (sur la session
-/// système de l'hôte `client` pour ceux dont l'installation écrit en base).
-pub fn packages(client: &Surreal<Any>) -> Result<Vec<ModulePackage>, ServerError> {
+/// système de l'hôte `client` pour ceux dont l'installation écrit en base). `connect` : section
+/// `[connect]` (catalogue réduit des essais).
+pub fn packages(
+    client: &Surreal<Any>,
+    connect: &ConnectConfig,
+) -> Result<Vec<ModulePackage>, ServerError> {
     EMBEDDED_MODULES
         .iter()
         .map(|module| {
             let manifest = manifest(module)?;
-            let implementation = implementation(module.id, &manifest, client)?;
+            let implementation = implementation(module.id, &manifest, client, connect)?;
             Ok(ModulePackage::new(
                 manifest,
                 Arc::new(EmbeddedResourceProvider::new(module.files)),
@@ -106,6 +110,7 @@ fn implementation(
     id: &str,
     manifest: &ModuleManifest,
     client: &Surreal<Any>,
+    connect: &ConnectConfig,
 ) -> Result<Arc<dyn LyxalModule>, ServerError> {
     if id == auth::MODULE_ID {
         return Ok(auth::module());
@@ -129,7 +134,7 @@ fn implementation(
         return Ok(infra::module(client));
     }
     if id == connect::MODULE_ID {
-        return Ok(connect::module(client));
+        return connect::module(client, connect);
     }
     #[cfg(feature = "module-ingestion")]
     if id == ingestion::MODULE_ID {

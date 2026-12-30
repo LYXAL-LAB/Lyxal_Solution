@@ -11,7 +11,7 @@ use super::types::ConnectDatetime;
 pub enum PublishOrigin {
     /// Publication à chaud (session de l'appelant).
     Publication,
-    /// Paquet embarqué (enregistré par le hook `install`, installé à l'activation).
+    /// Paquet embarqué (enregistré par `connect.catalog_install`, installé à l'activation).
     Release,
 }
 

@@ -79,9 +79,12 @@ IF !record::exists(scheduler_task:⟨connect.poll⟩) THEN (
     }
 ) END;
 
--- Catalogue : paquets installés dont un paquet plus récent d'une autre empreinte est enregistré
--- (nouvelle release) réinstallés à l'activation (décision L36), un à la fois. Planifiée chaque
--- nuit (heures creuses) et lancée une fois après l'enregistrement d'une release qui en change.
+-- Catalogue : paquets annoncés par la release enregistrés un par un (plan §17.52), puis
+-- connecteurs installés dont un paquet plus récent d'une autre empreinte est enregistré
+-- réinstallés (décision L36), un à la fois. Lancée par l'annonce de la release, par un nœud qui
+-- démarre et trouve des paquets en attente, et chaque nuit (heures creuses). Une tentative
+-- interrompue (arrêt du nœud, nœud d'une autre release) est reprise vite : seuls les paquets en
+-- attente sont relus.
 IF !record::exists(scheduler_task:⟨connect.catalog_install⟩) THEN (
     CREATE scheduler_task:⟨connect.catalog_install⟩ CONTENT {
         module: "lyxal_connect",
@@ -91,12 +94,12 @@ IF !record::exists(scheduler_task:⟨connect.catalog_install⟩) THEN (
         args_schema: NONE,
         queue: scheduler_queue:default,
         priority: 7,
-        retry: { max_attempts: 1, strategy: "exponential", initial_delay: 1m, max_delay: 1m },
+        retry: { max_attempts: 5, strategy: "exponential", initial_delay: 5s, max_delay: 5m },
         timeout: 1h,
         unique_for: 10m,
         scope: "installation",
         state: "active",
-        description: { fr: "Réinstallation des connecteurs installés dont un paquet plus récent est enregistré", en: "Reinstallation of installed connectors that have a newer registered package" },
+        description: { fr: "Enregistrement des paquets de connecteurs de la release, puis réinstallation des connecteurs installés dont un paquet plus récent est enregistré", en: "Registration of the release connector packages, then reinstallation of installed connectors that have a newer registered package" },
         created_at: time::now(),
         updated_at: time::now()
     }

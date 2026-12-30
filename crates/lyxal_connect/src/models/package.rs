@@ -3,6 +3,7 @@
 
 use lyxal_surreal::SurrealValue;
 
+use super::catalog::CatalogProgress;
 use super::definition::ServiceSummary;
 use super::publish::PublishOrigin;
 use super::types::ConnectValue;
@@ -26,6 +27,9 @@ pub struct PackageRegisterParams {
     pub origin: PublishOrigin,
     /// Auteur d'une publication.
     pub actor: Option<String>,
+    /// Empreinte de la liasse d'un paquet embarqué ([`crate::EmbeddedPackage::digest`]) :
+    /// l'annonce de la release est soldée dans la même transaction.
+    pub digest: Option<String>,
     /// Langue des messages d'erreur.
     pub language: Option<String>,
 }
@@ -40,6 +44,9 @@ pub enum PackageAction {
     Unchanged,
     /// Paquet plus récent déjà enregistré : gardé.
     KeepNewer,
+    /// La release annoncée porte une autre liasse de ce connecteur (nœud d'un autre binaire) :
+    /// rien n'est écrit.
+    NotAnnounced,
 }
 
 /// Résultat de `fn::connect_package_register`.
@@ -96,6 +103,8 @@ pub struct PackageView {
     pub author: String,
     /// Liasse (Base64).
     pub bundle: String,
+    /// La release annonce une nouvelle liasse de ce connecteur, pas encore enregistrée.
+    pub pending: bool,
     /// Version en service de la même majeure.
     pub installed: Option<InstalledVersion>,
 }
@@ -157,6 +166,8 @@ pub struct PackageListResult {
     pub total: i64,
     /// Page suivante.
     pub next: Option<i64>,
+    /// Avancement du catalogue de la release (`None` : aucune annoncée).
+    pub catalog: Option<CatalogProgress>,
 }
 
 /// Paramètres de `fn::connect_operation_search`.
@@ -209,4 +220,6 @@ pub struct OperationSearchResult {
     /// Plus de 500 opérations trouvées : seules les 500 premières lues dans l'index ont été
     /// classées (affiner la requête ou préfiltrer par connecteur, service ou catégorie).
     pub partial: bool,
+    /// Avancement du catalogue : recherche incomplète tant que `state` vaut `registering`.
+    pub catalog: Option<CatalogProgress>,
 }

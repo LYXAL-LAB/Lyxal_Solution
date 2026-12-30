@@ -53,6 +53,9 @@ environment = "test"
 instance_id = "test"
 version = "0.1.0"
 
+[connect]
+packages = ["http"]
+
 [server]
 host = "127.0.0.1"
 port = 0

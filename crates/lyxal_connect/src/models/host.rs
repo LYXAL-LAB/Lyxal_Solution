@@ -3,6 +3,7 @@
 
 use lyxal_surreal::SurrealValue;
 
+use super::catalog::CatalogHealth;
 use super::types::{ConnectRecordId, ConnectValue};
 
 /// Paramètres de `fn::connect_definition_auth`.
@@ -103,6 +104,8 @@ pub struct HealthParams {}
 /// Résultat de `fn::connect_health` : des nombres seulement.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, SurrealValue)]
 pub struct HealthSummary {
+    /// Catalogue de la release (`None` : aucune annoncée).
+    pub catalog: Option<CatalogHealth>,
     /// Connexions actives.
     pub connections_active: i64,
     /// Connexions abandonnées après des jours d'échecs de renouvellement.
