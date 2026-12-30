@@ -48,8 +48,9 @@ use lyxal_runtime::worker::{
 use lyxal_runtime::{ModuleId, RuntimeError};
 use lyxal_secrets::{ClientRead, SecretsClient};
 use lyxal_storage::StorageService;
-use lyxal_surreal::ToSql;
-use std::collections::{BTreeMap, HashMap, HashSet};
+use lyxal_surreal::{LyxalSurrealError, ToSql};
+use std::collections::{BTreeMap, HashMap};
+use std::future::Future;
 use std::net::IpAddr;
 use std::sync::{Arc, Mutex, PoisonError};
 use std::time::{Duration, Instant, SystemTime};
@@ -105,6 +106,14 @@ const POLL_EVERY: Duration = Duration::from_secs(1);
 const IDLE_POLL_EVERY: Duration = Duration::from_secs(5);
 /// Délai avant de reprendre un envoi dont la préparation ou le contenu a échoué.
 const RETRY_LATER: Duration = Duration::from_secs(300);
+/// Attente avant de réécrire un résultat que la base n'a pas pris : doublée à chaque échec.
+const RESULT_RETRY_FIRST: Duration = Duration::from_millis(250);
+const RESULT_RETRY_MAX: Duration = Duration::from_secs(10);
+/// Réponse de la base attendue au plus, rejeux compris.
+const STORE_TIMEOUT: Duration = Duration::from_secs(30);
+/// Arrêt propre : réservation en cours laissée finir, puis destinataires non envoyés rendus.
+const CLAIM_GRACE: Duration = Duration::from_secs(3);
+const RELEASE_GRACE: Duration = Duration::from_secs(8);
 /// Texte d'une réponse distante gardé au plus.
 const MAX_REMOTE_TEXT: usize = 512;
 /// Envois suivis au plus pour les contenus illisibles.
@@ -252,8 +261,11 @@ struct Inner {
     preparer: Preparer,
     local: LocalRoute,
     dsn: DsnComposer,
-    /// Réservations en cours : jeton → destinataires non encore écrits.
-    inflight: Mutex<HashMap<String, HashSet<String>>>,
+    /// Réservations en cours : jeton → destinataires non encore écrits, et si leur résultat est
+    /// connu (jamais rendus à la file : ils repartiraient).
+    inflight: Mutex<HashMap<String, HashMap<String, bool>>>,
+    /// Arrêt demandé : les résultats en attente sont réécrits tout de suite.
+    closing: Notify,
     /// Contenus illisibles par envoi (nœud) : deux fois de suite → échec définitif `5.3.0`.
     content_failures: Mutex<HashMap<String, u32>>,
     wake: Arc<Notify>,
@@ -342,6 +354,7 @@ impl OutboundDispatcher {
                 dsn,
                 inflight: Mutex::new(HashMap::new()),
                 content_failures: Mutex::new(HashMap::new()),
+                closing: Notify::new(),
                 wake: Arc::new(Notify::new()),
                 sts,
                 dane,
@@ -389,9 +402,24 @@ impl LyxalWorker for OutboundDispatcher {
         let max_jobs = usize::try_from(inner.config.max_connections).unwrap_or(100);
         while !ctx.is_cancelled() {
             while jobs.try_join_next().is_some() {}
+            if renewed.elapsed() >= renew_every {
+                tokio::select! {
+                    _ = ctx.cancellation.cancelled() => break,
+                    done = inner.renew() => if done { renewed = Instant::now() },
+                }
+            }
+            // Baux non renouvelés (base injoignable) : rien n'est réservé, ce nœud pourrait
+            // reprendre et renvoyer ce qu'il a déjà envoyé
             let mut found = false;
-            if jobs.len() < max_jobs {
-                match inner.claim().await {
+            if jobs.len() < max_jobs && renewed.elapsed() < renew_every {
+                let claimed = tokio::select! {
+                    claimed = inner.claim() => claimed,
+                    _ = async {
+                        ctx.cancellation.cancelled().await;
+                        tokio::time::sleep(CLAIM_GRACE).await;
+                    } => break,
+                };
+                match claimed {
                     Ok(batch) => {
                         found = !batch.is_empty();
                         for job in batch {
@@ -404,12 +432,11 @@ impl LyxalWorker for OutboundDispatcher {
                     }
                 }
             }
-            if renewed.elapsed() >= renew_every {
-                inner.renew().await;
-                renewed = Instant::now();
-            }
             if recovered.elapsed() >= DSN_RECOVER_EVERY {
-                inner.recover_dsn().await;
+                tokio::select! {
+                    _ = ctx.cancellation.cancelled() => break,
+                    _ = inner.recover_dsn() => {}
+                }
                 recovered = Instant::now();
             }
             for connection in inner.pool.expired() {
@@ -430,6 +457,7 @@ impl LyxalWorker for OutboundDispatcher {
             }
         }
         // Arrêt propre : envois en cours drainés dans le délai, puis abandonnés et rendus
+        inner.closing.notify_waiters();
         let drained = tokio::time::timeout(inner.config.drain_timeout, async {
             while jobs.join_next().await.is_some() {}
         })
@@ -497,6 +525,14 @@ fn orcpt(item: &ClaimedRecipient) -> Option<DsnOrcpt> {
     orcpt.is_valid().then_some(orcpt)
 }
 
+/// Réponse de la base, ou une erreur après [`STORE_TIMEOUT`].
+async fn in_time<T>(call: impl Future<Output = Result<T, LyxalSurrealError>>) -> MailResult<T> {
+    match tokio::time::timeout(STORE_TIMEOUT, call).await {
+        Ok(result) => result.map_err(MailError::from),
+        Err(_) => Err(MailError::Unavailable("base sans réponse".into())),
+    }
+}
+
 /// Résultat à écrire pour un destinataire.
 enum Written {
     Delivered(DeliveredItem),
@@ -510,7 +546,19 @@ impl Inner {
         inflight
             .entry(claim.to_string())
             .or_default()
-            .extend(recipients);
+            .extend(recipients.into_iter().map(|recipient| (recipient, false)));
+    }
+
+    /// Résultat connu : ces destinataires ne sont plus jamais rendus à la file.
+    fn settle(&self, claim: &str, recipients: &[String]) {
+        let mut inflight = self.inflight.lock().unwrap_or_else(PoisonError::into_inner);
+        if let Some(set) = inflight.get_mut(claim) {
+            for recipient in recipients {
+                if let Some(settled) = set.get_mut(recipient) {
+                    *settled = true;
+                }
+            }
+        }
     }
 
     fn untrack(&self, claim: &str, recipients: &[String]) {
@@ -527,16 +575,13 @@ impl Inner {
 
     /// Une réservation, ses préparations et ses groupes.
     async fn claim(&self) -> MailResult<Vec<Job>> {
-        let claimed = self
-            .services
-            .store
-            .queue_claim(QueueClaimParams {
-                node: self.config.node.clone(),
-                limit: Some(i64::from(self.config.claim_batch)),
-                lease_seconds: Some(i64::try_from(self.config.lease.as_secs()).unwrap_or(600)),
-                exclude_domains: self.limiter.saturated(),
-            })
-            .await?;
+        let claimed = in_time(self.services.store.queue_claim(QueueClaimParams {
+            node: self.config.node.clone(),
+            limit: Some(i64::from(self.config.claim_batch)),
+            lease_seconds: Some(i64::try_from(self.config.lease.as_secs()).unwrap_or(600)),
+            exclude_domains: self.limiter.saturated(),
+        }))
+        .await?;
         let Some(claim) = claimed.claim else {
             return Ok(Vec::new());
         };
@@ -1673,7 +1718,12 @@ impl Inner {
         let mut dues: Vec<DsnDue> = Vec::new();
         let mut done: Vec<String> = Vec::new();
         let stage = failed.first().map(|f| f.stage);
-        let account = job.items.first().and_then(|item| item.account.as_ref());
+        // Tous connus dès maintenant : une panne pendant un lot ne rend pas les suivants
+        let delivered_to = delivered.iter().map(|d| d.recipient.clone());
+        let settled: Vec<String> = delivered_to
+            .chain(failed.iter().map(|f| f.recipient.clone()))
+            .collect();
+        self.settle(&job.claim, &settled);
         if !delivered.is_empty() {
             let recipients: Vec<String> = delivered.iter().map(|d| d.recipient.clone()).collect();
             for item in &delivered {
@@ -1691,17 +1741,11 @@ impl Inner {
                     items: items.to_vec(),
                 };
                 let store = &self.services.store;
-                let _turn = self.preparer.turns.take(account).await;
-                match WRITE_REPLAY
-                    .run(|| store.queue_complete(params.clone()))
-                    .await
-                {
-                    Ok(result) => {
-                        self.metrics.lost(result.lost.len());
-                        dues.extend(result.dsn);
-                        done.extend_from_slice(recipients);
-                    }
-                    Err(error) => self.write_failed(&MailError::from(error)),
+                let write = || store.queue_complete(params.clone());
+                if let Some(result) = self.persist(job, recipients, write).await {
+                    self.metrics.lost(result.lost.len());
+                    dues.extend(result.dsn);
+                    done.extend_from_slice(recipients);
                 }
             }
             self.count_sent(job, &done).await;
@@ -1745,26 +1789,21 @@ impl Inner {
                     destination: destination.take(),
                 };
                 let store = &self.services.store;
-                let _turn = self.preparer.turns.take(account).await;
-                match WRITE_REPLAY.run(|| store.queue_fail(params.clone())).await {
-                    Ok(result) => {
-                        self.metrics.lost(result.lost.len());
-                        for item in &result.items {
-                            if item.state == RecipientState::Expired {
-                                self.metrics.expired();
-                            }
+                let write = || store.queue_fail(params.clone());
+                if let Some(result) = self.persist(job, recipients, write).await {
+                    self.metrics.lost(result.lost.len());
+                    for item in &result.items {
+                        if item.state == RecipientState::Expired {
+                            self.metrics.expired();
                         }
-                        dues.extend(result.dsn);
-                        done.extend_from_slice(recipients);
                     }
-                    Err(error) => self.write_failed(&MailError::from(error)),
+                    dues.extend(result.dsn);
                 }
             }
         }
         if !released.is_empty() {
             self.release(&job.claim, &released, None).await;
         }
-        self.untrack(&job.claim, &done);
         let millis = u64::try_from(started.elapsed().as_millis()).unwrap_or(u64::MAX);
         if !job.local {
             self.metrics.transaction(millis);
@@ -1782,13 +1821,46 @@ impl Inner {
         self.produce_dsn(&dues, &job.items).await;
     }
 
-    fn write_failed(&self, error: &MailError) {
-        self.metrics.result_write_failure();
-        if error.code() == "MAIL_QUEUE_CLAIM_LOST" {
-            tracing::info!("réservation perdue : destinataires repris par un autre nœud");
-        } else {
-            tracing::warn!(code = %error.code(), "résultat d'envoi non écrit : repris à l'expiration du bail");
-        }
+    /// Écrit un résultat connu, repris tant que la base ne le prend pas : le message est parti,
+    /// son issue reste en mémoire, dans le travail qui l'a envoyé (`max_connections` travaux au
+    /// plus, qui bloquent alors toute réservation). `None` : réservation perdue pour tous.
+    async fn persist<T, F, Fut>(&self, job: &Job, recipients: &[String], write: F) -> Option<T>
+    where
+        F: Fn() -> Fut,
+        Fut: Future<Output = Result<T, LyxalSurrealError>>,
+    {
+        let account = job.items.first().and_then(|item| item.account.as_ref());
+        let mut pause = RESULT_RETRY_FIRST;
+        let mut waiting = None;
+        let written = loop {
+            let error = {
+                let _turn = self.preparer.turns.take(account).await;
+                match in_time(WRITE_REPLAY.run(&write)).await {
+                    Ok(result) => break Some(result),
+                    Err(error) => error,
+                }
+            };
+            self.metrics.result_write_failure();
+            if error.code() == "MAIL_QUEUE_CLAIM_LOST" {
+                self.metrics.lost(recipients.len());
+                if waiting.is_some() {
+                    tracing::warn!(recipients = recipients.len(), "résultat d'envoi déjà écrit, ou réservation reprise par un autre nœud pendant la panne : message peut-être envoyé deux fois");
+                } else {
+                    tracing::warn!(recipients = recipients.len(), "réservation perdue avant l'écriture du résultat : message peut-être envoyé deux fois");
+                }
+                break None;
+            }
+            if waiting.is_none() {
+                tracing::warn!(code = %error.code(), "résultat d'envoi gardé en mémoire, réécrit au retour de la base");
+                waiting = Some(self.metrics.result_waiting());
+            }
+            tokio::select! {
+                _ = tokio::time::sleep(pause) => pause = (pause * 2).min(RESULT_RETRY_MAX),
+                _ = self.closing.notified() => pause = RESULT_RETRY_FIRST,
+            }
+        };
+        self.untrack(&job.claim, recipients);
+        written
     }
 
     async fn produce_dsn(&self, dues: &[DsnDue], items: &[ClaimedRecipient]) {
@@ -1805,15 +1877,16 @@ impl Inner {
     /// Avis finaux restés dus (dépôt de l'avis en panne, nœud arrêté avant de le produire) : repris
     /// ici ; un avis non produit reste dû pour la reprise suivante.
     async fn recover_dsn(&self) {
-        let pending = match self
-            .services
-            .store
-            .queue_dsn_pending(DsnPendingParams::default())
-            .await
+        let pending = match in_time(
+            self.services
+                .store
+                .queue_dsn_pending(DsnPendingParams::default()),
+        )
+        .await
         {
             Ok(pending) => pending,
             Err(error) => {
-                tracing::warn!(code = %MailError::from(error).code(), "lecture des avis dus en échec");
+                tracing::warn!(code = %error.code(), "lecture des avis dus en échec");
                 return;
             }
         };
@@ -1867,67 +1940,83 @@ impl Inner {
                 }),
             };
             let store = &self.services.store;
-            match WRITE_REPLAY
-                .run(|| store.queue_release(params.clone()))
-                .await
-            {
+            match in_time(WRITE_REPLAY.run(|| store.queue_release(params.clone()))).await {
                 Ok(result) => self
                     .metrics
                     .released(usize::try_from(result.released).unwrap_or(0)),
-                Err(error) => self.write_failed(&MailError::from(error)),
+                // Non envoyés : repris à l'expiration du bail
+                Err(error) => {
+                    tracing::warn!(code = %error.code(), "destinataires non rendus à la file");
+                }
             }
         }
         self.untrack(claim, recipients);
     }
 
-    /// Baux renouvelés pour les destinataires en cours.
-    async fn renew(&self) {
+    /// Baux renouvelés pour les destinataires en cours ; faux si la base ne l'a pas fait.
+    async fn renew(&self) -> bool {
         let snapshot: Vec<(String, Vec<String>)> = {
             let inflight = self.inflight.lock().unwrap_or_else(PoisonError::into_inner);
             inflight
                 .iter()
-                .map(|(claim, set)| (claim.clone(), set.iter().cloned().collect()))
+                .map(|(claim, set)| (claim.clone(), set.keys().cloned().collect()))
                 .collect()
         };
         for (claim, recipients) in snapshot {
             for batch in recipients.chunks(500) {
-                match self
-                    .services
-                    .store
-                    .queue_renew(QueueRenewParams {
-                        claim: claim.clone(),
-                        recipients: batch.to_vec(),
-                        lease_seconds: Some(
-                            i64::try_from(self.config.lease.as_secs()).unwrap_or(600),
-                        ),
-                    })
-                    .await
-                {
+                let renewed = in_time(self.services.store.queue_renew(QueueRenewParams {
+                    claim: claim.clone(),
+                    recipients: batch.to_vec(),
+                    lease_seconds: Some(i64::try_from(self.config.lease.as_secs()).unwrap_or(600)),
+                }))
+                .await;
+                match renewed {
                     Ok(renewed) => {
                         let lost: Vec<String> = renewed.lost.iter().map(ToSql::to_sql).collect();
                         self.untrack(&claim, &lost);
                     }
+                    Err(error) if error.code() == "MAIL_QUEUE_CLAIM_LOST" => {
+                        self.untrack(&claim, batch);
+                    }
                     Err(error) => {
-                        if error.is_business_code("MAIL_QUEUE_CLAIM_LOST") {
-                            self.untrack(&claim, batch);
-                        }
+                        tracing::warn!(code = %error.code(), "baux d'envoi non renouvelés : aucune réservation d'ici là");
+                        return false;
                     }
                 }
             }
         }
+        true
     }
 
-    /// Arrêt propre : tous les destinataires non écrits rendus sans essai compté.
+    /// Arrêt propre : destinataires non envoyés rendus sans essai compté. Un résultat connu mais
+    /// toujours pas écrit n'est pas rendu : son bail expirera, et le message repartira peut-être.
     async fn release_all(&self) {
-        let snapshot: Vec<(String, Vec<String>)> = {
+        let snapshot: Vec<(String, HashMap<String, bool>)> = {
             let inflight = self.inflight.lock().unwrap_or_else(PoisonError::into_inner);
             inflight
                 .iter()
-                .map(|(claim, set)| (claim.clone(), set.iter().cloned().collect()))
+                .map(|(claim, set)| (claim.clone(), set.clone()))
                 .collect()
         };
+        let mut unwritten = 0;
+        let mut open = Vec::new();
         for (claim, recipients) in snapshot {
-            self.release(&claim, &recipients, None).await;
+            let (settled, unsent): (Vec<_>, Vec<_>) =
+                recipients.into_iter().partition(|(_, settled)| *settled);
+            unwritten += settled.len();
+            let unsent: Vec<String> = unsent.into_iter().map(|(id, _)| id).collect();
+            open.push((claim, unsent));
+        }
+        if unwritten > 0 {
+            tracing::error!(recipients = unwritten, "arrêt sans avoir pu écrire des résultats d'envoi : messages peut-être envoyés deux fois");
+        }
+        let release = async {
+            for (claim, recipients) in &open {
+                self.release(claim, recipients, None).await;
+            }
+        };
+        if tokio::time::timeout(RELEASE_GRACE, release).await.is_err() {
+            tracing::warn!("destinataires non rendus à la file : base sans réponse");
         }
     }
 }

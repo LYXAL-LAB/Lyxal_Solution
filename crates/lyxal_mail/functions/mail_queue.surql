@@ -9,8 +9,9 @@
 -- (state, locked_until), repris sans essai compté), puis les destinataires échus par pages de
 -- l'index due_second, dans l'ordre de leur échéance : aucune fiche à part à tenir ni à retirer (un
 -- DELETE coûte de 4 à 30 ms sur disque). Toute écriture d'un résultat exige le jeton de la
--- réservation et un bail non échu (garde, « fencing ») : sinon le destinataire est rendu dans lost, ou MAIL_QUEUE_CLAIM_LOST quand tout le lot est perdu, et rien
--- n'est écrit pour lui. Les éléments des lots du worker sont contrôlés par appels directs des
+-- réservation (garde, « fencing »), même bail échu tant que personne n'a repris le destinataire :
+-- sinon il est rendu dans lost, ou MAIL_QUEUE_CLAIM_LOST quand tout le lot est perdu, et rien n'est
+-- écrit pour lui. Les éléments des lots du worker sont contrôlés par appels directs des
 -- primitives de lyxal_core et fn::validation_checks_report (décision E32 du CTO,
 -- .agents/AGENTS.md §5.7.8) ; les fonctions appelées une fois par passage gardent
 -- fn::validation_fields_execute.
@@ -27,10 +28,10 @@ DEFINE FUNCTION OVERWRITE fn::mail_queue_recipient_key($submission: record<mail_
     RETURN type::record("mail_queue_recipient", fn::mail_queue_recipient_key_text($submission, $rank));
 } COMMENT "Interne : identifiant du destinataire de rang $rank (0 à 999 ; 1 000 : borne haute exclue d'une plage) de l'envoi $submission (mail_queue_recipient:⟨<clé de l'envoi>_<10^3 + rang>⟩) : les destinataires d'un envoi se lisent par une plage bornée";
 
-DEFINE FUNCTION OVERWRITE fn::mail_queue_held($recipient: record<mail_queue_recipient>, $claim: string, $now: datetime) -> option<object> {
+DEFINE FUNCTION OVERWRITE fn::mail_queue_held($recipient: record<mail_queue_recipient>, $claim: string) -> option<object> {
     LET $row = (SELECT * FROM ONLY $recipient);
-    RETURN IF $row IS NOT NONE AND $row.state = "running" AND $row.claim = $claim AND $row.locked_until > $now { $row } ELSE { NONE };
-} COMMENT "Interne : destinataire tenu par la réservation $claim à l'instant $now (running, même jeton, bail non échu), sinon NONE : garde de toute écriture d'un résultat (§5.3)";
+    RETURN IF $row IS NOT NONE AND $row.state = "running" AND $row.claim = $claim { $row } ELSE { NONE };
+} COMMENT "Interne : destinataire tenu par la réservation $claim (running, même jeton), sinon NONE : garde de toute écriture d'un résultat (§5.3) ; un bail échu que personne n'a repris est encore tenu : le résultat connu est écrit plutôt que le message renvoyé";
 
 DEFINE FUNCTION OVERWRITE fn::mail_queue_next_attempt($attempts: int, $settings: object, $now: datetime) -> datetime {
     LET $intervals = $settings.retry_intervals;
@@ -235,9 +236,9 @@ DEFINE FUNCTION OVERWRITE fn::mail_queue_renew($params: object) {
     LET $now = time::now();
     LET $claim = <string> $p.claim;
     LET $until = $now + duration::from_secs($p.lease_seconds);
-    LET $renewed = array::filter(array::map($p.recipients, |$r| (UPDATE ONLY $r SET locked_until = $until WHERE state = "running" AND claim = $claim AND locked_until > $now)), |$row| $row IS NOT NONE).id;
+    LET $renewed = array::filter(array::map($p.recipients, |$r| (UPDATE ONLY $r SET locked_until = $until WHERE state = "running" AND claim = $claim)), |$row| $row IS NOT NONE).id;
     RETURN fn::mail_queue_lost(array::complement($p.recipients, $renewed), $p.language, { renewed: array::len($renewed), locked_until: $until, done: $renewed });
-} COMMENT "Renouvelle le bail de destinataires réservés ({ claim, recipients : 1 à 500, lease_seconds (600 ; 60 à 1 800) }) pendant un envoi long : seuls ceux que tient la réservation (même jeton, bail non échu) ; { renewed, locked_until, lost : destinataires perdus } ; tous perdus : MAIL_QUEUE_CLAIM_LOST ; plus de 500 : MAIL_QUEUE_BATCH_TOO_LARGE. Droit : compte de service, session système";
+} COMMENT "Renouvelle le bail de destinataires réservés ({ claim, recipients : 1 à 500, lease_seconds (600 ; 60 à 1 800) }) pendant un envoi long : seuls ceux que tient la réservation (même jeton ; bail échu compris tant que personne ne les a repris) ; { renewed, locked_until, lost : destinataires perdus } ; tous perdus : MAIL_QUEUE_CLAIM_LOST ; plus de 500 : MAIL_QUEUE_BATCH_TOO_LARGE. Droit : compte de service, session système";
 
 -- ----------------------------------------------------------------------------
 -- fn::mail_queue_prepare
@@ -327,7 +328,7 @@ DEFINE FUNCTION OVERWRITE fn::mail_queue_complete($params: object) {
     LET $claim = <string> $p.claim;
     LET $written = array::filter(array::map($p.items, |$item| (UPDATE ONLY $item.recipient SET state = $item.outcome, final_at = $now, claim = NONE, locked_until = NONE, claimed_by = NONE,
         last_result = { stage: IF local { "local" } ELSE { "data" }, code: $item.code, enhanced: $item.enhanced, host: $item.host, tls: $item.tls, at: $item.at ?? $now }
-        WHERE state = "running" AND claim = $claim AND locked_until > $now)), |$row| $row IS NOT NONE);
+        WHERE state = "running" AND claim = $claim)), |$row| $row IS NOT NONE);
     LET $submissions = (SELECT id, origin, sender, forward FROM array::distinct($written.submission));
     LET $due = array::filter(array::map($written, |$r| {
         LET $s = array::find($submissions, |$x| $x.id = $r.submission);
@@ -359,7 +360,7 @@ DEFINE FUNCTION OVERWRITE fn::mail_queue_fail($params: object) {
     -- une réponse de serveur remet le compteur à zéro (décision E7)
     -- Destination écrite seulement si le lot tient encore au moins un destinataire : un nœud dont
     -- la réservation est perdue ne suspend ni ne remet à zéro une destination
-    LET $holds = array::any($p.items, |$i| fn::mail_queue_held($i.recipient, <string> $p.claim, $now) IS NOT NONE);
+    LET $holds = array::any($p.items, |$i| fn::mail_queue_held($i.recipient, <string> $p.claim) IS NOT NONE);
     LET $suspended_until = IF $holds { fn::mail_queue_destination_record($p.destination, $now) } ELSE { NONE };
     LET $results = array::map($p.items, |$item| fn::mail_queue_fail_item($item, <string> $p.claim, $now, $settings, $suspended_until));
     LET $written = array::filter($results, |$r| $r IS NOT NONE);
@@ -392,7 +393,7 @@ DEFINE FUNCTION OVERWRITE fn::mail_queue_expired_status($expired: bool, $enhance
 } COMMENT "Interne : code étendu d'un échec temporaire ($enhanced) écrit par fn::mail_queue_fail_item ; à l'expiration ($expired) : 4.4.7, ou 5.7.10 et 5.7.30 pour un échec de REQUIRETLS (4.7.10, 4.7.30 ; RFC 8689 §4.2.1, sous-lot 7f)";
 
 DEFINE FUNCTION OVERWRITE fn::mail_queue_fail_item($item: object, $claim: string, $now: datetime, $settings: object, $suspended_until: option<datetime>) -> option<object> {
-    LET $row = fn::mail_queue_held($item.recipient, $claim, $now);
+    LET $row = fn::mail_queue_held($item.recipient, $claim);
     IF $row IS NONE { RETURN NONE; };
     LET $submission = (SELECT id, origin, sender, forward, created_at, queued_at, send_at, expires_at FROM ONLY $row.submission);
     LET $attempts = $row.attempts + 1;
@@ -437,7 +438,7 @@ DEFINE FUNCTION OVERWRITE fn::mail_queue_release($params: object) {
     -- Jamais dans le passé : un destinataire rendu ne passe pas devant les autres
     LET $at = IF $p.not_before IS NONE OR $p.not_before < $now { $now } ELSE { $p.not_before };
     LET $released = array::filter(array::map($p.recipients, |$r| (UPDATE ONLY $r SET state = "scheduled", next_attempt_at = $at, claim = NONE, locked_until = NONE, claimed_by = NONE
-        WHERE state = "running" AND claim = $claim AND locked_until > $now)), |$row| $row IS NOT NONE).id;
+        WHERE state = "running" AND claim = $claim)), |$row| $row IS NOT NONE).id;
     RETURN fn::mail_queue_lost(array::complement($p.recipients, $released), $p.language, { released: array::len($released), done: $released });
 } COMMENT "Rend à la file des destinataires réservés et non commencés ({ claim, recipients : 1 à 500, not_before (échéance, maintenant par défaut et au plus tôt : cadence de la destination) }) sans essai compté : arrêt propre, cadence d'une destination, connexion coupée avant leur tour ; { released, lost } ; tous perdus : MAIL_QUEUE_CLAIM_LOST ; plus de 500 : MAIL_QUEUE_BATCH_TOO_LARGE. Droit : compte de service, session système";
 

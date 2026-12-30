@@ -262,9 +262,6 @@ Mesures : [`README.md`](README.md), section « Mesures ».
   moteur SurrealKV, ou en masquant les fiches avant de les retirer par la maintenance.
 * **Avis d'un envoi JMAP (sous-lot 12f).** L'avis de non-remise arrive dans la boîte de la personne,
   mais `dsnBlobIds` reste vide : rien ne le relie à l'envoi. À décider au 12j selon les logiciels.
-* **Écriture d'un résultat impossible (file d'envoi).** Base coupée au moment d'écrire l'issue d'un
-  envoi : ses destinataires restent réservés tant que le nœud vit, puis repartent. Garder l'issue en
-  mémoire et la réécrire dès le retour de la base éviterait ce second envoi.
 * **`fn::mail_queue_stats`** lit toutes les fiches en attente ; elle peut passer par l'index
   `due_second`, comme la réservation.
 * **Coût d'un déplacement et d'un effacement (lot 12).** Le socle JMAP ajoute 27 % à un déplacement

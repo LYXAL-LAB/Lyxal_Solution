@@ -242,12 +242,15 @@ RETURN fn::essai_echeancier()
         AND (SELECT VALUE attempts FROM ONLY $r1) == 3;
 };
 
--- test: reprise après un arrêt brutal : bail expiré sans écriture, nouvelle réservation qui reprend le destinataire sans essai compté ; l'ancien jeton est refusé
+-- test: reprise après un arrêt brutal : bail expiré que personne n'a repris encore renouvelable par son nœud, puis nouvelle réservation qui reprend le destinataire sans essai compté ; l'ancien jeton est refusé
 -- en tant que: worker
 {
     LET $r1 = fn::mail_queue_recipient_key(type::record(fn::essai_id("a")), 1);
     UPDATE $r1 SET next_attempt_at = time::now() - 1s;
     LET $crashed = fn::mail_queue_claim({ node: "perdu", lease_seconds: 60 });
+    -- Panne de la base plus longue que le bail : le nœud tient encore ce que personne n'a repris
+    UPDATE $r1 SET locked_until = time::now() - 1s;
+    LET $late = fn::mail_queue_renew({ claim: $crashed.data.claim, recipients: [<string> $r1] });
     -- Le nœud s'arrête : son bail expire, rien n'est écrit
     UPDATE $r1 SET locked_until = time::now() - 1s;
     LET $echeancier = fn::essai_echeancier();
@@ -256,7 +259,7 @@ RETURN fn::essai_echeancier()
     LET $stale_renew = fn::mail_queue_renew({ claim: $crashed.data.claim, recipients: [<string> $r1] });
     LET $renewed = fn::mail_queue_renew({ claim: $resumed.data.claim, recipients: [<string> $r1], lease_seconds: 1800 });
     fn::essai_garder("claim5", $resumed.data.claim);
-    RETURN $crashed.data.items.recipient == [$r1] AND $echeancier AND $resumed.data.items.recipient == [$r1] AND $resumed.data.claim != $crashed.data.claim
+    RETURN $crashed.data.items.recipient == [$r1] AND $late.data.renewed == 1 AND $echeancier AND $resumed.data.items.recipient == [$r1] AND $resumed.data.claim != $crashed.data.claim
         AND $resumed.data.items[0].attempts == 3 AND $stale.error.code == "MAIL_QUEUE_CLAIM_LOST" AND $stale_renew.error.code == "MAIL_QUEUE_CLAIM_LOST"
         AND $renewed.data.renewed == 1 AND $renewed.data.lost == []
         AND (SELECT VALUE [claimed_by, attempts] FROM ONLY $r1) == ["repreneur", 3]
@@ -534,7 +537,7 @@ RETURN array::len(fn::essai_evenements("mail.submission.failed")) == 3 AND array
     RETURN $first >= $now + 270s AND $first <= $now + 330s AND $tenth >= $now + 108m AND $tenth <= $now + 132m AND $flat == $now + 20m
         AND fn::mail_queue_recipient_key_text(mail_submission:sabc, 3) == "sabc_1003"
         AND fn::mail_queue_due_blocked([], ["x.test"], $now) == ["x.test"]
-        AND fn::mail_queue_held(mail_queue_recipient:absent, "c", $now) IS NONE
+        AND fn::mail_queue_held(mail_queue_recipient:absent, "c") IS NONE
         AND fn::mail_queue_fail_item({ recipient: mail_queue_recipient:absent, permanent: true, stage: "rcpt" }, "c", $now, $settings, NONE) IS NONE
         AND fn::mail_queue_destination_record(NONE, $now) IS NONE
         AND fn::mail_queue_dsn_groups([{ submission: 1, action: "failed", recipient: "a" }, { submission: 1, action: "failed", recipient: "b" }, { submission: 2, action: "delayed", recipient: "c" }])

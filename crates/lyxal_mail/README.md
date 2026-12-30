@@ -1784,7 +1784,7 @@ Décisions E2 à E13, E18, E22, E24, E28. Rust : `src/outbound/`, `src/dkim.rs`,
 
 | Élément | Rôle |
 | :--- | :--- |
-| `OutboundDispatcher` | Worker `lyxal_mail:mail.outbound` (criticité `Required`), un par nœud : réservation par lots de `claim_batch` (50), domaines saturés du nœud écartés ; préparation des envois pas encore préparés ; groupes (envoi, destination) de `recipients_per_transaction` au plus, un envoi par groupe dans le `JoinSet` du worker ; résultat écrit **après chaque transaction** ; avis dus produits ; bail renouvelé toutes les 2 minutes ; lecture de la file toutes les secondes (5 s après une lecture vide), réveil immédiat par `waker()` ; arrêt propre : envois drainés (`drain_timeout`), destinataires non écrits rendus sans essai compté, connexions closes par `QUIT` ; arrêt brutal : baux expirés repris par la réservation suivante |
+| `OutboundDispatcher` | Worker `lyxal_mail:mail.outbound` (criticité `Required`), un par nœud : réservation par lots de `claim_batch` (50), domaines saturés du nœud écartés ; préparation des envois pas encore préparés ; groupes (envoi, destination) de `recipients_per_transaction` au plus, un envoi par groupe dans le `JoinSet` du worker ; résultat écrit **après chaque transaction** ; avis dus produits ; bail renouvelé toutes les 2 minutes ; lecture de la file toutes les secondes (5 s après une lecture vide), réveil immédiat par `waker()` ; arrêt propre : envois drainés (`drain_timeout`), destinataires non envoyés rendus sans essai compté, connexions closes par `QUIT` ; arrêt brutal : baux expirés repris par la réservation suivante ; base injoignable : « Résultat d'un envoi et panne de la base » |
 | `Preparer` | À la première réservation, sous la garde du jeton : fichier lu en flux (empreinte du corps `relaxed`), en-tête contrôlé (un `From`, adresses égales à celles du dépôt, sinon message illisible `5.6.0`), `Message-ID` et `Date` ajoutés s'ils manquent, signatures DKIM des domaines d'auteur (2 au plus), jeton de retour (`OsRng`), préfixe rangé par `fn::mail_queue_prepare` |
 | `MxPlan` | MX du résolveur du nœud, triés et mélangés entre préférences égales, 5 MX et 2 adresses par MX, IPv4 puis IPv6 ; MX implicite ; MX nul `5.1.10` et domaine inexistant `5.1.2` définitifs ; panne DNS réessayée ; adresses privées, réservées et du nœud refusées hors essais (`4.4.4`, réessayé) |
 | `SmtpConnection` | Accueil, `EHLO` (repli `HELO`), `STARTTLS` opportuniste puis nouvel `EHLO` (une reconnexion en clair après une poignée de main ratée), `AUTH PLAIN` du relais, `PIPELINING` (sinon une commande à la fois), `SIZE`, 8 bits et `SMTPUTF8` contrôlés avant l'envoi (`5.3.4`, `5.6.3`, `5.6.7`), paramètres DSN transmis si `DSN` est annoncé, délais de la RFC 5321 §4.5.3.2, contenu bourré au fil de sa lecture (préfixe puis fichier déchiffré), arrêt avant le `.` final sur un segment altéré |
@@ -1794,6 +1794,24 @@ Décisions E2 à E13, E18, E22, E24, E28. Rust : `src/outbound/`, `src/dkim.rs`,
 | `DkimKeyCache`, `sign_headers`, `DkimProvisioner`, `ReturnToken` | Clés ouvertes 10 minutes ; `DKIM-Signature` `relaxed/relaxed` RSA et Ed25519 (liste de Mox étendue, sur-signée, `t=`, ni `x=` ni `l=`) par `lyxal_crypto::dkim` ; tâche `mail.dkim_provision` (clés générées, `export_pkcs8` vers `lyxal_secrets`, fiche `pending`, enregistrements déclarés à `lyxal_infra` quand l'hôte règle la publication DNS, activée quand `lyxal_infra` dit l'enregistrement publié, sinon quand le TXT lu par le résolveur est identique) ; jeton de 128 bits en base 32 de Crockford |
 | `DsnComposer` | Avis des dépôts authentifiés déposés dans la boîte de réception du compte expéditeur (`MAILER-DAEMON@<smtp.hostname>`, déterministe : une reprise ne fait pas de doublon) ; avis d'un transfert **mis en file** vers l'adresse d'enveloppe d'origine (envoi d'origine `dsn`, `MAIL FROM:<>`), seulement si elle était authentifiée à la réception (SPF `pass` sur `MAIL FROM`, ou DKIM `d=` de son domaine ou de son domaine d'organisation : `fn::mail_queue_dsn_wanted`) ; puis notés (`fn::mail_queue_dsn_done`) ; rien pour un module ; compte sans boîte ou adresse refusée par la file : aucun avis, compté |
 | `OutboundMetrics`, sonde | Compteurs nommés sans adresse ni domaine (`/metrics` de l'hôte) ; sonde « dégradé » si l'échéance la plus ancienne a plus de 15 minutes de retard, si une clé DKIM attend sa publication depuis plus de 24 heures, ou si un contenu a été illisible dans l'heure |
+
+**Résultat d'un envoi et panne de la base.** Quand le serveur distant a répondu, le message est
+parti : si la base ne prend pas le résultat (coupée, sans réponse après 30 s, ou en refus), le
+travail d'envoi le garde en mémoire et le réécrit après 250 ms, puis en doublant jusqu'à 10 s, sans
+limite de durée. Aucun nœud ne renvoie un message dont il connaît le résultat :
+
+* mémoire : ces travaux comptent dans `max_connections` (au plus `recipients_per_transaction`
+  résultats chacun) ; quand tous attendent, plus rien n'est réservé ;
+* bail : renouvelé dès que la base répond. Tant qu'il ne l'est pas, le nœud ne réserve rien. Un bail
+  échu que personne n'a repris reste tenu par son jeton : le résultat est encore écrit. Repris par un
+  autre nœud, il est perdu, et la perte est comptée (`recipients_lost`) et journalisée ;
+* arrêt propre : les résultats sont réécrits aussitôt, dans le délai `drain_timeout`. Ceux que la base
+  refuse encore ne sont pas rendus à la file, et leur nombre est journalisé en erreur ;
+* mesure `results_waiting` (lots en attente) et sonde à « dégradé » tant qu'elle n'est pas nulle.
+
+**Limite (SMTP livre au moins une fois).** Un message peut partir deux fois si le nœud s'arrête
+pendant la panne, brutalement ou au bout de `drain_timeout`, ou si la panne dure plus que le bail et
+qu'un autre nœud retrouve la base le premier.
 
 Journal (décision E28) : une ligne par transaction (envoi, nombre de destinataires, destination
 désignée par une empreinte BLAKE3 de 12 caractères, sauf `log_recipient_domain = "full"`, route,
