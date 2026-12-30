@@ -920,3 +920,335 @@ n'est gardé que le nom des fuseaux, compté aussi.
 | `HEAD` sans `Content-Length` | la longueur demanderait d'écrire tout le fichier |
 | Dix adresses : simple compte ; deux créations simultanées peuvent dépasser d'une | aucun effet sur la sécurité |
 | Aucune route HTTP pour lister et révoquer : fonctions SurrealQL sous la session de la personne | le plan n'en prévoit pas ; l'interface les appelle comme les autres fonctions |
+
+## 14. Sous-lot 20e : JSContact ↔ vCard, contrats à la réalisation
+
+**À valider par le CTO avant tout code.** Précise le §4 pour les contacts, et pose les règles communes que le 20f
+reprend. Normes : RFC 9553 (JSContact 1.0), 9554 (ajouts à vCard), 9555 (conversion). Tout est dans `lyxal_dav` :
+Rust pur, sans base, sans réseau, sans horloge. Aucun appelant avant le 20g ; `lyxal_contacts` ne change pas.
+
+### 14.1 Déroulement
+
+```text
+Lecture    texte rangé ─► parse_vcards ─► CardView : objet JSContact complet
+                                           + pour chaque élément, la ligne d'où il vient
+Écriture   objet complet, où l'appelant a posé le patch du client = objet voulu
+           ─► comparaison avec l'objet lu, élément par élément
+           ─► éditions des seules lignes touchées ─► texte nouveau
+           ─► relecture : même objet que celui voulu ? sinon refus, rien n'est rendu
+Création   objet voulu ─► carte 4.0 neuve ─► même relecture
+```
+
+* **La relecture est la garantie** : une écriture réussit seulement si le texte produit redit exactement l'objet
+  voulu. Une valeur que le texte ne sait pas porter est donc refusée avec le nom de sa propriété, jamais perdue en
+  silence. Coût : une lecture de plus par écriture.
+* Le patch du client s'applique à l'objet **complet**, même si le client n'a reçu qu'une vue réduite : ce qu'il n'a
+  pas vu ne peut pas être effacé par mégarde.
+* Rien de changé : aucune édition, texte identique à l'octet.
+
+### 14.2 Interface Rust
+
+```rust
+// lyxal_dav::json : commun aux deux formats
+pub struct JsonLimits { /* §14.6 */ }
+pub trait Blobs {                      // photos et pièces jointes ; NoBlobs garde des adresses data:
+    fn id(&self, content: &[u8], media_type: Option<&str>) -> Option<String>;
+    fn content(&self, id: &str) -> Option<Blob>;
+}
+pub enum ConvertError {                // Debug et Display sans nom de propriété ni valeur
+    Format(DavFormatError),
+    TooLarge { limit: JsonLimit },
+    Invalid(Rejected),                 // type, valeur ou identifiant contraire à la norme
+    Unwritable(Rejected),              // juste, mais que le texte ne sait pas porter
+    UnknownBlob(Rejected),
+}
+impl Rejected { pub fn property(&self) -> &str }   // nom de premier niveau, pour invalidProperties de JMAP
+
+// lyxal_dav::jscontact
+pub struct ReadOptions<'a> { pub fallback_uid: Option<&'a str>, pub blobs: &'a dyn Blobs, pub limits: &'a JsonLimits }
+impl CardView {
+    pub fn read(card: &Vcard, options: &ReadOptions) -> Result<Parsed<Self>, ConvertError>;
+    pub fn object(&self) -> &Map<String, Value>;                          // complet
+    pub fn public_object(&self) -> Map<String, Value>;                    // sans vCardProps, vCardParams, vCardName
+    pub fn edits(&self, wanted: &Map<String, Value>) -> Result<Vec<Edit>, ConvertError>;
+}
+pub fn write_card(wanted: &Map<String, Value>, options: &WriteOptions) -> Result<String, ConvertError>;
+pub fn apply_patch(object: &mut Map<String, Value>, patch: &Map<String, Value>) -> Result<(), ConvertError>;
+```
+
+* `apply_patch` suit le `PatchObject` des deux normes : tout ou rien, deux chemins dont l'un contient l'autre
+  refusés, parents exigés, pas d'ajout dans un tableau.
+* Une carte 2.1 passe d'abord par `Vcard::render` en 4.0, comme aujourd'hui (§4.1) : sa première modification réécrit
+  tout le texte. C'est la seule exception à l'édition ciblée.
+* Une carte 3.0 reste en 3.0 : les lignes neuves passent par les équivalences de `vcard::convert` (`RELATED` ↔
+  `X-ABRELATEDNAMES`, `ANNIVERSARY` ↔ `X-ABDATE`…), réutilisées et non recopiées. Une carte créée en JSON est en 4.0.
+
+### 14.3 Correspondances
+
+| JSContact | vCard |
+| :--- | :--- |
+| `uid`, `kind`, `created`, `updated`, `prodId`, `language` | `UID`, `KIND`, `CREATED`, `REV`, `PRODID`, `LANGUAGE` |
+| `name` : `full`, `components`, `isOrdered`, `defaultSeparator`, `sortAs`, `phonetic*` | `FN`, `N` (sept places de la RFC 9554), paramètres `JSCOMPS`, `SORT-AS`, `PHONETIC`, `SCRIPT` |
+| `nicknames`, `organizations`, `titles` | `NICKNAME`, `ORG`, `TITLE` et `ROLE` |
+| `speakToAs` | `GRAMGENDER`, `PRONOUNS` |
+| `emails`, `phones`, `onlineServices` | `EMAIL`, `TEL`, `SOCIALPROFILE` et `IMPP` |
+| `preferredLanguages` | `LANG` |
+| `calendars`, `schedulingAddresses` | `CALURI` et `FBURL`, `CALADRURI` |
+| `addresses` (composants, `full`, `coordinates`, `timeZone`, `countryCode`) | `ADR` (18 places), `LABEL`, `GEO`, `TZ`, `CC` ; `GEO` et `TZ` rattachés par le groupe |
+| `cryptoKeys`, `directories`, `links`, `media` | `KEY`, `SOURCE` et `ORG-DIRECTORY`, `URL` et `CONTACT-URI`, `PHOTO`, `LOGO` et `SOUND` |
+| `anniversaries`, `personalInfo` | `BDAY`, `DEATHDATE`, `ANNIVERSARY` et leurs lieux ; `EXPERTISE`, `HOBBY`, `INTEREST` |
+| `notes`, `keywords`, `members`, `relatedTo` | `NOTE`, `CATEGORIES`, `MEMBER`, `RELATED` |
+| `localizations` | la même propriété, avec `ALTID` et `LANGUAGE` |
+| `label`, `contexts`, `pref` | `X-ABLABEL` du même groupe, `TYPE`, `PREF` |
+
+`FN` sans `full` : calculé des composants et marqué `DERIVED=TRUE` ; recalculé quand les composants changent, tant que
+cette marque est là. Un `FN` écrit par une personne n'est jamais recalculé.
+
+### 14.4 Ce qui se perd, et comment c'est gardé
+
+**vCard → JSContact.** Le texte garde tout ; il s'agit de ce que le JSON ne dit pas en clair.
+
+| Élément | Dans le JSON |
+| :--- | :--- |
+| Propriété sans équivalent (`X-…`, `XML`, `GENDER`, `CLIENTPIDMAP`, `FN` en trop), valeur illisible | `vCardProps`, forme jCard |
+| Heure seule, date d'un seul mois ou d'un seul jour, fuseau en décalage avec minutes, lieu en adresse autre que `geo:` | `vCardProps` ; jamais une date devinée |
+| Paramètre sans équivalent (`ALTID`, `PID`, `TYPE` inconnu, `PREF` d'une catégorie), nom de groupe utile | `vCardParams` de l'élément |
+| `IMPP` lu comme service en ligne | `vCardName: "impp"` |
+| `VERSION`, ordre des lignes, casse, replis, encodage | non dit, le texte seul le sait |
+| Étiquette d'Apple `_$!<Mobile>!$_` | `label: "Mobile"` ; la ligne garde sa forme |
+
+**JSContact → vCard.**
+
+| Élément | Dans le texte |
+| :--- | :--- |
+| Propriété inconnue ou d'un éditeur, sur la carte ou sur un élément | `JSPROP;JSPTR="…"`, JSON compact |
+| Clé d'un élément | `PROP-ID` |
+| Traduction (`localizations`) que `LANGUAGE` ne sait pas dire | `JSPROP` pour ce patch entier |
+| Propriété inconnue **dans un tableau** (composant d'un nom, unité d'une organisation) | **refusée** : la RFC 9555 interdit à `JSPTR` d'entrer dans un tableau |
+| Ordre des clés, valeur par défaut écrite, objet vide au lieu d'absent, `@type` facultatif | non gardé, sans effet sur le sens : l'égalité de la relecture en fait abstraction |
+| Ligne ajoutée à `vCardProps` alors que son nom a un équivalent JSON (`TEL`…) | **refusée** : une seule façon de dire une chose |
+
+**Hors de notre portée** : un téléphone qui renvoie une carte par CardDAV peut effacer `PROP-ID`, `JSPROP` ou une
+ligne inconnue de lui. Lyxal garde ce qu'il renvoie ; l'effet est une clé qui change, ou une propriété JSON perdue.
+
+### 14.5 Clés des éléments
+
+1. `PROP-ID` s'il est un identifiant valide et unique dans la carte pour cette propriété ;
+2. sinon 16 caractères tirés de `lyxal_crypto::blake3` sur le nom et la valeur, avec un rang en cas d'égalité ;
+3. **une propriété qui ne vient qu'une fois** prend une clé tirée de son seul nom : elle ne change pas quand un
+   téléphone corrige la valeur.
+
+La clé est écrite en `PROP-ID` dès que l'élément est créé ou modifié en JSON, et reste ensuite. Tant qu'elle ne l'est
+pas, corriger un numéro sur un téléphone change sa clé : un client JMAP y voit un élément retiré et un autre ajouté.
+Jamais un simple rang : après une insertion, un patch viserait le mauvais numéro. `lyxal_dav` prend pour cela une
+dépendance vers `lyxal_crypto` (couche inférieure, licence permissive, primitive existante) et vers `serde_json`.
+
+`UID` absent du texte : `fallback_uid` donné par l'appelant ; sinon une valeur stable tirée du texte. Il est écrit à
+la première modification.
+
+### 14.6 Bornes
+
+| Borne | Valeur | Effet |
+| :--- | :--- | :--- |
+| Texte lu ou produit | `Limits` : 1 Mio, 5 000 propriétés, 200 000 valeurs | `TooLarge` |
+| Imbrication du JSON reçu | 32 niveaux, contrôlée **avant** toute fonction récursive | `TooLarge` |
+| Nœuds du JSON reçu ou rendu | 200 000 | `TooLarge` |
+| Texte et clés du JSON reçu ; rendu | 1 Mio ; 8 Mio | `TooLarge` |
+| Chemins d'un patch ; longueur d'un chemin | 5 000 ; 1 Kio | `TooLarge`, `Invalid` |
+| Lignes `JSPROP` | 1 000 par carte ; toutes les autres erreurs de `JSPROP` : ensemble non appliqué, diagnostic | lecture jamais bloquée |
+| Contenus remis par `Blobs` | comptés dans le texte produit | `TooLarge` |
+
+Comparaison par table de clés, jamais tableau contre tableau : travail proportionnel à la taille.
+
+### 14.7 Possibilités SurrealDB évaluées pour le 20e et le 20f
+
+Ces deux sous-lots n'ajoutent ni table, ni champ, ni requête : rien n'a donc été mesuré sur SurrealDB. Les questions
+de rangement et de recherche sont celles du 20g et du 20h.
+
+| Possibilité | Décision |
+| :--- | :--- |
+| Ranger le JSON (objet imbriqué, `FLEXIBLE`) à côté du texte | non retenu : deux vérités à tenir ensemble, et le texte est chiffré au repos, un JSON en base ne le serait pas |
+| Champ `COMPUTED` ou fonction SurrealQL qui convertit | non retenu : la base ne voit que des octets chiffrés ; analyse d'un format, donc Rust (§10 des standards) |
+| `UPDATE … PATCH` de SurrealDB | non retenu : c'est JSON Patch (RFC 6902), pas le `PatchObject` ; et l'écriture vise des lignes de texte |
+| Plein texte, similarité, index | non retenus ici : la projection actuelle sert déjà la recherche |
+| Relations, références | sans objet : `relatedTo` et `members` nomment des UID qui peuvent ne pas exister |
+| `CHANGEFEED`, `LIVE SELECT`, séquences, vues, événements, permissions, transactions | sans objet : aucune donnée écrite |
+
+### 14.8 Essais demandés
+
+| Essai | Preuve |
+| :--- | :--- |
+| Corpus (`tests/fixtures`, corpus de fuzz des cartes, CalDAVTester s'il est présent) | texte → JSON → édition vide : **même texte à l'octet** ; texte → JSON → carte neuve → JSON : même objet ; tout écart est un échec, pas une exception à noter |
+| Modèle aléatoire, texte | mêmes deux propriétés sur des cartes 2.1, 3.0 et 4.0 tirées au sort |
+| Modèle aléatoire, JSON | objets JSContact valides tirés au sort : JSON → texte → JSON égal ; patch au sort : seules les lignes des éléments visés changent |
+| Exemples de la RFC 9555, un par un | valeurs de la norme, dans les deux sens ; écarts voulus listés |
+| Refus | chaque borne, chaque cas « refusée » du §14.4, patchs invalides : rien d'appliqué |
+| Comparaison avec Stalwart `jscontact` | comportements relus ; écarts expliqués dans `SOURCES.md` |
+| Fuzz `jscontact_read` (texte) et `jscontact_write` (JSON et patch sur un texte) | aucun arrêt, relecture tenue, `-timeout=5` ; graines du corpus |
+| `panic` | mêmes interdictions Clippy que le reste du crate ; fuzz avec contrôles d'arithmétique |
+| Mesures | carte ordinaire ≤ 100 µs ; pire carte de 1 Mio ≤ 250 ms, en version optimisée ; « non prouvé » si la machine ne permet pas de le dire |
+
+### 14.9 Porter ou écrire
+
+**Écrire**, comme au §4.3. Stalwart (`calcard/src/jscontact`) reconstruit la carte entière à chaque écriture, tire
+ses clés d'UUID en SHA-1, et ne relit pas ce qu'il produit : trois choix contraires aux nôtres. Ses tableaux de
+correspondance servent de contrôle. Taille estimée : 700 lignes communes et 1 900 pour les contacts, hors essais.
+
+### 14.10 Décisions à valider
+
+| Décision proposée | Raison |
+| :--- | :--- |
+| Relecture obligatoire de tout texte produit, refus si l'objet diffère | aucune perte silencieuse, même par une erreur de notre code |
+| Clé tirée du seul nom pour une propriété unique ; `PROP-ID` écrit seulement sur un élément créé ou modifié | clés stables sans réécrire les cartes à la lecture |
+| Dépendance de `lyxal_dav` vers `lyxal_crypto` et `serde_json` | §4.2 déjà validé pour BLAKE3 ; aucune primitive nouvelle ; compilation du crate et de son fuzz plus longue |
+| Propriété inconnue dans un tableau refusée | la norme n'offre aucune place |
+| `vCardProps` rendu par `object()`, absent de `public_object()` ; le 20g choisira ce que voit le client | une conversion ne décide pas d'une politique de JMAP |
+| Étiquettes d'Apple rendues sans leur habillage | un écran montre « Mobile », pas `_$!<Mobile>!$_` |
+
+## 15. Sous-lot 20f : JSCalendar 2.0 ↔ iCalendar, contrats à la réalisation
+
+**À valider par le CTO avant tout code.** Même déroulement, même relecture, mêmes erreurs, mêmes `Blobs` qu'au §14.
+Normes : `draft-ietf-calext-jscalendarbis-25` et `draft-ietf-calext-jscalendar-icalendar-33`, figées. Ce sont des
+brouillons : un écart de la version publiée sera un changement de ce module, pas des données, puisque le texte
+iCalendar reste seul rangé.
+
+### 15.1 Interface Rust
+
+```rust
+// lyxal_dav::jscalendar
+pub struct EventView;                  // un UID : la série et ses exceptions
+impl EventView {
+    pub fn read(calendar: &Calendar, zones: &ZoneResolver, budget: &mut Budget, options: &ReadOptions)
+        -> Result<Parsed<Self>, ConvertError>;
+    pub fn objects(&self) -> &[EventObject];          // un seul, sauf exceptions reçues sans leur série
+    pub fn edits(&self, object: usize, wanted: &Map<String, Value>, budget: &mut Budget)
+        -> Result<Vec<Edit>, ConvertError>;
+}
+impl EventObject {
+    pub fn object(&self) -> &Map<String, Value>;      // complet, propriété iCalendar comprise
+    pub fn public_object(&self) -> Map<String, Value>;
+    pub fn fixed_dates(&self) -> Option<FixedDates>;  // ExtraRules, ThisAndFuture, UnknownZone (§15.3)
+}
+pub fn write_event(wanted: &Map<String, Value>, options: &WriteOptions, budget: &mut Budget)
+    -> Result<String, ConvertError>;
+```
+
+* `Event` seulement : ni `Group` rendu (JMAP rend des événements), ni `Task` (type seulement réservé par la version 2.0).
+  `prodId` et `method` du `VCALENDAR` sont lus sur l'événement.
+* Une valeur de `version` autre que `"2.0"` est refusée : la 1.0 n'est pas compatible.
+* **Pas d'horloge ni de règle d'invitation** : `updated`, `sequence`, `utcStart`, `utcEnd` et la portée d'une écriture
+  par un invité sont l'affaire du 20i, qui les pose dans l'objet voulu avant d'appeler `edits`.
+* Les dates d'une série restent calculées par `recur` sur le **texte**, jamais sur le JSON.
+
+### 15.2 Correspondances
+
+| JSCalendar | iCalendar |
+| :--- | :--- |
+| `uid`, `sequence`, `created`, `updated`, `title` et `locale` | `UID`, `SEQUENCE`, `CREATED`, `DTSTAMP` et `LAST-MODIFIED`, `SUMMARY` et `LANGUAGE` |
+| `start`, `timeZone`, `duration`, `endTimeZone`, `showWithoutTime` | `DTSTART`, `TZID`, `DURATION` ou `DTEND`, `VALUE=DATE` ou `SHOW-WITHOUT-TIME` |
+| `description`, `descriptionContentType` | `DESCRIPTION`, `STYLED-DESCRIPTION` |
+| `recurrenceRule` | `RRULE` (une seule) |
+| `recurrenceOverrides` | `EXDATE`, `RDATE`, `VEVENT` à `RECURRENCE-ID` |
+| `recurrenceId`, `recurrenceIdTimeZone` | `RECURRENCE-ID` d'une exception reçue sans sa série |
+| `status`, `freeBusyStatus`, `priority`, `privacy`, `color`, `keywords`, `categories` | `STATUS`, `TRANSP`, `PRIORITY`, `CLASS`, `COLOR`, `CATEGORIES`, `CONCEPT` |
+| `locations`, `mainLocationId`, `virtualLocations` | `LOCATION`, `GEO`, `VLOCATION`, `CONFERENCE` |
+| `links` | `ATTACH`, `IMAGE`, `URL`, `LINK`, choisis dans l'ordre du brouillon (§3.4) |
+| `organizerCalendarAddress`, `sentBy`, `participants` | `ORGANIZER`, `SENT-BY`, `ATTENDEE`, composant `PARTICIPANT`, un seul participant par adresse |
+| `alerts` | `VALARM` `DISPLAY` ou `EMAIL`, `TRIGGER`, `ACKNOWLEDGED`, `RELATED-TO` |
+| `relatedTo` | `RELATED-TO` |
+
+**Écrire une date.** Forme choisie une fois pour tout l'événement : jour entier si `showWithoutTime` est vrai, sans
+fuseau et sans aucune heure ; sinon heure locale avec `TZID`, `Etc/UTC` en `Z`, ou heure flottante. Une forme encore
+juste est gardée : un titre changé ne fait pas passer `DTEND` à `DURATION`. Un `TZID` nouveau ajoute son `VTIMEZONE`
+par `tz::time_zone_component`.
+
+**Exceptions d'une série.** C'est le point délicat ; règle unique : on compare des **occurrences entières**.
+
+1. l'occurrence voulue = série voulue, décalée à sa date, plus son patch ;
+2. l'occurrence actuelle = ce que dit aujourd'hui son `VEVENT` ;
+3. les différences deviennent des éditions de ce `VEVENT`.
+
+Changer le titre de la série change donc aussi le `VEVENT` d'une exception qui en hérite, et pas celui qui a son
+propre titre : c'est le sens d'un patch. Une exception nouvelle part d'une **copie** du `VEVENT` de la série (lignes
+`X-…` et alarmes comprises), sans ses règles de répétition. `excluded` retire le `VEVENT` et écrit `EXDATE` ; une date
+hors de la règle demande un `RDATE`, ce que `recur` vérifie dans son budget.
+
+### 15.3 Ce qui se perd, et comment c'est gardé
+
+**iCalendar → JSCalendar.** Le texte garde tout.
+
+| Élément | Dans le JSON |
+| :--- | :--- |
+| Propriété sans équivalent (`X-…`, `COMMENT`, `CONTACT`, `RESOURCES`, `REQUEST-STATUS`, `STRUCTURED-DATA`…) | `iCalendar.properties`, forme jCal |
+| Sous-composant sans équivalent (`VSTATUS`, `VRESOURCE`, inconnus) | `iCalendar.components` |
+| Paramètre inconnu, `DTEND` au lieu de `DURATION`, `RDATE` de type période | `iCalendar.convertedProperties` |
+| `ATTACH`, `REPEAT`, `DESCRIPTION`, `UID` d'une alarme, `ACTION:AUDIO` | `iCalendar` de l'alarme |
+| `VTODO`, `VJOURNAL`, `VFREEBUSY`, `VAVAILABILITY` du même fichier | non dits ; toujours servis par CalDAV |
+| `CLASS`, `ORGANIZER`, adresse d'un participant qui diffèrent d'une exception à l'autre | interdits de patch par la norme : `privacy` de toute la série prend le plus restrictif, les autres viennent de la série ; textes gardés |
+| Plusieurs `RRULE`, `EXRULE` | la première règle dans `recurrenceRule`, les autres dans `iCalendar.properties` ; **dates figées** |
+| `RANGE=THISANDFUTURE` | exception rendue pour sa seule date, paramètre gardé ; **dates figées** |
+| Fuseau sans nom IANA ni équivalent trouvé | dates en `Etc/UTC`, `TZID` gardé dans `convertedProperties` ; **dates figées** |
+| `VTIMEZONE` | non converti ; gardé dans le texte |
+
+**Dates figées** : `fixed_dates()` le dit. Titre, lieu, participants et alarmes restent modifiables ; une écriture qui
+touche `start`, `duration`, un fuseau ou la répétition est refusée, car le JSON ne montre pas toute la série. Cela
+remplace deux lignes du §4.1 : dérouler ces séries dans `recurrenceOverrides` demanderait de couper une série
+sans fin, et une coupe non dite serait une erreur. Les occurrences exactes viendront des requêtes du 20h.
+
+**JSCalendar → iCalendar.**
+
+| Élément | Dans le texte |
+| :--- | :--- |
+| Propriété inconnue ou d'un éditeur, sur l'événement ou un élément | `JSPROP;JSPTR="…"` dans le composant concerné |
+| Clé d'un lien, lieu, participant, alarme | paramètre ou propriété `JSID` |
+| Propriétés de `Participant` ou `Location` au-delà d'une ligne | composants `PARTICIPANT`, `VLOCATION` |
+| Alarme sans action connue, déclencheur inconnu | `JSPROP`, si l'alarme reste écrivable ; sinon refusée |
+| Propriété inconnue dans un tableau, patch interdit d'une exception, `privacy` propre à une exception | **refusés** |
+| `JSPROP` qui viserait une propriété déjà écrite | ignoré à la lecture, comme le veut le brouillon ; jamais produit |
+| `METHOD`, `ATTENDEE`, `RRULE`… glissés dans `iCalendar.properties` | **refusés** : ces lignes ont leur propriété JSON, et contourneraient les contrôles d'invitation |
+
+Clés : `JSID`, sinon l'`UID` d'une alarme ou d'un composant s'il est un identifiant valide, sinon une valeur tirée de
+l'adresse seule pour un participant, du nom seul pour une propriété unique (`LOCATION`), du nom et de la valeur sinon.
+Un participant garde ainsi la même clé dans la série et dans ses exceptions, ce dont les patchs ont besoin.
+
+### 15.4 Bornes propres aux agendas
+
+| Borne | Valeur |
+| :--- | :--- |
+| Texte lu ou produit | `Limits` : 1 Mio, 2 000 composants, profondeur 8 |
+| JSON reçu, rendu | 32 niveaux, 200 000 nœuds, 1 Mio ; rendu 8 Mio |
+| Exceptions rendues ou écrites | 2 000, sous la borne des composants |
+| Patch d'une exception | le plus court des deux : ligne par ligne, ou la collection entière ; 1 000 exceptions sans invités ne répètent donc pas 1 000 fois la liste |
+| Travail (comparaisons, dates, fuseaux) | `Budget` de la requête ; épuisé : lecture `TooLarge`, écriture refusée, jamais un résultat partiel |
+
+### 15.5 Essais demandés
+
+Ceux du §14.8, sur les agendas : `tests/fixtures/ical`, corpus de fuzz existants (`ical_*`, `itip`, `recur_expand`,
+`tz_custom`), CalDAVTester s'il est présent, exemples du brouillon -33. En plus :
+
+| Essai | Preuve |
+| :--- | :--- |
+| Modifier un titre | seules `SUMMARY` et les lignes que l'appelant a voulues (`SEQUENCE`, `DTSTAMP`, `LAST-MODIFIED`) changent |
+| Séries | titre de la série avec exceptions qui en héritent ou non ; exception créée, modifiée, exclue, rendue ; `RDATE` et `EXDATE` à plusieurs valeurs ; heure d'été |
+| **Mêmes dates** | sur le corpus et le modèle aléatoire, `recur` donne les mêmes occurrences avant et après texte → JSON → événement neuf, hors dates figées |
+| Dates figées | chaque cause : titre accepté, date refusée |
+| Invitations | une ligne d'invitation glissée dans `iCalendar` ou `JSPROP` est refusée |
+| Fuzz `jscalendar_read` et `jscalendar_write` | mêmes exigences, `-timeout=5` ; budget réduit pour atteindre ses bords |
+| Mesures | événement ordinaire ≤ 100 µs, série de 500 exceptions ≤ 20 ms (§9.3), en version optimisée |
+
+### 15.6 Livraison et décisions à valider
+
+Taille estimée : 3 200 lignes hors essais. **En deux étapes poussées et relisibles** : 20f-1, lecture (texte → JSON) ;
+20f-2, écriture (éditions, création, exceptions). `README.md`, `ROADMAP.md` et `SOURCES.md` de `lyxal_dav` suivent.
+
+| Décision proposée | Raison |
+| :--- | :--- |
+| Séries à plusieurs règles, `THISANDFUTURE` et fuseaux sans nom IANA : « dates figées » plutôt que déroulées | §15.3 ; modifie le §4.1 |
+| Exceptions comparées par occurrence entière, copie du `VEVENT` de la série pour en créer une | seule façon de garder les lignes inconnues et le sens d'un patch |
+| Lignes ayant un équivalent refusées dans `iCalendar.properties` | sécurité des invitations |
+| `Task` et `Group` hors du lot | `Task` n'est que réservé par le brouillon -25, et JMAP rend des événements ; les tâches restent servies par CalDAV |
+| UUID version 5 des brouillons non produits ; ceux reçus en `JSID` gardés | §4.2 : facultatifs, et SHA-1 absent de `lyxal_crypto` |
+
+Aucun code d'erreur, événement, fonction `lyxal_core` ni primitive de `lyxal_crypto` nouveau dans ces deux sous-lots :
+la validation de forme du JSON est celle d'un protocole, comme celle du XML de WebDAV ; les modules traduisent
+`ConvertError` en leurs codes au 20g et au 20i.
