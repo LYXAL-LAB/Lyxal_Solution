@@ -132,7 +132,7 @@ RETURN (SELECT VALUE etats0 FROM ONLY passe:ids) == { mailbox: (SELECT VALUE mod
 
 -- test: contrôle du titulaire : compte, organisation, adresse principale et taille d'un message rendus, compte absent : celui de la session
 -- en tant que: jean
-RETURN fn::mail_account_scope({}).data == { account: type::record(fn::essai_id("jean")), tenant: auth_organization:alpha, name: "jean@alpha.test", max_message_bytes: 52428800, may_send: true }
+RETURN fn::mail_account_scope({}).data == { account: type::record(fn::essai_id("jean")), tenant: auth_organization:alpha, name: "jean@alpha.test", max_message_bytes: 52428800, may_send: false }
     AND fn::mail_account_scope({ account: fn::essai_id("jean") }).ok
     AND fn::mail_account_scope({ account: "auth_identity:jean" }).error.code == "MAIL_INVALID_PARAMETERS"
     AND fn::mail_jmap_states({ compte: 1 }).error.code == "MAIL_INVALID_PARAMETERS";

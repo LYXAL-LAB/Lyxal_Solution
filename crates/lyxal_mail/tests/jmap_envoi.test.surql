@@ -250,6 +250,10 @@ UPDATE type::record(fn::essai_id("trois")) SET canceled_at = time::now();
         AND fn::mail_jmap_submission_find(type::record($marie), type::record($id)) IS NONE;
 };
 
+-- test: titulaire qui a la permission mail.send : envoi annoncé ouvert
+-- en tant que: jean
+RETURN fn::mail_account_scope({}).data.may_send == true;
+
 -- test: titulaire sans la permission mail.send : compte lisible, envoi annoncé fermé
 -- en tant que: paul
 RETURN fn::mail_account_scope({}).ok AND fn::mail_account_scope({}).data.may_send == false;
