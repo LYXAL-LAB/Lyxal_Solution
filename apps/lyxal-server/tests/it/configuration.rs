@@ -167,6 +167,34 @@ allowed_headers = []
     .expect("write config");
 }
 
+/// `connect.packages` (réservé aux essais) : identifiant inconnu refusé au démarrage, liste lue du
+/// fichier et de l'environnement ; absent, tous les connecteurs de la release.
+#[test]
+fn an_unknown_connector_of_the_reduced_catalogue_is_refused() {
+    let directory = tempfile::tempdir().expect("tempdir");
+    write_config(
+        directory.path(),
+        "[connect]\npackages = [\"http\", \"inconnu\"]",
+    );
+    let error = AppConfig::load_from(directory.path()).expect_err("connecteur inconnu refusé");
+    assert!(
+        error.to_string().contains("connecteur inconnu (inconnu)"),
+        "{error}"
+    );
+    write_config(directory.path(), "");
+    let config = AppConfig::load_from(directory.path()).expect("configuration");
+    assert_eq!(
+        config.connect.release_packages().expect("tous").len(),
+        lyxal_connect::RELEASE_CONNECTORS.len()
+    );
+    let config = AppConfig::load_with_environment(
+        directory.path(),
+        variables(&[("LYXAL__CONNECT__PACKAGES", "http,webhook")]),
+    )
+    .expect("configuration");
+    assert_eq!(config.connect.release_packages().expect("réduit").len(), 2);
+}
+
 fn variables(pairs: &[(&str, &str)]) -> Option<config::Map<String, String>> {
     Some(
         pairs

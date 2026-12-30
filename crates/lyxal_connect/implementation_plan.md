@@ -5565,6 +5565,172 @@ liste blanche. Rust : constantes des paquets et listes d'essais. Erreurs : codes
 fournisseur recopié. Événements, cryptographie : inchangés. Zéro dette : versions neuves en `0.1.0`. Validation CTO :
 obtenue le 2026-12-30 (délégation).
 
+### 17.52. Durée d'installation du catalogue — enregistrement en arrière-plan (fait) — validé par le CTO le 2026-12-30 (délégation)
+
+**Constat.** Le hook `install` de `lyxal_connect` enregistre tout le catalogue embarqué
+(`PackageRegistry::register_embedded`, une transaction `fn::connect_package_register` par paquet).
+Machine chargée, il dépasse les 120 s de `module_install_timeout_seconds` (essais `two_hosts` de
+`lyxal-groupware`), et il grandit avec chaque lot. Relever le délai ne ferait que déplacer la
+limite. Un paquet refusé fait en outre échouer le démarrage de l'hôte entier.
+
+**Mesures** (4 cœurs partagés avec d'autres compilations, charge d'environ 10 ; banc hors dépôt).
+Durée de l'enregistrement seul, tables de `lyxal_connect` déjà installées :
+
+| | P4 (146 paquets, 23 266 opérations) | P6 (158, 25 481) | P7 (163, 26 237) |
+| :--- | :--- | :--- | :--- |
+| `mem://`, essai, première fois | 45,8 s | 48,9 s | 49,9 s |
+| `mem://`, essai, sans changement | 10,5 s | 11,4 s | 11,7 s |
+| `mem://`, optimisée, première fois | 36,1 s | 38,6 s | 39,5 s |
+| `mem://`, optimisée, sans changement | 7,4 s | 8,1 s | 8,3 s |
+| Serveur 3.3.4 RocksDB, essai, première fois | 27,2 s | 29,5 s | 30,3 s |
+| Serveur 3.3.4 RocksDB, essai, sans changement | 10,3 s | 11,1 s | 11,3 s |
+| Serveur 3.3.4 RocksDB, optimisée, première fois | 21,9 s | 23,5 s | 24,1 s |
+| Serveur 3.3.4 RocksDB, optimisée, sans changement | 6,7 s | 7,2 s | 7,4 s |
+
+Répartition avec P7 :
+
+| | Décompression | Contrôle Rust (dont empreinte) | Recompression | Base |
+| :--- | :--- | :--- | :--- | :--- |
+| `mem://`, essai, première fois | 0,8 s | 3,2 s (0,1) | 3,5 s | 42,4 s |
+| `mem://`, essai, sans changement | 0,6 s | 3,0 s | 3,1 s | 5,0 s |
+| `mem://`, optimisée, première fois | 0,7 s | 2,2 s (0,1) | 3,0 s | 33,6 s |
+| `mem://`, optimisée, sans changement | 0,5 s | 1,9 s (0,1) | 2,5 s | 3,4 s |
+| RocksDB, essai, première fois | 0,6 s | 4,1 s (0,3) | 4,5 s | 21,2 s |
+| RocksDB, essai, sans changement | 0,5 s | 3,0 s (0,2) | 3,7 s | 4,0 s |
+| RocksDB, optimisée, première fois | 0,5 s | 2,2 s (0,1) | 3,2 s | 18,2 s |
+| RocksDB, optimisée, sans changement | 0,3 s | 1,7 s (0,1) | 2,8 s | 2,6 s |
+
+« Essai » : version non optimisée, celle des essais ; « optimisée » : celle de la production.
+Machine jamais calme : les durées sont des ordres de grandeur, les rapports entre elles sont stables.
+
+* Croissance linéaire : environ 1 ms par opération sur RocksDB et 1,5 à 2 ms sur `mem://`. À 50 000
+  opérations, compter environ 45 s sur RocksDB et 75 à 95 s en `mem://` (calcul à partir
+  de ces mesures, non mesuré). Trois hooks en même temps sur la même machine
+  (version d'essai, `mem://`) : 129 s chacun, ce qui reproduit le dépassement.
+* Un paquet « inchangé » n'est reconnu qu'après décompression, contrôle complet, recompression et
+  envoi de sa liasse à la base : c'est tout le coût d'une réinstallation.
+* La recompression produit des octets identiques à ceux déjà embarqués : 2,5 à 4,5 s sans utilité.
+* Écriture, `mem://`, version d'essai : 42 s ; sans l'index plein texte des opérations 27 s ; sans
+  les opérations 11 s ; `INSERT` direct par tranches de 200 lignes 10 s. Le temps va donc aux
+  lignes de `connect_operation` et à leurs index.
+* Lire l'empreinte des 163 paquets en une requête : 0,02 à 0,05 s. Reconnaître que rien n'a changé
+  (empreinte des liasses embarquées et lecture d'une ligne) : 0,02 s.
+* Même cause ailleurs : le jeton de publication dure 60 s, et l'installation de `google` ou de
+  `microsoft` à l'activation l'a dépassé dans 11 essais du lot P7 sur machine chargée
+  (`CONNECT_DEFINITION_PUBLISH_EXPIRED`).
+
+**Décisions**
+
+1. **Hook court.** `install` pose les planifications, écrit l'annonce du catalogue de la release
+   dans une ligne `connect_catalog:current` (empreinte de l'ensemble des liasses, identifiants et
+   empreintes attendus, dates) et demande une exécution immédiate et unique de
+   `connect.catalog_install`. Moins d'une seconde quel que soit le nombre de connecteurs.
+2. **Enregistrement en arrière-plan, repris paquet par paquet.** La tâche existante lit d'abord les
+   empreintes enregistrées en une requête ; un paquet déjà à jour est sauté avant toute
+   décompression ; les autres sont enregistrés un par transaction. Un arrêt ne perd que le paquet
+   en cours. Un paquet refusé est noté (identifiant et code) et n'arrête ni les autres, ni l'hôte.
+   Ensuite seulement viennent les réinstallations d'aujourd'hui.
+3. **Activation sans attendre.** Un connecteur choisi avant la fin est enregistré aussitôt depuis
+   le binaire par `DefinitionInstaller::ensure_installed`, puis installé comme aujourd'hui.
+4. **État visible.** `fn::connect_package_list` et la recherche d'opérations rendent
+   `catalog: { state: registering | ready | failed, registered, total }`. Un connecteur attendu
+   mais pas encore enregistré rend un code nouveau, `CONNECT_CATALOG_REGISTERING` (reprise
+   possible), au lieu de `CONNECT_PACKAGE_NOT_FOUND`. La sonde du module donne l'avancement et
+   passe à « dégradé » si un paquet est refusé ou si l'enregistrement dure plus de 30 minutes ;
+   `/ready` reste vrai.
+5. **Liasse embarquée réutilisée** telle quelle, sans recompression.
+6. **Essais des autres modules.** Réglage `[connect] packages` de l'hôte (absent : tous) ; les essais
+   qui ne parlent pas des connecteurs prennent un catalogue réduit. Avec le point 1, ils
+   n'attendent déjà plus le catalogue ; le réglage évite le travail en arrière-plan.
+7. **Jeton de publication.** Porté de 60 s à 5 minutes pour l'origine `release` seulement (session
+   système) ; la publication par une personne garde 60 s.
+
+**Pistes non retenues**
+
+* Contrôle complet fait en CI seulement, empreinte vérifiée au démarrage : le contrôle ne coûte que
+  2 à 4 s, hors du démarrage avec le point 2, et protège d'un binaire construit sans la CI.
+* `INSERT` par tranches sans contrôle ligne à ligne, index construits après coup : gain réel sur
+  `mem://` (42 s à 10 s), mais il contourne la vérification du paquet en base. À reprendre
+  seulement si le fond devient gênant.
+* Relever `module_install_timeout_seconds` : la limite serait atteinte de nouveau.
+
+**Plusieurs hôtes et plusieurs releases.** Le hook reste joué une fois par release. La tâche est
+exécutée par un nœud à la fois (réservation du planificateur). Un nœud dont les liasses ne sont pas
+celles de l'annonce (ancien binaire encore en marche) ne solde rien : il rend la main et la reprise
+va à un nœud de la bonne release.
+
+**Conditions du CTO et essais**
+
+| | Condition | Essai |
+| :--- | :--- | :--- |
+| a | Un paquet refusé n'arrête plus l'hôte mais arrête la CI | `catalog::the_whole_embedded_catalogue_is_registered_without_refusal` (catalogue embarqué entier, `ready`, aucun refus) ; seul essai qui le paie |
+| b | L'ancienne version sert pendant l'enregistrement de la nouvelle ; un paquet retiré reste | `catalog::the_installed_version_keeps_serving_while_the_next_one_is_registered` (opération exécutée en continu) |
+| c | Activation et tâche au même instant : un seul enregistrement, aucun conflit | `catalog::an_activation_and_the_task_on_one_package_never_conflict` (trois activations et la tâche) |
+| d | Identifiant inconnu refusé, réglage réservé aux essais, sonde « catalogue réduit » | `configuration::an_unknown_connector_of_the_reduced_catalogue_is_refused`, `catalog::a_reduced_catalogue_is_named_by_the_probe` |
+| e | Jeton de 5 minutes lié et à usage unique ; 60 s pour une personne | `tests/catalogue.test.surql` |
+| f | `/ready` avant la fin ; arrêt au milieu, reprise sans refaire | `startup::the_connector_catalogue_never_delays_readiness_and_resumes_after_a_stop` (un enregistrement par paquet au journal) |
+| g | Mesures avant et après | tableau ci-dessous |
+
+Mesures avant et après (catalogue de P6, 158 paquets ; `mem://`, version d'essai ; charge de la
+machine d'environ 10 avant, 3 à 6 après : ordres de grandeur) :
+
+| | Avant | Après |
+| :--- | :--- | :--- |
+| Hook `install`, première fois | 48,9 s | 0,5 s |
+| Hook `install`, release rejouée sans changement | 11,4 s | 0,4 s |
+| Enregistrement en arrière-plan du catalogue entier | dans le hook | 37 s, l'hôte étant prêt |
+| Essai `two_hosts` de `lyxal-server` | environ 110 s | 31 s (catalogue réduit) |
+| Essais `two_hosts` de `lyxal-groupware` | environ 110 s chacun | 38 s chacun en moyenne (trois en 113 s, catalogue réduit) |
+
+Les 110 s d'avant sont celles relevées par le CTO, non remesurées ici.
+
+**Contrats touchés.** Tables `connect_catalog` (une ligne) et `connect_catalog_entry` (une par
+paquet) ; `fn::connect_catalog_announce`, `_status`, `_refuse` ; `digest` facultatif et action
+`not_announced` de `fn::connect_package_register`, `pending` de `fn::connect_package_get`, `catalog`
+de `fn::connect_package_list`, `fn::connect_operation_search` et `fn::connect_health` ; code
+`CONNECT_CATALOG_REGISTERING` ; Rust : `PackageRegistry::register_pending`, `with_embedded`,
+`release_packages`, `EmbeddedPackage::digest`, `PackageOutcome::reinstall_needed` retiré ; hôte :
+`[connect] packages`, `modules::packages(client, &connect)`. Aucun changement de `lyxal_runtime`.
+
+**Écarts avec la proposition**, dans son esprit :
+
+* deux tables au lieu d'une : une ligne par paquet, pour que la tâche et une activation de deux
+  connecteurs différents n'écrivent jamais la même ligne ;
+* empreinte de chaque liasse au lieu d'une empreinte d'ensemble : elle suffit à sauter un paquet ;
+* pas de `0001_initial.surql` : le module n'a pas de migration, ses fichiers `schema/` font foi ;
+* l'installation en service est elle aussi rejouée quand une autre installation du même connecteur
+  passe entre-temps (l'état est relu, rien n'est journalisé comme un échec) ;
+* un nœud qui démarre et trouve des paquets en attente relance la tâche ;
+* le contrôle des noms de variables réservés demandé pour la CI existait déjà, sur tout le dépôt :
+  `scripts/ci/validate_surql.sh`.
+
+**`lyxal_core`.** Réutilisé : `fn::validation_fields_execute`, `fn::validation_hexadecimal` (empreintes),
+`fn::validation_snake_case_name`, `fn::validation_array_length`, `_objects`, `_unique`,
+`fn::validation_required_string`. Aucun besoin nouveau, aucune cryptographie nouvelle (`sha256` de
+`lyxal_crypto`).
+
+**Possibilités SurrealDB évaluées**
+
+| Possibilité | Choix |
+| :--- | :--- |
+| Transactions | Utilisées : une par paquet, qui solde aussi l'annonce ; annonce et lancement de la tâche ensemble |
+| Index `UNIQUE` et identifiants fixes | Utilisés : `connect_catalog:current`, une ligne `connect_catalog_entry:<connecteur>` ; index simple sur l'état |
+| Index plein texte | Gardé ; 15 s sur 42 en `mem://`, sorties du démarrage |
+| Index construits à part (`CONCURRENTLY`) | Non retenu : il faudrait retirer puis reposer l'index à chaque release, recherche muette pendant ce temps ; `DEFER` n'existe pas en 3.3.4 |
+| Vue calculée ou index `COUNT` pour l'avancement | Non retenu : seules les lignes en attente ou refusées sont comptées (index sur l'état), aucune une fois le catalogue complet |
+| `LIVE SELECT` pour l'avancement | Non retenu : l'écran relit un état court pendant quelques dizaines de secondes |
+| `CHANGEFEED` | Non retenu : le journal chaîné note déjà chaque enregistrement |
+| Séquences | Sans objet : aucun numéro à attribuer |
+| `DEFINE EVENT` | Non retenu : l'exécution est demandée par `fn::scheduler_run_enqueue`, dont le résultat est vérifié |
+| Relations | Sans objet : une opération porte l'identifiant de son paquet |
+| Objet souple (`FLEXIBLE`) | Non retenu : liste typée des identifiants et empreintes attendus |
+
+**Risques.** Recherche incomplète pendant l'enregistrement (dit par l'état) ; planificateur arrêté :
+le catalogue reste « en cours », la sonde passe à « dégradé », l'activation d'un connecteur marche
+toujours ; annonce et tâche écrites dans la même transaction, pour ne jamais annoncer sans lancer.
+
+**Validation CTO.** Points 1 à 7 et conditions a à g : obtenue le 2026-12-30 (délégation).
+
 
 ## Annexe A — Décisions L1 à L32 en vigueur
 

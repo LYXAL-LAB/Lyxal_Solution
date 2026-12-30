@@ -95,7 +95,7 @@ pub async fn start_with(
 
     let services = modules::register_services(&runtime, database, config).await?;
 
-    let mut packages = modules::packages(client)?;
+    let mut packages = modules::packages(client, &config.connect)?;
     packages.extend(additional);
     let report = runtime.install_packages(packages).await?;
     if let Some(failure) = report.failed.first() {

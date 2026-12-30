@@ -103,7 +103,8 @@ des opérations pour les autres modules (`ConnectHost::client`, contrat Rust
 | `connect_package` | Catalogue publié : une ligne `[connecteur, version]` par paquet connu (release embarquée ou publication à chaud) : empreinte, liasse compressée en Base64 (`bundle`, lisible par `connect.installation.manage` seulement), en-tête, résumé des services, nombre d'opérations, origine, auteur ; rien d'installé |
 | `connect_operation` | Opérations d'un paquet, une ligne `[connecteur, version, opération]` : service, effet, portées, libellés `fr` et `en`, schéma d'entrée ; déclaration complète (`declaration`, écrite à l'installation) ; `listed` (version la plus récente de la majeure : cherchable) ; texte de recherche `search` (français et anglais réunis, un index plein texte BM25, analyseur `connect_search` : racines `snowball(french)` puis `snowball(english)`) ; lignes d'un paquet écrites par une instruction `INSERT` |
 | `connect_definition` | Versions installées, une ligne `[connecteur, version]` : empreinte du paquet, liasse (lisible par `connect.installation.manage` seulement), fonctions propres définies, en-tête, services, nombre d'opérations, portées connues, origine (`release`, `publication`), auteur, état (`in_service`, `superseded`) ; une seule version en service par majeure (`service_key` unique) ; texte de recherche `search` (même analyseur) |
-| `connect_publication` | Jeton d'une installation (60 s, usage unique) |
+| `connect_catalog`, `connect_catalog_entry` | Annonce de la release : nombre de paquets, catalogue réduit (essais), instant ; un paquet attendu par ligne avec l'empreinte de sa liasse et son état (`pending`, `registered`, `refused` et code du refus) ; écrites par la session système seulement |
+| `connect_publication` | Jeton d'une installation (60 s pour une personne, 5 minutes pour un paquet de la release installé par la session système ; usage unique, lié au connecteur, à la version et à l'empreinte) |
 | `connect_app` | Applications OAuth de l'installation ou d'une organisation : identifiant du client, chemin du secret client ; application propre à une connexion du connecteur HTTP générique (`dedicated` : adresses saisies dans `settings`, fixées à la création, une seule connexion, supprimée avec elle) |
 | `connect_connection` | Connexions : organisation, connecteur et majeure, moyen d'authentification, application, propriétaire, visibilité (`private`, `organization`, `roles`), compte extérieur (unique par organisation et connecteur), configuration, valeurs des étiquettes d'adresse (`address` : `config` et `token`, fixées à la création), compte de service (`service_account` : adresse, identifiant de la clé, utilisateur incarné, fixé à la création ; jamais la clé), portées, chemin du secret, état, santé et réservation du renouvellement, garde du jeton d'une connexion supprimée qui a des suppressions chez le fournisseur à reprendre (`cleanup_until`, 7 jours au plus) |
 | `connect_oauth_session` | Parcours d'autorisation (10 min, usage unique) ; valeurs des étiquettes d'adresse `config` saisies au début (`address`) et configuration non secrète d'une nouvelle connexion (`config`) ; empreinte du `state`, vérificateur PKCE et empreinte du témoin de navigateur illisibles (`FOR select NONE`) |
@@ -121,7 +122,8 @@ des opérations pour les autres modules (`ConnectHost::client`, contrat Rust
 | :--- | :--- |
 | Réglages | `connect_settings_get`, `_set` |
 | Catalogue | `connect_definition_list` (dont la recherche plein texte : `query`), `_get`, `_operation_get`, `_enable` (dit `install_required` quand le paquet le plus récent n'est pas en service), `_disable`, `_versions`, `_source_get` (liasse) ; `connect_package_list` (paquets publiés, curseur), `_get` ; `connect_operation_search` (recherche plein texte des opérations listées, par pertinence BM25 parmi les 500 premières trouvées ; `partial` au-delà) |
-| Publication | `connect_package_register` (session système : enregistrement au catalogue, rejouable), `connect_definition_publish_begin`, `connect_operations_register` et `connect_definition_register` (session système, dans la transaction d'installation), `_publish_fail` |
+| Catalogue de la release | `connect_catalog_announce` (session système, hook `install` : paquets attendus et lancement de `connect.catalog_install` dans la même transaction, rejouable), `_status` (avancement, paquets en attente et refusés ; `connect.installation.manage`), `_refuse` (session système) ; `connect_package_list` et `connect_operation_search` rendent `catalog` (`{ state : registering, ready ou failed, registered, refused, total }`) |
+| Publication | `connect_package_register` (session système : enregistrement au catalogue, rejouable ; solde l'annonce), `connect_definition_publish_begin`, `connect_operations_register` et `connect_definition_register` (session système, dans la transaction d'installation), `_publish_fail` |
 | Applications | `connect_app_create`, `_update`, `_get`, `_list`, `_disable`, `_delete` (rend `{ app }`), `_resolve` ; session système : `_signing_key_stored`, `_signing_key_destroy`, `_secret_destroy` (secret client détruit avant la suppression) |
 | Connexions | `connect_connection_create`, `_activate`, `_get`, `_list`, `_update`, `_revoke`, `_delete` (rejouable tant que le secret n'est pas détruit), `_secret_destroy` (session système), `_test_record`, `_usable_list` |
 | Autorisation | `connect_oauth_begin`, `_consume`, `_complete`, `_fail` |
@@ -193,13 +195,21 @@ par `miniz_oxide`) et le crate les embarque (`EmbeddedPackage`, `RELEASE_CONNECT
    tailles et limites (décision L40), JSON fermé, déclarations cohérentes, fonctions propres
    présentes et toutes utilisées, fichiers SurrealQL sur liste blanche (`ConnectorChecker`) ;
    empreinte SHA-256 du paquet (`lyxal_crypto`) ;
-2. **Catalogue publié** (décision L36) : le hook `install` de `ConnectModule` enregistre chaque
-   paquet embarqué (`PackageRegistry`, `fn::connect_package_register` : une ligne
-   `connect_package`, les opérations cherchables `connect_operation`), **sans rien installer** ;
-   rejouable ; un paquet plus récent publié à chaud est gardé ; même numéro et autre empreinte :
+2. **Catalogue publié** (décision L36, plan §17.52) : le hook `install` de `ConnectModule`
+   **annonce** les paquets embarqués avec l'empreinte SHA-256 de leur liasse
+   (`fn::connect_catalog_announce`) ; sa durée ne dépend pas du nombre de connecteurs. La tâche
+   `connect.catalog_install`, lancée dans la même transaction, enregistre ensuite un par un les
+   paquets en attente (`PackageRegistry::register_pending`, `fn::connect_package_register` : une ligne
+   `connect_package`, les opérations cherchables `connect_operation`), **sans rien installer**.
+   Un paquet déjà enregistré avec la même liasse est sauté avant toute décompression ; un arrêt ne
+   perd que le paquet en cours, repris au redémarrage ; un paquet refusé est noté (journal
+   `package.refuse`, sonde « dégradé ») et n'arrête ni les autres ni l'hôte. Un paquet annoncé pas
+   encore enregistré rend `CONNECT_CATALOG_REGISTERING` (reprise possible), jamais « introuvable ».
+   Un paquet retiré de la release reste au catalogue ; un paquet plus récent publié à chaud est gardé ; même numéro et autre empreinte :
    refusé (`CONNECT_DEFINITION_CHECKSUM_MISMATCH`) ;
 3. **Installation à l'activation** (`DefinitionInstaller::ensure_installed`, appelée par les routes
-   de l'hôte avant la première connexion) : rien si la version la plus récente est en service ;
+   de l'hôte avant la première connexion) : un paquet annoncé pas encore enregistré l'est d'abord,
+   depuis le binaire, sans attendre la tâche ; rien si la version la plus récente est en service ;
    sinon `fn::connect_definition_publish_begin` (session système) rend l'action (`install`,
    `unchanged`, `keep_newer`), puis une seule transaction de la session système : `DEFINE
    FUNCTION OVERWRITE` des fonctions propres, `REMOVE FUNCTION` des fonctions de la version
@@ -213,8 +223,8 @@ par `miniz_oxide`) et le crate les embarque (`EmbeddedPackage`, `RELEASE_CONNECT
    place ;
 4. **Nouvelle release** : un paquet installé dont une version plus récente d'une autre empreinte
    est enregistrée est réinstallé par la tâche `connect.catalog_install`
-   (`DefinitionInstaller::reinstall_stale`, `CatalogInstallHandler`), chaque nuit à 03:17 UTC et
-   une fois aussitôt après l'enregistrement d'une release qui change un paquet installé ;
+   (`DefinitionInstaller::reinstall_stale`, `CatalogInstallHandler`), après l'enregistrement
+   de la release et chaque nuit à 03:17 UTC ; l'ancienne version sert les opérations jusque-là ;
 5. **Publication à chaud** (`DefinitionInstaller::publish`) : session de l'appelant, droit propre
    et `fn::auth_assurance_check({ min_aal: "highest_available", fresh: true })` ; version plus
    grande que celle en service pour la majeure (`CONNECT_DEFINITION_VERSION_NOT_NEWER`) ;
@@ -247,7 +257,7 @@ serveur ; paquets synthétiques d'opérations déclarées, compilation optimisé
 Le paquet de près de 16 Mio passe en une requête WebSocket
 (limite par défaut du SDK : 64 Mio par message). Son installation reste longue (25 s sur le
 serveur, 33 s embarqué) : la base recopie une valeur à chaque lecture, et 13 Mio de schémas
-d'entrée y sont lus, contrôlés et écrits ; elle tient dans les 60 s du jeton de publication.
+d'entrée y sont lus, contrôlés et écrits ; elle tient dans les 60 s du jeton de publication (5 minutes pour un paquet de la release).
 
 **Opérations déclarées** (décision L33, `functions/connect_declared.surql`) :
 `fn::connect_declared_request($op, $p)` et `fn::connect_declared_response($op, $p)`, pures,
@@ -5681,7 +5691,7 @@ connecteurs, catégorie `productivity`.
 | Page suivante | Clé = nom du paramètre (`{ <param>: valeur }`), `{ url }` pour une adresse complète, `{ cursor }` pour `continue_operation` ; l'opération de suite reçoit la page pour entrées |
 | Publication à chaud | Corps JSON `{ files: { chemin: texte } }` (pas d'archive tar : aucune dépendance de lecture d'archive) ; paquet enregistré au catalogue **après** son installation réussie |
 | Installation à l'activation | Faite par les routes de l'hôte qui créent une connexion ou un point d'arrivée (`oauth/start`, `connections`, `endpoints`) ; paquet absent du catalogue : rien n'est fait, la fonction SurrealQL suivante rend l'erreur. Une application OAuth se crée avant l'installation (`fn::connect_app_create` lit les moyens dans l'en-tête du paquet enregistré), puisque le parcours OAuth qui installe le paquet l'exige |
-| Nouvelle release | Tâche `connect.catalog_install` chaque nuit (03:17 UTC) et lancée une fois (clé unique) par le hook `install` quand une release change un paquet installé |
+| Nouvelle release | Tâche `connect.catalog_install` chaque nuit (03:17 UTC) et lancée une fois (clé unique) par l'annonce de la release (plan §17.52) |
 | Portées connues | Champ `scopes` de `connect_definition` (réunion des portées des opérations), lu par le parcours OAuth |
 | Sonde | Tables du module seulement, par `INFO FOR TABLE` (décision L41) ; le contrôle des tables déclarées par tous les fichiers de l'hôte est retiré |
 | Liasse | Le champ `bundle` (paquet compressé en Base64) remplace le texte `source` ; pas de dossier `migrations/` (le module n'en a pas : ses fichiers `schema/` sont le schéma) |
@@ -5878,7 +5888,7 @@ publiques de l'appelant est refusée (`CONNECT_WRITE_FORBIDDEN`) :
 | `ConnectorRunner` | `install_access(système, &RunnerKey)` (rejouable), `connect(client, RunnerKey, délai)` (session à part sur la même connexion), `request` (description contrôlée), `response` (résultat contrôlé), fonctions propres ou déclarées (`$op`), chacun avec l'empreinte en service |
 | `RunnerKey` | Clé HS256 de l'accès (32 caractères `A-Z a-z 0-9 _ -`), `Debug` masqué ; tirée par `OsRng` pour les essais, lue dans la configuration de l'hôte en PR 2 |
 | `Schemes` | Schémas spéciaux connus du binaire (authentification, vérification, poignée de main, encodeur, abonnement), remis à l'enregistrement |
-| `ConnectModule` | Descripteur conforme au manifeste ; hook `install` : planifications, enregistrement des paquets embarqués (`RELEASE_CONNECTORS` : `HTTP`, `GOOGLE`, `MICROSOFT`, `SLACK`, `STRIPE`, `WEBHOOK`), tâche `connect.catalog_install` lancée si une release change un paquet installé |
+| `ConnectModule` | Descripteur conforme au manifeste ; hook `install` : planifications et annonce des paquets embarqués (`RELEASE_CONNECTORS`) ; `start` : tâche `connect.catalog_install` relancée s'il en reste en attente ; `with_packages` : catalogue réduit, réservé aux essais (`release_packages` choisit par identifiants, identifiant inconnu refusé) |
 | `ConnectClient` | `execute(&appelant, ExecuteRequest)` → `ExecuteOutput` / `ExecuteError` ; `test(&appelant, connexion, langue)` → `TestOutcome { ok, code, connection }` ; `whoami_with_token(connecteur, majeure, jeton, secret de l'application)` → `Option<Account>` ; `ConnectClient::new` (exécutant ouvert) ou `::lazy` (exécutant ouvert au premier appel, hôte) ; `ClientParts` |
 | `Catalog` | Profils d'exécution (`Profile` : débit `RateSpec`, `RateLevel`), `list` (recherche plein texte des connecteurs installés), `packages` (catalogue publié), `search` (opérations) |
 | `encoder` | `encode(nom, valeur)` → `Encoded { content_type, bytes }` : `mime_base64url`, `multipart_related`, `multipart_form_data`, `form_brackets` |
@@ -5895,7 +5905,7 @@ publiques de l'appelant est refusée (`CONNECT_WRITE_FORBIDDEN`) :
 | `subscriptions` | Cycle de vie des abonnements chez le fournisseur (`google_watch`, `ms_graph_subscription`, `stripe_webhook_endpoint`, `github_hook`, `shopify_webhook_subscription`, `brevo_webhook`, `qonto_webhook_subscription`, `pennylane_webhook_subscription`) par `ConnectClient::call_scheme` ; `rotate` (abonnement recréé ou modifié avec le nouveau secret) |
 | `ConnectMetrics` | Mesures du nœud : `call`, `unprepared`, `refresh`, `poll`, `snapshot` → `ConnectMetricsSnapshot` (`CallSeries`, `RefreshMetrics`, `PollMetrics`, `WebhookMetrics`, `LedgerMetrics`) ; `webhook_stats`, `ledger` ; remises à `ConnectClient::with_metrics` et `TokenSource::with_metrics` ; `CallOutcome` (classe d'issue) |
 | `UsageLedger`, `UsageWorker` | Totaux par organisation en mémoire (`record`, `pending`, `flush(&ConnectStore)` → `FlushReport`) ; worker `lyxal_connect:connect.usage_flush` (une écriture par minute, dernière à l'arrêt) |
-| `ConnectHealthCheck` | sonde : mode strict de la base, tables du module présentes (`CONNECT_TABLES`, `missing_tables`, sans `INFO FOR DB`, décision L41), résumé `fn::connect_health` ; `with_webhook_stats` (compteurs des webhooks reçus et des suppressions d'abonnements chez le fournisseur) |
+| `ConnectHealthCheck` | sonde : mode strict de la base, tables du module présentes (`CONNECT_TABLES`, `missing_tables`, sans `INFO FOR DB`, décision L41), résumé `fn::connect_health` (dont le catalogue de la release : « dégradé » si un paquet est refusé ou si l'enregistrement dure plus de 30 minutes ; avancement et catalogue réduit en information) ; `with_webhook_stats` (compteurs des webhooks reçus et des suppressions d'abonnements chez le fournisseur) |
 
 Identifiants internes au crate (`credentials.rs`) : sans `Serialize`, `Debug` masqué, valeur
 rangée en `SecretBytes` et jetons lus en `SecretString` (fiche d'un point d'arrivée :

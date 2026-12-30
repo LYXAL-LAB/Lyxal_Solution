@@ -1448,7 +1448,8 @@ Sans compte, par la documentation et des appels anonymes en lecture. Le constat 
 ## 12. Catalogue publié, installation, publication à chaud
 
 * **Release** : chaque paquet est embarqué compressé dans le binaire (`build.rs`, décision L46)
-  et **enregistré** au catalogue par le hook `install` (`PackageRegistry`,
+  et **annoncé** par le hook `install`, puis **enregistré** au catalogue par la tâche
+  `connect.catalog_install`, un paquet à la fois et sans retarder l'hôte (`PackageRegistry`,
   `fn::connect_package_register`) : une ligne `connect_package`, les opérations cherchables
   (`fn::connect_operation_search`), **rien d'installé** (décision L36). Rejouable (même version,
   même empreinte : rien ne change) ; un paquet plus récent publié à chaud est gardé ; même
@@ -1465,8 +1466,8 @@ Sans compte, par la documentation et des appels anonymes en lecture. Le constat 
   plus récent n'est pas en service. Sans installation, les fonctions SurrealQL d'un connecteur
   au catalogue rendent `CONNECT_DEFINITION_INSTALL_REQUIRED`.
 * **Nouvelle release** : un paquet installé dont un paquet plus récent d'une autre empreinte est
-  enregistré est réinstallé par la tâche `connect.catalog_install` (chaque nuit à 03:17 UTC, et
-  lancée une fois après l'enregistrement d'une release qui en change un).
+  enregistré est réinstallé par la tâche `connect.catalog_install` (après
+  l'enregistrement de la release, et chaque nuit à 03:17 UTC) ; l'ancienne version sert jusque-là.
 * **Publication à chaud** : route `POST /api/v1/connect/definitions` de `lyxal-server` (corps JSON
   `{ files: { <chemin>: <texte> } }`, 16 Mio de fichiers au plus ; `DefinitionInstaller::publish`)
   avec la permission `connect.definition.publish` (attribuée nommément, à aucun rôle d'office)

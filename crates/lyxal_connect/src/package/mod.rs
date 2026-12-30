@@ -93,6 +93,9 @@ pub struct ConnectorPackage {
     pub services: Vec<String>,
     /// Fonctions propres définies (noms sans `fn::`, triés).
     pub functions: Vec<String>,
+    /// Liasse d'origine d'un paquet embarqué ou gardé en base : rendue telle quelle, jamais
+    /// recompressée.
+    bundle: Option<Vec<u8>>,
 }
 
 fn rule(rule: &'static str, file: &str, detail: impl Into<String>) -> Violation {
@@ -158,10 +161,13 @@ pub fn files_from_bundle(bundle: &[u8]) -> ConnectResult<BTreeMap<String, String
 
 /// Fichiers d'une liasse en Base64 (forme gardée en base).
 pub fn files_from_bundle_base64(bundle: &str) -> ConnectResult<BTreeMap<String, String>> {
-    let bytes = STANDARD
+    files_from_bundle(&bundle_bytes(bundle)?)
+}
+
+fn bundle_bytes(bundle: &str) -> ConnectResult<Vec<u8>> {
+    STANDARD
         .decode(bundle)
-        .map_err(|_| ConnectError::refused(PACKAGE_INVALID, "liasse : Base64 invalide"))?;
-    files_from_bundle(&bytes)
+        .map_err(|_| ConnectError::refused(PACKAGE_INVALID, "liasse : Base64 invalide"))
 }
 
 /// Liasse des fichiers (même forme que celle de `build.rs`).
@@ -499,25 +505,37 @@ impl ConnectorPackage {
             operations,
             services: declared.iter().map(|s| (*s).to_string()).collect(),
             functions: functions.into_iter().collect(),
+            bundle: None,
         })
     }
 
     /// Paquet d'une liasse compressée (embarquée ou gardée en base).
     pub fn from_bundle(bundle: &[u8], expected_id: Option<&str>) -> ConnectResult<Self> {
         let files = files_from_bundle(bundle)?;
-        Self::check(files, expected_id).map_err(|violations| {
+        let checked = Self::check(files, expected_id).map_err(|violations| {
             ConnectError::Forbidden(violations.into_iter().next().unwrap_or(Violation {
                 rule: "layout",
                 file: String::new(),
                 line: 1,
                 detail: String::new(),
             }))
+        })?;
+        Ok(Self {
+            bundle: Some(bundle.to_vec()),
+            ..checked
         })
     }
 
-    /// Liasse compressée du paquet.
+    /// Paquet d'une liasse en Base64 (forme gardée en base).
+    pub fn from_bundle_base64(bundle: &str, expected_id: Option<&str>) -> ConnectResult<Self> {
+        Self::from_bundle(&bundle_bytes(bundle)?, expected_id)
+    }
+
+    /// Liasse compressée du paquet : celle d'origine, ou compressée ici (publication à chaud).
     pub fn bundle(&self) -> Vec<u8> {
-        bundle_of(&self.files)
+        self.bundle
+            .clone()
+            .unwrap_or_else(|| bundle_of(&self.files))
     }
 
     /// Liasse en Base64 (forme gardée en base).

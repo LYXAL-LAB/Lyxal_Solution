@@ -6,7 +6,8 @@
 -- paquet) et pour la publication à chaud (session de l'appelant, puis session système) :
 --   1. le paquet est contrôlé en Rust (ConnectorPackage : disposition, JSON fermé, déclarations,
 --      fonctions propres sur liste blanche) et son empreinte calculée ;
---   2. fn::connect_definition_publish_begin rend un jeton de 60 s et l'action à mener
+--   2. fn::connect_definition_publish_begin rend un jeton (60 s ; 5 minutes pour un paquet de la
+--      release installé par la session système) et l'action à mener
 --      (install, unchanged, keep_newer) avec la version en service ;
 --   3. Rust (DefinitionInstaller) exécute, dans une seule transaction de la session système, les
 --      DEFINE FUNCTION OVERWRITE des fonctions propres, les REMOVE FUNCTION des fonctions de la
@@ -89,11 +90,13 @@ DEFINE FUNCTION OVERWRITE fn::connect_definition_publish_begin($params: object) 
         fingerprint: $p.fingerprint,
         origin: $p.origin,
         actor: $caller.actor,
-        expires_at: time::now() + 60s
+        -- Paquet de la release : session système seulement (contrôlé plus haut) ; un gros paquet
+        -- dépasse 60 s sur une machine chargée. Une personne garde 60 s
+        expires_at: time::now() + (IF $p.origin = "release" { 5m } ELSE { 60s })
     });
     IF $ticket == NONE { RETURN fn::error_result("CONNECT_WRITE_FORBIDDEN", $p.language, { table: "connect_publication" }); };
     RETURN fn::result_ok({ token: <string> $ticket.id, action: "install", expires_at: $ticket.expires_at, major: $plan.major, current: $current, actor: $caller.actor });
-} COMMENT "Ouvre l'installation d'une version de connecteur ({ connector, version (MAJEURE.MINEURE.CORRECTIF), fingerprint (empreinte SHA-256 du paquet, hexadécimal), origin : publication (session de l'appelant : connect.definition.publish et assurance la plus haute et récente) ou release (session système, paquet enregistré installé à l'activation) }) : { token (60 s, usage unique ; NONE sans installation), action (install, unchanged, keep_newer), expires_at, major, current ({ version, fingerprint, functions } en service) }. Une publication doit être plus récente que la version en service (CONNECT_DEFINITION_VERSION_NOT_NEWER) ; même numéro et autre empreinte : CONNECT_DEFINITION_CHECKSUM_MISMATCH";
+} COMMENT "Ouvre l'installation d'une version de connecteur ({ connector, version (MAJEURE.MINEURE.CORRECTIF), fingerprint (empreinte SHA-256 du paquet, hexadécimal), origin : publication (session de l'appelant : connect.definition.publish et assurance la plus haute et récente) ou release (session système, paquet enregistré installé à l'activation) }) : { token (usage unique, lié au connecteur, à la version et à l'empreinte ; 60 s, 5 minutes pour release ; NONE sans installation), action (install, unchanged, keep_newer), expires_at, major, current ({ version, fingerprint, functions } en service) }. Une publication doit être plus récente que la version en service (CONNECT_DEFINITION_VERSION_NOT_NEWER) ; même numéro et autre empreinte : CONNECT_DEFINITION_CHECKSUM_MISMATCH";
 
 -- ----------------------------------------------------------------------------
 -- fn::connect_host_declared (interne)

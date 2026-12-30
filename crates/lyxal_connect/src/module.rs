@@ -2,12 +2,13 @@
 //!
 //! Ses ressources SurrealQL sont installées par le runtime depuis le manifeste. Les paquets de
 //! connecteurs n'y figurent pas : ils sont embarqués ici en liasses compressées (`build.rs`,
-//! décision L46), **enregistrés** au catalogue par le hook `install` ([`PackageRegistry`],
-//! sans rien installer, décision L36) et installés à l'activation par
-//! [`crate::DefinitionInstaller`] (même chemin que la publication à chaud). Le même hook crée
-//! les planifications des tâches de fond ([`crate::tasks::ensure_schedules`]) et, si un paquet
-//! déjà installé a changé d'empreinte, lance une fois la tâche `connect.catalog_install`.
-//! Rien n'est installé au démarrage d'un nœud. Hébergé par `lyxal-server`.
+//! décision L46), **annoncés** par le hook `install` (`fn::connect_catalog_announce`),
+//! **enregistrés** au catalogue un par un par la tâche `connect.catalog_install`
+//! ([`crate::PackageRegistry`], sans rien installer, décision L36) et installés à l'activation
+//! par [`crate::DefinitionInstaller`] (même chemin que la publication à chaud). Le hook crée aussi
+//! les planifications des tâches de fond ([`crate::tasks::ensure_schedules`]) ; sa durée ne dépend
+//! pas de la taille du catalogue. Un nœud qui démarre pendant l'enregistrement relance la tâche
+//! (reprise après un arrêt). Hébergé par `lyxal-server`.
 
 use async_trait::async_trait;
 use lyxal_runtime::descriptor::{ModuleDescriptor, ModuleDescriptorBuilder};
@@ -18,7 +19,9 @@ use surrealdb::Surreal;
 
 use lyxal_scheduler::{SchedulerClient, SchedulerStore};
 
-use crate::installer::PackageRegistry;
+use crate::error::ConnectError;
+use crate::models::{CatalogAnnounceParams, CatalogPackage, CatalogStatusParams};
+use crate::store::ConnectStore;
 use crate::MODULE_ID;
 
 /// Paquet de connecteur embarqué dans le binaire : liasse compressée de `connectors/<id>/`.
@@ -28,6 +31,14 @@ pub struct EmbeddedPackage {
     pub id: &'static str,
     /// Liasse : objet JSON `{ <chemin>: <texte> }` compressé (deflate).
     pub bundle: &'static [u8],
+}
+
+impl EmbeddedPackage {
+    /// Empreinte SHA-256 de la liasse compressée (hexadécimal), sans la décompresser : compare
+    /// ce binaire à l'annonce de la release.
+    pub fn digest(&self) -> String {
+        lyxal_crypto::hash::sha256_hex(self.bundle)
+    }
 }
 
 macro_rules! embedded {
@@ -666,16 +677,37 @@ pub const RELEASE_CONNECTORS: &[EmbeddedPackage] = &[
     SAMSARA,
 ];
 
+/// Paquets de la release désignés par `ids` (réglage `connect.packages` de l'hôte, réservé aux
+/// essais), dans l'ordre de [`RELEASE_CONNECTORS`] ; `None` : tous. Un identifiant inconnu est
+/// rendu en erreur.
+pub fn release_packages(ids: Option<&[String]>) -> Result<Vec<EmbeddedPackage>, String> {
+    let Some(ids) = ids else {
+        return Ok(RELEASE_CONNECTORS.to_vec());
+    };
+    if let Some(unknown) = ids
+        .iter()
+        .find(|id| !RELEASE_CONNECTORS.iter().any(|p| p.id == id.as_str()))
+    {
+        return Err(unknown.clone());
+    }
+    Ok(RELEASE_CONNECTORS
+        .iter()
+        .filter(|p| ids.iter().any(|id| id == p.id))
+        .copied()
+        .collect())
+}
+
 /// Module `lyxal_connect`.
 pub struct ConnectModule {
     descriptor: ModuleDescriptor,
     client: Surreal<Any>,
     packages: Vec<EmbeddedPackage>,
+    reduced: bool,
 }
 
 impl ConnectModule {
     /// Descripteur conforme au manifeste ; `client` : session système de l'hôte (connexion
-    /// fixe), qui enregistre les paquets embarqués ([`RELEASE_CONNECTORS`]).
+    /// fixe), qui annonce les paquets embarqués ([`RELEASE_CONNECTORS`]).
     pub fn new(client: Surreal<Any>) -> Self {
         let descriptor = ModuleDescriptorBuilder::new(ModuleId::new(MODULE_ID), "0.1.0")
             .name("Lyxal Connect")
@@ -696,12 +728,15 @@ impl ConnectModule {
             descriptor,
             client,
             packages: RELEASE_CONNECTORS.to_vec(),
+            reduced: false,
         }
     }
 
-    /// Remplace les paquets embarqués enregistrés par le hook (essais : [`TEST_ECHO`]).
+    /// Remplace les paquets annoncés par le hook : catalogue **réduit**, réservé aux essais, dit
+    /// par la sonde.
     pub fn with_packages(mut self, packages: &[EmbeddedPackage]) -> Self {
         self.packages = packages.to_vec();
+        self.reduced = true;
         self
     }
 }
@@ -713,6 +748,13 @@ fn install_failure(message: String) -> RuntimeError {
     }
 }
 
+fn start_failure(code: String) -> RuntimeError {
+    RuntimeError::StartFailure {
+        module: ModuleId::new(MODULE_ID),
+        message: format!("catalogue des connecteurs : {code}"),
+    }
+}
+
 #[async_trait]
 impl LyxalModule for ConnectModule {
     fn descriptor(&self) -> &ModuleDescriptor {
@@ -720,34 +762,51 @@ impl LyxalModule for ConnectModule {
     }
 
     /// Planifications des tâches de fond créées si elles manquent, puis paquets embarqués
-    /// enregistrés au catalogue (rejouable : même version et même empreinte, rien ne change ;
-    /// paquet plus récent publié à chaud, gardé). Rien n'est installé : un paquet l'est à sa
-    /// première activation ; un paquet déjà installé dont l'empreinte change est réinstallé par
-    /// la tâche `connect.catalog_install`, lancée ici une fois.
+    /// annoncés avec l'empreinte de leur liasse (rejouable : un paquet déjà enregistré avec la
+    /// même liasse n'est pas repris). La tâche `connect.catalog_install`, lancée dans la même
+    /// transaction que l'annonce, les enregistre ensuite un par un ; aucun paquet n'est
+    /// décompressé ni contrôlé ici.
     async fn install(&self, _ctx: &ModuleContext) -> Result<(), RuntimeError> {
         let scheduler = SchedulerClient::new(SchedulerStore::new(self.client.clone()));
         crate::tasks::ensure_schedules(&scheduler)
             .await
             .map_err(|error| install_failure(format!("planifications : {}", error.code())))?;
-        let registry = PackageRegistry::new(self.client.clone());
-        let mut stale = false;
-        for package in &self.packages {
-            let registered = registry.register_embedded(package).await.map_err(|error| {
-                install_failure(format!("connecteur {} : {}", package.id, error.code()))
+        ConnectStore::new(self.client.clone())
+            .catalog_announce(CatalogAnnounceParams {
+                packages: self
+                    .packages
+                    .iter()
+                    .map(|package| CatalogPackage {
+                        connector: package.id.to_string(),
+                        digest: package.digest(),
+                    })
+                    .collect(),
+                reduced: self.reduced,
+                language: None,
+            })
+            .await
+            .map_err(|error| {
+                install_failure(format!(
+                    "annonce du catalogue : {}",
+                    ConnectError::from(error).code()
+                ))
             })?;
-            stale |= registered.reinstall_needed;
-        }
-        if stale {
-            crate::tasks::enqueue_catalog_install(&scheduler)
-                .await
-                .map_err(|error| {
-                    install_failure(format!("connect.catalog_install : {}", error.code()))
-                })?;
-        }
         Ok(())
     }
 
+    /// Paquets annoncés encore en attente (nœud arrêté pendant l'enregistrement) : la tâche
+    /// `connect.catalog_install` est relancée ; elle ne reprend que ceux-là.
     async fn start(&self, _ctx: &ModuleContext) -> Result<(), RuntimeError> {
+        let status = ConnectStore::new(self.client.clone())
+            .catalog_status(CatalogStatusParams::default())
+            .await
+            .map_err(|error| start_failure(ConnectError::from(error).code()))?;
+        if !status.pending.is_empty() {
+            let scheduler = SchedulerClient::new(SchedulerStore::new(self.client.clone()));
+            crate::tasks::enqueue_catalog_install(&scheduler)
+                .await
+                .map_err(|error| start_failure(error.code()))?;
+        }
         Ok(())
     }
 
