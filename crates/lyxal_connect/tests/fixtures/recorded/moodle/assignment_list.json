@@ -1,0 +1,66 @@
+{
+  "connection": "static",
+  "auth_mode": "api_key_query",
+  "config": {
+    "base_url": "https://moodle.example"
+  },
+  "input": {
+    "course_ids": [
+      12
+    ]
+  },
+  "request": {
+    "method": "POST",
+    "path": "/webservice/rest/server.php",
+    "query": {
+      "wsfunction": "mod_assign_get_assignments",
+      "moodlewsrestformat": "json",
+      "wstoken": "cle-essai"
+    },
+    "headers": {
+      "content-type": "application/x-www-form-urlencoded"
+    },
+    "body_form": {
+      "courseids[0]": "12"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "courses": [
+        {
+          "id": 12,
+          "shortname": "SEC-01",
+          "assignments": [
+            {
+              "id": 61,
+              "cmid": 45,
+              "name": "Compte rendu",
+              "duedate": 1799020800
+            }
+          ]
+        }
+      ],
+      "warnings": []
+    }
+  },
+  "output": {
+    "courses": [
+      {
+        "id": 12,
+        "shortname": "SEC-01",
+        "assignments": [
+          {
+            "id": 61,
+            "cmid": 45,
+            "name": "Compte rendu",
+            "duedate": 1799020800
+          }
+        ]
+      }
+    ]
+  }
+}

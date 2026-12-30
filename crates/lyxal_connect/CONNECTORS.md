@@ -1638,6 +1638,11 @@ Sans compte, par la documentation et des appels anonymes en lecture. Le constat 
 | [`dashdoc`](connectors/dashdoc/) | 8 services (généré ; non recopiée) | Jeton sous le gabarit `Token {token}` ; environnement `production` ou `sandbox` | 169 ; 7 exclues | Module payant ; déclencheur `events` |
 | [`mapotempo`](connectors/mapotempo/) | 7 services (généré depuis Swagger 2.0 ; non recopiée) | Clé personnelle posée telle quelle dans `Authorization` | 182 ; 29 exclues | Corps JSON à la place des formulaires décrits ; `ref:<référence>` à la place d'un identifiant ; aucun déclencheur |
 | [`samsara`](connectors/samsara/) | 9 services (généré ; non recopiée) | Jeton en `Bearer`, ou OAuth 2.0 par code sans PKCE ; région `eu`, `ca` ou `us` | 268 : 265 générées et 3 écrites à la main ; 184 exclues | Versions stables seulement ; déclencheurs `routes_polled` et `form_submissions_polled` |
+| [`learning360`](connectors/learning360/) | 9 services (généré ; non recopiée) | Identifiant et secret d'API échangés contre un jeton (`session`) ; région `eu` ou `us` | 148 : 145 générées et 3 écrites à la main ; 12 exclues | Déclencheur `events` (Standard Webhooks) |
+| [`edusign`](connectors/edusign/) | 13 services (généré ; non recopiée) | Clé en `Bearer` | 240 : 239 générées et 1 écrite à la main ; 13 exclues | Anciennes routes à refus rendu dans un `200` ; déclencheur `events` |
+| [`wedof`](connectors/wedof/) | 10 services (généré ; non recopiée) | Clé dans `x-api-key` | 228 : 223 générées et 5 écrites à la main ; 20 exclues | Dossiers CPF ; déclencheurs `registration_folders_polled` et `certification_folders_polled` |
+| [`dendreo`](connectors/dendreo/) | 7 services (généré ; non recopiée) | Clé et identifiant du compte (`composite_key`) | 85 : 83 générées et 2 écrites à la main | API V2 ; déclencheurs `actions_de_formation_polled` et `participants_polled` |
+| [`moodle`](connectors/moodle/) | 7 services (écrit à la main) | Jeton de service web (`api_key_query`) ; adresse saisie | 55 | Une seule adresse, fonction dans `wsfunction`, paramètres en formulaire à crochets ; refus rendus dans un `200` (`errorcode`) ; déclencheur `submissions_polled` |
 | [`webhook`](connectors/webhook/) | aucun | aucune (réception seule) | aucune | Webhook entrant générique : déclencheurs `received` (HMAC-SHA256 horodaté) et `received_token` (jeton partagé) ; point d'arrivée de l'organisation, sans connexion |
 
 Déclencheurs de webhooks (§14) : `slack` → `events` (webhook d'application, signature `v0`,
@@ -1727,7 +1732,10 @@ grand `updated_at`) ; `miro` → `boards_polled` (tableaux d'une équipe, lus ju
 `form_data_polled` (saisies d'un formulaire triées par date de modification, relues depuis la veille du curseur) ;
 `yuman` → `workorders_polled` et `synchroteam` → `jobs_polled` (interventions, filtre au jour, relues depuis la veille du
 curseur jusqu'à lui) ; `samsara` → `routes_polled` et `form_submissions_polled` (curseur du fournisseur ou date de
-début).
+début) ; `learning360` → `events` (Standard Webhooks) ; `edusign` → `events` (`x-edusign-hmac`) ;
+`wedof` → `registration_folders_polled` et `certification_folders_polled`, `dendreo` → `actions_de_formation_polled` et
+`participants_polled` (tri par date de modification, repère de la première page) ; `moodle` → `submissions_polled` (devoirs choisis
+dans la configuration, `since` = plus grand `timemodified`).
 
 La complétion de ces connecteurs (services complets) et les nouveaux connecteurs viennent des
 lots suivants (`ROADMAP.md`).

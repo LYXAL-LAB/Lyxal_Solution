@@ -25,22 +25,22 @@ use lyxal_connect::{
     AGORAPULSE, AIRCALL, AIRTABLE, ALGOLIA, ALMA, ANKORSTORE, ANNUAIRE_ADMINISTRATION, API_CARTO,
     API_GEO, ASANA, ATTIO, AXONAUT, BAMBOOHR, BASEROW, BDNB, BITBUCKET, BITLY, BOAMP, BODACC, BOX,
     BOXTAL, BREVO, BRIDGE, CALENDLY, CAL_COM, CHARGEBEE, CHIFT, CHORUS_PRO, CLICKUP, CLOSE,
-    CONFLUENCE, CRISP, DASHDOC, DATA_ADEME, DATA_ECONOMIE, DATA_FAIR, DATA_LAPOSTE, DISCORD,
-    DOLIBARR, DROPBOX, DROPCONTACT, EVOLIZ, FACTORIAL, FATHOM, FIGMA, FINTECTURE, FOLK, FRESHDESK,
-    FRESHSERVICE, FRONT, GEOPLATEFORME, GITHUB, GITLAB, GOCARDLESS, GOOGLE, GRIST, HELLOASSO, HTTP,
-    HUBSPOT, HUNTER, IADVIZE, INFOMANIAK, INFO_FINANCIERE, INPI_RNE, INQOM, INSEE_MELODI,
-    INSEE_METADONNEES, INSEE_SERIES, INSEE_SIRENE, INTERCOM, JIRA, JOTFORM, JOURNAL_OFFICIEL,
-    JOURS_FERIES, JUDILIBRE, KIZEO_FORMS, KLAVIYO, LA_BONNE_ALTERNANCE, LEGIFRANCE, LEMLIST,
-    LINEAR, LIVESTORM, LUCCA, MAGENTO, MAILCHIMP, MAILERLITE, MAILGUN, MAILJET, MAPOTEMPO,
-    MICROSOFT, MIRO, MOLLIE, MONDAY, MON_ENTREPRISE, MYUNISOFT, NOCRM, NOTION, ODOO, OPENDATASOFT,
-    OPEN_URSSAF, OVHCLOUD, PANDADOC, PAYFIT, PAYPAL, PAYPLUG, PENNYLANE, PIPEDRIVE, POSTHOG,
-    PRESTASHOP, PROCORE, QONTO, QUICKBOOKS, RECHERCHE_ENTREPRISES, RINGOVER, RNB, SAGE_ACCOUNTING,
-    SAGE_ACTIVE, SALESFORCE, SAMSARA, SCALEWAY, SELLSY, SENDCLOUD, SENDGRID, SHOPIFY, SLACK,
-    SMARTSHEET, SPENDESK, SQUARE, STANCER, STRIPE, SUMUP, SURVEYMONKEY, SWAN, SYNCHROTEAM, TALEEZ,
-    TALLY, TEST_AUTH, TEST_DISCOVERY, TEST_ECHO, TEST_GRAPHQL, TEST_OPENAPI, TEST_REGION,
-    TEST_SHOP, TEST_STONE, TODOIST, TRELLO, TWILIO, TYPEFORM, URSSAF_TIERS_PRESTATION, VOSFACTURES,
-    WEBFLOW, WEBSTAT, WEEZEVENT, WHATSAPP, WOOCOMMERCE, WORDPRESS, XERO, YOUSIGN, YUMAN, ZENDESK,
-    ZOHO_CRM, ZOOM,
+    CONFLUENCE, CRISP, DASHDOC, DATA_ADEME, DATA_ECONOMIE, DATA_FAIR, DATA_LAPOSTE, DENDREO,
+    DISCORD, DOLIBARR, DROPBOX, DROPCONTACT, EDUSIGN, EVOLIZ, FACTORIAL, FATHOM, FIGMA, FINTECTURE,
+    FOLK, FRESHDESK, FRESHSERVICE, FRONT, GEOPLATEFORME, GITHUB, GITLAB, GOCARDLESS, GOOGLE, GRIST,
+    HELLOASSO, HTTP, HUBSPOT, HUNTER, IADVIZE, INFOMANIAK, INFO_FINANCIERE, INPI_RNE, INQOM,
+    INSEE_MELODI, INSEE_METADONNEES, INSEE_SERIES, INSEE_SIRENE, INTERCOM, JIRA, JOTFORM,
+    JOURNAL_OFFICIEL, JOURS_FERIES, JUDILIBRE, KIZEO_FORMS, KLAVIYO, LA_BONNE_ALTERNANCE,
+    LEARNING360, LEGIFRANCE, LEMLIST, LINEAR, LIVESTORM, LUCCA, MAGENTO, MAILCHIMP, MAILERLITE,
+    MAILGUN, MAILJET, MAPOTEMPO, MICROSOFT, MIRO, MOLLIE, MONDAY, MON_ENTREPRISE, MOODLE,
+    MYUNISOFT, NOCRM, NOTION, ODOO, OPENDATASOFT, OPEN_URSSAF, OVHCLOUD, PANDADOC, PAYFIT, PAYPAL,
+    PAYPLUG, PENNYLANE, PIPEDRIVE, POSTHOG, PRESTASHOP, PROCORE, QONTO, QUICKBOOKS,
+    RECHERCHE_ENTREPRISES, RINGOVER, RNB, SAGE_ACCOUNTING, SAGE_ACTIVE, SALESFORCE, SAMSARA,
+    SCALEWAY, SELLSY, SENDCLOUD, SENDGRID, SHOPIFY, SLACK, SMARTSHEET, SPENDESK, SQUARE, STANCER,
+    STRIPE, SUMUP, SURVEYMONKEY, SWAN, SYNCHROTEAM, TALEEZ, TALLY, TEST_AUTH, TEST_DISCOVERY,
+    TEST_ECHO, TEST_GRAPHQL, TEST_OPENAPI, TEST_REGION, TEST_SHOP, TEST_STONE, TODOIST, TRELLO,
+    TWILIO, TYPEFORM, URSSAF_TIERS_PRESTATION, VOSFACTURES, WEBFLOW, WEBSTAT, WEDOF, WEEZEVENT,
+    WHATSAPP, WOOCOMMERCE, WORDPRESS, XERO, YOUSIGN, YUMAN, ZENDESK, ZOHO_CRM, ZOOM,
 };
 use lyxal_crypto::{EncryptionKey, KeyId, ResolvedKey, SecretBytes, SecretString};
 use lyxal_outbound::{HttpSettings, OutboundClient, RetryPolicy, StaticResolver};
@@ -302,6 +302,11 @@ const HOSTS: &[&str] = &[
     "api.dashdoc.eu",
     "app.mapotempo.com",
     "api.eu.samsara.com",
+    "moodle.example",
+    "api.dendreo.com",
+    "www.wedof.fr",
+    "ext.edusign.fr",
+    "app.360learning.com",
     "api.smartsheet.com",
     "api.smartsheet.eu",
     "api.smartsheet.au",
@@ -1914,6 +1919,8 @@ const REPLAY_GROUPS: &[&[&str]] = &[
         "mapotempo",
         "samsara",
     ],
+    // Lot P7 : formation
+    &["learning360", "edusign", "wedof", "dendreo", "moodle"],
     &[
         "http",
         "test_shop",
@@ -2071,6 +2078,11 @@ pub fn package(id: &str) -> EmbeddedPackage {
         "dashdoc" => DASHDOC,
         "mapotempo" => MAPOTEMPO,
         "samsara" => SAMSARA,
+        "learning360" => LEARNING360,
+        "edusign" => EDUSIGN,
+        "wedof" => WEDOF,
+        "dendreo" => DENDREO,
+        "moodle" => MOODLE,
         "smartsheet" => SMARTSHEET,
         "payplug" => PAYPLUG,
         "paypal" => PAYPAL,
@@ -2329,8 +2341,13 @@ async fn recorded_cases_lot_p6() {
 }
 
 #[tokio::test]
-async fn recorded_cases_v1_and_test_connectors() {
+async fn recorded_cases_lot_p7() {
     replay_group(43).await;
+}
+
+#[tokio::test]
+async fn recorded_cases_v1_and_test_connectors() {
+    replay_group(44).await;
 }
 
 /// Rejoue les cas enregistrés des connecteurs du groupe `index` de `REPLAY_GROUPS`.
@@ -2341,7 +2358,7 @@ async fn replay_group(index: usize) {
     let user = marie(&world).await;
     run(
         &world.bench.client,
-        "UPSERT connect_settings:installation MERGE { http_allowed_hosts: { exact: ['api.crm.exemple.test', 'boutique.example', 'erp.example', 'gitlab.example', 'portail.example', 'site.example'], suffixes: [] } };",
+        "UPSERT connect_settings:installation MERGE { http_allowed_hosts: { exact: ['api.crm.exemple.test', 'boutique.example', 'erp.example', 'gitlab.example', 'moodle.example', 'portail.example', 'site.example'], suffixes: [] } };",
     )
     .await;
     let root = std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures/recorded");

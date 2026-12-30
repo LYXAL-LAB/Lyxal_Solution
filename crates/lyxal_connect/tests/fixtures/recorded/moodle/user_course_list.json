@@ -1,0 +1,52 @@
+{
+  "connection": "static",
+  "auth_mode": "api_key_query",
+  "config": {
+    "base_url": "https://moodle.example"
+  },
+  "input": {
+    "user_id": 7
+  },
+  "request": {
+    "method": "POST",
+    "path": "/webservice/rest/server.php",
+    "query": {
+      "wsfunction": "core_enrol_get_users_courses",
+      "moodlewsrestformat": "json",
+      "wstoken": "cle-essai"
+    },
+    "headers": {
+      "content-type": "application/x-www-form-urlencoded"
+    },
+    "body_form": {
+      "userid": "7",
+      "returnusercount": "0"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": [
+      {
+        "id": 12,
+        "shortname": "SEC-01",
+        "fullname": "Sécurité au travail",
+        "progress": 40,
+        "completed": false
+      }
+    ]
+  },
+  "output": {
+    "courses": [
+      {
+        "id": 12,
+        "shortname": "SEC-01",
+        "fullname": "Sécurité au travail",
+        "progress": 40,
+        "completed": false
+      }
+    ]
+  }
+}

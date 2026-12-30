@@ -1,0 +1,54 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "external_reference_id": "exemple",
+    "student_external_reference_ids": [
+      "ext-alice"
+    ]
+  },
+  "request": {
+    "method": "POST",
+    "path": "/v3/groups/by-reference-id/exemple/students",
+    "query": {},
+    "body_json": {
+      "studentExternalReferenceIds": [
+        "ext-alice"
+      ]
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": {
+        "groupId": "q8wz4hc1ma6ny2t",
+        "externalReferenceId": "sec-a"
+      },
+      "meta": {
+        "updatedAt": "2026-09-16T09:00:00.000Z",
+        "addedCount": 1,
+        "unchangedCount": 0,
+        "coursesUpdatedCount": 12
+      }
+    }
+  },
+  "output": {
+    "data": {
+      "groupId": "q8wz4hc1ma6ny2t",
+      "externalReferenceId": "sec-a"
+    },
+    "meta": {
+      "updatedAt": "2026-09-16T09:00:00.000Z",
+      "addedCount": 1,
+      "unchangedCount": 0,
+      "coursesUpdatedCount": 12
+    }
+  }
+}

@@ -1,0 +1,113 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "companies": [
+      {
+        "name": "Garage Martin SAS",
+        "displayName": "Garage Martin",
+        "businessIdentifier": "83204567800021",
+        "businessIdentifierType": "SIRET",
+        "businessIdentifierCountry": "FR",
+        "address": {
+          "line1": "12 rue des Lilas",
+          "postalCode": "69003",
+          "city": "Lyon",
+          "country": "FR"
+        },
+        "externalReferenceId": "CRM-ACC-0042",
+        "externalReferenceType": "CRM"
+      },
+      {
+        "name": "Boulangerie Durand"
+      }
+    ]
+  },
+  "request": {
+    "method": "POST",
+    "path": "/v3/companies/batch-upsert",
+    "query": {},
+    "body_json": {
+      "companies": [
+        {
+          "name": "Garage Martin SAS",
+          "displayName": "Garage Martin",
+          "businessIdentifier": "83204567800021",
+          "businessIdentifierType": "SIRET",
+          "businessIdentifierCountry": "FR",
+          "address": {
+            "line1": "12 rue des Lilas",
+            "postalCode": "69003",
+            "city": "Lyon",
+            "country": "FR"
+          },
+          "externalReferenceId": "CRM-ACC-0042",
+          "externalReferenceType": "CRM"
+        },
+        {
+          "name": "Boulangerie Durand"
+        }
+      ]
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": {
+        "succeeded": [
+          {
+            "inputIndex": 0,
+            "id": "01J9Z6Q2M4V8X3K7N5R2T0WBHC",
+            "type": "created",
+            "externalReferenceId": "CRM-ACC-0042"
+          },
+          {
+            "inputIndex": 1,
+            "id": "01J9Z6Q2M4V8X3K7N5R2T0WBHD",
+            "type": "created"
+          }
+        ],
+        "failed": []
+      },
+      "meta": {
+        "total": 2,
+        "createdCount": 2,
+        "updatedCount": 0,
+        "failureCount": 0,
+        "processedAt": "2026-10-02T09:41:07.000Z"
+      }
+    }
+  },
+  "output": {
+    "data": {
+      "succeeded": [
+        {
+          "inputIndex": 0,
+          "id": "01J9Z6Q2M4V8X3K7N5R2T0WBHC",
+          "type": "created",
+          "externalReferenceId": "CRM-ACC-0042"
+        },
+        {
+          "inputIndex": 1,
+          "id": "01J9Z6Q2M4V8X3K7N5R2T0WBHD",
+          "type": "created"
+        }
+      ],
+      "failed": []
+    },
+    "meta": {
+      "total": 2,
+      "createdCount": 2,
+      "updatedCount": 0,
+      "failureCount": 0,
+      "processedAt": "2026-10-02T09:41:07.000Z"
+    }
+  }
+}

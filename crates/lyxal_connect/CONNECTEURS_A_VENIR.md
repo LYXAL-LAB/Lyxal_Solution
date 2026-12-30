@@ -25,7 +25,7 @@ d'API n'a encore été fait pour ces services.
 | Nango | 65fa432 | 1 931 |
 
 - Réunion avec l'inventaire : 5 670 noms, avec quelques doublons d'écriture. 1 364 sont dans au moins deux des cinq projets, 427 dans trois, 106 dans quatre, 68 dans les cinq.
-- Chez nous : 158 connecteurs réels, ceux des lots C12 a (Cal.com, Attio, PandaDoc, Bitly, SurveyMonkey) et P1 à P6 compris, non reproposés.
+- Chez nous : 163 connecteurs réels, ceux des lots C12 a (Cal.com, Attio, PandaDoc, Bitly, SurveyMonkey) et P1 à P7 compris, non reproposés.
 - Manquants présents dans au moins 4 des 7 sources : **517**, ces 5 compris. Liste en annexe A.
 - Présents dans les 7 sources et manquants : OpenAI, LinkedIn, Wufoo, Clockify, Customer.io, PagerDuty, Copper, Harvest, Okta, Reddit.
 - 179 services présents dans au moins deux projets ouverts manquaient à notre inventaire ; notables : Akeneo, TikTok Ads, Lightspeed Retail, Sage HR, Zoho Expense, Fleetio, Plaid, Pretix, Threads, Saleor, BigQuery.
@@ -44,20 +44,16 @@ d'API n'a encore été fait pour ces services.
 
 ## 3. Lots proposés, dans l'ordre
 
-Le lot P1 (logiciels à l'adresse saisie : Odoo, PrestaShop, Dolibarr, WordPress, Magento) est livré : `README.md`, « Connecteurs du lot P1 ». Le lot P2 (Salesforce, Aircall, Crisp, noCRM.io, Folk, Close) aussi : « Connecteurs du lot P2 ». Le lot P3 (GoCardless, Mollie, PayPal, PayPlug, Stancer, Square) aussi : « Connecteurs du lot P3 ». Le lot P4 (Chift, Xero, Sage Accounting, Sage Active, MyUnisoft, VosFactures) aussi : « Connecteurs du lot P4 ». Le lot P5 (Jira, Confluence, GitLab, Bitbucket, Miro, Smartsheet) aussi : « Connecteurs du lot P5 ». Le lot P6 (Kizeo Forms, Yuman, Synchroteam, Dashdoc, Mapotempo, Samsara) aussi : « Connecteurs du lot P6 ».
+Le lot P1 (logiciels à l'adresse saisie : Odoo, PrestaShop, Dolibarr, WordPress, Magento) est livré : `README.md`, « Connecteurs du lot P1 ». Le lot P2 (Salesforce, Aircall, Crisp, noCRM.io, Folk, Close) aussi : « Connecteurs du lot P2 ». Le lot P3 (GoCardless, Mollie, PayPal, PayPlug, Stancer, Square) aussi : « Connecteurs du lot P3 ». Le lot P4 (Chift, Xero, Sage Accounting, Sage Active, MyUnisoft, VosFactures) aussi : « Connecteurs du lot P4 ». Le lot P5 (Jira, Confluence, GitLab, Bitbucket, Miro, Smartsheet) aussi : « Connecteurs du lot P5 ». Le lot P6 (Kizeo Forms, Yuman, Synchroteam, Dashdoc, Mapotempo, Samsara) aussi : « Connecteurs du lot P6 ». Le lot P7 (360Learning, Edusign, Wedof, Dendreo, Moodle) aussi, Digiforma excepté : « Connecteurs du lot P7 ».
 
 Règle d'ordre : usage en France d'abord, puis popularité, à source technique vérifiée. Les lots P7 à P24 n'exigent pas d'ajout au format, **sauf** les cas notés dans la dernière colonne. « Description à écrire » = même méthode que WooCommerce et Freshdesk.
 
-### Lot P7 — Formation
+### Lot P7 — Formation (reste à faire)
 
 
 | Service | Présence, rang Zapier | Secteur, pourquoi | Source technique | Authentification | Taille | Ce qui bloque |
 |---|---|---|---|---|---|---|
-| **Digiforma** | absent des sources | Organismes de formation, français | [V] adresse GraphQL `app.digiforma.com/api/v1/graphql` répond ; schéma non lu | [S] Bearer | à mesurer | Introspection sans compte non essayée ; jeton délivré par leur support |
-| **Dendreo** | absent des sources | Organismes de formation, français | [V] `developers.dendreo.com` (HTML, ~262 appels cités) | [S] clé, sous-domaine | ~200 op. | Description à écrire |
-| **Edusign** | 3/7 (MK PD Z) Z2881 | Émargement, français | [V] `developers.edusign.com/llms.txt` : 362 pages à bloc OpenAPI ; Pipedream (16) | [V] jeton (refus « no token ») | [S] ~300 op. | — |
-| **360Learning** | absent des sources | Formation en entreprise, français | [V] `360learning.readme.io/reference/llms.txt` : 226 pages à bloc OpenAPI | [S] client_credentials | ~200 op. | — |
-| **Moodle** | 3/7 (MK PD Z) Z2001 | Plateforme libre d'enseignement | [S] services web de l'instance ; doc officielle non lisible (403) | [S] jeton | à mesurer | Jeton passé en paramètre d'adresse [S] |
+| **Digiforma** | absent des sources | Organismes de formation, français | [V] adresse GraphQL `app.digiforma.com/api/v1/graphql` ; l'introspection sans compte répond « Introspection is not allowed without authentication » (2026-12-30) | [S] Bearer | à mesurer | **Un compte** : jeton délivré par leur support. Rien n'est deviné |
 
 
 ### Lot P8 — RH et recrutement

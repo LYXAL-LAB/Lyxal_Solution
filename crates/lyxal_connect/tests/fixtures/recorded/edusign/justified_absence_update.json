@@ -1,0 +1,52 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "absence_id": "exemple",
+    "type": 1,
+    "comment": "The student sent us a medical certificate",
+    "file": {
+      "DATA": "data:application/pdf;base64,JVBERi0xLjcKCjEgMCBvYmogICUgZW50cnkgcG9pbnQKPDwKICAvVHlwZSAvQ2F0YWxvZwog",
+      "NAME": "medical_certificate.pdf"
+    },
+    "date_start": "2021-01-01T10:00:00.000Z",
+    "date_end": "2021-01-30T10:00:00.000Z",
+    "api_id": "absence-1",
+    "api_type": "exemple"
+  },
+  "request": {
+    "method": "PATCH",
+    "path": "/v1/justified-absence/exemple",
+    "query": {},
+    "body_json": {
+      "TYPE": 1,
+      "COMMENT": "The student sent us a medical certificate",
+      "FILE": {
+        "DATA": "data:application/pdf;base64,JVBERi0xLjcKCjEgMCBvYmogICUgZW50cnkgcG9pbnQKPDwKICAvVHlwZSAvQ2F0YWxvZwog",
+        "NAME": "medical_certificate.pdf"
+      },
+      "DATE_START": "2021-01-01T10:00:00.000Z",
+      "DATE_END": "2021-01-30T10:00:00.000Z",
+      "API_ID": "absence-1",
+      "API_TYPE": "exemple"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "status": "success",
+      "result": "Absence successfully edited"
+    }
+  },
+  "output": {
+    "status": "success",
+    "result": "Absence successfully edited"
+  }
+}

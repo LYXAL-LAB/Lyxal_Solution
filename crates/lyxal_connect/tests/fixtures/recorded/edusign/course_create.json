@@ -1,0 +1,57 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "name": "Mathematics — Semester 1",
+    "start_date_time": "2026-09-01T08:00:00Z",
+    "end_date_time": "2026-09-01T10:00:00Z",
+    "professor_ids": [
+      "prof-abc123"
+    ]
+  },
+  "request": {
+    "method": "POST",
+    "path": "/v3/courses",
+    "query": {},
+    "body_json": {
+      "name": "Mathematics — Semester 1",
+      "startDateTime": "2026-09-01T08:00:00Z",
+      "endDateTime": "2026-09-01T10:00:00Z",
+      "professorIds": [
+        "prof-abc123"
+      ]
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 201,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": {
+        "id": "a1b2c3d4e5f6789012345678",
+        "professorsEnrolledCount": 2,
+        "studentsEnrolledCount": 25,
+        "externalReferenceId": "ext-course-2026-S1-MATH"
+      },
+      "meta": {
+        "createdAt": "2026-09-01T06:00:00.000Z"
+      }
+    }
+  },
+  "output": {
+    "data": {
+      "id": "a1b2c3d4e5f6789012345678",
+      "professorsEnrolledCount": 2,
+      "studentsEnrolledCount": 25,
+      "externalReferenceId": "ext-course-2026-S1-MATH"
+    },
+    "meta": {
+      "createdAt": "2026-09-01T06:00:00.000Z"
+    }
+  }
+}

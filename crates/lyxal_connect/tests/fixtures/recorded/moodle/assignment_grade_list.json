@@ -1,0 +1,64 @@
+{
+  "connection": "static",
+  "auth_mode": "api_key_query",
+  "config": {
+    "base_url": "https://moodle.example"
+  },
+  "input": {
+    "assignment_ids": [
+      61
+    ]
+  },
+  "request": {
+    "method": "POST",
+    "path": "/webservice/rest/server.php",
+    "query": {
+      "wsfunction": "mod_assign_get_grades",
+      "moodlewsrestformat": "json",
+      "wstoken": "cle-essai"
+    },
+    "headers": {
+      "content-type": "application/x-www-form-urlencoded"
+    },
+    "body_form": {
+      "assignmentids[0]": "61"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "assignments": [
+        {
+          "assignmentid": 61,
+          "grades": [
+            {
+              "id": 91,
+              "userid": 7,
+              "grade": "16.00000",
+              "timemodified": 1798950000
+            }
+          ]
+        }
+      ],
+      "warnings": []
+    }
+  },
+  "output": {
+    "assignments": [
+      {
+        "assignmentid": 61,
+        "grades": [
+          {
+            "id": 91,
+            "userid": 7,
+            "grade": "16.00000",
+            "timemodified": 1798950000
+          }
+        ]
+      }
+    ]
+  }
+}

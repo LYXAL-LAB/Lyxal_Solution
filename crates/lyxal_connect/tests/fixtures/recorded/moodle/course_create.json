@@ -1,0 +1,49 @@
+{
+  "connection": "static",
+  "auth_mode": "api_key_query",
+  "config": {
+    "base_url": "https://moodle.example"
+  },
+  "input": {
+    "fullname": "Sécurité au travail",
+    "shortname": "SEC-01",
+    "category_id": 3,
+    "start_date": 1798761600,
+    "visible": 0
+  },
+  "request": {
+    "method": "POST",
+    "path": "/webservice/rest/server.php",
+    "query": {
+      "wsfunction": "core_course_create_courses",
+      "moodlewsrestformat": "json",
+      "wstoken": "cle-essai"
+    },
+    "headers": {
+      "content-type": "application/x-www-form-urlencoded"
+    },
+    "body_form": {
+      "courses[0][fullname]": "Sécurité au travail",
+      "courses[0][shortname]": "SEC-01",
+      "courses[0][categoryid]": "3",
+      "courses[0][startdate]": "1798761600",
+      "courses[0][visible]": "0"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": [
+      {
+        "id": 12,
+        "shortname": "SEC-01"
+      }
+    ]
+  },
+  "output": {
+    "id": 12,
+    "shortname": "SEC-01"
+  }
+}

@@ -1,0 +1,110 @@
+{
+  "connection": "static",
+  "auth_mode": "session",
+  "config": {
+    "region": "eu"
+  },
+  "credentials": {
+    "parts": {
+      "client_id": "client-id-essai",
+      "client_secret": "client-secret-essai"
+    }
+  },
+  "login": {
+    "request": {
+      "method": "POST",
+      "path": "/api/v2/oauth2/token",
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body_json": {
+        "grant_type": "client_credentials",
+        "client_id": "client-id-essai",
+        "client_secret": "client-secret-essai"
+      }
+    },
+    "response": {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "access_token": "jeton-session-essai",
+        "expires_in": 3600
+      }
+    }
+  },
+  "input": {
+    "path_id": "507f1f77bcf86cd799439011",
+    "translations": [
+      {
+        "lang": "fr",
+        "published": false,
+        "translatorIds": [
+          "507f1f77bcf86cd799439011"
+        ],
+        "translatedFields": {
+          "name": "Accueil des employés",
+          "description": "Ce chemin vous apprend à intégrer un nouveau collaborateur !"
+        }
+      }
+    ]
+  },
+  "request": {
+    "method": "PUT",
+    "path": "/api/v2/paths/507f1f77bcf86cd799439011/translations",
+    "query": {},
+    "body_json": {
+      "translations": [
+        {
+          "lang": "fr",
+          "published": false,
+          "translatorIds": [
+            "507f1f77bcf86cd799439011"
+          ],
+          "translatedFields": {
+            "name": "Accueil des employés",
+            "description": "Ce chemin vous apprend à intégrer un nouveau collaborateur !"
+          }
+        }
+      ]
+    },
+    "headers": {
+      "authorization": "Bearer jeton-session-essai",
+      "360-api-version": "v2.0",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": [
+      {
+        "lang": "fr",
+        "published": false,
+        "translatorIds": [
+          "507f1f77bcf86cd799439011"
+        ],
+        "translatedFields": {
+          "name": "Accueil des employés",
+          "description": "Ce chemin vous apprend à intégrer un nouveau collaborateur !"
+        }
+      }
+    ]
+  },
+  "output": [
+    {
+      "lang": "fr",
+      "published": false,
+      "translatorIds": [
+        "507f1f77bcf86cd799439011"
+      ],
+      "translatedFields": {
+        "name": "Accueil des employés",
+        "description": "Ce chemin vous apprend à intégrer un nouveau collaborateur !"
+      }
+    }
+  ]
+}

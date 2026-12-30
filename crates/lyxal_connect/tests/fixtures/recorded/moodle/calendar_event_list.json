@@ -1,0 +1,58 @@
+{
+  "connection": "static",
+  "auth_mode": "api_key_query",
+  "config": {
+    "base_url": "https://moodle.example"
+  },
+  "input": {
+    "course_ids": [
+      12
+    ],
+    "start_date": 1798761600
+  },
+  "request": {
+    "method": "POST",
+    "path": "/webservice/rest/server.php",
+    "query": {
+      "wsfunction": "core_calendar_get_calendar_events",
+      "moodlewsrestformat": "json",
+      "wstoken": "cle-essai"
+    },
+    "headers": {
+      "content-type": "application/x-www-form-urlencoded"
+    },
+    "body_form": {
+      "events[courseids][0]": "12",
+      "options[userevents]": "0",
+      "options[siteevents]": "0",
+      "options[timestart]": "1798761600"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "events": [
+        {
+          "id": 131,
+          "name": "Classe virtuelle",
+          "courseid": 12,
+          "timestart": 1798880400
+        }
+      ],
+      "warnings": []
+    }
+  },
+  "output": {
+    "events": [
+      {
+        "id": 131,
+        "name": "Classe virtuelle",
+        "courseid": 12,
+        "timestart": 1798880400
+      }
+    ]
+  }
+}

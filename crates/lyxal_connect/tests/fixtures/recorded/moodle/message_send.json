@@ -1,0 +1,45 @@
+{
+  "connection": "static",
+  "auth_mode": "api_key_query",
+  "config": {
+    "base_url": "https://moodle.example"
+  },
+  "input": {
+    "user_id": 7,
+    "text": "La session commence lundi."
+  },
+  "request": {
+    "method": "POST",
+    "path": "/webservice/rest/server.php",
+    "query": {
+      "wsfunction": "core_message_send_instant_messages",
+      "moodlewsrestformat": "json",
+      "wstoken": "cle-essai"
+    },
+    "headers": {
+      "content-type": "application/x-www-form-urlencoded"
+    },
+    "body_form": {
+      "messages[0][touserid]": "7",
+      "messages[0][text]": "La session commence lundi."
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": [
+      {
+        "msgid": 111,
+        "useridfrom": 2,
+        "text": "La session commence lundi."
+      }
+    ]
+  },
+  "output": {
+    "msgid": 111,
+    "useridfrom": 2,
+    "text": "La session commence lundi."
+  }
+}

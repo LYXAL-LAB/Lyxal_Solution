@@ -1,0 +1,611 @@
+{
+  "operations": [
+    {
+      "id": "assignment_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les devoirs de cours",
+        "en": "List the assignments of courses"
+      },
+      "input": {
+        "fields": {
+          "course_ids": {
+            "pipeline": [
+              {
+                "rule": "array"
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 100
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "integer",
+                      "options": {
+                        "min_value": 1,
+                        "max_value": 9007199254740991
+                      }
+                    }
+                  ]
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "webservice",
+          "rest",
+          "server.php"
+        ],
+        "query": {
+          "wsfunction": "mod_assign_get_assignments",
+          "moodlewsrestformat": "json"
+        },
+        "body": {
+          "encoder": "form_brackets",
+          "value": {
+            "courseids": "input.course_ids"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/courses",
+        "key": "courses"
+      },
+      "errors": {
+        "style": "success_code",
+        "code": "/errorcode",
+        "success": "ok"
+      }
+    },
+    {
+      "id": "assignment_submission_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les remises de devoirs",
+        "en": "List assignment submissions"
+      },
+      "input": {
+        "fields": {
+          "assignment_ids": {
+            "pipeline": [
+              {
+                "rule": "array"
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 100
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "integer",
+                      "options": {
+                        "min_value": 1,
+                        "max_value": 9007199254740991
+                      }
+                    }
+                  ]
+                }
+              }
+            ],
+            "required": true
+          },
+          "status": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "new",
+                    "draft",
+                    "submitted",
+                    "reopened"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "since": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 0,
+                  "max_value": 9007199254740991
+                }
+              }
+            ]
+          },
+          "before": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 0,
+                  "max_value": 9007199254740991
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "webservice",
+          "rest",
+          "server.php"
+        ],
+        "query": {
+          "wsfunction": "mod_assign_get_submissions",
+          "moodlewsrestformat": "json"
+        },
+        "body": {
+          "encoder": "form_brackets",
+          "value": {
+            "assignmentids": "input.assignment_ids",
+            "status": "input.status",
+            "since": "input.since",
+            "before": "input.before"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/assignments",
+        "key": "assignments"
+      },
+      "errors": {
+        "style": "success_code",
+        "code": "/errorcode",
+        "success": "ok"
+      }
+    },
+    {
+      "id": "assignment_grade_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les notes de devoirs",
+        "en": "List assignment grades"
+      },
+      "input": {
+        "fields": {
+          "assignment_ids": {
+            "pipeline": [
+              {
+                "rule": "array"
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 100
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "integer",
+                      "options": {
+                        "min_value": 1,
+                        "max_value": 9007199254740991
+                      }
+                    }
+                  ]
+                }
+              }
+            ],
+            "required": true
+          },
+          "since": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 0,
+                  "max_value": 9007199254740991
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "webservice",
+          "rest",
+          "server.php"
+        ],
+        "query": {
+          "wsfunction": "mod_assign_get_grades",
+          "moodlewsrestformat": "json"
+        },
+        "body": {
+          "encoder": "form_brackets",
+          "value": {
+            "assignmentids": "input.assignment_ids",
+            "since": "input.since"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/assignments",
+        "key": "assignments"
+      },
+      "errors": {
+        "style": "success_code",
+        "code": "/errorcode",
+        "success": "ok"
+      }
+    },
+    {
+      "id": "quiz_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les tests de cours",
+        "en": "List the quizzes of courses"
+      },
+      "input": {
+        "fields": {
+          "course_ids": {
+            "pipeline": [
+              {
+                "rule": "array"
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 100
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "integer",
+                      "options": {
+                        "min_value": 1,
+                        "max_value": 9007199254740991
+                      }
+                    }
+                  ]
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "webservice",
+          "rest",
+          "server.php"
+        ],
+        "query": {
+          "wsfunction": "mod_quiz_get_quizzes_by_courses",
+          "moodlewsrestformat": "json"
+        },
+        "body": {
+          "encoder": "form_brackets",
+          "value": {
+            "courseids": "input.course_ids"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/quizzes",
+        "key": "quizzes",
+        "redact": [
+          "password"
+        ]
+      },
+      "errors": {
+        "style": "success_code",
+        "code": "/errorcode",
+        "success": "ok"
+      }
+    },
+    {
+      "id": "quiz_attempt_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les essais d'une personne à un test",
+        "en": "List the attempts of a user at a quiz"
+      },
+      "input": {
+        "fields": {
+          "quiz_id": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 9007199254740991
+                }
+              }
+            ],
+            "required": true
+          },
+          "user_id": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 9007199254740991
+                }
+              }
+            ],
+            "required": true
+          },
+          "status": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "all",
+                    "finished",
+                    "unfinished"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "webservice",
+          "rest",
+          "server.php"
+        ],
+        "query": {
+          "wsfunction": "mod_quiz_get_user_attempts",
+          "moodlewsrestformat": "json"
+        },
+        "body": {
+          "encoder": "form_brackets",
+          "value": {
+            "quizid": "input.quiz_id",
+            "userid": "input.user_id",
+            "status": "input.status"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/attempts",
+        "key": "attempts"
+      },
+      "errors": {
+        "style": "success_code",
+        "code": "/errorcode",
+        "success": "ok"
+      }
+    },
+    {
+      "id": "quiz_best_grade_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire la meilleure note d'une personne à un test",
+        "en": "Get the best grade of a user at a quiz"
+      },
+      "input": {
+        "fields": {
+          "quiz_id": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 9007199254740991
+                }
+              }
+            ],
+            "required": true
+          },
+          "user_id": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 9007199254740991
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "webservice",
+          "rest",
+          "server.php"
+        ],
+        "query": {
+          "wsfunction": "mod_quiz_get_user_best_grade",
+          "moodlewsrestformat": "json"
+        },
+        "body": {
+          "encoder": "form_brackets",
+          "value": {
+            "quizid": "input.quiz_id",
+            "userid": "input.user_id"
+          }
+        }
+      },
+      "errors": {
+        "style": "success_code",
+        "code": "/errorcode",
+        "success": "ok"
+      }
+    },
+    {
+      "id": "course_grade_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire les notes d'un cours",
+        "en": "Read the grades of a course"
+      },
+      "input": {
+        "fields": {
+          "course_id": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 9007199254740991
+                }
+              }
+            ],
+            "required": true
+          },
+          "user_id": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 9007199254740991
+                }
+              }
+            ]
+          },
+          "group_id": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 9007199254740991
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "webservice",
+          "rest",
+          "server.php"
+        ],
+        "query": {
+          "wsfunction": "gradereport_user_get_grade_items",
+          "moodlewsrestformat": "json"
+        },
+        "body": {
+          "encoder": "form_brackets",
+          "value": {
+            "courseid": "input.course_id",
+            "userid": "input.user_id",
+            "groupid": "input.group_id"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/usergrades",
+        "key": "grades"
+      },
+      "errors": {
+        "style": "success_code",
+        "code": "/errorcode",
+        "success": "ok"
+      }
+    },
+    {
+      "id": "submission_changes",
+      "effect": "read",
+      "max_pages": 1,
+      "labels": {
+        "fr": "Lister les remises de devoirs nouvelles ou modifiées",
+        "en": "List new or updated assignment submissions"
+      },
+      "input": {
+        "fields": {
+          "assignment_ids": {
+            "pipeline": [
+              {
+                "rule": "array"
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 50
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "integer",
+                      "options": {
+                        "min_value": 1,
+                        "max_value": 9007199254740991
+                      }
+                    }
+                  ]
+                }
+              }
+            ],
+            "required": true
+          },
+          "cursor": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9]{1,12}$"
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "functions": {
+        "request": true,
+        "response": true
+      }
+    }
+  ]
+}

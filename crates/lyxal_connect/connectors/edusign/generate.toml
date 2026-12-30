@@ -1,0 +1,809 @@
+# Réglages du générateur (scripts/connect/generate.py) du connecteur edusign (lot P7 ; plan §17.51).
+# API d'Edusign (émargement) : version 3 partout où elle existe, versions 1 et 2 pour ce qu'elle
+# n'offre pas encore (documents à signer, états de présence, pièces jointes, événements, comptes).
+#
+# Edusign ne publie pas de description complète : chaque page de la référence
+# (https://developers.edusign.com/llms.txt, pages .md) porte le bloc OpenAPI de son opération. Blocs
+# « EduSign API Next » (chemins préfixés par /v3) et « EDUSIGN API » réunis en un fichier, sans
+# licence : non recopiés dans le dépôt. page, limit et offset y sont lus comme des entiers ;
+# les champs écrits une seconde fois à plat (« events[name] ») et l'objet « course » sans contenu du
+# retrait d'un apprenant (absent de l'exemple) en sont retirés.
+#   python3 -I scripts/connect/generate.py crates/lyxal_connect/connectors/edusign --spec <fichier>
+
+# Essai et « qui suis-je », écrit à la main : functions/edusign.surql
+keep = ["school_whoami"]
+
+[connector]
+id = "edusign"
+version = "0.1.0"
+stability = "beta"
+categories = ["training", "signature"]
+documentation = "https://developers.edusign.com/docs/overview"
+base_url = "https://ext.edusign.fr"
+max_pages = 100
+
+[source]
+url = "https://developers.edusign.com/llms.txt"
+license = "aucune : non recopiée dans le dépôt (empreinte dans coverage.md, pages lues le 2026-12-30), lue pour les noms, chemins et schémas"
+
+# Clé d'une application privée de l'école (« Applications > Applications privées »)
+[auth]
+entries = [
+    { kind = "bearer", apply = "bearer" },
+]
+
+# 480 requêtes par minute, 24 pour les plus lourdes ; au-delà le service ralentit, sans refuser
+[test]
+operation = "school_whoami"
+
+[whoami]
+operation = "school_whoami"
+
+[rate_limit]
+level = "connection"
+per_second = 8
+
+[errors]
+style = "http_status"
+
+# Versions 1 et 2 : un refus est rendu dans une réponse 200 ({ status: "error", message })
+[errors.operations]
+absence_reason_archive = { style = "success_code", code = "/status", success = "success" }
+absence_reason_create = { style = "success_code", code = "/status", success = "success" }
+absence_reason_list = { style = "success_code", code = "/status", success = "success" }
+attachment_by_resource_list = { style = "success_code", code = "/status", success = "success" }
+attachment_create = { style = "success_code", code = "/status", success = "success" }
+attachment_delete = { style = "success_code", code = "/status", success = "success" }
+attachment_get = { style = "success_code", code = "/status", success = "success" }
+attachment_update = { style = "success_code", code = "/status", success = "success" }
+course_absences_sent_set = { style = "success_code", code = "/status", success = "success" }
+course_attendance_add = { style = "success_code", code = "/status", success = "success" }
+course_attendance_remove = { style = "success_code", code = "/status", success = "success" }
+course_lock = { style = "success_code", code = "/status", success = "success" }
+course_signature_email_send = { style = "success_code", code = "/status", success = "success" }
+course_signature_reset = { style = "success_code", code = "/status", success = "success" }
+course_timestamp_list = { style = "success_code", code = "/status", success = "success" }
+course_unlock = { style = "success_code", code = "/status", success = "success" }
+document_create = { style = "success_code", code = "/status", success = "success" }
+document_delete = { style = "success_code", code = "/status", success = "success" }
+document_directory_get = { style = "success_code", code = "/status", success = "success" }
+document_directory_list = { style = "success_code", code = "/status", success = "success" }
+document_from_template_create = { style = "success_code", code = "/status", success = "success" }
+document_get = { style = "success_code", code = "/status", success = "success" }
+document_list = { style = "success_code", code = "/status", success = "success" }
+document_source_template_get = { style = "success_code", code = "/status", success = "success" }
+document_template_delete = { style = "success_code", code = "/status", success = "success" }
+document_template_get = { style = "success_code", code = "/status", success = "success" }
+document_template_list = { style = "success_code", code = "/status", success = "success" }
+document_to_sign_get = { style = "success_code", code = "/status", success = "success" }
+document_to_sign_input_update = { style = "success_code", code = "/status", success = "success" }
+document_to_sign_regenerate = { style = "success_code", code = "/status", success = "success" }
+event_bulk_create = { style = "success_code", code = "/status", success = "success" }
+event_bulk_delete = { style = "success_code", code = "/status", success = "success" }
+event_create = { style = "success_code", code = "/status", success = "success" }
+event_delete = { style = "success_code", code = "/status", success = "success" }
+event_get = { style = "success_code", code = "/status", success = "success" }
+event_list = { style = "success_code", code = "/status", success = "success" }
+event_update = { style = "success_code", code = "/status", success = "success" }
+justified_absence_create = { style = "success_code", code = "/status", success = "success" }
+justified_absence_delete = { style = "success_code", code = "/status", success = "success" }
+justified_absence_range_create = { style = "success_code", code = "/status", success = "success" }
+justified_absence_update = { style = "success_code", code = "/status", success = "success" }
+presence_absent_set = { style = "success_code", code = "/status", success = "success" }
+presence_comment_set = { style = "success_code", code = "/status", success = "success" }
+presence_delay_set = { style = "success_code", code = "/status", success = "success" }
+presence_early_departure_set = { style = "success_code", code = "/status", success = "success" }
+presence_exclusion_set = { style = "success_code", code = "/status", success = "success" }
+presence_present_set = { style = "success_code", code = "/status", success = "success" }
+school_daily_course_list = { style = "success_code", code = "/status", success = "success" }
+student_attendance_report_send = { style = "success_code", code = "/status", success = "success" }
+student_presence_hours_get = { style = "success_code", code = "/status", success = "success" }
+survey_pdf_generate = { style = "success_code", code = "/status", success = "success" }
+survey_reminder_send = { style = "success_code", code = "/status", success = "success" }
+user_create = { style = "success_code", code = "/status", success = "success" }
+user_delete = { style = "success_code", code = "/status", success = "success" }
+user_get = { style = "success_code", code = "/status", success = "success" }
+user_list = { style = "success_code", code = "/status", success = "success" }
+user_permission_update = { style = "success_code", code = "/status", success = "success" }
+
+# Version 3 : { results, pagination }, 250 éléments au plus par page
+[pagination]
+default = { style = "page_number", param = "page", has_more = "/pagination/hasNextPage" }
+
+# Versions 1 et 2 : { status, result }, sans nombre de pages. « offset » des documents est, selon la
+# documentation, un numéro de page compté depuis 0 (à confirmer aux essais réels)
+[pagination.operations]
+event_list = { style = "page_number", param = "page", items = "/result" }
+document_list = { style = "page_number", param = "offset", start = 0, items = "/result/documents" }
+
+# Lectures en POST
+[effects]
+"POST /v3/absences:search" = "read"
+"POST /v3/attendance-summaries:search" = "read"
+"POST /v3/companies:search" = "read"
+"POST /v3/courses:search" = "read"
+"POST /v3/document-templates:search" = "read"
+"POST /v3/emails:search" = "read"
+"POST /v3/externals:search" = "read"
+"POST /v3/groups:search" = "read"
+"POST /v3/justified-absences:search" = "read"
+"POST /v3/knowledge-base/categories:search" = "read"
+"POST /v3/knowledge-base/publications:search" = "read"
+"POST /v3/news-feed/channels:search" = "read"
+"POST /v3/news-feed/publications:search" = "read"
+"POST /v3/students:search" = "read"
+"POST /v3/survey-templates:search" = "read"
+"POST /v3/surveys:search" = "read"
+"POST /v3/trainings/{trainingId}/attendance-sheet/preview" = "read"
+"POST /v3/trainings:search" = "read"
+"POST /v1/student/hours-of-presence/{studentId}" = "read"
+"GET /v1/course/lock/{courseId}" = "write"
+"GET /v1/course/reload/{courseId}" = "write"
+
+# Recherches : la page est demandée dans le corps ; réponse entière ({ results, pagination })
+[output.operations]
+absence_search = {}
+attendance_summary_search = {}
+company_search = {}
+course_search = {}
+document_template_search = {}
+email_search = {}
+external_search = {}
+justified_absence_search = {}
+knowledge_base_category_search = {}
+knowledge_base_publication_search = {}
+news_feed_channel_search = {}
+news_feed_publication_search = {}
+survey_search = {}
+survey_template_search = {}
+training_search = {}
+
+[inputs]
+# Écrits librement
+plain = ["phone", "PHONE"]
+base64_content = ["base64"]
+# Champs du modèle, nommés par leur identifiant
+free_objects = ["inputs"]
+
+# Adresse de données (« data:<type>;base64,… ») et textes HTML sans limite publiée
+[inputs.text_lengths]
+fileData = 1000000
+DATA = 1000000
+body = 100000
+
+# Booléens déclarés en texte, que l'exemple de la page envoie en booléens
+[inputs.body_omitted]
+"POST /v2/documents" = ["sendDocumentToSignByEmail", "sendDocumentByEmailWhenCompleted"]
+"POST /v2/documents/{templateId}" = ["sendDocumentToSignByEmail", "sendDocumentByEmailWhenCompleted"]
+
+[inputs.added."POST /v2/documents"]
+sendDocumentToSignByEmail = { type = "boolean", required = true, description = "Envoi de la demande de signature par courriel" }
+sendDocumentByEmailWhenCompleted = { type = "boolean", required = true, description = "Envoi du document signé par courriel" }
+
+[inputs.added."POST /v2/documents/{templateId}"]
+sendDocumentToSignByEmail = { type = "boolean", description = "Envoi de la demande de signature par courriel" }
+sendDocumentByEmailWhenCompleted = { type = "boolean", description = "Envoi du document signé par courriel" }
+
+# Motif de la description à anticipation, refusée par les expressions de SurrealDB
+[inputs.body_patterns]
+email = "^[^@ ]+@[^@ ]+$"
+
+# Liens et codes qui signent à la place d'une personne, sans connexion ; codes et liens d'inscription
+[secrets]
+redact = ["SIGNATORY_TOKEN", "SIGNATORY_URL", "VALIDATION_CODE", "DOCUMENT_SIGNATURE_CODES", "signatureLink", "token", "pin", "simpleSignaturePin", "studentInscriptionHash"]
+
+[secrets.inputs]
+last_credentials_sent_at_from = "date d'envoi d'un courriel, jamais un identifiant"
+last_credentials_sent_at_to = "date d'envoi d'un courriel, jamais un identifiant"
+
+[services]
+default = "school"
+
+[services.map]
+"Absences" = "absences"
+"Attendance" = "absences"
+"Presential_States" = "absences"
+"Assessments" = "assessments"
+"Assessment Submissions" = "assessments"
+"Courses" = "courses"
+"Attachments" = "courses"
+"Documents" = "documents"
+"Events" = "events"
+"Groups" = "groups"
+"News feed" = "content"
+"Knowledge base" = "content"
+"Webviews" = "content"
+"Messages" = "messages"
+"Notifications" = "messages"
+"Emails" = "messages"
+"Professors" = "people"
+"Externals" = "people"
+"Companies" = "people"
+"School" = "school"
+"Schools" = "school"
+"Subjects" = "school"
+"Classrooms" = "school"
+"NFC" = "school"
+"Users" = "school"
+"Connectors" = "school"
+"Webhooks" = "school"
+"Partner" = "school"
+"Students" = "students"
+"Surveys" = "surveys"
+"Trainings" = "trainings"
+
+[services.labels.absences]
+fr = "Absences et présences"
+en = "Absences and attendance"
+
+[services.labels.assessments]
+fr = "Évaluations"
+en = "Assessments"
+
+[services.labels.courses]
+fr = "Cours et pièces jointes"
+en = "Courses and attachments"
+
+[services.labels.documents]
+fr = "Documents à signer"
+en = "Documents to sign"
+
+[services.labels.events]
+fr = "Événements"
+en = "Events"
+
+[services.labels.groups]
+fr = "Groupes"
+en = "Groups"
+
+[services.labels.content]
+fr = "Actualités et base de connaissances"
+en = "News and knowledge base"
+
+[services.labels.messages]
+fr = "Messages"
+en = "Messages"
+
+[services.labels.people]
+fr = "Formateurs, intervenants et entreprises"
+en = "Teachers, externals and companies"
+
+[services.labels.school]
+fr = "Établissement et réglages"
+en = "School and settings"
+
+[services.labels.students]
+fr = "Apprenants"
+en = "Students"
+
+[services.labels.surveys]
+fr = "Questionnaires"
+en = "Surveys"
+
+[services.labels.trainings]
+fr = "Formations"
+en = "Trainings"
+
+# Signatures effacées, courriels envoyés aux apprenants, comptes d'administration
+[writes]
+sensitive = ["course_signature_reset", "message_announcement_send", "user_create", "user_permission_update"]
+
+# Identifiants d'exemple conformes aux motifs, champs que l'exemple de la page oublie ou laisse vides
+[cases.input]
+assessment_delete = { id = "01J9Z3NDEKTSV4RRFFQ69G5FAV" }
+assessment_get = { id = "01J9Z3NDEKTSV4RRFFQ69G5FAV" }
+assessment_update = { id = "01J9Z3NDEKTSV4RRFFQ69G5FAV" }
+assessment_submission_by_assessment_list = { assessment_id = "01J9Z3NDEKTSV4RRFFQ69G5FAV" }
+assessment_submission_create = { assessment_id = "01J9Z3NDEKTSV4RRFFQ69G5FAV" }
+assessment_submission_delete = { id = "01J9Z3NDEKTSV4RRFFQ69G5FAV" }
+assessment_submission_get = { id = "01J9Z3NDEKTSV4RRFFQ69G5FAV" }
+assessment_submission_update = { id = "01J9Z3NDEKTSV4RRFFQ69G5FAV" }
+company_get = { id = "01J9Z3NDEKTSV4RRFFQ69G5FAV" }
+company_update = { id = "01J9Z3NDEKTSV4RRFFQ69G5FAV" }
+subject_delete = { id = "01J9Z3NDEKTSV4RRFFQ69G5FAV" }
+subject_get = { id = "01J9Z3NDEKTSV4RRFFQ69G5FAV" }
+subject_update = { id = "01J9Z3NDEKTSV4RRFFQ69G5FAV" }
+course_student_replace = { student_ids = ["apprenant-001", "apprenant-002"] }
+course_by_reference_id_student_replace = { student_ids = ["apprenant-001", "apprenant-002"] }
+document_create = { admin_id = "admin-exemple", recipients = [[{ category = "student", id = "apprenant-001" }]], inputs = [{ category = "student", type = "SIGNATURE", index = 0, position = { page = 1, x = 10, y = 20 } }], document = { name = "Convention", base64 = "JVBERi0xLjQK" } }
+document_from_template_create = { recipients = [[{ category = "student", id = "apprenant-001" }]] }
+justified_absence_create = { api_id = "absence-1", api_type = "exemple" }
+justified_absence_update = { api_id = "absence-1", api_type = "exemple" }
+presence_comment_set = { comment = "Prévenu par téléphone" }
+presence_delay_set = { delay = 10 }
+survey_pdf_generate = { student = "apprenant-001" }
+
+[exclude]
+"GET /v1/course/get-signature-links/{courseId}" = "rend les liens qui signent à la place des apprenants, sans connexion"
+"GET /v1/course/get-signature-links-by-range/{start}/{end}" = "rend les liens qui signent à la place des apprenants, sans connexion"
+"GET /v1/course/get-professors-signature-links/{courseId}" = "rend le lien qui signe à la place d'un formateur, sans connexion"
+"GET /v1/course/get-qr-code/{courseId}/{professorId}" = "rend le code de signature d'un cours"
+"GET /v1/course/pin/{courseId}" = "rend le code de signature d'un cours"
+"POST /v3/partner/schools/{schoolId}/api-keys" = "rend une clé d'API, avec une clé de partenaire que la connexion n'a pas"
+"POST /v2/documents/pdf-to-images" = "étape de l'éditeur de documents d'Edusign"
+"GET /v1/justified-absence" = "remplacée par GET /v3/justified-absences"
+"GET /v1/justified-absence/{absenceId}" = "remplacée par GET /v3/justified-absences/{id}"
+"POST /v3/trainings/{trainingId}/attendance-sheet/generate" = "rend une adresse de téléchargement signée (aperçu : …/attendance-sheet/preview)"
+
+[labels_fr]
+absence_list = "Lister les absences"
+absence_reason_archive = "Archiver un motif d'absence"
+absence_reason_create = "Créer un motif d'absence"
+absence_reason_list = "Lister les motifs d'absence"
+absence_search = "Rechercher les absences"
+assessment_create = "Créer une évaluation"
+assessment_delete = "Supprimer une évaluation"
+assessment_get = "Lire une évaluation"
+assessment_list = "Lister les évaluations"
+assessment_submission_by_assessment_list = "Lister les rendus d'une évaluation"
+assessment_submission_by_student_list = "Lister les rendus d'un apprenant"
+assessment_submission_create = "Créer un rendu d'évaluation"
+assessment_submission_delete = "Supprimer un rendu d'évaluation"
+assessment_submission_get = "Lire un rendu d'évaluation"
+assessment_submission_list = "Lister les rendus d'évaluations"
+assessment_submission_update = "Modifier un rendu d'évaluation"
+assessment_submission_upsert = "Créer ou modifier les rendus d'évaluations"
+assessment_update = "Modifier une évaluation"
+attachment_by_resource_list = "Lister les pièces jointes d'une ressource"
+attachment_create = "Créer une pièce jointe"
+attachment_delete = "Supprimer une pièce jointe"
+attachment_get = "Lire une pièce jointe"
+attachment_update = "Modifier une pièce jointe"
+attendance_summary_search = "Rechercher les bilans de présence"
+classroom_by_reference_id_delete = "Supprimer une salle par sa référence externe"
+classroom_by_reference_id_update = "Modifier une salle par sa référence externe"
+classroom_create = "Créer une salle"
+classroom_delete = "Supprimer une salle"
+classroom_list = "Lister les salles"
+classroom_update = "Modifier une salle"
+company_by_reference_id_update = "Modifier une entreprise par sa référence externe"
+company_create = "Créer une entreprise"
+company_get = "Lire une entreprise"
+company_list = "Lister les entreprises"
+company_search = "Rechercher les entreprises"
+company_update = "Modifier une entreprise"
+company_upsert = "Créer ou modifier les entreprises"
+connector_log_list = "Lister les entrées du journal des connecteurs"
+course_absences_sent_set = "Marquer les absences d'un cours comme transmises"
+course_attendance_add = "Ajouter un apprenant à un cours"
+course_attendance_remove = "Retirer un apprenant d'un cours"
+course_by_reference_id_delete = "Supprimer un cours par sa référence externe"
+course_by_reference_id_registration_form_get = "Lire le formulaire d'inscription d'un cours par sa référence externe"
+course_by_reference_id_registration_form_update = "Modifier le formulaire d'inscription d'un cours par sa référence externe"
+course_by_reference_id_restore = "Restaurer un cours par sa référence externe"
+course_by_reference_id_student_replace = "Remplacer les apprenants d'un cours par sa référence externe"
+course_by_reference_id_update = "Modifier un cours par sa référence externe"
+course_create = "Créer un cours"
+course_delete = "Supprimer un cours"
+course_get = "Lire un cours"
+course_list = "Lister les cours"
+course_lock = "Verrouiller un cours"
+course_registration_form_get = "Lire le formulaire d'inscription d'un cours"
+course_registration_form_update = "Modifier le formulaire d'inscription d'un cours"
+course_restore = "Restaurer un cours"
+course_search = "Rechercher les cours"
+course_signature_email_send = "Envoyer les courriels de signature d'un cours"
+course_signature_reset = "Effacer les signatures d'un cours"
+course_student_replace = "Remplacer les apprenants d'un cours"
+course_teacher_remove = "Retirer un formateur d'un cours"
+course_timestamp_list = "Lister les horodatages d'un cours"
+course_unlock = "Déverrouiller un cours"
+course_update = "Modifier un cours"
+course_upsert = "Créer ou modifier les cours"
+document_create = "Créer un document à signer"
+document_delete = "Supprimer un document à signer"
+document_directory_get = "Lire un dossier de documents"
+document_directory_list = "Lister les dossiers de documents"
+document_from_template_create = "Créer un document à partir d'un modèle"
+document_get = "Lire un document à signer"
+document_list = "Lister les documents à signer"
+document_source_template_get = "Lire le modèle d'un document"
+document_template_delete = "Supprimer un modèle de document"
+document_template_get = "Lire un modèle de document"
+document_template_import = "Importer des modèles de documents"
+document_template_list = "Lister les modèles de documents"
+document_template_search = "Rechercher les modèles de documents"
+document_to_sign_cancel = "Annuler un document à signer"
+document_to_sign_get = "Lire un document à signer pour le modifier"
+document_to_sign_input_update = "Modifier les champs d'un document à signer"
+document_to_sign_regenerate = "Produire à nouveau un document à signer"
+document_to_sign_remind = "Relancer les signataires d'un document"
+email_search = "Rechercher les courriels envoyés"
+event_bulk_create = "Créer des événements en lot"
+event_bulk_delete = "Supprimer des événements en lot"
+event_create = "Créer un événement"
+event_delete = "Supprimer un événement"
+event_get = "Lire un événement"
+event_list = "Lister les événements"
+event_update = "Modifier un événement"
+external_by_reference_id_delete = "Supprimer un intervenant externe par sa référence externe"
+external_by_reference_id_restore = "Restaurer un intervenant externe par sa référence externe"
+external_create = "Créer un intervenant externe"
+external_delete = "Supprimer un intervenant externe"
+external_get = "Lire un intervenant externe"
+external_list = "Lister les intervenants externes"
+external_restore = "Restaurer un intervenant externe"
+external_search = "Rechercher les intervenants externes"
+external_update = "Modifier un intervenant externe"
+external_upsert = "Créer ou modifier les intervenants externes"
+group_by_reference_id_delete = "Supprimer un groupe par sa référence externe"
+group_by_reference_id_get = "Lire un groupe par sa référence externe"
+group_by_reference_id_restore = "Restaurer un groupe par sa référence externe"
+group_by_reference_id_student_add = "Ajouter des apprenants à un groupe par sa référence externe"
+group_by_reference_id_student_remove = "Retirer des apprenants d'un groupe par sa référence externe"
+group_by_reference_id_student_replace = "Remplacer les apprenants d'un groupe par sa référence externe"
+group_by_reference_id_update = "Modifier un groupe par sa référence externe"
+group_create = "Créer un groupe"
+group_delete = "Supprimer un groupe"
+group_get = "Lire un groupe"
+group_list = "Lister les groupes"
+group_restore = "Restaurer un groupe"
+group_student_add = "Ajouter des apprenants à un groupe"
+group_student_bulk_sync = "Synchroniser les apprenants de plusieurs groupes"
+group_student_remove = "Retirer des apprenants d'un groupe"
+group_student_replace = "Remplacer les apprenants d'un groupe"
+group_update = "Modifier un groupe"
+group_upsert = "Créer ou modifier les groupes"
+justified_absence_create = "Créer une absence justifiée"
+justified_absence_delete = "Supprimer une absence justifiée"
+justified_absence_get = "Lire une absence justifiée"
+justified_absence_list = "Lister les absences justifiées"
+justified_absence_range_create = "Justifier les absences d'une période"
+justified_absence_search = "Rechercher les absences justifiées"
+justified_absence_update = "Modifier une absence justifiée"
+knowledge_base_category_content_delete = "Supprimer le contenu d'une catégorie dans une langue"
+knowledge_base_category_create = "Créer une catégorie de la base de connaissances"
+knowledge_base_category_delete = "Supprimer une catégorie de la base de connaissances"
+knowledge_base_category_get = "Lire une catégorie de la base de connaissances"
+knowledge_base_category_search = "Rechercher les catégories de la base de connaissances"
+knowledge_base_category_update = "Modifier une catégorie de la base de connaissances"
+knowledge_base_publication_content_delete = "Supprimer le contenu d'un article dans une langue"
+knowledge_base_publication_create = "Créer un article de la base de connaissances"
+knowledge_base_publication_delete = "Supprimer un article de la base de connaissances"
+knowledge_base_publication_get = "Lire un article de la base de connaissances"
+knowledge_base_publication_search = "Rechercher les articles de la base de connaissances"
+knowledge_base_publication_update = "Modifier un article de la base de connaissances"
+message_announcement_send = "Envoyer une annonce"
+news_feed_channel_create = "Créer un canal d'actualités"
+news_feed_channel_delete = "Supprimer un canal d'actualités"
+news_feed_channel_get = "Lire un canal d'actualités"
+news_feed_channel_search = "Rechercher les canaux d'actualités"
+news_feed_channel_update = "Modifier un canal d'actualités"
+news_feed_publication_content_delete = "Supprimer le contenu d'une actualité dans une langue"
+news_feed_publication_create = "Créer une actualité"
+news_feed_publication_delete = "Supprimer une actualité"
+news_feed_publication_get = "Lire une actualité"
+news_feed_publication_search = "Rechercher les actualités"
+news_feed_publication_update = "Modifier une actualité"
+nfc_reader_bulk_update = "Modifier des bornes NFC en lot"
+nfc_reader_list = "Lister les bornes NFC"
+nfc_reader_update = "Modifier une borne NFC"
+presence_absent_set = "Noter un apprenant absent"
+presence_comment_set = "Commenter la présence d'un apprenant"
+presence_delay_set = "Noter le retard d'un apprenant"
+presence_early_departure_set = "Noter le départ anticipé d'un apprenant"
+presence_exclusion_set = "Noter l'exclusion d'un apprenant"
+presence_present_set = "Noter un apprenant présent"
+professor_by_reference_id_delete = "Supprimer un formateur par sa référence externe"
+professor_by_reference_id_restore = "Restaurer un formateur par sa référence externe"
+professor_by_reference_id_update = "Modifier un formateur par sa référence externe"
+professor_create = "Créer un formateur"
+professor_delete = "Supprimer un formateur"
+professor_get = "Lire un formateur"
+professor_list = "Lister les formateurs"
+professor_restore = "Restaurer un formateur"
+professor_update = "Modifier un formateur"
+professor_upsert = "Créer ou modifier les formateurs"
+public_document_template_list = "Lister les modèles publics de documents"
+school_daily_course_list = "Lister les cours du jour d'un établissement"
+school_get = "Lire l'établissement"
+school_setting_get = "Lire les réglages de l'établissement"
+school_setting_update = "Modifier les réglages de l'établissement"
+student_attendance_report_send = "Envoyer les relevés de présence d'apprenants"
+student_by_reference_id_delete = "Supprimer un apprenant par sa référence externe"
+student_by_reference_id_get = "Lire un apprenant par sa référence externe"
+student_by_reference_id_restore = "Restaurer un apprenant par sa référence externe"
+student_by_reference_id_update = "Modifier un apprenant par sa référence externe"
+student_card_upsert = "Créer ou modifier les cartes d'apprenants"
+student_create = "Créer un apprenant"
+student_delete = "Supprimer un apprenant"
+student_external_by_reference_id_link = "Relier des apprenants à des intervenants externes par leurs références"
+student_external_link = "Relier des apprenants à des intervenants externes"
+student_get = "Lire un apprenant"
+student_list = "Lister les apprenants"
+student_presence_hours_get = "Lire les heures de présence d'un apprenant"
+student_restore = "Restaurer un apprenant"
+student_update = "Modifier un apprenant"
+student_upsert = "Créer ou modifier les apprenants"
+subject_create = "Créer une matière"
+subject_delete = "Supprimer une matière"
+subject_get = "Lire une matière"
+subject_list = "Lister les matières"
+subject_update = "Modifier une matière"
+survey_create = "Créer un questionnaire"
+survey_get = "Lire un questionnaire"
+survey_list = "Lister les questionnaires"
+survey_pdf_generate = "Produire le PDF des réponses à un questionnaire"
+survey_reminder_send = "Relancer les participants d'un questionnaire"
+survey_search = "Rechercher les questionnaires"
+survey_template_by_reference_id_delete = "Supprimer un modèle de questionnaire par sa référence externe"
+survey_template_by_reference_id_restore = "Restaurer un modèle de questionnaire par sa référence externe"
+survey_template_by_reference_id_update = "Modifier un modèle de questionnaire par sa référence externe"
+survey_template_create = "Créer un modèle de questionnaire"
+survey_template_delete = "Supprimer un modèle de questionnaire"
+survey_template_restore = "Restaurer un modèle de questionnaire"
+survey_template_search = "Rechercher les modèles de questionnaires"
+survey_template_update = "Modifier un modèle de questionnaire"
+training_attendance_sheet_course_list = "Lister les cours d'une feuille de présence"
+training_attendance_sheet_get = "Lire la feuille de présence d'une formation"
+training_attendance_sheet_preview = "Prévisualiser une feuille de présence"
+training_by_reference_id_delete = "Supprimer une formation par sa référence externe"
+training_by_reference_id_registration_form_get = "Lire le formulaire d'inscription d'une formation par sa référence externe"
+training_by_reference_id_registration_form_update = "Modifier le formulaire d'inscription d'une formation par sa référence externe"
+training_by_reference_id_restore = "Restaurer une formation par sa référence externe"
+training_course_add = "Ajouter un cours à une formation"
+training_delete = "Supprimer une formation"
+training_get = "Lire une formation"
+training_list = "Lister les formations"
+training_registration_form_get = "Lire le formulaire d'inscription d'une formation"
+training_registration_form_update = "Modifier le formulaire d'inscription d'une formation"
+training_restore = "Restaurer une formation"
+training_search = "Rechercher les formations"
+training_upsert = "Créer ou modifier les formations"
+user_create = "Créer un administrateur"
+user_delete = "Supprimer un administrateur"
+user_get = "Lire un administrateur"
+user_list = "Lister les administrateurs"
+user_permission_update = "Modifier les droits d'un administrateur"
+user_update = "Modifier un administrateur"
+webhook_create = "Créer un webhook"
+webhook_delete = "Supprimer un webhook"
+webhook_list = "Lister les webhooks"
+webhook_update = "Modifier un webhook"
+webview_create = "Créer une page intégrée"
+webview_delete = "Supprimer une page intégrée"
+webview_get = "Lire une page intégrée"
+webview_list = "Lister les pages intégrées"
+webview_update = "Modifier une page intégrée"
+
+# --- Noms stables : table tenue par generate.py (dernière table du fichier) ---
+[names]
+"DELETE /v1/attachments/{attachmentId}" = "attachment_delete"
+"DELETE /v1/course/attendance/{id}" = "course_attendance_remove"
+"DELETE /v1/events/mass" = "event_bulk_delete"
+"DELETE /v1/events/{id}" = "event_delete"
+"DELETE /v1/justified-absence/absence-reason" = "absence_reason_archive"
+"DELETE /v1/justified-absence/{absenceId}" = "justified_absence_delete"
+"DELETE /v1/users/{userId}" = "user_delete"
+"DELETE /v2/documents/templates/{templateId}" = "document_template_delete"
+"DELETE /v2/documents/{documentId}" = "document_delete"
+"DELETE /v3/assessment-submissions/{id}" = "assessment_submission_delete"
+"DELETE /v3/assessments/{id}" = "assessment_delete"
+"DELETE /v3/classrooms/by-reference-id/{externalReferenceId}" = "classroom_by_reference_id_delete"
+"DELETE /v3/classrooms/{id}" = "classroom_delete"
+"DELETE /v3/courses/by-reference-id/{externalReferenceId}" = "course_by_reference_id_delete"
+"DELETE /v3/courses/{id}" = "course_delete"
+"DELETE /v3/courses/{id}/teachers" = "course_teacher_remove"
+"DELETE /v3/externals/by-reference-id/{externalReferenceId}" = "external_by_reference_id_delete"
+"DELETE /v3/externals/{id}" = "external_delete"
+"DELETE /v3/groups/by-reference-id/{externalReferenceId}" = "group_by_reference_id_delete"
+"DELETE /v3/groups/by-reference-id/{externalReferenceId}/students" = "group_by_reference_id_student_remove"
+"DELETE /v3/groups/{id}" = "group_delete"
+"DELETE /v3/groups/{id}/students" = "group_student_remove"
+"DELETE /v3/knowledge-base/categories/{id}" = "knowledge_base_category_delete"
+"DELETE /v3/knowledge-base/categories/{id}/content/{language}" = "knowledge_base_category_content_delete"
+"DELETE /v3/knowledge-base/publications/{id}" = "knowledge_base_publication_delete"
+"DELETE /v3/knowledge-base/publications/{id}/content/{language}" = "knowledge_base_publication_content_delete"
+"DELETE /v3/news-feed/channels/{id}" = "news_feed_channel_delete"
+"DELETE /v3/news-feed/publications/{id}" = "news_feed_publication_delete"
+"DELETE /v3/news-feed/publications/{id}/content/{language}" = "news_feed_publication_content_delete"
+"DELETE /v3/professors/by-reference-id/{externalReferenceId}" = "professor_by_reference_id_delete"
+"DELETE /v3/professors/{id}" = "professor_delete"
+"DELETE /v3/students/by-reference-id/{externalReferenceId}" = "student_by_reference_id_delete"
+"DELETE /v3/students/{id}" = "student_delete"
+"DELETE /v3/subjects/{id}" = "subject_delete"
+"DELETE /v3/survey-templates/by-reference-id/{externalReferenceId}" = "survey_template_by_reference_id_delete"
+"DELETE /v3/survey-templates/{id}" = "survey_template_delete"
+"DELETE /v3/trainings/by-reference-id/{externalReferenceId}" = "training_by_reference_id_delete"
+"DELETE /v3/trainings/{id}" = "training_delete"
+"DELETE /v3/webhooks/{id}" = "webhook_delete"
+"DELETE /v3/webviews/{id}" = "webview_delete"
+"GET /v1/attachments/{attachmentId}" = "attachment_get"
+"GET /v1/attachments/{ressourceType}/{ressourceId}" = "attachment_by_resource_list"
+"GET /v1/course/lock/{courseId}" = "course_lock"
+"GET /v1/course/reload/{courseId}" = "course_signature_reset"
+"GET /v1/course/timestamps/{courseId}" = "course_timestamp_list"
+"GET /v1/events" = "event_list"
+"GET /v1/events/{id}" = "event_get"
+"GET /v1/justified-absence/absence-reason" = "absence_reason_list"
+"GET /v1/school/daily-courses/{schoolId}" = "school_daily_course_list"
+"GET /v1/users" = "user_list"
+"GET /v1/users/{userId}" = "user_get"
+"GET /v2/documents" = "document_list"
+"GET /v2/documents/directories" = "document_directory_list"
+"GET /v2/documents/directories/{directoryId}" = "document_directory_get"
+"GET /v2/documents/templates" = "document_template_list"
+"GET /v2/documents/templates/{templateId}" = "document_template_get"
+"GET /v2/documents/to-sign/{id}" = "document_to_sign_get"
+"GET /v2/documents/{documentId}" = "document_get"
+"GET /v2/documents/{documentId}/template" = "document_source_template_get"
+"GET /v3/absences" = "absence_list"
+"GET /v3/assessment-submissions" = "assessment_submission_list"
+"GET /v3/assessment-submissions/assessment/{assessmentId}" = "assessment_submission_by_assessment_list"
+"GET /v3/assessment-submissions/student/{studentId}" = "assessment_submission_by_student_list"
+"GET /v3/assessment-submissions/{id}" = "assessment_submission_get"
+"GET /v3/assessments" = "assessment_list"
+"GET /v3/assessments/{id}" = "assessment_get"
+"GET /v3/classrooms" = "classroom_list"
+"GET /v3/companies" = "company_list"
+"GET /v3/companies/{id}" = "company_get"
+"GET /v3/connectors/logs" = "connector_log_list"
+"GET /v3/courses" = "course_list"
+"GET /v3/courses/by-reference-id/{externalReferenceId}/registration-form" = "course_by_reference_id_registration_form_get"
+"GET /v3/courses/{id}" = "course_get"
+"GET /v3/courses/{id}/registration-form" = "course_registration_form_get"
+"GET /v3/externals" = "external_list"
+"GET /v3/externals/{id}" = "external_get"
+"GET /v3/groups" = "group_list"
+"GET /v3/groups/by-reference-id/{externalReferenceId}" = "group_by_reference_id_get"
+"GET /v3/groups/{id}" = "group_get"
+"GET /v3/justified-absences" = "justified_absence_list"
+"GET /v3/justified-absences/{id}" = "justified_absence_get"
+"GET /v3/knowledge-base/categories/{id}" = "knowledge_base_category_get"
+"GET /v3/knowledge-base/publications/{id}" = "knowledge_base_publication_get"
+"GET /v3/news-feed/channels/{id}" = "news_feed_channel_get"
+"GET /v3/news-feed/publications/{id}" = "news_feed_publication_get"
+"GET /v3/nfc" = "nfc_reader_list"
+"GET /v3/professors" = "professor_list"
+"GET /v3/professors/{id}" = "professor_get"
+"GET /v3/public-document-templates" = "public_document_template_list"
+"GET /v3/school" = "school_get"
+"GET /v3/school/settings" = "school_setting_get"
+"GET /v3/students" = "student_list"
+"GET /v3/students/by-reference-id/{externalReferenceId}" = "student_by_reference_id_get"
+"GET /v3/students/{id}" = "student_get"
+"GET /v3/subjects" = "subject_list"
+"GET /v3/subjects/{id}" = "subject_get"
+"GET /v3/surveys" = "survey_list"
+"GET /v3/surveys/{id}" = "survey_get"
+"GET /v3/trainings" = "training_list"
+"GET /v3/trainings/by-reference-id/{externalReferenceId}/registration-form" = "training_by_reference_id_registration_form_get"
+"GET /v3/trainings/{id}" = "training_get"
+"GET /v3/trainings/{id}/registration-form" = "training_registration_form_get"
+"GET /v3/trainings/{trainingId}/attendance-sheet" = "training_attendance_sheet_get"
+"GET /v3/trainings/{trainingId}/attendance-sheet/courses" = "training_attendance_sheet_course_list"
+"GET /v3/webhooks" = "webhook_list"
+"GET /v3/webviews" = "webview_list"
+"GET /v3/webviews/{id}" = "webview_get"
+"PATCH /v1/course/set-absences-sent/{courseId}" = "course_absences_sent_set"
+"PATCH /v1/course/unlock/{courseId}" = "course_unlock"
+"PATCH /v1/events/{id}" = "event_update"
+"PATCH /v1/justified-absence/{absenceId}" = "justified_absence_update"
+"PATCH /v1/presential-states/set-absent/{courseId}/{studentId}" = "presence_absent_set"
+"PATCH /v1/presential-states/set-comment/{courseId}/{studentId}" = "presence_comment_set"
+"PATCH /v1/presential-states/set-delay/{courseId}/{studentId}" = "presence_delay_set"
+"PATCH /v1/presential-states/set-early-departure/{courseId}/{studentId}" = "presence_early_departure_set"
+"PATCH /v1/presential-states/set-exclusion/{courseId}/{studentId}" = "presence_exclusion_set"
+"PATCH /v1/presential-states/set-present/{courseId}/{studentId}" = "presence_present_set"
+"PATCH /v1/users/{userId}/permissions" = "user_permission_update"
+"PATCH /v3/assessment-submissions/{id}" = "assessment_submission_update"
+"PATCH /v3/assessments/{id}" = "assessment_update"
+"PATCH /v3/classrooms/by-reference-id/{externalReferenceId}" = "classroom_by_reference_id_update"
+"PATCH /v3/classrooms/{id}" = "classroom_update"
+"PATCH /v3/companies/by-reference-id/{externalReferenceId}" = "company_by_reference_id_update"
+"PATCH /v3/companies/{id}" = "company_update"
+"PATCH /v3/courses/by-reference-id/{externalReferenceId}" = "course_by_reference_id_update"
+"PATCH /v3/courses/by-reference-id/{externalReferenceId}/registration-form" = "course_by_reference_id_registration_form_update"
+"PATCH /v3/courses/{id}" = "course_update"
+"PATCH /v3/courses/{id}/registration-form" = "course_registration_form_update"
+"PATCH /v3/externals/{id}" = "external_update"
+"PATCH /v3/groups/by-reference-id/{externalReferenceId}" = "group_by_reference_id_update"
+"PATCH /v3/groups/{id}" = "group_update"
+"PATCH /v3/knowledge-base/categories/{id}" = "knowledge_base_category_update"
+"PATCH /v3/knowledge-base/publications/{id}" = "knowledge_base_publication_update"
+"PATCH /v3/news-feed/channels/{id}" = "news_feed_channel_update"
+"PATCH /v3/news-feed/publications/{id}" = "news_feed_publication_update"
+"PATCH /v3/nfc/{id}" = "nfc_reader_update"
+"PATCH /v3/professors/by-reference-id/{externalReferenceId}" = "professor_by_reference_id_update"
+"PATCH /v3/professors/{id}" = "professor_update"
+"PATCH /v3/school/settings" = "school_setting_update"
+"PATCH /v3/students/by-reference-id/{externalReferenceId}" = "student_by_reference_id_update"
+"PATCH /v3/students/{id}" = "student_update"
+"PATCH /v3/subjects/{id}" = "subject_update"
+"PATCH /v3/users/{id}" = "user_update"
+"PATCH /v3/webhooks/{id}" = "webhook_update"
+"PATCH /v3/webviews/{id}" = "webview_update"
+"POST /v1/attachments/{ressourceType}/{ressourceId}" = "attachment_create"
+"POST /v1/course/send-sign-emails" = "course_signature_email_send"
+"POST /v1/events" = "event_create"
+"POST /v1/events/mass" = "event_bulk_create"
+"POST /v1/justified-absence" = "justified_absence_create"
+"POST /v1/justified-absence/absence-reason" = "absence_reason_create"
+"POST /v1/justified-absence/multiple" = "justified_absence_range_create"
+"POST /v1/student/attendance-report/send" = "student_attendance_report_send"
+"POST /v1/student/hours-of-presence/{studentId}" = "student_presence_hours_get"
+"POST /v1/surveys/generate" = "survey_pdf_generate"
+"POST /v1/surveys/reminder/{surveyId}" = "survey_reminder_send"
+"POST /v1/users" = "user_create"
+"POST /v2/documents" = "document_create"
+"POST /v2/documents/to-sign/{id}/regenerate" = "document_to_sign_regenerate"
+"POST /v2/documents/{templateId}" = "document_from_template_create"
+"POST /v3/absences:search" = "absence_search"
+"POST /v3/assessment-submissions" = "assessment_submission_create"
+"POST /v3/assessment-submissions/batch-upsert" = "assessment_submission_upsert"
+"POST /v3/assessments" = "assessment_create"
+"POST /v3/attendance-summaries:search" = "attendance_summary_search"
+"POST /v3/classrooms" = "classroom_create"
+"POST /v3/companies" = "company_create"
+"POST /v3/companies/batch-upsert" = "company_upsert"
+"POST /v3/companies:search" = "company_search"
+"POST /v3/courses" = "course_create"
+"POST /v3/courses/batch-upsert" = "course_upsert"
+"POST /v3/courses/by-reference-id/{externalReferenceId}/restore" = "course_by_reference_id_restore"
+"POST /v3/courses/{id}/restore" = "course_restore"
+"POST /v3/courses:search" = "course_search"
+"POST /v3/document-templates/import" = "document_template_import"
+"POST /v3/document-templates:search" = "document_template_search"
+"POST /v3/documents-to-sign/{id}/cancel" = "document_to_sign_cancel"
+"POST /v3/documents-to-sign/{id}/reminders" = "document_to_sign_remind"
+"POST /v3/emails:search" = "email_search"
+"POST /v3/externals" = "external_create"
+"POST /v3/externals/batch-upsert" = "external_upsert"
+"POST /v3/externals/by-reference-id/{externalReferenceId}/restore" = "external_by_reference_id_restore"
+"POST /v3/externals/{id}/restore" = "external_restore"
+"POST /v3/externals:search" = "external_search"
+"POST /v3/groups" = "group_create"
+"POST /v3/groups/batch-upsert" = "group_upsert"
+"POST /v3/groups/by-reference-id/{externalReferenceId}/students" = "group_by_reference_id_student_add"
+"POST /v3/groups/by-reference-id/{groupExternalReferenceId}/restore" = "group_by_reference_id_restore"
+"POST /v3/groups/students/batch-upsert" = "group_student_bulk_sync"
+"POST /v3/groups/{groupId}/restore" = "group_restore"
+"POST /v3/groups/{id}/students" = "group_student_add"
+"POST /v3/justified-absences:search" = "justified_absence_search"
+"POST /v3/knowledge-base/categories" = "knowledge_base_category_create"
+"POST /v3/knowledge-base/categories:search" = "knowledge_base_category_search"
+"POST /v3/knowledge-base/publications" = "knowledge_base_publication_create"
+"POST /v3/knowledge-base/publications:search" = "knowledge_base_publication_search"
+"POST /v3/messages/announcements" = "message_announcement_send"
+"POST /v3/news-feed/channels" = "news_feed_channel_create"
+"POST /v3/news-feed/channels:search" = "news_feed_channel_search"
+"POST /v3/news-feed/publications" = "news_feed_publication_create"
+"POST /v3/news-feed/publications:search" = "news_feed_publication_search"
+"POST /v3/nfc/batch-update" = "nfc_reader_bulk_update"
+"POST /v3/professors" = "professor_create"
+"POST /v3/professors/batch-upsert" = "professor_upsert"
+"POST /v3/professors/by-reference-id/{professorExternalReferenceId}/restore" = "professor_by_reference_id_restore"
+"POST /v3/professors/{professorId}/restore" = "professor_restore"
+"POST /v3/students" = "student_create"
+"POST /v3/students/batch-upsert" = "student_upsert"
+"POST /v3/students/by-reference-id/{externalReferenceId}/restore" = "student_by_reference_id_restore"
+"POST /v3/students/cards:bulkUpsert" = "student_card_upsert"
+"POST /v3/students/{id}/restore" = "student_restore"
+"POST /v3/subjects" = "subject_create"
+"POST /v3/survey-templates" = "survey_template_create"
+"POST /v3/survey-templates/by-reference-id/{externalReferenceId}/restore" = "survey_template_by_reference_id_restore"
+"POST /v3/survey-templates/{id}/restore" = "survey_template_restore"
+"POST /v3/survey-templates:search" = "survey_template_search"
+"POST /v3/surveys" = "survey_create"
+"POST /v3/surveys:search" = "survey_search"
+"POST /v3/trainings/batch-upsert" = "training_upsert"
+"POST /v3/trainings/by-reference-id/{externalReferenceId}/restore" = "training_by_reference_id_restore"
+"POST /v3/trainings/{id}/restore" = "training_restore"
+"POST /v3/trainings/{trainingId}/attendance-sheet/preview" = "training_attendance_sheet_preview"
+"POST /v3/trainings/{trainingId}/courses/{courseId}" = "training_course_add"
+"POST /v3/trainings:search" = "training_search"
+"POST /v3/webhooks" = "webhook_create"
+"POST /v3/webviews" = "webview_create"
+"PUT /v1/attachments/{attachmentId}" = "attachment_update"
+"PUT /v1/course/attendance/{courseId}" = "course_attendance_add"
+"PUT /v2/documents/to-sign/{id}/inputs" = "document_to_sign_input_update"
+"PUT /v3/courses/by-reference-id/{externalReferenceId}/students" = "course_by_reference_id_student_replace"
+"PUT /v3/courses/{id}/students" = "course_student_replace"
+"PUT /v3/groups/by-reference-id/{externalReferenceId}/students" = "group_by_reference_id_student_replace"
+"PUT /v3/groups/{id}/students" = "group_student_replace"
+"PUT /v3/students/link-externals" = "student_external_link"
+"PUT /v3/students/link-externals/by-reference-id" = "student_external_by_reference_id_link"
+"PUT /v3/survey-templates/by-reference-id/{externalReferenceId}" = "survey_template_by_reference_id_update"
+"PUT /v3/survey-templates/{id}" = "survey_template_update"
+"PUT /v3/trainings/by-reference-id/{externalReferenceId}/registration-form" = "training_by_reference_id_registration_form_update"
+"PUT /v3/trainings/{id}/registration-form" = "training_registration_form_update"

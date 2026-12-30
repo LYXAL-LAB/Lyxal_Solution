@@ -1,0 +1,131 @@
+{
+  "id": "moodle",
+  "version": "0.1.0",
+  "labels": {
+    "name": "connect.moodle.name",
+    "description": "connect.moodle.description"
+  },
+  "categories": [
+    "training"
+  ],
+  "stability": "beta",
+  "maintainers": [
+    "équipe noyau"
+  ],
+  "documentation": "https://docs.moodle.org/en/Web_services",
+  "destination": "user_chosen",
+  "auth": [
+    {
+      "kind": "api_key_query",
+      "apply": "api_key_query",
+      "param": "wstoken"
+    }
+  ],
+  "rate_limit": {
+    "level": "connection",
+    "per_second": 5
+  },
+  "test": {
+    "operation": "site_whoami"
+  },
+  "whoami": {
+    "operation": "site_whoami"
+  },
+  "services": [
+    {
+      "id": "site",
+      "labels": {
+        "fr": "Site connecté",
+        "en": "Connected site"
+      }
+    },
+    {
+      "id": "users",
+      "labels": {
+        "fr": "Personnes",
+        "en": "Users"
+      }
+    },
+    {
+      "id": "courses",
+      "labels": {
+        "fr": "Cours et catégories",
+        "en": "Courses and categories"
+      }
+    },
+    {
+      "id": "enrolments",
+      "labels": {
+        "fr": "Inscriptions, rôles et achèvement",
+        "en": "Enrolments, roles and completion"
+      }
+    },
+    {
+      "id": "groups",
+      "labels": {
+        "fr": "Groupes et cohortes",
+        "en": "Groups and cohorts"
+      }
+    },
+    {
+      "id": "grades",
+      "labels": {
+        "fr": "Devoirs, tests et notes",
+        "en": "Assignments, quizzes and grades"
+      }
+    },
+    {
+      "id": "communication",
+      "labels": {
+        "fr": "Messages et agenda",
+        "en": "Messages and calendar"
+      }
+    }
+  ],
+  "triggers": [
+    {
+      "id": "submissions_polled",
+      "kind": "polling",
+      "operation": "submission_changes",
+      "dedup": "key",
+      "interval_seconds": 300,
+      "config": {
+        "fields": {
+          "assignment_ids": {
+            "pipeline": [
+              {
+                "rule": "array"
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 50
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "integer",
+                      "options": {
+                        "min_value": 1,
+                        "max_value": 9007199254740991
+                      }
+                    }
+                  ]
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "labels": {
+        "name": "connect.moodle.submissions_polled"
+      }
+    }
+  ]
+}

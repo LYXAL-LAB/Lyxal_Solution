@@ -1,0 +1,87 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "student_external_references": [
+      {
+        "studentId": "exemplexx"
+      }
+    ]
+  },
+  "request": {
+    "method": "PUT",
+    "path": "/v3/students/link-externals",
+    "query": {},
+    "body_json": {
+      "studentExternalReferences": [
+        {
+          "studentId": "exemplexx"
+        }
+      ]
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": {
+        "succeeded": [
+          {
+            "id": "exemplexx",
+            "externalReferenceId": "exemple"
+          }
+        ],
+        "failed": [
+          {
+            "id": "exemplexx",
+            "externalReferenceId": "exemple",
+            "error": {
+              "code": "exemple",
+              "message": "exemple"
+            },
+            "externals": []
+          }
+        ]
+      },
+      "meta": {
+        "total": 1,
+        "successCount": 1,
+        "failureCount": 1,
+        "processedAt": "2026-01-15T10:00:00Z"
+      }
+    }
+  },
+  "output": {
+    "data": {
+      "succeeded": [
+        {
+          "id": "exemplexx",
+          "externalReferenceId": "exemple"
+        }
+      ],
+      "failed": [
+        {
+          "id": "exemplexx",
+          "externalReferenceId": "exemple",
+          "error": {
+            "code": "exemple",
+            "message": "exemple"
+          },
+          "externals": []
+        }
+      ]
+    },
+    "meta": {
+      "total": 1,
+      "successCount": 1,
+      "failureCount": 1,
+      "processedAt": "2026-01-15T10:00:00Z"
+    }
+  }
+}

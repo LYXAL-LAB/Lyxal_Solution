@@ -1,0 +1,72 @@
+{
+  "connection": "static",
+  "auth_mode": "api_key_query",
+  "config": {
+    "base_url": "https://moodle.example"
+  },
+  "input": {
+    "assignment_ids": [
+      61
+    ],
+    "cursor": "1798900000"
+  },
+  "request": {
+    "method": "POST",
+    "path": "/webservice/rest/server.php",
+    "query": {
+      "wsfunction": "mod_assign_get_submissions",
+      "moodlewsrestformat": "json",
+      "wstoken": "cle-essai"
+    },
+    "headers": {
+      "content-type": "application/x-www-form-urlencoded"
+    },
+    "body_form": {
+      "assignmentids[0]": "61",
+      "since": "1798900000"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "assignments": [
+        {
+          "assignmentid": 61,
+          "submissions": [
+            {
+              "id": 82,
+              "userid": 7,
+              "status": "submitted",
+              "attemptnumber": 0,
+              "timecreated": 1798800000,
+              "timemodified": 1798990000
+            }
+          ]
+        }
+      ],
+      "warnings": []
+    }
+  },
+  "output": {
+    "items": [
+      {
+        "key": "82|1798990000",
+        "at": "2027-01-03T15:26:40Z",
+        "type": "submission.updated",
+        "data": {
+          "id": 82,
+          "assignment_id": 61,
+          "user_id": 7,
+          "status": "submitted",
+          "attempt_number": 0,
+          "created_at": 1798800000,
+          "updated_at": 1798990000
+        }
+      }
+    ],
+    "cursor": "1798990000"
+  }
+}

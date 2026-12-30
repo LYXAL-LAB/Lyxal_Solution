@@ -1,0 +1,40 @@
+{
+  "connection": "static",
+  "auth_mode": "composite_key",
+  "credentials": {
+    "parts": {
+      "api_key": "api-key-essai",
+      "account": "account-essai"
+    }
+  },
+  "input": {
+    "filter_id_centre_de_formation": 3,
+    "filter_type_module": "simple",
+    "filter_type": "inter",
+    "filter_mode_organisation": "presentiel"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/v2/catalogue-prochaines-sessions",
+    "query": {
+      "filter[id_centre_de_formation]": "3",
+      "filter[type_module]": "simple",
+      "filter[type]": "inter",
+      "filter[mode_organisation]": "presentiel"
+    },
+    "headers": {
+      "authorization": "Bearer api-key-essai",
+      "of": "account-essai"
+    }
+  },
+  "response": {
+    "status": 404,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "message": "Erreur d'essai"
+    }
+  },
+  "error": "CONNECT_REMOTE_REJECTED"
+}

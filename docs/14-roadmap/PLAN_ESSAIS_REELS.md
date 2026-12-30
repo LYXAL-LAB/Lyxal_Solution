@@ -16,7 +16,7 @@ relevés le **25 décembre 2026** : ils peuvent changer, l'écran du service a t
 
 ## Mode d'emploi en une page
 
-**Ce qu'il y a à faire.** Lyxal sait parler à 158 services extérieurs (les « connecteurs »). Pour
+**Ce qu'il y a à faire.** Lyxal sait parler à 163 services extérieurs (les « connecteurs »). Pour
 vérifier que tout marche en vrai, il faut un compte d'essai chez chacun. 24 n'en demandent pas.
 
 **L'ordre.**
@@ -66,12 +66,12 @@ d'identité, RIB), et toute condition d'usage à signer au nom de l'entreprise.
 | Vague | Pour qui | Connecteurs |
 | :--- | :--- | :-: |
 | A — rien à créer | Claude seul | 24 |
-| B — compte gratuit, simple clé | apprenti | 35 |
+| B — compte gratuit, simple clé | apprenti | 36 |
 | C — compte gratuit, application à déclarer | apprenti | 25 |
 | D — bac à sable ou compte développeur | apprenti | 23 |
-| E — essai limité ⏳ | apprenti, sur ordre | 30 |
-| F — payant ou accès à demander 💶 ✉️ | apprenti pour les demandes, CTO pour le reste | 21 |
-| **Total** | | **158** |
+| E — essai limité ⏳ | apprenti, sur ordre | 33 |
+| F — payant ou accès à demander 💶 ✉️ | apprenti pour les demandes, CTO pour le reste | 22 |
+| **Total** | | **163** |
 
 En plus : **85 lignes d'accès** pour les prochains connecteurs (§7.H), dont 8 à la décision du CTO.
 
@@ -406,7 +406,7 @@ dans le projet le 25/12/2026.
 | A23 | **Tout portail Opendatasoft** `opendatasoft` | l'adresse de deux portails publics (éducation, énergie) : liste, recherche, page suivante |
 | A24 | **Toute instance Data Fair** `data_fair` | l'adresse d'un portail public : jeux de données, lignes, page suivante |
 
-### 7.B Compte gratuit et simple clé (35)
+### 7.B Compte gratuit et simple clé (36)
 
 S'inscrire, créer la clé, la ranger. À faire dès que la vague 0 est finie.
 
@@ -447,6 +447,7 @@ S'inscrire, créer la clé, la ranger. À faire dès que la vague 0 est finie.
 | B33 | **Magento** `magento` | **Claude installe Magento 2.4** et range les accès. Système → Intégrations → « Ajouter une nouvelle intégration » → nom `lyxal-essais` → onglet API : choisir les droits → enregistrer → « Activer » → « Autoriser ». Quatre valeurs s'affichent : **seule** la troisième, « Access Token », sert | `Access Token`, adresse donnée par Claude (elle finit par `/rest/default`) | **toutes les ressources** (boutique d'essai seulement) | 3 produits, 2 clients, 2 commandes | non | gratuit (compris dans la vague 0) | à vérifier : libellés des écrans |
 | B34 | **Crisp** `crisp` | Un compte [Crisp](https://app.crisp.chat/initiate/signup/), offre gratuite. Puis Settings → Workspace Settings → Advanced configuration → « API Token » → « Generate Token ». La clé ne s'affiche **qu'une fois** ([aide](https://docs.crisp.chat/guides/rest-api/authentication/website-token/)) | `Identifier`, `Key`, **et** `Website ID` (l'identifiant de l'espace : Settings → Workspace Settings → Setup Instructions) | aucun choix à faire | 1 conversation avec la boîte 0.2, 2 contacts | non | gratuit (2 personnes) | 26/12/2026 ; à vérifier : libellés des écrans |
 | B35 | **VosFactures** `vosfactures` | Un compte [VosFactures](https://app.vosfactures.fr/signup) : 30 jours d'essai, puis l'offre gratuite toute seule. Pas à pas ci-dessous | `Code d'autorisation API` ; nom du compte : si l'adresse est `https://atelier.vosfactures.fr`, c'est `atelier` | aucun choix à faire | 2 clients, 2 produits, 1 facture marquée « test » | non : Lyxal relit la liste | gratuit : 3 documents par mois après l'essai | ✔ 30/12/2026 ; à vérifier : API ouverte dans l'offre gratuite |
+| B36 | **Moodle** `moodle` | **Claude installe Moodle 4.5** sur le serveur d'essai, active les services web et range l'adresse, l'identifiant et le mot de passe. Pas à pas ci-dessous | `Jeton` du service web, adresse du site | les fonctions que Claude ajoute au service `lyxal-essais` | 2 cours, 3 apprenants, 1 devoir, 1 test | non : Lyxal relit la liste des devoirs | gratuit | ✔ 30/12/2026 ; à vérifier : libellés des écrans, que notre outil n'a pas pu ouvrir |
 
 #### VosFactures, pas à pas (B35)
 
@@ -460,6 +461,19 @@ S'inscrire, créer la clé, la ranger. À faire dès que la vague 0 est finie.
    vraie personne : une facture peut partir par courriel.
 6. Ne pas relier de banque, ne pas activer la facturation électronique réelle.
 7. Vérifier : le coffre contient le nom du compte et le code.
+
+#### Moodle, pas à pas (B36)
+
+Le [site de démonstration public](https://sandbox.moodledemo.net/) de Moodle ne convient pas : il s'efface toutes les
+heures et tout le monde y voit tout.
+
+1. Attendre que Claude donne l'adresse du site d'essai, puis se connecter avec le compte administrateur du coffre.
+2. Créer 2 cours et 3 apprenants fictifs (§3.5). Dans un cours, ajouter un devoir et un test.
+3. Aller dans **Administration du site** → **Serveur** → **Services web** → **Gérer les jetons** (« Manage tokens »).
+4. « Créer un jeton » : choisir l'utilisateur d'essai et le service `lyxal-essais`. Copier le jeton dans le coffre.
+5. Un apprenant fictif remet un devoir : se connecter avec son compte dans une fenêtre privée, ouvrir le devoir, écrire une
+   ligne, enregistrer.
+6. Vérifier : le coffre contient le jeton et l'adresse du site.
 
 ### 7.C Compte gratuit et application à déclarer (25)
 
@@ -712,7 +726,7 @@ Xero est un logiciel de comptabilité néo-zélandais, en anglais. Tout se fait 
    enregistrer, copier « Webhooks key ». Xero contrôle l'adresse : l'état doit devenir « OK ».
 8. À l'écran d'accord, choisir **Demo Company** seulement.
 
-### 7.E ⏳ Essai limité dans le temps — seulement sur ordre du CTO (30)
+### 7.E ⏳ Essai limité dans le temps — seulement sur ordre du CTO (33)
 
 **Ne rien ouvrir maintenant.** Au signal du CTO, ouvrir les comptes **par petits groupes** (3 à 5 à la
 fois), le jour même où Claude est prêt. Noter dans le suivi la date de fin. **Ne pas donner de carte
@@ -750,6 +764,9 @@ bancaire** ; si elle est exigée, s'arrêter. Avant la fin de l'essai, vérifier
 | E28 | **Yuman** `yuman` | Un essai gratuit : bouton « Démarrer l'essai gratuit » sur [yuman.io](https://www.yuman.io/). Pas à pas ci-dessous | `Clé d'API` | lecture et écriture, si l'écran le demande | 2 clients, 2 sites, 3 interventions, 1 devis brouillon | non : Lyxal relit la liste | ⏳ durée à vérifier, puis payant 💶 | ✔ 30/12/2026 ; à vérifier : durée, API ouverte pendant l'essai |
 | E29 | **Synchroteam** `synchroteam` | Un [essai de 14 jours](https://www.synchroteam.fr/essai-gratuit.php) sans carte. Pas à pas ci-dessous | **nom de domaine** du compte et `Clé d'API` | aucun choix à faire | 2 clients, 3 interventions, 2 pièces | non : Lyxal relit la liste | ⏳ 14 jours, puis payant 💶 | ✔ 30/12/2026 |
 | E30 | **Mapotempo** `mapotempo` | Un [essai de 14 jours](https://www.woopit.fr/mapo-essai-gratuit) : le produit s'appelle maintenant « Mapo », de Woop. Pas à pas ci-dessous | `Clé d'API` de la personne ; adresse de la page après connexion | aucun choix à faire | 5 adresses **publiques** (mairies), 1 véhicule, 1 plan de tournées | non | ⏳ 14 jours, puis payant 💶 | ✔ 30/12/2026 ; à vérifier : adresse de l'application |
+| E31 | **360Learning** `learning360` | Un [essai de 30 jours](https://360learning.com/fr/form/essai-gratuit/) de l'offre « Team ». Pas à pas ci-dessous | `client ID` et `client secret` de l'API v2 ; « Région : `eu` » ; plus tard le secret du webhook | tous les droits de lecture et d'écriture proposés | 1 groupe, 3 utilisateurs, 1 parcours, 1 cours | oui : adresse à coller chez le service | ⏳ 30 jours, puis payant 💶 | ✔ 30/12/2026 ; à vérifier : API ouverte pendant l'essai |
+| E32 | **Edusign** `edusign` | Un essai gratuit : bouton « Essai gratuit » sur [edusign.com](https://edusign.com/fr/tarifs). Pas à pas ci-dessous | `API Key` ; plus tard le `Client Secret` d'une application Edusign | aucun choix à faire | 1 groupe, 3 apprenants, 1 intervenant, 2 cours | oui : adresse à coller chez le service | ⏳ durée à vérifier, puis payant 💶 | ✔ 30/12/2026 ; à vérifier : durée de l'essai |
+| E33 | **Dendreo** `dendreo` | Un essai de 14 jours : bouton « Créer un compte gratuit » sur [dendreo.com](https://www.dendreo.com/). Pas à pas ci-dessous | `Clé d'API` **et** nom du compte | aucun choix à faire | 1 entreprise, 3 participants, 1 module, 2 actions de formation | non : Lyxal relit la liste | ⏳ 14 jours, puis payant 💶 | ✔ 30/12/2026 ; à vérifier : écran de la clé |
 
 #### Sage Accounting, pas à pas (E25)
 
@@ -820,13 +837,47 @@ une carte bancaire est demandée, s'arrêter et le noter.
 4. La clé : ouvrir son **profil** (nom ou image, en haut), chercher « clé d'API » (« API key »), copier. Si elle ne se voit
    pas, demander à Claude, sans montrer d'écran.
 
-### 7.F 💶 ✉️ Payant, ou accès à demander à l'éditeur (21)
+#### 360Learning, Edusign et Dendreo, pas à pas (E31 à E33)
+
+Dans les trois cas : attendre le signal du CTO, noter la date de fin de l'essai, n'écrire que des données fictives. Si une
+carte bancaire est demandée, s'arrêter et le noter. **Chaque apprenant a l'adresse de la boîte 0.2** : ces logiciels
+écrivent aux personnes.
+
+**360Learning (E31)** — la formation en ligne d'une entreprise.
+
+1. Remplir le formulaire de la ligne. Si un rendez-vous est proposé à la place, le transmettre au CTO.
+2. Une fois connecté, regarder l'adresse : `app.360learning.com` veut dire Europe, donc noter `eu`.
+3. Créer 1 groupe, 3 utilisateurs, 1 cours et 1 parcours.
+4. Ouvrir les réglages de la plateforme, partie **API v2** ([aide, en anglais](https://360learning.readme.io/docs/step-1-get-your-api-credentials)), et
+   créer des identifiants nommés `lyxal-essais`. Le secret ne s'affiche **qu'une fois**.
+5. Si cette partie manque, l'essai n'ouvre pas l'API : le noter et s'arrêter.
+6. Vérifier : deux valeurs dans le coffre et la région.
+
+**Edusign (E32)** — l'émargement des formations.
+
+1. S'inscrire par le bouton de la ligne, avec l'établissement fictif « Centre Exemple ».
+2. Créer 1 groupe, 3 apprenants, 1 intervenant et 2 cours. Ne rien envoyer à signer sans Claude.
+3. Aller dans **Settings** → **API & MCP** (« Paramètres ») → « Generate an API Key », nom `lyxal-essais`. La clé ne s'affiche
+   **qu'une fois** ([aide](https://help.edusign.com/en/articles/4742582-edusign-api-api-keys-and-access)).
+4. Plus tard, le webhook : ouvrir les [applications privées](https://app.edusign.com/school/applications/private-apps), créer
+   « Lyxal essais », et copier son `Client Secret`. **Ce n'est pas la clé d'API.** Coller l'adresse donnée par Claude.
+5. Vérifier : la clé dans le coffre, puis le secret le moment venu.
+
+**Dendreo (E33)** — la gestion d'un organisme de formation.
+
+1. Créer le compte. L'adresse prend la forme `https://pro.dendreo.com/<compte>/` : noter `<compte>`.
+2. Créer 1 entreprise, 3 participants, 1 module et 2 actions de formation.
+3. Dans les réglages, chercher « API » et copier la clé. Si elle ne se voit pas, la demander par l'aide du logiciel.
+   Texte : « Bonjour, pouvez-vous m'indiquer où trouver la clé de l'API V2 de notre compte d'essai ? Merci. »
+4. Vérifier : la clé et le nom du compte dans le coffre.
+
+### 7.F 💶 ✉️ Payant, ou accès à demander à l'éditeur (22)
 
 **Le premier jour**, depuis l'adresse de l'entreprise (accord du CTO du 25 décembre 2026) :
 
 * **s'inscrire seul** : F2 Qonto, F7 HelloAsso, F8 QuickBooks, F9 Procore, F11 Fintecture, F12 Alma ;
 * **envoyer un message** ✉️ : F10 Inqom, F13 Ankorstore, F14 Weezevent, F15 Taleez, F16 iAdvize, F17 Chift,
-  F18 MyUnisoft, F19 Sage Active, F20 Dashdoc, F21 Samsara, et E1 Pennylane ;
+  F18 MyUnisoft, F19 Sage Active, F20 Dashdoc, F21 Samsara, F22 Wedof, et E1 Pennylane ;
 * **ne rien envoyer** : F1 PayFit (fermé), F3 Urssaf (dossier avec le CTO), F4 Lucca, F5 Factorial et
   F6 Spendesk (décision du CTO).
 
@@ -899,10 +950,11 @@ La ligne 🛑 toucherait de vraies personnes : on ne branche rien sans l'accord 
 | F19 | **Sage Active** `sage_active` | Demander un abonnement d'essai par le [formulaire d'aide de Sage](https://developer.sage.com/active/docs/latest/g/resources/overview/support). Objet : « Sage Active subscription for a software integration (France) ». Pas à pas ci-dessous | `Client ID`, `Client Secret`, `Subscription Key` ; « Région : `fr` » | lecture et écriture ; adresse de retour | 2 clients, 1 produit, 1 devis | non : Lyxal relit la liste | ✉️ 💶 prix à demander | connexion au logiciel ✔ 30/12/2026 ; à vérifier : pages de Sage, que notre outil n'a pas pu ouvrir |
 | F20 | **Dashdoc (transport routier)** `dashdoc` | 🧪 Le [formulaire de contact](https://www.dashdoc.com/fr/contact). Objet : « Éditeur de logiciel : accès à l'API et au bac à sable ». Pas à pas ci-dessous | `Clé d'API` **du bac à sable** ; plus tard le secret du webhook ; « Environnement : `sandbox` » | lecture et écriture | 2 transports, 1 chauffeur et 1 véhicule fictifs | oui : adresse à coller chez le service | ✉️ 💶 API en module payant | ✔ 30/12/2026 |
 | F21 | **Samsara (suivi de flotte)** `samsara` | La [page de contact](https://www.samsara.com/fr/company/contact). Objet : « Éditeur de logiciel : compte de test européen pour l'API ». Pas à pas ci-dessous | `API token`, « Région : `eu` » ; `OAuth client ID`, `OAuth client secret` | véhicules, chauffeurs, itinéraires, formulaires et organisation ; adresse de retour | 2 itinéraires, 1 adresse | non : Lyxal relit la liste | ✉️ 💶 prix non affiché ; le suivi réel demande un boîtier | ✔ 30/12/2026 |
+| F22 | **Wedof (dossiers CPF)** `wedof` | La page de contact de [wedof.fr](https://www.wedof.fr/). Objet : « Éditeur de logiciel : compte de démonstration pour l'API ». Pas à pas ci-dessous | `Clé d'API` d'un compte **de démonstration** | lecture et écriture | ceux du compte de démonstration ; **jamais un vrai dossier CPF** | non : Lyxal relit la liste | ✉️ 💶 l'API est une offre payante | ◐ 30/12/2026 : le site refuse notre outil ; prix à lire à l'écran |
 
-#### Chift, MyUnisoft, Sage Active, Dashdoc et Samsara, pas à pas (F17 à F21)
+#### Chift, MyUnisoft, Sage Active, Dashdoc, Samsara et Wedof, pas à pas (F17 à F22)
 
-**Dans les cinq cas** : utiliser l'adresse de l'entreprise et le modèle de demande plus bas ; noter la date dans le suivi ;
+**Dans les six cas** : utiliser l'adresse de l'entreprise et le modèle de demande plus bas ; noter la date dans le suivi ;
 relancer une seule fois après 7 jours ; ne signer aucun contrat et n'accepter aucun prix : tout va au CTO.
 
 **Chift (F17)** — un service qui relie un logiciel à beaucoup de logiciels de comptabilité et de caisse.
@@ -964,6 +1016,14 @@ relancer une seule fois après 7 jours ; ne signer aucun contrat et n'accepter a
 4. **Settings** → **OAuth 2.0** (ou « Apps ») → créer une application `Lyxal essais`, adresse de retour du §4, droits de
    lecture et d'écriture. Copier l'identifiant et le secret. **Ne pas** la publier.
 5. Créer une adresse et 2 itinéraires fictifs. Vérifier : la région (`eu` ou `us`) est notée.
+
+**Wedof (F22)** — les dossiers de formation payés par le CPF.
+
+1. Ouvrir le site, puis la page de contact ou de démonstration. Écrire avec le modèle, et ajouter : « Nous avons seulement
+   besoin d'un compte de démonstration, avec des dossiers fictifs. »
+2. **S'arrêter si le compte proposé est relié à un vrai organisme** : une action y change un vrai dossier.
+3. À l'ouverture, ouvrir son profil et chercher « API » ou « jeton ». Copier la clé dans le coffre.
+4. Vérifier : la clé dans le coffre, et la mention « compte de démonstration » dans le suivi.
 
 **Modèle de demande ✉️** — à copier ; ce qui est entre crochets se remplace. Sans document joint ; une
 seule relance après 7 jours sans réponse.
@@ -1315,6 +1375,11 @@ s'ajoutent au parcours commun)
 | Mapotempo | adresse de l'application ; corps en JSON ; débit |
 | Dashdoc | alerte reçue et son secret ; pages suivantes dans le bac à sable ; débit |
 | Samsara | droits de l'application ; renouvellement ; curseurs des itinéraires et des formulaires |
+| 360Learning | API ouverte pendant l'essai ; signature des alertes ; débit |
+| Edusign | page suivante des documents ; taille d'une pièce jointe ; signature des alertes ; débit |
+| Wedof | taille des pages ; tri par date ; débit ; signature des webhooks (à demander à l'éditeur) |
+| Dendreo | heure des modifications ; signature des webhooks (à demander à l'éditeur) ; nombre de requêtes |
+| Moodle | appel par une version plus ancienne ; fonction non permise ; jeton absent du journal de Lyxal |
 
 ---
 
@@ -1419,6 +1484,7 @@ Déjà suivis plus haut avec leur compte commun : B1 Brevo (ligne 2.1), B4 Scale
 | B33 Magento `magento` | ☐ | | ☐ | — | ☐ | installé par Claude : ☐ |
 | B34 Crisp `crisp` | ☐ | | ☐ | ☐ | ☐ | identifiant de l'espace noté : ☐ |
 | B35 VosFactures `vosfactures` | ☐ | | ☐ | — | ☐ | nom du compte noté : ☐ |
+| B36 Moodle `moodle` | ☐ | | ☐ | — | ☐ | installé par Claude : ☐ |
 
 ### Vague C — application à déclarer
 
@@ -1512,6 +1578,9 @@ Déjà suivis plus haut avec leur compte commun : E7 Twilio (ligne 2.5).
 | E28 Yuman `yuman` | ☐ | | ☐ | ☐ | ☐ | ouvert le … / fin le … ; API ouverte : ☐ |
 | E29 Synchroteam `synchroteam` | ☐ | | ☐ | ☐ | ☐ | ouvert le … / fin le … ; domaine noté : ☐ |
 | E30 Mapotempo `mapotempo` | ☐ | | ☐ | ☐ | ☐ | ouvert le … / fin le … ; adresse de l'application : … |
+| E31 360Learning `learning360` | ☐ | | ☐ | ☐ | ☐ | ouvert le … / fin le … ; API ouverte : ☐ |
+| E32 Edusign `edusign` | ☐ | | ☐ | ☐ | ☐ | ouvert le … / fin le … |
+| E33 Dendreo `dendreo` | ☐ | | ☐ | ☐ | ☐ | ouvert le … / fin le … ; nom du compte noté : ☐ |
 
 ### Vague F — 💶 ✉️ demandes à envoyer
 
@@ -1538,6 +1607,7 @@ Déjà suivis plus haut avec leur compte commun : E7 Twilio (ligne 2.5).
 | F19 Sage Active `sage_active` | ☐ | | ☐ | ☐ | ☐ | demande envoyée le … / réponse le … ; région notée : ☐ |
 | F20 Dashdoc `dashdoc` | ☐ | | ☐ | ☐ | ☐ | demande envoyée le … / réponse le … ; environnement de test rangé avec la clé : ☐ |
 | F21 Samsara `samsara` | ☐ | | ☐ | ☐ | ☐ | demande envoyée le … / réponse le … ; région `eu` : ☐ |
+| F22 Wedof `wedof` | ☐ | | ☐ | ☐ | ☐ | demande envoyée le … / réponse le … ; compte de démonstration : ☐ |
 
 ### Vague H — accès pour les prochains connecteurs
 

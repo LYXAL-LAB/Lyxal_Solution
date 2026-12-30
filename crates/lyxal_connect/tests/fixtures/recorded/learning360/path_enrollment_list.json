@@ -1,0 +1,83 @@
+{
+  "connection": "static",
+  "auth_mode": "session",
+  "config": {
+    "region": "eu"
+  },
+  "credentials": {
+    "parts": {
+      "client_id": "client-id-essai",
+      "client_secret": "client-secret-essai"
+    }
+  },
+  "login": {
+    "request": {
+      "method": "POST",
+      "path": "/api/v2/oauth2/token",
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body_json": {
+        "grant_type": "client_credentials",
+        "client_id": "client-id-essai",
+        "client_secret": "client-secret-essai"
+      }
+    },
+    "response": {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "access_token": "jeton-session-essai",
+        "expires_in": 3600
+      }
+    }
+  },
+  "input": {
+    "path_id": "507f1f77bcf86cd799439011"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/api/v2/paths/507f1f77bcf86cd799439011/enrollments",
+    "query": {},
+    "headers": {
+      "authorization": "Bearer jeton-session-essai",
+      "360-api-version": "v2.0"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json",
+      "link": "<https://app.360learning.com/api/v2/page-2>; rel=\"next\""
+    },
+    "body": [
+      {
+        "_id": "507f1f77bcf86cd799439011",
+        "archivedAt": "2026-01-15T10:00:00Z",
+        "createdAt": "2026-01-15T10:00:00Z",
+        "isSelfEnrolled": false,
+        "modifiedAt": "2026-01-15T10:00:00Z",
+        "sessionId": "507f1f77bcf86cd799439011",
+        "status": "archived",
+        "userId": "507f1f77bcf86cd799439011"
+      }
+    ]
+  },
+  "output": [
+    {
+      "_id": "507f1f77bcf86cd799439011",
+      "archivedAt": "2026-01-15T10:00:00Z",
+      "createdAt": "2026-01-15T10:00:00Z",
+      "isSelfEnrolled": false,
+      "modifiedAt": "2026-01-15T10:00:00Z",
+      "sessionId": "507f1f77bcf86cd799439011",
+      "status": "archived",
+      "userId": "507f1f77bcf86cd799439011"
+    }
+  ],
+  "next": {
+    "url": "https://app.360learning.com/api/v2/page-2"
+  }
+}

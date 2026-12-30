@@ -1,0 +1,51 @@
+{
+  "connection": "static",
+  "auth_mode": "api_key_query",
+  "config": {
+    "base_url": "https://moodle.example"
+  },
+  "input": {
+    "course_id": 12
+  },
+  "request": {
+    "method": "POST",
+    "path": "/webservice/rest/server.php",
+    "query": {
+      "wsfunction": "core_enrol_get_course_enrolment_methods",
+      "moodlewsrestformat": "json",
+      "wstoken": "cle-essai"
+    },
+    "headers": {
+      "content-type": "application/x-www-form-urlencoded"
+    },
+    "body_form": {
+      "courseid": "12"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": [
+      {
+        "id": 21,
+        "courseid": 12,
+        "type": "manual",
+        "name": "Inscriptions manuelles",
+        "status": true
+      }
+    ]
+  },
+  "output": {
+    "methods": [
+      {
+        "id": 21,
+        "courseid": 12,
+        "type": "manual",
+        "name": "Inscriptions manuelles",
+        "status": true
+      }
+    ]
+  }
+}

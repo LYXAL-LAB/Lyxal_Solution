@@ -1,0 +1,47 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "date_start": "2024-01-01",
+    "date_end": "2024-01-30",
+    "external_id_to_cc": "dwalri8Dwa",
+    "send_to_student": true,
+    "students_ids": [
+      "8j1c43ww7y3r3is7",
+      "8j1c43ww7y3r3is7"
+    ],
+    "email_for_zip": "emailToContact@example.com"
+  },
+  "request": {
+    "method": "POST",
+    "path": "/v1/student/attendance-report/send",
+    "query": {},
+    "body_json": {
+      "dateStart": "2024-01-01",
+      "dateEnd": "2024-01-30",
+      "externalIdToCC": "dwalri8Dwa",
+      "sendToStudent": true,
+      "studentsIds": [
+        "8j1c43ww7y3r3is7",
+        "8j1c43ww7y3r3is7"
+      ],
+      "emailForZip": "emailToContact@example.com"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "requests": 3,
+  "response": {
+    "status": 429,
+    "headers": {
+      "content-type": "application/json",
+      "retry-after": "0"
+    },
+    "body": {
+      "message": "Erreur d'essai"
+    }
+  },
+  "error": "CONNECT_REMOTE_RATE_LIMITED"
+}

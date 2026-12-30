@@ -57,8 +57,9 @@ saisie : portails Opendatasoft et Data Fair, Odoo, PrestaShop, Dolibarr, WordPre
 **lot P2** (connecteurs Salesforce, Aircall, Crisp, noCRM.io, folk et Close), le **lot P3**
 (connecteurs GoCardless, Mollie, PayPal, PayPlug, Stancer et Square), le **lot P4** (connecteurs
 Chift, Xero, Sage Accounting, Sage Active, MyUnisoft et VosFactures), le **lot P5** (connecteurs
-Jira, Confluence, GitLab, Bitbucket, Miro et Smartsheet) et le **lot P6** (connecteurs Kizeo Forms,
-Yuman, Synchroteam, Dashdoc, Mapotempo et Samsara) ; la suite est dans
+Jira, Confluence, GitLab, Bitbucket, Miro et Smartsheet), le **lot P6** (connecteurs Kizeo Forms,
+Yuman, Synchroteam, Dashdoc, Mapotempo et Samsara) et le **lot P7** (connecteurs 360Learning, Edusign,
+Wedof, Dendreo et Moodle) ; la suite est dans
 [`ROADMAP.md`](ROADMAP.md). Écrire ou publier un connecteur :
 [`CONNECTORS.md`](CONNECTORS.md).
 
@@ -2618,6 +2619,94 @@ connecteur ; alertes de GitLab, signée et à jeton (`tests/it/webhook_forms.rs`
 | Bitbucket | Jeton d'API seulement ; mots de passe d'application non repris |
 | Secrets en entrée | Retirés ou opération exclue, sur tous les paquets ; choix exigé par le générateur et par la CI (« Secrets en entrée ») |
 | Smartsheet, Miro, Confluence | Interrogation à la place d'alertes impossibles à recevoir |
+
+## Connecteurs du lot P7 : formation
+
+Cinq connecteurs, en version `0.1.0`, un cas enregistré par opération au moins, catégorie nouvelle `training`. Aucun
+compte créé, aucune API appelée avec des identifiants : essais réels à l'étape finale. **Digiforma n'est pas fait** : son
+schéma ne se lit qu'avec un compte (`CONNECTEURS_A_VENIR.md`).
+
+| Connecteur | Source | Moyens | Opérations |
+| :--- | :--- | :--- | :--- |
+| `learning360` | OpenAPI des pages de l'éditeur (API v2) réunie, non recopiée (adresse et empreinte) | identifiant et secret d'API échangés contre un jeton (`session`) ; région `eu` ou `us` | 148, dont 56 lectures ; 3 écrites à la main ; 12 exclues |
+| `edusign` | OpenAPI des pages de l'éditeur réunie, non recopiée (adresse et empreinte) | clé d'API en `Bearer` | 240, dont 83 lectures ; 1 écrite à la main ; 13 exclues |
+| `wedof` | OpenAPI de l'éditeur, non recopiée (adresse et empreinte) | clé d'API dans `x-api-key` | 228, dont 96 lectures ; 5 écrites à la main ; 20 exclues |
+| `dendreo` | OpenAPI de l'éditeur (API V2), non recopiée (adresse et empreinte) | clé d'API et identifiant du compte (`composite_key`, en-têtes `authorization` et `of`) | 85, dont 39 lectures ; 2 écrites à la main ; aucune exclue |
+| `moodle` | Écrit à la main d'après les fonctions que Moodle 4.5 déclare | jeton de service web (`api_key_query`) ; adresse du site saisie | 55, dont 27 lectures |
+
+**À savoir avant de proposer un connecteur à un client.**
+
+* `learning360` : deux adresses, Europe et États-Unis. L'envoi d'un cours SCORM reste à faire dans 360Learning.
+* `edusign` : l'API et les webhooks font partie des offres supérieures. Une clé se crée dans Settings → API & MCP ;
+  25 clés au plus par établissement.
+* `wedof` : la voie documentée vers les dossiers CPF, la Caisse des Dépôts ne publiant pas d'API. Une clé voit ce que
+  voit son organisme. Valider, refuser ou facturer un dossier agit sur le vrai dossier du stagiaire.
+* `dendreo` : l'API V2 est jeune ; **contacts, créneaux, inscriptions et règlements n'y sont pas encore**, seulement dans la
+  V1. L'offre du client fixe un nombre de requêtes.
+* `moodle` : un administrateur active les services web et choisit, dans un « service », les fonctions que le jeton peut
+  appeler. Une fonction non choisie est refusée. Le site doit être joignable en HTTPS et son hôte permis par l'installation.
+
+**Jeton de Moodle.** Moodle le lit dans l'adresse ou dans le corps, jamais dans un en-tête. Il est posé par Rust à partir du
+coffre-fort, dans l'adresse (moyen existant, comme Webstat) : aucune opération ne le demande ni ne le voit, les erreurs et
+le journal de Lyxal n'en portent rien. Il reste visible du **journal d'accès du serveur Moodle du client**. Le poser
+dans le corps demande un moyen nouveau, soumis au CTO. Les paramètres, eux, partent toujours dans le corps.
+
+**Aucun de ces services n'offre de clé d'idempotence.** Une écriture d'issue inconnue n'est jamais rejouée : relire avant
+de recommencer.
+
+**Secrets et liens personnels.** Retirés des réponses : liens de signature et codes de présence (Edusign), liens
+personnels des apprenants (Wedof, Dendreo), clé d'inscription d'un groupe et mot de passe d'un test (Moodle). Jamais
+saisis : mots de passe, lien de connexion automatique, clé d'inscription. Exclues : les opérations dont c'est le seul objet.
+
+**Écritures sensibles.** Suppressions, désinscriptions, rôles et messages (Moodle) ; envoi de convocations et de documents à
+signer (Edusign) ; validation, refus et facturation d'un dossier (Wedof) ; listées dans le `coverage.md` de chaque
+connecteur généré.
+
+**Compte de la connexion.** L'établissement (`edusign`), l'organisme par son SIRET (`wedof`), le site et la personne du jeton
+(`moodle`). `learning360` et `dendreo` n'ont pas d'opération qui le dise.
+
+**Déclencheurs.** Les interrogations passent toutes les 5 minutes, repartent du curseur et ne signalent rien au premier
+passage ; leurs événements ne portent ni nom ni adresse électronique.
+
+| Connecteur | Déclencheur | Forme |
+| :--- | :--- | :--- |
+| `learning360` | `events` | alerte signée au format Standard Webhooks (`webhook-id`, `webhook-timestamp`, `webhook-signature`) |
+| `edusign` | `events` | alerte signée dans `x-edusign-hmac` ; le secret est le « Client Secret » d'une application Edusign, pas la clé d'API ; aucun identifiant d'envoi, une alerte répétée est reconnue par son contenu |
+| `wedof` | `registration_folders_polled`, `certification_folders_polled` | dossiers de formation modifiés ; dossiers de certification dont l'état change |
+| `dendreo` | `actions_de_formation_polled`, `participants_polled` | fiches nouvelles ou modifiées |
+| `moodle` | `submissions_polled` | devoirs remis ou modifiés, pour les devoirs choisis |
+
+Wedof et Dendreo ont des webhooks, mais aucun des deux ne publie le calcul de sa signature : ils ne sont pas offerts.
+
+**Comparaison avec des projets ouverts.** Moodle : Pipedream passe aussi le jeton dans l'adresse, et les paramètres avec lui ;
+ici les paramètres restent dans le corps. Edusign : Pipedream utilise la même clé en `Bearer`. Wedof : Activepieces reçoit les
+webhooks sans vérifier leur signature ; ici l'interrogation les remplace. 360Learning et Dendreo n'y sont pas : seule la
+documentation de l'éditeur fait foi.
+
+**Non confirmé sans compte réel** :
+
+* 360Learning : clé d'API ouverte pendant l'essai ;
+* Edusign : numéro de page des documents (`offset`) ; taille d'une pièce jointe ;
+* Wedof : taille maximale d'une page ; débit ; tri par date de modification ; calcul de la signature des webhooks ;
+* Dendreo : fuseau des dates de modification ; signature des webhooks ;
+* Moodle : versions antérieures à 4.5 ; appels par un site derrière un pare-feu ; API REST nouvelle de Moodle 5.3, distincte
+  des services web utilisés ici.
+
+**Essais.** Cas rejoués (`recorded_cases_lot_p7`), un fichier SurrealQL par connecteur.
+
+## Décisions prises au lot P7, absentes du plan (à valider par le CTO)
+
+| Sujet | Décision |
+| :--- | :--- |
+| Moodle, jeton | Moyen existant `api_key_query`, posé par Rust ; moyen « jeton dans le corps » signalé |
+| Moodle, paquet | Écrit à la main : une seule adresse pour toutes les fonctions, ce que le générateur ne sait pas distinguer |
+| Moodle, périmètre | 55 fonctions courantes ; un objet par appel, pour qu'un refus ne porte que sur lui |
+| Moodle, création d'une personne | Mot de passe créé et envoyé par Moodle, jamais saisi |
+| Dendreo | API V2 seule ; la V1 n'a pas de description lisible par machine |
+| Dendreo et Wedof, alertes | Interrogation : calcul de la signature non publié |
+| Wedof, `GET /users/me` | Jamais appelé : il rend les clés d'API ; l'organisme sert de compte |
+| Catégorie | `training` (« Formation ») |
+| Digiforma | Non fait : introspection refusée sans compte |
 
 ## Connecteurs du lot P6 : terrain, artisans et transport
 

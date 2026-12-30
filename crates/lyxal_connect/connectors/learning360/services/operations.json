@@ -1,0 +1,304 @@
+{
+  "operations": [
+    {
+      "id": "bulk_notification_subscription_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Régler en lot les abonnements aux notifications",
+        "en": "Create email subscription events"
+      },
+      "input": {
+        "fields": {
+          "input": {
+            "pipeline": [
+              {
+                "rule": "array_objects",
+                "options": {
+                  "allow_empty_objects": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 20000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "is_object"
+                    },
+                    {
+                      "rule": "object",
+                      "options": {
+                        "schema": {
+                          "fields": {
+                            "mail": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ],
+                              "required": true
+                            },
+                            "type": {
+                              "pipeline": [
+                                {
+                                  "rule": "enum",
+                                  "options": {
+                                    "allowed": [
+                                      "activation",
+                                      "deactivation"
+                                    ],
+                                    "case_sensitive": true
+                                  }
+                                }
+                              ],
+                              "required": true
+                            }
+                          },
+                          "unknown_keys": "reject"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "bulk",
+          "notifications",
+          "subscriptions"
+        ],
+        "headers": {
+          "360-api-version": "v2.0"
+        },
+        "body": {
+          "json": {
+            "input": "input.input"
+          }
+        }
+      },
+      "output": {
+        "format": "any"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/code"
+      }
+    },
+    {
+      "id": "bulk_operation_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les traitements en lot",
+        "en": "List all bulk operations"
+      },
+      "input": {
+        "fields": {
+          "created_at_lt": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              }
+            ]
+          },
+          "created_at_gte": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              }
+            ]
+          },
+          "status_eq": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "pending",
+                    "queued",
+                    "running",
+                    "completed",
+                    "error"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "type_eq": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "addContentsToGroupsCatalog",
+                    "addContentsToGroupsLibrary",
+                    "addSkillReviews",
+                    "addUsersToGroups",
+                    "archiveExternalCourses",
+                    "deleteSkills",
+                    "createGroups",
+                    "createSubscriptionEvents",
+                    "deleteGroups",
+                    "deleteJobs",
+                    "deleteLibraries",
+                    "importExternalCourses",
+                    "importExternalStatistics",
+                    "removeContentsFromGroupsCatalog",
+                    "removeContentsFromGroupsLibrary",
+                    "removeUsersFromGroups",
+                    "replaceJobsSkills",
+                    "replaceUsersJobs",
+                    "upsertJobs",
+                    "upsertLibraries",
+                    "upsertSkills"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "bulk",
+          "operations"
+        ],
+        "query": {
+          "createdAt[lt]": "input.created_at_lt",
+          "createdAt[gte]": "input.created_at_gte",
+          "status[eq]": "input.status_eq",
+          "type[eq]": "input.type_eq"
+        },
+        "headers": {
+          "360-api-version": "v2.0"
+        }
+      },
+      "pagination": {
+        "style": "link_header"
+      },
+      "max_pages": 100,
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/code"
+      }
+    },
+    {
+      "id": "bulk_operation_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire un traitement en lot",
+        "en": "Retrieve a bulk operation"
+      },
+      "input": {
+        "fields": {
+          "bulk_operation_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[a-fA-F0-9]{24}$"
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "bulk",
+          "operations",
+          "input.bulk_operation_id"
+        ],
+        "headers": {
+          "360-api-version": "v2.0"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/code"
+      }
+    },
+    {
+      "id": "bulk_operation_result_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les résultats d'un traitement en lot",
+        "en": "Retrieve a bulk operation result"
+      },
+      "input": {
+        "fields": {
+          "bulk_operation_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[a-fA-F0-9]{24}$"
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "bulk",
+          "operations",
+          "input.bulk_operation_id",
+          "results"
+        ],
+        "headers": {
+          "360-api-version": "v2.0"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/code"
+      }
+    }
+  ]
+}

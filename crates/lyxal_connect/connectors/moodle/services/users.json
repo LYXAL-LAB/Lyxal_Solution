@@ -1,0 +1,710 @@
+{
+  "operations": [
+    {
+      "id": "user_search",
+      "effect": "read",
+      "labels": {
+        "fr": "Rechercher des personnes",
+        "en": "Search users"
+      },
+      "input": {
+        "fields": {
+          "field": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "id",
+                    "lastname",
+                    "firstname",
+                    "idnumber",
+                    "username",
+                    "email",
+                    "auth"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          },
+          "value": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 255
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "webservice",
+          "rest",
+          "server.php"
+        ],
+        "query": {
+          "wsfunction": "core_user_get_users",
+          "moodlewsrestformat": "json"
+        },
+        "body": {
+          "encoder": "form_brackets",
+          "value": {
+            "criteria": [
+              {
+                "key": "input.field",
+                "value": "input.value"
+              }
+            ]
+          }
+        }
+      },
+      "output": {
+        "pointer": "/users",
+        "key": "users"
+      },
+      "errors": {
+        "style": "success_code",
+        "code": "/errorcode",
+        "success": "ok"
+      }
+    },
+    {
+      "id": "user_lookup",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire des personnes par identifiant, adresse ou nom d'utilisateur",
+        "en": "Get users by ID, email or username"
+      },
+      "input": {
+        "fields": {
+          "field": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "id",
+                    "idnumber",
+                    "username",
+                    "email"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          },
+          "values": {
+            "pipeline": [
+              {
+                "rule": "array"
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 100
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "required_string",
+                      "options": {
+                        "min_length": 1,
+                        "max_length": 255
+                      }
+                    }
+                  ]
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "webservice",
+          "rest",
+          "server.php"
+        ],
+        "query": {
+          "wsfunction": "core_user_get_users_by_field",
+          "moodlewsrestformat": "json"
+        },
+        "body": {
+          "encoder": "form_brackets",
+          "value": {
+            "field": "input.field",
+            "values": "input.values"
+          }
+        }
+      },
+      "output": {
+        "pointer": "",
+        "key": "users"
+      },
+      "errors": {
+        "style": "success_code",
+        "code": "/errorcode",
+        "success": "ok"
+      }
+    },
+    {
+      "id": "user_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Créer une personne (mot de passe envoyé par Moodle)",
+        "en": "Create a user (password sent by Moodle)"
+      },
+      "input": {
+        "fields": {
+          "username": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 100
+                }
+              }
+            ],
+            "required": true
+          },
+          "firstname": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 100
+                }
+              }
+            ],
+            "required": true
+          },
+          "lastname": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 100
+                }
+              }
+            ],
+            "required": true
+          },
+          "email": {
+            "pipeline": [
+              {
+                "rule": "email",
+                "options": {
+                  "max_length": 100
+                }
+              }
+            ],
+            "required": true
+          },
+          "auth": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 20
+                }
+              }
+            ]
+          },
+          "idnumber": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 255
+                }
+              }
+            ]
+          },
+          "city": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 120
+                }
+              }
+            ]
+          },
+          "country": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[A-Z]{2}$"
+                }
+              }
+            ]
+          },
+          "timezone": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 100
+                }
+              }
+            ]
+          },
+          "lang": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[a-z]{2,3}(?:_[a-z0-9_]{1,24})?$"
+                }
+              }
+            ]
+          },
+          "institution": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 255
+                }
+              }
+            ]
+          },
+          "department": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 255
+                }
+              }
+            ]
+          },
+          "phone1": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 20
+                }
+              }
+            ]
+          },
+          "phone2": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 20
+                }
+              }
+            ]
+          },
+          "address": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 255
+                }
+              }
+            ]
+          },
+          "description": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "webservice",
+          "rest",
+          "server.php"
+        ],
+        "query": {
+          "wsfunction": "core_user_create_users",
+          "moodlewsrestformat": "json"
+        },
+        "body": {
+          "encoder": "form_brackets",
+          "value": {
+            "users": [
+              {
+                "createpassword": 1,
+                "username": "input.username",
+                "firstname": "input.firstname",
+                "lastname": "input.lastname",
+                "email": "input.email",
+                "auth": "input.auth",
+                "idnumber": "input.idnumber",
+                "city": "input.city",
+                "country": "input.country",
+                "timezone": "input.timezone",
+                "lang": "input.lang",
+                "institution": "input.institution",
+                "department": "input.department",
+                "phone1": "input.phone1",
+                "phone2": "input.phone2",
+                "address": "input.address",
+                "description": "input.description"
+              }
+            ]
+          }
+        }
+      },
+      "output": {
+        "pointer": "/0"
+      },
+      "errors": {
+        "style": "success_code",
+        "code": "/errorcode",
+        "success": "ok"
+      }
+    },
+    {
+      "id": "user_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Mettre à jour une personne",
+        "en": "Update a user"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 9007199254740991
+                }
+              }
+            ],
+            "required": true
+          },
+          "username": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 100
+                }
+              }
+            ]
+          },
+          "firstname": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 100
+                }
+              }
+            ]
+          },
+          "lastname": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 100
+                }
+              }
+            ]
+          },
+          "email": {
+            "pipeline": [
+              {
+                "rule": "email",
+                "options": {
+                  "max_length": 100
+                }
+              }
+            ]
+          },
+          "suspended": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 0,
+                  "max_value": 1
+                }
+              }
+            ]
+          },
+          "idnumber": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 255
+                }
+              }
+            ]
+          },
+          "city": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 120
+                }
+              }
+            ]
+          },
+          "country": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[A-Z]{2}$"
+                }
+              }
+            ]
+          },
+          "timezone": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 100
+                }
+              }
+            ]
+          },
+          "lang": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[a-z]{2,3}(?:_[a-z0-9_]{1,24})?$"
+                }
+              }
+            ]
+          },
+          "institution": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 255
+                }
+              }
+            ]
+          },
+          "department": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 255
+                }
+              }
+            ]
+          },
+          "phone1": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 20
+                }
+              }
+            ]
+          },
+          "phone2": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 20
+                }
+              }
+            ]
+          },
+          "address": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 255
+                }
+              }
+            ]
+          },
+          "description": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "webservice",
+          "rest",
+          "server.php"
+        ],
+        "query": {
+          "wsfunction": "core_user_update_users",
+          "moodlewsrestformat": "json"
+        },
+        "body": {
+          "encoder": "form_brackets",
+          "value": {
+            "users": [
+              {
+                "id": "input.id",
+                "username": "input.username",
+                "firstname": "input.firstname",
+                "lastname": "input.lastname",
+                "email": "input.email",
+                "suspended": "input.suspended",
+                "idnumber": "input.idnumber",
+                "city": "input.city",
+                "country": "input.country",
+                "timezone": "input.timezone",
+                "lang": "input.lang",
+                "institution": "input.institution",
+                "department": "input.department",
+                "phone1": "input.phone1",
+                "phone2": "input.phone2",
+                "address": "input.address",
+                "description": "input.description"
+              }
+            ]
+          }
+        }
+      },
+      "errors": {
+        "style": "success_code",
+        "code": "/errorcode",
+        "success": "ok"
+      }
+    },
+    {
+      "id": "user_delete",
+      "effect": "write",
+      "labels": {
+        "fr": "Supprimer des personnes",
+        "en": "Delete users"
+      },
+      "input": {
+        "fields": {
+          "ids": {
+            "pipeline": [
+              {
+                "rule": "array"
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 100
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "integer",
+                      "options": {
+                        "min_value": 1,
+                        "max_value": 9007199254740991
+                      }
+                    }
+                  ]
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "webservice",
+          "rest",
+          "server.php"
+        ],
+        "query": {
+          "wsfunction": "core_user_delete_users",
+          "moodlewsrestformat": "json"
+        },
+        "body": {
+          "encoder": "form_brackets",
+          "value": {
+            "userids": "input.ids"
+          }
+        }
+      },
+      "errors": {
+        "style": "success_code",
+        "code": "/errorcode",
+        "success": "ok"
+      }
+    }
+  ]
+}

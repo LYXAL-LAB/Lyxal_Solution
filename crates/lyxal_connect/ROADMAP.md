@@ -170,8 +170,8 @@ V1, PR V1-4 : Microsoft complet » ; plan §8.1 quinquies) ; restent pour Micros
 [`CONNECTEURS_A_VENIR.md`](CONNECTEURS_A_VENIR.md) : 24 lots de
 services dans l'ordre (P1 à P24), ajouts nécessaires au format (A1 à A9), accès à demander aux éditeurs et
 seuil au-delà duquel un connecteur ne s'écrit que sur demande. Cette liste fixe l'ordre ; les restes des
-lots C ci-dessous y sont repris. P1 à P6 sont réalisés (README,
-« Connecteurs du lot P1 » à « du lot P6 »).
+lots C ci-dessous y sont repris. P1 à P7 sont réalisés (README,
+« Connecteurs du lot P1 » à « du lot P7 »), Digiforma excepté.
 
 Compléments du lot P1 :
 
@@ -245,6 +245,16 @@ Compléments du lot P6 :
 * **Yuman** : alertes, annoncées par le site mais non documentées.
 * **Dashdoc** : envoi d'un document en plusieurs parties ; comptes américains (autre adresse).
 * **Mapotempo** : administration de plateforme, si un revendeur la demande.
+
+Compléments du lot P7 :
+
+* **Digiforma** : lire le schéma GraphQL avec un compte, puis générer.
+* **Moodle** : jeton posé dans le corps du formulaire (moyen à admettre) ; API REST de Moodle 5.3, quand elle couvrira ces
+  fonctions ; envoi de fichiers.
+* **Dendreo** : contacts, créneaux, inscriptions et règlements, quand la V2 les offrira ; webhooks, quand le calcul de leur
+  signature sera publié.
+* **Wedof** : webhooks, même condition.
+* **360Learning** : envoi d'un cours SCORM (au-delà des 4 Mio d'une requête).
 
 ## Lots C
 

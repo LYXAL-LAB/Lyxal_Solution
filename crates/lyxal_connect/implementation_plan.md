@@ -5495,7 +5495,7 @@ moyen d'authentification, aucune dépendance nouveaux ; ni le format de paquet, 
 `lyxal_core`, ni `lyxal_crypto` ne changent ; aucun compte créé, aucune API appelée avec des identifiants.
 
 **Pour reprendre.** Fait : les six connecteurs, leurs essais et les documents. Reste :
-les essais réels. La suite est le lot P7.
+les essais réels. La suite est le lot P7 (§17.51).
 
 Bilan : `kizeo_forms` (50 opérations), `yuman` (152), `synchroteam` (107), `dashdoc` (169), `mapotempo` (182) et
 `samsara` (268), soit 928, un cas enregistré par opération au moins. Catalogue : 166 connecteurs dont 8 d'essai,
@@ -5731,6 +5731,76 @@ toujours ; annonce et tâche écrites dans la même transaction, pour ne jamais 
 
 **Validation CTO.** Points 1 à 7 et conditions a à g : obtenue le 2026-12-30 (délégation).
 
+
+### 17.51. Lot P7 : 360Learning, Edusign, Wedof, Dendreo et Moodle (fait) — décisions hors plan à valider par le CTO
+
+Ce qui existe est décrit par le `README.md` (« Connecteurs du lot P7 », « Décisions prises au lot P7 »),
+`CONNECTORS.md` (§13, §14) et `ROADMAP.md` (« Compléments du lot P7 »). Aucune table, aucun code d'erreur, aucun
+moyen d'authentification, aucune dépendance nouveaux ; ni le format de paquet, ni le générateur, ni le Rust d'exécution, ni
+`lyxal_core`, ni `lyxal_crypto` ne changent ; aucun compte créé, aucune API appelée avec des identifiants.
+
+**Pour reprendre.** Fait : les cinq connecteurs, leurs essais et les documents. Reste : la validation des décisions,
+Digiforma (un compte est nécessaire pour lire son schéma), les essais réels. La suite est le lot P8.
+
+Bilan : `learning360` (148 opérations), `edusign` (240), `wedof` (228), `dendreo` (85) et `moodle` (55), soit 756, un cas
+enregistré par opération au moins. Catalogue : 171 connecteurs dont 8 d'essai, 26 304 opérations déclarées.
+
+Décisions hors plan, **à valider par le CTO** :
+
+1. **Moodle, jeton** : Moodle le lit dans l'adresse ou dans le corps (`array_merge($_GET, $_POST)` dans
+   `webservice/rest/server.php`), jamais dans un en-tête. Il est posé par Rust avec le moyen existant `api_key_query`, jamais
+   par une opération. Il reste donc dans l'adresse, visible du journal d'accès du serveur du client. **À décider** : ajouter un
+   moyen qui le pose dans le corps du formulaire (`api_key_form`).
+2. **Moodle, paquet écrit à la main** : toutes les fonctions ont la même adresse et la même méthode, distinguées par un
+   paramètre ; le générateur nomme une opération par sa méthode et son chemin. 55 fonctions courantes, un objet par
+   appel ; mot de passe d'une personne créé et envoyé par Moodle.
+3. **Dendreo** : API V2 seulement. Contacts, créneaux, inscriptions et règlements n'existent que dans la V1, sans description
+   lisible par machine.
+4. **Dendreo et Wedof, alertes** : interrogation, faute de calcul de signature publié.
+5. **Wedof** : ajouté au lot à la demande du CTO. `GET /users/me` n'est jamais appelé (il rend les clés d'API du
+   compte) ; deux envois de fichier écrits à la main ; sept réponses de liste mal décrites corrigées à la génération.
+6. **Edusign** : liens et codes de signature exclus, car ils signent à la place d'une personne.
+7. **Catégorie** `training`, « Formation ».
+8. **Digiforma** : non fait, rien deviné.
+
+**Fonctions du Core réutilisées** : règles des catalogues pour toutes les entrées ; `fn::validation_required_string` et
+`fn::validation_iso8601` dans les fonctions propres. Aucune manquante nouvelle.
+
+| Fonction nouvelle (`$p: object`, pure, interne au connecteur) | Rôle |
+| :--- | :--- |
+| `fn::connect_op_edusign_v0_school_whoami_*`, `_wedof_v0_organism_whoami_*`, `_moodle_v0_site_whoami_*` | « qui suis-je », sans adresse électronique ni clé |
+| `fn::connect_op_wedof_v0_registration_folder_changes_*`, `_certification_folder_changes_*`, `_dendreo_v0_action_de_formation_changes_*`, `_participant_changes_*`, `_moodle_v0_submission_changes_*` | interrogation : requête depuis le curseur, éléments réduits, nouveau curseur |
+| `fn::connect_op_moodle_v0_refused`, `_error`, `_call` (`$name`, `$fields`) | refus rendu dans un `200`, sans texte du site ; requête d'une fonction |
+
+**Comparaison avec des projets ouverts** : README, même section.
+
+**Signalé, rien d'écrit** :
+
+* **format** : jeton posé dans le corps du formulaire (Moodle) ; page demandée dans le corps d'un `POST` (listes d'Edusign,
+  rendues entières) ;
+* **générateur** : opérations distinguées par un paramètre de requête ;
+* **`lyxal_core`**, **`lyxal_crypto`** : aucun besoin.
+
+**Risques** : le jeton de Moodle est écrit dans le journal d'accès du site du client ; un site Moodle n'ouvre que les fonctions
+choisies par son administrateur, un refus n'est donc pas une panne ; l'API V2 de Dendreo change encore ; plusieurs écritures de Wedof
+agissent sur un dossier CPF réel ; aucun service n'a de clé d'idempotence. Une liste longue à relire tient dans
+10 pages par passe ; la passe suivante reprend à la page gardée, rien n'est perdu.
+
+**Possibilités SurrealDB évaluées.**
+
+| Possibilité | Choix |
+| :--- | :--- |
+| Relations, vecteurs, séquences, vues, `LIVE`, `CHANGEFEED` | Non retenues : fonctions pures sur une requête ou une réponse, aucune donnée nouvelle |
+| Plein texte | Utilisé tel quel : les opérations nouvelles entrent dans l'index du catalogue |
+| Tables, index, événements, permissions, accès, transactions | Inchangés : paquets, curseurs et boîte d'arrivée passent par les tables existantes |
+| Objets imbriqués | Lus en entrée par les règles du Core ; sorties réduites par les fonctions d'interrogation |
+
+**Essais.** Un fichier SurrealQL par connecteur ; cas rejoués (`recorded_cases_lot_p7`).
+
+**Checklist.** Architecture : tout reste dans `lyxal_connect`. SurrealQL : fonctions pures à `COMMENT`, sous la
+liste blanche. Rust : constantes des paquets et listes d'essais. Erreurs : codes existants, aucun message du
+fournisseur recopié. Événements, cryptographie : inchangés. Zéro dette : versions neuves en `0.1.0`. Validation CTO :
+**à obtenir**.
 
 ## Annexe A — Décisions L1 à L32 en vigueur
 

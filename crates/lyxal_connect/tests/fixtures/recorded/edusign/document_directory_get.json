@@ -1,0 +1,121 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "directory_id": "exemple"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/v2/documents/directories/exemple",
+    "query": {},
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "status": "success",
+      "response": {
+        "ID": "hugytftyuhugy",
+        "NAME": "directoryName",
+        "SCHOOL_ID": "schoolId",
+        "DATE_CREATED": "2021-01-01T00:00:00.000Z",
+        "DATE_UPDATED": "2021-01-01T00:00:00.000Z",
+        "DOCUMENTS": [
+          {
+            "ID": "rxyyciia12fq213",
+            "NAME": "Certificat de réalisation",
+            "TEMPLATE": "<b>My HTML template document</b>",
+            "SCHOOL_ID": "efa4cdm3ayaa713",
+            "VARIABLES": {
+              "step": 1,
+              "emails": {
+                "documentSent": {
+                  "body": "Your document is ready to be signed",
+                  "subject": "Document to sign"
+                },
+                "documentCompleted": {
+                  "body": "Your document has been signed",
+                  "subject": "Document signed"
+                },
+                "signatureReminder": {
+                  "body": "Please sign the document",
+                  "subject": "Document signature reminder",
+                  "amount": 3,
+                  "interval": 2,
+                  "emailsAlreadySent": []
+                }
+              }
+            },
+            "version": 1,
+            "recipients": [
+              {
+                "id": "rxyyciia12fq213",
+                "name": "John Doe",
+                "email": "john.doe@edusign.fr",
+                "signatureState": "pending",
+                "signatureUrl": true
+              }
+            ],
+            "validationMethod": "email",
+            "sendEmailWhenCompleted": true
+          }
+        ]
+      }
+    }
+  },
+  "output": {
+    "status": "success",
+    "response": {
+      "ID": "hugytftyuhugy",
+      "NAME": "directoryName",
+      "SCHOOL_ID": "schoolId",
+      "DATE_CREATED": "2021-01-01T00:00:00.000Z",
+      "DATE_UPDATED": "2021-01-01T00:00:00.000Z",
+      "DOCUMENTS": [
+        {
+          "ID": "rxyyciia12fq213",
+          "NAME": "Certificat de réalisation",
+          "TEMPLATE": "<b>My HTML template document</b>",
+          "SCHOOL_ID": "efa4cdm3ayaa713",
+          "VARIABLES": {
+            "step": 1,
+            "emails": {
+              "documentSent": {
+                "body": "Your document is ready to be signed",
+                "subject": "Document to sign"
+              },
+              "documentCompleted": {
+                "body": "Your document has been signed",
+                "subject": "Document signed"
+              },
+              "signatureReminder": {
+                "body": "Please sign the document",
+                "subject": "Document signature reminder",
+                "amount": 3,
+                "interval": 2,
+                "emailsAlreadySent": []
+              }
+            }
+          },
+          "version": 1,
+          "recipients": [
+            {
+              "id": "rxyyciia12fq213",
+              "name": "John Doe",
+              "email": "john.doe@edusign.fr",
+              "signatureState": "pending",
+              "signatureUrl": true
+            }
+          ],
+          "validationMethod": "email",
+          "sendEmailWhenCompleted": true
+        }
+      ]
+    }
+  }
+}

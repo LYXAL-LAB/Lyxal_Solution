@@ -1,0 +1,41 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "name": "Sick leave",
+    "id": 101
+  },
+  "request": {
+    "method": "POST",
+    "path": "/v1/justified-absence/absence-reason",
+    "query": {},
+    "body_json": {
+      "NAME": "Sick leave",
+      "ID": 101
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "status": "success",
+      "result": {
+        "ID": 101,
+        "NAME": "My absence reason"
+      }
+    }
+  },
+  "output": {
+    "status": "success",
+    "result": {
+      "ID": 101,
+      "NAME": "My absence reason"
+    }
+  }
+}

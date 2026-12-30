@@ -1,0 +1,115 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "student_ids": [
+      "a1b2c3d4e5f6789012345678",
+      "b2c3d4e5f67890123456789a"
+    ]
+  },
+  "request": {
+    "method": "POST",
+    "path": "/v3/absences:search",
+    "query": {},
+    "body_json": {
+      "studentIds": [
+        "a1b2c3d4e5f6789012345678",
+        "b2c3d4e5f67890123456789a"
+      ]
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "results": [
+        {
+          "id": 1,
+          "studentId": "exemple",
+          "studentFirstName": "exemple",
+          "studentLastName": "exemple",
+          "studentExternalReferenceId": "exemple",
+          "studentExternalReferenceType": "exemple",
+          "courseExternalReferenceId": "exemple",
+          "courseExternalReferenceType": "exemple",
+          "courseIsArchived": false,
+          "courseClassroom": "exemple",
+          "courseTrainingId": "exemple",
+          "courseId": "exemple",
+          "courseName": "exemple",
+          "start": "2026-01-15T10:00:00Z",
+          "end": "2026-01-15T10:00:00Z",
+          "hours": 0,
+          "status": "justified",
+          "justifiedAbsenceId": "exemple",
+          "justifiedAbsence": {
+            "id": "exemple",
+            "type": 1,
+            "reasonName": "exemple",
+            "externalReferenceId": "exemple",
+            "externalReferenceType": "exemple",
+            "start": "2026-01-15T10:00:00Z",
+            "end": "2026-01-15T10:00:00Z"
+          }
+        }
+      ],
+      "pagination": {
+        "total": 2,
+        "limit": 2,
+        "page": 2,
+        "offset": 2,
+        "pageCount": 2,
+        "hasPrevPage": false,
+        "hasNextPage": false
+      }
+    }
+  },
+  "output": {
+    "results": [
+      {
+        "id": 1,
+        "studentId": "exemple",
+        "studentFirstName": "exemple",
+        "studentLastName": "exemple",
+        "studentExternalReferenceId": "exemple",
+        "studentExternalReferenceType": "exemple",
+        "courseExternalReferenceId": "exemple",
+        "courseExternalReferenceType": "exemple",
+        "courseIsArchived": false,
+        "courseClassroom": "exemple",
+        "courseTrainingId": "exemple",
+        "courseId": "exemple",
+        "courseName": "exemple",
+        "start": "2026-01-15T10:00:00Z",
+        "end": "2026-01-15T10:00:00Z",
+        "hours": 0,
+        "status": "justified",
+        "justifiedAbsenceId": "exemple",
+        "justifiedAbsence": {
+          "id": "exemple",
+          "type": 1,
+          "reasonName": "exemple",
+          "externalReferenceId": "exemple",
+          "externalReferenceType": "exemple",
+          "start": "2026-01-15T10:00:00Z",
+          "end": "2026-01-15T10:00:00Z"
+        }
+      }
+    ],
+    "pagination": {
+      "total": 2,
+      "limit": 2,
+      "page": 2,
+      "offset": 2,
+      "pageCount": 2,
+      "hasPrevPage": false,
+      "hasNextPage": false
+    }
+  }
+}

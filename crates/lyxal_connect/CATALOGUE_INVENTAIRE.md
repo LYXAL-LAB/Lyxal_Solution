@@ -1292,7 +1292,7 @@ Cosmos DB (API propres à chaque produit, autres hôtes et autres autorisations)
 | 963 | Zonka Feedback | Support client | — | — | décl. PD 1 | 3 : MK PD ZP | 2636 | moyen | C56 |
 | 964 | GetScreenshot | Messagerie, chat, visio | — | — | — | 3 : MK PD ZP | 2644 | moyen | C56 |
 | 965 | Veriphone | Commerce en ligne, caisse, places de marché | — | — | — | 3 : MK PD ZP | 2608 | moyen | C56 |
-| 966 | Edusign | Signature électronique | — | — | décl. PD 3 | 3 : MK PD ZP | 2881 | moyen | C56 |
+| 966 | Edusign | Signature électronique | — | — | décl. PD 3 | 3 : MK PD ZP | 2881 | moyen | lot P7 livré (edusign : 240 opérations) |
 | 967 | Helpwise | Bureautique, notes, tableurs, bases | — | — | décl. PD 1 | 3 : MK PD ZP | 2793 | moyen | C56 |
 | 968 | Transloadit | Fichiers, documents, GED | — | — | décl. PD 2 | 3 : MK PD ZP | 2765 | moyen | C56 |
 | 969 | PhotoRoom | Fichiers, documents, GED | personnalisée | — | — | 3 : AP MK ZP | 2609 | moyen | C56 |
@@ -2353,7 +2353,7 @@ Cosmos DB (API propres à chaque produit, autres hôtes et autres autorisations)
 | 2024 | Adafruit IO | Objets connectés | clé/jeton | [APIs.guru : adafruit.com](https://api.apis.guru/v2/specs/adafruit.com/2.0.0/swagger.json) | — | 3 : NG PD ZP | 906 | faible | C126 |
 | 2025 | Caspio | Développement, hébergement, supervision | — | — | décl. PD 3 | 3 : MK PD ZP | 966 | faible | C127 |
 | 2026 | Ragic | Développement, hébergement, supervision | — | — | décl. PD 2 | 3 : MK PD ZP | 998 | faible | C127 |
-| 2027 | Moodle | Formation, éducation | — | — | — | 3 : MK PD ZP | 2001 | faible | C127 |
+| 2027 | Moodle | Formation, éducation | — | — | — | 3 : MK PD ZP | 2001 | faible | lot P7 livré (moodle : 55 opérations) |
 | 2028 | Castmagic | IA | — | — | — | 3 : MK PD ZP | 1461 | faible | C127 |
 | 2029 | HappyScribe | IA | — | — | décl. PD 1 | 3 : MK PD ZP | 1535 | faible | C127 |
 | 2030 | Samsara | Objets connectés | OAuth2 | — | décl. PD 3 | 3 : NG PD ZP | 1679 | faible | lot P6 livré (samsara : 268 opérations) |

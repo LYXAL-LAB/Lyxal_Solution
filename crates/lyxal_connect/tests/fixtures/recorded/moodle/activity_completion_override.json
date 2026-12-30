@@ -1,0 +1,47 @@
+{
+  "connection": "static",
+  "auth_mode": "api_key_query",
+  "config": {
+    "base_url": "https://moodle.example"
+  },
+  "input": {
+    "user_id": 7,
+    "module_id": 44,
+    "completed": 1
+  },
+  "request": {
+    "method": "POST",
+    "path": "/webservice/rest/server.php",
+    "query": {
+      "wsfunction": "core_completion_override_activity_completion_status",
+      "moodlewsrestformat": "json",
+      "wstoken": "cle-essai"
+    },
+    "headers": {
+      "content-type": "application/x-www-form-urlencoded"
+    },
+    "body_form": {
+      "userid": "7",
+      "cmid": "44",
+      "newstate": "1"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "cmid": 44,
+      "userid": 7,
+      "state": 1,
+      "overrideby": 2
+    }
+  },
+  "output": {
+    "cmid": 44,
+    "userid": 7,
+    "state": 1,
+    "overrideby": 2
+  }
+}

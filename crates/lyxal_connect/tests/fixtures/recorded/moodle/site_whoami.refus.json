@@ -1,0 +1,30 @@
+{
+  "connection": "static",
+  "auth_mode": "api_key_query",
+  "config": {
+    "base_url": "https://moodle.example"
+  },
+  "input": {},
+  "request": {
+    "method": "POST",
+    "path": "/webservice/rest/server.php",
+    "query": {
+      "wsfunction": "core_webservice_get_site_info",
+      "moodlewsrestformat": "json",
+      "wstoken": "cle-essai"
+    },
+    "headers": {}
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "exception": "moodle_exception",
+      "errorcode": "invalidtoken",
+      "message": "Texte du site"
+    }
+  },
+  "error": "CONNECT_REMOTE_AUTH_FAILED"
+}

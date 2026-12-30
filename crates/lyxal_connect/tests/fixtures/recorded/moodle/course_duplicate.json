@@ -1,0 +1,47 @@
+{
+  "connection": "static",
+  "auth_mode": "api_key_query",
+  "config": {
+    "base_url": "https://moodle.example"
+  },
+  "input": {
+    "id": 12,
+    "fullname": "Sécurité au travail, session 2",
+    "shortname": "SEC-02",
+    "category_id": 3,
+    "visible": 0
+  },
+  "request": {
+    "method": "POST",
+    "path": "/webservice/rest/server.php",
+    "query": {
+      "wsfunction": "core_course_duplicate_course",
+      "moodlewsrestformat": "json",
+      "wstoken": "cle-essai"
+    },
+    "headers": {
+      "content-type": "application/x-www-form-urlencoded"
+    },
+    "body_form": {
+      "courseid": "12",
+      "fullname": "Sécurité au travail, session 2",
+      "shortname": "SEC-02",
+      "categoryid": "3",
+      "visible": "0"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "id": 13,
+      "shortname": "SEC-02"
+    }
+  },
+  "output": {
+    "id": 13,
+    "shortname": "SEC-02"
+  }
+}

@@ -1,0 +1,76 @@
+{
+  "connection": "static",
+  "auth_mode": "composite_key",
+  "input": {
+    "cursor": "2026-12-01 09:30:00"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/v2/actions-de-formation",
+    "query": {
+      "sort": "-updated_at",
+      "per_page": "100",
+      "page": "1",
+      "filter[updated_at]": ">=2026-12-01 07:30:00"
+    },
+    "headers": {
+      "authorization": "Bearer api-key-essai",
+      "of": "account-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": [
+        {
+          "id": 7,
+          "id_externe": "EXT-7",
+          "id_entreprise": 3,
+          "created_at": "2026-11-02 08:00:00",
+          "updated_at": "2026-12-01 10:00:00",
+          "numero_complet": "ADF_2026007",
+          "intitule": "Formation exemple",
+          "id_etape_process": 2,
+          "date_debut": "2026-12-10 09:00:00",
+          "date_fin": "2026-12-11 17:00:00"
+        }
+      ],
+      "links": {
+        "first": null,
+        "last": null,
+        "prev": null,
+        "next": null
+      }
+    }
+  },
+  "output": {
+    "items": [
+      {
+        "key": "7|2026-12-01 10:00:00",
+        "type": "action_de_formation.updated",
+        "data": {
+          "id": 7,
+          "id_externe": "EXT-7",
+          "id_entreprise": 3,
+          "created_at": "2026-11-02 08:00:00",
+          "updated_at": "2026-12-01 10:00:00",
+          "numero_complet": "ADF_2026007",
+          "intitule": "Formation exemple",
+          "id_etape_process": 2,
+          "date_debut": "2026-12-10 09:00:00",
+          "date_fin": "2026-12-11 17:00:00"
+        }
+      }
+    ],
+    "cursor": "2026-12-01 10:00:00"
+  },
+  "credentials": {
+    "parts": {
+      "api_key": "api-key-essai",
+      "account": "account-essai"
+    }
+  }
+}

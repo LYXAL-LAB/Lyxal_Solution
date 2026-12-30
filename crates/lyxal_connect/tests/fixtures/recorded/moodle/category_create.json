@@ -1,0 +1,43 @@
+{
+  "connection": "static",
+  "auth_mode": "api_key_query",
+  "config": {
+    "base_url": "https://moodle.example"
+  },
+  "input": {
+    "name": "Chantier",
+    "parent_id": 3
+  },
+  "request": {
+    "method": "POST",
+    "path": "/webservice/rest/server.php",
+    "query": {
+      "wsfunction": "core_course_create_categories",
+      "moodlewsrestformat": "json",
+      "wstoken": "cle-essai"
+    },
+    "headers": {
+      "content-type": "application/x-www-form-urlencoded"
+    },
+    "body_form": {
+      "categories[0][name]": "Chantier",
+      "categories[0][parent]": "3"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": [
+      {
+        "id": 5,
+        "name": "Chantier"
+      }
+    ]
+  },
+  "output": {
+    "id": 5,
+    "name": "Chantier"
+  }
+}

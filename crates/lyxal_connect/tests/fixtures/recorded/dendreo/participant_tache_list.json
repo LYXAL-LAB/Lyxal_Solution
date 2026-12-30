@@ -1,0 +1,135 @@
+{
+  "connection": "static",
+  "auth_mode": "composite_key",
+  "credentials": {
+    "parts": {
+      "api_key": "api-key-essai",
+      "account": "account-essai"
+    }
+  },
+  "input": {
+    "id": 1,
+    "types": "esignature,satisfaction"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/v2/participants/1/taches",
+    "query": {
+      "types": "esignature,satisfaction"
+    },
+    "headers": {
+      "authorization": "Bearer api-key-essai",
+      "of": "account-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": [
+        {
+          "id_participant": 17,
+          "counts": {
+            "esignature": 1,
+            "esignature-doc": 1,
+            "satisfaction": {
+              "chaud": 1,
+              "froid": 0
+            },
+            "auto-positionnement": {
+              "pre": 1,
+              "post": 0
+            }
+          },
+          "taches": [
+            {
+              "type": "esignature",
+              "intitule": "Emargement électronique",
+              "id_action_de_formation": 42,
+              "id_lcp": 501,
+              "creneau_date_debut": "2026-03-02 09:00:00",
+              "creneau_date_fin": "2026-03-02 12:30:00",
+              "url": "https://client.dendreo.com/extranet/participants/emargement/501/creer?token=ABC123"
+            },
+            {
+              "type": "esignature-doc",
+              "intitule": "Signature électronique d'un document",
+              "id_media": 731,
+              "date": "2026-02-20 16:05:00",
+              "id_action_de_formation": 42,
+              "url": "https://client.dendreo.com/extranet/participants/signatures/XYZ789/731?token=ABC123"
+            },
+            {
+              "type": "satisfaction",
+              "intitule": "Questionnaire de Satisfaction",
+              "questionnaire_type": "Satisfaction \"à chaud\"",
+              "id_action_de_formation": 42,
+              "id_lap": 88,
+              "url": "https://client.dendreo.com/extranet/participants/satisfaction/88?token=ABC123"
+            },
+            {
+              "type": "auto-positionnement",
+              "intitule": "Questionnaire d'Auto-positionnement",
+              "positionnement_type": "Formulaire pré-formation",
+              "id_action_de_formation": 42,
+              "id_lap": 88,
+              "url": "https://client.dendreo.com/extranet/participants/formulaire/88/pre-formation?token=ABC123"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "output": {
+    "taches": [
+      {
+        "id_participant": 17,
+        "counts": {
+          "esignature": 1,
+          "esignature-doc": 1,
+          "satisfaction": {
+            "chaud": 1,
+            "froid": 0
+          },
+          "auto-positionnement": {
+            "pre": 1,
+            "post": 0
+          }
+        },
+        "taches": [
+          {
+            "type": "esignature",
+            "intitule": "Emargement électronique",
+            "id_action_de_formation": 42,
+            "id_lcp": 501,
+            "creneau_date_debut": "2026-03-02 09:00:00",
+            "creneau_date_fin": "2026-03-02 12:30:00"
+          },
+          {
+            "type": "esignature-doc",
+            "intitule": "Signature électronique d'un document",
+            "id_media": 731,
+            "date": "2026-02-20 16:05:00",
+            "id_action_de_formation": 42
+          },
+          {
+            "type": "satisfaction",
+            "intitule": "Questionnaire de Satisfaction",
+            "questionnaire_type": "Satisfaction \"à chaud\"",
+            "id_action_de_formation": 42,
+            "id_lap": 88
+          },
+          {
+            "type": "auto-positionnement",
+            "intitule": "Questionnaire d'Auto-positionnement",
+            "positionnement_type": "Formulaire pré-formation",
+            "id_action_de_formation": 42,
+            "id_lap": 88
+          }
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,61 @@
+{
+  "connection": "static",
+  "auth_mode": "api_key_header",
+  "input": {
+    "cursor": "2026-11-30T00:00:00Z"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/api/registrationFolders",
+    "query": {
+      "sort": "lastUpdate",
+      "order": "desc",
+      "limit": "100",
+      "page": "1",
+      "filterOnStateDate": "lastUpdate",
+      "since": "2026-11-30T00:00:00Z"
+    },
+    "headers": {
+      "x-api-key": "cle-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": [
+      {
+        "externalId": "DOSSIER-2",
+        "state": "accepted",
+        "type": "cpf",
+        "createdOn": "2026-11-02T08:00:00+01:00",
+        "lastUpdate": "2026-12-01T10:00:00+01:00",
+        "billingState": "notBillable"
+      },
+      {
+        "externalId": "DOSSIER-1",
+        "state": "accepted",
+        "lastUpdate": "2026-11-01T10:00:00+01:00"
+      }
+    ]
+  },
+  "output": {
+    "items": [
+      {
+        "key": "DOSSIER-2|2026-12-01T10:00:00+01:00",
+        "at": "2026-12-01T09:00:00Z",
+        "type": "registration_folder.updated",
+        "data": {
+          "external_id": "DOSSIER-2",
+          "state": "accepted",
+          "type": "cpf",
+          "created_on": "2026-11-02T08:00:00+01:00",
+          "updated_on": "2026-12-01T10:00:00+01:00",
+          "billing_state": "notBillable"
+        }
+      }
+    ],
+    "cursor": "2026-12-01T09:00:00Z"
+  }
+}
