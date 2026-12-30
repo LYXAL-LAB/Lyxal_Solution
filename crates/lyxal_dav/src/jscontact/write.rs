@@ -617,7 +617,8 @@ impl<'p> Planner<'p> {
         if new.is_none() {
             entry = entry.with_param(Param::new("DERIVED", "TRUE"));
         }
-        if let Some(language) = self.language_of_display_name().filter(|_| place.is_none()) {
+        let was_empty = old.is_none() && entry.param("LANGUAGE").is_none();
+        if let Some(language) = self.language_of_display_name().filter(|_| was_empty) {
             entry = entry.with_param(Param::new("LANGUAGE", language));
         }
         match place {
@@ -880,7 +881,14 @@ impl Plan {
             {
                 continue;
             }
-            let line = card.entries().get(*origin).and_then(Entry::line);
+            // Replier une ligne encodée en couperait les codes : elle est réécrite sans encodage.
+            let entry = card.entries().get(*origin);
+            let is_plain = |entry: &&Entry| {
+                let encoding = entry.param("ENCODING");
+                encoding.is_none_or(|name| !name.eq_ignore_ascii_case("QUOTED-PRINTABLE"))
+            };
+            let plain = entry.filter(is_plain);
+            let line = plain.and_then(Entry::line);
             if let ([(_, Action::Identify(key))], Some(line)) = (actions.as_slice(), line) {
                 edits.push(Edit::set_param(line, Param::new("PROP-ID", key.as_str())));
                 continue;

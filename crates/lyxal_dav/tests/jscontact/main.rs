@@ -109,6 +109,18 @@ fn check(card: &Vcard) {
         ] }),
     ] {
         let mut wanted = view.object().clone();
+        // Une prononciation des composants retirés serait un objet invalide.
+        if name.get("components").is_none() {
+            for patch in wanted
+                .get_mut("localizations")
+                .and_then(Value::as_object_mut)
+                .into_iter()
+                .flatten()
+            {
+                let patch = patch.1.as_object_mut().unwrap();
+                patch.retain(|path, _| !path.starts_with("name/components/"));
+            }
+        }
         wanted.insert("name".into(), name);
         rename(&view, &wanted);
     }

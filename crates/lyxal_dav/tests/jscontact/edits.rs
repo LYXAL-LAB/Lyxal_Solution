@@ -369,6 +369,32 @@ fn a_parameter_of_its_own_prevents_a_translation() {
     ));
 }
 
+/// Un nom affiché vide, puis rempli, ne fait pas une traduction d'un autre qui en était séparé.
+#[test]
+fn an_empty_display_name_can_be_filled() {
+    check(&v4(
+        "FN:\nUID:u\nFN;ALTID=1;PHONETIC=script;SCRIPT=Latn;LANGUAGE=fr:y",
+    ));
+}
+
+/// Une ligne encodée qui reçoit une clé est réécrite : repliée, elle perdrait des codes.
+#[test]
+fn an_encoded_line_that_gets_a_key_keeps_its_text() {
+    let text = "=C3=A9".repeat(12);
+    let card = card(&format!(
+        "BEGIN:VCARD\r\nVERSION:3.0\r\nUID:u\r\nN:x\r\nFN:x\r\n\
+         item1.TITLE;ENCODING=QUOTED-PRINTABLE:{text}\r\n\
+         item1.ORG:Doe\r\nitem1.ORG:\r\nEND:VCARD\r\n"
+    ));
+    let view = view(&card);
+    let mut wanted = view.object().clone();
+    wanted.remove("organizations");
+    let again = self::view(&edited(&view, &wanted).unwrap());
+    let titles = again.object()["titles"].as_object().unwrap();
+    let title = titles.values().next().unwrap();
+    assert_eq!(title["name"], "é".repeat(12));
+}
+
 /// Un mot clé blanc ne se dirait pas une fois retiré.
 #[test]
 fn a_blank_keyword_is_not_one() {
