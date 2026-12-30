@@ -1,0 +1,93 @@
+{
+  "connection": "oauth",
+  "scopes": [],
+  "credentials": {
+    "parts": {
+      "subscription_key": "cle-abonnement-essai"
+    }
+  },
+  "config": {
+    "region": "fr"
+  },
+  "input": {
+    "organization_id": "11111111-2222-4333-8444-555555555555"
+  },
+  "request": {
+    "method": "POST",
+    "path": "/graphql",
+    "query": {},
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "x-api-key": "cle-abonnement-essai",
+      "content-type": "application/json",
+      "x-organizationid": "11111111-2222-4333-8444-555555555555"
+    },
+    "body_json": {
+      "query": "query LyxalPaymentTermList($first: Int, $after: String) {\n  paymentTerms(first: $first, after: $after) {\n    edges {\n      node {\n        id\n        name\n        modificationDate\n        lines {\n          type\n          paymentMeanId\n          id\n          day\n          condition\n          order\n          payDays\n        }\n        creationDate\n      }\n    }\n    pageInfo {\n      hasNextPage\n      endCursor\n    }\n  }\n}",
+      "variables": {
+        "first": 100
+      },
+      "operationName": "LyxalPaymentTermList"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": {
+        "paymentTerms": {
+          "edges": [
+            {
+              "node": {
+                "id": "99999999-8888-4777-8666-555555555555",
+                "name": "EXEMPLE",
+                "modificationDate": "2026-01-31T00:00:00.000Z",
+                "lines": [
+                  {
+                    "type": "EXEMPLE",
+                    "paymentMeanId": "99999999-8888-4777-8666-555555555555",
+                    "id": "99999999-8888-4777-8666-555555555555",
+                    "day": "EXEMPLE",
+                    "condition": "EXEMPLE",
+                    "order": "EXEMPLE",
+                    "payDays": "EXEMPLE"
+                  }
+                ],
+                "creationDate": "2026-01-31T00:00:00.000Z"
+              }
+            }
+          ],
+          "pageInfo": {
+            "hasNextPage": false,
+            "endCursor": "curseur-exemple"
+          }
+        }
+      }
+    }
+  },
+  "output": {
+    "payment_terms": [
+      {
+        "node": {
+          "id": "99999999-8888-4777-8666-555555555555",
+          "name": "EXEMPLE",
+          "modificationDate": "2026-01-31T00:00:00.000Z",
+          "lines": [
+            {
+              "type": "EXEMPLE",
+              "paymentMeanId": "99999999-8888-4777-8666-555555555555",
+              "id": "99999999-8888-4777-8666-555555555555",
+              "day": "EXEMPLE",
+              "condition": "EXEMPLE",
+              "order": "EXEMPLE",
+              "payDays": "EXEMPLE"
+            }
+          ],
+          "creationDate": "2026-01-31T00:00:00.000Z"
+        }
+      }
+    ]
+  }
+}

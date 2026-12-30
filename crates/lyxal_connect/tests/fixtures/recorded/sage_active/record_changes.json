@@ -1,0 +1,76 @@
+{
+  "connection": "oauth",
+  "scopes": [],
+  "credentials": {
+    "parts": {
+      "subscription_key": "cle-abonnement-essai"
+    }
+  },
+  "config": {
+    "region": "fr"
+  },
+  "input": {
+    "organization_id": "11111111-2222-4333-8444-555555555555",
+    "resource": "salesInvoices",
+    "cursor": "2026-12-01T08:00:00Z"
+  },
+  "request": {
+    "method": "POST",
+    "path": "/graphql",
+    "query": {},
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "x-api-key": "cle-abonnement-essai",
+      "content-type": "application/json",
+      "x-organizationid": "11111111-2222-4333-8444-555555555555"
+    },
+    "body_json": {
+      "query": "query LyxalRecordChanges($since: DateTime!, $after: String) { salesInvoices(where: { modificationDate: { gte: $since } }, order: { modificationDate: ASC }, first: 100, after: $after) { edges { node { id creationDate modificationDate } } pageInfo { hasNextPage endCursor } } }",
+      "variables": {
+        "since": "2026-12-01T08:00:00Z"
+      },
+      "operationName": "LyxalRecordChanges"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": {
+        "salesInvoices": {
+          "edges": [
+            {
+              "node": {
+                "id": "99999999-8888-4777-8666-555555555555",
+                "creationDate": "2026-12-01T09:00:00.000Z",
+                "modificationDate": "2026-12-01T10:15:30.123Z"
+              }
+            }
+          ],
+          "pageInfo": {
+            "hasNextPage": false,
+            "endCursor": "MA=="
+          }
+        }
+      }
+    }
+  },
+  "output": {
+    "items": [
+      {
+        "key": "99999999-8888-4777-8666-555555555555|2026-12-01T10:15:30.123Z",
+        "at": "2026-12-01T10:15:30.123Z",
+        "type": "salesInvoices",
+        "data": {
+          "id": "99999999-8888-4777-8666-555555555555",
+          "resource": "salesInvoices",
+          "created_at": "2026-12-01T09:00:00.000Z",
+          "updated_at": "2026-12-01T10:15:30.123Z"
+        }
+      }
+    ],
+    "cursor": "2026-12-01T10:15:30Z"
+  }
+}

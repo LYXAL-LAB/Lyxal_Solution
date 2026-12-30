@@ -1,0 +1,87 @@
+{
+  "connection": "oauth",
+  "scopes": [],
+  "credentials": {
+    "parts": {
+      "subscription_key": "cle-abonnement-essai"
+    }
+  },
+  "config": {
+    "region": "fr"
+  },
+  "input": {
+    "organization_id": "11111111-2222-4333-8444-555555555555"
+  },
+  "request": {
+    "method": "POST",
+    "path": "/graphql",
+    "query": {},
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "x-api-key": "cle-abonnement-essai",
+      "content-type": "application/json",
+      "x-organizationid": "11111111-2222-4333-8444-555555555555"
+    },
+    "body_json": {
+      "query": "query LyxalEmailTemplateList($first: Int, $after: String) {\n  emailTemplates(first: $first, after: $after) {\n    edges {\n      node {\n        id\n        creationDate\n        modificationDate\n        documentType\n        name\n        isDefault\n        sendMeCopy\n        sendAdditionalCopy\n        cc\n        bcc\n        emailSubject\n        emailMessage\n      }\n    }\n    pageInfo {\n      hasNextPage\n      endCursor\n    }\n  }\n}",
+      "variables": {
+        "first": 100
+      },
+      "operationName": "LyxalEmailTemplateList"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": {
+        "emailTemplates": {
+          "edges": [
+            {
+              "node": {
+                "id": "99999999-8888-4777-8666-555555555555",
+                "creationDate": "2026-01-31T00:00:00.000Z",
+                "modificationDate": "2026-01-31T00:00:00.000Z",
+                "documentType": "EXEMPLE",
+                "name": "EXEMPLE",
+                "isDefault": false,
+                "sendMeCopy": "EXEMPLE",
+                "sendAdditionalCopy": "EXEMPLE",
+                "cc": "EXEMPLE",
+                "bcc": "EXEMPLE",
+                "emailSubject": "client@exemple.test",
+                "emailMessage": "client@exemple.test"
+              }
+            }
+          ],
+          "pageInfo": {
+            "hasNextPage": false,
+            "endCursor": "curseur-exemple"
+          }
+        }
+      }
+    }
+  },
+  "output": {
+    "email_templates": [
+      {
+        "node": {
+          "id": "99999999-8888-4777-8666-555555555555",
+          "creationDate": "2026-01-31T00:00:00.000Z",
+          "modificationDate": "2026-01-31T00:00:00.000Z",
+          "documentType": "EXEMPLE",
+          "name": "EXEMPLE",
+          "isDefault": false,
+          "sendMeCopy": "EXEMPLE",
+          "sendAdditionalCopy": "EXEMPLE",
+          "cc": "EXEMPLE",
+          "bcc": "EXEMPLE",
+          "emailSubject": "client@exemple.test",
+          "emailMessage": "client@exemple.test"
+        }
+      }
+    ]
+  }
+}

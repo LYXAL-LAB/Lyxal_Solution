@@ -1,0 +1,70 @@
+{
+  "connection": "oauth",
+  "scopes": [],
+  "credentials": {
+    "parts": {
+      "subscription_key": "cle-abonnement-essai"
+    }
+  },
+  "config": {
+    "region": "fr"
+  },
+  "input": {
+    "organization_id": "11111111-2222-4333-8444-555555555555",
+    "customer_id": "99999999-8888-4777-8666-555555555555",
+    "document_date": "2026-01-31",
+    "lines": [
+      {
+        "productId": "99999999-8888-4777-8666-555555555555",
+        "totalQuantity": 2,
+        "unitPrice": 11
+      }
+    ]
+  },
+  "request": {
+    "method": "POST",
+    "path": "/graphql",
+    "query": {},
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "x-api-key": "cle-abonnement-essai",
+      "content-type": "application/json",
+      "x-organizationid": "11111111-2222-4333-8444-555555555555"
+    },
+    "body_json": {
+      "query": "mutation LyxalSalesQuoteCreate($input: SalesQuoteCreateGLDtoInput!) {\n  createSalesQuote(input: $input) {\n    id\n    operationalNumber\n  }\n}",
+      "variables": {
+        "input": {
+          "customerId": "99999999-8888-4777-8666-555555555555",
+          "documentDate": "2026-01-31",
+          "lines": [
+            {
+              "productId": "99999999-8888-4777-8666-555555555555",
+              "totalQuantity": 2,
+              "unitPrice": 11
+            }
+          ]
+        }
+      },
+      "operationName": "LyxalSalesQuoteCreate"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": {
+        "createSalesQuote": {
+          "id": "99999999-8888-4777-8666-555555555555",
+          "operationalNumber": "EXEMPLE"
+        }
+      }
+    }
+  },
+  "output": {
+    "id": "99999999-8888-4777-8666-555555555555",
+    "operationalNumber": "EXEMPLE"
+  }
+}

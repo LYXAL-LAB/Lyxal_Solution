@@ -1,0 +1,141 @@
+{
+  "connection": "oauth",
+  "scopes": [],
+  "credentials": {
+    "parts": {
+      "subscription_key": "cle-abonnement-essai"
+    }
+  },
+  "config": {
+    "region": "fr"
+  },
+  "input": {
+    "organization_id": "11111111-2222-4333-8444-555555555555"
+  },
+  "request": {
+    "method": "POST",
+    "path": "/graphql",
+    "query": {},
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "x-api-key": "cle-abonnement-essai",
+      "content-type": "application/json",
+      "x-organizationid": "11111111-2222-4333-8444-555555555555"
+    },
+    "body_json": {
+      "query": "query LyxalSalesInvoiceLineList($first: Int, $after: String) {\n  salesInvoiceLines(first: $first, after: $after) {\n    edges {\n      node {\n        salesInvoice {\n          id\n          operationalNumber\n          documentDate\n        }\n        productCode\n        productName\n        totalQuantity\n        unitPrice\n        totalNet\n        id\n        creationDate\n        modificationDate\n        salesInvoiceId\n        productId\n        order\n        unitOfMeasurementId\n        vatPercentage\n        equivalenceSurchargePercentage\n        applyEquivalenceSurcharge\n        taxId\n        taxTreatmentId\n        totalGross\n        totalDiscount\n        totalCustomerDiscount\n        totalLiquid\n        totalVat\n        totalVatBase\n        totalFeeSurcharge\n        totalVatFee\n        totalLiquidNoWithholding\n        totalWithholding\n        withholdingPercentage\n        firstDiscount\n        availableForCreditNoteQuantity\n        originId\n        availableForCreditNoteUnitPrice\n        taxExemptionReasonId\n        taxExemptionReasonDescriptionId\n      }\n    }\n    pageInfo {\n      hasNextPage\n      endCursor\n    }\n  }\n}",
+      "variables": {
+        "first": 100
+      },
+      "operationName": "LyxalSalesInvoiceLineList"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": {
+        "salesInvoiceLines": {
+          "edges": [
+            {
+              "node": {
+                "salesInvoice": {
+                  "id": "99999999-8888-4777-8666-555555555555",
+                  "operationalNumber": "EXEMPLE",
+                  "documentDate": "2026-01-31T00:00:00.000Z"
+                },
+                "productCode": "EXEMPLE",
+                "productName": "EXEMPLE",
+                "totalQuantity": 120.5,
+                "unitPrice": 120.5,
+                "totalNet": 120.5,
+                "id": "99999999-8888-4777-8666-555555555555",
+                "creationDate": "2026-01-31T00:00:00.000Z",
+                "modificationDate": "2026-01-31T00:00:00.000Z",
+                "salesInvoiceId": "99999999-8888-4777-8666-555555555555",
+                "productId": "99999999-8888-4777-8666-555555555555",
+                "order": "EXEMPLE",
+                "unitOfMeasurementId": "99999999-8888-4777-8666-555555555555",
+                "vatPercentage": 120.5,
+                "equivalenceSurchargePercentage": 120.5,
+                "applyEquivalenceSurcharge": "EXEMPLE",
+                "taxId": "99999999-8888-4777-8666-555555555555",
+                "taxTreatmentId": "99999999-8888-4777-8666-555555555555",
+                "totalGross": 120.5,
+                "totalDiscount": 120.5,
+                "totalCustomerDiscount": 120.5,
+                "totalLiquid": 120.5,
+                "totalVat": 120.5,
+                "totalVatBase": 120.5,
+                "totalFeeSurcharge": 120.5,
+                "totalVatFee": 120.5,
+                "totalLiquidNoWithholding": 120.5,
+                "totalWithholding": 120.5,
+                "withholdingPercentage": 120.5,
+                "firstDiscount": "EXEMPLE",
+                "availableForCreditNoteQuantity": 120.5,
+                "originId": "99999999-8888-4777-8666-555555555555",
+                "availableForCreditNoteUnitPrice": 120.5,
+                "taxExemptionReasonId": "99999999-8888-4777-8666-555555555555",
+                "taxExemptionReasonDescriptionId": "99999999-8888-4777-8666-555555555555"
+              }
+            }
+          ],
+          "pageInfo": {
+            "hasNextPage": false,
+            "endCursor": "curseur-exemple"
+          }
+        }
+      }
+    }
+  },
+  "output": {
+    "sales_invoice_lines": [
+      {
+        "node": {
+          "salesInvoice": {
+            "id": "99999999-8888-4777-8666-555555555555",
+            "operationalNumber": "EXEMPLE",
+            "documentDate": "2026-01-31T00:00:00.000Z"
+          },
+          "productCode": "EXEMPLE",
+          "productName": "EXEMPLE",
+          "totalQuantity": 120.5,
+          "unitPrice": 120.5,
+          "totalNet": 120.5,
+          "id": "99999999-8888-4777-8666-555555555555",
+          "creationDate": "2026-01-31T00:00:00.000Z",
+          "modificationDate": "2026-01-31T00:00:00.000Z",
+          "salesInvoiceId": "99999999-8888-4777-8666-555555555555",
+          "productId": "99999999-8888-4777-8666-555555555555",
+          "order": "EXEMPLE",
+          "unitOfMeasurementId": "99999999-8888-4777-8666-555555555555",
+          "vatPercentage": 120.5,
+          "equivalenceSurchargePercentage": 120.5,
+          "applyEquivalenceSurcharge": "EXEMPLE",
+          "taxId": "99999999-8888-4777-8666-555555555555",
+          "taxTreatmentId": "99999999-8888-4777-8666-555555555555",
+          "totalGross": 120.5,
+          "totalDiscount": 120.5,
+          "totalCustomerDiscount": 120.5,
+          "totalLiquid": 120.5,
+          "totalVat": 120.5,
+          "totalVatBase": 120.5,
+          "totalFeeSurcharge": 120.5,
+          "totalVatFee": 120.5,
+          "totalLiquidNoWithholding": 120.5,
+          "totalWithholding": 120.5,
+          "withholdingPercentage": 120.5,
+          "firstDiscount": "EXEMPLE",
+          "availableForCreditNoteQuantity": 120.5,
+          "originId": "99999999-8888-4777-8666-555555555555",
+          "availableForCreditNoteUnitPrice": 120.5,
+          "taxExemptionReasonId": "99999999-8888-4777-8666-555555555555",
+          "taxExemptionReasonDescriptionId": "99999999-8888-4777-8666-555555555555"
+        }
+      }
+    ]
+  }
+}

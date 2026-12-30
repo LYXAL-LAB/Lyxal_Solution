@@ -1,0 +1,90 @@
+{
+  "connection": "oauth",
+  "scopes": [],
+  "credentials": {
+    "parts": {
+      "subscription_key": "cle-abonnement-essai"
+    }
+  },
+  "config": {
+    "region": "fr"
+  },
+  "input": {
+    "organization_id": "11111111-2222-4333-8444-555555555555",
+    "third_party_type": "CUSTOMER",
+    "third_party_code_from": "CARAT",
+    "third_party_code_to": "OPALE",
+    "exercise_id": "99999999-8888-4777-8666-555555555555",
+    "start_date": "2026-01-31",
+    "end_date": "2026-01-31",
+    "is_without_zero_balance": true,
+    "is_balance_comparative": false,
+    "show_temporary_carry_forward": false
+  },
+  "request": {
+    "method": "POST",
+    "path": "/graphql",
+    "query": {},
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "x-api-key": "cle-abonnement-essai",
+      "content-type": "application/json",
+      "x-organizationid": "11111111-2222-4333-8444-555555555555"
+    },
+    "body_json": {
+      "query": "query LyxalThirdPartyBalanceGet($input: AccountingThirdPartyBalanceGLDtoInput!) {\n  accountingThirdPartyBalance(input: $input) {\n    thirdPartyDescription\n    thirdPartyId\n    accumulatedBalance\n    accumulatedCreditAmount\n    accumulatedCreditBalance\n    accumulatedDebitAmount\n    accumulatedDebitBalance\n    balance\n    creditAmount\n    creditBalance\n    debitAmount\n    debitBalance\n  }\n}",
+      "variables": {
+        "input": {
+          "thirdPartyCodeFrom": "CARAT",
+          "thirdPartyCodeTo": "OPALE",
+          "thirdPartyType": "CUSTOMER",
+          "exerciseId": "99999999-8888-4777-8666-555555555555",
+          "startDate": "2026-01-31",
+          "endDate": "2026-01-31",
+          "isWithoutZeroBalance": true,
+          "isBalanceComparative": false,
+          "showTemporaryCarryForward": false
+        }
+      },
+      "operationName": "LyxalThirdPartyBalanceGet"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": {
+        "accountingThirdPartyBalance": {
+          "thirdPartyDescription": "EXEMPLE",
+          "thirdPartyId": "99999999-8888-4777-8666-555555555555",
+          "accumulatedBalance": 120.5,
+          "accumulatedCreditAmount": 120.5,
+          "accumulatedCreditBalance": 120.5,
+          "accumulatedDebitAmount": 120.5,
+          "accumulatedDebitBalance": 120.5,
+          "balance": 120.5,
+          "creditAmount": 120.5,
+          "creditBalance": 120.5,
+          "debitAmount": 120.5,
+          "debitBalance": 120.5
+        }
+      }
+    }
+  },
+  "output": {
+    "thirdPartyDescription": "EXEMPLE",
+    "thirdPartyId": "99999999-8888-4777-8666-555555555555",
+    "accumulatedBalance": 120.5,
+    "accumulatedCreditAmount": 120.5,
+    "accumulatedCreditBalance": 120.5,
+    "accumulatedDebitAmount": 120.5,
+    "accumulatedDebitBalance": 120.5,
+    "balance": 120.5,
+    "creditAmount": 120.5,
+    "creditBalance": 120.5,
+    "debitAmount": 120.5,
+    "debitBalance": 120.5
+  }
+}

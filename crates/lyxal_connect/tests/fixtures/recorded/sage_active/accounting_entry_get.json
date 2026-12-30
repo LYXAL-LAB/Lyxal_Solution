@@ -1,0 +1,148 @@
+{
+  "connection": "oauth",
+  "scopes": [],
+  "credentials": {
+    "parts": {
+      "subscription_key": "cle-abonnement-essai"
+    }
+  },
+  "config": {
+    "region": "fr"
+  },
+  "input": {
+    "organization_id": "11111111-2222-4333-8444-555555555555",
+    "id": "99999999-8888-4777-8666-555555555555"
+  },
+  "request": {
+    "method": "POST",
+    "path": "/graphql",
+    "query": {},
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "x-api-key": "cle-abonnement-essai",
+      "content-type": "application/json",
+      "x-organizationid": "11111111-2222-4333-8444-555555555555"
+    },
+    "body_json": {
+      "query": "query LyxalAccountingEntryGet($id: UUID!) {\n  accountingEntries(where: { id: { eq: $id } }) {\n    edges {\n      node {\n        id\n        date\n        journalType {\n          code\n        }\n        number\n        documentNumber\n        documentDate\n        accountingEntryLines {\n          description\n          creditAmount\n          debitAmount\n          accountingEntryThirdParty {\n            countryAcronym\n            socialName\n          }\n          accountingEntryInvoice {\n            id\n            documentDate\n            externalInvoiceNumber\n            creditNoteType\n            creditNoteReason\n            originalEntryInvoiceTaxesBaseSum\n            originalEntryInvoiceTaxesSurchargeAmountSum\n            originalAccountingEntryInvoice {\n              id\n              documentDate\n              externalInvoiceNumber\n            }\n          }\n        }\n        creationDate\n        modificationDate\n        sourceType\n        accountingExerciseId\n        accountingPeriodId\n        journalTypeId\n        sessionId\n        currencyId\n        entryType\n        tanNumber\n        description\n        closeDate\n        isClosed\n        sourceEntityId\n      }\n    }\n  }\n}",
+      "variables": {
+        "id": "99999999-8888-4777-8666-555555555555"
+      },
+      "operationName": "LyxalAccountingEntryGet"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": {
+        "accountingEntries": {
+          "edges": [
+            {
+              "node": {
+                "id": "99999999-8888-4777-8666-555555555555",
+                "date": "2026-01-31T00:00:00.000Z",
+                "journalType": {
+                  "code": "EXEMPLE"
+                },
+                "number": "EXEMPLE",
+                "documentNumber": "EXEMPLE",
+                "documentDate": "2026-01-31T00:00:00.000Z",
+                "accountingEntryLines": [
+                  {
+                    "description": "EXEMPLE",
+                    "creditAmount": 120.5,
+                    "debitAmount": 120.5,
+                    "accountingEntryThirdParty": {
+                      "countryAcronym": "EXEMPLE",
+                      "socialName": "EXEMPLE"
+                    },
+                    "accountingEntryInvoice": {
+                      "id": "99999999-8888-4777-8666-555555555555",
+                      "documentDate": "2026-01-31T00:00:00.000Z",
+                      "externalInvoiceNumber": "EXEMPLE",
+                      "creditNoteType": "EXEMPLE",
+                      "creditNoteReason": "EXEMPLE",
+                      "originalEntryInvoiceTaxesBaseSum": "EXEMPLE",
+                      "originalEntryInvoiceTaxesSurchargeAmountSum": 120.5,
+                      "originalAccountingEntryInvoice": {
+                        "id": "99999999-8888-4777-8666-555555555555",
+                        "documentDate": "2026-01-31T00:00:00.000Z",
+                        "externalInvoiceNumber": "EXEMPLE"
+                      }
+                    }
+                  }
+                ],
+                "creationDate": "2026-01-31T00:00:00.000Z",
+                "modificationDate": "2026-01-31T00:00:00.000Z",
+                "sourceType": "EXEMPLE",
+                "accountingExerciseId": "99999999-8888-4777-8666-555555555555",
+                "accountingPeriodId": "99999999-8888-4777-8666-555555555555",
+                "journalTypeId": "99999999-8888-4777-8666-555555555555",
+                "sessionId": "99999999-8888-4777-8666-555555555555",
+                "currencyId": "99999999-8888-4777-8666-555555555555",
+                "entryType": "EXEMPLE",
+                "tanNumber": "EXEMPLE",
+                "description": "EXEMPLE",
+                "closeDate": "2026-01-31T00:00:00.000Z",
+                "isClosed": false,
+                "sourceEntityId": "99999999-8888-4777-8666-555555555555"
+              }
+            }
+          ]
+        }
+      }
+    }
+  },
+  "output": {
+    "id": "99999999-8888-4777-8666-555555555555",
+    "date": "2026-01-31T00:00:00.000Z",
+    "journalType": {
+      "code": "EXEMPLE"
+    },
+    "number": "EXEMPLE",
+    "documentNumber": "EXEMPLE",
+    "documentDate": "2026-01-31T00:00:00.000Z",
+    "accountingEntryLines": [
+      {
+        "description": "EXEMPLE",
+        "creditAmount": 120.5,
+        "debitAmount": 120.5,
+        "accountingEntryThirdParty": {
+          "countryAcronym": "EXEMPLE",
+          "socialName": "EXEMPLE"
+        },
+        "accountingEntryInvoice": {
+          "id": "99999999-8888-4777-8666-555555555555",
+          "documentDate": "2026-01-31T00:00:00.000Z",
+          "externalInvoiceNumber": "EXEMPLE",
+          "creditNoteType": "EXEMPLE",
+          "creditNoteReason": "EXEMPLE",
+          "originalEntryInvoiceTaxesBaseSum": "EXEMPLE",
+          "originalEntryInvoiceTaxesSurchargeAmountSum": 120.5,
+          "originalAccountingEntryInvoice": {
+            "id": "99999999-8888-4777-8666-555555555555",
+            "documentDate": "2026-01-31T00:00:00.000Z",
+            "externalInvoiceNumber": "EXEMPLE"
+          }
+        }
+      }
+    ],
+    "creationDate": "2026-01-31T00:00:00.000Z",
+    "modificationDate": "2026-01-31T00:00:00.000Z",
+    "sourceType": "EXEMPLE",
+    "accountingExerciseId": "99999999-8888-4777-8666-555555555555",
+    "accountingPeriodId": "99999999-8888-4777-8666-555555555555",
+    "journalTypeId": "99999999-8888-4777-8666-555555555555",
+    "sessionId": "99999999-8888-4777-8666-555555555555",
+    "currencyId": "99999999-8888-4777-8666-555555555555",
+    "entryType": "EXEMPLE",
+    "tanNumber": "EXEMPLE",
+    "description": "EXEMPLE",
+    "closeDate": "2026-01-31T00:00:00.000Z",
+    "isClosed": false,
+    "sourceEntityId": "99999999-8888-4777-8666-555555555555"
+  }
+}

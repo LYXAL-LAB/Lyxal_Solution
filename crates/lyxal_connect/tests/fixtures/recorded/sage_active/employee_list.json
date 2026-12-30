@@ -1,0 +1,165 @@
+{
+  "connection": "oauth",
+  "scopes": [],
+  "credentials": {
+    "parts": {
+      "subscription_key": "cle-abonnement-essai"
+    }
+  },
+  "config": {
+    "region": "fr"
+  },
+  "input": {
+    "organization_id": "11111111-2222-4333-8444-555555555555"
+  },
+  "request": {
+    "method": "POST",
+    "path": "/graphql",
+    "query": {},
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "x-api-key": "cle-abonnement-essai",
+      "content-type": "application/json",
+      "x-organizationid": "11111111-2222-4333-8444-555555555555"
+    },
+    "body_json": {
+      "query": "query LyxalEmployeeList($first: Int, $after: String) {\n  employees(first: $first, after: $after) {\n    edges {\n      node {\n        sourceType\n        id\n        code\n        name\n        shortName\n        status\n        comments\n        addresses {\n          firstLine\n          secondLine\n          zipCode\n          city\n          countryName\n          countryIsoCodeAlpha2\n        }\n        contacts {\n          isDefault\n          courtesy\n          name\n          surname\n          emails {\n            emailAddress\n            usage\n          }\n          phones {\n            number\n            type\n          }\n          socialMedias {\n            link\n            name\n          }\n        }\n        defaultAccountingAccountId\n        creationDate\n        modificationDate\n        disabled\n        disabledDate\n        gdprApplied\n        gdprAppliedDate\n        businessAreaId\n      }\n    }\n    pageInfo {\n      hasNextPage\n      endCursor\n    }\n  }\n}",
+      "variables": {
+        "first": 100
+      },
+      "operationName": "LyxalEmployeeList"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": {
+        "employees": {
+          "edges": [
+            {
+              "node": {
+                "sourceType": "EXEMPLE",
+                "id": "99999999-8888-4777-8666-555555555555",
+                "code": "EXEMPLE",
+                "name": "EXEMPLE",
+                "shortName": "EXEMPLE",
+                "status": "EXEMPLE",
+                "comments": "EXEMPLE",
+                "addresses": [
+                  {
+                    "firstLine": "EXEMPLE",
+                    "secondLine": "EXEMPLE",
+                    "zipCode": "EXEMPLE",
+                    "city": "EXEMPLE",
+                    "countryName": "EXEMPLE",
+                    "countryIsoCodeAlpha2": "EXEMPLE"
+                  }
+                ],
+                "contacts": [
+                  {
+                    "isDefault": false,
+                    "courtesy": "EXEMPLE",
+                    "name": "EXEMPLE",
+                    "surname": "EXEMPLE",
+                    "emails": [
+                      {
+                        "emailAddress": "client@exemple.test",
+                        "usage": "EXEMPLE"
+                      }
+                    ],
+                    "phones": [
+                      {
+                        "number": "EXEMPLE",
+                        "type": "EXEMPLE"
+                      }
+                    ],
+                    "socialMedias": [
+                      {
+                        "link": "EXEMPLE",
+                        "name": "EXEMPLE"
+                      }
+                    ]
+                  }
+                ],
+                "defaultAccountingAccountId": "99999999-8888-4777-8666-555555555555",
+                "creationDate": "2026-01-31T00:00:00.000Z",
+                "modificationDate": "2026-01-31T00:00:00.000Z",
+                "disabled": false,
+                "disabledDate": "2026-01-31T00:00:00.000Z",
+                "gdprApplied": "EXEMPLE",
+                "gdprAppliedDate": "2026-01-31T00:00:00.000Z",
+                "businessAreaId": "99999999-8888-4777-8666-555555555555"
+              }
+            }
+          ],
+          "pageInfo": {
+            "hasNextPage": false,
+            "endCursor": "curseur-exemple"
+          }
+        }
+      }
+    }
+  },
+  "output": {
+    "employees": [
+      {
+        "node": {
+          "sourceType": "EXEMPLE",
+          "id": "99999999-8888-4777-8666-555555555555",
+          "code": "EXEMPLE",
+          "name": "EXEMPLE",
+          "shortName": "EXEMPLE",
+          "status": "EXEMPLE",
+          "comments": "EXEMPLE",
+          "addresses": [
+            {
+              "firstLine": "EXEMPLE",
+              "secondLine": "EXEMPLE",
+              "zipCode": "EXEMPLE",
+              "city": "EXEMPLE",
+              "countryName": "EXEMPLE",
+              "countryIsoCodeAlpha2": "EXEMPLE"
+            }
+          ],
+          "contacts": [
+            {
+              "isDefault": false,
+              "courtesy": "EXEMPLE",
+              "name": "EXEMPLE",
+              "surname": "EXEMPLE",
+              "emails": [
+                {
+                  "emailAddress": "client@exemple.test",
+                  "usage": "EXEMPLE"
+                }
+              ],
+              "phones": [
+                {
+                  "number": "EXEMPLE",
+                  "type": "EXEMPLE"
+                }
+              ],
+              "socialMedias": [
+                {
+                  "link": "EXEMPLE",
+                  "name": "EXEMPLE"
+                }
+              ]
+            }
+          ],
+          "defaultAccountingAccountId": "99999999-8888-4777-8666-555555555555",
+          "creationDate": "2026-01-31T00:00:00.000Z",
+          "modificationDate": "2026-01-31T00:00:00.000Z",
+          "disabled": false,
+          "disabledDate": "2026-01-31T00:00:00.000Z",
+          "gdprApplied": "EXEMPLE",
+          "gdprAppliedDate": "2026-01-31T00:00:00.000Z",
+          "businessAreaId": "99999999-8888-4777-8666-555555555555"
+        }
+      }
+    ]
+  }
+}

@@ -1,0 +1,50 @@
+{
+  "connection": "oauth",
+  "scopes": [],
+  "credentials": {
+    "parts": {
+      "subscription_key": "cle-abonnement-essai"
+    }
+  },
+  "config": {
+    "region": "fr"
+  },
+  "input": {
+    "error_code": "global.businessErrors.vatNumberAlreadyExistInOrganization",
+    "error_language": "fr-FR"
+  },
+  "request": {
+    "method": "POST",
+    "path": "/graphql",
+    "query": {},
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "x-api-key": "cle-abonnement-essai",
+      "content-type": "application/json"
+    },
+    "body_json": {
+      "query": "query LyxalLocalizedErrorGet($error_code: String!, $error_language: String!) {\n  localizedErrorMessage(errorCode: $error_code, language: $error_language) {\n    message\n  }\n}",
+      "variables": {
+        "error_code": "global.businessErrors.vatNumberAlreadyExistInOrganization",
+        "error_language": "fr-FR"
+      },
+      "operationName": "LyxalLocalizedErrorGet"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": {
+        "localizedErrorMessage": {
+          "message": "EXEMPLE"
+        }
+      }
+    }
+  },
+  "output": {
+    "message": "EXEMPLE"
+  }
+}

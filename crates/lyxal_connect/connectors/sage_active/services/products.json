@@ -1,0 +1,1118 @@
+{
+  "operations": [
+    {
+      "id": "product_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les articles",
+        "en": "List products"
+      },
+      "input": {
+        "fields": {
+          "organization_id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "first": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 500
+                }
+              }
+            ],
+            "default": 100
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql"
+        ],
+        "body": {
+          "graphql": {
+            "query": "query LyxalProductList($first: Int, $after: String) {\n  products(first: $first, after: $after) {\n    edges {\n      node {\n        id\n        code\n        name\n        category\n        unitOfMeasurement {\n          name\n          numberOfDecimals\n        }\n        salesUnitPrice\n        firstSalesDiscount\n        taxGroupId\n        taxes {\n          groupName\n          name\n          percentage\n          equivalenceSurchargePercentage\n          taxType\n        }\n        lineDescription\n        comments\n        creationDate\n        modificationDate\n        obsolete\n        salesAccountingAccountId\n        salesAccountingAccount {\n          code\n        }\n        salesDeliveryNoteBlockingEnabled\n        salesInvoiceBlockingEnabled\n        salesOrderBlockingEnabled\n        useWithholding\n        registrationDate\n        obsoleteDate\n        unitOfMeasurementId\n        taxExemptionReasonId\n        taxExemptionReasonDescriptionId\n        salesVatPercentage\n        salesOrderBlockingDate\n        salesDeliveryNoteBlockingDate\n        salesInvoiceBlockingDate\n      }\n    }\n    pageInfo {\n      hasNextPage\n      endCursor\n    }\n  }\n}",
+            "variables": {
+              "first": "input.first"
+            },
+            "operation_name": "LyxalProductList"
+          }
+        },
+        "headers": {
+          "x-organizationid": "input.organization_id"
+        }
+      },
+      "pagination": {
+        "style": "graphql_cursor",
+        "field": "after",
+        "next": "/data/products/pageInfo/endCursor",
+        "has_more": "/data/products/pageInfo/hasNextPage"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/data/products/edges",
+        "key": "products"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      }
+    },
+    {
+      "id": "product_modified_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les articles modifiés depuis une date",
+        "en": "List products modified since a date"
+      },
+      "input": {
+        "fields": {
+          "organization_id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "modified_since": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}(T[0-9]{2}:[0-9]{2}:[0-9]{2}([.][0-9]{1,7})?(Z|[+-][0-9]{2}:[0-9]{2})?)?$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "first": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 500
+                }
+              }
+            ],
+            "default": 100
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql"
+        ],
+        "body": {
+          "graphql": {
+            "query": "query LyxalProductModifiedList($modified_since: DateTime!, $first: Int, $after: String) {\n  products(where: { modificationDate: { gt: $modified_since } }, order: { modificationDate: ASC }, first: $first, after: $after) {\n    edges {\n      node {\n        id\n        code\n        name\n        category\n        unitOfMeasurement {\n          name\n          numberOfDecimals\n        }\n        salesUnitPrice\n        firstSalesDiscount\n        taxGroupId\n        taxes {\n          groupName\n          name\n          percentage\n          equivalenceSurchargePercentage\n          taxType\n        }\n        lineDescription\n        comments\n        creationDate\n        modificationDate\n        obsolete\n        salesAccountingAccountId\n        salesAccountingAccount {\n          code\n        }\n        salesDeliveryNoteBlockingEnabled\n        salesInvoiceBlockingEnabled\n        salesOrderBlockingEnabled\n        useWithholding\n        registrationDate\n        obsoleteDate\n        unitOfMeasurementId\n        taxExemptionReasonId\n        taxExemptionReasonDescriptionId\n        salesVatPercentage\n        salesOrderBlockingDate\n        salesDeliveryNoteBlockingDate\n        salesInvoiceBlockingDate\n      }\n    }\n    pageInfo {\n      hasNextPage\n      endCursor\n    }\n  }\n}",
+            "variables": {
+              "modified_since": "input.modified_since",
+              "first": "input.first"
+            },
+            "operation_name": "LyxalProductModifiedList"
+          }
+        },
+        "headers": {
+          "x-organizationid": "input.organization_id"
+        }
+      },
+      "pagination": {
+        "style": "graphql_cursor",
+        "field": "after",
+        "next": "/data/products/pageInfo/endCursor",
+        "has_more": "/data/products/pageInfo/hasNextPage"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/data/products/edges",
+        "key": "products"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      }
+    },
+    {
+      "id": "product_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire un article",
+        "en": "Get a product"
+      },
+      "input": {
+        "fields": {
+          "organization_id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql"
+        ],
+        "body": {
+          "graphql": {
+            "query": "query LyxalProductGet($id: UUID!) {\n  products(where: { id: { eq: $id } }) {\n    edges {\n      node {\n        id\n        code\n        name\n        category\n        unitOfMeasurement {\n          name\n          numberOfDecimals\n        }\n        salesUnitPrice\n        firstSalesDiscount\n        taxGroupId\n        taxes {\n          groupName\n          name\n          percentage\n          equivalenceSurchargePercentage\n          taxType\n        }\n        lineDescription\n        comments\n        creationDate\n        modificationDate\n        obsolete\n        salesAccountingAccountId\n        salesAccountingAccount {\n          code\n        }\n        salesDeliveryNoteBlockingEnabled\n        salesInvoiceBlockingEnabled\n        salesOrderBlockingEnabled\n        useWithholding\n        registrationDate\n        obsoleteDate\n        unitOfMeasurementId\n        taxExemptionReasonId\n        taxExemptionReasonDescriptionId\n        salesVatPercentage\n        salesOrderBlockingDate\n        salesDeliveryNoteBlockingDate\n        salesInvoiceBlockingDate\n      }\n    }\n  }\n}",
+            "variables": {
+              "id": "input.id"
+            },
+            "operation_name": "LyxalProductGet"
+          }
+        },
+        "headers": {
+          "x-organizationid": "input.organization_id"
+        }
+      },
+      "output": {
+        "pointer": "/data/products/edges/0/node"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      }
+    },
+    {
+      "id": "product_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Créer un article",
+        "en": "Create a product"
+      },
+      "input": {
+        "fields": {
+          "organization_id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "category": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "NOT_SPECIFIED",
+                    "CONCEPT",
+                    "FEE",
+                    "PRODUCT",
+                    "PRODUCT_AND_SERVICE",
+                    "SERVICE"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "code": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 15
+                }
+              }
+            ],
+            "required": true
+          },
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 50
+                }
+              }
+            ],
+            "required": true
+          },
+          "obsolete": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "unit_of_measurement_id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ]
+          },
+          "line_description": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 2500
+                }
+              }
+            ]
+          },
+          "comments": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 250
+                }
+              }
+            ]
+          },
+          "tax_group_id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ]
+          },
+          "tax_exemption_reason_id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ]
+          },
+          "tax_exemption_reason_description_id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ]
+          },
+          "sales_accounting_account_id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ]
+          },
+          "sales_unit_price": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ]
+          },
+          "first_sales_discount": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ]
+          },
+          "use_withholding": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "sales_order_blocking_enabled": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "sales_delivery_note_blocking_enabled": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "sales_invoice_blocking_enabled": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql"
+        ],
+        "body": {
+          "graphql": {
+            "query": "mutation LyxalProductCreate($input: ProductCreateGLDtoInput!) {\n  createProduct(input: $input) {\n    id\n  }\n}",
+            "variables": {
+              "input": {
+                "category": "input.category",
+                "code": "input.code",
+                "name": "input.name",
+                "obsolete": "input.obsolete",
+                "unitOfMeasurementId": "input.unit_of_measurement_id",
+                "lineDescription": "input.line_description",
+                "comments": "input.comments",
+                "taxGroupId": "input.tax_group_id",
+                "taxExemptionReasonId": "input.tax_exemption_reason_id",
+                "taxExemptionReasonDescriptionId": "input.tax_exemption_reason_description_id",
+                "salesAccountingAccountId": "input.sales_accounting_account_id",
+                "salesUnitPrice": "input.sales_unit_price",
+                "firstSalesDiscount": "input.first_sales_discount",
+                "useWithholding": "input.use_withholding",
+                "salesOrderBlockingEnabled": "input.sales_order_blocking_enabled",
+                "salesDeliveryNoteBlockingEnabled": "input.sales_delivery_note_blocking_enabled",
+                "salesInvoiceBlockingEnabled": "input.sales_invoice_blocking_enabled"
+              }
+            },
+            "operation_name": "LyxalProductCreate"
+          }
+        },
+        "headers": {
+          "x-organizationid": "input.organization_id"
+        }
+      },
+      "output": {
+        "pointer": "/data/createProduct"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      }
+    },
+    {
+      "id": "product_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier un article",
+        "en": "Update a product"
+      },
+      "input": {
+        "fields": {
+          "organization_id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "category": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "NOT_SPECIFIED",
+                    "CONCEPT",
+                    "FEE",
+                    "PRODUCT",
+                    "PRODUCT_AND_SERVICE",
+                    "SERVICE"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "code": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 15
+                }
+              }
+            ]
+          },
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 50
+                }
+              }
+            ]
+          },
+          "obsolete": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "unit_of_measurement_id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ]
+          },
+          "line_description": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 2500
+                }
+              }
+            ]
+          },
+          "comments": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 250
+                }
+              }
+            ]
+          },
+          "tax_group_id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ]
+          },
+          "tax_exemption_reason_id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ]
+          },
+          "tax_exemption_reason_description_id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ]
+          },
+          "sales_accounting_account_id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ]
+          },
+          "sales_unit_price": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ]
+          },
+          "first_sales_discount": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ]
+          },
+          "use_withholding": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "sales_order_blocking_enabled": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "sales_delivery_note_blocking_enabled": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "sales_invoice_blocking_enabled": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql"
+        ],
+        "body": {
+          "graphql": {
+            "query": "mutation LyxalProductUpdate($input: ProductUpdateGLDtoInput!) {\n  updateProduct(input: $input) {\n    id\n  }\n}",
+            "variables": {
+              "input": {
+                "id": "input.id",
+                "category": "input.category",
+                "code": "input.code",
+                "name": "input.name",
+                "obsolete": "input.obsolete",
+                "unitOfMeasurementId": "input.unit_of_measurement_id",
+                "lineDescription": "input.line_description",
+                "comments": "input.comments",
+                "taxGroupId": "input.tax_group_id",
+                "taxExemptionReasonId": "input.tax_exemption_reason_id",
+                "taxExemptionReasonDescriptionId": "input.tax_exemption_reason_description_id",
+                "salesAccountingAccountId": "input.sales_accounting_account_id",
+                "salesUnitPrice": "input.sales_unit_price",
+                "firstSalesDiscount": "input.first_sales_discount",
+                "useWithholding": "input.use_withholding",
+                "salesOrderBlockingEnabled": "input.sales_order_blocking_enabled",
+                "salesDeliveryNoteBlockingEnabled": "input.sales_delivery_note_blocking_enabled",
+                "salesInvoiceBlockingEnabled": "input.sales_invoice_blocking_enabled"
+              }
+            },
+            "operation_name": "LyxalProductUpdate"
+          }
+        },
+        "headers": {
+          "x-organizationid": "input.organization_id"
+        }
+      },
+      "output": {
+        "pointer": "/data/updateProduct"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      }
+    },
+    {
+      "id": "product_delete",
+      "effect": "write",
+      "labels": {
+        "fr": "Supprimer un article",
+        "en": "Delete a product"
+      },
+      "input": {
+        "fields": {
+          "organization_id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql"
+        ],
+        "body": {
+          "graphql": {
+            "query": "mutation LyxalProductDelete($input: ProductDeleteGLDtoInput!) {\n  deleteProduct(input: $input) {\n    id\n  }\n}",
+            "variables": {
+              "input": {
+                "id": "input.id"
+              }
+            },
+            "operation_name": "LyxalProductDelete"
+          }
+        },
+        "headers": {
+          "x-organizationid": "input.organization_id"
+        }
+      },
+      "output": {
+        "pointer": "/data/deleteProduct"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      }
+    },
+    {
+      "id": "sales_tariff_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les tarifs",
+        "en": "List sales tariffs"
+      },
+      "input": {
+        "fields": {
+          "organization_id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "first": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 500
+                }
+              }
+            ],
+            "default": 100
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql"
+        ],
+        "body": {
+          "graphql": {
+            "query": "query LyxalSalesTariffList($first: Int, $after: String) {\n  salesTariffs(first: $first, after: $after) {\n    edges {\n      node {\n        code\n        type\n        lines {\n          productId\n          indicatorValue\n          stretchs {\n            fromUnits\n            toUnits\n            indicatorValue\n          }\n        }\n        id\n        creationDate\n        modificationDate\n        name\n        startDate\n        endDate\n        enabled\n      }\n    }\n    pageInfo {\n      hasNextPage\n      endCursor\n    }\n  }\n}",
+            "variables": {
+              "first": "input.first"
+            },
+            "operation_name": "LyxalSalesTariffList"
+          }
+        },
+        "headers": {
+          "x-organizationid": "input.organization_id"
+        }
+      },
+      "pagination": {
+        "style": "graphql_cursor",
+        "field": "after",
+        "next": "/data/salesTariffs/pageInfo/endCursor",
+        "has_more": "/data/salesTariffs/pageInfo/hasNextPage"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/data/salesTariffs/edges",
+        "key": "sales_tariffs"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      }
+    },
+    {
+      "id": "sales_tariff_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire un tarif",
+        "en": "Get a sales tariff"
+      },
+      "input": {
+        "fields": {
+          "organization_id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql"
+        ],
+        "body": {
+          "graphql": {
+            "query": "query LyxalSalesTariffGet($id: UUID!) {\n  salesTariffs(where: { id: { eq: $id } }) {\n    edges {\n      node {\n        code\n        type\n        lines {\n          productId\n          indicatorValue\n          stretchs {\n            fromUnits\n            toUnits\n            indicatorValue\n          }\n        }\n        id\n        creationDate\n        modificationDate\n        name\n        startDate\n        endDate\n        enabled\n      }\n    }\n  }\n}",
+            "variables": {
+              "id": "input.id"
+            },
+            "operation_name": "LyxalSalesTariffGet"
+          }
+        },
+        "headers": {
+          "x-organizationid": "input.organization_id"
+        }
+      },
+      "output": {
+        "pointer": "/data/salesTariffs/edges/0/node"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      }
+    },
+    {
+      "id": "sales_discount_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les remises",
+        "en": "List sales discounts"
+      },
+      "input": {
+        "fields": {
+          "organization_id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "first": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 500
+                }
+              }
+            ],
+            "default": 100
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql"
+        ],
+        "body": {
+          "graphql": {
+            "query": "query LyxalSalesDiscountList($first: Int, $after: String) {\n  salesDiscounts(first: $first, after: $after) {\n    edges {\n      node {\n        code\n        lines {\n          productId\n          firstDiscount\n          stretchs {\n            fromUnits\n            toUnits\n            firstDiscount\n          }\n        }\n        id\n        creationDate\n        modificationDate\n        name\n        startDate\n        endDate\n        enabled\n      }\n    }\n    pageInfo {\n      hasNextPage\n      endCursor\n    }\n  }\n}",
+            "variables": {
+              "first": "input.first"
+            },
+            "operation_name": "LyxalSalesDiscountList"
+          }
+        },
+        "headers": {
+          "x-organizationid": "input.organization_id"
+        }
+      },
+      "pagination": {
+        "style": "graphql_cursor",
+        "field": "after",
+        "next": "/data/salesDiscounts/pageInfo/endCursor",
+        "has_more": "/data/salesDiscounts/pageInfo/hasNextPage"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/data/salesDiscounts/edges",
+        "key": "sales_discounts"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      }
+    },
+    {
+      "id": "sales_discount_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire une remise",
+        "en": "Get a sales discount"
+      },
+      "input": {
+        "fields": {
+          "organization_id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql"
+        ],
+        "body": {
+          "graphql": {
+            "query": "query LyxalSalesDiscountGet($id: UUID!) {\n  salesDiscounts(where: { id: { eq: $id } }) {\n    edges {\n      node {\n        code\n        lines {\n          productId\n          firstDiscount\n          stretchs {\n            fromUnits\n            toUnits\n            firstDiscount\n          }\n        }\n        id\n        creationDate\n        modificationDate\n        name\n        startDate\n        endDate\n        enabled\n      }\n    }\n  }\n}",
+            "variables": {
+              "id": "input.id"
+            },
+            "operation_name": "LyxalSalesDiscountGet"
+          }
+        },
+        "headers": {
+          "x-organizationid": "input.organization_id"
+        }
+      },
+      "output": {
+        "pointer": "/data/salesDiscounts/edges/0/node"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      }
+    },
+    {
+      "id": "product_price_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Calculer le prix d'un article pour un client",
+        "en": "Get a product price"
+      },
+      "input": {
+        "fields": {
+          "organization_id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "customer_id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ]
+          },
+          "sales_tariff_id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ]
+          },
+          "sales_discount_group_id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ]
+          },
+          "document_date": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}(T[0-9]{2}:[0-9]{2}:[0-9]{2}([.][0-9]{1,7})?(Z|[+-][0-9]{2}:[0-9]{2})?)?$"
+                }
+              }
+            ]
+          },
+          "quantity": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ]
+          },
+          "document_type_id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql"
+        ],
+        "body": {
+          "graphql": {
+            "query": "query LyxalProductPriceGet($id: ID!, $input: ProductPriceGLDtoInput!) {\n  productPriceById(id: $id, productPrice: $input) {\n    equivalenceSurchargePercentage\n    firstDiscount {\n      code\n      name\n      source\n      value\n    }\n    price {\n      code\n      name\n      source\n      value\n    }\n    taxGroupId\n    taxId\n    taxPercentage\n    taxTreatmentId\n  }\n}",
+            "variables": {
+              "id": "input.id",
+              "input": {
+                "customerId": "input.customer_id",
+                "salesTariffId": "input.sales_tariff_id",
+                "salesDiscountGroupId": "input.sales_discount_group_id",
+                "documentDate": "input.document_date",
+                "quantity": "input.quantity",
+                "documentTypeId": "input.document_type_id"
+              }
+            },
+            "operation_name": "LyxalProductPriceGet"
+          }
+        },
+        "headers": {
+          "x-organizationid": "input.organization_id"
+        }
+      },
+      "output": {
+        "pointer": "/data/productPriceById"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      }
+    }
+  ]
+}

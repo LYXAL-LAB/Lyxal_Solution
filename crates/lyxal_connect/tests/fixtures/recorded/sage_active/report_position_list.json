@@ -1,0 +1,96 @@
+{
+  "connection": "oauth",
+  "scopes": [],
+  "credentials": {
+    "parts": {
+      "subscription_key": "cle-abonnement-essai"
+    }
+  },
+  "config": {
+    "region": "fr"
+  },
+  "input": {
+    "organization_id": "11111111-2222-4333-8444-555555555555",
+    "account_id": "99999999-8888-4777-8666-555555555555",
+    "is_detail": true
+  },
+  "request": {
+    "method": "POST",
+    "path": "/graphql",
+    "query": {},
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "x-api-key": "cle-abonnement-essai",
+      "content-type": "application/json",
+      "x-organizationid": "11111111-2222-4333-8444-555555555555"
+    },
+    "body_json": {
+      "query": "query LyxalReportPositionList($input: AccountingReportPositionGLDtoInput!) {\n  accountingReportPositions(input: $input) {\n    id\n    code\n    description\n    accountType\n    accountLevel\n    subAccountType\n    taxTreatmentId\n    deactivated\n    collectiveAccount\n    datevAutomaticAccount\n    datevAccountNumber\n    applyVat\n    reportPositions {\n      balanceGuideLineId\n      balanceGuideLineCode\n      balanceGuideLineDescription\n      isDetail\n      isMain\n      alternativePositionIfNegative\n    }\n  }\n}",
+      "variables": {
+        "input": {
+          "accountId": "99999999-8888-4777-8666-555555555555",
+          "isDetail": true
+        }
+      },
+      "operationName": "LyxalReportPositionList"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": {
+        "accountingReportPositions": {
+          "id": "99999999-8888-4777-8666-555555555555",
+          "code": "EXEMPLE",
+          "description": "EXEMPLE",
+          "accountType": "EXEMPLE",
+          "accountLevel": "EXEMPLE",
+          "subAccountType": "EXEMPLE",
+          "taxTreatmentId": "99999999-8888-4777-8666-555555555555",
+          "deactivated": false,
+          "collectiveAccount": "EXEMPLE",
+          "datevAutomaticAccount": "EXEMPLE",
+          "datevAccountNumber": "EXEMPLE",
+          "applyVat": "EXEMPLE",
+          "reportPositions": [
+            {
+              "balanceGuideLineId": "99999999-8888-4777-8666-555555555555",
+              "balanceGuideLineCode": 120.5,
+              "balanceGuideLineDescription": 120.5,
+              "isDetail": false,
+              "isMain": false,
+              "alternativePositionIfNegative": "EXEMPLE"
+            }
+          ]
+        }
+      }
+    }
+  },
+  "output": {
+    "id": "99999999-8888-4777-8666-555555555555",
+    "code": "EXEMPLE",
+    "description": "EXEMPLE",
+    "accountType": "EXEMPLE",
+    "accountLevel": "EXEMPLE",
+    "subAccountType": "EXEMPLE",
+    "taxTreatmentId": "99999999-8888-4777-8666-555555555555",
+    "deactivated": false,
+    "collectiveAccount": "EXEMPLE",
+    "datevAutomaticAccount": "EXEMPLE",
+    "datevAccountNumber": "EXEMPLE",
+    "applyVat": "EXEMPLE",
+    "reportPositions": [
+      {
+        "balanceGuideLineId": "99999999-8888-4777-8666-555555555555",
+        "balanceGuideLineCode": 120.5,
+        "balanceGuideLineDescription": 120.5,
+        "isDetail": false,
+        "isMain": false,
+        "alternativePositionIfNegative": "EXEMPLE"
+      }
+    ]
+  }
+}

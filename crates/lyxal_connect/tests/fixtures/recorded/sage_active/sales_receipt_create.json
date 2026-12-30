@@ -1,0 +1,88 @@
+{
+  "connection": "oauth",
+  "scopes": [],
+  "credentials": {
+    "parts": {
+      "subscription_key": "cle-abonnement-essai"
+    }
+  },
+  "config": {
+    "region": "fr"
+  },
+  "input": {
+    "organization_id": "11111111-2222-4333-8444-555555555555",
+    "customer_id": "99999999-8888-4777-8666-555555555555",
+    "date": "2026-01-31",
+    "operational_number_preset_text_id": "99999999-8888-4777-8666-555555555555",
+    "payment_mean_id": "99999999-8888-4777-8666-555555555555",
+    "payment_method_id": "99999999-8888-4777-8666-555555555555",
+    "lines": [
+      {
+        "openItemId": "99999999-8888-4777-8666-555555555555",
+        "paidAmount": 100.0
+      },
+      {
+        "openItemId": "99999999-8888-4777-8666-555555555555",
+        "paidAmount": 50.0
+      }
+    ],
+    "discount_amount": 10,
+    "enter_as_percentage": true,
+    "comments": "Exemple",
+    "remarks": "Exemple"
+  },
+  "request": {
+    "method": "POST",
+    "path": "/graphql",
+    "query": {},
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "x-api-key": "cle-abonnement-essai",
+      "content-type": "application/json",
+      "x-organizationid": "11111111-2222-4333-8444-555555555555"
+    },
+    "body_json": {
+      "query": "mutation LyxalSalesReceiptCreate($input: SalesReceiptCreateGLDtoInput!) {\n  createSalesReceipts(input: $input) {\n    id\n  }\n}",
+      "variables": {
+        "input": {
+          "customerId": "99999999-8888-4777-8666-555555555555",
+          "date": "2026-01-31",
+          "operationalNumberPresetTextId": "99999999-8888-4777-8666-555555555555",
+          "paymentMeanId": "99999999-8888-4777-8666-555555555555",
+          "paymentMethodId": "99999999-8888-4777-8666-555555555555",
+          "lines": [
+            {
+              "openItemId": "99999999-8888-4777-8666-555555555555",
+              "paidAmount": 100.0
+            },
+            {
+              "openItemId": "99999999-8888-4777-8666-555555555555",
+              "paidAmount": 50.0
+            }
+          ],
+          "discountAmount": 10,
+          "enterAsPercentage": true,
+          "comments": "Exemple",
+          "remarks": "Exemple"
+        }
+      },
+      "operationName": "LyxalSalesReceiptCreate"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": {
+        "createSalesReceipts": {
+          "id": "99999999-8888-4777-8666-555555555555"
+        }
+      }
+    }
+  },
+  "output": {
+    "id": "99999999-8888-4777-8666-555555555555"
+  }
+}

@@ -1,0 +1,195 @@
+{
+  "connection": "oauth",
+  "scopes": [],
+  "credentials": {
+    "parts": {
+      "subscription_key": "cle-abonnement-essai"
+    }
+  },
+  "config": {
+    "region": "fr"
+  },
+  "input": {
+    "organization_id": "11111111-2222-4333-8444-555555555555"
+  },
+  "request": {
+    "method": "POST",
+    "path": "/graphql",
+    "query": {},
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "x-api-key": "cle-abonnement-essai",
+      "content-type": "application/json",
+      "x-organizationid": "11111111-2222-4333-8444-555555555555"
+    },
+    "body_json": {
+      "query": "query LyxalSalesOrderList($first: Int, $after: String) {\n  salesOrders(first: $first, after: $after) {\n    edges {\n      node {\n        sourceType\n        id\n        socialName\n        operationalNumber\n        creationDate\n        customerId\n        documentDate\n        status\n        totalNet\n        discount\n        documentTypeId\n        documentType {\n          code\n          name\n        }\n        documentLanguage\n        externalReference\n        hasCashVat\n        lines {\n          order\n          productCode\n          productId\n          productName\n          totalQuantity\n          unitPrice\n          firstDiscount\n          totalNet\n          withholdingPercentage\n          totalWithholding\n          totalLiquidNoWithholding\n          taxId\n          tax {\n            name\n            percentage\n          }\n          taxTreatmentId\n          applyEquivalenceSurcharge\n        }\n        modificationDate\n        operationalNumberPresetTextId\n        contactName\n        contactPhone\n        contactEmail\n        contactJobAreaId\n        countryAcronym\n        totalGross\n        totalDiscount\n        totalCustomerDiscount\n        totalLiquid\n        totalVat\n        totalVatBase\n        totalFeeSurcharge\n        totalVatFee\n        totalLiquidNoWithholding\n        totalWithholding\n        comments\n        remarks\n        documentId\n        vatNumber\n        invoiceEmail\n        hasEquivalenceSurcharge\n        salesDiscountGroupId\n        salesTariffId\n        updateDocumentStatus\n      }\n    }\n    pageInfo {\n      hasNextPage\n      endCursor\n    }\n  }\n}",
+      "variables": {
+        "first": 100
+      },
+      "operationName": "LyxalSalesOrderList"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": {
+        "salesOrders": {
+          "edges": [
+            {
+              "node": {
+                "sourceType": "EXEMPLE",
+                "id": "99999999-8888-4777-8666-555555555555",
+                "socialName": "EXEMPLE",
+                "operationalNumber": "EXEMPLE",
+                "creationDate": "2026-01-31T00:00:00.000Z",
+                "customerId": "99999999-8888-4777-8666-555555555555",
+                "documentDate": "2026-01-31T00:00:00.000Z",
+                "status": "EXEMPLE",
+                "totalNet": 120.5,
+                "discount": 120.5,
+                "documentTypeId": "99999999-8888-4777-8666-555555555555",
+                "documentType": {
+                  "code": "EXEMPLE",
+                  "name": "EXEMPLE"
+                },
+                "documentLanguage": "EXEMPLE",
+                "externalReference": "EXEMPLE",
+                "hasCashVat": false,
+                "lines": [
+                  {
+                    "order": "EXEMPLE",
+                    "productCode": "EXEMPLE",
+                    "productId": "99999999-8888-4777-8666-555555555555",
+                    "productName": "EXEMPLE",
+                    "totalQuantity": 120.5,
+                    "unitPrice": 120.5,
+                    "firstDiscount": "EXEMPLE",
+                    "totalNet": 120.5,
+                    "withholdingPercentage": 120.5,
+                    "totalWithholding": 120.5,
+                    "totalLiquidNoWithholding": 120.5,
+                    "taxId": "99999999-8888-4777-8666-555555555555",
+                    "tax": {
+                      "name": "EXEMPLE",
+                      "percentage": 120.5
+                    },
+                    "taxTreatmentId": "99999999-8888-4777-8666-555555555555",
+                    "applyEquivalenceSurcharge": "EXEMPLE"
+                  }
+                ],
+                "modificationDate": "2026-01-31T00:00:00.000Z",
+                "operationalNumberPresetTextId": "99999999-8888-4777-8666-555555555555",
+                "contactName": "EXEMPLE",
+                "contactPhone": "EXEMPLE",
+                "contactEmail": "client@exemple.test",
+                "contactJobAreaId": "99999999-8888-4777-8666-555555555555",
+                "countryAcronym": "EXEMPLE",
+                "totalGross": 120.5,
+                "totalDiscount": 120.5,
+                "totalCustomerDiscount": 120.5,
+                "totalLiquid": 120.5,
+                "totalVat": 120.5,
+                "totalVatBase": 120.5,
+                "totalFeeSurcharge": 120.5,
+                "totalVatFee": 120.5,
+                "totalLiquidNoWithholding": 120.5,
+                "totalWithholding": 120.5,
+                "comments": "EXEMPLE",
+                "remarks": "EXEMPLE",
+                "documentId": "99999999-8888-4777-8666-555555555555",
+                "vatNumber": "EXEMPLE",
+                "invoiceEmail": "client@exemple.test",
+                "hasEquivalenceSurcharge": false,
+                "salesDiscountGroupId": "99999999-8888-4777-8666-555555555555",
+                "salesTariffId": "99999999-8888-4777-8666-555555555555",
+                "updateDocumentStatus": "EXEMPLE"
+              }
+            }
+          ],
+          "pageInfo": {
+            "hasNextPage": false,
+            "endCursor": "curseur-exemple"
+          }
+        }
+      }
+    }
+  },
+  "output": {
+    "sales_orders": [
+      {
+        "node": {
+          "sourceType": "EXEMPLE",
+          "id": "99999999-8888-4777-8666-555555555555",
+          "socialName": "EXEMPLE",
+          "operationalNumber": "EXEMPLE",
+          "creationDate": "2026-01-31T00:00:00.000Z",
+          "customerId": "99999999-8888-4777-8666-555555555555",
+          "documentDate": "2026-01-31T00:00:00.000Z",
+          "status": "EXEMPLE",
+          "totalNet": 120.5,
+          "discount": 120.5,
+          "documentTypeId": "99999999-8888-4777-8666-555555555555",
+          "documentType": {
+            "code": "EXEMPLE",
+            "name": "EXEMPLE"
+          },
+          "documentLanguage": "EXEMPLE",
+          "externalReference": "EXEMPLE",
+          "hasCashVat": false,
+          "lines": [
+            {
+              "order": "EXEMPLE",
+              "productCode": "EXEMPLE",
+              "productId": "99999999-8888-4777-8666-555555555555",
+              "productName": "EXEMPLE",
+              "totalQuantity": 120.5,
+              "unitPrice": 120.5,
+              "firstDiscount": "EXEMPLE",
+              "totalNet": 120.5,
+              "withholdingPercentage": 120.5,
+              "totalWithholding": 120.5,
+              "totalLiquidNoWithholding": 120.5,
+              "taxId": "99999999-8888-4777-8666-555555555555",
+              "tax": {
+                "name": "EXEMPLE",
+                "percentage": 120.5
+              },
+              "taxTreatmentId": "99999999-8888-4777-8666-555555555555",
+              "applyEquivalenceSurcharge": "EXEMPLE"
+            }
+          ],
+          "modificationDate": "2026-01-31T00:00:00.000Z",
+          "operationalNumberPresetTextId": "99999999-8888-4777-8666-555555555555",
+          "contactName": "EXEMPLE",
+          "contactPhone": "EXEMPLE",
+          "contactEmail": "client@exemple.test",
+          "contactJobAreaId": "99999999-8888-4777-8666-555555555555",
+          "countryAcronym": "EXEMPLE",
+          "totalGross": 120.5,
+          "totalDiscount": 120.5,
+          "totalCustomerDiscount": 120.5,
+          "totalLiquid": 120.5,
+          "totalVat": 120.5,
+          "totalVatBase": 120.5,
+          "totalFeeSurcharge": 120.5,
+          "totalVatFee": 120.5,
+          "totalLiquidNoWithholding": 120.5,
+          "totalWithholding": 120.5,
+          "comments": "EXEMPLE",
+          "remarks": "EXEMPLE",
+          "documentId": "99999999-8888-4777-8666-555555555555",
+          "vatNumber": "EXEMPLE",
+          "invoiceEmail": "client@exemple.test",
+          "hasEquivalenceSurcharge": false,
+          "salesDiscountGroupId": "99999999-8888-4777-8666-555555555555",
+          "salesTariffId": "99999999-8888-4777-8666-555555555555",
+          "updateDocumentStatus": "EXEMPLE"
+        }
+      }
+    ]
+  }
+}

@@ -1,0 +1,76 @@
+{
+  "connection": "oauth",
+  "scopes": [],
+  "credentials": {
+    "parts": {
+      "subscription_key": "cle-abonnement-essai"
+    }
+  },
+  "config": {
+    "region": "fr"
+  },
+  "input": {
+    "organization_id": "11111111-2222-4333-8444-555555555555",
+    "id": "99999999-8888-4777-8666-555555555555",
+    "operational_number_preset_text_id": "99999999-8888-4777-8666-555555555555",
+    "output_document_date": "2026-01-31",
+    "lines": [
+      {
+        "productId": "99999999-8888-4777-8666-555555555555",
+        "quantity": 1.0
+      },
+      {
+        "productId": "99999999-8888-4777-8666-555555555555",
+        "quantity": 2.5
+      }
+    ]
+  },
+  "request": {
+    "method": "POST",
+    "path": "/graphql",
+    "query": {},
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "x-api-key": "cle-abonnement-essai",
+      "content-type": "application/json",
+      "x-organizationid": "11111111-2222-4333-8444-555555555555"
+    },
+    "body_json": {
+      "query": "mutation LyxalCreditNoteGenerate($input: GenerateCreditNoteGLDtoInput!) {\n  generateCreditNote(input: $input) {\n    id\n  }\n}",
+      "variables": {
+        "input": {
+          "id": "99999999-8888-4777-8666-555555555555",
+          "operationalNumberPresetTextId": "99999999-8888-4777-8666-555555555555",
+          "outputDocumentDate": "2026-01-31",
+          "lines": [
+            {
+              "productId": "99999999-8888-4777-8666-555555555555",
+              "quantity": 1.0
+            },
+            {
+              "productId": "99999999-8888-4777-8666-555555555555",
+              "quantity": 2.5
+            }
+          ]
+        }
+      },
+      "operationName": "LyxalCreditNoteGenerate"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": {
+        "generateCreditNote": {
+          "id": "99999999-8888-4777-8666-555555555555"
+        }
+      }
+    }
+  },
+  "output": {
+    "id": "99999999-8888-4777-8666-555555555555"
+  }
+}

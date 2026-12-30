@@ -1,0 +1,39 @@
+{
+  "connection": "oauth",
+  "scopes": [],
+  "credentials": {
+    "parts": {
+      "subscription_key": "cle-abonnement-essai"
+    }
+  },
+  "config": {
+    "region": "fr"
+  },
+  "input": {},
+  "request": {
+    "method": "POST",
+    "path": "/graphql",
+    "query": {},
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "x-api-key": "cle-abonnement-essai",
+      "content-type": "application/json"
+    },
+    "body_json": {
+      "query": "query LyxalUserWhoami {\n  userProfile {\n    id\n    fullName\n  }\n}",
+      "variables": {},
+      "operationName": "LyxalUserWhoami"
+    }
+  },
+  "response": {
+    "status": 401,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "statusCode": 401,
+      "message": "Invalid JWT."
+    }
+  },
+  "error": "CONNECT_REFRESH_FAILED"
+}

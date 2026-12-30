@@ -1,0 +1,88 @@
+{
+  "connection": "oauth",
+  "scopes": [],
+  "credentials": {
+    "parts": {
+      "subscription_key": "cle-abonnement-essai"
+    }
+  },
+  "config": {
+    "region": "fr"
+  },
+  "input": {
+    "organization_id": "11111111-2222-4333-8444-555555555555",
+    "description": "Exemple",
+    "date": "2026-01-31",
+    "document_date": "2026-01-31",
+    "document_number": "Exemple",
+    "journal_type_id": "99999999-8888-4777-8666-555555555555",
+    "accounting_entry_lines": [
+      {
+        "description": "Exemple",
+        "debitAmount": 120,
+        "creditAmount": 0,
+        "subAccountId": "99999999-8888-4777-8666-555555555555"
+      },
+      {
+        "debitAmount": 0,
+        "creditAmount": 120,
+        "subAccountId": "99999999-8888-4777-8666-555555555555"
+      }
+    ]
+  },
+  "request": {
+    "method": "POST",
+    "path": "/graphql",
+    "query": {},
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "x-api-key": "cle-abonnement-essai",
+      "content-type": "application/json",
+      "x-organizationid": "11111111-2222-4333-8444-555555555555"
+    },
+    "body_json": {
+      "query": "mutation LyxalAccountingEntryCreate($input: AccountingEntryCreateUsingIdsGLDtoInput!) {\n  createAccountingEntryUsingIds(input: $input) {\n    id\n    number\n  }\n}",
+      "variables": {
+        "input": {
+          "date": "2026-01-31",
+          "journalTypeId": "99999999-8888-4777-8666-555555555555",
+          "documentDate": "2026-01-31",
+          "documentNumber": "Exemple",
+          "description": "Exemple",
+          "accountingEntryLines": [
+            {
+              "description": "Exemple",
+              "debitAmount": 120,
+              "creditAmount": 0,
+              "subAccountId": "99999999-8888-4777-8666-555555555555"
+            },
+            {
+              "debitAmount": 0,
+              "creditAmount": 120,
+              "subAccountId": "99999999-8888-4777-8666-555555555555"
+            }
+          ]
+        }
+      },
+      "operationName": "LyxalAccountingEntryCreate"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": {
+        "createAccountingEntryUsingIds": {
+          "id": "99999999-8888-4777-8666-555555555555",
+          "number": "EXEMPLE"
+        }
+      }
+    }
+  },
+  "output": {
+    "id": "99999999-8888-4777-8666-555555555555",
+    "number": "EXEMPLE"
+  }
+}

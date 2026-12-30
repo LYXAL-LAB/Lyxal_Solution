@@ -1,0 +1,58 @@
+{
+  "connection": "oauth",
+  "scopes": [],
+  "credentials": {
+    "parts": {
+      "subscription_key": "cle-abonnement-essai"
+    }
+  },
+  "config": {
+    "region": "fr"
+  },
+  "input": {
+    "organization_id": "11111111-2222-4333-8444-555555555555",
+    "kpi_types": [
+      "ASSETS"
+    ]
+  },
+  "request": {
+    "method": "POST",
+    "path": "/graphql",
+    "query": {},
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "x-api-key": "cle-abonnement-essai",
+      "content-type": "application/json",
+      "x-organizationid": "11111111-2222-4333-8444-555555555555"
+    },
+    "body_json": {
+      "query": "query LyxalAccountingKpiGet($kpi_types: [AccountingIndicatorType!]!) {\n  accountingKpis(input: { kpiTypes: $kpi_types }) {\n    type\n    value\n    currency\n  }\n}",
+      "variables": {
+        "kpi_types": [
+          "ASSETS"
+        ]
+      },
+      "operationName": "LyxalAccountingKpiGet"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": {
+        "accountingKpis": {
+          "type": "EXEMPLE",
+          "value": 120.5,
+          "currency": "EXEMPLE"
+        }
+      }
+    }
+  },
+  "output": {
+    "type": "EXEMPLE",
+    "value": 120.5,
+    "currency": "EXEMPLE"
+  }
+}

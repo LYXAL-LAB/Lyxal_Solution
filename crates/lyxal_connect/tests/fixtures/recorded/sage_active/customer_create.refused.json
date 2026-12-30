@@ -1,0 +1,75 @@
+{
+  "connection": "oauth",
+  "scopes": [],
+  "credentials": {
+    "parts": {
+      "subscription_key": "cle-abonnement-essai"
+    }
+  },
+  "config": {
+    "region": "fr"
+  },
+  "input": {
+    "organization_id": "11111111-2222-4333-8444-555555555555",
+    "social_name": "Exemple",
+    "trade_name": "Exemple",
+    "document_id": "123456789",
+    "vat_number": "FR00123456789",
+    "addresses": [
+      {
+        "firstLine": "Exemple",
+        "city": "PARIS",
+        "zipCode": "75000",
+        "countryIsoCodeAlpha2": "FR"
+      }
+    ]
+  },
+  "request": {
+    "method": "POST",
+    "path": "/graphql",
+    "query": {},
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "x-api-key": "cle-abonnement-essai",
+      "content-type": "application/json",
+      "x-organizationid": "11111111-2222-4333-8444-555555555555"
+    },
+    "body_json": {
+      "query": "mutation LyxalCustomerCreate($input: CustomerCreateGLDtoInput!) {\n  createCustomer(input: $input) {\n    id\n    code\n  }\n}",
+      "variables": {
+        "input": {
+          "socialName": "Exemple",
+          "tradeName": "Exemple",
+          "documentId": "123456789",
+          "vatNumber": "FR00123456789",
+          "addresses": [
+            {
+              "firstLine": "Exemple",
+              "city": "PARIS",
+              "zipCode": "75000",
+              "countryIsoCodeAlpha2": "FR"
+            }
+          ]
+        }
+      },
+      "operationName": "LyxalCustomerCreate"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "errors": [
+        {
+          "message": "global.businessErrors.documentIdAlreadyExistInOrganization"
+        }
+      ],
+      "data": {
+        "createCustomer": null
+      }
+    }
+  },
+  "error": "CONNECT_REMOTE_REJECTED"
+}

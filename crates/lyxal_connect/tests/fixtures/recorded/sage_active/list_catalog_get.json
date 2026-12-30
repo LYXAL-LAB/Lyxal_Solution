@@ -1,0 +1,66 @@
+{
+  "connection": "oauth",
+  "scopes": [],
+  "credentials": {
+    "parts": {
+      "subscription_key": "cle-abonnement-essai"
+    }
+  },
+  "config": {
+    "region": "fr"
+  },
+  "input": {
+    "organization_id": "11111111-2222-4333-8444-555555555555",
+    "context_contains": "Invoice"
+  },
+  "request": {
+    "method": "POST",
+    "path": "/graphql",
+    "query": {},
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "x-api-key": "cle-abonnement-essai",
+      "content-type": "application/json",
+      "x-organizationid": "11111111-2222-4333-8444-555555555555"
+    },
+    "body_json": {
+      "query": "query LyxalListCatalogGet($context_contains: String) {\n  listCatalog(contextContains: $context_contains) {\n    definitions {\n      entityKey\n      context\n      filters\n      orderBy\n      supportsDateRange\n    }\n  }\n}",
+      "variables": {
+        "context_contains": "Invoice"
+      },
+      "operationName": "LyxalListCatalogGet"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": {
+        "listCatalog": {
+          "definitions": [
+            {
+              "entityKey": "EXEMPLE",
+              "context": "EXEMPLE",
+              "filters": "EXEMPLE",
+              "orderBy": "EXEMPLE",
+              "supportsDateRange": "2026-01-31T00:00:00.000Z"
+            }
+          ]
+        }
+      }
+    }
+  },
+  "output": {
+    "definitions": [
+      {
+        "entityKey": "EXEMPLE",
+        "context": "EXEMPLE",
+        "filters": "EXEMPLE",
+        "orderBy": "EXEMPLE",
+        "supportsDateRange": "2026-01-31T00:00:00.000Z"
+      }
+    ]
+  }
+}

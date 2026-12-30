@@ -1,0 +1,52 @@
+{
+  "connection": "oauth",
+  "scopes": [],
+  "credentials": {
+    "parts": {
+      "subscription_key": "cle-abonnement-essai"
+    }
+  },
+  "config": {
+    "region": "fr"
+  },
+  "input": {
+    "organization_id": "11111111-2222-4333-8444-555555555555",
+    "resource": "salesInvoices",
+    "cursor": "2026-12-01T08:00:00Z"
+  },
+  "request": {
+    "method": "POST",
+    "path": "/graphql",
+    "query": {},
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "x-api-key": "cle-abonnement-essai",
+      "content-type": "application/json",
+      "x-organizationid": "11111111-2222-4333-8444-555555555555"
+    },
+    "body_json": {
+      "query": "query LyxalRecordChanges($since: DateTime!, $after: String) { salesInvoices(where: { modificationDate: { gte: $since } }, order: { modificationDate: ASC }, first: 100, after: $after) { edges { node { id creationDate modificationDate } } pageInfo { hasNextPage endCursor } } }",
+      "variables": {
+        "since": "2026-12-01T08:00:00Z"
+      },
+      "operationName": "LyxalRecordChanges"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "errors": [
+        {
+          "message": "exemple",
+          "extensions": {
+            "code": "AUTH_NOT_AUTHORIZED"
+          }
+        }
+      ]
+    }
+  },
+  "error": "CONNECT_REMOTE_REJECTED"
+}

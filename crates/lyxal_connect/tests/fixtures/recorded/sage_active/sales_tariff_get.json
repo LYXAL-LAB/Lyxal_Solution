@@ -1,0 +1,98 @@
+{
+  "connection": "oauth",
+  "scopes": [],
+  "credentials": {
+    "parts": {
+      "subscription_key": "cle-abonnement-essai"
+    }
+  },
+  "config": {
+    "region": "fr"
+  },
+  "input": {
+    "organization_id": "11111111-2222-4333-8444-555555555555",
+    "id": "99999999-8888-4777-8666-555555555555"
+  },
+  "request": {
+    "method": "POST",
+    "path": "/graphql",
+    "query": {},
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "x-api-key": "cle-abonnement-essai",
+      "content-type": "application/json",
+      "x-organizationid": "11111111-2222-4333-8444-555555555555"
+    },
+    "body_json": {
+      "query": "query LyxalSalesTariffGet($id: UUID!) {\n  salesTariffs(where: { id: { eq: $id } }) {\n    edges {\n      node {\n        code\n        type\n        lines {\n          productId\n          indicatorValue\n          stretchs {\n            fromUnits\n            toUnits\n            indicatorValue\n          }\n        }\n        id\n        creationDate\n        modificationDate\n        name\n        startDate\n        endDate\n        enabled\n      }\n    }\n  }\n}",
+      "variables": {
+        "id": "99999999-8888-4777-8666-555555555555"
+      },
+      "operationName": "LyxalSalesTariffGet"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": {
+        "salesTariffs": {
+          "edges": [
+            {
+              "node": {
+                "code": "EXEMPLE",
+                "type": "EXEMPLE",
+                "lines": [
+                  {
+                    "productId": "99999999-8888-4777-8666-555555555555",
+                    "indicatorValue": "EXEMPLE",
+                    "stretchs": [
+                      {
+                        "fromUnits": "EXEMPLE",
+                        "toUnits": "EXEMPLE",
+                        "indicatorValue": "EXEMPLE"
+                      }
+                    ]
+                  }
+                ],
+                "id": "99999999-8888-4777-8666-555555555555",
+                "creationDate": "2026-01-31T00:00:00.000Z",
+                "modificationDate": "2026-01-31T00:00:00.000Z",
+                "name": "EXEMPLE",
+                "startDate": "2026-01-31T00:00:00.000Z",
+                "endDate": "2026-01-31T00:00:00.000Z",
+                "enabled": "EXEMPLE"
+              }
+            }
+          ]
+        }
+      }
+    }
+  },
+  "output": {
+    "code": "EXEMPLE",
+    "type": "EXEMPLE",
+    "lines": [
+      {
+        "productId": "99999999-8888-4777-8666-555555555555",
+        "indicatorValue": "EXEMPLE",
+        "stretchs": [
+          {
+            "fromUnits": "EXEMPLE",
+            "toUnits": "EXEMPLE",
+            "indicatorValue": "EXEMPLE"
+          }
+        ]
+      }
+    ],
+    "id": "99999999-8888-4777-8666-555555555555",
+    "creationDate": "2026-01-31T00:00:00.000Z",
+    "modificationDate": "2026-01-31T00:00:00.000Z",
+    "name": "EXEMPLE",
+    "startDate": "2026-01-31T00:00:00.000Z",
+    "endDate": "2026-01-31T00:00:00.000Z",
+    "enabled": "EXEMPLE"
+  }
+}
