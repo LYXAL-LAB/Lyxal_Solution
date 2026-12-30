@@ -459,19 +459,46 @@ async fn idle_announces_within_a_second() {
     idle.command("a", "SELECT INBOX").await;
     idle.send("b IDLE\r\n").await;
     assert_eq!(idle.line().await.as_deref(), Some("+ idling"));
-    let mut latencies = Vec::new();
+    let (mut deposits, mut lives, mut reads, mut totals) = (vec![], vec![], vec![], vec![]);
     for _ in 0..20 {
+        let mut live = hub.subscribe(&jean.account);
         let started = Instant::now();
-        deliver(&bench, &jean, &jean.inbox, MESSAGE).await;
-        read_until_contains(&mut idle, " EXISTS").await;
-        latencies.push(started.elapsed());
+        // Requête LIVE reçue par le nœud, puis relecture du dossier par la session
+        let ((deposit, live), total) = tokio::join!(
+            async {
+                tokio::join!(
+                    async {
+                        deliver(&bench, &jean, &jean.inbox, MESSAGE).await;
+                        started.elapsed()
+                    },
+                    async {
+                        live.changed().await;
+                        started.elapsed()
+                    }
+                )
+            },
+            async {
+                read_until_contains(&mut idle, " EXISTS").await;
+                started.elapsed()
+            }
+        );
+        deposits.push(deposit);
+        lives.push(live.saturating_sub(deposit));
+        reads.push(total.saturating_sub(live));
+        totals.push(total);
     }
-    latencies.sort();
-    let p95 = latencies[18];
-    println!(
-        "IDLE, même nœud : remise → EXISTS p50 {:?}, p95 {p95:?}, max {:?}",
-        latencies[10], latencies[19]
-    );
+    let line = |name: &str, times: &mut Vec<Duration>| {
+        times.sort();
+        println!(
+            "{name} : p50 {:?}, p95 {:?}, max {:?}",
+            times[10], times[18], times[19]
+        );
+        times[18]
+    };
+    line("dépôt", &mut deposits);
+    line("LIVE après le dépôt", &mut lives);
+    line("relecture et annonce", &mut reads);
+    let p95 = line("remise → EXISTS", &mut totals);
     assert!(p95 < Duration::from_secs(1), "p95 {p95:?}");
     worker.stop().await;
 }
