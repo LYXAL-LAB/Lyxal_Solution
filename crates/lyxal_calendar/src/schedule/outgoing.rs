@@ -2,7 +2,11 @@
 
 //! Messages que demande l'écriture d'un objet.
 
-use super::{addresses, parsed};
+use super::{
+    addresses, guest_mark,
+    mail::{heading, Kind},
+    parsed,
+};
 use crate::{models::*, CalendarError, CalendarStore};
 use jiff::Timestamp;
 use lyxal_dav::{
@@ -21,8 +25,8 @@ use uuid::Uuid;
 const MAX_MESSAGES: usize = 200;
 /// Remis à l'agenda du destinataire (RFC 5546 §3.6).
 const DELIVERED: &str = "1.2";
-/// Personne d'ici n'a cette adresse.
-const UNREACHABLE: &str = "5.2";
+/// Confié au courrier, remise inconnue (RFC 6638 §3.2.9 : le cas d'iMIP).
+const MAILED: &str = "1.1";
 
 /// Compose et chiffre les messages, par la session de l'hôte.
 pub(crate) struct Invitations {
@@ -30,6 +34,15 @@ pub(crate) struct Invitations {
     pub(crate) texts: SealedTexts,
     pub(crate) organization: CalendarRecordId,
     pub(crate) person: PersonRef,
+}
+
+/// À qui va un message.
+#[derive(PartialEq, Eq, PartialOrd, Ord)]
+enum Recipient<'a> {
+    /// Son identité.
+    Colleague(&'a String),
+    /// Une adresse d'ailleurs : par courrier.
+    Guest(&'a Address),
 }
 
 /// Suites d'une écriture.
@@ -56,12 +69,13 @@ struct Compared {
 }
 
 impl Invitations {
-    /// Compare `old` à `new` pour le propriétaire de `calendar`. `keep` : les réponses d'invités
+    /// Compare `old` à `new` pour le propriétaire de `calendar` ; `object` : celui des deux. `keep` : les réponses d'invités
     /// rangées passent dans `new`, dont l'auteur ne les a peut-être pas lues (RFC 6638 §3.2.10.1).
     /// Refus : l'objet ne peut pas être écrit ainsi.
     pub(crate) async fn plan(
         &self,
         calendar: &str,
+        object: &CalendarRecordId,
         old: Option<Vec<u8>>,
         new: Option<Calendar>,
         keep: bool,
@@ -96,7 +110,13 @@ impl Invitations {
         let mut messages = Vec::new();
         for message in &changes.messages {
             let reached = message.recipients.iter();
-            let reached: BTreeSet<_> = reached.filter_map(|one| colleagues.get(one)).collect();
+            // Un collègue a parfois deux adresses dans la même réunion : un seul message
+            let reached: BTreeSet<_> = reached
+                .map(|one| match colleagues.get(one) {
+                    Some(colleague) => Recipient::Colleague(colleague),
+                    None => Recipient::Guest(one),
+                })
+                .collect();
             for recipient in reached {
                 if messages.len() == MAX_MESSAGES {
                     return Ok(Err(DavCondition::MaxAttendees));
@@ -104,14 +124,27 @@ impl Invitations {
                 // Une lettre d'abord : l'identifiant s'écrit sans guillemets
                 let key = format!("m{}", Uuid::now_v7().simple());
                 let id = CalendarRecordId::new("calendar_message", key);
-                let text = message.text.as_bytes();
-                let sealed = self.texts.seal(&self.organization, &id, text).await?;
+                let (colleague, guest, sealed) = match recipient {
+                    Recipient::Colleague(colleague) => {
+                        let text = message.text.as_bytes();
+                        let sealed = self.texts.seal(&self.organization, &id, text).await?;
+                        (Some(colleague.clone()), None, sealed)
+                    }
+                    Recipient::Guest(address) => {
+                        let mut text = heading(Kind::of(message), address);
+                        text.push_str(&message.text);
+                        let text = text.as_bytes();
+                        let sealed = self.texts.seal(&self.organization, &id, text).await?;
+                        (None, Some(guest_mark(object, address)), sealed)
+                    }
+                };
                 messages.push(OutgoingMessage {
                     message: id.to_sql(),
-                    recipient: recipient.clone(),
+                    recipient: colleague,
+                    guest,
                     method: message.method.as_str().to_string(),
                     sender: message.sender.as_str().to_string(),
-                    size: i64::try_from(text.len()).unwrap_or(i64::MAX),
+                    size: i64::try_from(message.text.len()).unwrap_or(i64::MAX),
                     content: sealed.content.into(),
                     sealed_key: sealed.sealed_key,
                 });
@@ -224,7 +257,7 @@ fn noted(
     let status = |one: &Address| {
         let status = match colleagues.contains_key(one) {
             true => DELIVERED,
-            false => UNREACHABLE,
+            false => MAILED,
         };
         recipients.contains(one).then_some(status)
     };

@@ -75,6 +75,7 @@ pub async fn bench() -> Bench {
         "lyxal_storage",
         "lyxal_infra",
         "lyxal_mail",
+        "lyxal_i18n",
         MODULE_ID,
     ] {
         let (manifest, folder) = load(name);

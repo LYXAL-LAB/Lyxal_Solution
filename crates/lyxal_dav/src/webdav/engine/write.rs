@@ -243,9 +243,7 @@ impl DavEngine {
         Ok(match write {
             Write::Put(content, kind) => store.put(path, content, *kind, expected).await?,
             Write::Relocate(relocation) => store.relocate(relocation, expected).await?,
-            Write::Delete(reply) => {
-                created(store.delete(path, expected, *reply).await?, false)
-            }
+            Write::Delete(reply) => created(store.delete(path, expected, *reply).await?, false),
             Write::Create(collection, _) => {
                 created(store.create_collection(collection, expected).await?, true)
             }

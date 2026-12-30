@@ -1,16 +1,21 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
-//! Worker `lyxal_calendar:calendar.scheduling` : applique les messages à l'agenda de leur
-//! destinataire. Un par nœud ; le bail d'un message laissé par un nœud arrêté expire, un autre le
-//! reprend. L'objet et la remise sont écrits ensemble : un message rejoué ne change rien.
+//! Worker `lyxal_calendar:calendar.scheduling` : applique les messages à l'agenda de chaque
+//! collègue, confie les autres au courrier, et note dans la réunion ceux qui ont échoué. Un par nœud ; le bail d'un message laissé par un nœud arrêté expire, un autre le
+//! reprend. L'objet et la remise sont écrits ensemble : un message rejoué ne change rien ; un
+//! courrier rejoué retrouve l'envoi déjà en file.
 
-use super::{addresses, parsed, ScheduleSignal};
+use super::{
+    addresses, guest_mark,
+    mail::{InvitationMail, MailFailure},
+    parsed, ScheduleSignal,
+};
 use crate::{models::*, object::CalendarText, CalendarError, CalendarStore, MODULE_ID};
 use async_trait::async_trait;
 use jiff::Timestamp;
 use lyxal_dav::{
     ical::{Calendar, ComponentKind, Property},
-    itip::{Applied, ItipError, Scheduling},
+    itip::{with_statuses, Applied, ItipError, Method, Scheduling},
     tz::Zone,
     Address, Limits,
 };
@@ -35,24 +40,49 @@ const LEASE_SECONDS: i64 = 300;
 /// Relectures d'un objet qu'une autre écriture change pendant ce temps.
 const ROUNDS: usize = 5;
 
-/// Remise des invitations entre collègues.
+/// `SCHEDULE-STATUS` d'un courrier non parvenu.
+const FAILED: [&str; 4] = ["3.7", "3.8", "5.1", "5.2"];
+/// Échecs notés ensemble.
+const FAILURES: i64 = 50;
+
+/// Remise des invitations.
 pub struct CalendarScheduleWorker {
     descriptor: WorkerDescriptor,
     store: CalendarStore,
     texts: SealedTexts,
     signal: ScheduleSignal,
+    mail: InvitationMail,
 }
 
-/// Pourquoi un message n'est pas appliqué.
+/// Organisation, agenda, objet et numéro lu.
+type Place<'a> = (
+    &'a CalendarRecordId,
+    &'a CalendarRecordId,
+    &'a CalendarRecordId,
+    Option<i64>,
+);
+
+/// Pourquoi un message n'est pas remis.
 enum Failure {
-    /// Il ne le sera jamais.
-    Refused(&'static str),
+    /// Il ne le sera jamais ; `SCHEDULE-STATUS` d'un courrier.
+    Refused(String, Option<&'static str>),
+    /// Courrier à reprendre, code de `lyxal_mail`.
+    Retried(String),
     Failed(CalendarError),
 }
 
 impl<E: Into<CalendarError>> From<E> for Failure {
     fn from(error: E) -> Self {
         Self::Failed(error.into())
+    }
+}
+
+impl From<MailFailure> for Failure {
+    fn from(failure: MailFailure) -> Self {
+        match failure {
+            MailFailure::Refused(status, reason) => Self::Refused(reason, Some(status)),
+            MailFailure::Failed(code) => Self::Retried(code),
+        }
     }
 }
 
@@ -66,11 +96,12 @@ impl CalendarScheduleWorker {
         store: CalendarStore,
         texts: SealedTexts,
         signal: ScheduleSignal,
+        mail: InvitationMail,
     ) -> Result<Self, RuntimeError> {
         let module = ModuleId::new(MODULE_ID);
         let name = "calendar.scheduling";
         let descriptor = WorkerDescriptor::new(WorkerId::new(&module, name)?, module, name)
-            .with_description("Remise des invitations entre collègues")
+            .with_description("Remise des invitations")
             .with_criticality(WorkerCriticality::Optional)
             .with_restart_policy(RestartPolicy::OnFailure {
                 max_retries: 5,
@@ -81,10 +112,11 @@ impl CalendarScheduleWorker {
             store,
             texts,
             signal,
+            mail,
         })
     }
 
-    /// Applique un lot de messages dus ; rend le nombre réservé.
+    /// Remet un lot de messages dus ; rend le nombre réservé.
     pub async fn deliver_pending(&self) -> Result<usize, CalendarError> {
         let params = MessageClaimParams {
             limit: BATCH,
@@ -92,16 +124,17 @@ impl CalendarScheduleWorker {
         };
         let claimed = self.store.message_claim(params).await?;
         for message in &claimed {
-            let (reason, retry) = match self.deliver(message).await {
+            let (reason, retry, status) = match self.deliver(message).await {
                 Ok(()) => continue,
-                Err(Failure::Refused(reason)) => (reason.to_string(), false),
+                Err(Failure::Refused(reason, status)) => (reason, false, status),
+                Err(Failure::Retried(code)) => (code, true, None),
                 // Bail perdu ou destinataire supprimé : ce message n'est plus à nous
                 Err(Failure::Failed(error))
                     if error.refusal() == Some("CALENDAR_MESSAGE_NOT_FOUND") =>
                 {
                     continue
                 }
-                Err(Failure::Failed(error)) => (error.code(), true),
+                Err(Failure::Failed(error)) => (error.code(), true, None),
             };
             tracing::warn!(message = %message.message.to_sql(), %reason, retry, "invitation non remise");
             let params = MessageFailParams {
@@ -109,6 +142,7 @@ impl CalendarScheduleWorker {
                 lease: message.lease.clone(),
                 reason,
                 retry,
+                status: status.map(str::to_string),
             };
             match self.store.message_fail(params).await {
                 Ok(noted) if retry && !noted.retry => {
@@ -125,15 +159,31 @@ impl CalendarScheduleWorker {
         Ok(claimed.len())
     }
 
+    /// Remet, puis note les échecs ; rend ce qui a été fait.
+    async fn pass(&self) -> Result<usize, CalendarError> {
+        let delivered = self.deliver_pending().await?;
+        Ok(delivered + self.note_failures().await?)
+    }
+
     async fn deliver(&self, message: &ClaimedMessage) -> Result<(), Failure> {
         let (id, key) = (&message.message, &message.sealed_key);
         let text = self.texts.open(&message.tenant, id, &message.content, key);
         let text = text.await?;
+        if message.author.is_some() {
+            self.mail.send(message, text).await?;
+            let params = MessageSentParams {
+                message: id.to_sql(),
+                lease: message.lease.clone(),
+            };
+            self.store.message_sent(params).await?;
+            return Ok(());
+        }
+        let refused = |reason: &str| Failure::Refused(reason.to_string(), None);
         let Some((uid, component)) = parsed(&text).as_ref().and_then(described) else {
-            return Err(Failure::Refused("unreadable"));
+            return Err(refused("unreadable"));
         };
         let Some(sender) = Address::new(&message.sender) else {
-            return Err(Failure::Refused("sender_invalid"));
+            return Err(refused("sender_invalid"));
         };
         let mut rounds = 0;
         loop {
@@ -187,26 +237,93 @@ impl CalendarScheduleWorker {
         };
         let done = tokio::task::spawn_blocking(work).await;
         let done = done.map_err(|_| CalendarError::Interrupted)?;
-        let Some((text, answers)) = done.map_err(|error| Failure::Refused(reason(error)))? else {
+        let refused = |reason: &str| Failure::Refused(reason.to_string(), None);
+        let Some((text, answers)) = done.map_err(|error| refused(reason(error)))? else {
             return Ok(None);
         };
         let Some(collection) = target.collection else {
-            return Err(Failure::Refused("unknown"));
+            return Err(refused("unknown"));
         };
-        let read = CalendarText::read(text.into_bytes()).await;
-        let read = read.ok_or(CalendarError::Interrupted)?;
-        let read = read.map_err(|_| Failure::Refused("unreadable"))?;
         let object = match &target.found {
             Some(found) => found.object.clone(),
             None => new_object(),
         };
-        let sealed = self
-            .texts
-            .seal(&message.tenant, &object, &read.text)
-            .await?;
+        let seq = target.found.map(|found| found.seq);
+        let place = (&message.tenant, &collection, &object, seq);
+        let write = self.written(place, text, answers).await?;
+        Ok(Some(write.ok_or_else(|| refused("unreadable"))?))
+    }
+
+    /// Note dans les réunions les courriers non parvenus ; rend le nombre de réunions traitées.
+    /// Une réunion changée pendant ce temps est relue au prochain passage.
+    pub async fn note_failures(&self) -> Result<usize, CalendarError> {
+        let params = StatusOpenParams { limit: FAILURES };
+        let mut noted = 0;
+        for meeting in self.store.status_open(params).await? {
+            match self.note(&meeting).await {
+                Ok(()) => noted += 1,
+                Err(error) => {
+                    let object = meeting.object.to_sql();
+                    tracing::warn!(%object, code = %error.code(), "échec d'un courrier non noté");
+                }
+            }
+        }
+        Ok(noted)
+    }
+
+    async fn note(&self, meeting: &FailedMeeting) -> Result<(), CalendarError> {
+        let write = match self.marked(meeting).await {
+            // Texte illisible pour toujours : l'événement `calendar.schedule.failed` reste
+            Err(CalendarError::Secrets(error)) if !error.is_retryable() => {
+                let object = meeting.object.to_sql();
+                tracing::error!(%object, code = %error.code(), "réunion illisible");
+                None
+            }
+            other => other?,
+        };
+        let messages = meeting.messages.iter();
+        let params = StatusApplyParams {
+            messages: messages.map(|one| one.message.to_sql()).collect(),
+            write,
+        };
+        self.store.status_apply(params).await?;
+        Ok(())
+    }
+
+    /// Réunion où `SCHEDULE-STATUS` dit les échecs ; `None` si aucun de ces invités n'y est plus.
+    async fn marked(
+        &self,
+        meeting: &FailedMeeting,
+    ) -> Result<Option<ScheduleWrite>, CalendarError> {
+        let (tenant, object) = (&meeting.tenant, &meeting.object);
+        let (content, key) = (&meeting.content, &meeting.sealed_key);
+        let text = self.texts.open(tenant, object, content, key).await?;
+        let (messages, id) = (meeting.messages.clone(), object.clone());
+        let work = move || with_failures(&text, &id, &messages);
+        let marked = tokio::task::spawn_blocking(work).await;
+        let Some(text) = marked.map_err(|_| CalendarError::Interrupted)? else {
+            return Ok(None);
+        };
+        let place = (tenant, &meeting.collection, object, Some(meeting.seq));
+        // Rien que l'état d'envoi : le `Schedule-Tag` reste
+        self.written(place, text, true).await
+    }
+
+    /// Objet chiffré, prêt à écrire ; `None` si le texte n'est pas celui d'un objet.
+    async fn written(
+        &self,
+        (tenant, collection, object, seq): Place<'_>,
+        text: String,
+        answers: bool,
+    ) -> Result<Option<ScheduleWrite>, CalendarError> {
+        let read = CalendarText::read(text.into_bytes()).await;
+        let Ok(read) = read.ok_or(CalendarError::Interrupted)? else {
+            return Ok(None);
+        };
+        let sealed = self.texts.seal(tenant, object, &read.text).await?;
         Ok(Some(ScheduleWrite {
             collection: collection.to_sql(),
-            seq: target.found.map(|found| found.seq),
+            seq,
             answers,
             object: object.to_sql(),
             uid: read.uid,
@@ -260,6 +377,30 @@ fn receive(
     })
 }
 
+/// Texte de la réunion `object` avec l'état des `messages` échoués, s'il change.
+fn with_failures(
+    text: &[u8],
+    object: &CalendarRecordId,
+    messages: &[FailedMessage],
+) -> Option<String> {
+    let mut calendar = parsed(text)?;
+    let before = calendar.source().as_str().to_string();
+    for method in [Method::Request, Method::Reply] {
+        let reply = method == Method::Reply;
+        let status = |address: &Address| {
+            let mark = guest_mark(object, address);
+            let found = messages
+                .iter()
+                .find(|one| one.guest == mark && (one.method == Method::Reply.as_str()) == reply)?;
+            FAILED.into_iter().find(|code| *code == found.status)
+        };
+        let text = with_statuses(&calendar, method, status, &Limits::default()).ok()?;
+        calendar = parsed(text.as_bytes())?;
+    }
+    let after = calendar.source().as_str();
+    (after != before).then(|| after.to_string())
+}
+
 fn reason(error: ItipError) -> &'static str {
     match error {
         ItipError::OrganizerMismatch => "organizer_mismatch",
@@ -280,7 +421,7 @@ impl LyxalWorker for CalendarScheduleWorker {
         while !ctx.is_cancelled() {
             let delivered = tokio::select! {
                 () = ctx.cancellation.cancelled() => break,
-                delivered = self.deliver_pending() => delivered,
+                delivered = self.pass() => delivered,
             };
             match delivered {
                 Ok(count) if count > 0 => continue,

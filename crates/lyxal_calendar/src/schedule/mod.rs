@@ -1,18 +1,26 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
-//! Invitations entre collègues : [`outgoing`] compose les messages d'une écriture, rangés avec
-//! elle ; [`worker`] les applique à l'agenda de chaque destinataire.
+//! Invitations : [`outgoing`] compose les messages d'une écriture, rangés avec elle ; [`worker`]
+//! les applique à l'agenda de chaque collègue, et confie les autres au courrier ([`mail`]), dont
+//! [`outcome`] apprend les échecs.
 
+mod mail;
+mod notice;
+mod outcome;
 mod outgoing;
 mod worker;
 
+use crate::models::CalendarRecordId;
 use lyxal_dav::{
     ical::{parse_calendar, Calendar},
     Address, Limits,
 };
+use lyxal_surreal::ToSql;
 use std::sync::Arc;
 use tokio::sync::Notify;
 
+pub use mail::InvitationMail;
+pub use outcome::{MailOutcomeConsumer, MAIL_OUTCOME_HANDLER, MAIL_SUBSCRIPTIONS};
 pub(crate) use outgoing::{Invitations, Planned};
 pub(crate) use worker::new_object;
 pub use worker::CalendarScheduleWorker;
@@ -40,4 +48,9 @@ fn parsed(text: &[u8]) -> Option<Calendar> {
 
 pub(crate) fn addresses(texts: &[String]) -> Vec<Address> {
     texts.iter().filter_map(|text| Address::new(text)).collect()
+}
+
+/// Empreinte d'un invité dans une réunion : elle le retrouve sans ranger son adresse en clair.
+fn guest_mark(object: &CalendarRecordId, address: &Address) -> String {
+    lyxal_crypto::hash::blake3_hex(format!("{}\n{}", object.to_sql(), address.as_str()).as_bytes())
 }
