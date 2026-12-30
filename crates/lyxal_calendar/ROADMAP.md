@@ -10,7 +10,6 @@ dépôt ; chaque lot a son propre plan, validé par le CTO avant toute ligne de 
 
 | Lot | Contenu pour ce crate | Sources principales | Prérequis |
 | :- | :--- | :--- | :--- |
-| 18 — Planification | Conformité RFC 6638 et contre-propositions (18e) | Stalwart `groupware/scheduling` ; sabre/dav `Schedule` | lots 5, 6 |
 | 20 — JMAP agendas et contacts | JSCalendar, méthodes JMAP ; adresse d'abonnement `.ics` secrète, import d'un fichier, rappels par `lyxal_notification` | Stalwart `jmap` (agendas) | lots 12, 18, 19 |
 | 21 — Durcissement et conformité | Suites de conformité (CalDAVTester, `caldav-server-tester`, litmus), essais de charge, corrections | Tests de sabre/dav et de RustiCal transposés | lots 12, 20 |
 | 22 — Essais réels et clôture | Essais ci-dessous, audit `lyxal-audit`, procédures d'exploitation, documents définitifs | — | lot 21, moyens P11 |
@@ -47,6 +46,6 @@ courrier (IP avec port 25, boîtes d'essai chez Gmail, Outlook.com et Yahoo).
 | 16 | Domaine, HTTPS, mot de passe d'application ; iPhone et Mac (Calendrier), Thunderbird, DAVx⁵, Evolution | Ajouter le compte ; créer, modifier, supprimer des événements simples et récurrents sur chaque logiciel | Synchronisation juste dans les deux sens ; exceptions de récurrence et fuseaux exacts ; couleurs et ordre des agendas gardés |
 | 16 | Idem | Modifier le même événement sur deux appareils | Conflit détecté par ETag ; aucune modification perdue en silence |
 | 17 | Idem, plus Rappels d'Apple et une application de tâches Android | Tâches, partage en lecture et en écriture entre deux comptes, délégation, disponibilités | Tâches synchronisées ; droits respectés ; plages occupées exactes |
-| 18 | Moyens du courrier ; comptes Gmail, Outlook.com et Yahoo | Inviter un compte interne et des comptes externes ; accepter, refuser, proposer un autre horaire ; modifier une occurrence | Invitations reçues et lisibles partout ; réponses rattachées au bon événement ; organisateur non usurpable |
+| 18 | Moyens du courrier ; comptes Gmail, Outlook.com et Yahoo | Inviter un compte interne et des comptes externes ; accepter, refuser, proposer un autre horaire puis refuser la proposition (forme réelle des courriers de Google et d'Apple à relever) ; modifier une occurrence | Invitations reçues et lisibles partout ; réponses rattachées au bon événement ; organisateur non usurpable |
 | 20 | Client JMAP | Lire et modifier un agenda par JMAP | Même état que par CalDAV |
 | 22 | Outlook (classique et nouveau) | Relever ce qui fonctionne | Limites notées dans le `README.md` |
