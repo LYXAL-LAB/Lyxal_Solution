@@ -50,6 +50,13 @@ use crate::models::{
     ReportSentParams, ReportSentResult, ReportSummary, ReportSummaryParams, ReportsPurged,
     TallyFlushParams, TallyFlushResult, TlsRowsParams,
 };
+use crate::models::{
+    EmailCreateParams, EmailCreatedRow, EmailDestroyParams, EmailDestroyed, EmailUpdateParams,
+    EmailUpdated, JmapMailboxCreateParams, JmapMailboxCreated, JmapMailboxDestroyParams,
+    JmapMailboxDestroyed, JmapMailboxUpdateParams, JmapMailboxUpdated, UploadBeginParams,
+    UploadCommitParams, UploadOpenParams, UploadReleaseParams, UploadReleased, UploadReservation,
+    UploadRows, UploadStored, UploadsPurged,
+};
 use crate::models::{KeyResealList, KeyResealListParams, KeyResealParams, KeyResealed};
 use crate::models::{
     MessageFlagsPage, MessageKeysParams, MessageSearchPage, MessageSearchParams, MessageUidPage,
@@ -929,5 +936,69 @@ impl MailStore {
     /// `fn::mail_spam_sent_record` : destinataires écrits, comptés sains dans la réputation.
     pub async fn spam_sent_record(&self, params: SpamSentRecordParams) -> Call<SpamSentRecorded> {
         self.call_fn("mail_spam_sent_record", params).await
+    }
+
+    /// `fn::mail_upload_begin` : réserve la place d'un fichier téléversé.
+    pub async fn upload_begin(&self, params: UploadBeginParams) -> Call<UploadReservation> {
+        self.call_fn("mail_upload_begin", params).await
+    }
+
+    /// `fn::mail_upload_commit` : lie un téléversement à son fichier écrit.
+    pub async fn upload_commit(&self, params: UploadCommitParams) -> Call<UploadStored> {
+        self.call_fn("mail_upload_commit", params).await
+    }
+
+    /// `fn::mail_upload_release` : abandonne un téléversement qui n'a pas abouti.
+    pub async fn upload_release(&self, params: UploadReleaseParams) -> Call<UploadReleased> {
+        self.call_fn("mail_upload_release", params).await
+    }
+
+    /// `fn::mail_upload_open` : fichiers téléversés à lire.
+    pub async fn upload_open(&self, params: UploadOpenParams) -> Call<UploadRows> {
+        self.call_fn("mail_upload_open", params).await
+    }
+
+    /// `fn::mail_upload_purge` : fichiers téléversés échus retirés.
+    pub async fn upload_purge(&self, params: MaintenanceParams) -> Call<UploadsPurged> {
+        self.call_fn("mail_upload_purge", params).await
+    }
+
+    /// `fn::mail_email_create` : inscrit un message dans un compte.
+    pub async fn email_create(&self, params: EmailCreateParams) -> Call<EmailCreatedRow> {
+        self.call_fn("mail_email_create", params).await
+    }
+
+    /// `fn::mail_email_update` : même changement sur des messages, tout ou rien.
+    pub async fn email_update(&self, params: EmailUpdateParams) -> Call<EmailUpdated> {
+        self.call_fn("mail_email_update", params).await
+    }
+
+    /// `fn::mail_email_destroy` : efface des messages.
+    pub async fn email_destroy(&self, params: EmailDestroyParams) -> Call<EmailDestroyed> {
+        self.call_fn("mail_email_destroy", params).await
+    }
+
+    /// `fn::mail_jmap_mailbox_create` : crée un dossier.
+    pub async fn jmap_mailbox_create(
+        &self,
+        params: JmapMailboxCreateParams,
+    ) -> Call<JmapMailboxCreated> {
+        self.call_fn("mail_jmap_mailbox_create", params).await
+    }
+
+    /// `fn::mail_jmap_mailbox_update` : modifie des dossiers, tout ou rien.
+    pub async fn jmap_mailbox_update(
+        &self,
+        params: JmapMailboxUpdateParams,
+    ) -> Call<JmapMailboxUpdated> {
+        self.call_fn("mail_jmap_mailbox_update", params).await
+    }
+
+    /// `fn::mail_jmap_mailbox_destroy` : supprime un dossier.
+    pub async fn jmap_mailbox_destroy(
+        &self,
+        params: JmapMailboxDestroyParams,
+    ) -> Call<JmapMailboxDestroyed> {
+        self.call_fn("mail_jmap_mailbox_destroy", params).await
     }
 }

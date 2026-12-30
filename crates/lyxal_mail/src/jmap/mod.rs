@@ -4,23 +4,28 @@
 //! requête et la session de base de la personne, et reçoit le corps de la réponse.
 //!
 //! * [`service`] : registre et exécution, neutres ;
-//! * [`MailJmap`] : méthodes du courrier en lecture, recherche et contenus à télécharger.
+//! * [`MailJmap`] : méthodes du courrier, contenus à télécharger et fichiers téléversés.
 //!
 //! Écrit pour Lyxal depuis les RFC. Un seul contrôle du titulaire par requête
-//! ([`AccountGrant::check`], au nom de la personne) ; toutes les lectures suivantes passent par la
+//! ([`AccountGrant::check`], au nom de la personne) ; toutes les opérations suivantes passent par la
 //! session système de l'hôte et des fonctions qui filtrent par le compte contrôlé. Un identifiant
 //! d'un autre compte répond exactement comme un identifiant inconnu.
 
 mod blob;
+mod compose;
 mod email;
+mod email_set;
 mod error;
 mod filter;
+mod mailbox_set;
 mod objects;
 mod query;
 mod read;
 pub mod service;
+mod set;
 mod state;
 mod text;
+mod upload;
 
 use std::collections::BTreeMap;
 use std::sync::Arc;
@@ -28,25 +33,29 @@ use std::sync::Arc;
 use async_trait::async_trait;
 use lyxal_mail_proto::jmap::core::error::{MethodError, MethodErrorKind};
 use lyxal_mail_proto::jmap::core::fields::Fields;
+use lyxal_mail_proto::jmap::core::method::CoreMethod;
 use lyxal_mail_proto::jmap::core::request::CoreLimits;
 use lyxal_mail_proto::jmap::core::session::Account;
 use lyxal_mail_proto::jmap::core::types::Id;
 use lyxal_mail_proto::jmap::mail::method::{MailCapability, MailMethod, MAIL, QUOTA};
 use lyxal_mail_proto::jmap::mail::search::EmailSort;
-use lyxal_surreal::SurrealPool;
+use lyxal_surreal::{SurrealPool, ToSql};
 use serde_json::{json, Value};
 use surrealdb::types::RecordIdKey;
 
 use crate::content::MailContent;
 use crate::grant::AccountGrant;
+use crate::ingest::MailIngest;
 use crate::models::MailRecordId;
+use crate::net::MemoryBudget;
 use crate::search::SearchIndex;
 use crate::store::MailStore;
 
 pub use blob::Download;
 use error::{method_error, unreadable};
 use read::PreviewCache;
-use service::{JmapScope, JmapService, Meter};
+use service::{Call, JmapScope, JmapService};
+pub use upload::UploadError;
 
 /// Cache d'aperçus d'un nœud, en octets (plan du lot 12, C4).
 const PREVIEW_CACHE_BYTES: usize = 8 * 1024 * 1024;
@@ -61,6 +70,9 @@ struct Inner {
     /// Session système de l'hôte.
     store: MailStore,
     content: MailContent,
+    ingest: MailIngest,
+    /// Budget du nœud : messages en préparation et fichiers téléversés.
+    memory: MemoryBudget,
     limits: CoreLimits,
     /// Index plein texte ; sans lui, une recherche dans le texte est refusée.
     search: Option<SearchIndex>,
@@ -68,17 +80,21 @@ struct Inner {
 }
 
 impl MailJmap {
-    /// Service sur la session système de l'hôte (`store`), ses fichiers (`content`) et l'index
-    /// plein texte du nœud (`search`), s'il en a un.
+    /// Service sur la session système de l'hôte (`store`), ses fichiers lus (`content`) et écrits
+    /// (`ingest`), le budget de mémoire du nœud et son index plein texte (`search`), s'il en a un.
     pub fn new(
         store: MailStore,
         content: MailContent,
+        ingest: MailIngest,
+        memory: MemoryBudget,
         search: Option<SearchIndex>,
         limits: CoreLimits,
     ) -> Self {
         Self(Arc::new(Inner {
             store,
             content,
+            ingest,
+            memory,
             limits,
             search,
             previews: PreviewCache::new(PREVIEW_CACHE_BYTES),
@@ -103,6 +119,15 @@ impl MailJmap {
             Err(error) => Err(method_error(error)),
         }
     }
+
+    fn scope(&self, user: SurrealPool, id: Id, grant: AccountGrant) -> MailScope {
+        MailScope {
+            mail: Arc::clone(&self.0),
+            user,
+            grant,
+            id,
+        }
+    }
 }
 
 /// Identifiant JMAP d'une fiche : sa clé.
@@ -121,11 +146,37 @@ fn id(text: String) -> Result<Id, MethodError> {
 /// Compte du titulaire pour la durée d'une requête.
 struct MailScope {
     mail: Arc<Inner>,
+    /// Session de la personne : contrôle d'un second compte (`/copy`).
+    user: SurrealPool,
     grant: AccountGrant,
     id: Id,
 }
 
-/// Méthodes en lecture et recherche (sous-lots 12c et 12d) ; les autres n'existent pas encore.
+impl MailScope {
+    /// Compte d'origine d'une copie, contrôlé comme le premier. Inconnu ou d'autrui :
+    /// `fromAccountNotFound`.
+    async fn other_account(&self, account: &Id) -> Result<Self, MethodError> {
+        let record = MailRecordId::new("mail_account", account.as_str()).to_sql();
+        let user = MailStore::new(self.user.clone());
+        match AccountGrant::check(&user, Some(&record)).await {
+            Ok(grant) => Ok(Self {
+                mail: Arc::clone(&self.mail),
+                user: self.user.clone(),
+                grant,
+                id: account.clone(),
+            }),
+            Err(error) => {
+                let error = method_error(error);
+                Err(match error.kind {
+                    MethodErrorKind::AccountNotFound => MethodErrorKind::FromAccountNotFound.into(),
+                    _ => error,
+                })
+            }
+        }
+    }
+}
+
+/// Méthodes du courrier servies ; les autres n'existent pas encore.
 fn served(method: &str) -> Option<MailMethod> {
     MailMethod::parse(method).filter(|method| {
         matches!(
@@ -141,6 +192,10 @@ fn served(method: &str) -> Option<MailMethod> {
                 | MailMethod::EmailQuery
                 | MailMethod::EmailQueryChanges
                 | MailMethod::EmailParse
+                | MailMethod::MailboxSet
+                | MailMethod::EmailSet
+                | MailMethod::EmailCopy
+                | MailMethod::EmailImport
                 | MailMethod::SearchSnippetGet
                 | MailMethod::QuotaGet
                 | MailMethod::QuotaChanges
@@ -161,14 +216,9 @@ impl JmapService for MailJmap {
     }
 
     async fn open(&self, user: SurrealPool) -> Result<Option<Box<dyn JmapScope>>, MethodError> {
-        let opened = self.grant(user).await?;
-        Ok(opened.map(|(id, grant)| -> Box<dyn JmapScope> {
-            Box::new(MailScope {
-                mail: Arc::clone(&self.0),
-                grant,
-                id,
-            })
-        }))
+        let opened = self.grant(user.clone()).await?;
+        Ok(opened
+            .map(|(id, grant)| -> Box<dyn JmapScope> { Box::new(self.scope(user, id, grant)) }))
     }
 }
 
@@ -185,13 +235,12 @@ impl JmapScope for MailScope {
             max_size_mailbox_name: MAX_MAILBOX_NAME_BYTES,
             max_size_attachments_per_email: self.grant.max_message_bytes(),
             email_query_sort_options: EmailSort::PROPERTIES.to_vec(),
-            // Aucune écriture avant le sous-lot 12e
-            may_create_top_level_mailbox: false,
+            may_create_top_level_mailbox: true,
         };
         Account {
             name: self.grant.name().unwrap_or_default().to_owned(),
             is_personal: true,
-            is_read_only: true,
+            is_read_only: false,
             account_capabilities: BTreeMap::from([
                 (MAIL, serde_json::to_value(mail).unwrap_or_default()),
                 (QUOTA, json!({})),
@@ -203,8 +252,12 @@ impl JmapScope for MailScope {
         &self,
         method: &str,
         arguments: Fields,
-        meter: &mut Meter,
+        call: &mut Call<'_>,
     ) -> Result<Value, MethodError> {
+        if CoreMethod::parse(method) == Some(CoreMethod::BlobCopy) {
+            return self.blob_copy(arguments).await;
+        }
+        let meter = &mut *call.meter;
         match served(method) {
             Some(MailMethod::MailboxGet) => self.mailbox_get(arguments).await,
             Some(MailMethod::MailboxChanges) => {
@@ -226,6 +279,10 @@ impl JmapScope for MailScope {
             Some(MailMethod::QuotaChanges) => self.quota_changes(arguments).await,
             Some(MailMethod::QuotaQuery) => self.quota_query(arguments).await,
             Some(MailMethod::QuotaQueryChanges) => self.quota_query_changes(arguments),
+            Some(MailMethod::MailboxSet) => self.mailbox_set(arguments, call).await,
+            Some(MailMethod::EmailSet) => self.email_set(arguments, call).await,
+            Some(MailMethod::EmailCopy) => self.email_copy(arguments, call).await,
+            Some(MailMethod::EmailImport) => self.email_import(arguments, call).await,
             _ => Err(MethodErrorKind::UnknownMethod.into()),
         }
     }

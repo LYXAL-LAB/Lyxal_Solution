@@ -20,6 +20,11 @@ pub(super) fn method_error(error: impl Into<MailError>) -> MethodError {
         "MAIL_ACCOUNT_NOT_FOUND" | "MAIL_PERMISSION_DENIED" => {
             MethodErrorKind::AccountNotFound.into()
         }
+        // Désactivé ou supprimé depuis le contrôle du titulaire
+        "MAIL_ACCOUNT_DISABLED" | "MAIL_ACCOUNT_DELETING" => {
+            MethodErrorKind::AccountReadOnly.into()
+        }
+        "MAIL_STATE_MISMATCH" => MethodErrorKind::StateMismatch.into(),
         "MAIL_INVALID_PARAMETERS" => MethodErrorKind::InvalidArguments.into(),
         _ if error.is_retryable() => {
             tracing::warn!(code = %code, "JMAP : service momentanément indisponible");
@@ -53,8 +58,8 @@ mod tests {
     #[test]
     fn each_code_has_its_kind() {
         use MethodErrorKind::{
-            AccountNotFound, CannotCalculateChanges, InvalidArguments, ServerFail,
-            ServerUnavailable, TooManyChanges, UnsupportedFilter,
+            AccountNotFound, AccountReadOnly, CannotCalculateChanges, InvalidArguments, ServerFail,
+            ServerUnavailable, StateMismatch, TooManyChanges, UnsupportedFilter,
         };
         for (code, retryable, kind) in [
             ("MAIL_CHANGES_UNAVAILABLE", false, CannotCalculateChanges),
@@ -70,6 +75,8 @@ mod tests {
             ("MAIL_ACCOUNT_NOT_FOUND", false, AccountNotFound),
             ("MAIL_PERMISSION_DENIED", false, AccountNotFound),
             ("MAIL_INVALID_PARAMETERS", false, InvalidArguments),
+            ("MAIL_ACCOUNT_DISABLED", false, AccountReadOnly),
+            ("MAIL_STATE_MISMATCH", false, StateMismatch),
             ("MAIL_AUTRE", true, ServerUnavailable),
             ("MAIL_AUTRE", false, ServerFail),
         ] {

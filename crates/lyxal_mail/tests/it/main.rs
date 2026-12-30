@@ -23,6 +23,7 @@ mod imap_sync;
 mod imap_thread;
 mod index_load;
 mod jmap_sync;
+mod jmap_write;
 mod keys;
 mod keys_load;
 mod managesieve;

@@ -18,7 +18,7 @@ use serde_json::Value;
 use time::OffsetDateTime;
 
 use super::address::{EmailAddress, EmailAddressGroup};
-use super::draft::{Draft, DraftContent, DraftPart};
+use super::draft::{Draft, DraftContent, DraftHeader, DraftPart};
 use super::email::BLOB_NOT_FOUND;
 use super::header::HeaderValue;
 use crate::jmap::core::error::SetError;
@@ -64,6 +64,26 @@ impl Draft {
             }
         }
         ids
+    }
+
+    /// Mémoire que [`Draft::build`] peut prendre, par excès : le message écrit, et la place que
+    /// son tampon double en grandissant. `size` rend la taille d'un blob.
+    pub fn build_memory(&self, size: impl Fn(&Id) -> u64) -> u64 {
+        // Base64 et ses fins de ligne : 1,37 octet par octet ; texte en `quoted-printable` : 3, et
+        // ses coupures de ligne
+        let mut written = 4 * self.headers.iter().map(DraftHeader::length).sum::<u64>() + 4_096;
+        let mut parts: Vec<&DraftPart> = self.body.iter().collect();
+        while let Some(part) = parts.pop() {
+            written += 1_024 + 4 * part.headers.iter().map(DraftHeader::length).sum::<u64>();
+            match &part.content {
+                DraftContent::Text(text) => written += 13 * (text.len() as u64) / 4,
+                DraftContent::Blob(id) => {
+                    written = written.saturating_add(size(id).saturating_mul(11) / 8);
+                }
+                DraftContent::Multipart(children) => parts.extend(children),
+            }
+        }
+        written.saturating_mul(2)
     }
 
     /// Écrit le message. `blob` rend les octets d'un blob, `None` s'il est introuvable.
@@ -175,6 +195,34 @@ impl<'a, F: Fn(&Id) -> Option<&'a [u8]>> PartWriter<'a, F> {
                 .map(|header| (header.name, header_type(header.value))),
         );
         Some(MimePart { headers, contents })
+    }
+}
+
+impl DraftHeader {
+    /// Longueur du nom et de la valeur, avant encodage.
+    fn length(&self) -> u64 {
+        let texts = |texts: &[String]| texts.iter().map(|text| text.len() + 8).sum::<usize>();
+        let addresses = |addresses: &[EmailAddress]| {
+            addresses
+                .iter()
+                .map(|address| {
+                    address.name.as_ref().map_or(0, String::len) + address.email.len() + 8
+                })
+                .sum::<usize>()
+        };
+        let value = match &self.value {
+            HeaderValue::Raw(text) | HeaderValue::Text(text) => text.len(),
+            HeaderValue::MessageIds(items) | HeaderValue::Urls(items) => texts(items),
+            HeaderValue::Addresses(items) => addresses(items),
+            HeaderValue::GroupedAddresses(groups) => groups
+                .iter()
+                .map(|group| {
+                    group.name.as_ref().map_or(0, String::len) + 8 + addresses(&group.addresses)
+                })
+                .sum(),
+            HeaderValue::Date(_) => 32,
+        };
+        (self.name.len() + value) as u64 + 16
     }
 }
 
@@ -548,5 +596,34 @@ mod tests {
         assert!(raw.contains("\r\nx-A: brut\r\n"));
         let header = HeaderProperty::parse("header:Message-ID:all").unwrap();
         assert_eq!(header.values(&HeaderFields::parse(raw.as_bytes())).len(), 1);
+    }
+
+    #[test]
+    fn annonce_la_memoire_d_un_message_avant_de_l_ecrire() {
+        const BLOB: &[u8] = &[0; 70_000];
+        for given in [
+            json!({"subject": "é".repeat(500), "keywords": {}}),
+            json!({"bodyStructure": {"type": "text/plain", "partId": "a"},
+                "bodyValues": {"a": {"value": "=é\n".repeat(20_000)}}}),
+            json!({"bodyStructure": {"type": "text/plain", "partId": "a"},
+                "bodyValues": {"a": {"value": "日".repeat(20_000)}}}),
+            json!({"attachments": [{"blobId": "gros", "type": "image/png", "name": "é".repeat(80)},
+                {"blobId": "gros", "type": "text/csv"}]}),
+            json!({"to": (0..200).map(|i| json!({"name": "é à", "email": format!("a{i}@b.test")}))
+                .collect::<Vec<_>>()}),
+        ] {
+            let draft = draft(given);
+            let announced = draft.build_memory(|_| BLOB.len() as u64);
+            let options = BuildOptions {
+                max_bytes: 10_000_000,
+                ..OPTIONS
+            };
+            let raw = draft.build(&options, |_| Some(BLOB)).unwrap();
+            assert!(
+                announced >= 2 * raw.len() as u64,
+                "{announced} < 2 × {}",
+                raw.len()
+            );
+        }
     }
 }

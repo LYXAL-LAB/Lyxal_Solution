@@ -46,7 +46,7 @@ pub(crate) struct Host {
     pub(crate) client: Surreal<Any>,
     passwords: Passwords,
     config: lyxal_groupware::config::GroupwareConfig,
-    https: SocketAddr,
+    pub(crate) https: SocketAddr,
     root: tempfile::TempDir,
     /// Compte de jean : `mail_account:<clé>`.
     pub(crate) account: String,
@@ -57,7 +57,7 @@ impl Host {
         Self::start_on(database(name).await.into(), name, extra).await
     }
 
-    async fn start_on(database: Database, name: &str, extra: &str) -> Self {
+    pub(crate) async fn start_on(database: Database, name: &str, extra: &str) -> Self {
         let client = database.fixed().clone();
         let root = tempfile::tempdir().expect("support");
         let certificates = TestCertificates::new();
@@ -106,7 +106,7 @@ impl Host {
         self.started.mail.snapshot().memory.used_bytes
     }
 
-    fn metric(&self, name: &str) -> u64 {
+    pub(crate) fn metric(&self, name: &str) -> u64 {
         let https = self.started.mail.snapshot().https.expect("écoute HTTPS");
         let jmap = https.jmap.expect("JMAP");
         jmap.get(name).copied().unwrap_or_default()
@@ -200,11 +200,11 @@ pub(crate) struct Delivered {
 /// Logiciel d'une personne ; une connexion par requête.
 pub(crate) struct Client<'a> {
     host: &'a Host,
-    headers: String,
+    pub(crate) headers: String,
 }
 
 impl Client<'_> {
-    async fn send(&self, method: &str, path: &str, headers: &str, body: &str) -> Reply {
+    pub(crate) async fn send(&self, method: &str, path: &str, headers: &str, body: &str) -> Reply {
         let mut connection = Connection::open(self.host.https, HOST).await;
         let headers = format!("{}{headers}", self.headers);
         connection.send(method, path, &headers, body).await;
@@ -218,7 +218,7 @@ impl Client<'_> {
     }
 
     /// Réponses d'une suite d'appels, sans leur identifiant.
-    async fn calls(&self, calls: Value) -> Vec<Value> {
+    pub(crate) async fn calls(&self, calls: Value) -> Vec<Value> {
         let reply = self.send("POST", "/jmap/api", JSON, &request(calls)).await;
         assert_eq!(reply.status, 200, "{}", reply.body);
         let mut reply: Value = serde_json::from_str(&reply.body).unwrap();
@@ -347,7 +347,7 @@ async fn a_mailbox_is_read_and_kept_in_sync() {
     assert_eq!(session["apiUrl"], format!("https://{HOST}/jmap/api"));
     let shown = &session["accounts"][&account];
     assert_eq!(shown["name"], "jean@alpha.test");
-    assert_eq!(shown["isReadOnly"], true);
+    assert_eq!(shown["isReadOnly"], false);
     assert_eq!(session["accounts"].as_object().unwrap().len(), 1);
     let core = &session["capabilities"][CORE];
     assert_eq!(core["maxConcurrentRequests"], 4);
@@ -758,7 +758,12 @@ async fn nothing_crosses_an_account() {
         known["blobId"].as_str().unwrap(),
         known["attachments"][0]["blobId"].as_str().unwrap(),
     );
-    let jean_states: BTreeMap<&str, Value> = {
+    let reply = jean
+        .send("POST", &format!("/jmap/upload/{account}/"), "", "contenu")
+        .await;
+    let uploaded: Value = serde_json::from_str(&reply.body).unwrap();
+    let uploaded = uploaded["blobId"].as_str().unwrap();
+    let states = || async {
         let mut states = BTreeMap::new();
         for kind in ["Email", "Thread", "Mailbox", "Quota"] {
             let arguments = json!({ "accountId": account, "ids": [] });
@@ -767,6 +772,7 @@ async fn nothing_crosses_an_account() {
         }
         states
     };
+    let jean_states = states().await;
     let path = |account: &str, blob: &str| format!("/jmap/download/{account}/{blob}/a?type=a/b");
     let absent = jean.send("GET", &path(&account, "Einconnu"), "", "").await;
     assert_eq!(absent.status, 404);
@@ -835,6 +841,23 @@ async fn nothing_crosses_an_account() {
             ),
             ("Quota/query", json!({})),
             ("Quota/queryChanges", json!({ "sinceQueryState": "1.0" })),
+            (
+                "Mailbox/set",
+                json!({ "destroy": [key(&inbox)], "onDestroyRemoveEmails": true }),
+            ),
+            ("Email/set", json!({ "destroy": [mail.email] })),
+            (
+                "Email/import",
+                json!({ "emails": { "k": { "blobId": blob, "mailboxIds": { key(&inbox): true } } } }),
+            ),
+            (
+                "Email/copy",
+                json!({ "fromAccountId": "autre", "create": { "k": { "id": mail.email, "mailboxIds": { key(&inbox): true } } } }),
+            ),
+            (
+                "Blob/copy",
+                json!({ "fromAccountId": "autre", "blobIds": [blob] }),
+            ),
         ] {
             for id in [account.as_str(), "inconnu"] {
                 let mut arguments = arguments.clone();
@@ -865,6 +888,98 @@ async fn nothing_crosses_an_account() {
                 );
             }
         }
+        // Écriture : le message, le dossier et le contenu de jean sont inconnus depuis le sien
+        if let Some(mine) = accounts.first() {
+            let unknown = json!({ "type": "notFound" });
+            let boxes = other
+                .call("Mailbox/get", json!({ "accountId": mine, "ids": null }))
+                .await;
+            let own = boxes["list"][0]["id"].as_str().unwrap();
+            let (theirs, id) = (key(&inbox), mail.email.as_str());
+            for (method, arguments, member, refused) in [
+                (
+                    "Email/set",
+                    json!({ "update": { id: { "keywords/$seen": true } } }),
+                    ["notUpdated", id],
+                    unknown.clone(),
+                ),
+                (
+                    "Email/set",
+                    json!({ "destroy": [id] }),
+                    ["notDestroyed", id],
+                    unknown.clone(),
+                ),
+                (
+                    "Mailbox/set",
+                    json!({ "update": { &theirs: { "name": "Pris" } } }),
+                    ["notUpdated", &theirs],
+                    unknown.clone(),
+                ),
+                (
+                    "Mailbox/set",
+                    json!({ "destroy": [theirs], "onDestroyRemoveEmails": true }),
+                    ["notDestroyed", &theirs],
+                    unknown.clone(),
+                ),
+                (
+                    "Mailbox/set",
+                    json!({ "create": { "k": { "name": "K", "parentId": theirs } } }),
+                    ["notCreated", "k"],
+                    json!({ "type": "invalidProperties", "properties": ["parentId"] }),
+                ),
+                (
+                    "Email/set",
+                    json!({ "create": { "k": { "mailboxIds": { &theirs: true } } } }),
+                    ["notCreated", "k"],
+                    json!({ "type": "invalidProperties", "properties": ["mailboxIds"] }),
+                ),
+                (
+                    "Email/set",
+                    json!({ "create": { "k": { "mailboxIds": { own: true }, "attachments": [{ "blobId": part, "type": "a/b" }] } } }),
+                    ["notCreated", "k"],
+                    json!({ "type": "blobNotFound", "notFound": [part] }),
+                ),
+                (
+                    "Email/import",
+                    json!({ "emails": { "k": { "blobId": blob, "mailboxIds": { own: true } } } }),
+                    ["notCreated", "k"],
+                    json!({ "type": "invalidProperties", "properties": ["blobId"] }),
+                ),
+                (
+                    "Email/import",
+                    json!({ "emails": { "k": { "blobId": uploaded, "mailboxIds": { own: true } } } }),
+                    ["notCreated", "k"],
+                    json!({ "type": "invalidProperties", "properties": ["blobId"] }),
+                ),
+            ] {
+                let mut arguments = arguments;
+                arguments["accountId"] = json!(mine);
+                let reply = other.call(method, arguments).await;
+                let [list, id] = member;
+                assert_eq!(reply[list][id], refused, "{name} {method} : {reply}");
+                assert_eq!(reply["oldState"], reply["newState"], "{name} {method}");
+            }
+            for from in [account.as_str(), "inconnu"] {
+                for (method, list) in [("Email/copy", json!({})), ("Blob/copy", json!([]))] {
+                    let arguments = json!({ "accountId": mine, "fromAccountId": from });
+                    let mut arguments = arguments;
+                    let member = if list.is_array() { "blobIds" } else { "create" };
+                    arguments[member] = list;
+                    let reply = other.call(method, arguments).await;
+                    assert_eq!(
+                        reply,
+                        json!({ "type": "fromAccountNotFound" }),
+                        "{name} {method}"
+                    );
+                }
+            }
+        }
+        // Téléversement dans le compte de jean, comme dans un compte qui n'existe pas
+        let refused = other.send("POST", "/jmap/upload/inconnu/", "", "x").await;
+        let reply = other
+            .send("POST", &format!("/jmap/upload/{account}/"), "", "x")
+            .await;
+        assert_eq!((reply.status, &reply.body), (404, &refused.body), "{name}");
         // Recherche dans le sien : ni message, ni dossier, ni mot de jean
         if let Some(mine) = accounts.first() {
             for filter in [
@@ -907,6 +1022,8 @@ async fn nothing_crosses_an_account() {
             path(&account, part),
             path(mine, blob),
             path(mine, part),
+            path(&account, uploaded),
+            path(mine, uploaded),
             path("inconnu", blob),
         ] {
             let reply = other.send("GET", &path, "", "").await;
@@ -917,6 +1034,9 @@ async fn nothing_crosses_an_account() {
             );
         }
     }
+
+    // Rien n'a bougé chez jean
+    assert_eq!(states().await, jean_states);
 
     // Mot de passe révoqué : refusé à la requête suivante, sur une connexion restée ouverte
     let mut connection = Connection::open(host.https, HOST).await;
@@ -1040,7 +1160,8 @@ async fn a_refused_request_says_only_what_the_standard_asks() {
     for (method, path, status, allow) in [
         ("GET", "/jmap/api", 405, Some("POST")),
         ("POST", "/.well-known/jmap", 405, Some("GET")),
-        ("GET", "/jmap/upload/a/", 404, None),
+        ("GET", "/jmap/upload/a/", 405, Some("POST")),
+        ("POST", "/jmap/upload/a", 404, None),
         ("GET", "/jmap/eventsource/", 404, None),
         ("GET", "/", 404, None),
     ] {
@@ -1050,7 +1171,7 @@ async fn a_refused_request_says_only_what_the_standard_asks() {
     // Méthodes des sous-lots suivants, et capacité non citée
     let account = key(&host.account);
     let own = json!({ "accountId": account });
-    for method in ["Email/set", "Mailbox/set", "Identity/get", "x"] {
+    for method in ["EmailSubmission/set", "Identity/get", "x"] {
         let reply = jean.call(method, own.clone()).await;
         assert_eq!(reply["type"], "unknownMethod", "{method}");
     }

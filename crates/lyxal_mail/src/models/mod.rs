@@ -26,6 +26,8 @@ mod submission;
 mod subscription;
 mod sync;
 mod types;
+mod upload;
+mod write;
 
 pub use account::{
     Account, AccountCreateParams, AccountCreated, AccountGetParams, AccountList, AccountListParams,
@@ -155,3 +157,12 @@ pub use sync::{
     MailboxChanges, RankedEmail, SyncPoint,
 };
 pub use types::{MailBytes, MailDatetime, MailRecordId, MailValue};
+pub use upload::{
+    UploadBeginParams, UploadCommitParams, UploadOpenParams, UploadReleaseParams, UploadReleased,
+    UploadReservation, UploadRow, UploadRows, UploadStored, UploadsPurged,
+};
+pub use write::{
+    EmailCreateParams, EmailCreatedRow, EmailDestroyParams, EmailDestroyed, EmailUpdateParams,
+    EmailUpdated, JmapMailboxChange, JmapMailboxCreateParams, JmapMailboxCreated,
+    JmapMailboxDestroyParams, JmapMailboxDestroyed, JmapMailboxUpdateParams, JmapMailboxUpdated,
+};
