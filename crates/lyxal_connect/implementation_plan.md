@@ -5237,23 +5237,23 @@ Salesforce et celui des corps de Close échouent sans le contrôle ; cas rejoué
 **Checklist.** Architecture : tout reste dans `lyxal_connect`. SurrealQL : fonctions pures à `COMMENT`, sous la
 liste blanche. Rust : étiquette `{nom.*}` et constantes des paquets, aucun `panic!`. Erreurs : codes existants,
 aucun message du fournisseur recopié. Événements, cryptographie : inchangés. Zéro dette : versions `0.1.0`.
-Validation CTO : à obtenir pour les décisions ci-dessus.
+Validation CTO : obtenue le 2026-12-30 (délégation) pour les décisions ci-dessus.
 
-### 17.47. Lot P3 : GoCardless, Mollie, PayPal, PayPlug, Stancer et Square (fait) — décisions hors plan à valider par le CTO
+### 17.47. Lot P3 : GoCardless, Mollie, PayPal, PayPlug, Stancer et Square (fait) — décisions hors plan validées par le CTO le 2026-12-30 (délégation)
 
 Ce qui existe est décrit par le `README.md` (« Connecteurs du lot P3 », « Décisions prises au lot P3 »),
 `CONNECTORS.md` (§11, §13) et `ROADMAP.md` (« Compléments du lot P3 »). Aucune table, aucun code d'erreur, aucun
 moyen d'authentification, aucune dépendance nouveaux ; ni le format de paquet ni le Rust d'exécution ne changent ;
 `lyxal_core` et `lyxal_crypto` inchangés ; aucun compte créé, aucune API appelée avec des identifiants.
 
-**Pour reprendre.** Fait : les six connecteurs, leurs essais et les documents. Reste : validation par le CTO des
-décisions ci-dessous, essais réels. Le lot P4 n'est pas commencé.
+**Pour reprendre.** Fait : les six connecteurs, leurs essais et les documents. Reste : les essais
+réels. Le lot P4 n'est pas commencé.
 
 Bilan : `gocardless` (119 opérations), `mollie` (155), `paypal` (137), `payplug` (16), `stancer` (66) et `square`
 (294), un cas enregistré par opération au moins. Catalogue : 148 connecteurs dont 8 d'essai, 22 163 opérations
 déclarées.
 
-Décisions hors plan, à valider par le CTO :
+Décisions hors plan, validées par le CTO le 2026-12-30 (délégation) :
 
 1. **Moyens de paiement** : aucun numéro ni code de carte, aucun jeton de carte ou de portefeuille, en entrée ou en
    sortie. Le client paie sur la page du service, ou par un moyen déjà enregistré, désigné par son identifiant.
