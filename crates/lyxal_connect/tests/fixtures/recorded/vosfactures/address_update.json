@@ -1,0 +1,53 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "config": {
+    "account": "exemple"
+  },
+  "input": {
+    "id": 100,
+    "address": {
+      "name": "Nouveau nom"
+    }
+  },
+  "request": {
+    "method": "PATCH",
+    "path": "/addresses/100.json",
+    "query": {},
+    "body_json": {
+      "address": {
+        "name": "Nouveau nom"
+      }
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "id": 7,
+      "name": "Dépôt",
+      "kind": "delivery",
+      "addressable_type": "Client",
+      "addressable_id": 1,
+      "city": "Nice",
+      "post_code": "06200",
+      "country": "FR"
+    }
+  },
+  "output": {
+    "id": 7,
+    "name": "Dépôt",
+    "kind": "delivery",
+    "addressable_type": "Client",
+    "addressable_id": 1,
+    "city": "Nice",
+    "post_code": "06200",
+    "country": "FR"
+  }
+}

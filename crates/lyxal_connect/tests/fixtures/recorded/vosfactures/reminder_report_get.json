@@ -1,0 +1,50 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "config": {
+    "account": "exemple"
+  },
+  "input": {
+    "date_from": "2026-12-01",
+    "date_to": "2026-12-07"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/reports/reminders_report.json",
+    "query": {
+      "date_from": "2026-12-01",
+      "date_to": "2026-12-07"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": [
+      {
+        "kind": "print_overdue",
+        "created_at": "2026-12-01T12:05:51.000+01:00",
+        "user_id": 4873,
+        "document_number": "F-2026-12",
+        "document_id": 100,
+        "client_id": 1,
+        "document_status": "issued"
+      }
+    ]
+  },
+  "output": [
+    {
+      "kind": "print_overdue",
+      "created_at": "2026-12-01T12:05:51.000+01:00",
+      "user_id": 4873,
+      "document_number": "F-2026-12",
+      "document_id": 100,
+      "client_id": 1,
+      "document_status": "issued"
+    }
+  ]
+}

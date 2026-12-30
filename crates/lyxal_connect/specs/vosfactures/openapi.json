@@ -1,0 +1,7890 @@
+{
+ "openapi": "3.1.0",
+ "info": {
+  "title": "VosFactures",
+  "version": "2026-12-30",
+  "description": "Description écrite pour Lyxal d'après la documentation publique de VosFactures (faits seulement)."
+ },
+ "servers": [
+  {
+   "url": "https://{account}.vosfactures.fr",
+   "variables": {
+    "account": {
+     "default": "votrecompte"
+    }
+   }
+  }
+ ],
+ "paths": {
+  "/invoices.json": {
+   "get": {
+    "operationId": "invoice_list",
+    "tags": [
+     "invoices"
+    ],
+    "summary": "List invoice",
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "array",
+         "items": {
+          "type": "object",
+          "properties": {
+           "token": {
+            "type": "string"
+           }
+          }
+         }
+        },
+        "example": [
+         {
+          "id": 100,
+          "number": "F-2026-12",
+          "kind": "vat",
+          "status": "issued",
+          "issue_date": "2026-12-01",
+          "payment_to": "2026-12-31",
+          "currency": "EUR",
+          "price_net": "100.0",
+          "price_gross": "120.0",
+          "client_id": 1,
+          "department_id": 1,
+          "buyer_name": "Atelier Exemple",
+          "created_at": "2026-12-01T09:28:04.000+01:00",
+          "updated_at": "2026-12-01T09:29:04.000+01:00"
+         }
+        ]
+       }
+      }
+     }
+    },
+    "parameters": [
+     {
+      "name": "page",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer",
+       "minimum": 1
+      }
+     },
+     {
+      "name": "per_page",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 100,
+       "default": 25
+      }
+     },
+     {
+      "name": "period",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "enum": [
+        "last_12_months",
+        "this_month",
+        "last_30_days",
+        "last_month",
+        "this_year",
+        "last_year",
+        "all",
+        "more"
+       ]
+      }
+     },
+     {
+      "name": "date_from",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "format": "date"
+      }
+     },
+     {
+      "name": "date_to",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "format": "date"
+      }
+     },
+     {
+      "name": "search_date_type",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "enum": [
+        "issue_date",
+        "sell_date",
+        "paid_date"
+       ]
+      }
+     },
+     {
+      "name": "income",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "enum": [
+        "0",
+        "1"
+       ]
+      }
+     },
+     {
+      "name": "invoice_ids",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "integer",
+        "minimum": 0
+       },
+       "maxItems": 100
+      },
+      "style": "form",
+      "explode": false
+     },
+     {
+      "name": "include_positions",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "boolean"
+      }
+     },
+     {
+      "name": "number",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "maxLength": 255
+      }
+     },
+     {
+      "name": "kind",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "enum": [
+        "vat",
+        "advance",
+        "final",
+        "correction",
+        "receipt",
+        "invoice_other",
+        "estimate",
+        "client_order",
+        "maintenance_request",
+        "proforma",
+        "payment_receipt",
+        "kp",
+        "kw"
+       ]
+      }
+     },
+     {
+      "name": "kinds[]",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "string",
+        "enum": [
+         "vat",
+         "advance",
+         "final",
+         "correction",
+         "receipt",
+         "invoice_other",
+         "estimate",
+         "client_order",
+         "maintenance_request",
+         "proforma",
+         "payment_receipt",
+         "kp",
+         "kw"
+        ]
+       },
+       "maxItems": 13
+      }
+     },
+     {
+      "name": "accounting_status",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "enum": [
+        "exported"
+       ]
+      }
+     },
+     {
+      "name": "order",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "pattern": "^(number|updated_at|price_net|price_gross|price_tax|issue_date|payment_to|paid_date|transaction_date|buyer_name|buyer_tax_no|seller_name|oid)(\\.desc)?$"
+      }
+     },
+     {
+      "name": "client_id",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer",
+       "minimum": 0
+      }
+     },
+     {
+      "name": "oid",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "maxLength": 255
+      }
+     },
+     {
+      "name": "invoice_id",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer",
+       "minimum": 0
+      }
+     },
+     {
+      "name": "from_invoice_id",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer",
+       "minimum": 0
+      }
+     }
+    ]
+   },
+   "post": {
+    "operationId": "invoice_create",
+    "tags": [
+     "invoices"
+    ],
+    "summary": "Create invoice",
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "token": {
+           "type": "string"
+          }
+         }
+        },
+        "example": {
+         "id": 100,
+         "number": "F-2026-12",
+         "kind": "vat",
+         "status": "issued",
+         "issue_date": "2026-12-01",
+         "payment_to": "2026-12-31",
+         "currency": "EUR",
+         "price_net": "100.0",
+         "price_gross": "120.0",
+         "client_id": 1,
+         "department_id": 1,
+         "buyer_name": "Atelier Exemple",
+         "created_at": "2026-12-01T09:28:04.000+01:00",
+         "updated_at": "2026-12-01T09:29:04.000+01:00"
+        }
+       }
+      }
+     }
+    },
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "invoice": {
+          "type": "object",
+          "properties": {
+           "number": {
+            "type": "string",
+            "maxLength": 255
+           },
+           "kind": {
+            "type": "string",
+            "enum": [
+             "vat",
+             "advance",
+             "final",
+             "correction",
+             "receipt",
+             "invoice_other",
+             "estimate",
+             "client_order",
+             "maintenance_request",
+             "proforma",
+             "payment_receipt",
+             "kp",
+             "kw"
+            ]
+           },
+           "income": {
+            "type": "string",
+            "enum": [
+             "0",
+             "1"
+            ]
+           },
+           "user_id": {
+            "type": "integer",
+            "minimum": 0
+           },
+           "issue_date": {
+            "type": "string",
+            "format": "date"
+           },
+           "place": {
+            "type": "string",
+            "maxLength": 255
+           },
+           "use_delivery_date": {
+            "type": "boolean"
+           },
+           "delivery_date": {
+            "type": "string",
+            "format": "date"
+           },
+           "sell_date": {
+            "type": "string",
+            "maxLength": 10
+           },
+           "test": {
+            "type": "boolean"
+           },
+           "category_id": {
+            "type": [
+             "number",
+             "string"
+            ]
+           },
+           "transaction_type": {
+            "type": "string",
+            "enum": [
+             "goods",
+             "services",
+             "goods_and_services"
+            ]
+           },
+           "department_id": {
+            "type": "integer",
+            "minimum": 0
+           },
+           "seller_name": {
+            "type": "string",
+            "maxLength": 255
+           },
+           "seller_tax_no": {
+            "type": "string",
+            "maxLength": 64
+           },
+           "seller_tax_no_kind": {
+            "type": "string",
+            "maxLength": 64
+           },
+           "seller_tva_number": {
+            "type": "string",
+            "maxLength": 64
+           },
+           "seller_bank_account": {
+            "type": "string",
+            "maxLength": 64
+           },
+           "seller_bank": {
+            "type": "string",
+            "maxLength": 255
+           },
+           "seller_post_code": {
+            "type": "string",
+            "maxLength": 32
+           },
+           "seller_city": {
+            "type": "string",
+            "maxLength": 255
+           },
+           "seller_street": {
+            "type": "string",
+            "maxLength": 255
+           },
+           "seller_country": {
+            "type": "string",
+            "maxLength": 64
+           },
+           "seller_email": {
+            "type": "string",
+            "maxLength": 1000,
+            "description": "email"
+           },
+           "seller_www": {
+            "type": "string",
+            "maxLength": 255
+           },
+           "seller_fax": {
+            "type": "string",
+            "maxLength": 64
+           },
+           "seller_phone": {
+            "type": "string",
+            "maxLength": 64
+           },
+           "seller_person": {
+            "type": "string",
+            "maxLength": 255
+           },
+           "peppol_sender_address": {
+            "type": "string",
+            "maxLength": 255
+           },
+           "client_id": {
+            "type": "integer",
+            "minimum": -1
+           },
+           "buyer_name": {
+            "type": "string",
+            "maxLength": 255
+           },
+           "buyer_first_name": {
+            "type": "string",
+            "maxLength": 255
+           },
+           "buyer_last_name": {
+            "type": "string",
+            "maxLength": 255
+           },
+           "buyer_company": {
+            "type": "boolean"
+           },
+           "buyer_tax_no_kind": {
+            "type": "string",
+            "maxLength": 64
+           },
+           "buyer_tax_no": {
+            "type": "string",
+            "maxLength": 64
+           },
+           "buyer_tva_number": {
+            "type": "string",
+            "maxLength": 64
+           },
+           "peppol_receiver_address": {
+            "type": "string",
+            "maxLength": 255
+           },
+           "peppol_id": {
+            "type": "string",
+            "maxLength": 255
+           },
+           "disable_tax_no_validation": {
+            "type": "boolean"
+           },
+           "use_oss": {
+            "type": "boolean"
+           },
+           "reverse_charge": {
+            "type": "boolean"
+           },
+           "buyer_post_code": {
+            "type": "string",
+            "maxLength": 32
+           },
+           "buyer_city": {
+            "type": "string",
+            "maxLength": 255
+           },
+           "buyer_street": {
+            "type": "string",
+            "maxLength": 255
+           },
+           "buyer_country": {
+            "type": "string",
+            "maxLength": 64
+           },
+           "buyer_note": {
+            "type": "string",
+            "maxLength": 10000
+           },
+           "buyer_email": {
+            "type": "string",
+            "maxLength": 1000,
+            "description": "email"
+           },
+           "email_for_reminders": {
+            "type": "string",
+            "maxLength": 1000,
+            "description": "email"
+           },
+           "buyer_phone": {
+            "type": "string",
+            "maxLength": 64
+           },
+           "buyer_mobile_phone": {
+            "type": "string",
+            "maxLength": 64
+           },
+           "buyer_override": {
+            "type": "boolean"
+           },
+           "update_product_name": {
+            "type": "boolean"
+           },
+           "multiple_delivery_addresses": {
+            "type": "boolean"
+           },
+           "delivery_address_title": {
+            "type": "string",
+            "maxLength": 255
+           },
+           "delivery_address_street": {
+            "type": "string",
+            "maxLength": 255
+           },
+           "delivery_address_street_additional": {
+            "type": "string",
+            "maxLength": 255
+           },
+           "delivery_address_city": {
+            "type": "string",
+            "maxLength": 255
+           },
+           "delivery_address_post_code": {
+            "type": "string",
+            "maxLength": 32
+           },
+           "delivery_address_country": {
+            "type": "string",
+            "maxLength": 64
+           },
+           "use_delivery_address": {
+            "type": "boolean"
+           },
+           "delivery_address": {
+            "type": "string",
+            "maxLength": 1000
+           },
+           "additional_info": {
+            "type": "string",
+            "enum": [
+             "0",
+             "1"
+            ]
+           },
+           "additional_info_desc": {
+            "type": "string",
+            "maxLength": 1000
+           },
+           "show_discount": {
+            "type": "boolean"
+           },
+           "discount_kind": {
+            "type": "string",
+            "enum": [
+             "amount",
+             "percent_unit",
+             "percent_unit_gross",
+             "percent_total"
+            ]
+           },
+           "payment_type": {
+            "type": "string",
+            "maxLength": 64
+           },
+           "payment_to_kind": {
+            "type": [
+             "number",
+             "string"
+            ]
+           },
+           "payment_to": {
+            "type": "string",
+            "format": "date"
+           },
+           "additional_fields": {
+            "type": "object",
+            "properties": {
+             "seller_bank_swift": {
+              "type": "string",
+              "maxLength": 11
+             },
+             "buyer_title": {
+              "type": "string",
+              "maxLength": 32
+             },
+             "additional_invoice_field": {
+              "type": "string",
+              "maxLength": 1000
+             },
+             "sum_recovery": {
+              "type": "string",
+              "enum": [
+               "client_professionnel",
+               "client_particulier"
+              ]
+             },
+             "interest_rate": {
+              "type": "string",
+              "maxLength": 16
+             },
+             "advanced_payment_discount": {
+              "type": "string",
+              "maxLength": 16
+             },
+             "title": {
+              "type": "string",
+              "maxLength": 1000
+             },
+             "hide_tax": {
+              "type": "string",
+              "enum": [
+               "0",
+               "1"
+              ]
+             }
+            }
+           },
+           "status": {
+            "type": "string",
+            "enum": [
+             "issued",
+             "sent",
+             "paid",
+             "partial",
+             "rejected",
+             "accepted",
+             "incomplete",
+             "in_hand",
+             "part_approved",
+             "approved",
+             "dispute",
+             "suspended",
+             "refused"
+            ]
+           },
+           "reasons": {
+            "type": "string",
+            "maxLength": 1000
+           },
+           "reason_note": {
+            "type": "string",
+            "maxLength": 1000
+           },
+           "paid": {
+            "type": [
+             "number",
+             "string"
+            ]
+           },
+           "paid_from": {
+            "type": "string",
+            "format": "date"
+           },
+           "paid_to": {
+            "type": "string",
+            "format": "date"
+           },
+           "paid_date": {
+            "type": "string",
+            "format": "date"
+           },
+           "oid": {
+            "type": "string",
+            "maxLength": 255
+           },
+           "oid_unique": {
+            "type": "string",
+            "enum": [
+             "yes"
+            ]
+           },
+           "warehouse_id": {
+            "type": "integer",
+            "minimum": 0
+           },
+           "currency": {
+            "type": "string",
+            "maxLength": 3,
+            "minLength": 3
+           },
+           "lang": {
+            "type": "string",
+            "maxLength": 16
+           },
+           "exchange_currency": {
+            "type": "string",
+            "maxLength": 3,
+            "minLength": 3
+           },
+           "exchange_kind": {
+            "type": "string",
+            "maxLength": 16
+           },
+           "exchange_currency_rate": {
+            "type": [
+             "number",
+             "string"
+            ]
+           },
+           "exchange_note": {
+            "type": "string",
+            "maxLength": 1000
+           },
+           "vat_type": {
+            "type": "string",
+            "enum": [
+             "standard_rate",
+             "reverse_charge",
+             "intra_community_supply",
+             "export_outside_eu",
+             "outside_vat_scope",
+             "vat_exemption"
+            ]
+           },
+           "description": {
+            "type": "string",
+            "maxLength": 10000
+           },
+           "conditional_notes": {
+            "type": "string",
+            "maxLength": 10000
+           },
+           "description_long": {
+            "type": "string",
+            "maxLength": 50000
+           },
+           "prevent_default_description_long": {
+            "type": "boolean"
+           },
+           "internal_note": {
+            "type": "string",
+            "maxLength": 10000
+           },
+           "invoice_template_id": {
+            "type": "integer",
+            "minimum": 0
+           },
+           "from_invoice_id": {
+            "type": "integer",
+            "minimum": 0
+           },
+           "invoice_id": {
+            "type": "integer",
+            "minimum": 0
+           },
+           "copy_invoice_from": {
+            "type": "integer",
+            "minimum": 0
+           },
+           "advance_creation_mode": {
+            "type": "string",
+            "enum": [
+             "percent",
+             "amount"
+            ]
+           },
+           "advance_value": {
+            "type": [
+             "number",
+             "string"
+            ]
+           },
+           "position_name": {
+            "type": "string",
+            "maxLength": 255
+           },
+           "invoice_ids": {
+            "type": "array",
+            "items": {
+             "type": "integer",
+             "minimum": 0
+            },
+            "maxItems": 100
+           },
+           "correction_reason": {
+            "type": "string",
+            "maxLength": 1000
+           },
+           "total_correction": {
+            "type": "string",
+            "enum": [
+             "0",
+             "1"
+            ]
+           },
+           "corrected_content_before": {
+            "type": "string",
+            "maxLength": 10000
+           },
+           "corrected_content_after": {
+            "type": "string",
+            "maxLength": 10000
+           },
+           "use_prices_from_price_lists": {
+            "type": "boolean"
+           },
+           "price_list_id": {
+            "type": "integer",
+            "minimum": 0
+           },
+           "use_prime_cee": {
+            "type": "boolean"
+           },
+           "prime_cee_value": {
+            "type": [
+             "number",
+             "string"
+            ]
+           },
+           "prime_cee_value_before": {
+            "type": [
+             "number",
+             "string"
+            ]
+           },
+           "split_payment": {
+            "type": "string",
+            "enum": [
+             "0",
+             "1"
+            ]
+           },
+           "calculating_strategy": {
+            "type": "object",
+            "properties": {
+             "position": {
+              "type": "string",
+              "enum": [
+               "default",
+               "keep_gross"
+              ]
+             },
+             "sum": {
+              "type": "string",
+              "enum": [
+               "sum",
+               "keep_gross",
+               "keep_net"
+              ]
+             },
+             "invoice_form_price_kind": {
+              "type": "string",
+              "enum": [
+               "net",
+               "gross"
+              ]
+             }
+            }
+           },
+           "prevent_send_email_to_complete": {
+            "type": "boolean"
+           },
+           "paid_after_completion": {
+            "type": "boolean"
+           },
+           "send_after_completion": {
+            "type": "boolean"
+           },
+           "send_completion_to": {
+            "type": "string",
+            "maxLength": 1000,
+            "description": "email"
+           },
+           "show_attachments": {
+            "type": "boolean"
+           },
+           "accounting_status": {
+            "type": "string",
+            "enum": [
+             "exported"
+            ]
+           },
+           "locked_by_export": {
+            "type": "boolean"
+           },
+           "positions": {
+            "type": "array",
+            "items": {
+             "type": "object",
+             "properties": {
+              "id": {
+               "type": "integer",
+               "minimum": 0
+              },
+              "_destroy": {
+               "type": "integer",
+               "enum": [
+                1
+               ]
+              },
+              "product_id": {
+               "type": "integer",
+               "minimum": 0
+              },
+              "name": {
+               "type": "string",
+               "maxLength": 1000
+              },
+              "description": {
+               "type": "string",
+               "maxLength": 10000
+              },
+              "vatex_code": {
+               "type": "string",
+               "maxLength": 64
+              },
+              "use_eco_tax": {
+               "type": "boolean"
+              },
+              "eco_tax_net": {
+               "type": [
+                "number",
+                "string"
+               ]
+              },
+              "code": {
+               "type": "string",
+               "maxLength": 255
+              },
+              "additional_info": {
+               "type": "string",
+               "maxLength": 1000
+              },
+              "discount_percent": {
+               "type": [
+                "number",
+                "string"
+               ]
+              },
+              "discount": {
+               "type": [
+                "number",
+                "string"
+               ]
+              },
+              "quantity": {
+               "type": [
+                "number",
+                "string"
+               ]
+              },
+              "quantity_unit": {
+               "type": "string",
+               "maxLength": 32
+              },
+              "price_net": {
+               "type": [
+                "number",
+                "string"
+               ]
+              },
+              "tax": {
+               "type": [
+                "number",
+                "string"
+               ]
+              },
+              "price_gross": {
+               "type": [
+                "number",
+                "string"
+               ]
+              },
+              "total_price_net": {
+               "type": [
+                "number",
+                "string"
+               ]
+              },
+              "total_price_gross": {
+               "type": [
+                "number",
+                "string"
+               ]
+              },
+              "kind": {
+               "type": "string",
+               "enum": [
+                "text_separator",
+                "subtotal",
+                "subtotal_with_quantity",
+                "subtotal_with_weight",
+                "correction"
+               ]
+              },
+              "save_to_database": {
+               "type": "integer",
+               "enum": [
+                0,
+                1
+               ]
+              },
+              "accounting_id1": {
+               "type": "string",
+               "maxLength": 64
+              },
+              "accounting_id2": {
+               "type": "string",
+               "maxLength": 64
+              },
+              "correction_before_attributes": {
+               "type": "object",
+               "properties": {
+                "name": {
+                 "type": "string",
+                 "maxLength": 1000
+                },
+                "quantity": {
+                 "type": [
+                  "number",
+                  "string"
+                 ]
+                },
+                "total_price_gross": {
+                 "type": [
+                  "number",
+                  "string"
+                 ]
+                },
+                "tax": {
+                 "type": [
+                  "number",
+                  "string"
+                 ]
+                },
+                "kind": {
+                 "type": "string",
+                 "enum": [
+                  "correction_before",
+                  "correction_after"
+                 ]
+                }
+               }
+              },
+              "correction_after_attributes": {
+               "type": "object",
+               "properties": {
+                "name": {
+                 "type": "string",
+                 "maxLength": 1000
+                },
+                "quantity": {
+                 "type": [
+                  "number",
+                  "string"
+                 ]
+                },
+                "total_price_gross": {
+                 "type": [
+                  "number",
+                  "string"
+                 ]
+                },
+                "tax": {
+                 "type": [
+                  "number",
+                  "string"
+                 ]
+                },
+                "kind": {
+                 "type": "string",
+                 "enum": [
+                  "correction_before",
+                  "correction_after"
+                 ]
+                }
+               }
+              }
+             }
+            },
+            "maxItems": 500
+           }
+          }
+         },
+         "fill_default_descriptions": {
+          "type": "boolean"
+         },
+         "identify_oss": {
+          "type": "boolean"
+         },
+         "oss_force_tax": {
+          "type": "boolean"
+         }
+        },
+        "required": [
+         "invoice"
+        ]
+       },
+       "example": {
+        "invoice": {
+         "kind": "vat",
+         "department_id": 1,
+         "client_id": 1,
+         "payment_to_kind": 5,
+         "positions": [
+          {
+           "product_id": 1,
+           "quantity": 2
+          }
+         ]
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/invoices/{id}.json": {
+   "get": {
+    "operationId": "invoice_get",
+    "tags": [
+     "invoices"
+    ],
+    "summary": "Get invoice",
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "token": {
+           "type": "string"
+          }
+         }
+        },
+        "example": {
+         "id": 100,
+         "number": "F-2026-12",
+         "kind": "vat",
+         "status": "issued",
+         "issue_date": "2026-12-01",
+         "payment_to": "2026-12-31",
+         "currency": "EUR",
+         "price_net": "100.0",
+         "price_gross": "120.0",
+         "client_id": 1,
+         "department_id": 1,
+         "buyer_name": "Atelier Exemple",
+         "created_at": "2026-12-01T09:28:04.000+01:00",
+         "updated_at": "2026-12-01T09:29:04.000+01:00"
+        }
+       }
+      }
+     }
+    },
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "minimum": 0
+      },
+      "example": 100
+     },
+     {
+      "name": "additional_fields[invoice]",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "array",
+       "maxItems": 10,
+       "items": {
+        "type": "string",
+        "enum": [
+         "client_bank_account",
+         "buyer_swift",
+         "buyer_sepa_mandate_no",
+         "conditional_notes",
+         "corrected_content_before",
+         "corrected_content_after",
+         "connected_payments",
+         "reminders_info",
+         "cancel_reason"
+        ]
+       }
+      },
+      "style": "form",
+      "explode": false
+     }
+    ]
+   },
+   "put": {
+    "operationId": "invoice_update",
+    "tags": [
+     "invoices"
+    ],
+    "summary": "Update invoice",
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "token": {
+           "type": "string"
+          }
+         }
+        },
+        "example": {
+         "id": 100,
+         "number": "F-2026-12",
+         "kind": "vat",
+         "status": "issued",
+         "issue_date": "2026-12-01",
+         "payment_to": "2026-12-31",
+         "currency": "EUR",
+         "price_net": "100.0",
+         "price_gross": "120.0",
+         "client_id": 1,
+         "department_id": 1,
+         "buyer_name": "Atelier Exemple",
+         "created_at": "2026-12-01T09:28:04.000+01:00",
+         "updated_at": "2026-12-01T09:29:04.000+01:00"
+        }
+       }
+      }
+     }
+    },
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "minimum": 0
+      },
+      "example": 100
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "invoice": {
+          "type": "object",
+          "properties": {
+           "number": {
+            "type": "string",
+            "maxLength": 255
+           },
+           "kind": {
+            "type": "string",
+            "enum": [
+             "vat",
+             "advance",
+             "final",
+             "correction",
+             "receipt",
+             "invoice_other",
+             "estimate",
+             "client_order",
+             "maintenance_request",
+             "proforma",
+             "payment_receipt",
+             "kp",
+             "kw"
+            ]
+           },
+           "income": {
+            "type": "string",
+            "enum": [
+             "0",
+             "1"
+            ]
+           },
+           "user_id": {
+            "type": "integer",
+            "minimum": 0
+           },
+           "issue_date": {
+            "type": "string",
+            "format": "date"
+           },
+           "place": {
+            "type": "string",
+            "maxLength": 255
+           },
+           "use_delivery_date": {
+            "type": "boolean"
+           },
+           "delivery_date": {
+            "type": "string",
+            "format": "date"
+           },
+           "sell_date": {
+            "type": "string",
+            "maxLength": 10
+           },
+           "test": {
+            "type": "boolean"
+           },
+           "category_id": {
+            "type": [
+             "number",
+             "string"
+            ]
+           },
+           "transaction_type": {
+            "type": "string",
+            "enum": [
+             "goods",
+             "services",
+             "goods_and_services"
+            ]
+           },
+           "department_id": {
+            "type": "integer",
+            "minimum": 0
+           },
+           "seller_name": {
+            "type": "string",
+            "maxLength": 255
+           },
+           "seller_tax_no": {
+            "type": "string",
+            "maxLength": 64
+           },
+           "seller_tax_no_kind": {
+            "type": "string",
+            "maxLength": 64
+           },
+           "seller_tva_number": {
+            "type": "string",
+            "maxLength": 64
+           },
+           "seller_bank_account": {
+            "type": "string",
+            "maxLength": 64
+           },
+           "seller_bank": {
+            "type": "string",
+            "maxLength": 255
+           },
+           "seller_post_code": {
+            "type": "string",
+            "maxLength": 32
+           },
+           "seller_city": {
+            "type": "string",
+            "maxLength": 255
+           },
+           "seller_street": {
+            "type": "string",
+            "maxLength": 255
+           },
+           "seller_country": {
+            "type": "string",
+            "maxLength": 64
+           },
+           "seller_email": {
+            "type": "string",
+            "maxLength": 1000,
+            "description": "email"
+           },
+           "seller_www": {
+            "type": "string",
+            "maxLength": 255
+           },
+           "seller_fax": {
+            "type": "string",
+            "maxLength": 64
+           },
+           "seller_phone": {
+            "type": "string",
+            "maxLength": 64
+           },
+           "seller_person": {
+            "type": "string",
+            "maxLength": 255
+           },
+           "peppol_sender_address": {
+            "type": "string",
+            "maxLength": 255
+           },
+           "client_id": {
+            "type": "integer",
+            "minimum": -1
+           },
+           "buyer_name": {
+            "type": "string",
+            "maxLength": 255
+           },
+           "buyer_first_name": {
+            "type": "string",
+            "maxLength": 255
+           },
+           "buyer_last_name": {
+            "type": "string",
+            "maxLength": 255
+           },
+           "buyer_company": {
+            "type": "boolean"
+           },
+           "buyer_tax_no_kind": {
+            "type": "string",
+            "maxLength": 64
+           },
+           "buyer_tax_no": {
+            "type": "string",
+            "maxLength": 64
+           },
+           "buyer_tva_number": {
+            "type": "string",
+            "maxLength": 64
+           },
+           "peppol_receiver_address": {
+            "type": "string",
+            "maxLength": 255
+           },
+           "peppol_id": {
+            "type": "string",
+            "maxLength": 255
+           },
+           "disable_tax_no_validation": {
+            "type": "boolean"
+           },
+           "use_oss": {
+            "type": "boolean"
+           },
+           "reverse_charge": {
+            "type": "boolean"
+           },
+           "buyer_post_code": {
+            "type": "string",
+            "maxLength": 32
+           },
+           "buyer_city": {
+            "type": "string",
+            "maxLength": 255
+           },
+           "buyer_street": {
+            "type": "string",
+            "maxLength": 255
+           },
+           "buyer_country": {
+            "type": "string",
+            "maxLength": 64
+           },
+           "buyer_note": {
+            "type": "string",
+            "maxLength": 10000
+           },
+           "buyer_email": {
+            "type": "string",
+            "maxLength": 1000,
+            "description": "email"
+           },
+           "email_for_reminders": {
+            "type": "string",
+            "maxLength": 1000,
+            "description": "email"
+           },
+           "buyer_phone": {
+            "type": "string",
+            "maxLength": 64
+           },
+           "buyer_mobile_phone": {
+            "type": "string",
+            "maxLength": 64
+           },
+           "buyer_override": {
+            "type": "boolean"
+           },
+           "update_product_name": {
+            "type": "boolean"
+           },
+           "multiple_delivery_addresses": {
+            "type": "boolean"
+           },
+           "delivery_address_title": {
+            "type": "string",
+            "maxLength": 255
+           },
+           "delivery_address_street": {
+            "type": "string",
+            "maxLength": 255
+           },
+           "delivery_address_street_additional": {
+            "type": "string",
+            "maxLength": 255
+           },
+           "delivery_address_city": {
+            "type": "string",
+            "maxLength": 255
+           },
+           "delivery_address_post_code": {
+            "type": "string",
+            "maxLength": 32
+           },
+           "delivery_address_country": {
+            "type": "string",
+            "maxLength": 64
+           },
+           "use_delivery_address": {
+            "type": "boolean"
+           },
+           "delivery_address": {
+            "type": "string",
+            "maxLength": 1000
+           },
+           "additional_info": {
+            "type": "string",
+            "enum": [
+             "0",
+             "1"
+            ]
+           },
+           "additional_info_desc": {
+            "type": "string",
+            "maxLength": 1000
+           },
+           "show_discount": {
+            "type": "boolean"
+           },
+           "discount_kind": {
+            "type": "string",
+            "enum": [
+             "amount",
+             "percent_unit",
+             "percent_unit_gross",
+             "percent_total"
+            ]
+           },
+           "payment_type": {
+            "type": "string",
+            "maxLength": 64
+           },
+           "payment_to_kind": {
+            "type": [
+             "number",
+             "string"
+            ]
+           },
+           "payment_to": {
+            "type": "string",
+            "format": "date"
+           },
+           "additional_fields": {
+            "type": "object",
+            "properties": {
+             "seller_bank_swift": {
+              "type": "string",
+              "maxLength": 11
+             },
+             "buyer_title": {
+              "type": "string",
+              "maxLength": 32
+             },
+             "additional_invoice_field": {
+              "type": "string",
+              "maxLength": 1000
+             },
+             "sum_recovery": {
+              "type": "string",
+              "enum": [
+               "client_professionnel",
+               "client_particulier"
+              ]
+             },
+             "interest_rate": {
+              "type": "string",
+              "maxLength": 16
+             },
+             "advanced_payment_discount": {
+              "type": "string",
+              "maxLength": 16
+             },
+             "title": {
+              "type": "string",
+              "maxLength": 1000
+             },
+             "hide_tax": {
+              "type": "string",
+              "enum": [
+               "0",
+               "1"
+              ]
+             }
+            }
+           },
+           "status": {
+            "type": "string",
+            "enum": [
+             "issued",
+             "sent",
+             "paid",
+             "partial",
+             "rejected",
+             "accepted",
+             "incomplete",
+             "in_hand",
+             "part_approved",
+             "approved",
+             "dispute",
+             "suspended",
+             "refused"
+            ]
+           },
+           "reasons": {
+            "type": "string",
+            "maxLength": 1000
+           },
+           "reason_note": {
+            "type": "string",
+            "maxLength": 1000
+           },
+           "paid": {
+            "type": [
+             "number",
+             "string"
+            ]
+           },
+           "paid_from": {
+            "type": "string",
+            "format": "date"
+           },
+           "paid_to": {
+            "type": "string",
+            "format": "date"
+           },
+           "paid_date": {
+            "type": "string",
+            "format": "date"
+           },
+           "oid": {
+            "type": "string",
+            "maxLength": 255
+           },
+           "oid_unique": {
+            "type": "string",
+            "enum": [
+             "yes"
+            ]
+           },
+           "warehouse_id": {
+            "type": "integer",
+            "minimum": 0
+           },
+           "currency": {
+            "type": "string",
+            "maxLength": 3,
+            "minLength": 3
+           },
+           "lang": {
+            "type": "string",
+            "maxLength": 16
+           },
+           "exchange_currency": {
+            "type": "string",
+            "maxLength": 3,
+            "minLength": 3
+           },
+           "exchange_kind": {
+            "type": "string",
+            "maxLength": 16
+           },
+           "exchange_currency_rate": {
+            "type": [
+             "number",
+             "string"
+            ]
+           },
+           "exchange_note": {
+            "type": "string",
+            "maxLength": 1000
+           },
+           "vat_type": {
+            "type": "string",
+            "enum": [
+             "standard_rate",
+             "reverse_charge",
+             "intra_community_supply",
+             "export_outside_eu",
+             "outside_vat_scope",
+             "vat_exemption"
+            ]
+           },
+           "description": {
+            "type": "string",
+            "maxLength": 10000
+           },
+           "conditional_notes": {
+            "type": "string",
+            "maxLength": 10000
+           },
+           "description_long": {
+            "type": "string",
+            "maxLength": 50000
+           },
+           "prevent_default_description_long": {
+            "type": "boolean"
+           },
+           "internal_note": {
+            "type": "string",
+            "maxLength": 10000
+           },
+           "invoice_template_id": {
+            "type": "integer",
+            "minimum": 0
+           },
+           "from_invoice_id": {
+            "type": "integer",
+            "minimum": 0
+           },
+           "invoice_id": {
+            "type": "integer",
+            "minimum": 0
+           },
+           "copy_invoice_from": {
+            "type": "integer",
+            "minimum": 0
+           },
+           "advance_creation_mode": {
+            "type": "string",
+            "enum": [
+             "percent",
+             "amount"
+            ]
+           },
+           "advance_value": {
+            "type": [
+             "number",
+             "string"
+            ]
+           },
+           "position_name": {
+            "type": "string",
+            "maxLength": 255
+           },
+           "invoice_ids": {
+            "type": "array",
+            "items": {
+             "type": "integer",
+             "minimum": 0
+            },
+            "maxItems": 100
+           },
+           "correction_reason": {
+            "type": "string",
+            "maxLength": 1000
+           },
+           "total_correction": {
+            "type": "string",
+            "enum": [
+             "0",
+             "1"
+            ]
+           },
+           "corrected_content_before": {
+            "type": "string",
+            "maxLength": 10000
+           },
+           "corrected_content_after": {
+            "type": "string",
+            "maxLength": 10000
+           },
+           "use_prices_from_price_lists": {
+            "type": "boolean"
+           },
+           "price_list_id": {
+            "type": "integer",
+            "minimum": 0
+           },
+           "use_prime_cee": {
+            "type": "boolean"
+           },
+           "prime_cee_value": {
+            "type": [
+             "number",
+             "string"
+            ]
+           },
+           "prime_cee_value_before": {
+            "type": [
+             "number",
+             "string"
+            ]
+           },
+           "split_payment": {
+            "type": "string",
+            "enum": [
+             "0",
+             "1"
+            ]
+           },
+           "calculating_strategy": {
+            "type": "object",
+            "properties": {
+             "position": {
+              "type": "string",
+              "enum": [
+               "default",
+               "keep_gross"
+              ]
+             },
+             "sum": {
+              "type": "string",
+              "enum": [
+               "sum",
+               "keep_gross",
+               "keep_net"
+              ]
+             },
+             "invoice_form_price_kind": {
+              "type": "string",
+              "enum": [
+               "net",
+               "gross"
+              ]
+             }
+            }
+           },
+           "prevent_send_email_to_complete": {
+            "type": "boolean"
+           },
+           "paid_after_completion": {
+            "type": "boolean"
+           },
+           "send_after_completion": {
+            "type": "boolean"
+           },
+           "send_completion_to": {
+            "type": "string",
+            "maxLength": 1000,
+            "description": "email"
+           },
+           "show_attachments": {
+            "type": "boolean"
+           },
+           "accounting_status": {
+            "type": "string",
+            "enum": [
+             "exported"
+            ]
+           },
+           "locked_by_export": {
+            "type": "boolean"
+           },
+           "positions": {
+            "type": "array",
+            "items": {
+             "type": "object",
+             "properties": {
+              "id": {
+               "type": "integer",
+               "minimum": 0
+              },
+              "_destroy": {
+               "type": "integer",
+               "enum": [
+                1
+               ]
+              },
+              "product_id": {
+               "type": "integer",
+               "minimum": 0
+              },
+              "name": {
+               "type": "string",
+               "maxLength": 1000
+              },
+              "description": {
+               "type": "string",
+               "maxLength": 10000
+              },
+              "vatex_code": {
+               "type": "string",
+               "maxLength": 64
+              },
+              "use_eco_tax": {
+               "type": "boolean"
+              },
+              "eco_tax_net": {
+               "type": [
+                "number",
+                "string"
+               ]
+              },
+              "code": {
+               "type": "string",
+               "maxLength": 255
+              },
+              "additional_info": {
+               "type": "string",
+               "maxLength": 1000
+              },
+              "discount_percent": {
+               "type": [
+                "number",
+                "string"
+               ]
+              },
+              "discount": {
+               "type": [
+                "number",
+                "string"
+               ]
+              },
+              "quantity": {
+               "type": [
+                "number",
+                "string"
+               ]
+              },
+              "quantity_unit": {
+               "type": "string",
+               "maxLength": 32
+              },
+              "price_net": {
+               "type": [
+                "number",
+                "string"
+               ]
+              },
+              "tax": {
+               "type": [
+                "number",
+                "string"
+               ]
+              },
+              "price_gross": {
+               "type": [
+                "number",
+                "string"
+               ]
+              },
+              "total_price_net": {
+               "type": [
+                "number",
+                "string"
+               ]
+              },
+              "total_price_gross": {
+               "type": [
+                "number",
+                "string"
+               ]
+              },
+              "kind": {
+               "type": "string",
+               "enum": [
+                "text_separator",
+                "subtotal",
+                "subtotal_with_quantity",
+                "subtotal_with_weight",
+                "correction"
+               ]
+              },
+              "save_to_database": {
+               "type": "integer",
+               "enum": [
+                0,
+                1
+               ]
+              },
+              "accounting_id1": {
+               "type": "string",
+               "maxLength": 64
+              },
+              "accounting_id2": {
+               "type": "string",
+               "maxLength": 64
+              },
+              "correction_before_attributes": {
+               "type": "object",
+               "properties": {
+                "name": {
+                 "type": "string",
+                 "maxLength": 1000
+                },
+                "quantity": {
+                 "type": [
+                  "number",
+                  "string"
+                 ]
+                },
+                "total_price_gross": {
+                 "type": [
+                  "number",
+                  "string"
+                 ]
+                },
+                "tax": {
+                 "type": [
+                  "number",
+                  "string"
+                 ]
+                },
+                "kind": {
+                 "type": "string",
+                 "enum": [
+                  "correction_before",
+                  "correction_after"
+                 ]
+                }
+               }
+              },
+              "correction_after_attributes": {
+               "type": "object",
+               "properties": {
+                "name": {
+                 "type": "string",
+                 "maxLength": 1000
+                },
+                "quantity": {
+                 "type": [
+                  "number",
+                  "string"
+                 ]
+                },
+                "total_price_gross": {
+                 "type": [
+                  "number",
+                  "string"
+                 ]
+                },
+                "tax": {
+                 "type": [
+                  "number",
+                  "string"
+                 ]
+                },
+                "kind": {
+                 "type": "string",
+                 "enum": [
+                  "correction_before",
+                  "correction_after"
+                 ]
+                }
+               }
+              }
+             }
+            },
+            "maxItems": 500
+           }
+          }
+         }
+        },
+        "required": [
+         "invoice"
+        ]
+       },
+       "example": {
+        "invoice": {
+         "internal_note": "Relu"
+        }
+       }
+      }
+     }
+    }
+   },
+   "delete": {
+    "operationId": "invoice_delete",
+    "tags": [
+     "invoices"
+    ],
+    "summary": "Delete invoice",
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    },
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "minimum": 0
+      },
+      "example": 100
+     }
+    ]
+   }
+  },
+  "/invoices/{id}.pdf": {
+   "get": {
+    "operationId": "invoice_pdf_download",
+    "tags": [
+     "invoices"
+    ],
+    "summary": "Download the PDF",
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/pdf": {
+        "schema": {
+         "type": "string",
+         "format": "binary"
+        }
+       }
+      }
+     }
+    },
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "minimum": 0
+      },
+      "example": 100
+     },
+     {
+      "name": "print_option",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "enum": [
+        "original",
+        "copy",
+        "original_and_copy",
+        "duplicate"
+       ]
+      }
+     },
+     {
+      "name": "print_ean_codes",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "boolean"
+      }
+     }
+    ]
+   }
+  },
+  "/invoices/{id}/attachments_zip.json": {
+   "get": {
+    "operationId": "invoice_attachments_download",
+    "tags": [
+     "invoices"
+    ],
+    "summary": "Download the attachments",
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/zip": {
+        "schema": {
+         "type": "string",
+         "format": "binary"
+        }
+       }
+      }
+     }
+    },
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "minimum": 0
+      },
+      "example": 100
+     }
+    ]
+   }
+  },
+  "/invoices/{id}/send_by_email.json": {
+   "post": {
+    "operationId": "invoice_send_by_email",
+    "tags": [
+     "invoices"
+    ],
+    "summary": "Send by email",
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    },
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "minimum": 0
+      },
+      "example": 100
+     },
+     {
+      "name": "email_to",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "maxLength": 1000
+      },
+      "example": "client@exemple.test"
+     },
+     {
+      "name": "email_cc",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "maxLength": 1000
+      }
+     },
+     {
+      "name": "update_buyer_email",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "enum": [
+        "yes"
+       ]
+      }
+     },
+     {
+      "name": "email_pdf",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "boolean"
+      }
+     },
+     {
+      "name": "force",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "boolean"
+      }
+     }
+    ]
+   }
+  },
+  "/invoices/{id}/change_status.json": {
+   "post": {
+    "operationId": "invoice_status_change",
+    "tags": [
+     "invoices"
+    ],
+    "summary": "Change the status",
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    },
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "minimum": 0
+      },
+      "example": 100
+     },
+     {
+      "name": "status",
+      "in": "query",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "enum": [
+        "issued",
+        "sent",
+        "paid",
+        "partial",
+        "rejected",
+        "accepted",
+        "incomplete",
+        "in_hand",
+        "part_approved",
+        "approved",
+        "dispute",
+        "suspended",
+        "refused"
+       ]
+      },
+      "example": "paid"
+     }
+    ]
+   }
+  },
+  "/invoices/cancel.json": {
+   "post": {
+    "operationId": "invoice_cancel",
+    "tags": [
+     "invoices"
+    ],
+    "summary": "Cancel an invoice",
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    },
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "cancel_invoice_id": {
+          "type": "integer",
+          "minimum": 0
+         },
+         "cancel_reason": {
+          "type": "string",
+          "maxLength": 1000
+         }
+        },
+        "required": [
+         "cancel_invoice_id"
+        ]
+       },
+       "example": {
+        "cancel_invoice_id": 100,
+        "cancel_reason": "Commande annulée"
+       }
+      }
+     }
+    }
+   }
+  },
+  "/reports/reminders_report.json": {
+   "get": {
+    "operationId": "reminder_report_get",
+    "tags": [
+     "invoices"
+    ],
+    "summary": "Reminder report",
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "array",
+         "items": {
+          "type": "object"
+         }
+        },
+        "example": [
+         {
+          "kind": "print_overdue",
+          "created_at": "2026-12-01T12:05:51.000+01:00",
+          "user_id": 4873,
+          "document_number": "F-2026-12",
+          "document_id": 100,
+          "client_id": 1,
+          "document_status": "issued"
+         }
+        ]
+       }
+      }
+     }
+    },
+    "parameters": [
+     {
+      "name": "date_from",
+      "in": "query",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "format": "date"
+      },
+      "example": "2026-12-01"
+     },
+     {
+      "name": "date_to",
+      "in": "query",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "format": "date"
+      },
+      "example": "2026-12-07"
+     }
+    ]
+   }
+  },
+  "/recurrings.json": {
+   "get": {
+    "operationId": "recurring_list",
+    "tags": [
+     "invoices"
+    ],
+    "summary": "List recurring",
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "array",
+         "items": {
+          "type": "object"
+         }
+        },
+        "example": [
+         {
+          "id": 111,
+          "name": "Abonnement",
+          "every": "1m",
+          "start_date": "2026-12-01"
+         }
+        ]
+       }
+      }
+     }
+    }
+   },
+   "post": {
+    "operationId": "recurring_create",
+    "tags": [
+     "invoices"
+    ],
+    "summary": "Create recurring",
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object"
+        },
+        "example": {
+         "id": 111,
+         "name": "Abonnement",
+         "every": "1m",
+         "start_date": "2026-12-01"
+        }
+       }
+      }
+     }
+    },
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "recurring": {
+          "type": "object",
+          "properties": {
+           "name": {
+            "type": "string",
+            "maxLength": 255
+           },
+           "invoice_id": {
+            "type": "integer",
+            "minimum": 0
+           },
+           "income": {
+            "type": "boolean"
+           },
+           "department_id": {
+            "type": "integer",
+            "minimum": 0
+           },
+           "product_id": {
+            "type": "integer",
+            "minimum": 0
+           },
+           "quantity": {
+            "type": [
+             "number",
+             "string"
+            ]
+           },
+           "price_gross": {
+            "type": [
+             "number",
+             "string"
+            ]
+           },
+           "currency": {
+            "type": "string",
+            "maxLength": 3,
+            "minLength": 3
+           },
+           "client_id": {
+            "type": "integer",
+            "minimum": 0
+           },
+           "buyer_email": {
+            "type": "string",
+            "maxLength": 1000,
+            "description": "email"
+           },
+           "payment_to": {
+            "type": "string",
+            "maxLength": 16
+           },
+           "start_date": {
+            "type": "string",
+            "format": "date"
+           },
+           "next_invoice_date": {
+            "type": "string",
+            "format": "date"
+           },
+           "every": {
+            "type": "string",
+            "enum": [
+             "1w",
+             "1m",
+             "2m",
+             "3m",
+             "6m",
+             "1y"
+            ]
+           },
+           "time_in_timezone": {
+            "type": "string",
+            "maxLength": 5,
+            "pattern": "^[0-2][0-9]:[0-5][0-9]$"
+           },
+           "issue_working_day_only": {
+            "type": "boolean"
+           },
+           "only_year_month": {
+            "type": "boolean"
+           },
+           "end_of_month_sell_date": {
+            "type": "boolean"
+           },
+           "invoice_pattern_enabled": {
+            "type": "boolean"
+           },
+           "invoice_pattern": {
+            "type": "string",
+            "maxLength": 64
+           },
+           "convert_to_vat_invoice": {
+            "type": "boolean"
+           },
+           "create_as_paid": {
+            "type": "boolean"
+           },
+           "send_email": {
+            "type": "boolean"
+           },
+           "email_notification_enabled": {
+            "type": "boolean"
+           },
+           "end_date": {
+            "type": "string",
+            "format": "date"
+           },
+           "comment": {
+            "type": "string",
+            "maxLength": 10000
+           }
+          }
+         }
+        },
+        "required": [
+         "recurring"
+        ]
+       },
+       "example": {
+        "recurring": {
+         "name": "Abonnement",
+         "invoice_id": 1,
+         "start_date": "2026-12-01",
+         "every": "1m",
+         "send_email": true
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/recurrings/{id}.json": {
+   "put": {
+    "operationId": "recurring_update",
+    "tags": [
+     "invoices"
+    ],
+    "summary": "Update recurring",
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object"
+        },
+        "example": {
+         "id": 111,
+         "name": "Abonnement",
+         "every": "1m",
+         "start_date": "2026-12-01"
+        }
+       }
+      }
+     }
+    },
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "minimum": 0
+      },
+      "example": 100
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "recurring": {
+          "type": "object",
+          "properties": {
+           "name": {
+            "type": "string",
+            "maxLength": 255
+           },
+           "invoice_id": {
+            "type": "integer",
+            "minimum": 0
+           },
+           "income": {
+            "type": "boolean"
+           },
+           "department_id": {
+            "type": "integer",
+            "minimum": 0
+           },
+           "product_id": {
+            "type": "integer",
+            "minimum": 0
+           },
+           "quantity": {
+            "type": [
+             "number",
+             "string"
+            ]
+           },
+           "price_gross": {
+            "type": [
+             "number",
+             "string"
+            ]
+           },
+           "currency": {
+            "type": "string",
+            "maxLength": 3,
+            "minLength": 3
+           },
+           "client_id": {
+            "type": "integer",
+            "minimum": 0
+           },
+           "buyer_email": {
+            "type": "string",
+            "maxLength": 1000,
+            "description": "email"
+           },
+           "payment_to": {
+            "type": "string",
+            "maxLength": 16
+           },
+           "start_date": {
+            "type": "string",
+            "format": "date"
+           },
+           "next_invoice_date": {
+            "type": "string",
+            "format": "date"
+           },
+           "every": {
+            "type": "string",
+            "enum": [
+             "1w",
+             "1m",
+             "2m",
+             "3m",
+             "6m",
+             "1y"
+            ]
+           },
+           "time_in_timezone": {
+            "type": "string",
+            "maxLength": 5,
+            "pattern": "^[0-2][0-9]:[0-5][0-9]$"
+           },
+           "issue_working_day_only": {
+            "type": "boolean"
+           },
+           "only_year_month": {
+            "type": "boolean"
+           },
+           "end_of_month_sell_date": {
+            "type": "boolean"
+           },
+           "invoice_pattern_enabled": {
+            "type": "boolean"
+           },
+           "invoice_pattern": {
+            "type": "string",
+            "maxLength": 64
+           },
+           "convert_to_vat_invoice": {
+            "type": "boolean"
+           },
+           "create_as_paid": {
+            "type": "boolean"
+           },
+           "send_email": {
+            "type": "boolean"
+           },
+           "email_notification_enabled": {
+            "type": "boolean"
+           },
+           "end_date": {
+            "type": "string",
+            "format": "date"
+           },
+           "comment": {
+            "type": "string",
+            "maxLength": 10000
+           }
+          }
+         }
+        },
+        "required": [
+         "recurring"
+        ]
+       },
+       "example": {
+        "recurring": {
+         "next_invoice_date": "2027-02-01"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/departments.json": {
+   "get": {
+    "operationId": "department_list",
+    "tags": [
+     "departments"
+    ],
+    "summary": "List department",
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "array",
+         "items": {
+          "type": "object"
+         }
+        },
+        "example": [
+         {
+          "id": 1,
+          "name": "Entreprise Exemple",
+          "shortcut": "EX",
+          "main": true
+         }
+        ]
+       }
+      }
+     }
+    }
+   },
+   "post": {
+    "operationId": "department_create",
+    "tags": [
+     "departments"
+    ],
+    "summary": "Create department",
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object"
+        },
+        "example": {
+         "id": 1,
+         "name": "Entreprise Exemple",
+         "shortcut": "EX",
+         "main": true
+        }
+       }
+      }
+     }
+    },
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "department": {
+          "type": "object",
+          "properties": {
+           "name": {
+            "type": "string",
+            "maxLength": 255
+           },
+           "shortcut": {
+            "type": "string",
+            "maxLength": 255
+           },
+           "kind": {
+            "type": "string",
+            "maxLength": 64
+           },
+           "main": {
+            "type": "boolean"
+           },
+           "tax_no_kind": {
+            "type": "string",
+            "maxLength": 64
+           },
+           "tax_no": {
+            "type": "string",
+            "maxLength": 64
+           },
+           "tva_number": {
+            "type": "string",
+            "maxLength": 64
+           },
+           "post_code": {
+            "type": "string",
+            "maxLength": 32
+           },
+           "city": {
+            "type": "string",
+            "maxLength": 255
+           },
+           "street": {
+            "type": "string",
+            "maxLength": 255
+           },
+           "country": {
+            "type": "string",
+            "maxLength": 64
+           },
+           "person": {
+            "type": "string",
+            "maxLength": 255
+           },
+           "email": {
+            "type": "string",
+            "maxLength": 1000,
+            "description": "email"
+           },
+           "phone": {
+            "type": "string",
+            "maxLength": 64
+           },
+           "mobile_phone": {
+            "type": "string",
+            "maxLength": 64
+           },
+           "www": {
+            "type": "string",
+            "maxLength": 255
+           },
+           "fax": {
+            "type": "string",
+            "maxLength": 64
+           },
+           "bank": {
+            "type": "string",
+            "maxLength": 255
+           },
+           "bank_account": {
+            "type": "string",
+            "maxLength": 64
+           },
+           "bank_swift": {
+            "type": "string",
+            "maxLength": 11
+           },
+           "bank_account_currency": {
+            "type": "string",
+            "maxLength": 3,
+            "minLength": 3
+           },
+           "footer_kind": {
+            "type": "string",
+            "enum": [
+             "own"
+            ]
+           },
+           "own_footer": {
+            "type": "boolean"
+           },
+           "footer_content": {
+            "type": "string",
+            "maxLength": 10000
+           },
+           "invoice_lang": {
+            "type": "string",
+            "maxLength": 16
+           },
+           "invoice_description": {
+            "type": "string",
+            "maxLength": 10000
+           },
+           "invoice_template_id": {
+            "type": "integer",
+            "minimum": 0
+           },
+           "cash_init_state": {
+            "type": [
+             "number",
+             "string"
+            ]
+           },
+           "use_pattern": {
+            "type": "boolean"
+           },
+           "invoice_pattern": {
+            "type": "string",
+            "maxLength": 64
+           },
+           "own_email_settings": {
+            "type": "boolean"
+           },
+           "email_from": {
+            "type": "string",
+            "maxLength": 1000,
+            "description": "email"
+           },
+           "email_cc": {
+            "type": "string",
+            "maxLength": 1000,
+            "description": "email"
+           },
+           "restrict_warehouses": {
+            "type": "boolean"
+           },
+           "warehouse_id": {
+            "type": "integer",
+            "minimum": 0
+           },
+           "additional_fields": {
+            "type": "object",
+            "properties": {
+             "use_legal_name": {
+              "type": "string",
+              "enum": [
+               "0",
+               "1"
+              ]
+             },
+             "legal_name": {
+              "type": "string",
+              "maxLength": 255
+             },
+             "bank_accountancy_account": {
+              "type": "string",
+              "maxLength": 64
+             },
+             "au_member": {
+              "type": "string",
+              "enum": [
+               "0",
+               "1"
+              ]
+             },
+             "au_name": {
+              "type": "string",
+              "maxLength": 255
+             },
+             "au_siren": {
+              "type": "string",
+              "maxLength": 64
+             },
+             "au_tva": {
+              "type": "string",
+              "maxLength": 64
+             },
+             "au_address": {
+              "type": "string",
+              "maxLength": 1000
+             },
+             "invoice_description_long": {
+              "type": "string",
+              "maxLength": 50000
+             },
+             "default_tax": {
+              "type": "string",
+              "maxLength": 16
+             },
+             "force_tax_rate": {
+              "type": "string",
+              "enum": [
+               "0",
+               "1"
+              ]
+             }
+            }
+           }
+          }
+         }
+        },
+        "required": [
+         "department"
+        ]
+       },
+       "example": {
+        "department": {
+         "name": "Entreprise Exemple",
+         "shortcut": "EX"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/departments/{id}.json": {
+   "get": {
+    "operationId": "department_get",
+    "tags": [
+     "departments"
+    ],
+    "summary": "Get department",
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object"
+        },
+        "example": {
+         "id": 1,
+         "name": "Entreprise Exemple",
+         "shortcut": "EX",
+         "main": true
+        }
+       }
+      }
+     }
+    },
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "minimum": 0
+      },
+      "example": 100
+     }
+    ]
+   },
+   "put": {
+    "operationId": "department_update",
+    "tags": [
+     "departments"
+    ],
+    "summary": "Update department",
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object"
+        },
+        "example": {
+         "id": 1,
+         "name": "Entreprise Exemple",
+         "shortcut": "EX",
+         "main": true
+        }
+       }
+      }
+     }
+    },
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "minimum": 0
+      },
+      "example": 100
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "department": {
+          "type": "object",
+          "properties": {
+           "name": {
+            "type": "string",
+            "maxLength": 255
+           },
+           "shortcut": {
+            "type": "string",
+            "maxLength": 255
+           },
+           "kind": {
+            "type": "string",
+            "maxLength": 64
+           },
+           "main": {
+            "type": "boolean"
+           },
+           "tax_no_kind": {
+            "type": "string",
+            "maxLength": 64
+           },
+           "tax_no": {
+            "type": "string",
+            "maxLength": 64
+           },
+           "tva_number": {
+            "type": "string",
+            "maxLength": 64
+           },
+           "post_code": {
+            "type": "string",
+            "maxLength": 32
+           },
+           "city": {
+            "type": "string",
+            "maxLength": 255
+           },
+           "street": {
+            "type": "string",
+            "maxLength": 255
+           },
+           "country": {
+            "type": "string",
+            "maxLength": 64
+           },
+           "person": {
+            "type": "string",
+            "maxLength": 255
+           },
+           "email": {
+            "type": "string",
+            "maxLength": 1000,
+            "description": "email"
+           },
+           "phone": {
+            "type": "string",
+            "maxLength": 64
+           },
+           "mobile_phone": {
+            "type": "string",
+            "maxLength": 64
+           },
+           "www": {
+            "type": "string",
+            "maxLength": 255
+           },
+           "fax": {
+            "type": "string",
+            "maxLength": 64
+           },
+           "bank": {
+            "type": "string",
+            "maxLength": 255
+           },
+           "bank_account": {
+            "type": "string",
+            "maxLength": 64
+           },
+           "bank_swift": {
+            "type": "string",
+            "maxLength": 11
+           },
+           "bank_account_currency": {
+            "type": "string",
+            "maxLength": 3,
+            "minLength": 3
+           },
+           "footer_kind": {
+            "type": "string",
+            "enum": [
+             "own"
+            ]
+           },
+           "own_footer": {
+            "type": "boolean"
+           },
+           "footer_content": {
+            "type": "string",
+            "maxLength": 10000
+           },
+           "invoice_lang": {
+            "type": "string",
+            "maxLength": 16
+           },
+           "invoice_description": {
+            "type": "string",
+            "maxLength": 10000
+           },
+           "invoice_template_id": {
+            "type": "integer",
+            "minimum": 0
+           },
+           "cash_init_state": {
+            "type": [
+             "number",
+             "string"
+            ]
+           },
+           "use_pattern": {
+            "type": "boolean"
+           },
+           "invoice_pattern": {
+            "type": "string",
+            "maxLength": 64
+           },
+           "own_email_settings": {
+            "type": "boolean"
+           },
+           "email_from": {
+            "type": "string",
+            "maxLength": 1000,
+            "description": "email"
+           },
+           "email_cc": {
+            "type": "string",
+            "maxLength": 1000,
+            "description": "email"
+           },
+           "restrict_warehouses": {
+            "type": "boolean"
+           },
+           "warehouse_id": {
+            "type": "integer",
+            "minimum": 0
+           },
+           "additional_fields": {
+            "type": "object",
+            "properties": {
+             "use_legal_name": {
+              "type": "string",
+              "enum": [
+               "0",
+               "1"
+              ]
+             },
+             "legal_name": {
+              "type": "string",
+              "maxLength": 255
+             },
+             "bank_accountancy_account": {
+              "type": "string",
+              "maxLength": 64
+             },
+             "au_member": {
+              "type": "string",
+              "enum": [
+               "0",
+               "1"
+              ]
+             },
+             "au_name": {
+              "type": "string",
+              "maxLength": 255
+             },
+             "au_siren": {
+              "type": "string",
+              "maxLength": 64
+             },
+             "au_tva": {
+              "type": "string",
+              "maxLength": 64
+             },
+             "au_address": {
+              "type": "string",
+              "maxLength": 1000
+             },
+             "invoice_description_long": {
+              "type": "string",
+              "maxLength": 50000
+             },
+             "default_tax": {
+              "type": "string",
+              "maxLength": 16
+             },
+             "force_tax_rate": {
+              "type": "string",
+              "enum": [
+               "0",
+               "1"
+              ]
+             }
+            }
+           }
+          }
+         }
+        },
+        "required": [
+         "department"
+        ]
+       },
+       "example": {
+        "department": {
+         "name": "Nouveau nom"
+        }
+       }
+      }
+     }
+    }
+   },
+   "delete": {
+    "operationId": "department_delete",
+    "tags": [
+     "departments"
+    ],
+    "summary": "Delete department",
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    },
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "minimum": 0
+      },
+      "example": 100
+     }
+    ]
+   }
+  },
+  "/clients.json": {
+   "get": {
+    "operationId": "client_list",
+    "tags": [
+     "clients"
+    ],
+    "summary": "List client",
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "array",
+         "items": {
+          "type": "object",
+          "properties": {
+           "panel_url": {
+            "type": "string"
+           }
+          }
+         }
+        },
+        "example": [
+         {
+          "id": 1,
+          "name": "Atelier Exemple",
+          "email": "client@exemple.test",
+          "city": "Nice",
+          "country": "FR",
+          "created_at": "2026-12-01T09:28:04.000+01:00",
+          "updated_at": "2026-12-01T09:29:04.000+01:00"
+         }
+        ]
+       }
+      }
+     }
+    },
+    "parameters": [
+     {
+      "name": "page",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer",
+       "minimum": 1
+      }
+     },
+     {
+      "name": "per_page",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 100,
+       "default": 25
+      }
+     },
+     {
+      "name": "with_tags",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "boolean"
+      }
+     },
+     {
+      "name": "order",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "pattern": "^updated_at(\\.desc)?$"
+      }
+     },
+     {
+      "name": "external_id",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "maxLength": 255
+      }
+     },
+     {
+      "name": "tax_no",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "maxLength": 64
+      }
+     },
+     {
+      "name": "name",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "maxLength": 255
+      }
+     },
+     {
+      "name": "shortcut",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "maxLength": 255
+      }
+     },
+     {
+      "name": "email",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "maxLength": 255
+      }
+     }
+    ]
+   },
+   "post": {
+    "operationId": "client_create",
+    "tags": [
+     "clients"
+    ],
+    "summary": "Create client",
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "panel_url": {
+           "type": "string"
+          }
+         }
+        },
+        "example": {
+         "id": 1,
+         "name": "Atelier Exemple",
+         "email": "client@exemple.test",
+         "city": "Nice",
+         "country": "FR",
+         "created_at": "2026-12-01T09:28:04.000+01:00",
+         "updated_at": "2026-12-01T09:29:04.000+01:00"
+        }
+       }
+      }
+     }
+    },
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "client": {
+          "type": "object",
+          "properties": {
+           "name": {
+            "type": "string",
+            "maxLength": 255
+           },
+           "first_name": {
+            "type": "string",
+            "maxLength": 255
+           },
+           "last_name": {
+            "type": "string",
+            "maxLength": 255
+           },
+           "company": {
+            "type": "boolean"
+           },
+           "public_entity": {
+            "type": "boolean"
+           },
+           "shortcut": {
+            "type": "string",
+            "maxLength": 255
+           },
+           "title": {
+            "type": "string",
+            "maxLength": 32
+           },
+           "post_code": {
+            "type": "string",
+            "maxLength": 32
+           },
+           "city": {
+            "type": "string",
+            "maxLength": 255
+           },
+           "street": {
+            "type": "string",
+            "maxLength": 255
+           },
+           "country": {
+            "type": "string",
+            "maxLength": 64
+           },
+           "multiple_delivery_addresses": {
+            "type": "boolean"
+           },
+           "delivery_address_title": {
+            "type": "string",
+            "maxLength": 255
+           },
+           "delivery_address_street": {
+            "type": "string",
+            "maxLength": 255
+           },
+           "delivery_address_street_additional": {
+            "type": "string",
+            "maxLength": 255
+           },
+           "delivery_address_city": {
+            "type": "string",
+            "maxLength": 255
+           },
+           "delivery_address_post_code": {
+            "type": "string",
+            "maxLength": 32
+           },
+           "delivery_address_country": {
+            "type": "string",
+            "maxLength": 64
+           },
+           "use_delivery_address": {
+            "type": "string",
+            "enum": [
+             "0",
+             "1"
+            ]
+           },
+           "delivery_address": {
+            "type": "string",
+            "maxLength": 1000
+           },
+           "tax_no_kind": {
+            "type": "string",
+            "maxLength": 64
+           },
+           "tax_no": {
+            "type": "string",
+            "maxLength": 64
+           },
+           "tva_number": {
+            "type": "string",
+            "maxLength": 64
+           },
+           "external_id": {
+            "type": "string",
+            "maxLength": 255
+           },
+           "note": {
+            "type": "string",
+            "maxLength": 10000
+           },
+           "phone": {
+            "type": "string",
+            "maxLength": 64
+           },
+           "mobile_phone": {
+            "type": "string",
+            "maxLength": 64
+           },
+           "fax": {
+            "type": "string",
+            "maxLength": 64
+           },
+           "email": {
+            "type": "string",
+            "maxLength": 1000,
+            "description": "email"
+           },
+           "email_for_reminders": {
+            "type": "string",
+            "maxLength": 1000,
+            "description": "email"
+           },
+           "www": {
+            "type": "string",
+            "maxLength": 255
+           },
+           "bank": {
+            "type": "string",
+            "maxLength": 255
+           },
+           "bank_account": {
+            "type": "string",
+            "maxLength": 64
+           },
+           "swift": {
+            "type": "string",
+            "maxLength": 11
+           },
+           "tag_list": {
+            "type": "array",
+            "items": {
+             "type": "string",
+             "maxLength": 64
+            },
+            "maxItems": 100
+           },
+           "category_id": {
+            "type": [
+             "number",
+             "string"
+            ]
+           },
+           "price_list_id": {
+            "type": "integer",
+            "minimum": 0
+           },
+           "kind": {
+            "type": "string",
+            "enum": [
+             "buyer",
+             "seller",
+             "both"
+            ]
+           },
+           "payment_to_kind": {
+            "type": [
+             "number",
+             "string"
+            ]
+           },
+           "discount": {
+            "type": [
+             "number",
+             "string"
+            ]
+           },
+           "default_tax": {
+            "type": [
+             "number",
+             "string"
+            ]
+           },
+           "default_payment_type": {
+            "type": "string",
+            "maxLength": 64
+           },
+           "disable_auto_reminders": {
+            "type": "boolean"
+           },
+           "department_id": {
+            "type": "integer",
+            "minimum": 0
+           },
+           "person": {
+            "type": "string",
+            "maxLength": 255
+           },
+           "use_mass_payment": {
+            "type": "boolean"
+           },
+           "mass_payment_code": {
+            "type": "string",
+            "maxLength": 64
+           },
+           "accounting_id": {
+            "type": "string",
+            "maxLength": 64
+           },
+           "accounting_id2": {
+            "type": "string",
+            "maxLength": 64
+           },
+           "sepa_b2b": {
+            "type": "boolean"
+           },
+           "sepa_mandate_no": {
+            "type": "string",
+            "maxLength": 64
+           },
+           "chorus_identifier_type": {
+            "type": "string",
+            "enum": [
+             "1",
+             "2",
+             "3",
+             "4",
+             "5",
+             "6"
+            ]
+           },
+           "chorus_identifier": {
+            "type": "string",
+            "maxLength": 64
+           },
+           "chorus_service_code": {
+            "type": "string",
+            "maxLength": 64
+           },
+           "ingenico_id": {
+            "type": "string",
+            "maxLength": 64
+           },
+           "birth_date": {
+            "type": "string",
+            "format": "date"
+           },
+           "birth_insee_country": {
+            "type": "string",
+            "maxLength": 8
+           },
+           "birth_insee_department": {
+            "type": "string",
+            "maxLength": 8
+           },
+           "birth_insee_community": {
+            "type": "string",
+            "maxLength": 8
+           },
+           "birth_city": {
+            "type": "string",
+            "maxLength": 255
+           },
+           "insee_country": {
+            "type": "string",
+            "maxLength": 8
+           },
+           "insee_community": {
+            "type": "string",
+            "maxLength": 8
+           },
+           "street_kind": {
+            "type": "string",
+            "maxLength": 8
+           },
+           "urssaf_id": {
+            "type": "string",
+            "maxLength": 64
+           },
+           "peppol_id": {
+            "type": "string",
+            "maxLength": 255
+           },
+           "private_id_kind": {
+            "type": "string",
+            "enum": [
+             "0009",
+             "0188"
+            ]
+           },
+           "private_id": {
+            "type": "string",
+            "maxLength": 64
+           }
+          },
+          "required": [
+           "name"
+          ]
+         }
+        },
+        "required": [
+         "client"
+        ]
+       },
+       "example": {
+        "client": {
+         "name": "Atelier Exemple",
+         "company": true,
+         "tax_no": "FR00000000000",
+         "city": "Nice",
+         "email": "client@exemple.test"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/clients/{id}.json": {
+   "get": {
+    "operationId": "client_get",
+    "tags": [
+     "clients"
+    ],
+    "summary": "Get client",
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "panel_url": {
+           "type": "string"
+          }
+         }
+        },
+        "example": {
+         "id": 1,
+         "name": "Atelier Exemple",
+         "email": "client@exemple.test",
+         "city": "Nice",
+         "country": "FR",
+         "created_at": "2026-12-01T09:28:04.000+01:00",
+         "updated_at": "2026-12-01T09:29:04.000+01:00"
+        }
+       }
+      }
+     }
+    },
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "minimum": 0
+      },
+      "example": 100
+     },
+     {
+      "name": "additional_fields[client]",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "array",
+       "maxItems": 2,
+       "items": {
+        "type": "string",
+        "enum": [
+         "bank_account",
+         "swift"
+        ]
+       }
+      },
+      "style": "form",
+      "explode": false
+     }
+    ]
+   },
+   "put": {
+    "operationId": "client_update",
+    "tags": [
+     "clients"
+    ],
+    "summary": "Update client",
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "panel_url": {
+           "type": "string"
+          }
+         }
+        },
+        "example": {
+         "id": 1,
+         "name": "Atelier Exemple",
+         "email": "client@exemple.test",
+         "city": "Nice",
+         "country": "FR",
+         "created_at": "2026-12-01T09:28:04.000+01:00",
+         "updated_at": "2026-12-01T09:29:04.000+01:00"
+        }
+       }
+      }
+     }
+    },
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "minimum": 0
+      },
+      "example": 100
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "client": {
+          "type": "object",
+          "properties": {
+           "name": {
+            "type": "string",
+            "maxLength": 255
+           },
+           "first_name": {
+            "type": "string",
+            "maxLength": 255
+           },
+           "last_name": {
+            "type": "string",
+            "maxLength": 255
+           },
+           "company": {
+            "type": "boolean"
+           },
+           "public_entity": {
+            "type": "boolean"
+           },
+           "shortcut": {
+            "type": "string",
+            "maxLength": 255
+           },
+           "title": {
+            "type": "string",
+            "maxLength": 32
+           },
+           "post_code": {
+            "type": "string",
+            "maxLength": 32
+           },
+           "city": {
+            "type": "string",
+            "maxLength": 255
+           },
+           "street": {
+            "type": "string",
+            "maxLength": 255
+           },
+           "country": {
+            "type": "string",
+            "maxLength": 64
+           },
+           "multiple_delivery_addresses": {
+            "type": "boolean"
+           },
+           "delivery_address_title": {
+            "type": "string",
+            "maxLength": 255
+           },
+           "delivery_address_street": {
+            "type": "string",
+            "maxLength": 255
+           },
+           "delivery_address_street_additional": {
+            "type": "string",
+            "maxLength": 255
+           },
+           "delivery_address_city": {
+            "type": "string",
+            "maxLength": 255
+           },
+           "delivery_address_post_code": {
+            "type": "string",
+            "maxLength": 32
+           },
+           "delivery_address_country": {
+            "type": "string",
+            "maxLength": 64
+           },
+           "use_delivery_address": {
+            "type": "string",
+            "enum": [
+             "0",
+             "1"
+            ]
+           },
+           "delivery_address": {
+            "type": "string",
+            "maxLength": 1000
+           },
+           "tax_no_kind": {
+            "type": "string",
+            "maxLength": 64
+           },
+           "tax_no": {
+            "type": "string",
+            "maxLength": 64
+           },
+           "tva_number": {
+            "type": "string",
+            "maxLength": 64
+           },
+           "external_id": {
+            "type": "string",
+            "maxLength": 255
+           },
+           "note": {
+            "type": "string",
+            "maxLength": 10000
+           },
+           "phone": {
+            "type": "string",
+            "maxLength": 64
+           },
+           "mobile_phone": {
+            "type": "string",
+            "maxLength": 64
+           },
+           "fax": {
+            "type": "string",
+            "maxLength": 64
+           },
+           "email": {
+            "type": "string",
+            "maxLength": 1000,
+            "description": "email"
+           },
+           "email_for_reminders": {
+            "type": "string",
+            "maxLength": 1000,
+            "description": "email"
+           },
+           "www": {
+            "type": "string",
+            "maxLength": 255
+           },
+           "bank": {
+            "type": "string",
+            "maxLength": 255
+           },
+           "bank_account": {
+            "type": "string",
+            "maxLength": 64
+           },
+           "swift": {
+            "type": "string",
+            "maxLength": 11
+           },
+           "tag_list": {
+            "type": "array",
+            "items": {
+             "type": "string",
+             "maxLength": 64
+            },
+            "maxItems": 100
+           },
+           "category_id": {
+            "type": [
+             "number",
+             "string"
+            ]
+           },
+           "price_list_id": {
+            "type": "integer",
+            "minimum": 0
+           },
+           "kind": {
+            "type": "string",
+            "enum": [
+             "buyer",
+             "seller",
+             "both"
+            ]
+           },
+           "payment_to_kind": {
+            "type": [
+             "number",
+             "string"
+            ]
+           },
+           "discount": {
+            "type": [
+             "number",
+             "string"
+            ]
+           },
+           "default_tax": {
+            "type": [
+             "number",
+             "string"
+            ]
+           },
+           "default_payment_type": {
+            "type": "string",
+            "maxLength": 64
+           },
+           "disable_auto_reminders": {
+            "type": "boolean"
+           },
+           "department_id": {
+            "type": "integer",
+            "minimum": 0
+           },
+           "person": {
+            "type": "string",
+            "maxLength": 255
+           },
+           "use_mass_payment": {
+            "type": "boolean"
+           },
+           "mass_payment_code": {
+            "type": "string",
+            "maxLength": 64
+           },
+           "accounting_id": {
+            "type": "string",
+            "maxLength": 64
+           },
+           "accounting_id2": {
+            "type": "string",
+            "maxLength": 64
+           },
+           "sepa_b2b": {
+            "type": "boolean"
+           },
+           "sepa_mandate_no": {
+            "type": "string",
+            "maxLength": 64
+           },
+           "chorus_identifier_type": {
+            "type": "string",
+            "enum": [
+             "1",
+             "2",
+             "3",
+             "4",
+             "5",
+             "6"
+            ]
+           },
+           "chorus_identifier": {
+            "type": "string",
+            "maxLength": 64
+           },
+           "chorus_service_code": {
+            "type": "string",
+            "maxLength": 64
+           },
+           "ingenico_id": {
+            "type": "string",
+            "maxLength": 64
+           },
+           "birth_date": {
+            "type": "string",
+            "format": "date"
+           },
+           "birth_insee_country": {
+            "type": "string",
+            "maxLength": 8
+           },
+           "birth_insee_department": {
+            "type": "string",
+            "maxLength": 8
+           },
+           "birth_insee_community": {
+            "type": "string",
+            "maxLength": 8
+           },
+           "birth_city": {
+            "type": "string",
+            "maxLength": 255
+           },
+           "insee_country": {
+            "type": "string",
+            "maxLength": 8
+           },
+           "insee_community": {
+            "type": "string",
+            "maxLength": 8
+           },
+           "street_kind": {
+            "type": "string",
+            "maxLength": 8
+           },
+           "urssaf_id": {
+            "type": "string",
+            "maxLength": 64
+           },
+           "peppol_id": {
+            "type": "string",
+            "maxLength": 255
+           },
+           "private_id_kind": {
+            "type": "string",
+            "enum": [
+             "0009",
+             "0188"
+            ]
+           },
+           "private_id": {
+            "type": "string",
+            "maxLength": 64
+           }
+          }
+         }
+        },
+        "required": [
+         "client"
+        ]
+       },
+       "example": {
+        "client": {
+         "name": "Nouveau nom"
+        }
+       }
+      }
+     }
+    }
+   },
+   "delete": {
+    "operationId": "client_delete",
+    "tags": [
+     "clients"
+    ],
+    "summary": "Delete client",
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    },
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "minimum": 0
+      },
+      "example": 100
+     }
+    ]
+   }
+  },
+  "/clients/{id}/merge.json": {
+   "post": {
+    "operationId": "client_merge",
+    "tags": [
+     "clients"
+    ],
+    "summary": "Merge clients",
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    },
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "minimum": 0
+      },
+      "example": 100
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "merge_ids": {
+          "type": "array",
+          "items": {
+           "type": "integer",
+           "minimum": 0
+          },
+          "minItems": 1,
+          "maxItems": 100
+         }
+        },
+        "required": [
+         "merge_ids"
+        ]
+       },
+       "example": {
+        "merge_ids": [
+         2,
+         3
+        ]
+       }
+      }
+     }
+    }
+   }
+  },
+  "/addresses.json": {
+   "get": {
+    "operationId": "address_list",
+    "tags": [
+     "clients"
+    ],
+    "summary": "List address",
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "array",
+         "items": {
+          "type": "object"
+         }
+        },
+        "example": [
+         {
+          "id": 7,
+          "name": "Dépôt",
+          "kind": "delivery",
+          "addressable_type": "Client",
+          "addressable_id": 1,
+          "city": "Nice",
+          "post_code": "06200",
+          "country": "FR"
+         }
+        ]
+       }
+      }
+     }
+    },
+    "parameters": [
+     {
+      "name": "addressable_type",
+      "in": "query",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "enum": [
+        "Client"
+       ]
+      },
+      "example": "Client"
+     },
+     {
+      "name": "addressable_id",
+      "in": "query",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "minimum": 0
+      },
+      "example": 1
+     },
+     {
+      "name": "kind",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "enum": [
+        "delivery"
+       ]
+      }
+     }
+    ]
+   },
+   "post": {
+    "operationId": "address_create",
+    "tags": [
+     "clients"
+    ],
+    "summary": "Create address",
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object"
+        },
+        "example": {
+         "id": 7,
+         "name": "Dépôt",
+         "kind": "delivery",
+         "addressable_type": "Client",
+         "addressable_id": 1,
+         "city": "Nice",
+         "post_code": "06200",
+         "country": "FR"
+        }
+       }
+      }
+     }
+    },
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "address": {
+          "type": "object",
+          "properties": {
+           "name": {
+            "type": "string",
+            "maxLength": 255
+           },
+           "kind": {
+            "type": "string",
+            "enum": [
+             "delivery"
+            ]
+           },
+           "addressable_type": {
+            "type": "string",
+            "enum": [
+             "Client"
+            ]
+           },
+           "addressable_id": {
+            "type": "integer",
+            "minimum": 0
+           },
+           "street": {
+            "type": "string",
+            "maxLength": 255
+           },
+           "street_additional": {
+            "type": "string",
+            "maxLength": 255
+           },
+           "city": {
+            "type": "string",
+            "maxLength": 255
+           },
+           "post_code": {
+            "type": "string",
+            "maxLength": 32
+           },
+           "country": {
+            "type": "string",
+            "maxLength": 64
+           },
+           "primary": {
+            "type": "boolean"
+           }
+          },
+          "required": [
+           "name",
+           "kind",
+           "addressable_type",
+           "addressable_id"
+          ]
+         }
+        },
+        "required": [
+         "address"
+        ]
+       },
+       "example": {
+        "address": {
+         "name": "Dépôt",
+         "kind": "delivery",
+         "addressable_type": "Client",
+         "addressable_id": 1,
+         "street": "1 rue Exemple",
+         "city": "Nice",
+         "post_code": "06200",
+         "country": "FR",
+         "primary": true
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/addresses/{id}.json": {
+   "patch": {
+    "operationId": "address_update",
+    "tags": [
+     "clients"
+    ],
+    "summary": "Update address",
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object"
+        },
+        "example": {
+         "id": 7,
+         "name": "Dépôt",
+         "kind": "delivery",
+         "addressable_type": "Client",
+         "addressable_id": 1,
+         "city": "Nice",
+         "post_code": "06200",
+         "country": "FR"
+        }
+       }
+      }
+     }
+    },
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "minimum": 0
+      },
+      "example": 100
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "address": {
+          "type": "object",
+          "properties": {
+           "name": {
+            "type": "string",
+            "maxLength": 255
+           },
+           "kind": {
+            "type": "string",
+            "enum": [
+             "delivery"
+            ]
+           },
+           "addressable_type": {
+            "type": "string",
+            "enum": [
+             "Client"
+            ]
+           },
+           "addressable_id": {
+            "type": "integer",
+            "minimum": 0
+           },
+           "street": {
+            "type": "string",
+            "maxLength": 255
+           },
+           "street_additional": {
+            "type": "string",
+            "maxLength": 255
+           },
+           "city": {
+            "type": "string",
+            "maxLength": 255
+           },
+           "post_code": {
+            "type": "string",
+            "maxLength": 32
+           },
+           "country": {
+            "type": "string",
+            "maxLength": 64
+           },
+           "primary": {
+            "type": "boolean"
+           }
+          }
+         }
+        },
+        "required": [
+         "address"
+        ]
+       },
+       "example": {
+        "address": {
+         "name": "Nouveau nom"
+        }
+       }
+      }
+     }
+    }
+   },
+   "delete": {
+    "operationId": "address_delete",
+    "tags": [
+     "clients"
+    ],
+    "summary": "Delete address",
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    },
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "minimum": 0
+      },
+      "example": 100
+     }
+    ]
+   }
+  },
+  "/products.json": {
+   "get": {
+    "operationId": "product_list",
+    "tags": [
+     "products"
+    ],
+    "summary": "List product",
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "array",
+         "items": {
+          "type": "object"
+         }
+        },
+        "example": [
+         {
+          "id": 333,
+          "name": "Produit A",
+          "code": "A001",
+          "price_gross": "100.0",
+          "tax": "20",
+          "currency": "EUR"
+         }
+        ]
+       }
+      }
+     }
+    },
+    "parameters": [
+     {
+      "name": "page",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer",
+       "minimum": 1
+      }
+     },
+     {
+      "name": "per_page",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 100,
+       "default": 25
+      }
+     },
+     {
+      "name": "warehouse_id",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer",
+       "minimum": 0
+      }
+     },
+     {
+      "name": "ids",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "integer",
+        "minimum": 0
+       },
+       "maxItems": 100
+      },
+      "style": "form",
+      "explode": false
+     },
+     {
+      "name": "filter",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "enum": [
+        "disabled"
+       ]
+      }
+     }
+    ]
+   },
+   "post": {
+    "operationId": "product_create",
+    "tags": [
+     "products"
+    ],
+    "summary": "Create product",
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object"
+        },
+        "example": {
+         "id": 333,
+         "name": "Produit A",
+         "code": "A001",
+         "price_gross": "100.0",
+         "tax": "20",
+         "currency": "EUR"
+        }
+       }
+      }
+     }
+    },
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "product": {
+          "type": "object",
+          "properties": {
+           "name": {
+            "type": "string",
+            "maxLength": 1000
+           },
+           "description": {
+            "type": "string",
+            "maxLength": 10000
+           },
+           "code": {
+            "type": "string",
+            "maxLength": 255
+           },
+           "quantity_unit": {
+            "type": "string",
+            "maxLength": 32
+           },
+           "price_gross": {
+            "type": [
+             "number",
+             "string"
+            ]
+           },
+           "price_net": {
+            "type": [
+             "number",
+             "string"
+            ]
+           },
+           "tax": {
+            "type": [
+             "number",
+             "string"
+            ]
+           },
+           "price_tax": {
+            "type": [
+             "number",
+             "string"
+            ]
+           },
+           "use_eco_tax": {
+            "type": "boolean"
+           },
+           "eco_tax_net": {
+            "type": [
+             "number",
+             "string"
+            ]
+           },
+           "purchase_price_gross": {
+            "type": [
+             "number",
+             "string"
+            ]
+           },
+           "purchase_price_net": {
+            "type": [
+             "number",
+             "string"
+            ]
+           },
+           "purchase_tax": {
+            "type": [
+             "number",
+             "string"
+            ]
+           },
+           "purchase_price_tax": {
+            "type": [
+             "number",
+             "string"
+            ]
+           },
+           "currency": {
+            "type": "string",
+            "maxLength": 3,
+            "minLength": 3
+           },
+           "stock_level": {
+            "type": [
+             "number",
+             "string"
+            ]
+           },
+           "disabled": {
+            "type": "boolean"
+           },
+           "kind": {
+            "type": "string",
+            "enum": [
+             "sell",
+             "buy",
+             "both"
+            ]
+           },
+           "category_id": {
+            "type": [
+             "number",
+             "string"
+            ]
+           },
+           "department_id": {
+            "type": "integer",
+            "minimum": 0
+           },
+           "tag_list": {
+            "type": "array",
+            "items": {
+             "type": "string",
+             "maxLength": 64
+            },
+            "maxItems": 100
+           },
+           "service": {
+            "type": "boolean"
+           },
+           "limited": {
+            "type": "boolean"
+           },
+           "quantity": {
+            "type": [
+             "number",
+             "string"
+            ]
+           },
+           "package": {
+            "type": "boolean"
+           },
+           "package_products_details": {
+            "type": "object",
+            "additionalProperties": {
+             "type": "object",
+             "properties": {
+              "id": {
+               "type": "integer",
+               "minimum": 0
+              },
+              "quantity": {
+               "type": [
+                "number",
+                "string"
+               ]
+              }
+             },
+             "required": [
+              "id",
+              "quantity"
+             ]
+            }
+           },
+           "ean_code": {
+            "type": "string",
+            "maxLength": 32
+           },
+           "weight": {
+            "type": [
+             "number",
+             "string"
+            ]
+           },
+           "weight_unit": {
+            "type": "string",
+            "enum": [
+             "kg",
+             "g"
+            ]
+           },
+           "size_height": {
+            "type": [
+             "number",
+             "string"
+            ]
+           },
+           "size_width": {
+            "type": [
+             "number",
+             "string"
+            ]
+           },
+           "size": {
+            "type": [
+             "number",
+             "string"
+            ]
+           },
+           "size_unit": {
+            "type": "string",
+            "enum": [
+             "m",
+             "cm"
+            ]
+           },
+           "supplier_code": {
+            "type": "string",
+            "maxLength": 255
+           },
+           "use_moss": {
+            "type": "string",
+            "enum": [
+             "0",
+             "1"
+            ]
+           },
+           "additional_info": {
+            "type": "string",
+            "maxLength": 1000
+           },
+           "accounting_id": {
+            "type": "string",
+            "maxLength": 64
+           },
+           "accounting_id2": {
+            "type": "string",
+            "maxLength": 64
+           },
+           "accounting_tax_code": {
+            "type": "string",
+            "maxLength": 64
+           },
+           "accounting_tax_code_exp": {
+            "type": "string",
+            "maxLength": 64
+           },
+           "accounting_activity_code": {
+            "type": "string",
+            "maxLength": 64
+           },
+           "accounting_sheet_code": {
+            "type": "string",
+            "maxLength": 64
+           },
+           "is_delivery": {
+            "type": "boolean"
+           }
+          }
+         }
+        },
+        "required": [
+         "product"
+        ]
+       },
+       "example": {
+        "product": {
+         "name": "Produit A",
+         "code": "A001",
+         "price_gross": "100",
+         "tax": "20"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/products/{id}.json": {
+   "get": {
+    "operationId": "product_get",
+    "tags": [
+     "products"
+    ],
+    "summary": "Get product",
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object"
+        },
+        "example": {
+         "id": 333,
+         "name": "Produit A",
+         "code": "A001",
+         "price_gross": "100.0",
+         "tax": "20",
+         "currency": "EUR"
+        }
+       }
+      }
+     }
+    },
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "minimum": 0
+      },
+      "example": 100
+     },
+     {
+      "name": "warehouse_id",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer",
+       "minimum": 0
+      }
+     }
+    ]
+   },
+   "put": {
+    "operationId": "product_update",
+    "tags": [
+     "products"
+    ],
+    "summary": "Update product",
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object"
+        },
+        "example": {
+         "id": 333,
+         "name": "Produit A",
+         "code": "A001",
+         "price_gross": "100.0",
+         "tax": "20",
+         "currency": "EUR"
+        }
+       }
+      }
+     }
+    },
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "maxLength": 255
+      },
+      "example": "333",
+      "description": "identifiant, ou référence avec find_by = code"
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "product": {
+          "type": "object",
+          "properties": {
+           "name": {
+            "type": "string",
+            "maxLength": 1000
+           },
+           "description": {
+            "type": "string",
+            "maxLength": 10000
+           },
+           "code": {
+            "type": "string",
+            "maxLength": 255
+           },
+           "quantity_unit": {
+            "type": "string",
+            "maxLength": 32
+           },
+           "price_gross": {
+            "type": [
+             "number",
+             "string"
+            ]
+           },
+           "price_net": {
+            "type": [
+             "number",
+             "string"
+            ]
+           },
+           "tax": {
+            "type": [
+             "number",
+             "string"
+            ]
+           },
+           "price_tax": {
+            "type": [
+             "number",
+             "string"
+            ]
+           },
+           "use_eco_tax": {
+            "type": "boolean"
+           },
+           "eco_tax_net": {
+            "type": [
+             "number",
+             "string"
+            ]
+           },
+           "purchase_price_gross": {
+            "type": [
+             "number",
+             "string"
+            ]
+           },
+           "purchase_price_net": {
+            "type": [
+             "number",
+             "string"
+            ]
+           },
+           "purchase_tax": {
+            "type": [
+             "number",
+             "string"
+            ]
+           },
+           "purchase_price_tax": {
+            "type": [
+             "number",
+             "string"
+            ]
+           },
+           "currency": {
+            "type": "string",
+            "maxLength": 3,
+            "minLength": 3
+           },
+           "stock_level": {
+            "type": [
+             "number",
+             "string"
+            ]
+           },
+           "disabled": {
+            "type": "boolean"
+           },
+           "kind": {
+            "type": "string",
+            "enum": [
+             "sell",
+             "buy",
+             "both"
+            ]
+           },
+           "category_id": {
+            "type": [
+             "number",
+             "string"
+            ]
+           },
+           "department_id": {
+            "type": "integer",
+            "minimum": 0
+           },
+           "tag_list": {
+            "type": "array",
+            "items": {
+             "type": "string",
+             "maxLength": 64
+            },
+            "maxItems": 100
+           },
+           "service": {
+            "type": "boolean"
+           },
+           "limited": {
+            "type": "boolean"
+           },
+           "quantity": {
+            "type": [
+             "number",
+             "string"
+            ]
+           },
+           "package": {
+            "type": "boolean"
+           },
+           "package_products_details": {
+            "type": "object",
+            "additionalProperties": {
+             "type": "object",
+             "properties": {
+              "id": {
+               "type": "integer",
+               "minimum": 0
+              },
+              "quantity": {
+               "type": [
+                "number",
+                "string"
+               ]
+              }
+             },
+             "required": [
+              "id",
+              "quantity"
+             ]
+            }
+           },
+           "ean_code": {
+            "type": "string",
+            "maxLength": 32
+           },
+           "weight": {
+            "type": [
+             "number",
+             "string"
+            ]
+           },
+           "weight_unit": {
+            "type": "string",
+            "enum": [
+             "kg",
+             "g"
+            ]
+           },
+           "size_height": {
+            "type": [
+             "number",
+             "string"
+            ]
+           },
+           "size_width": {
+            "type": [
+             "number",
+             "string"
+            ]
+           },
+           "size": {
+            "type": [
+             "number",
+             "string"
+            ]
+           },
+           "size_unit": {
+            "type": "string",
+            "enum": [
+             "m",
+             "cm"
+            ]
+           },
+           "supplier_code": {
+            "type": "string",
+            "maxLength": 255
+           },
+           "use_moss": {
+            "type": "string",
+            "enum": [
+             "0",
+             "1"
+            ]
+           },
+           "additional_info": {
+            "type": "string",
+            "maxLength": 1000
+           },
+           "accounting_id": {
+            "type": "string",
+            "maxLength": 64
+           },
+           "accounting_id2": {
+            "type": "string",
+            "maxLength": 64
+           },
+           "accounting_tax_code": {
+            "type": "string",
+            "maxLength": 64
+           },
+           "accounting_tax_code_exp": {
+            "type": "string",
+            "maxLength": 64
+           },
+           "accounting_activity_code": {
+            "type": "string",
+            "maxLength": 64
+           },
+           "accounting_sheet_code": {
+            "type": "string",
+            "maxLength": 64
+           },
+           "is_delivery": {
+            "type": "boolean"
+           }
+          }
+         },
+         "find_by": {
+          "type": "string",
+          "enum": [
+           "code"
+          ]
+         }
+        },
+        "required": [
+         "product"
+        ]
+       },
+       "example": {
+        "product": {
+         "name": "Nouveau nom"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/price_lists.json": {
+   "get": {
+    "operationId": "price_list_list",
+    "tags": [
+     "products"
+    ],
+    "summary": "List price_list",
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "array",
+         "items": {
+          "type": "object"
+         }
+        },
+        "example": [
+         {
+          "id": 1,
+          "name": "Tarif professionnel",
+          "description": "Remise de volume",
+          "currency": "EUR",
+          "deleted": false,
+          "created_at": "2026-12-01T09:28:04.000+01:00",
+          "updated_at": "2026-12-01T09:29:04.000+01:00"
+         }
+        ]
+       }
+      }
+     }
+    },
+    "parameters": [
+     {
+      "name": "page",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer",
+       "minimum": 1
+      }
+     },
+     {
+      "name": "price_list_ids",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "integer",
+        "minimum": 0
+       },
+       "maxItems": 100
+      },
+      "style": "form",
+      "explode": false
+     }
+    ]
+   },
+   "post": {
+    "operationId": "price_list_create",
+    "tags": [
+     "products"
+    ],
+    "summary": "Create price_list",
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object"
+        },
+        "example": {
+         "id": 1,
+         "name": "Tarif professionnel",
+         "description": "Remise de volume",
+         "currency": "EUR",
+         "deleted": false,
+         "created_at": "2026-12-01T09:28:04.000+01:00",
+         "updated_at": "2026-12-01T09:29:04.000+01:00"
+        }
+       }
+      }
+     }
+    },
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "price_list": {
+          "type": "object",
+          "properties": {
+           "name": {
+            "type": "string",
+            "maxLength": 255
+           },
+           "description": {
+            "type": "string",
+            "maxLength": 10000
+           },
+           "currency": {
+            "type": "string",
+            "maxLength": 3,
+            "minLength": 3
+           },
+           "price_list_positions_attributes": {
+            "type": "object",
+            "additionalProperties": {
+             "type": "object",
+             "properties": {
+              "id": {
+               "type": "integer",
+               "minimum": 0
+              },
+              "priceable_id": {
+               "type": "integer",
+               "minimum": 0
+              },
+              "priceable_name": {
+               "type": "string",
+               "maxLength": 1000
+              },
+              "priceable_type": {
+               "type": "string",
+               "enum": [
+                "Product"
+               ]
+              },
+              "use_percentage": {
+               "type": "string",
+               "enum": [
+                "0",
+                "1"
+               ]
+              },
+              "percentage": {
+               "type": [
+                "number",
+                "string"
+               ]
+              },
+              "price_net": {
+               "type": [
+                "number",
+                "string"
+               ]
+              },
+              "price_gross": {
+               "type": [
+                "number",
+                "string"
+               ]
+              },
+              "use_tax": {
+               "type": "string",
+               "enum": [
+                "0",
+                "1"
+               ]
+              },
+              "tax": {
+               "type": [
+                "number",
+                "string"
+               ]
+              }
+             }
+            }
+           }
+          },
+          "required": [
+           "name"
+          ]
+         }
+        },
+        "required": [
+         "price_list"
+        ]
+       },
+       "example": {
+        "price_list": {
+         "name": "Tarif professionnel",
+         "currency": "EUR",
+         "price_list_positions_attributes": {
+          "0": {
+           "priceable_id": 333,
+           "priceable_type": "Product",
+           "use_percentage": "0",
+           "price_net": "100.0",
+           "price_gross": "120.00",
+           "use_tax": "1",
+           "tax": "20"
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/price_lists/{id}.json": {
+   "put": {
+    "operationId": "price_list_update",
+    "tags": [
+     "products"
+    ],
+    "summary": "Update price_list",
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object"
+        },
+        "example": {
+         "id": 1,
+         "name": "Tarif professionnel",
+         "description": "Remise de volume",
+         "currency": "EUR",
+         "deleted": false,
+         "created_at": "2026-12-01T09:28:04.000+01:00",
+         "updated_at": "2026-12-01T09:29:04.000+01:00"
+        }
+       }
+      }
+     }
+    },
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "minimum": 0
+      },
+      "example": 100
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "price_list": {
+          "type": "object",
+          "properties": {
+           "name": {
+            "type": "string",
+            "maxLength": 255
+           },
+           "description": {
+            "type": "string",
+            "maxLength": 10000
+           },
+           "currency": {
+            "type": "string",
+            "maxLength": 3,
+            "minLength": 3
+           },
+           "price_list_positions_attributes": {
+            "type": "object",
+            "additionalProperties": {
+             "type": "object",
+             "properties": {
+              "id": {
+               "type": "integer",
+               "minimum": 0
+              },
+              "priceable_id": {
+               "type": "integer",
+               "minimum": 0
+              },
+              "priceable_name": {
+               "type": "string",
+               "maxLength": 1000
+              },
+              "priceable_type": {
+               "type": "string",
+               "enum": [
+                "Product"
+               ]
+              },
+              "use_percentage": {
+               "type": "string",
+               "enum": [
+                "0",
+                "1"
+               ]
+              },
+              "percentage": {
+               "type": [
+                "number",
+                "string"
+               ]
+              },
+              "price_net": {
+               "type": [
+                "number",
+                "string"
+               ]
+              },
+              "price_gross": {
+               "type": [
+                "number",
+                "string"
+               ]
+              },
+              "use_tax": {
+               "type": "string",
+               "enum": [
+                "0",
+                "1"
+               ]
+              },
+              "tax": {
+               "type": [
+                "number",
+                "string"
+               ]
+              }
+             }
+            }
+           }
+          }
+         }
+        },
+        "required": [
+         "price_list"
+        ]
+       },
+       "example": {
+        "price_list": {
+         "name": "Nouveau nom"
+        }
+       }
+      }
+     }
+    }
+   },
+   "delete": {
+    "operationId": "price_list_delete",
+    "tags": [
+     "products"
+    ],
+    "summary": "Delete price_list",
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    },
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "minimum": 0
+      },
+      "example": 100
+     }
+    ]
+   }
+  },
+  "/price_lists/{id}/prices_for_products.json": {
+   "get": {
+    "operationId": "price_list_price_list",
+    "tags": [
+     "products"
+    ],
+    "summary": "Prices of products",
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object"
+        },
+        "example": {
+         "333": {
+          "price_net": "23.0",
+          "price_gross": "27.6",
+          "tax": "",
+          "currency": "EUR",
+          "category_id": null
+         }
+        }
+       }
+      }
+     }
+    },
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "minimum": 0
+      },
+      "example": 100
+     },
+     {
+      "name": "product_ids[]",
+      "in": "query",
+      "required": true,
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "integer",
+        "minimum": 0
+       },
+       "minItems": 1,
+       "maxItems": 100
+      },
+      "example": [
+       333
+      ]
+     }
+    ]
+   }
+  },
+  "/categories.json": {
+   "get": {
+    "operationId": "category_list",
+    "tags": [
+     "products"
+    ],
+    "summary": "List category",
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "array",
+         "items": {
+          "type": "object"
+         }
+        },
+        "example": [
+         {
+          "id": 100,
+          "name": "Fournitures",
+          "description": "Consommables"
+         }
+        ]
+       }
+      }
+     }
+    },
+    "parameters": [
+     {
+      "name": "ids",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "integer",
+        "minimum": 0
+       },
+       "maxItems": 100
+      },
+      "style": "form",
+      "explode": false
+     }
+    ]
+   },
+   "post": {
+    "operationId": "category_create",
+    "tags": [
+     "products"
+    ],
+    "summary": "Create category",
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object"
+        },
+        "example": {
+         "id": 100,
+         "name": "Fournitures",
+         "description": "Consommables"
+        }
+       }
+      }
+     }
+    },
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "category": {
+          "type": "object",
+          "properties": {
+           "name": {
+            "type": "string",
+            "maxLength": 255
+           },
+           "description": {
+            "type": "string",
+            "maxLength": 10000
+           }
+          },
+          "required": [
+           "name"
+          ]
+         }
+        },
+        "required": [
+         "category"
+        ]
+       },
+       "example": {
+        "category": {
+         "name": "Fournitures",
+         "description": "Consommables"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/categories/{id}.json": {
+   "get": {
+    "operationId": "category_get",
+    "tags": [
+     "products"
+    ],
+    "summary": "Get category",
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object"
+        },
+        "example": {
+         "id": 100,
+         "name": "Fournitures",
+         "description": "Consommables"
+        }
+       }
+      }
+     }
+    },
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "minimum": 0
+      },
+      "example": 100
+     }
+    ]
+   },
+   "put": {
+    "operationId": "category_update",
+    "tags": [
+     "products"
+    ],
+    "summary": "Update category",
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object"
+        },
+        "example": {
+         "id": 100,
+         "name": "Fournitures",
+         "description": "Consommables"
+        }
+       }
+      }
+     }
+    },
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "minimum": 0
+      },
+      "example": 100
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "category": {
+          "type": "object",
+          "properties": {
+           "name": {
+            "type": "string",
+            "maxLength": 255
+           },
+           "description": {
+            "type": "string",
+            "maxLength": 10000
+           }
+          }
+         }
+        },
+        "required": [
+         "category"
+        ]
+       },
+       "example": {
+        "category": {
+         "name": "Nouveau nom"
+        }
+       }
+      }
+     }
+    }
+   },
+   "delete": {
+    "operationId": "category_delete",
+    "tags": [
+     "products"
+    ],
+    "summary": "Delete category",
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    },
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "minimum": 0
+      },
+      "example": 100
+     }
+    ]
+   }
+  },
+  "/warehouse_documents.json": {
+   "get": {
+    "operationId": "warehouse_document_list",
+    "tags": [
+     "stock"
+    ],
+    "summary": "List warehouse_document",
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "array",
+         "items": {
+          "type": "object"
+         }
+        },
+        "example": [
+         {
+          "id": 555,
+          "kind": "wz",
+          "number": "BL-12",
+          "warehouse_id": 1,
+          "issue_date": "2026-12-01"
+         }
+        ]
+       }
+      }
+     }
+    },
+    "parameters": [
+     {
+      "name": "page",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer",
+       "minimum": 1
+      }
+     },
+     {
+      "name": "per_page",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 100,
+       "default": 25
+      }
+     },
+     {
+      "name": "period",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "enum": [
+        "last_12_months",
+        "this_month",
+        "last_30_days",
+        "last_month",
+        "this_year",
+        "last_year",
+        "all",
+        "more"
+       ]
+      }
+     },
+     {
+      "name": "date_from",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "format": "date"
+      }
+     },
+     {
+      "name": "date_to",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "format": "date"
+      }
+     },
+     {
+      "name": "search_date_type",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "enum": [
+        "issue_date",
+        "transaction_date"
+       ]
+      }
+     }
+    ]
+   },
+   "post": {
+    "operationId": "warehouse_document_create",
+    "tags": [
+     "stock"
+    ],
+    "summary": "Create warehouse_document",
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object"
+        },
+        "example": {
+         "id": 555,
+         "kind": "wz",
+         "number": "BL-12",
+         "warehouse_id": 1,
+         "issue_date": "2026-12-01"
+        }
+       }
+      }
+     }
+    },
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "warehouse_document": {
+          "type": "object",
+          "properties": {
+           "kind": {
+            "type": "string",
+            "enum": [
+             "pz",
+             "wz",
+             "mm"
+            ]
+           },
+           "number": {
+            "type": "string",
+            "maxLength": 255
+           },
+           "warehouse_id": {
+            "type": "integer",
+            "minimum": 0
+           },
+           "issue_date": {
+            "type": "string",
+            "format": "date"
+           },
+           "department_id": {
+            "type": "integer",
+            "minimum": 0
+           },
+           "department_name": {
+            "type": "string",
+            "maxLength": 255
+           },
+           "client_id": {
+            "type": "integer",
+            "minimum": 0
+           },
+           "client_name": {
+            "type": "string",
+            "maxLength": 255
+           },
+           "warehouse_actions": {
+            "type": "array",
+            "items": {
+             "type": "object",
+             "properties": {
+              "product_id": {
+               "type": "integer",
+               "minimum": 0
+              },
+              "product_name": {
+               "type": "string",
+               "maxLength": 1000
+              },
+              "purchase_tax": {
+               "type": [
+                "number",
+                "string"
+               ]
+              },
+              "purchase_price_net": {
+               "type": [
+                "number",
+                "string"
+               ]
+              },
+              "tax": {
+               "type": [
+                "number",
+                "string"
+               ]
+              },
+              "price_net": {
+               "type": [
+                "number",
+                "string"
+               ]
+              },
+              "quantity": {
+               "type": [
+                "number",
+                "string"
+               ]
+              },
+              "warehouse2_id": {
+               "type": "integer",
+               "minimum": 0
+              }
+             }
+            },
+            "maxItems": 500
+           }
+          },
+          "required": [
+           "kind"
+          ]
+         }
+        },
+        "required": [
+         "warehouse_document"
+        ]
+       },
+       "example": {
+        "warehouse_document": {
+         "kind": "wz",
+         "warehouse_id": 1,
+         "issue_date": "2026-12-01",
+         "client_id": 1,
+         "warehouse_actions": [
+          {
+           "product_id": 333,
+           "tax": 20,
+           "price_net": 10.2,
+           "quantity": 1
+          }
+         ]
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/warehouse_documents/{id}.json": {
+   "get": {
+    "operationId": "warehouse_document_get",
+    "tags": [
+     "stock"
+    ],
+    "summary": "Get warehouse_document",
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object"
+        },
+        "example": {
+         "id": 555,
+         "kind": "wz",
+         "number": "BL-12",
+         "warehouse_id": 1,
+         "issue_date": "2026-12-01"
+        }
+       }
+      }
+     }
+    },
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "minimum": 0
+      },
+      "example": 100
+     }
+    ]
+   },
+   "put": {
+    "operationId": "warehouse_document_update",
+    "tags": [
+     "stock"
+    ],
+    "summary": "Update warehouse_document",
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object"
+        },
+        "example": {
+         "id": 555,
+         "kind": "wz",
+         "number": "BL-12",
+         "warehouse_id": 1,
+         "issue_date": "2026-12-01"
+        }
+       }
+      }
+     }
+    },
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "minimum": 0
+      },
+      "example": 100
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "warehouse_document": {
+          "type": "object",
+          "properties": {
+           "kind": {
+            "type": "string",
+            "enum": [
+             "pz",
+             "wz",
+             "mm"
+            ]
+           },
+           "number": {
+            "type": "string",
+            "maxLength": 255
+           },
+           "warehouse_id": {
+            "type": "integer",
+            "minimum": 0
+           },
+           "issue_date": {
+            "type": "string",
+            "format": "date"
+           },
+           "department_id": {
+            "type": "integer",
+            "minimum": 0
+           },
+           "department_name": {
+            "type": "string",
+            "maxLength": 255
+           },
+           "client_id": {
+            "type": "integer",
+            "minimum": 0
+           },
+           "client_name": {
+            "type": "string",
+            "maxLength": 255
+           },
+           "warehouse_actions": {
+            "type": "array",
+            "items": {
+             "type": "object",
+             "properties": {
+              "product_id": {
+               "type": "integer",
+               "minimum": 0
+              },
+              "product_name": {
+               "type": "string",
+               "maxLength": 1000
+              },
+              "purchase_tax": {
+               "type": [
+                "number",
+                "string"
+               ]
+              },
+              "purchase_price_net": {
+               "type": [
+                "number",
+                "string"
+               ]
+              },
+              "tax": {
+               "type": [
+                "number",
+                "string"
+               ]
+              },
+              "price_net": {
+               "type": [
+                "number",
+                "string"
+               ]
+              },
+              "quantity": {
+               "type": [
+                "number",
+                "string"
+               ]
+              },
+              "warehouse2_id": {
+               "type": "integer",
+               "minimum": 0
+              }
+             }
+            },
+            "maxItems": 500
+           }
+          }
+         }
+        },
+        "required": [
+         "warehouse_document"
+        ]
+       },
+       "example": {
+        "warehouse_document": {
+         "warehouse_id": 2
+        }
+       }
+      }
+     }
+    }
+   },
+   "delete": {
+    "operationId": "warehouse_document_delete",
+    "tags": [
+     "stock"
+    ],
+    "summary": "Delete warehouse_document",
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    },
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "minimum": 0
+      },
+      "example": 100
+     }
+    ]
+   }
+  },
+  "/warehouses.json": {
+   "get": {
+    "operationId": "warehouse_list",
+    "tags": [
+     "stock"
+    ],
+    "summary": "List warehouse",
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "array",
+         "items": {
+          "type": "object"
+         }
+        },
+        "example": [
+         {
+          "id": 1,
+          "name": "Entrepôt A",
+          "kind": null,
+          "description": null
+         }
+        ]
+       }
+      }
+     }
+    }
+   },
+   "post": {
+    "operationId": "warehouse_create",
+    "tags": [
+     "stock"
+    ],
+    "summary": "Create warehouse",
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object"
+        },
+        "example": {
+         "id": 1,
+         "name": "Entrepôt A",
+         "kind": null,
+         "description": null
+        }
+       }
+      }
+     }
+    },
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "warehouse": {
+          "type": "object",
+          "properties": {
+           "name": {
+            "type": "string",
+            "maxLength": 255
+           },
+           "kind": {
+            "type": "string",
+            "maxLength": 64
+           },
+           "description": {
+            "type": "string",
+            "maxLength": 10000
+           }
+          },
+          "required": [
+           "name"
+          ]
+         }
+        },
+        "required": [
+         "warehouse"
+        ]
+       },
+       "example": {
+        "warehouse": {
+         "name": "Entrepôt A"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/warehouses/{id}.json": {
+   "get": {
+    "operationId": "warehouse_get",
+    "tags": [
+     "stock"
+    ],
+    "summary": "Get warehouse",
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object"
+        },
+        "example": {
+         "id": 1,
+         "name": "Entrepôt A",
+         "kind": null,
+         "description": null
+        }
+       }
+      }
+     }
+    },
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "minimum": 0
+      },
+      "example": 100
+     }
+    ]
+   },
+   "put": {
+    "operationId": "warehouse_update",
+    "tags": [
+     "stock"
+    ],
+    "summary": "Update warehouse",
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object"
+        },
+        "example": {
+         "id": 1,
+         "name": "Entrepôt A",
+         "kind": null,
+         "description": null
+        }
+       }
+      }
+     }
+    },
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "minimum": 0
+      },
+      "example": 100
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "warehouse": {
+          "type": "object",
+          "properties": {
+           "name": {
+            "type": "string",
+            "maxLength": 255
+           },
+           "kind": {
+            "type": "string",
+            "maxLength": 64
+           },
+           "description": {
+            "type": "string",
+            "maxLength": 10000
+           }
+          }
+         }
+        },
+        "required": [
+         "warehouse"
+        ]
+       },
+       "example": {
+        "warehouse": {
+         "name": "Nouveau nom"
+        }
+       }
+      }
+     }
+    }
+   },
+   "delete": {
+    "operationId": "warehouse_delete",
+    "tags": [
+     "stock"
+    ],
+    "summary": "Delete warehouse",
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    },
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "minimum": 0
+      },
+      "example": 100
+     }
+    ]
+   }
+  },
+  "/warehouse_actions.json": {
+   "get": {
+    "operationId": "warehouse_action_list",
+    "tags": [
+     "stock"
+    ],
+    "summary": "List stock moves",
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "array",
+         "items": {
+          "type": "object"
+         }
+        },
+        "example": [
+         {
+          "id": 12,
+          "kind": "wz",
+          "product_id": 333,
+          "quantity": "1.0",
+          "warehouse_id": 1
+         }
+        ]
+       }
+      }
+     }
+    },
+    "parameters": [
+     {
+      "name": "page",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer",
+       "minimum": 1
+      }
+     },
+     {
+      "name": "per_page",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 100,
+       "default": 25
+      }
+     },
+     {
+      "name": "warehouse_id",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer",
+       "minimum": 0
+      }
+     },
+     {
+      "name": "kind",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "maxLength": 32
+      }
+     },
+     {
+      "name": "product_id",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer",
+       "minimum": 0
+      }
+     },
+     {
+      "name": "date_from",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "format": "date"
+      }
+     },
+     {
+      "name": "date_to",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "format": "date"
+      }
+     },
+     {
+      "name": "from_warehouse_document",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer",
+       "minimum": 0
+      }
+     },
+     {
+      "name": "to_warehouse_document",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer",
+       "minimum": 0
+      }
+     },
+     {
+      "name": "warehouse_document_id",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer",
+       "minimum": 0
+      }
+     }
+    ]
+   }
+  },
+  "/banking/payments.json": {
+   "get": {
+    "operationId": "payment_list",
+    "tags": [
+     "payments"
+    ],
+    "summary": "List payment",
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "array",
+         "items": {
+          "type": "object"
+         }
+        },
+        "example": [
+         {
+          "id": 100,
+          "name": "Titre du paiement",
+          "price": "100.0",
+          "currency": "EUR",
+          "paid": true,
+          "kind": "api"
+         }
+        ]
+       }
+      }
+     }
+    },
+    "parameters": [
+     {
+      "name": "page",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer",
+       "minimum": 1
+      }
+     },
+     {
+      "name": "per_page",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 100,
+       "default": 25
+      }
+     },
+     {
+      "name": "include",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "enum": [
+        "invoices"
+       ]
+      }
+     }
+    ]
+   },
+   "post": {
+    "operationId": "payment_create",
+    "tags": [
+     "payments"
+    ],
+    "summary": "Create payment",
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object"
+        },
+        "example": {
+         "id": 100,
+         "name": "Titre du paiement",
+         "price": "100.0",
+         "currency": "EUR",
+         "paid": true,
+         "kind": "api"
+        }
+       }
+      }
+     }
+    },
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "banking_payment": {
+          "type": "object",
+          "properties": {
+           "name": {
+            "type": "string",
+            "maxLength": 255
+           },
+           "price": {
+            "type": [
+             "number",
+             "string"
+            ]
+           },
+           "description": {
+            "type": "string",
+            "maxLength": 10000
+           },
+           "comment": {
+            "type": "string",
+            "maxLength": 10000
+           },
+           "currency": {
+            "type": "string",
+            "maxLength": 3,
+            "minLength": 3
+           },
+           "paid_date": {
+            "type": "string",
+            "format": "date"
+           },
+           "department_id": {
+            "type": "integer",
+            "minimum": 0
+           },
+           "oid": {
+            "type": "string",
+            "maxLength": 255
+           },
+           "paid": {
+            "type": "boolean"
+           },
+           "kind": {
+            "type": "string",
+            "enum": [
+             "api"
+            ]
+           },
+           "invoice_id": {
+            "type": "integer",
+            "minimum": 0
+           },
+           "invoice_ids": {
+            "type": "array",
+            "items": {
+             "type": "integer",
+             "minimum": 0
+            },
+            "maxItems": 500
+           },
+           "generate_invoice": {
+            "type": "boolean"
+           },
+           "client_id": {
+            "type": "integer",
+            "minimum": 0
+           },
+           "last_name": {
+            "type": "string",
+            "maxLength": 255
+           },
+           "first_name": {
+            "type": "string",
+            "maxLength": 255
+           },
+           "street": {
+            "type": "string",
+            "maxLength": 255
+           },
+           "city": {
+            "type": "string",
+            "maxLength": 255
+           },
+           "post_code": {
+            "type": "string",
+            "maxLength": 32
+           },
+           "country": {
+            "type": "string",
+            "maxLength": 64
+           },
+           "phone": {
+            "type": "string",
+            "maxLength": 64
+           },
+           "email": {
+            "type": "string",
+            "maxLength": 1000,
+            "description": "email"
+           },
+           "invoice_name": {
+            "type": "string",
+            "maxLength": 255
+           },
+           "invoice_street": {
+            "type": "string",
+            "maxLength": 255
+           },
+           "invoice_city": {
+            "type": "string",
+            "maxLength": 255
+           },
+           "invoice_post_code": {
+            "type": "string",
+            "maxLength": 32
+           },
+           "invoice_country": {
+            "type": "string",
+            "maxLength": 64
+           },
+           "invoice_tax_no": {
+            "type": "string",
+            "maxLength": 64
+           },
+           "invoice_comment": {
+            "type": "string",
+            "maxLength": 10000
+           },
+           "product_id": {
+            "type": "integer",
+            "minimum": 0
+           },
+           "quantity": {
+            "type": [
+             "number",
+             "string"
+            ]
+           },
+           "promocode": {
+            "type": "string",
+            "maxLength": 64
+           },
+           "provider": {
+            "type": "string",
+            "maxLength": 64
+           },
+           "provider_response": {
+            "type": "string",
+            "maxLength": 1000
+           },
+           "provider_status": {
+            "type": "string",
+            "maxLength": 64
+           },
+           "provider_title": {
+            "type": "string",
+            "maxLength": 255
+           }
+          },
+          "required": [
+           "name",
+           "price"
+          ]
+         }
+        },
+        "required": [
+         "banking_payment"
+        ]
+       },
+       "example": {
+        "banking_payment": {
+         "name": "Titre du paiement",
+         "price": 100.0,
+         "invoice_id": 100,
+         "paid": true,
+         "kind": "api"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/banking/payment/{id}.json": {
+   "get": {
+    "operationId": "payment_get",
+    "tags": [
+     "payments"
+    ],
+    "summary": "Get payment",
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object"
+        },
+        "example": {
+         "id": 100,
+         "name": "Titre du paiement",
+         "price": "100.0",
+         "currency": "EUR",
+         "paid": true,
+         "kind": "api"
+        }
+       }
+      }
+     }
+    },
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "minimum": 0
+      },
+      "example": 100
+     }
+    ]
+   }
+  },
+  "/banking/payments/{id}.json": {
+   "patch": {
+    "operationId": "payment_update",
+    "tags": [
+     "payments"
+    ],
+    "summary": "Update payment",
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object"
+        },
+        "example": {
+         "id": 100,
+         "name": "Titre du paiement",
+         "price": "100.0",
+         "currency": "EUR",
+         "paid": true,
+         "kind": "api"
+        }
+       }
+      }
+     }
+    },
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "minimum": 0
+      },
+      "example": 100
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "banking_payment": {
+          "type": "object",
+          "properties": {
+           "name": {
+            "type": "string",
+            "maxLength": 255
+           },
+           "price": {
+            "type": [
+             "number",
+             "string"
+            ]
+           },
+           "description": {
+            "type": "string",
+            "maxLength": 10000
+           },
+           "comment": {
+            "type": "string",
+            "maxLength": 10000
+           },
+           "currency": {
+            "type": "string",
+            "maxLength": 3,
+            "minLength": 3
+           },
+           "paid_date": {
+            "type": "string",
+            "format": "date"
+           },
+           "department_id": {
+            "type": "integer",
+            "minimum": 0
+           },
+           "oid": {
+            "type": "string",
+            "maxLength": 255
+           },
+           "paid": {
+            "type": "boolean"
+           },
+           "kind": {
+            "type": "string",
+            "enum": [
+             "api"
+            ]
+           },
+           "invoice_id": {
+            "type": "integer",
+            "minimum": 0
+           },
+           "invoice_ids": {
+            "type": "array",
+            "items": {
+             "type": "integer",
+             "minimum": 0
+            },
+            "maxItems": 500
+           },
+           "generate_invoice": {
+            "type": "boolean"
+           },
+           "client_id": {
+            "type": "integer",
+            "minimum": 0
+           },
+           "last_name": {
+            "type": "string",
+            "maxLength": 255
+           },
+           "first_name": {
+            "type": "string",
+            "maxLength": 255
+           },
+           "street": {
+            "type": "string",
+            "maxLength": 255
+           },
+           "city": {
+            "type": "string",
+            "maxLength": 255
+           },
+           "post_code": {
+            "type": "string",
+            "maxLength": 32
+           },
+           "country": {
+            "type": "string",
+            "maxLength": 64
+           },
+           "phone": {
+            "type": "string",
+            "maxLength": 64
+           },
+           "email": {
+            "type": "string",
+            "maxLength": 1000,
+            "description": "email"
+           },
+           "invoice_name": {
+            "type": "string",
+            "maxLength": 255
+           },
+           "invoice_street": {
+            "type": "string",
+            "maxLength": 255
+           },
+           "invoice_city": {
+            "type": "string",
+            "maxLength": 255
+           },
+           "invoice_post_code": {
+            "type": "string",
+            "maxLength": 32
+           },
+           "invoice_country": {
+            "type": "string",
+            "maxLength": 64
+           },
+           "invoice_tax_no": {
+            "type": "string",
+            "maxLength": 64
+           },
+           "invoice_comment": {
+            "type": "string",
+            "maxLength": 10000
+           },
+           "product_id": {
+            "type": "integer",
+            "minimum": 0
+           },
+           "quantity": {
+            "type": [
+             "number",
+             "string"
+            ]
+           },
+           "promocode": {
+            "type": "string",
+            "maxLength": 64
+           },
+           "provider": {
+            "type": "string",
+            "maxLength": 64
+           },
+           "provider_response": {
+            "type": "string",
+            "maxLength": 1000
+           },
+           "provider_status": {
+            "type": "string",
+            "maxLength": 64
+           },
+           "provider_title": {
+            "type": "string",
+            "maxLength": 255
+           }
+          }
+         }
+        },
+        "required": [
+         "banking_payment"
+        ]
+       },
+       "example": {
+        "banking_payment": {
+         "name": "Nouveau nom"
+        }
+       }
+      }
+     }
+    }
+   },
+   "delete": {
+    "operationId": "payment_delete",
+    "tags": [
+     "payments"
+    ],
+    "summary": "Delete payment",
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    },
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "minimum": 0
+      },
+      "example": 100
+     }
+    ]
+   }
+  },
+  "/webhooks.json": {
+   "get": {
+    "operationId": "webhook_list",
+    "tags": [
+     "webhooks"
+    ],
+    "summary": "List webhooks",
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "array",
+         "items": {
+          "type": "object",
+          "properties": {
+           "api_token": {
+            "type": "string"
+           }
+          }
+         }
+        },
+        "example": [
+         {
+          "id": 1,
+          "kind": "invoice:create",
+          "url": "https://exemple.test/alerte",
+          "active": true
+         }
+        ]
+       }
+      }
+     }
+    }
+   },
+   "post": {
+    "operationId": "webhook_create",
+    "tags": [
+     "webhooks"
+    ],
+    "summary": "Create webhook",
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    },
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "webhook": {
+          "type": "object",
+          "properties": {
+           "kind": {
+            "type": "string",
+            "maxLength": 64
+           },
+           "url": {
+            "type": "string",
+            "maxLength": 255
+           },
+           "active": {
+            "type": "boolean"
+           }
+          }
+         }
+        },
+        "required": [
+         "webhook"
+        ]
+       },
+       "example": {
+        "webhook": {}
+       }
+      }
+     }
+    }
+   }
+  },
+  "/webhooks/{id}.json": {
+   "get": {
+    "operationId": "webhook_get",
+    "tags": [
+     "webhooks"
+    ],
+    "summary": "Get webhook",
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "api_token": {
+           "type": "string"
+          }
+         }
+        },
+        "example": {
+         "id": 1,
+         "kind": "invoice:create",
+         "url": "https://exemple.test/alerte",
+         "active": true
+        }
+       }
+      }
+     }
+    },
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "minimum": 0
+      },
+      "example": 100
+     }
+    ]
+   },
+   "delete": {
+    "operationId": "webhook_delete",
+    "tags": [
+     "webhooks"
+    ],
+    "summary": "Delete webhook",
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    },
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "minimum": 0
+      },
+      "example": 100
+     }
+    ]
+   },
+   "put": {
+    "operationId": "webhook_update",
+    "tags": [
+     "webhooks"
+    ],
+    "summary": "Update webhook",
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    },
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "minimum": 0
+      },
+      "example": 100
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "webhook": {
+          "type": "object",
+          "properties": {
+           "kind": {
+            "type": "string",
+            "maxLength": 64
+           },
+           "url": {
+            "type": "string",
+            "maxLength": 255
+           },
+           "active": {
+            "type": "boolean"
+           }
+          }
+         }
+        },
+        "required": [
+         "webhook"
+        ]
+       },
+       "example": {
+        "webhook": {}
+       }
+      }
+     }
+    }
+   }
+  },
+  "/account.json": {
+   "post": {
+    "operationId": "account_create",
+    "tags": [
+     "account"
+    ],
+    "summary": "account_create",
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   },
+   "get": {
+    "operationId": "account_get",
+    "tags": [
+     "account"
+    ],
+    "summary": "account_get",
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/account/delete.json": {
+   "post": {
+    "operationId": "account_delete",
+    "tags": [
+     "account"
+    ],
+    "summary": "account_delete",
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/account/add_user.json": {
+   "post": {
+    "operationId": "account_user_create",
+    "tags": [
+     "account"
+    ],
+    "summary": "account_user_create",
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/login.json": {
+   "post": {
+    "operationId": "login",
+    "tags": [
+     "account"
+    ],
+    "summary": "login",
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/invoices/{id}/get_new_attachment_credentials.json": {
+   "get": {
+    "operationId": "invoice_attachment_credentials_get",
+    "tags": [
+     "account"
+    ],
+    "summary": "invoice_attachment_credentials_get",
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    },
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "minimum": 0
+      },
+      "example": 100
+     }
+    ]
+   }
+  },
+  "/invoices/{id}/add_attachment.json": {
+   "post": {
+    "operationId": "invoice_attachment_add",
+    "tags": [
+     "account"
+    ],
+    "summary": "invoice_attachment_add",
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    },
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "minimum": 0
+      },
+      "example": 100
+     }
+    ]
+   }
+  }
+ },
+ "components": {
+  "securitySchemes": {
+   "token": {
+    "type": "http",
+    "scheme": "bearer"
+   }
+  }
+ },
+ "security": [
+  {
+   "token": []
+  }
+ ]
+}
