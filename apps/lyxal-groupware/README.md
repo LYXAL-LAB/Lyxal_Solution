@@ -631,6 +631,27 @@ et [`lyxal_contacts`](../../crates/lyxal_contacts/README.md#import-dun-fichier-v
 | 1 000 événements | 17,7 s | 2,0 s | 20 s | 6 Mio |
 | 10 000 fiches | 174 s | 20 s | 180 s | 12 Mio (15 remis) ; objectif : 100 |
 
+### Adresses `.ics` d'agenda (sous-lot 20a)
+
+| Demande | Réponse |
+| :--- | :--- |
+| `POST /api/v1/calendars/<agenda>/feeds`, `Authorization: Bearer <jeton de session>`, JSON `{ label, level, expires_at? }` (4 Kio) | `201 { feed, url, label, level, expires_at }` ; l'adresse n'est plus jamais rendue |
+| `GET`, `HEAD /feeds/<jeton>.ics` | `200` ou `304` (`ETag`), sans aucune connexion |
+
+* **Seule route qui lit un jeton de `lyxal_auth`** : session interactive d'une personne, dans son organisation. Un
+  mot de passe d'application n'y crée rien (`401`). Il faut `crypto.application_key`, la même que `lyxal-server`.
+* **Une seule réponse `404`** pour une adresse inconnue, mal formée, révoquée, échue ou dont un droit manque.
+* **Rien à moitié** : le fichier est écrit entier avant le premier octet ; une panne rend `503`.
+* **Débits par nœud** (`429`) : par adresse, 600 demandes et 30 lectures entières par heure, 2 à la fois ; par
+  réseau, 300, 900 et 2 700 échecs par heure (adresse, `/26`, `/21` ; IPv6 `/64`, `/48`, `/32`).
+* **L'adresse n'est écrite nulle part**, erreurs `5xx` comprises : le journal ne connaît que `/feeds/{feed}`. Un
+  répartiteur placé devant l'hôte journalise souvent le chemin : l'exclure de ses journaux.
+* **Événements manquants** (plus de 5 000 objets ou de 10 Mio, ou texte illisible) : avertissement au journal, avec
+  leur nombre seulement, et mesures `feeds.cut` et `feeds.unreadable`. Débits atteints : `limited.feeds`.
+* **Relevés** du 30 décembre 2026 (`feeds::measures` : client TLS, hôte non optimisé, serveur SurrealDB 3.3.4 sur la
+  même machine, chargée ; 500 objets, 416 Kio) : fichier entier, médiane 570 ms, 95ᵉ centile 788 ms (objectif :
+  800 ms) ; `304`, médiane 12 ms, 95ᵉ centile 24 ms (objectif : 10 ms, non atteint ; à relever sur un hôte optimisé).
+
 ### Conformité
 
 * **Conformité des agendas** : `scripts/conformance/caldav.sh`, résultats dans
