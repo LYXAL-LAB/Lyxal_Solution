@@ -3,7 +3,7 @@
 **État : modèle de données et règles (sous-lot 16a), magasin WebDAV et maintenance (16b), recherches et
 création CalDAV (16c), requêtes des logiciels rejouées (16d), export, restauration et conformité (16e), servis par `lyxal-groupware`, qui annonce
 `calendar-access`.** Aucun logiciel d'agenda réel n'a encore été essayé ; partage et temps occupé servis (17) ; invitations entre collègues (18b1), disponibilités (18b2), `Schedule-Tag`, heures de travail et agenda par
-défaut (18b3), invitations envoyées (18c) et reçues (18d) par courrier, contre-propositions (18e) servies ; fichiers `.ics` importés (20b) ; suite : abonnement `.ics`, rappels et JMAP
+défaut (18b3), invitations envoyées (18c) et reçues (18d) par courrier, contre-propositions (18e) servies ; fichiers `.ics` importés (20b) ; rappels (20c) ; suite : abonnement `.ics` et JMAP
 (lot 20) ([`ROADMAP.md`](ROADMAP.md)).
 
 Le programme courrier, agendas et contacts (architecture, 23 lots, décisions F1 à F5 et P1 à P15
@@ -42,7 +42,9 @@ deux restent séparés. La couche de protocole (XML DAV, iCalendar) est dans
 | `calendar_message_day` | messages envoyés par une personne en un jour |
 | `calendar_message_receipt` | reçu d'un message arrivé par courrier : son identifiant et l'organisation, 30 jours |
 | `calendar_import` | suivi d'un fichier importé : état, comptes, rang et code des 100 premiers éléments signalés ; ni fichier, ni titre ; 30 jours |
-| `calendar_settings` | limites de l'installation et des organisations, disponibilités ouvertes ou non |
+| `calendar_alarm` | objets qui ont une alarme : prochain examen, ce qui a déjà sonné, génération ; au worker seul |
+| `calendar_reminder_count` | rappels d'une personne par heure, deux jours |
+| `calendar_settings` | limites de l'installation et des organisations, disponibilités et rappels permis ou non |
 
 * **Numéros.** Chaque écriture d'un objet avance d'un le numéro (`seq`) de son agenda, que l'objet
   reçoit : il ordonne la synchronisation et fait l'ETag avec l'époque. Une époque nouvelle
@@ -239,6 +241,27 @@ que la partie `text/calendar`, et la range chiffrée dans la même file que les 
   limite ou quota atteint : `failed`, et ce qui est rangé reste. Hôte arrêté ou base en panne :
   `interrupted`.
 
+### Rappels
+
+Éteints par défaut : une personne les allume agenda par agenda (`fn::calendar_reminders_set`), pour ses
+agendas et ceux dont elle lit les titres ; une organisation peut les interdire (`reminders_allowed`). Les
+logiciels d'agenda continuent de sonner de leur côté.
+
+* **L'enregistrement note seulement qu'il y a une alarme** (`calendar_alarm`). Le worker
+  `lyxal_calendar:calendar.reminders`, un par nœud, ouvre le texte à l'échéance, choisit les alarmes et
+  publie `calendar.alarm.due`. Si personne n'a allumé les rappels de l'agenda, aucun texte n'est ouvert.
+* **Un rappel part une fois** : publication et avance de la ligne dans la même transaction, bail et
+  génération entre les nœuds. Après un arrêt, les alarmes des dernières 24 h sont rattrapées, une par
+  occurrence, si l'événement n'est pas fini.
+* **Ne sonnent pas** : occurrence annulée, invitation refusée, tâche faite, alarme acquittée
+  (`ACKNOWLEDGED`), alarme de lieu (`PROXIMITY`). Une alarme répétée plus tard par un logiciel est une alarme
+  comme une autre. Le lecteur d'un agenda partagé n'a pas les rappels des événements privés.
+* **Bornes** : 60 rappels par heure et 300 par jour et par personne, cinq minutes entre deux alarmes d'une
+  occurrence, cinq répétitions, 3 000 déclenchements calculés par examen.
+* **L'événement ne porte aucun titre en clair** : identifiants, dates, et le titre et le lieu scellés par la
+  clé applicative, commune aux deux hôtes ; sans elle, l'hôte ne lance pas le worker. La notification est
+  l'affaire de [`lyxal_notification`](../lyxal_notification/README.md#4-événements).
+
 ## Fonctions publiques
 
 | Fonction | Rôle |
@@ -264,6 +287,8 @@ que la partie `text/calendar`, et la range chiffrée dans la même file que les 
 | `fn::calendar_import_open`, `_plan`, `_progress` | import d'un fichier : ouverture, ce que devient chaque élément, avancement (session système) |
 | `fn::calendar_object_put_many` | écriture d'un lot de 100 objets importés (session système, au nom d'une personne) |
 | `fn::calendar_import_get` | suivi, pour la personne qui a remis le fichier |
+| `fn::calendar_reminders_set` | allumer ou éteindre les rappels d'un agenda pour soi |
+| `fn::calendar_alarm_claim`, `_commit`, `_fail` | objets dont une alarme sonne : réservation, publication, échec (worker) |
 | `fn::calendar_purge`, `fn::calendar_sync_reset` | maintenance |
 | `fn::calendar_key_reseal_list`, `fn::calendar_key_reseal` | clés des textes après une rotation de la clé « fichiers » |
 
@@ -271,7 +296,7 @@ Les lectures d'objets acceptent `person`, réservé à la session système : l'h
 personne dont il vient de contrôler le droit.
 
 Événements, sans nom, UID ni adresse : `calendar.collection.created`, `.updated`, `.deleted`,
-`calendar.object.changed`, `calendar.schedule.received`, `.failed`, `calendar.import.finished` (comptes), `calendar.access.granted`, `.revoked`.
+`calendar.object.changed`, `calendar.schedule.received`, `.failed`, `calendar.import.finished` (comptes), `calendar.access.granted`, `.revoked`, `calendar.alarm.due` (titre et lieu scellés).
 Abonnements : `mail.submission.failed` et `.bounced`, pour l'hôte `lyxal_groupware`.
 
 Mesures de bout en bout, chiffrement compris (`tests/it/measures.rs` : 10 000 objets d'1 Kio dans
@@ -298,6 +323,7 @@ fermeture par ligne coûte cinq fois plus.
 | `sealed_texts` | chiffrement des textes par `lyxal_secrets::SealedTexts` |
 | `CalendarImports` | range un fichier `.ics` dans un agenda |
 | `CalendarMaintenance` | suppressions, agendas et réglages des personnes parties, textes rescellés après une rotation puis ancienne clé libérée |
+| `CalendarReminderWorker` | alarmes à l'échéance |
 | `CalendarScheduleWorker`, `ScheduleSignal` | remise des invitations ; son réveil |
 | `InvitationMail` | compose un courrier et le dépose dans la file de `lyxal_mail` |
 | `MailOutcomeConsumer`, `MAIL_SUBSCRIPTIONS` | échecs d'envoi, par `lyxal_event` |
@@ -439,7 +465,7 @@ Lyxal. Chaque élément porté est inscrit dans [`SOURCES.md`](SOURCES.md).
 | :- | :--- |
 | 16 — CalDAV | Création du module : agendas, événements, recherche par période, lecture groupée, propriétés Apple |
 | 18 — Planification | iTIP / iMIP : invitations internes et par e-mail, réponses, contre-propositions |
-| 20 — JMAP agendas et contacts | Import (20b, réalisé) ; abonnement `.ics`, rappels, JSCalendar, méthodes JMAP |
+| 20 — JMAP agendas et contacts | Import (20b) et rappels (20c), réalisés ; abonnement `.ics`, JSCalendar, méthodes JMAP |
 | 21, 22 — Durcissement, essais réels, clôture | Conformité, essais sur appareils réels, audit |
 
 Prérequis : lots 1 (mots de passe d'application, réalisé), 3 (hôte), 14 et 15 (`lyxal_dav`) ;
@@ -458,7 +484,7 @@ le lot 18 exige le courrier (lots 5 et 6). Les lots 16 et 17 ne dépendent pas d
 | `lyxal_crypto` | Chiffrement au repos (niveau A), empreintes |
 | `lyxal_secrets` | Clé « fichiers » de chaque organisation |
 | `lyxal_auth` | Identités, organisations, permissions `calendar.*`, mots de passe d'application |
-| `lyxal_scheduler` | Rappels (la maintenance est planifiée par l'hôte) |
+| `lyxal_scheduler` | Maintenance, planifiée par l'hôte |
 | `lyxal_event`, `lyxal_runtime` | Événements `calendar.*`, module, workers, sondes de santé |
 | `lyxal_storage` | Pièces jointes gérées, plus tard |
 

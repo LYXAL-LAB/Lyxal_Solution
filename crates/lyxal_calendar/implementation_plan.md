@@ -743,8 +743,8 @@ lyxal_event ─► lyxal_notification (lyxal-server) ─► parcours calendar_re
 défaut) à la place d'`alarm_at`. `fn::calendar_settings_set` règle `reminders_allowed`. `fn::calendar_collection_get`
 rend `reminders`. `fn::calendar_purge` gagne l'étape `reminders` : comptes de plus de deux jours.
 
-`lyxal_notification` : `fn::notification_member_contact` (`{ tenant, identity }` → `{ subscriber_id, identity, email,
-locale, timezone }`, droit `notification.worker`), parcours et gabarits `calendar_reminder`, abonnement
+`lyxal_notification` : `fn::notification_member_contact` (`{ tenant, identity }` → `{ contact: { subscriber_id,
+identity, email, locale, timezone } }`, `contact` absent pour qui n'est pas membre actif ; droit `notification.worker`), parcours et gabarits `calendar_reminder`, abonnement
 `notification_calendar_alarm`, handler `notification.calendar_reminders`.
 
 ### 12.4 Codes et bornes
@@ -784,7 +784,7 @@ locale, timezone }`, droit `notification.worker`), parcours et gabarits `calenda
 | Réveil du worker : à la prochaine échéance, 5 s au plus tard (§5.3 : 30 s) | une alarme ajoutée pour dans dix secondes n'attend pas ; une lecture d'index par nœud |
 | Ligne endormie quand personne n'a allumé les rappels de l'agenda | éteints par défaut : sinon chaque alarme de l'organisation ferait déchiffrer un texte pour rien |
 | Rappels allumés mais personne ne peut les recevoir (partage retiré, membre parti, organisation qui les interdit) : nouvel examen une heure plus tard, sans ouvrir le texte | le droit peut revenir ; un rappel de cette heure-là peut alors manquer |
-| **Le titre et le lieu ne paraissent que dans l'e-mail.** Le fil et le push disent « Rappel d'agenda », avec la date et l'heure | `lyxal_notification` refuse tout secret dans ces deux canaux (décisions F3 et G4) : le fil range son texte en clair, et FCM le transmet lisible à Google. D10 dit « scellés dans l'événement » mais pas ce que ces canaux montrent. Montrer le titre demande une décision, puis un changement de `lyxal_notification` |
+| **Le titre et le lieu ne paraissent que dans l'e-mail.** Le fil et le push disent « Rappel de votre agenda », avec la date et l'heure | `lyxal_notification` refuse tout secret dans ces deux canaux (décisions F3 et G4) : le fil range son texte en clair, et FCM le transmet lisible à Google. D10 dit « scellés dans l'événement » mais pas ce que ces canaux montrent. Montrer le titre demande une décision, puis un changement de `lyxal_notification` |
 | E-mail éteint par défaut dans le parcours, allumé par la personne dans ses préférences ; ordre fil, e-mail, push | « e-mail au choix » ; une étape attend la précédente, et le push peut attendre son service |
 | Adresse et langue lues dans `lyxal_auth` par `lyxal_notification`, absentes de l'événement | aucune donnée personnelle dans l'événement |
 | Lecteur d'un agenda partagé : aucun rappel pour un événement privé | il le voit « Occupé », sans alarme |
@@ -794,4 +794,6 @@ locale, timezone }`, droit `notification.worker`), parcours et gabarits `calenda
 | Événement terminé : écarté seulement si l'alarme devait sonner avant sa fin ; tâche : écartée si elle est faite ou annulée | une alarme voulue à l'échéance d'une tâche, ou après un événement, doit sonner |
 | « Un seul rappel par événement » après un arrêt : un par occurrence, le plus récent | deux dates d'une série sont deux rendez-vous |
 | Un rappel expire à la fin de l'événement, une heure après l'alarme au plus tôt et 24 h au plus tard | retenu par des heures calmes, il ne part pas après coup |
+| Heure lue dans le fuseau de la personne, sinon dans celui de l'événement ; une journée entière garde sa date | aucune règle au plan |
+| Mille rappels à la même minute : 24 s mesurées en version d'essai, sur une machine partagée ; environ 3,5 s calculées d'après les durées de la base optimisée (10 ms par conclusion, 25 ms par lot de 40) | l'objectif de 5 s (§9.4) reste à mesurer en version optimisée |
 | Invitation refusée : jugée sur les adresses du propriétaire de l'agenda, pour tous ses lecteurs | la réunion n'a plus lieu dans cet agenda |
