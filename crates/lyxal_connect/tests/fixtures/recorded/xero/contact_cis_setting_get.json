@@ -1,0 +1,38 @@
+{
+  "connection": "oauth",
+  "scopes": [
+    "accounting.settings.read"
+  ],
+  "input": {
+    "xero_tenant_id": "YOUR_XERO_TENANT_ID",
+    "contact_id": "00000000-0000-0000-0000-000000000000"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/api.xro/2.0/Contacts/00000000-0000-0000-0000-000000000000/CISSettings",
+    "query": {},
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "xero-tenant-id": "YOUR_XERO_TENANT_ID"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "CISSetting": [
+        {
+          "CISContractorEnabled": true,
+          "CISSubContractorEnabled": true,
+          "Rate": 100
+        }
+      ],
+      "CISSettings": []
+    }
+  },
+  "output": {
+    "cissettings": []
+  }
+}

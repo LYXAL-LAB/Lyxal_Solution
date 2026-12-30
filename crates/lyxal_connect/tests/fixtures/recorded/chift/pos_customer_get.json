@@ -1,0 +1,99 @@
+{
+  "connection": "static",
+  "auth_mode": "session",
+  "credentials": {
+    "parts": {
+      "account_id": "account-id-essai",
+      "client_id": "client-id-essai",
+      "client_secret": "client-secret-essai"
+    }
+  },
+  "login": {
+    "request": {
+      "method": "POST",
+      "path": "/token",
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body_json": {
+        "accountId": "account-id-essai",
+        "clientId": "client-id-essai",
+        "clientSecret": "client-secret-essai"
+      }
+    },
+    "response": {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "access_token": "jeton-session-essai",
+        "expires_in": 1800
+      }
+    }
+  },
+  "input": {
+    "consumer_id": "0190a2b4-7c1e-7d3a-9f00-1234567890ab",
+    "customer_id": "exemple"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/consumers/0190a2b4-7c1e-7d3a-9f00-1234567890ab/pos/customers/exemple",
+    "query": {},
+    "headers": {
+      "authorization": "Bearer jeton-session-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "id": "<this-customer-id>",
+      "first_name": "Camille",
+      "last_name": "Exemple",
+      "name": "Camille Exemple",
+      "phone": "+32 4 000 00 00",
+      "email": "client@exemple.test",
+      "created_on": "2025-01-01T00:00:00Z",
+      "addresses": [
+        {
+          "address_type": "home",
+          "name": "Home",
+          "street": "Main Street",
+          "number": "123",
+          "box": "A",
+          "city": "Paris",
+          "postal_code": "75000",
+          "country": "FR"
+        }
+      ],
+      "loyalty": 100,
+      "birthdate": "1990-01-01"
+    }
+  },
+  "output": {
+    "id": "<this-customer-id>",
+    "first_name": "Camille",
+    "last_name": "Exemple",
+    "name": "Camille Exemple",
+    "phone": "+32 4 000 00 00",
+    "email": "client@exemple.test",
+    "created_on": "2025-01-01T00:00:00Z",
+    "addresses": [
+      {
+        "address_type": "home",
+        "name": "Home",
+        "street": "Main Street",
+        "number": "123",
+        "box": "A",
+        "city": "Paris",
+        "postal_code": "75000",
+        "country": "FR"
+      }
+    ],
+    "loyalty": 100,
+    "birthdate": "1990-01-01"
+  }
+}

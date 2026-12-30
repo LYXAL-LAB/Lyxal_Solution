@@ -15,12 +15,19 @@ DEFINE FUNCTION OVERWRITE fn::calendar_uid_open($person: object, $uid: string) -
     RETURN { collection: $collection.id, timezone: $collection.timezone, found: object::extend($row, $body) };
 } COMMENT "Interne : objet de cet UID dans un agenda de $person ({ identity, tenant }), avec son texte chiffré : { collection, timezone, found : { object, seq, content, sealed_key } }, ou NONE";
 
-DEFINE FUNCTION OVERWRITE fn::calendar_proposals_close($object: record<calendar_object>, $senders: option<array<string>>, $instance: option<object>) -> none {
+DEFINE FUNCTION OVERWRITE fn::calendar_proposals_close($object: record<calendar_object>, $senders: option<array<string>>, $instances: option<array>) -> none {
     LET $open = (SELECT id, sender, instance FROM calendar_message WHERE object = $object AND method = "COUNTER" AND state = "delivered");
-    LET $closed = $open.filter(|$one| ($senders IS NONE OR $one.sender IN $senders) AND ($instance IS NONE OR $one.instance = $instance.at));
+    LET $closed = $open.filter(|$one| ($senders IS NONE OR $one.sender IN $senders) AND ($instances IS NONE OR $one.instance IN $instances));
     IF !array::is_empty($closed) { DELETE $closed.id; };
     RETURN NONE;
-} COMMENT "Interne : retire de la boîte d'arrivée les contre-propositions reçues pour $object ; $senders : celles de ces adresses seulement ; $instance ({ at }) : celles de cette occurrence seulement (at NONE : la réunion entière)";
+} COMMENT "Interne : retire de la boîte d'arrivée les contre-propositions reçues pour $object ; $senders : celles de ces adresses seulement ; $instances : celles de ces occurrences seulement (dates d'origine ; NONE dans la liste : la réunion entière)";
+
+DEFINE FUNCTION OVERWRITE fn::calendar_settle_check($v: any) -> object {
+    RETURN fn::validation_fields_execute($v, {
+        senders: { checks: [|$x: any| fn::validation_array_of_strings($x, false, NONE, NONE), |$x: any| fn::validation_array_length($x, 1, 1000)], required: true },
+        instances: { checks: [|$x: any| fn::validation_array_length($x, 0, 100), |$x: any| $x.map(|$at| fn::validation_datetime($at, NONE, NONE))] }
+    }, "reject");
+} COMMENT "Interne : contrôle des contre-propositions que retire une écriture ({ senders (adresses des invités), instances (dates d'origine des occurrences changées ; absent : toute la réunion a changé) })";
 
 DEFINE FUNCTION OVERWRITE fn::calendar_proposal_open($params: object) {
     LET $report = fn::validation_fields_execute($params, {
@@ -57,7 +64,7 @@ DEFINE FUNCTION OVERWRITE fn::calendar_proposal_send($params: object) {
     IF $object.seq != $p.seq { RETURN fn::error_result("CALENDAR_CHANGED", $p.language, {}); };
     LET $refused = fn::calendar_messages_refusal($person, [$p.message]);
     IF $refused IS NOT NONE { RETURN fn::error_result($refused, $p.language, {}); };
-    IF $p.declined IS NOT NONE { fn::calendar_proposals_close($object.id, [$p.declined], { at: $p.instance }); };
+    IF $p.declined IS NOT NONE { fn::calendar_proposals_close($object.id, [$p.declined], [$p.instance]); };
     fn::calendar_messages_insert($person, [$p.message], $object.id, $person.identity);
     RETURN fn::result_ok({ queued: true });
 } COMMENT "Met en file la contre-proposition d'un invité, ou le refus de l'organisateur, sans écrire la réunion ({ person, object, seq (numéro lu), message (fn::calendar_message_check), declined (refus : adresse de l'invité), instance (occurrence) }) : { queued }. Un refus retire la contre-proposition dans la même transaction. CALENDAR_CHANGED : relire et recommencer ; CALENDAR_MESSAGE_LIMIT. Session système";

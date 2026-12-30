@@ -1,0 +1,106 @@
+{
+  "connection": "oauth",
+  "scopes": [
+    "accounting.settings"
+  ],
+  "input": {
+    "xero_tenant_id": "YOUR_XERO_TENANT_ID",
+    "tax_rates": [
+      {
+        "Name": "CA State Tax",
+        "TaxComponents": [
+          {
+            "Name": "State Tax",
+            "Rate": 2.25
+          }
+        ]
+      }
+    ]
+  },
+  "request": {
+    "method": "PUT",
+    "path": "/api.xro/2.0/TaxRates",
+    "query": {},
+    "body_json": {
+      "TaxRates": [
+        {
+          "Name": "CA State Tax",
+          "TaxComponents": [
+            {
+              "Name": "State Tax",
+              "Rate": 2.25
+            }
+          ]
+        }
+      ]
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "xero-tenant-id": "YOUR_XERO_TENANT_ID",
+      "content-type": "application/json"
+    },
+    "headers_present": [
+      "idempotency-key"
+    ]
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "Id": "9d2c5e56-fab4-450b-a5ff-d47409508eab",
+      "Status": "OK",
+      "ProviderName": "Provider Name Example",
+      "DateTimeUTC": "/Date(1555086839080)/",
+      "TaxRates": [
+        {
+          "Name": "SDKTax29067",
+          "TaxType": "TAX002",
+          "ReportTaxType": "INPUT",
+          "CanApplyToAssets": true,
+          "CanApplyToEquity": true,
+          "CanApplyToExpenses": true,
+          "CanApplyToLiabilities": true,
+          "CanApplyToRevenue": false,
+          "DisplayTaxRate": 2.25,
+          "EffectiveRate": 2.25,
+          "Status": "ACTIVE",
+          "TaxComponents": [
+            {
+              "Name": "State Tax",
+              "Rate": 2.25,
+              "IsCompound": false,
+              "IsNonRecoverable": false
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "output": {
+    "tax_rates": [
+      {
+        "Name": "SDKTax29067",
+        "TaxType": "TAX002",
+        "ReportTaxType": "INPUT",
+        "CanApplyToAssets": true,
+        "CanApplyToEquity": true,
+        "CanApplyToExpenses": true,
+        "CanApplyToLiabilities": true,
+        "CanApplyToRevenue": false,
+        "DisplayTaxRate": 2.25,
+        "EffectiveRate": 2.25,
+        "Status": "ACTIVE",
+        "TaxComponents": [
+          {
+            "Name": "State Tax",
+            "Rate": 2.25,
+            "IsCompound": false,
+            "IsNonRecoverable": false
+          }
+        ]
+      }
+    ]
+  }
+}

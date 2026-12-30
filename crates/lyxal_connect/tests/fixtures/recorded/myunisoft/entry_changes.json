@@ -1,0 +1,97 @@
+{
+  "connection": "static",
+  "auth_mode": "composite_key",
+  "credentials": {
+    "parts": {
+      "api_token": "api-token-essai",
+      "third_party_secret": "third-party-secret-essai"
+    }
+  },
+  "input": {
+    "cursor": "2026-12-02T08:00:00Z",
+    "society_id": 409
+  },
+  "request": {
+    "method": "GET",
+    "path": "/api/v1/mad/entries",
+    "query": {
+      "version": "1.0.0",
+      "dateFilter": "myunisoft",
+      "startDate": "2026-12-01"
+    },
+    "headers": {
+      "authorization": "Bearer api-token-essai",
+      "x-third-party-secret": "third-party-secret-essai",
+      "society-id": "409"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": [
+      {
+        "producerId": "44",
+        "date": "2026-12-01T00:00:00.000Z",
+        "journal": {
+          "producerId": "7",
+          "customerReferenceCode": "VT",
+          "name": "Ventes"
+        },
+        "movements": [
+          {
+            "producerId": "70",
+            "debit": 120,
+            "credit": 0
+          }
+        ],
+        "additionalProducerProperties": {
+          "createdAt": 1796194800,
+          "source": {
+            "name": "API"
+          }
+        }
+      },
+      {
+        "producerId": "45",
+        "date": "2026-12-01T00:00:00.000Z",
+        "journal": {
+          "producerId": "7",
+          "customerReferenceCode": "VT",
+          "name": "Ventes"
+        },
+        "movements": [
+          {
+            "producerId": "70",
+            "debit": 120,
+            "credit": 0
+          }
+        ],
+        "additionalProducerProperties": {
+          "createdAt": 1796203800,
+          "source": {
+            "name": "API"
+          }
+        }
+      }
+    ]
+  },
+  "output": {
+    "items": [
+      {
+        "key": "45",
+        "at": "2026-12-02T09:30:00Z",
+        "type": "entry",
+        "data": {
+          "id": "45",
+          "created_at": "2026-12-02T09:30:00Z",
+          "date": "2026-12-01T00:00:00.000Z",
+          "journal": "VT",
+          "source": "API"
+        }
+      }
+    ],
+    "cursor": "2026-12-02T09:30:00Z"
+  }
+}

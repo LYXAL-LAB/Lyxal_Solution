@@ -451,6 +451,24 @@ impl Timing {
             || (self.rules != new.rules && !shortened(&self.rules, &new.rules))
     }
 
+    /// Dates ajoutées ou retirées une à une ; `None` si autre chose change : le début, la durée, la
+    /// règle ou le fuseau de toute la série.
+    pub(super) fn retouched(&self, new: &Self) -> Option<BTreeSet<i64>> {
+        let same = Self {
+            added: new.added.clone(),
+            excluded: new.excluded.clone(),
+            ..self.clone()
+        };
+        if same != *new {
+            return None;
+        }
+        let excluded = self.excluded.symmetric_difference(&new.excluded);
+        let added = self.added.symmetric_difference(&new.added);
+        // Une date illisible ne se rattache à aucune occurrence
+        let added = added.map(|date| date.parse().ok());
+        excluded.map(|&at| Some(at)).chain(added).collect()
+    }
+
     /// Dates d'une occurrence jusque-là décrite par la série `self`.
     pub(super) fn moves(&self, origin: Origin, new: &Self) -> bool {
         new.start != Some(origin.at) || self.length != new.length || self.all_day != new.all_day

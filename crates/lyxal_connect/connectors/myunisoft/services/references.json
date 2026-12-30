@@ -1,0 +1,178 @@
+{
+  "operations": [
+    {
+      "id": "health_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Vérifier la disponibilité de l'API",
+        "en": "Get API health"
+      },
+      "input": {
+        "fields": {},
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "api",
+          "partners",
+          "health"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/code"
+      }
+    },
+    {
+      "id": "country_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les pays",
+        "en": "List countries"
+      },
+      "input": {
+        "fields": {},
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "api",
+          "v1",
+          "country"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/code"
+      }
+    },
+    {
+      "id": "currency_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les devises et leurs taux",
+        "en": "List currencies"
+      },
+      "input": {
+        "fields": {
+          "date": {
+            "pipeline": [
+              {
+                "rule": "date_string"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "api",
+          "v1",
+          "currencies"
+        ],
+        "query": {
+          "date": "input.date"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/code"
+      }
+    },
+    {
+      "id": "legal_form_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les formes juridiques",
+        "en": "List legal forms"
+      },
+      "input": {
+        "fields": {},
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "api",
+          "v1",
+          "legal_form"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/code"
+      }
+    },
+    {
+      "id": "activity_code_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les codes APE",
+        "en": "List activity codes"
+      },
+      "input": {
+        "fields": {
+          "code": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 16
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "api",
+          "v1",
+          "society",
+          "ape"
+        ],
+        "query": {
+          "code": "input.code"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/code"
+      }
+    },
+    {
+      "id": "key_whoami",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire la portée de la clé (qui suis-je)",
+        "en": "Get the key scope (who am I)"
+      },
+      "input": {
+        "fields": {},
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "api",
+          "v1",
+          "key",
+          "info"
+        ],
+        "query": {
+          "mode": "extended"
+        }
+      },
+      "functions": {
+        "response": true
+      }
+    }
+  ]
+}

@@ -1,0 +1,57 @@
+{
+  "connection": "oauth",
+  "scopes": [],
+  "input": {
+    "resource": "sales_invoices"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/v3.1/sales_invoices",
+    "query": {
+      "attributes": "updated_at,date",
+      "sort": "updated_at:desc",
+      "items_per_page": "1"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "$total": 40,
+      "$page": 1,
+      "$next": "/sales_invoices?page=2",
+      "$back": null,
+      "$itemsPerPage": 1,
+      "$items": [
+        {
+          "id": "44a60404cfec4b189f1052be8141d2c8",
+          "displayed_as": "SI-1",
+          "$path": "/sales_invoices/44a60404cfec4b189f1052be8141d2c8",
+          "updated_at": "2026-12-01T10:15:30Z",
+          "date": "2026-12-01"
+        }
+      ]
+    }
+  },
+  "output": {
+    "items": [
+      {
+        "key": "44a60404cfec4b189f1052be8141d2c8|2026-12-01T10:15:30Z",
+        "at": "2026-12-01T10:15:30Z",
+        "type": "sales_invoices",
+        "data": {
+          "id": "44a60404cfec4b189f1052be8141d2c8",
+          "resource": "sales_invoices",
+          "updated_at": "2026-12-01T10:15:30Z",
+          "date": "2026-12-01"
+        }
+      }
+    ],
+    "cursor": "2026-12-01T10:15:30Z"
+  }
+}

@@ -1,0 +1,44 @@
+{
+  "connection": "static",
+  "auth_mode": "composite_key",
+  "credentials": {
+    "parts": {
+      "api_token": "api-token-essai",
+      "third_party_secret": "third-party-secret-essai"
+    }
+  },
+  "input": {
+    "siren": "732829320"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/api/v1/society/data_gouv_fields",
+    "query": {
+      "siren": "732829320"
+    },
+    "headers": {
+      "authorization": "Bearer api-token-essai",
+      "x-third-party-secret": "third-party-secret-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "name": "Entreprise exemple",
+      "city": {
+        "label": "PARIS",
+        "value": "PARIS"
+      }
+    }
+  },
+  "output": {
+    "name": "Entreprise exemple",
+    "city": {
+      "label": "PARIS",
+      "value": "PARIS"
+    }
+  }
+}

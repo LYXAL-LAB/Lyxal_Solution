@@ -1,0 +1,1166 @@
+{
+  "operations": [
+    {
+      "id": "warehouse_action_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les mouvements de stock",
+        "en": "List stock moves"
+      },
+      "input": {
+        "fields": {
+          "page": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1
+                }
+              }
+            ]
+          },
+          "per_page": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 100
+                }
+              }
+            ],
+            "default": 100
+          },
+          "warehouse_id": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 0
+                }
+              }
+            ]
+          },
+          "kind": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 32
+                }
+              }
+            ]
+          },
+          "product_id": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 0
+                }
+              }
+            ]
+          },
+          "date_from": {
+            "pipeline": [
+              {
+                "rule": "date_string"
+              }
+            ]
+          },
+          "date_to": {
+            "pipeline": [
+              {
+                "rule": "date_string"
+              }
+            ]
+          },
+          "from_warehouse_document": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 0
+                }
+              }
+            ]
+          },
+          "to_warehouse_document": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 0
+                }
+              }
+            ]
+          },
+          "warehouse_document_id": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 0
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "warehouse_actions.json"
+        ],
+        "query": {
+          "page": "input.page",
+          "per_page": "input.per_page",
+          "warehouse_id": "input.warehouse_id",
+          "kind": "input.kind",
+          "product_id": "input.product_id",
+          "date_from": "input.date_from",
+          "date_to": "input.date_to",
+          "from_warehouse_document": "input.from_warehouse_document",
+          "to_warehouse_document": "input.to_warehouse_document",
+          "warehouse_document_id": "input.warehouse_document_id"
+        }
+      },
+      "pagination": {
+        "style": "page_number",
+        "param": "page",
+        "size": "input.per_page"
+      },
+      "max_pages": 100,
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "warehouse_document_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les documents de stock",
+        "en": "List warehouse_document"
+      },
+      "input": {
+        "fields": {
+          "page": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1
+                }
+              }
+            ]
+          },
+          "per_page": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 100
+                }
+              }
+            ],
+            "default": 100
+          },
+          "period": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "last_12_months",
+                    "this_month",
+                    "last_30_days",
+                    "last_month",
+                    "this_year",
+                    "last_year",
+                    "all",
+                    "more"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "date_from": {
+            "pipeline": [
+              {
+                "rule": "date_string"
+              }
+            ]
+          },
+          "date_to": {
+            "pipeline": [
+              {
+                "rule": "date_string"
+              }
+            ]
+          },
+          "search_date_type": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "issue_date",
+                    "transaction_date"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "warehouse_documents.json"
+        ],
+        "query": {
+          "page": "input.page",
+          "per_page": "input.per_page",
+          "period": "input.period",
+          "date_from": "input.date_from",
+          "date_to": "input.date_to",
+          "search_date_type": "input.search_date_type"
+        }
+      },
+      "pagination": {
+        "style": "page_number",
+        "param": "page",
+        "size": "input.per_page"
+      },
+      "max_pages": 100,
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "warehouse_document_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Créer un document de stock (entrée, livraison ou transfert)",
+        "en": "Create warehouse_document"
+      },
+      "input": {
+        "fields": {
+          "warehouse_document": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "kind": {
+                        "pipeline": [
+                          {
+                            "rule": "enum",
+                            "options": {
+                              "allowed": [
+                                "pz",
+                                "wz",
+                                "mm"
+                              ],
+                              "case_sensitive": true
+                            }
+                          }
+                        ],
+                        "required": true
+                      },
+                      "number": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 255
+                            }
+                          }
+                        ]
+                      },
+                      "warehouse_id": {
+                        "pipeline": [
+                          {
+                            "rule": "integer",
+                            "options": {
+                              "min_value": 0
+                            }
+                          }
+                        ]
+                      },
+                      "issue_date": {
+                        "pipeline": [
+                          {
+                            "rule": "date_string"
+                          }
+                        ]
+                      },
+                      "department_id": {
+                        "pipeline": [
+                          {
+                            "rule": "integer",
+                            "options": {
+                              "min_value": 0
+                            }
+                          }
+                        ]
+                      },
+                      "department_name": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 255
+                            }
+                          }
+                        ]
+                      },
+                      "client_id": {
+                        "pipeline": [
+                          {
+                            "rule": "integer",
+                            "options": {
+                              "min_value": 0
+                            }
+                          }
+                        ]
+                      },
+                      "client_name": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 255
+                            }
+                          }
+                        ]
+                      },
+                      "warehouse_actions": {
+                        "pipeline": [
+                          {
+                            "rule": "array_objects",
+                            "options": {
+                              "allow_empty_objects": true
+                            }
+                          },
+                          {
+                            "rule": "array_length",
+                            "options": {
+                              "max_length": 500
+                            }
+                          },
+                          {
+                            "rule": "each",
+                            "options": {
+                              "pipeline": [
+                                {
+                                  "rule": "is_object"
+                                },
+                                {
+                                  "rule": "object",
+                                  "options": {
+                                    "schema": {
+                                      "fields": {
+                                        "product_id": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "integer",
+                                              "options": {
+                                                "min_value": 0
+                                              }
+                                            }
+                                          ]
+                                        },
+                                        "product_name": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "required_string",
+                                              "options": {
+                                                "min_length": 1,
+                                                "max_length": 1000
+                                              }
+                                            }
+                                          ]
+                                        },
+                                        "purchase_tax": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "allowed_types",
+                                              "options": {
+                                                "allowed_types": [
+                                                  "decimal",
+                                                  "float",
+                                                  "int",
+                                                  "string"
+                                                ]
+                                              }
+                                            }
+                                          ]
+                                        },
+                                        "purchase_price_net": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "allowed_types",
+                                              "options": {
+                                                "allowed_types": [
+                                                  "decimal",
+                                                  "float",
+                                                  "int",
+                                                  "string"
+                                                ]
+                                              }
+                                            }
+                                          ]
+                                        },
+                                        "tax": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "allowed_types",
+                                              "options": {
+                                                "allowed_types": [
+                                                  "decimal",
+                                                  "float",
+                                                  "int",
+                                                  "string"
+                                                ]
+                                              }
+                                            }
+                                          ]
+                                        },
+                                        "price_net": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "allowed_types",
+                                              "options": {
+                                                "allowed_types": [
+                                                  "decimal",
+                                                  "float",
+                                                  "int",
+                                                  "string"
+                                                ]
+                                              }
+                                            }
+                                          ]
+                                        },
+                                        "quantity": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "allowed_types",
+                                              "options": {
+                                                "allowed_types": [
+                                                  "decimal",
+                                                  "float",
+                                                  "int",
+                                                  "string"
+                                                ]
+                                              }
+                                            }
+                                          ]
+                                        },
+                                        "warehouse2_id": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "integer",
+                                              "options": {
+                                                "min_value": 0
+                                              }
+                                            }
+                                          ]
+                                        }
+                                      },
+                                      "unknown_keys": "reject"
+                                    }
+                                  }
+                                }
+                              ]
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "warehouse_documents.json"
+        ],
+        "body": {
+          "json": {
+            "warehouse_document": "input.warehouse_document"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "warehouse_document_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire un document de stock",
+        "en": "Get warehouse_document"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 0
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "warehouse_documents",
+          {
+            "join": [
+              "input.id",
+              ".json"
+            ]
+          }
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "warehouse_document_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier un document de stock",
+        "en": "Update warehouse_document"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 0
+                }
+              }
+            ],
+            "required": true
+          },
+          "warehouse_document": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "kind": {
+                        "pipeline": [
+                          {
+                            "rule": "enum",
+                            "options": {
+                              "allowed": [
+                                "pz",
+                                "wz",
+                                "mm"
+                              ],
+                              "case_sensitive": true
+                            }
+                          }
+                        ]
+                      },
+                      "number": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 255
+                            }
+                          }
+                        ]
+                      },
+                      "warehouse_id": {
+                        "pipeline": [
+                          {
+                            "rule": "integer",
+                            "options": {
+                              "min_value": 0
+                            }
+                          }
+                        ]
+                      },
+                      "issue_date": {
+                        "pipeline": [
+                          {
+                            "rule": "date_string"
+                          }
+                        ]
+                      },
+                      "department_id": {
+                        "pipeline": [
+                          {
+                            "rule": "integer",
+                            "options": {
+                              "min_value": 0
+                            }
+                          }
+                        ]
+                      },
+                      "department_name": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 255
+                            }
+                          }
+                        ]
+                      },
+                      "client_id": {
+                        "pipeline": [
+                          {
+                            "rule": "integer",
+                            "options": {
+                              "min_value": 0
+                            }
+                          }
+                        ]
+                      },
+                      "client_name": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 255
+                            }
+                          }
+                        ]
+                      },
+                      "warehouse_actions": {
+                        "pipeline": [
+                          {
+                            "rule": "array_objects",
+                            "options": {
+                              "allow_empty_objects": true
+                            }
+                          },
+                          {
+                            "rule": "array_length",
+                            "options": {
+                              "max_length": 500
+                            }
+                          },
+                          {
+                            "rule": "each",
+                            "options": {
+                              "pipeline": [
+                                {
+                                  "rule": "is_object"
+                                },
+                                {
+                                  "rule": "object",
+                                  "options": {
+                                    "schema": {
+                                      "fields": {
+                                        "product_id": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "integer",
+                                              "options": {
+                                                "min_value": 0
+                                              }
+                                            }
+                                          ]
+                                        },
+                                        "product_name": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "required_string",
+                                              "options": {
+                                                "min_length": 1,
+                                                "max_length": 1000
+                                              }
+                                            }
+                                          ]
+                                        },
+                                        "purchase_tax": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "allowed_types",
+                                              "options": {
+                                                "allowed_types": [
+                                                  "decimal",
+                                                  "float",
+                                                  "int",
+                                                  "string"
+                                                ]
+                                              }
+                                            }
+                                          ]
+                                        },
+                                        "purchase_price_net": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "allowed_types",
+                                              "options": {
+                                                "allowed_types": [
+                                                  "decimal",
+                                                  "float",
+                                                  "int",
+                                                  "string"
+                                                ]
+                                              }
+                                            }
+                                          ]
+                                        },
+                                        "tax": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "allowed_types",
+                                              "options": {
+                                                "allowed_types": [
+                                                  "decimal",
+                                                  "float",
+                                                  "int",
+                                                  "string"
+                                                ]
+                                              }
+                                            }
+                                          ]
+                                        },
+                                        "price_net": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "allowed_types",
+                                              "options": {
+                                                "allowed_types": [
+                                                  "decimal",
+                                                  "float",
+                                                  "int",
+                                                  "string"
+                                                ]
+                                              }
+                                            }
+                                          ]
+                                        },
+                                        "quantity": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "allowed_types",
+                                              "options": {
+                                                "allowed_types": [
+                                                  "decimal",
+                                                  "float",
+                                                  "int",
+                                                  "string"
+                                                ]
+                                              }
+                                            }
+                                          ]
+                                        },
+                                        "warehouse2_id": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "integer",
+                                              "options": {
+                                                "min_value": 0
+                                              }
+                                            }
+                                          ]
+                                        }
+                                      },
+                                      "unknown_keys": "reject"
+                                    }
+                                  }
+                                }
+                              ]
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PUT",
+        "path": [
+          "warehouse_documents",
+          {
+            "join": [
+              "input.id",
+              ".json"
+            ]
+          }
+        ],
+        "body": {
+          "json": {
+            "warehouse_document": "input.warehouse_document"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "warehouse_document_delete",
+      "effect": "write",
+      "labels": {
+        "fr": "Supprimer un document de stock",
+        "en": "Delete warehouse_document"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 0
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "warehouse_documents",
+          {
+            "join": [
+              "input.id",
+              ".json"
+            ]
+          }
+        ]
+      },
+      "output": {
+        "format": "any"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "warehouse_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les entrepôts",
+        "en": "List warehouse"
+      },
+      "input": {
+        "fields": {},
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "warehouses.json"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "warehouse_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Créer un entrepôt",
+        "en": "Create warehouse"
+      },
+      "input": {
+        "fields": {
+          "warehouse": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "name": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 255
+                            }
+                          }
+                        ],
+                        "required": true
+                      },
+                      "kind": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 64
+                            }
+                          }
+                        ]
+                      },
+                      "description": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 10000
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "warehouses.json"
+        ],
+        "body": {
+          "json": {
+            "warehouse": "input.warehouse"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "warehouse_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire un entrepôt",
+        "en": "Get warehouse"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 0
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "warehouses",
+          {
+            "join": [
+              "input.id",
+              ".json"
+            ]
+          }
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "warehouse_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier un entrepôt",
+        "en": "Update warehouse"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 0
+                }
+              }
+            ],
+            "required": true
+          },
+          "warehouse": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "name": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 255
+                            }
+                          }
+                        ]
+                      },
+                      "kind": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 64
+                            }
+                          }
+                        ]
+                      },
+                      "description": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 10000
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PUT",
+        "path": [
+          "warehouses",
+          {
+            "join": [
+              "input.id",
+              ".json"
+            ]
+          }
+        ],
+        "body": {
+          "json": {
+            "warehouse": "input.warehouse"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "warehouse_delete",
+      "effect": "write",
+      "labels": {
+        "fr": "Supprimer un entrepôt",
+        "en": "Delete warehouse"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 0
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "warehouses",
+          {
+            "join": [
+              "input.id",
+              ".json"
+            ]
+          }
+        ]
+      },
+      "output": {
+        "format": "any"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    }
+  ]
+}

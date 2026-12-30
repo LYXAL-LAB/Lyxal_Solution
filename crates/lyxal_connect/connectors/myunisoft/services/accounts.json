@@ -1,0 +1,1944 @@
+{
+  "operations": [
+    {
+      "id": "account_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister ou lire les comptes (mode 1 simplifié, mode 2 détaillé)",
+        "en": "List or get accounts"
+      },
+      "input": {
+        "fields": {
+          "society_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "mode": {
+            "pipeline": [
+              {
+                "rule": "enum_any",
+                "options": {
+                  "allowed_values": [
+                    1,
+                    2
+                  ]
+                }
+              }
+            ],
+            "required": true
+          },
+          "account_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "begin_by": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 32
+                }
+              }
+            ]
+          },
+          "q": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 255
+                }
+              }
+            ]
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1
+                }
+              }
+            ]
+          },
+          "sort": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 255
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "api",
+          "v1",
+          "account"
+        ],
+        "query": {
+          "mode": "input.mode",
+          "account_id": "input.account_id",
+          "begin_by": "input.begin_by",
+          "q": "input.q",
+          "limit": "input.limit",
+          "sort_": "input.sort"
+        },
+        "headers": {
+          "society-id": "input.society_id"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/code"
+      }
+    },
+    {
+      "id": "account_find_or_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Trouver un compte, ou le créer",
+        "en": "Find or create an account"
+      },
+      "input": {
+        "fields": {
+          "society_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "account_number": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 32
+                }
+              }
+            ],
+            "required": true
+          },
+          "label": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 255
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "api",
+          "v1",
+          "account"
+        ],
+        "headers": {
+          "society-id": "input.society_id"
+        },
+        "body": {
+          "json": {
+            "account_number": "input.account_number",
+            "label": "input.label"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/code"
+      }
+    },
+    {
+      "id": "account_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier un compte (envoyer toutes ses informations)",
+        "en": "Update an account"
+      },
+      "input": {
+        "fields": {
+          "society_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "account_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "account_number": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 1000
+                }
+              }
+            ]
+          },
+          "label": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 1000
+                }
+              }
+            ]
+          },
+          "analytics": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "intraco_account": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "btp_autoliquidation": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "exoneration": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "vat_param_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "counterpart_account_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "das2": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "ocr_autovalidation": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "ocr_threshold": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ]
+          },
+          "provider": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "complementary_info": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "name": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 1000
+                            }
+                          }
+                        ]
+                      },
+                      "siren": {
+                        "pipeline": [
+                          {
+                            "rule": "siren"
+                          }
+                        ]
+                      },
+                      "id_ape": {
+                        "pipeline": [
+                          {
+                            "rule": "integer"
+                          }
+                        ]
+                      },
+                      "is_foreign": {
+                        "pipeline": [
+                          {
+                            "rule": "boolean"
+                          }
+                        ]
+                      },
+                      "person_in_charge": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 1000
+                            }
+                          }
+                        ]
+                      },
+                      "profession": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 1000
+                            }
+                          }
+                        ]
+                      },
+                      "contact_lastname": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 1000
+                            }
+                          }
+                        ]
+                      },
+                      "contact_firstname": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 1000
+                            }
+                          }
+                        ]
+                      },
+                      "function": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 1000
+                            }
+                          }
+                        ]
+                      },
+                      "tel": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 1000
+                            }
+                          }
+                        ]
+                      },
+                      "tel2": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 1000
+                            }
+                          }
+                        ]
+                      },
+                      "email": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 1000
+                            }
+                          }
+                        ]
+                      },
+                      "repetition_index": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 1000
+                            }
+                          }
+                        ]
+                      },
+                      "way_type_id": {
+                        "pipeline": [
+                          {
+                            "rule": "integer"
+                          }
+                        ]
+                      },
+                      "address": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 1000
+                            }
+                          }
+                        ]
+                      },
+                      "address_number": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 1000
+                            }
+                          }
+                        ]
+                      },
+                      "address_complement": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 1000
+                            }
+                          }
+                        ]
+                      },
+                      "postal_code": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 1000
+                            }
+                          }
+                        ]
+                      },
+                      "city": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 1000
+                            }
+                          }
+                        ]
+                      },
+                      "id_country": {
+                        "pipeline": [
+                          {
+                            "rule": "integer"
+                          }
+                        ]
+                      },
+                      "iban_list": {
+                        "pipeline": [
+                          {
+                            "rule": "array_objects",
+                            "options": {
+                              "allow_empty_objects": true
+                            }
+                          },
+                          {
+                            "rule": "array_length",
+                            "options": {
+                              "max_length": 500
+                            }
+                          },
+                          {
+                            "rule": "each",
+                            "options": {
+                              "pipeline": [
+                                {
+                                  "rule": "is_object"
+                                },
+                                {
+                                  "rule": "object",
+                                  "options": {
+                                    "schema": {
+                                      "fields": {
+                                        "id": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "integer"
+                                            }
+                                          ]
+                                        },
+                                        "iban": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "iban"
+                                            }
+                                          ]
+                                        },
+                                        "bic": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "bic"
+                                            }
+                                          ]
+                                        },
+                                        "rum": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "required_string",
+                                              "options": {
+                                                "min_length": 1,
+                                                "max_length": 1000
+                                              }
+                                            }
+                                          ]
+                                        }
+                                      },
+                                      "unknown_keys": "reject"
+                                    }
+                                  }
+                                }
+                              ]
+                            }
+                          }
+                        ]
+                      },
+                      "contact_list": {
+                        "pipeline": [
+                          {
+                            "rule": "array_objects",
+                            "options": {
+                              "allow_empty_objects": true
+                            }
+                          },
+                          {
+                            "rule": "array_length",
+                            "options": {
+                              "max_length": 500
+                            }
+                          },
+                          {
+                            "rule": "each",
+                            "options": {
+                              "pipeline": [
+                                {
+                                  "rule": "is_object"
+                                },
+                                {
+                                  "rule": "object",
+                                  "options": {
+                                    "schema": {
+                                      "fields": {
+                                        "email": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "required_string",
+                                              "options": {
+                                                "min_length": 1,
+                                                "max_length": 1000
+                                              }
+                                            }
+                                          ]
+                                        },
+                                        "lastname": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "required_string",
+                                              "options": {
+                                                "min_length": 1,
+                                                "max_length": 1000
+                                              }
+                                            }
+                                          ]
+                                        },
+                                        "firstname": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "required_string",
+                                              "options": {
+                                                "min_length": 1,
+                                                "max_length": 1000
+                                              }
+                                            }
+                                          ]
+                                        },
+                                        "tel1": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "required_string",
+                                              "options": {
+                                                "min_length": 1,
+                                                "max_length": 1000
+                                              }
+                                            }
+                                          ]
+                                        },
+                                        "tel2": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "required_string",
+                                              "options": {
+                                                "min_length": 1,
+                                                "max_length": 1000
+                                              }
+                                            }
+                                          ]
+                                        },
+                                        "function": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "required_string",
+                                              "options": {
+                                                "min_length": 1,
+                                                "max_length": 1000
+                                              }
+                                            }
+                                          ]
+                                        },
+                                        "id_contact_compte_tiers": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "integer"
+                                            }
+                                          ],
+                                          "nullable": true
+                                        },
+                                        "isNew": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "boolean"
+                                            }
+                                          ]
+                                        }
+                                      },
+                                      "unknown_keys": "reject"
+                                    }
+                                  }
+                                }
+                              ]
+                            }
+                          }
+                        ]
+                      },
+                      "id_payment_deadline": {
+                        "pipeline": [
+                          {
+                            "rule": "integer"
+                          }
+                        ]
+                      },
+                      "payment_type_id": {
+                        "pipeline": [
+                          {
+                            "rule": "integer"
+                          }
+                        ]
+                      },
+                      "misc_referent": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 1000
+                            }
+                          }
+                        ]
+                      },
+                      "misc_group": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 1000
+                            }
+                          }
+                        ]
+                      },
+                      "misc_doubtful_id": {
+                        "pipeline": [
+                          {
+                            "rule": "integer"
+                          }
+                        ]
+                      },
+                      "misc_language_id": {
+                        "pipeline": [
+                          {
+                            "rule": "integer"
+                          }
+                        ]
+                      },
+                      "misc_archived": {
+                        "pipeline": [
+                          {
+                            "rule": "boolean"
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PUT",
+        "path": [
+          "api",
+          "v1",
+          "account"
+        ],
+        "headers": {
+          "society-id": "input.society_id"
+        },
+        "body": {
+          "json": {
+            "account_id": "input.account_id",
+            "account_number": "input.account_number",
+            "label": "input.label",
+            "analytics": "input.analytics",
+            "intraco_account": "input.intraco_account",
+            "btp_autoliquidation": "input.btp_autoliquidation",
+            "exoneration": "input.exoneration",
+            "vat_param_id": "input.vat_param_id",
+            "counterpart_account_id": "input.counterpart_account_id",
+            "das_2": "input.das2",
+            "ocr_autovalidation": "input.ocr_autovalidation",
+            "ocr_threshold": "input.ocr_threshold",
+            "provider": "input.provider",
+            "complementary_info": "input.complementary_info"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/code"
+      }
+    },
+    {
+      "id": "account_contact_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier les contacts d'un compte tiers",
+        "en": "Update account contacts"
+      },
+      "input": {
+        "fields": {
+          "society_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "account_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "contact_list": {
+            "pipeline": [
+              {
+                "rule": "array_objects",
+                "options": {
+                  "allow_empty_objects": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 100
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "is_object"
+                    },
+                    {
+                      "rule": "object",
+                      "options": {
+                        "schema": {
+                          "fields": {
+                            "id_contact_compte_tiers": {
+                              "pipeline": [
+                                {
+                                  "rule": "integer"
+                                }
+                              ]
+                            },
+                            "email": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 255
+                                  }
+                                }
+                              ]
+                            },
+                            "lastname": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 255
+                                  }
+                                }
+                              ]
+                            },
+                            "firstname": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 255
+                                  }
+                                }
+                              ]
+                            },
+                            "tel1": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 64
+                                  }
+                                }
+                              ]
+                            },
+                            "tel2": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 64
+                                  }
+                                }
+                              ]
+                            },
+                            "function": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 255
+                                  }
+                                }
+                              ]
+                            }
+                          },
+                          "unknown_keys": "reject"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PUT",
+        "path": [
+          "api",
+          "v1",
+          "account",
+          "contact"
+        ],
+        "headers": {
+          "society-id": "input.society_id"
+        },
+        "body": {
+          "json": {
+            "account_id": "input.account_id",
+            "contact_list": "input.contact_list"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/code"
+      }
+    },
+    {
+      "id": "account_entry_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les lignes d'écriture d'un compte",
+        "en": "List account entries"
+      },
+      "input": {
+        "fields": {
+          "society_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "account_no": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 32
+                }
+              }
+            ]
+          },
+          "account_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "search_date": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 255
+                }
+              }
+            ]
+          },
+          "sort": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 255
+                }
+              }
+            ]
+          },
+          "lettering": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "prevnext": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "previous",
+                    "next"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "api",
+          "v1",
+          "account",
+          "entries"
+        ],
+        "query": {
+          "account_no": "input.account_no",
+          "account_id": "input.account_id",
+          "search_date": "input.search_date",
+          "sort": "input.sort",
+          "lettering": "input.lettering",
+          "prevnext": "input.prevnext"
+        },
+        "headers": {
+          "society-id": "input.society_id"
+        }
+      },
+      "output": {
+        "redact": [
+          "download",
+          "link",
+          "thumbnail",
+          "token"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/code"
+      }
+    },
+    {
+      "id": "next_lettering_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire la prochaine lettre de lettrage",
+        "en": "Get the next lettering value"
+      },
+      "input": {
+        "fields": {
+          "society_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "account_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "partial": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "api",
+          "v1",
+          "account",
+          "next_lettering"
+        ],
+        "query": {
+          "account_id": "input.account_id",
+          "partial": "input.partial"
+        },
+        "headers": {
+          "society-id": "input.society_id"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/code"
+      }
+    },
+    {
+      "id": "account_detail_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les comptes avec le détail choisi",
+        "en": "List accounts with chosen details"
+      },
+      "input": {
+        "fields": {
+          "society_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "account_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "begin_by": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 32
+                }
+              }
+            ]
+          },
+          "details": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "compta": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "vat": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "counterpart": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "quantity": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "entry_date": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9]{8}$"
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "api",
+          "v1",
+          "account",
+          "v2"
+        ],
+        "query": {
+          "account_id": "input.account_id",
+          "begin_by": "input.begin_by",
+          "details": "input.details",
+          "compta": "input.compta",
+          "vat": "input.vat",
+          "counterpart": "input.counterpart",
+          "quantity": "input.quantity",
+          "entry_date": "input.entry_date"
+        },
+        "headers": {
+          "society-id": "input.society_id"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/code"
+      }
+    },
+    {
+      "id": "balance_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire la balance",
+        "en": "Get the balance"
+      },
+      "input": {
+        "fields": {
+          "society_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "start_date": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9]{8}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "end_date": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9]{8}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "filter": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 255
+                }
+              }
+            ]
+          },
+          "unbalanced_only": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "an_simulation": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "cumul": {
+            "pipeline": [
+              {
+                "rule": "enum_any",
+                "options": {
+                  "allowed_values": [
+                    0,
+                    1
+                  ]
+                }
+              }
+            ]
+          },
+          "all_month": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "fiscal_year_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "compared_to": {
+            "pipeline": [
+              {
+                "rule": "enum_any",
+                "options": {
+                  "allowed_values": [
+                    1,
+                    2
+                  ]
+                }
+              }
+            ]
+          },
+          "type": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "aged",
+                    "compare"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "api",
+          "v1",
+          "balance_dynamique"
+        ],
+        "query": {
+          "start_date": "input.start_date",
+          "end_date": "input.end_date",
+          "filter": "input.filter",
+          "unbalanced_only": "input.unbalanced_only",
+          "an_simulation": "input.an_simulation",
+          "cumul": "input.cumul",
+          "all_month": "input.all_month",
+          "fiscal_year_id": "input.fiscal_year_id",
+          "compared_to": "input.compared_to",
+          "type": "input.type"
+        },
+        "headers": {
+          "society-id": "input.society_id"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/code"
+      }
+    },
+    {
+      "id": "balance_detail_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire la balance (version 2, comptes de regroupement)",
+        "en": "Get the balance (version 2)"
+      },
+      "input": {
+        "fields": {
+          "society_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "start_date": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9]{8}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "end_date": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9]{8}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "filter": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 255
+                }
+              }
+            ]
+          },
+          "unbalanced_only": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "an_simulation": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "cumul": {
+            "pipeline": [
+              {
+                "rule": "enum_any",
+                "options": {
+                  "allowed_values": [
+                    0,
+                    1
+                  ]
+                }
+              }
+            ]
+          },
+          "all_month": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "fiscal_year_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "compared_to": {
+            "pipeline": [
+              {
+                "rule": "enum_any",
+                "options": {
+                  "allowed_values": [
+                    1,
+                    2
+                  ]
+                }
+              }
+            ]
+          },
+          "type": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "aged",
+                    "compare",
+                    "grouping_accounts"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "compare": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "same_period": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "centralize_account": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "extended": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "subtype": {
+            "pipeline": [
+              {
+                "rule": "enum_any",
+                "options": {
+                  "allowed_values": [
+                    0,
+                    1,
+                    2
+                  ]
+                }
+              }
+            ]
+          },
+          "id_cycle": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "api",
+          "v1",
+          "balance_dynamique",
+          "v2"
+        ],
+        "query": {
+          "start_date": "input.start_date",
+          "end_date": "input.end_date",
+          "filter": "input.filter",
+          "unbalanced_only": "input.unbalanced_only",
+          "an_simulation": "input.an_simulation",
+          "cumul": "input.cumul",
+          "all_month": "input.all_month",
+          "fiscal_year_id": "input.fiscal_year_id",
+          "compared_to": "input.compared_to",
+          "type": "input.type",
+          "compare": "input.compare",
+          "same_period": "input.same_period",
+          "centralize_account": "input.centralize_account",
+          "extended": "input.extended",
+          "subtype": "input.subtype",
+          "id_cycle": "input.id_cycle"
+        },
+        "headers": {
+          "society-id": "input.society_id"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/code"
+      }
+    },
+    {
+      "id": "lettering_set",
+      "effect": "write",
+      "labels": {
+        "fr": "Lettrer des lignes d'écriture",
+        "en": "Letter entry lines"
+      },
+      "input": {
+        "fields": {
+          "society_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "lettering": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[*]?[A-Za-z]{1,3}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "line_entry_list": {
+            "pipeline": [
+              {
+                "rule": "array_objects",
+                "options": {
+                  "allow_empty_objects": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 500,
+                  "min_length": 1
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "is_object"
+                    },
+                    {
+                      "rule": "object",
+                      "options": {
+                        "schema": {
+                          "fields": {
+                            "line_entry_id": {
+                              "pipeline": [
+                                {
+                                  "rule": "integer"
+                                }
+                              ],
+                              "required": true
+                            }
+                          },
+                          "unknown_keys": "reject"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PUT",
+        "path": [
+          "api",
+          "v1",
+          "entry",
+          "lettering"
+        ],
+        "headers": {
+          "society-id": "input.society_id"
+        },
+        "body": {
+          "json": {
+            "lettering": "input.lettering",
+            "line_entry_list": "input.line_entry_list"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/code"
+      }
+    },
+    {
+      "id": "general_ledger_download",
+      "effect": "read",
+      "labels": {
+        "fr": "Télécharger le grand livre (PDF ou Excel)",
+        "en": "Download the general ledger"
+      },
+      "input": {
+        "fields": {
+          "society_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "start_date": {
+            "pipeline": [
+              {
+                "rule": "date_string"
+              }
+            ],
+            "required": true
+          },
+          "end_date": {
+            "pipeline": [
+              {
+                "rule": "date_string"
+              }
+            ],
+            "required": true
+          },
+          "attachment": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "comment_entry": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "comment_account": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "not_lettered_only": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "not_solde_only": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "an_simulation": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "analytic": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "axis_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "section_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "echeance": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "exchange_rate": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "xls": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "api",
+          "v1",
+          "grand_livre"
+        ],
+        "query": {
+          "start_date": "input.start_date",
+          "end_date": "input.end_date",
+          "attachment": "input.attachment",
+          "comment_entry": "input.comment_entry",
+          "comment_account": "input.comment_account",
+          "not_lettered_only": "input.not_lettered_only",
+          "not_solde_only": "input.not_solde_only",
+          "an_simulation": "input.an_simulation",
+          "analytic": "input.analytic",
+          "axis_id": "input.axis_id",
+          "section_id": "input.section_id",
+          "echeance": "input.echeance",
+          "exchange_rate": "input.exchange_rate",
+          "xls": "input.xls"
+        },
+        "headers": {
+          "society-id": "input.society_id"
+        }
+      },
+      "output": {
+        "format": "binary"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/code"
+      }
+    },
+    {
+      "id": "payment_type_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les moyens de paiement",
+        "en": "List payment types"
+      },
+      "input": {
+        "fields": {
+          "society_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "api",
+          "v1",
+          "payment_type"
+        ],
+        "headers": {
+          "society-id": "input.society_id"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/code"
+      }
+    },
+    {
+      "id": "vat_parameter_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les paramètres de TVA",
+        "en": "List VAT parameters"
+      },
+      "input": {
+        "fields": {
+          "society_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "api",
+          "v1",
+          "vat_param"
+        ],
+        "headers": {
+          "society-id": "input.society_id"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/code"
+      }
+    }
+  ]
+}

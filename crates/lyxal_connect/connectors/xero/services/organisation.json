@@ -1,0 +1,4586 @@
+{
+  "operations": [
+    {
+      "id": "account_list",
+      "effect": "read",
+      "scopes": [
+        "accounting.settings.read"
+      ],
+      "scopes_any": [
+        [
+          "accounting.settings.read"
+        ],
+        [
+          "accounting.settings"
+        ]
+      ],
+      "labels": {
+        "fr": "Lister les comptes du plan comptable",
+        "en": "Retrieves the full chart of accounts"
+      },
+      "input": {
+        "fields": {
+          "xero_tenant_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "if_modified_since": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              }
+            ]
+          },
+          "where": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "order": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "api.xro",
+          "2.0",
+          "Accounts"
+        ],
+        "query": {
+          "where": "input.where",
+          "order": "input.order"
+        },
+        "headers": {
+          "if-modified-since": "input.if_modified_since",
+          "xero-tenant-id": "input.xero_tenant_id"
+        }
+      },
+      "output": {
+        "pointer": "/Accounts",
+        "key": "accounts"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/Type"
+      }
+    },
+    {
+      "id": "account_create",
+      "effect": "write",
+      "scopes": [
+        "accounting.settings"
+      ],
+      "labels": {
+        "fr": "Créer un compte du plan comptable",
+        "en": "Creates a new chart of accounts"
+      },
+      "input": {
+        "fields": {
+          "xero_tenant_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "code": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 150
+                }
+              }
+            ]
+          },
+          "account_id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ]
+          },
+          "type": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "BANK",
+                    "CURRENT",
+                    "CURRLIAB",
+                    "DEPRECIATN",
+                    "DIRECTCOSTS",
+                    "EQUITY",
+                    "EXPENSE",
+                    "FIXED",
+                    "INVENTORY",
+                    "LIABILITY",
+                    "NONCURRENT",
+                    "OTHERINCOME",
+                    "OVERHEADS",
+                    "PREPAYMENT",
+                    "REVENUE",
+                    "SALES",
+                    "TERMLIAB",
+                    "PAYG"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "bank_account_number": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "status": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "ACTIVE",
+                    "ARCHIVED",
+                    "DELETED"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "description": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "bank_account_type": {
+            "pipeline": [
+              {
+                "rule": "enum_any",
+                "options": {
+                  "allowed_values": [
+                    "BANK",
+                    "CREDITCARD",
+                    "PAYPAL",
+                    "NONE",
+                    ""
+                  ]
+                }
+              }
+            ]
+          },
+          "currency_code": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "AED",
+                    "AFN",
+                    "ALL",
+                    "AMD",
+                    "ANG",
+                    "AOA",
+                    "ARS",
+                    "AUD",
+                    "AWG",
+                    "AZN",
+                    "BAM",
+                    "BBD",
+                    "BDT",
+                    "BGN",
+                    "BHD",
+                    "BIF",
+                    "BMD",
+                    "BND",
+                    "BOB",
+                    "BRL",
+                    "BSD",
+                    "BTN",
+                    "BWP",
+                    "BYN",
+                    "BYR",
+                    "BZD",
+                    "CAD",
+                    "CDF",
+                    "CHF",
+                    "CLF",
+                    "CLP",
+                    "CNY",
+                    "COP",
+                    "CRC",
+                    "CUC",
+                    "CUP",
+                    "CVE",
+                    "CZK",
+                    "DJF",
+                    "DKK",
+                    "DOP",
+                    "DZD",
+                    "EEK",
+                    "EGP",
+                    "ERN",
+                    "ETB",
+                    "EUR",
+                    "FJD",
+                    "FKP",
+                    "GBP",
+                    "GEL",
+                    "GHS",
+                    "GIP",
+                    "GMD",
+                    "GNF",
+                    "GTQ",
+                    "GYD",
+                    "HKD",
+                    "HNL",
+                    "HRK",
+                    "HTG",
+                    "HUF",
+                    "IDR",
+                    "ILS",
+                    "INR",
+                    "IQD",
+                    "IRR",
+                    "ISK",
+                    "JMD",
+                    "JOD",
+                    "JPY",
+                    "KES",
+                    "KGS",
+                    "KHR",
+                    "KMF",
+                    "KPW",
+                    "KRW",
+                    "KWD",
+                    "KYD",
+                    "KZT",
+                    "LAK",
+                    "LBP",
+                    "LKR",
+                    "LRD",
+                    "LSL",
+                    "LTL",
+                    "LVL",
+                    "LYD",
+                    "MAD",
+                    "MDL",
+                    "MGA",
+                    "MKD",
+                    "MMK",
+                    "MNT",
+                    "MOP",
+                    "MRO",
+                    "MRU",
+                    "MUR",
+                    "MVR",
+                    "MWK",
+                    "MXN",
+                    "MXV",
+                    "MYR",
+                    "MZN",
+                    "NAD",
+                    "NGN",
+                    "NIO",
+                    "NOK",
+                    "NPR",
+                    "NZD",
+                    "OMR",
+                    "PAB",
+                    "PEN",
+                    "PGK",
+                    "PHP",
+                    "PKR",
+                    "PLN",
+                    "PYG",
+                    "QAR",
+                    "RON",
+                    "RSD",
+                    "RUB",
+                    "RWF",
+                    "SAR",
+                    "SBD",
+                    "SCR",
+                    "SDG",
+                    "SEK",
+                    "SGD",
+                    "SHP",
+                    "SKK",
+                    "SLE",
+                    "SLL",
+                    "SOS",
+                    "SRD",
+                    "STD",
+                    "STN",
+                    "SVC",
+                    "SYP",
+                    "SZL",
+                    "THB",
+                    "TJS",
+                    "TMT",
+                    "TND",
+                    "TOP",
+                    "TRY",
+                    "TTD",
+                    "TWD",
+                    "TZS",
+                    "UAH",
+                    "UGX",
+                    "USD",
+                    "UYU",
+                    "UZS",
+                    "VEF",
+                    "VES",
+                    "VND",
+                    "VUV",
+                    "WST",
+                    "XAF",
+                    "XCD",
+                    "XOF",
+                    "XPF",
+                    "YER",
+                    "ZAR",
+                    "ZMW",
+                    "ZMK",
+                    "ZWD"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "tax_type": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "enable_payments_to_account": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "show_in_expense_claims": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "reporting_code": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "add_to_watchlist": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PUT",
+        "path": [
+          "api.xro",
+          "2.0",
+          "Accounts"
+        ],
+        "headers": {
+          "xero-tenant-id": "input.xero_tenant_id"
+        },
+        "body": {
+          "json": {
+            "Code": "input.code",
+            "Name": "input.name",
+            "AccountID": "input.account_id",
+            "Type": "input.type",
+            "BankAccountNumber": "input.bank_account_number",
+            "Status": "input.status",
+            "Description": "input.description",
+            "BankAccountType": "input.bank_account_type",
+            "CurrencyCode": "input.currency_code",
+            "TaxType": "input.tax_type",
+            "EnablePaymentsToAccount": "input.enable_payments_to_account",
+            "ShowInExpenseClaims": "input.show_in_expense_claims",
+            "ReportingCode": "input.reporting_code",
+            "AddToWatchlist": "input.add_to_watchlist"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/Accounts",
+        "key": "accounts"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/Type"
+      },
+      "idempotency_header": "idempotency-key"
+    },
+    {
+      "id": "account_get",
+      "effect": "read",
+      "scopes": [
+        "accounting.settings.read"
+      ],
+      "scopes_any": [
+        [
+          "accounting.settings.read"
+        ],
+        [
+          "accounting.settings"
+        ]
+      ],
+      "labels": {
+        "fr": "Lire un compte du plan comptable",
+        "en": "Retrieves a single chart of accounts by using a unique account Id"
+      },
+      "input": {
+        "fields": {
+          "xero_tenant_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "account_id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "api.xro",
+          "2.0",
+          "Accounts",
+          "input.account_id"
+        ],
+        "headers": {
+          "xero-tenant-id": "input.xero_tenant_id"
+        }
+      },
+      "output": {
+        "pointer": "/Accounts",
+        "key": "accounts"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/Type"
+      }
+    },
+    {
+      "id": "account_update",
+      "effect": "write",
+      "scopes": [
+        "accounting.settings"
+      ],
+      "labels": {
+        "fr": "Modifier un compte du plan comptable",
+        "en": "Updates a chart of accounts"
+      },
+      "input": {
+        "fields": {
+          "xero_tenant_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "account_id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "accounts": {
+            "pipeline": [
+              {
+                "rule": "array_objects",
+                "options": {
+                  "allow_empty_objects": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "is_object"
+                    },
+                    {
+                      "rule": "object",
+                      "options": {
+                        "schema": {
+                          "fields": {
+                            "Code": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ]
+                            },
+                            "Name": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 150
+                                  }
+                                }
+                              ]
+                            },
+                            "AccountID": {
+                              "pipeline": [
+                                {
+                                  "rule": "regex",
+                                  "options": {
+                                    "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                                  }
+                                }
+                              ]
+                            },
+                            "Type": {
+                              "pipeline": [
+                                {
+                                  "rule": "enum",
+                                  "options": {
+                                    "allowed": [
+                                      "BANK",
+                                      "CURRENT",
+                                      "CURRLIAB",
+                                      "DEPRECIATN",
+                                      "DIRECTCOSTS",
+                                      "EQUITY",
+                                      "EXPENSE",
+                                      "FIXED",
+                                      "INVENTORY",
+                                      "LIABILITY",
+                                      "NONCURRENT",
+                                      "OTHERINCOME",
+                                      "OVERHEADS",
+                                      "PREPAYMENT",
+                                      "REVENUE",
+                                      "SALES",
+                                      "TERMLIAB",
+                                      "PAYG"
+                                    ],
+                                    "case_sensitive": true
+                                  }
+                                }
+                              ]
+                            },
+                            "BankAccountNumber": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ]
+                            },
+                            "Status": {
+                              "pipeline": [
+                                {
+                                  "rule": "enum",
+                                  "options": {
+                                    "allowed": [
+                                      "ACTIVE",
+                                      "ARCHIVED",
+                                      "DELETED"
+                                    ],
+                                    "case_sensitive": true
+                                  }
+                                }
+                              ]
+                            },
+                            "Description": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ]
+                            },
+                            "BankAccountType": {
+                              "pipeline": [
+                                {
+                                  "rule": "enum_any",
+                                  "options": {
+                                    "allowed_values": [
+                                      "BANK",
+                                      "CREDITCARD",
+                                      "PAYPAL",
+                                      "NONE",
+                                      ""
+                                    ]
+                                  }
+                                }
+                              ]
+                            },
+                            "CurrencyCode": {
+                              "pipeline": [
+                                {
+                                  "rule": "enum",
+                                  "options": {
+                                    "allowed": [
+                                      "AED",
+                                      "AFN",
+                                      "ALL",
+                                      "AMD",
+                                      "ANG",
+                                      "AOA",
+                                      "ARS",
+                                      "AUD",
+                                      "AWG",
+                                      "AZN",
+                                      "BAM",
+                                      "BBD",
+                                      "BDT",
+                                      "BGN",
+                                      "BHD",
+                                      "BIF",
+                                      "BMD",
+                                      "BND",
+                                      "BOB",
+                                      "BRL",
+                                      "BSD",
+                                      "BTN",
+                                      "BWP",
+                                      "BYN",
+                                      "BYR",
+                                      "BZD",
+                                      "CAD",
+                                      "CDF",
+                                      "CHF",
+                                      "CLF",
+                                      "CLP",
+                                      "CNY",
+                                      "COP",
+                                      "CRC",
+                                      "CUC",
+                                      "CUP",
+                                      "CVE",
+                                      "CZK",
+                                      "DJF",
+                                      "DKK",
+                                      "DOP",
+                                      "DZD",
+                                      "EEK",
+                                      "EGP",
+                                      "ERN",
+                                      "ETB",
+                                      "EUR",
+                                      "FJD",
+                                      "FKP",
+                                      "GBP",
+                                      "GEL",
+                                      "GHS",
+                                      "GIP",
+                                      "GMD",
+                                      "GNF",
+                                      "GTQ",
+                                      "GYD",
+                                      "HKD",
+                                      "HNL",
+                                      "HRK",
+                                      "HTG",
+                                      "HUF",
+                                      "IDR",
+                                      "ILS",
+                                      "INR",
+                                      "IQD",
+                                      "IRR",
+                                      "ISK",
+                                      "JMD",
+                                      "JOD",
+                                      "JPY",
+                                      "KES",
+                                      "KGS",
+                                      "KHR",
+                                      "KMF",
+                                      "KPW",
+                                      "KRW",
+                                      "KWD",
+                                      "KYD",
+                                      "KZT",
+                                      "LAK",
+                                      "LBP",
+                                      "LKR",
+                                      "LRD",
+                                      "LSL",
+                                      "LTL",
+                                      "LVL",
+                                      "LYD",
+                                      "MAD",
+                                      "MDL",
+                                      "MGA",
+                                      "MKD",
+                                      "MMK",
+                                      "MNT",
+                                      "MOP",
+                                      "MRO",
+                                      "MRU",
+                                      "MUR",
+                                      "MVR",
+                                      "MWK",
+                                      "MXN",
+                                      "MXV",
+                                      "MYR",
+                                      "MZN",
+                                      "NAD",
+                                      "NGN",
+                                      "NIO",
+                                      "NOK",
+                                      "NPR",
+                                      "NZD",
+                                      "OMR",
+                                      "PAB",
+                                      "PEN",
+                                      "PGK",
+                                      "PHP",
+                                      "PKR",
+                                      "PLN",
+                                      "PYG",
+                                      "QAR",
+                                      "RON",
+                                      "RSD",
+                                      "RUB",
+                                      "RWF",
+                                      "SAR",
+                                      "SBD",
+                                      "SCR",
+                                      "SDG",
+                                      "SEK",
+                                      "SGD",
+                                      "SHP",
+                                      "SKK",
+                                      "SLE",
+                                      "SLL",
+                                      "SOS",
+                                      "SRD",
+                                      "STD",
+                                      "STN",
+                                      "SVC",
+                                      "SYP",
+                                      "SZL",
+                                      "THB",
+                                      "TJS",
+                                      "TMT",
+                                      "TND",
+                                      "TOP",
+                                      "TRY",
+                                      "TTD",
+                                      "TWD",
+                                      "TZS",
+                                      "UAH",
+                                      "UGX",
+                                      "USD",
+                                      "UYU",
+                                      "UZS",
+                                      "VEF",
+                                      "VES",
+                                      "VND",
+                                      "VUV",
+                                      "WST",
+                                      "XAF",
+                                      "XCD",
+                                      "XOF",
+                                      "XPF",
+                                      "YER",
+                                      "ZAR",
+                                      "ZMW",
+                                      "ZMK",
+                                      "ZWD"
+                                    ],
+                                    "case_sensitive": true
+                                  }
+                                }
+                              ]
+                            },
+                            "TaxType": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ]
+                            },
+                            "EnablePaymentsToAccount": {
+                              "pipeline": [
+                                {
+                                  "rule": "boolean"
+                                }
+                              ]
+                            },
+                            "ShowInExpenseClaims": {
+                              "pipeline": [
+                                {
+                                  "rule": "boolean"
+                                }
+                              ]
+                            },
+                            "ReportingCode": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ]
+                            },
+                            "AddToWatchlist": {
+                              "pipeline": [
+                                {
+                                  "rule": "boolean"
+                                }
+                              ]
+                            }
+                          },
+                          "unknown_keys": "reject"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "api.xro",
+          "2.0",
+          "Accounts",
+          "input.account_id"
+        ],
+        "headers": {
+          "xero-tenant-id": "input.xero_tenant_id"
+        },
+        "body": {
+          "json": {
+            "Accounts": "input.accounts"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/Accounts",
+        "key": "accounts"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/Type"
+      },
+      "idempotency_header": "idempotency-key"
+    },
+    {
+      "id": "account_delete",
+      "effect": "write",
+      "scopes": [
+        "accounting.settings"
+      ],
+      "labels": {
+        "fr": "Supprimer un compte du plan comptable",
+        "en": "Deletes a chart of accounts"
+      },
+      "input": {
+        "fields": {
+          "xero_tenant_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "account_id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "api.xro",
+          "2.0",
+          "Accounts",
+          "input.account_id"
+        ],
+        "headers": {
+          "xero-tenant-id": "input.xero_tenant_id"
+        }
+      },
+      "output": {
+        "pointer": "/Accounts",
+        "key": "accounts"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/Type"
+      },
+      "idempotency_header": "idempotency-key"
+    },
+    {
+      "id": "branding_theme_list",
+      "effect": "read",
+      "scopes": [
+        "accounting.settings.read"
+      ],
+      "scopes_any": [
+        [
+          "accounting.settings.read"
+        ],
+        [
+          "accounting.settings"
+        ]
+      ],
+      "labels": {
+        "fr": "Lister les thèmes de document",
+        "en": "Retrieves all the branding themes"
+      },
+      "input": {
+        "fields": {
+          "xero_tenant_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "api.xro",
+          "2.0",
+          "BrandingThemes"
+        ],
+        "headers": {
+          "xero-tenant-id": "input.xero_tenant_id"
+        }
+      },
+      "output": {
+        "pointer": "/BrandingThemes",
+        "key": "branding_themes"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/Type"
+      }
+    },
+    {
+      "id": "branding_theme_get",
+      "effect": "read",
+      "scopes": [
+        "accounting.settings.read"
+      ],
+      "scopes_any": [
+        [
+          "accounting.settings.read"
+        ],
+        [
+          "accounting.settings"
+        ]
+      ],
+      "labels": {
+        "fr": "Lire un thème de document",
+        "en": "Retrieves a specific branding theme using a unique branding theme Id"
+      },
+      "input": {
+        "fields": {
+          "xero_tenant_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "branding_theme_id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "api.xro",
+          "2.0",
+          "BrandingThemes",
+          "input.branding_theme_id"
+        ],
+        "headers": {
+          "xero-tenant-id": "input.xero_tenant_id"
+        }
+      },
+      "output": {
+        "pointer": "/BrandingThemes",
+        "key": "branding_themes"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/Type"
+      }
+    },
+    {
+      "id": "branding_theme_payment_service_list",
+      "effect": "read",
+      "scopes": [
+        "paymentservices"
+      ],
+      "labels": {
+        "fr": "Lister les services de paiement d'un thème",
+        "en": "Retrieves the payment services for a specific branding theme"
+      },
+      "input": {
+        "fields": {
+          "xero_tenant_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "branding_theme_id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "api.xro",
+          "2.0",
+          "BrandingThemes",
+          "input.branding_theme_id",
+          "PaymentServices"
+        ],
+        "headers": {
+          "xero-tenant-id": "input.xero_tenant_id"
+        }
+      },
+      "output": {
+        "pointer": "/PaymentServices",
+        "key": "payment_services"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/Type"
+      }
+    },
+    {
+      "id": "branding_theme_payment_service_add",
+      "effect": "write",
+      "scopes": [
+        "paymentservices"
+      ],
+      "labels": {
+        "fr": "Ajouter un service de paiement à un thème de document",
+        "en": "Creates a new custom payment service for a specific branding theme"
+      },
+      "input": {
+        "fields": {
+          "xero_tenant_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "branding_theme_id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "payment_services": {
+            "pipeline": [
+              {
+                "rule": "array_objects",
+                "options": {
+                  "allow_empty_objects": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "is_object"
+                    },
+                    {
+                      "rule": "object",
+                      "options": {
+                        "schema": {
+                          "fields": {
+                            "PaymentServiceID": {
+                              "pipeline": [
+                                {
+                                  "rule": "regex",
+                                  "options": {
+                                    "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                                  }
+                                }
+                              ]
+                            },
+                            "PaymentServiceName": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ]
+                            },
+                            "PaymentServiceUrl": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ]
+                            },
+                            "PayNowText": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ]
+                            },
+                            "PaymentServiceType": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ]
+                            }
+                          },
+                          "unknown_keys": "reject"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "api.xro",
+          "2.0",
+          "BrandingThemes",
+          "input.branding_theme_id",
+          "PaymentServices"
+        ],
+        "headers": {
+          "xero-tenant-id": "input.xero_tenant_id"
+        },
+        "body": {
+          "json": {
+            "PaymentServices": "input.payment_services"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/PaymentServices",
+        "key": "payment_services"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/Type"
+      },
+      "idempotency_header": "idempotency-key"
+    },
+    {
+      "id": "currency_list",
+      "effect": "read",
+      "scopes": [
+        "accounting.settings.read"
+      ],
+      "scopes_any": [
+        [
+          "accounting.settings.read"
+        ],
+        [
+          "accounting.settings"
+        ]
+      ],
+      "labels": {
+        "fr": "Lister les devises de l'organisation",
+        "en": "Retrieves currencies for your Xero organisation"
+      },
+      "input": {
+        "fields": {
+          "xero_tenant_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "where": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "order": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "api.xro",
+          "2.0",
+          "Currencies"
+        ],
+        "query": {
+          "where": "input.where",
+          "order": "input.order"
+        },
+        "headers": {
+          "xero-tenant-id": "input.xero_tenant_id"
+        }
+      },
+      "output": {
+        "pointer": "/Currencies",
+        "key": "currencies"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/Type"
+      }
+    },
+    {
+      "id": "currency_create",
+      "effect": "write",
+      "scopes": [
+        "accounting.settings"
+      ],
+      "labels": {
+        "fr": "Ajouter une devise à l'organisation",
+        "en": "Create a new currency for a Xero organisation"
+      },
+      "input": {
+        "fields": {
+          "xero_tenant_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "code": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "AED",
+                    "AFN",
+                    "ALL",
+                    "AMD",
+                    "ANG",
+                    "AOA",
+                    "ARS",
+                    "AUD",
+                    "AWG",
+                    "AZN",
+                    "BAM",
+                    "BBD",
+                    "BDT",
+                    "BGN",
+                    "BHD",
+                    "BIF",
+                    "BMD",
+                    "BND",
+                    "BOB",
+                    "BRL",
+                    "BSD",
+                    "BTN",
+                    "BWP",
+                    "BYN",
+                    "BYR",
+                    "BZD",
+                    "CAD",
+                    "CDF",
+                    "CHF",
+                    "CLF",
+                    "CLP",
+                    "CNY",
+                    "COP",
+                    "CRC",
+                    "CUC",
+                    "CUP",
+                    "CVE",
+                    "CZK",
+                    "DJF",
+                    "DKK",
+                    "DOP",
+                    "DZD",
+                    "EEK",
+                    "EGP",
+                    "ERN",
+                    "ETB",
+                    "EUR",
+                    "FJD",
+                    "FKP",
+                    "GBP",
+                    "GEL",
+                    "GHS",
+                    "GIP",
+                    "GMD",
+                    "GNF",
+                    "GTQ",
+                    "GYD",
+                    "HKD",
+                    "HNL",
+                    "HRK",
+                    "HTG",
+                    "HUF",
+                    "IDR",
+                    "ILS",
+                    "INR",
+                    "IQD",
+                    "IRR",
+                    "ISK",
+                    "JMD",
+                    "JOD",
+                    "JPY",
+                    "KES",
+                    "KGS",
+                    "KHR",
+                    "KMF",
+                    "KPW",
+                    "KRW",
+                    "KWD",
+                    "KYD",
+                    "KZT",
+                    "LAK",
+                    "LBP",
+                    "LKR",
+                    "LRD",
+                    "LSL",
+                    "LTL",
+                    "LVL",
+                    "LYD",
+                    "MAD",
+                    "MDL",
+                    "MGA",
+                    "MKD",
+                    "MMK",
+                    "MNT",
+                    "MOP",
+                    "MRO",
+                    "MRU",
+                    "MUR",
+                    "MVR",
+                    "MWK",
+                    "MXN",
+                    "MXV",
+                    "MYR",
+                    "MZN",
+                    "NAD",
+                    "NGN",
+                    "NIO",
+                    "NOK",
+                    "NPR",
+                    "NZD",
+                    "OMR",
+                    "PAB",
+                    "PEN",
+                    "PGK",
+                    "PHP",
+                    "PKR",
+                    "PLN",
+                    "PYG",
+                    "QAR",
+                    "RON",
+                    "RSD",
+                    "RUB",
+                    "RWF",
+                    "SAR",
+                    "SBD",
+                    "SCR",
+                    "SDG",
+                    "SEK",
+                    "SGD",
+                    "SHP",
+                    "SKK",
+                    "SLE",
+                    "SLL",
+                    "SOS",
+                    "SRD",
+                    "STD",
+                    "STN",
+                    "SVC",
+                    "SYP",
+                    "SZL",
+                    "THB",
+                    "TJS",
+                    "TMT",
+                    "TND",
+                    "TOP",
+                    "TRY",
+                    "TTD",
+                    "TWD",
+                    "TZS",
+                    "UAH",
+                    "UGX",
+                    "USD",
+                    "UYU",
+                    "UZS",
+                    "VEF",
+                    "VES",
+                    "VND",
+                    "VUV",
+                    "WST",
+                    "XAF",
+                    "XCD",
+                    "XOF",
+                    "XPF",
+                    "YER",
+                    "ZAR",
+                    "ZMW",
+                    "ZMK",
+                    "ZWD"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "description": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PUT",
+        "path": [
+          "api.xro",
+          "2.0",
+          "Currencies"
+        ],
+        "headers": {
+          "xero-tenant-id": "input.xero_tenant_id"
+        },
+        "body": {
+          "json": {
+            "Code": "input.code",
+            "Description": "input.description"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/Currencies",
+        "key": "currencies"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/Type"
+      },
+      "idempotency_header": "idempotency-key"
+    },
+    {
+      "id": "invoice_reminder_setting_get",
+      "effect": "read",
+      "scopes": [
+        "accounting.settings.read"
+      ],
+      "scopes_any": [
+        [
+          "accounting.settings.read"
+        ],
+        [
+          "accounting.settings"
+        ]
+      ],
+      "labels": {
+        "fr": "Lire les réglages des relances de factures",
+        "en": "Retrieves invoice reminder settings"
+      },
+      "input": {
+        "fields": {
+          "xero_tenant_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "api.xro",
+          "2.0",
+          "InvoiceReminders",
+          "Settings"
+        ],
+        "headers": {
+          "xero-tenant-id": "input.xero_tenant_id"
+        }
+      },
+      "output": {
+        "pointer": "/InvoiceReminders",
+        "key": "invoice_reminders"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/Type"
+      }
+    },
+    {
+      "id": "organisation_list",
+      "effect": "read",
+      "scopes": [
+        "accounting.settings.read"
+      ],
+      "scopes_any": [
+        [
+          "accounting.settings.read"
+        ],
+        [
+          "accounting.settings"
+        ]
+      ],
+      "labels": {
+        "fr": "Lire l'organisation",
+        "en": "Retrieves Xero organisation details"
+      },
+      "input": {
+        "fields": {
+          "xero_tenant_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "api.xro",
+          "2.0",
+          "Organisation"
+        ],
+        "headers": {
+          "xero-tenant-id": "input.xero_tenant_id"
+        }
+      },
+      "output": {
+        "pointer": "/Organisations",
+        "key": "organisations",
+        "redact": [
+          "APIKey"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/Type"
+      }
+    },
+    {
+      "id": "organisation_action_list",
+      "effect": "read",
+      "scopes": [
+        "accounting.settings.read"
+      ],
+      "scopes_any": [
+        [
+          "accounting.settings.read"
+        ],
+        [
+          "accounting.settings"
+        ]
+      ],
+      "labels": {
+        "fr": "Lister les actions permises dans l'organisation",
+        "en": "Retrieves a list of the key actions your app has permission to perform in the connected Xero organisation."
+      },
+      "input": {
+        "fields": {
+          "xero_tenant_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "api.xro",
+          "2.0",
+          "Organisation",
+          "Actions"
+        ],
+        "headers": {
+          "xero-tenant-id": "input.xero_tenant_id"
+        }
+      },
+      "output": {
+        "pointer": "/Actions",
+        "key": "actions"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/Type"
+      }
+    },
+    {
+      "id": "organisation_cis_setting_get",
+      "effect": "read",
+      "scopes": [
+        "accounting.settings.read"
+      ],
+      "scopes_any": [
+        [
+          "accounting.settings.read"
+        ],
+        [
+          "accounting.settings"
+        ]
+      ],
+      "labels": {
+        "fr": "Lire les réglages CIS de l'organisation (Royaume-Uni)",
+        "en": "Retrieves the CIS settings for the Xero organistaion."
+      },
+      "input": {
+        "fields": {
+          "xero_tenant_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "organisation_id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "api.xro",
+          "2.0",
+          "Organisation",
+          "input.organisation_id",
+          "CISSettings"
+        ],
+        "headers": {
+          "xero-tenant-id": "input.xero_tenant_id"
+        }
+      },
+      "output": {
+        "pointer": "/CISSettings",
+        "key": "cissettings"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/Type"
+      }
+    },
+    {
+      "id": "payment_service_list",
+      "effect": "read",
+      "scopes": [
+        "paymentservices"
+      ],
+      "labels": {
+        "fr": "Lister les services de paiement",
+        "en": "Retrieves payment services"
+      },
+      "input": {
+        "fields": {
+          "xero_tenant_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "api.xro",
+          "2.0",
+          "PaymentServices"
+        ],
+        "headers": {
+          "xero-tenant-id": "input.xero_tenant_id"
+        }
+      },
+      "output": {
+        "pointer": "/PaymentServices",
+        "key": "payment_services"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/Type"
+      }
+    },
+    {
+      "id": "payment_service_create",
+      "effect": "write",
+      "scopes": [
+        "paymentservices"
+      ],
+      "labels": {
+        "fr": "Créer un service de paiement",
+        "en": "Creates a payment service"
+      },
+      "input": {
+        "fields": {
+          "xero_tenant_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "payment_services": {
+            "pipeline": [
+              {
+                "rule": "array_objects",
+                "options": {
+                  "allow_empty_objects": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "is_object"
+                    },
+                    {
+                      "rule": "object",
+                      "options": {
+                        "schema": {
+                          "fields": {
+                            "PaymentServiceID": {
+                              "pipeline": [
+                                {
+                                  "rule": "regex",
+                                  "options": {
+                                    "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                                  }
+                                }
+                              ]
+                            },
+                            "PaymentServiceName": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ]
+                            },
+                            "PaymentServiceUrl": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ]
+                            },
+                            "PayNowText": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ]
+                            },
+                            "PaymentServiceType": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ]
+                            }
+                          },
+                          "unknown_keys": "reject"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PUT",
+        "path": [
+          "api.xro",
+          "2.0",
+          "PaymentServices"
+        ],
+        "headers": {
+          "xero-tenant-id": "input.xero_tenant_id"
+        },
+        "body": {
+          "json": {
+            "PaymentServices": "input.payment_services"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/PaymentServices",
+        "key": "payment_services"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/Type"
+      },
+      "idempotency_header": "idempotency-key"
+    },
+    {
+      "id": "organisation_setup",
+      "effect": "write",
+      "scopes": [
+        "accounting.settings"
+      ],
+      "labels": {
+        "fr": "Enregistrer la reprise comptable (plan de comptes, soldes et date)",
+        "en": "Sets the chart of accounts, the conversion date and conversion balances"
+      },
+      "input": {
+        "fields": {
+          "xero_tenant_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "conversion_date": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "Month": {
+                        "pipeline": [
+                          {
+                            "rule": "integer"
+                          }
+                        ]
+                      },
+                      "Year": {
+                        "pipeline": [
+                          {
+                            "rule": "integer"
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ]
+          },
+          "conversion_balances": {
+            "pipeline": [
+              {
+                "rule": "array_objects",
+                "options": {
+                  "allow_empty_objects": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "is_object"
+                    },
+                    {
+                      "rule": "object",
+                      "options": {
+                        "schema": {
+                          "fields": {
+                            "AccountCode": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ]
+                            },
+                            "Balance": {
+                              "pipeline": [
+                                {
+                                  "rule": "number"
+                                }
+                              ]
+                            },
+                            "BalanceDetails": {
+                              "pipeline": [
+                                {
+                                  "rule": "array_objects",
+                                  "options": {
+                                    "allow_empty_objects": true
+                                  }
+                                },
+                                {
+                                  "rule": "array_length",
+                                  "options": {
+                                    "max_length": 1000
+                                  }
+                                },
+                                {
+                                  "rule": "each",
+                                  "options": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "is_object"
+                                      },
+                                      {
+                                        "rule": "object",
+                                        "options": {
+                                          "schema": {
+                                            "fields": {
+                                              "Balance": {
+                                                "pipeline": [
+                                                  {
+                                                    "rule": "number"
+                                                  }
+                                                ]
+                                              },
+                                              "CurrencyCode": {
+                                                "pipeline": [
+                                                  {
+                                                    "rule": "required_string",
+                                                    "options": {
+                                                      "min_length": 1,
+                                                      "max_length": 4096
+                                                    }
+                                                  }
+                                                ]
+                                              },
+                                              "CurrencyRate": {
+                                                "pipeline": [
+                                                  {
+                                                    "rule": "number"
+                                                  }
+                                                ]
+                                              }
+                                            },
+                                            "unknown_keys": "reject"
+                                          }
+                                        }
+                                      }
+                                    ]
+                                  }
+                                }
+                              ]
+                            }
+                          },
+                          "unknown_keys": "reject"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "accounts": {
+            "pipeline": [
+              {
+                "rule": "array_objects",
+                "options": {
+                  "allow_empty_objects": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "is_object"
+                    },
+                    {
+                      "rule": "object",
+                      "options": {
+                        "schema": {
+                          "fields": {
+                            "Code": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ]
+                            },
+                            "Name": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 150
+                                  }
+                                }
+                              ]
+                            },
+                            "AccountID": {
+                              "pipeline": [
+                                {
+                                  "rule": "regex",
+                                  "options": {
+                                    "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                                  }
+                                }
+                              ]
+                            },
+                            "Type": {
+                              "pipeline": [
+                                {
+                                  "rule": "enum",
+                                  "options": {
+                                    "allowed": [
+                                      "BANK",
+                                      "CURRENT",
+                                      "CURRLIAB",
+                                      "DEPRECIATN",
+                                      "DIRECTCOSTS",
+                                      "EQUITY",
+                                      "EXPENSE",
+                                      "FIXED",
+                                      "INVENTORY",
+                                      "LIABILITY",
+                                      "NONCURRENT",
+                                      "OTHERINCOME",
+                                      "OVERHEADS",
+                                      "PREPAYMENT",
+                                      "REVENUE",
+                                      "SALES",
+                                      "TERMLIAB",
+                                      "PAYG"
+                                    ],
+                                    "case_sensitive": true
+                                  }
+                                }
+                              ]
+                            },
+                            "BankAccountNumber": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ]
+                            },
+                            "Status": {
+                              "pipeline": [
+                                {
+                                  "rule": "enum",
+                                  "options": {
+                                    "allowed": [
+                                      "ACTIVE",
+                                      "ARCHIVED",
+                                      "DELETED"
+                                    ],
+                                    "case_sensitive": true
+                                  }
+                                }
+                              ]
+                            },
+                            "Description": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ]
+                            },
+                            "BankAccountType": {
+                              "pipeline": [
+                                {
+                                  "rule": "enum_any",
+                                  "options": {
+                                    "allowed_values": [
+                                      "BANK",
+                                      "CREDITCARD",
+                                      "PAYPAL",
+                                      "NONE",
+                                      ""
+                                    ]
+                                  }
+                                }
+                              ]
+                            },
+                            "CurrencyCode": {
+                              "pipeline": [
+                                {
+                                  "rule": "enum",
+                                  "options": {
+                                    "allowed": [
+                                      "AED",
+                                      "AFN",
+                                      "ALL",
+                                      "AMD",
+                                      "ANG",
+                                      "AOA",
+                                      "ARS",
+                                      "AUD",
+                                      "AWG",
+                                      "AZN",
+                                      "BAM",
+                                      "BBD",
+                                      "BDT",
+                                      "BGN",
+                                      "BHD",
+                                      "BIF",
+                                      "BMD",
+                                      "BND",
+                                      "BOB",
+                                      "BRL",
+                                      "BSD",
+                                      "BTN",
+                                      "BWP",
+                                      "BYN",
+                                      "BYR",
+                                      "BZD",
+                                      "CAD",
+                                      "CDF",
+                                      "CHF",
+                                      "CLF",
+                                      "CLP",
+                                      "CNY",
+                                      "COP",
+                                      "CRC",
+                                      "CUC",
+                                      "CUP",
+                                      "CVE",
+                                      "CZK",
+                                      "DJF",
+                                      "DKK",
+                                      "DOP",
+                                      "DZD",
+                                      "EEK",
+                                      "EGP",
+                                      "ERN",
+                                      "ETB",
+                                      "EUR",
+                                      "FJD",
+                                      "FKP",
+                                      "GBP",
+                                      "GEL",
+                                      "GHS",
+                                      "GIP",
+                                      "GMD",
+                                      "GNF",
+                                      "GTQ",
+                                      "GYD",
+                                      "HKD",
+                                      "HNL",
+                                      "HRK",
+                                      "HTG",
+                                      "HUF",
+                                      "IDR",
+                                      "ILS",
+                                      "INR",
+                                      "IQD",
+                                      "IRR",
+                                      "ISK",
+                                      "JMD",
+                                      "JOD",
+                                      "JPY",
+                                      "KES",
+                                      "KGS",
+                                      "KHR",
+                                      "KMF",
+                                      "KPW",
+                                      "KRW",
+                                      "KWD",
+                                      "KYD",
+                                      "KZT",
+                                      "LAK",
+                                      "LBP",
+                                      "LKR",
+                                      "LRD",
+                                      "LSL",
+                                      "LTL",
+                                      "LVL",
+                                      "LYD",
+                                      "MAD",
+                                      "MDL",
+                                      "MGA",
+                                      "MKD",
+                                      "MMK",
+                                      "MNT",
+                                      "MOP",
+                                      "MRO",
+                                      "MRU",
+                                      "MUR",
+                                      "MVR",
+                                      "MWK",
+                                      "MXN",
+                                      "MXV",
+                                      "MYR",
+                                      "MZN",
+                                      "NAD",
+                                      "NGN",
+                                      "NIO",
+                                      "NOK",
+                                      "NPR",
+                                      "NZD",
+                                      "OMR",
+                                      "PAB",
+                                      "PEN",
+                                      "PGK",
+                                      "PHP",
+                                      "PKR",
+                                      "PLN",
+                                      "PYG",
+                                      "QAR",
+                                      "RON",
+                                      "RSD",
+                                      "RUB",
+                                      "RWF",
+                                      "SAR",
+                                      "SBD",
+                                      "SCR",
+                                      "SDG",
+                                      "SEK",
+                                      "SGD",
+                                      "SHP",
+                                      "SKK",
+                                      "SLE",
+                                      "SLL",
+                                      "SOS",
+                                      "SRD",
+                                      "STD",
+                                      "STN",
+                                      "SVC",
+                                      "SYP",
+                                      "SZL",
+                                      "THB",
+                                      "TJS",
+                                      "TMT",
+                                      "TND",
+                                      "TOP",
+                                      "TRY",
+                                      "TTD",
+                                      "TWD",
+                                      "TZS",
+                                      "UAH",
+                                      "UGX",
+                                      "USD",
+                                      "UYU",
+                                      "UZS",
+                                      "VEF",
+                                      "VES",
+                                      "VND",
+                                      "VUV",
+                                      "WST",
+                                      "XAF",
+                                      "XCD",
+                                      "XOF",
+                                      "XPF",
+                                      "YER",
+                                      "ZAR",
+                                      "ZMW",
+                                      "ZMK",
+                                      "ZWD"
+                                    ],
+                                    "case_sensitive": true
+                                  }
+                                }
+                              ]
+                            },
+                            "TaxType": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ]
+                            },
+                            "EnablePaymentsToAccount": {
+                              "pipeline": [
+                                {
+                                  "rule": "boolean"
+                                }
+                              ]
+                            },
+                            "ShowInExpenseClaims": {
+                              "pipeline": [
+                                {
+                                  "rule": "boolean"
+                                }
+                              ]
+                            },
+                            "ReportingCode": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ]
+                            },
+                            "AddToWatchlist": {
+                              "pipeline": [
+                                {
+                                  "rule": "boolean"
+                                }
+                              ]
+                            }
+                          },
+                          "unknown_keys": "reject"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "api.xro",
+          "2.0",
+          "Setup"
+        ],
+        "headers": {
+          "xero-tenant-id": "input.xero_tenant_id"
+        },
+        "body": {
+          "json": {
+            "ConversionDate": "input.conversion_date",
+            "ConversionBalances": "input.conversion_balances",
+            "Accounts": "input.accounts"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/Type"
+      },
+      "idempotency_header": "idempotency-key"
+    },
+    {
+      "id": "tax_rate_list",
+      "effect": "read",
+      "scopes": [
+        "accounting.settings.read"
+      ],
+      "scopes_any": [
+        [
+          "accounting.settings.read"
+        ],
+        [
+          "accounting.settings"
+        ]
+      ],
+      "labels": {
+        "fr": "Lister les taux de taxe",
+        "en": "Retrieves tax rates"
+      },
+      "input": {
+        "fields": {
+          "xero_tenant_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "where": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "order": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "api.xro",
+          "2.0",
+          "TaxRates"
+        ],
+        "query": {
+          "where": "input.where",
+          "order": "input.order"
+        },
+        "headers": {
+          "xero-tenant-id": "input.xero_tenant_id"
+        }
+      },
+      "output": {
+        "pointer": "/TaxRates",
+        "key": "tax_rates"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/Type"
+      }
+    },
+    {
+      "id": "tax_rate_update",
+      "effect": "write",
+      "scopes": [
+        "accounting.settings"
+      ],
+      "labels": {
+        "fr": "Modifier des taux de taxe",
+        "en": "Updates tax rates"
+      },
+      "input": {
+        "fields": {
+          "xero_tenant_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "tax_rates": {
+            "pipeline": [
+              {
+                "rule": "array_objects",
+                "options": {
+                  "allow_empty_objects": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "is_object"
+                    },
+                    {
+                      "rule": "object",
+                      "options": {
+                        "schema": {
+                          "fields": {
+                            "Name": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ]
+                            },
+                            "TaxType": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ]
+                            },
+                            "TaxComponents": {
+                              "pipeline": [
+                                {
+                                  "rule": "array_objects",
+                                  "options": {
+                                    "allow_empty_objects": true
+                                  }
+                                },
+                                {
+                                  "rule": "array_length",
+                                  "options": {
+                                    "max_length": 1000
+                                  }
+                                },
+                                {
+                                  "rule": "each",
+                                  "options": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "is_object"
+                                      },
+                                      {
+                                        "rule": "object",
+                                        "options": {
+                                          "schema": {
+                                            "fields": {
+                                              "Name": {
+                                                "pipeline": [
+                                                  {
+                                                    "rule": "required_string",
+                                                    "options": {
+                                                      "min_length": 1,
+                                                      "max_length": 4096
+                                                    }
+                                                  }
+                                                ]
+                                              },
+                                              "Rate": {
+                                                "pipeline": [
+                                                  {
+                                                    "rule": "number"
+                                                  }
+                                                ]
+                                              },
+                                              "IsCompound": {
+                                                "pipeline": [
+                                                  {
+                                                    "rule": "boolean"
+                                                  }
+                                                ]
+                                              },
+                                              "IsNonRecoverable": {
+                                                "pipeline": [
+                                                  {
+                                                    "rule": "boolean"
+                                                  }
+                                                ]
+                                              }
+                                            },
+                                            "unknown_keys": "reject"
+                                          }
+                                        }
+                                      }
+                                    ]
+                                  }
+                                }
+                              ]
+                            },
+                            "Status": {
+                              "pipeline": [
+                                {
+                                  "rule": "enum",
+                                  "options": {
+                                    "allowed": [
+                                      "ACTIVE",
+                                      "DELETED",
+                                      "ARCHIVED",
+                                      "PENDING"
+                                    ],
+                                    "case_sensitive": true
+                                  }
+                                }
+                              ]
+                            },
+                            "ReportTaxType": {
+                              "pipeline": [
+                                {
+                                  "rule": "enum",
+                                  "options": {
+                                    "allowed": [
+                                      "AVALARA",
+                                      "BASEXCLUDED",
+                                      "CAPITALSALESOUTPUT",
+                                      "CAPITALEXPENSESINPUT",
+                                      "ECOUTPUT",
+                                      "ECOUTPUTSERVICES",
+                                      "ECINPUT",
+                                      "ECACQUISITIONS",
+                                      "EXEMPTEXPENSES",
+                                      "EXEMPTINPUT",
+                                      "EXEMPTOUTPUT",
+                                      "GSTONIMPORTS",
+                                      "INPUT",
+                                      "INPUTTAXED",
+                                      "MOSSSALES",
+                                      "NONE",
+                                      "NONEOUTPUT",
+                                      "OUTPUT",
+                                      "PURCHASESINPUT",
+                                      "SALESOUTPUT",
+                                      "EXEMPTCAPITAL",
+                                      "EXEMPTEXPORT",
+                                      "CAPITALEXINPUT",
+                                      "GSTONCAPIMPORTS",
+                                      "GSTONCAPITALIMPORTS",
+                                      "REVERSECHARGES",
+                                      "PAYMENTS",
+                                      "INVOICE",
+                                      "CASH",
+                                      "ACCRUAL",
+                                      "FLATRATECASH",
+                                      "FLATRATEACCRUAL",
+                                      "ACCRUALS",
+                                      "TXCA",
+                                      "SRCAS",
+                                      "DSOUTPUT",
+                                      "BLINPUT2",
+                                      "EPINPUT",
+                                      "IMINPUT2",
+                                      "MEINPUT",
+                                      "IGDSINPUT2",
+                                      "ESN33OUTPUT",
+                                      "OPINPUT",
+                                      "OSOUTPUT",
+                                      "TXN33INPUT",
+                                      "TXESSINPUT",
+                                      "TXREINPUT",
+                                      "TXPETINPUT",
+                                      "NRINPUT",
+                                      "ES33OUTPUT",
+                                      "ZERORATEDINPUT",
+                                      "ZERORATEDOUTPUT",
+                                      "DRCHARGESUPPLY",
+                                      "DRCHARGE",
+                                      "CAPINPUT",
+                                      "CAPIMPORTS",
+                                      "IMINPUT",
+                                      "INPUT2",
+                                      "CIUINPUT",
+                                      "SRINPUT",
+                                      "OUTPUT2",
+                                      "SROUTPUT",
+                                      "CAPOUTPUT",
+                                      "SROUTPUT2",
+                                      "CIUOUTPUT",
+                                      "ZROUTPUT",
+                                      "ZREXPORT",
+                                      "ACC28PLUS",
+                                      "ACCUPTO28",
+                                      "OTHEROUTPUT",
+                                      "SHOUTPUT",
+                                      "ZRINPUT",
+                                      "BADDEBT",
+                                      "OTHERINPUT",
+                                      "BADDEBTRELIEF",
+                                      "IGDSINPUT3",
+                                      "SROVR",
+                                      "TOURISTREFUND",
+                                      "TXRCN33",
+                                      "TXRCRE",
+                                      "TXRCESS",
+                                      "TXRCTS",
+                                      "CAPEXINPUT",
+                                      "UNDEFINED",
+                                      "CAPEXOUTPUT",
+                                      "ZEROEXPOUTPUT",
+                                      "GOODSIMPORT",
+                                      "NONEINPUT",
+                                      "NOTREPORTED",
+                                      "SROVRRS",
+                                      "SROVRLVG",
+                                      "SRLVG",
+                                      "IM",
+                                      "IMESS",
+                                      "IMN33",
+                                      "IMRE",
+                                      "BADDEBTRECOVERY",
+                                      "USSALESTAX",
+                                      "BLINPUT3"
+                                    ],
+                                    "case_sensitive": true
+                                  }
+                                }
+                              ]
+                            }
+                          },
+                          "unknown_keys": "reject"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "api.xro",
+          "2.0",
+          "TaxRates"
+        ],
+        "headers": {
+          "xero-tenant-id": "input.xero_tenant_id"
+        },
+        "body": {
+          "json": {
+            "TaxRates": "input.tax_rates"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/TaxRates",
+        "key": "tax_rates"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/Type"
+      },
+      "idempotency_header": "idempotency-key"
+    },
+    {
+      "id": "tax_rate_create",
+      "effect": "write",
+      "scopes": [
+        "accounting.settings"
+      ],
+      "labels": {
+        "fr": "Créer des taux de taxe",
+        "en": "Creates one or more tax rates"
+      },
+      "input": {
+        "fields": {
+          "xero_tenant_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "tax_rates": {
+            "pipeline": [
+              {
+                "rule": "array_objects",
+                "options": {
+                  "allow_empty_objects": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "is_object"
+                    },
+                    {
+                      "rule": "object",
+                      "options": {
+                        "schema": {
+                          "fields": {
+                            "Name": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ]
+                            },
+                            "TaxType": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ]
+                            },
+                            "TaxComponents": {
+                              "pipeline": [
+                                {
+                                  "rule": "array_objects",
+                                  "options": {
+                                    "allow_empty_objects": true
+                                  }
+                                },
+                                {
+                                  "rule": "array_length",
+                                  "options": {
+                                    "max_length": 1000
+                                  }
+                                },
+                                {
+                                  "rule": "each",
+                                  "options": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "is_object"
+                                      },
+                                      {
+                                        "rule": "object",
+                                        "options": {
+                                          "schema": {
+                                            "fields": {
+                                              "Name": {
+                                                "pipeline": [
+                                                  {
+                                                    "rule": "required_string",
+                                                    "options": {
+                                                      "min_length": 1,
+                                                      "max_length": 4096
+                                                    }
+                                                  }
+                                                ]
+                                              },
+                                              "Rate": {
+                                                "pipeline": [
+                                                  {
+                                                    "rule": "number"
+                                                  }
+                                                ]
+                                              },
+                                              "IsCompound": {
+                                                "pipeline": [
+                                                  {
+                                                    "rule": "boolean"
+                                                  }
+                                                ]
+                                              },
+                                              "IsNonRecoverable": {
+                                                "pipeline": [
+                                                  {
+                                                    "rule": "boolean"
+                                                  }
+                                                ]
+                                              }
+                                            },
+                                            "unknown_keys": "reject"
+                                          }
+                                        }
+                                      }
+                                    ]
+                                  }
+                                }
+                              ]
+                            },
+                            "Status": {
+                              "pipeline": [
+                                {
+                                  "rule": "enum",
+                                  "options": {
+                                    "allowed": [
+                                      "ACTIVE",
+                                      "DELETED",
+                                      "ARCHIVED",
+                                      "PENDING"
+                                    ],
+                                    "case_sensitive": true
+                                  }
+                                }
+                              ]
+                            },
+                            "ReportTaxType": {
+                              "pipeline": [
+                                {
+                                  "rule": "enum",
+                                  "options": {
+                                    "allowed": [
+                                      "AVALARA",
+                                      "BASEXCLUDED",
+                                      "CAPITALSALESOUTPUT",
+                                      "CAPITALEXPENSESINPUT",
+                                      "ECOUTPUT",
+                                      "ECOUTPUTSERVICES",
+                                      "ECINPUT",
+                                      "ECACQUISITIONS",
+                                      "EXEMPTEXPENSES",
+                                      "EXEMPTINPUT",
+                                      "EXEMPTOUTPUT",
+                                      "GSTONIMPORTS",
+                                      "INPUT",
+                                      "INPUTTAXED",
+                                      "MOSSSALES",
+                                      "NONE",
+                                      "NONEOUTPUT",
+                                      "OUTPUT",
+                                      "PURCHASESINPUT",
+                                      "SALESOUTPUT",
+                                      "EXEMPTCAPITAL",
+                                      "EXEMPTEXPORT",
+                                      "CAPITALEXINPUT",
+                                      "GSTONCAPIMPORTS",
+                                      "GSTONCAPITALIMPORTS",
+                                      "REVERSECHARGES",
+                                      "PAYMENTS",
+                                      "INVOICE",
+                                      "CASH",
+                                      "ACCRUAL",
+                                      "FLATRATECASH",
+                                      "FLATRATEACCRUAL",
+                                      "ACCRUALS",
+                                      "TXCA",
+                                      "SRCAS",
+                                      "DSOUTPUT",
+                                      "BLINPUT2",
+                                      "EPINPUT",
+                                      "IMINPUT2",
+                                      "MEINPUT",
+                                      "IGDSINPUT2",
+                                      "ESN33OUTPUT",
+                                      "OPINPUT",
+                                      "OSOUTPUT",
+                                      "TXN33INPUT",
+                                      "TXESSINPUT",
+                                      "TXREINPUT",
+                                      "TXPETINPUT",
+                                      "NRINPUT",
+                                      "ES33OUTPUT",
+                                      "ZERORATEDINPUT",
+                                      "ZERORATEDOUTPUT",
+                                      "DRCHARGESUPPLY",
+                                      "DRCHARGE",
+                                      "CAPINPUT",
+                                      "CAPIMPORTS",
+                                      "IMINPUT",
+                                      "INPUT2",
+                                      "CIUINPUT",
+                                      "SRINPUT",
+                                      "OUTPUT2",
+                                      "SROUTPUT",
+                                      "CAPOUTPUT",
+                                      "SROUTPUT2",
+                                      "CIUOUTPUT",
+                                      "ZROUTPUT",
+                                      "ZREXPORT",
+                                      "ACC28PLUS",
+                                      "ACCUPTO28",
+                                      "OTHEROUTPUT",
+                                      "SHOUTPUT",
+                                      "ZRINPUT",
+                                      "BADDEBT",
+                                      "OTHERINPUT",
+                                      "BADDEBTRELIEF",
+                                      "IGDSINPUT3",
+                                      "SROVR",
+                                      "TOURISTREFUND",
+                                      "TXRCN33",
+                                      "TXRCRE",
+                                      "TXRCESS",
+                                      "TXRCTS",
+                                      "CAPEXINPUT",
+                                      "UNDEFINED",
+                                      "CAPEXOUTPUT",
+                                      "ZEROEXPOUTPUT",
+                                      "GOODSIMPORT",
+                                      "NONEINPUT",
+                                      "NOTREPORTED",
+                                      "SROVRRS",
+                                      "SROVRLVG",
+                                      "SRLVG",
+                                      "IM",
+                                      "IMESS",
+                                      "IMN33",
+                                      "IMRE",
+                                      "BADDEBTRECOVERY",
+                                      "USSALESTAX",
+                                      "BLINPUT3"
+                                    ],
+                                    "case_sensitive": true
+                                  }
+                                }
+                              ]
+                            }
+                          },
+                          "unknown_keys": "reject"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PUT",
+        "path": [
+          "api.xro",
+          "2.0",
+          "TaxRates"
+        ],
+        "headers": {
+          "xero-tenant-id": "input.xero_tenant_id"
+        },
+        "body": {
+          "json": {
+            "TaxRates": "input.tax_rates"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/TaxRates",
+        "key": "tax_rates"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/Type"
+      },
+      "idempotency_header": "idempotency-key"
+    },
+    {
+      "id": "tax_rate_get",
+      "effect": "read",
+      "scopes": [
+        "accounting.settings.read"
+      ],
+      "scopes_any": [
+        [
+          "accounting.settings.read"
+        ],
+        [
+          "accounting.settings"
+        ]
+      ],
+      "labels": {
+        "fr": "Lire un taux de taxe",
+        "en": "Retrieves a specific tax rate according to given TaxType code"
+      },
+      "input": {
+        "fields": {
+          "xero_tenant_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "tax_type": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "api.xro",
+          "2.0",
+          "TaxRates",
+          "input.tax_type"
+        ],
+        "headers": {
+          "xero-tenant-id": "input.xero_tenant_id"
+        }
+      },
+      "output": {
+        "pointer": "/TaxRates",
+        "key": "tax_rates"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/Type"
+      }
+    },
+    {
+      "id": "tracking_category_list",
+      "effect": "read",
+      "scopes": [
+        "accounting.settings.read"
+      ],
+      "scopes_any": [
+        [
+          "accounting.settings.read"
+        ],
+        [
+          "accounting.settings"
+        ]
+      ],
+      "labels": {
+        "fr": "Lister les axes analytiques",
+        "en": "Retrieves tracking categories and options"
+      },
+      "input": {
+        "fields": {
+          "xero_tenant_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "where": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "order": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "include_archived": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "api.xro",
+          "2.0",
+          "TrackingCategories"
+        ],
+        "query": {
+          "where": "input.where",
+          "order": "input.order",
+          "includeArchived": "input.include_archived"
+        },
+        "headers": {
+          "xero-tenant-id": "input.xero_tenant_id"
+        }
+      },
+      "output": {
+        "pointer": "/TrackingCategories",
+        "key": "tracking_categories"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/Type"
+      }
+    },
+    {
+      "id": "tracking_category_create",
+      "effect": "write",
+      "scopes": [
+        "accounting.settings"
+      ],
+      "labels": {
+        "fr": "Créer un axe analytique",
+        "en": "Create tracking categories"
+      },
+      "input": {
+        "fields": {
+          "xero_tenant_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "tracking_category_id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ]
+          },
+          "tracking_option_id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ]
+          },
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 100
+                }
+              }
+            ]
+          },
+          "option": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 100
+                }
+              }
+            ]
+          },
+          "status": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "ACTIVE",
+                    "ARCHIVED",
+                    "DELETED"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "options": {
+            "pipeline": [
+              {
+                "rule": "array_objects",
+                "options": {
+                  "allow_empty_objects": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "is_object"
+                    },
+                    {
+                      "rule": "object",
+                      "options": {
+                        "schema": {
+                          "fields": {
+                            "TrackingOptionID": {
+                              "pipeline": [
+                                {
+                                  "rule": "regex",
+                                  "options": {
+                                    "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                                  }
+                                }
+                              ]
+                            },
+                            "Name": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 100
+                                  }
+                                }
+                              ]
+                            },
+                            "Status": {
+                              "pipeline": [
+                                {
+                                  "rule": "enum",
+                                  "options": {
+                                    "allowed": [
+                                      "ACTIVE",
+                                      "ARCHIVED",
+                                      "DELETED"
+                                    ],
+                                    "case_sensitive": true
+                                  }
+                                }
+                              ]
+                            },
+                            "TrackingCategoryID": {
+                              "pipeline": [
+                                {
+                                  "rule": "regex",
+                                  "options": {
+                                    "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                                  }
+                                }
+                              ]
+                            }
+                          },
+                          "unknown_keys": "reject"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PUT",
+        "path": [
+          "api.xro",
+          "2.0",
+          "TrackingCategories"
+        ],
+        "headers": {
+          "xero-tenant-id": "input.xero_tenant_id"
+        },
+        "body": {
+          "json": {
+            "TrackingCategoryID": "input.tracking_category_id",
+            "TrackingOptionID": "input.tracking_option_id",
+            "Name": "input.name",
+            "Option": "input.option",
+            "Status": "input.status",
+            "Options": "input.options"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/TrackingCategories",
+        "key": "tracking_categories"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/Type"
+      },
+      "idempotency_header": "idempotency-key"
+    },
+    {
+      "id": "tracking_category_get",
+      "effect": "read",
+      "scopes": [
+        "accounting.settings.read"
+      ],
+      "scopes_any": [
+        [
+          "accounting.settings.read"
+        ],
+        [
+          "accounting.settings"
+        ]
+      ],
+      "labels": {
+        "fr": "Lire un axe analytique",
+        "en": "Retrieves specific tracking categories and options using a unique tracking category Id"
+      },
+      "input": {
+        "fields": {
+          "xero_tenant_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "tracking_category_id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "api.xro",
+          "2.0",
+          "TrackingCategories",
+          "input.tracking_category_id"
+        ],
+        "headers": {
+          "xero-tenant-id": "input.xero_tenant_id"
+        }
+      },
+      "output": {
+        "pointer": "/TrackingCategories",
+        "key": "tracking_categories"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/Type"
+      }
+    },
+    {
+      "id": "tracking_category_update",
+      "effect": "write",
+      "scopes": [
+        "accounting.settings"
+      ],
+      "labels": {
+        "fr": "Modifier un axe analytique",
+        "en": "Updates a specific tracking category"
+      },
+      "input": {
+        "fields": {
+          "xero_tenant_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "tracking_category_id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "body_tracking_category_id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ]
+          },
+          "tracking_option_id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ]
+          },
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 100
+                }
+              }
+            ]
+          },
+          "option": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 100
+                }
+              }
+            ]
+          },
+          "status": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "ACTIVE",
+                    "ARCHIVED",
+                    "DELETED"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "options": {
+            "pipeline": [
+              {
+                "rule": "array_objects",
+                "options": {
+                  "allow_empty_objects": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "is_object"
+                    },
+                    {
+                      "rule": "object",
+                      "options": {
+                        "schema": {
+                          "fields": {
+                            "TrackingOptionID": {
+                              "pipeline": [
+                                {
+                                  "rule": "regex",
+                                  "options": {
+                                    "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                                  }
+                                }
+                              ]
+                            },
+                            "Name": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 100
+                                  }
+                                }
+                              ]
+                            },
+                            "Status": {
+                              "pipeline": [
+                                {
+                                  "rule": "enum",
+                                  "options": {
+                                    "allowed": [
+                                      "ACTIVE",
+                                      "ARCHIVED",
+                                      "DELETED"
+                                    ],
+                                    "case_sensitive": true
+                                  }
+                                }
+                              ]
+                            },
+                            "TrackingCategoryID": {
+                              "pipeline": [
+                                {
+                                  "rule": "regex",
+                                  "options": {
+                                    "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                                  }
+                                }
+                              ]
+                            }
+                          },
+                          "unknown_keys": "reject"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "api.xro",
+          "2.0",
+          "TrackingCategories",
+          "input.tracking_category_id"
+        ],
+        "headers": {
+          "xero-tenant-id": "input.xero_tenant_id"
+        },
+        "body": {
+          "json": {
+            "TrackingCategoryID": "input.body_tracking_category_id",
+            "TrackingOptionID": "input.tracking_option_id",
+            "Name": "input.name",
+            "Option": "input.option",
+            "Status": "input.status",
+            "Options": "input.options"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/TrackingCategories",
+        "key": "tracking_categories"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/Type"
+      },
+      "idempotency_header": "idempotency-key"
+    },
+    {
+      "id": "tracking_category_delete",
+      "effect": "write",
+      "scopes": [
+        "accounting.settings"
+      ],
+      "labels": {
+        "fr": "Supprimer un axe analytique",
+        "en": "Deletes a specific tracking category"
+      },
+      "input": {
+        "fields": {
+          "xero_tenant_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "tracking_category_id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "api.xro",
+          "2.0",
+          "TrackingCategories",
+          "input.tracking_category_id"
+        ],
+        "headers": {
+          "xero-tenant-id": "input.xero_tenant_id"
+        }
+      },
+      "output": {
+        "pointer": "/TrackingCategories",
+        "key": "tracking_categories"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/Type"
+      },
+      "idempotency_header": "idempotency-key"
+    },
+    {
+      "id": "tracking_category_option_create",
+      "effect": "write",
+      "scopes": [
+        "accounting.settings"
+      ],
+      "labels": {
+        "fr": "Créer une valeur d'un axe analytique",
+        "en": "Creates options for a specific tracking category"
+      },
+      "input": {
+        "fields": {
+          "xero_tenant_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "tracking_category_id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "tracking_option_id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ]
+          },
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 100
+                }
+              }
+            ]
+          },
+          "status": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "ACTIVE",
+                    "ARCHIVED",
+                    "DELETED"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "body_tracking_category_id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PUT",
+        "path": [
+          "api.xro",
+          "2.0",
+          "TrackingCategories",
+          "input.tracking_category_id",
+          "Options"
+        ],
+        "headers": {
+          "xero-tenant-id": "input.xero_tenant_id"
+        },
+        "body": {
+          "json": {
+            "TrackingOptionID": "input.tracking_option_id",
+            "Name": "input.name",
+            "Status": "input.status",
+            "TrackingCategoryID": "input.body_tracking_category_id"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/Options",
+        "key": "options"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/Type"
+      },
+      "idempotency_header": "idempotency-key"
+    },
+    {
+      "id": "tracking_category_option_update",
+      "effect": "write",
+      "scopes": [
+        "accounting.settings"
+      ],
+      "labels": {
+        "fr": "Modifier une valeur d'un axe analytique",
+        "en": "Updates a specific option for a specific tracking category"
+      },
+      "input": {
+        "fields": {
+          "xero_tenant_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "tracking_category_id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "tracking_option_id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "body_tracking_option_id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ]
+          },
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 100
+                }
+              }
+            ]
+          },
+          "status": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "ACTIVE",
+                    "ARCHIVED",
+                    "DELETED"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "body_tracking_category_id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "api.xro",
+          "2.0",
+          "TrackingCategories",
+          "input.tracking_category_id",
+          "Options",
+          "input.tracking_option_id"
+        ],
+        "headers": {
+          "xero-tenant-id": "input.xero_tenant_id"
+        },
+        "body": {
+          "json": {
+            "TrackingOptionID": "input.body_tracking_option_id",
+            "Name": "input.name",
+            "Status": "input.status",
+            "TrackingCategoryID": "input.body_tracking_category_id"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/Options",
+        "key": "options"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/Type"
+      },
+      "idempotency_header": "idempotency-key"
+    },
+    {
+      "id": "tracking_category_option_delete",
+      "effect": "write",
+      "scopes": [
+        "accounting.settings"
+      ],
+      "labels": {
+        "fr": "Supprimer une valeur d'un axe analytique",
+        "en": "Deletes a specific option for a specific tracking category"
+      },
+      "input": {
+        "fields": {
+          "xero_tenant_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "tracking_category_id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "tracking_option_id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "api.xro",
+          "2.0",
+          "TrackingCategories",
+          "input.tracking_category_id",
+          "Options",
+          "input.tracking_option_id"
+        ],
+        "headers": {
+          "xero-tenant-id": "input.xero_tenant_id"
+        }
+      },
+      "output": {
+        "pointer": "/Options",
+        "key": "options"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/Type"
+      },
+      "idempotency_header": "idempotency-key"
+    },
+    {
+      "id": "user_list",
+      "effect": "read",
+      "scopes": [
+        "accounting.settings.read"
+      ],
+      "scopes_any": [
+        [
+          "accounting.settings.read"
+        ],
+        [
+          "accounting.settings"
+        ]
+      ],
+      "labels": {
+        "fr": "Lister les utilisateurs de l'organisation",
+        "en": "Retrieves users"
+      },
+      "input": {
+        "fields": {
+          "xero_tenant_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "if_modified_since": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              }
+            ]
+          },
+          "where": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "order": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "api.xro",
+          "2.0",
+          "Users"
+        ],
+        "query": {
+          "where": "input.where",
+          "order": "input.order"
+        },
+        "headers": {
+          "if-modified-since": "input.if_modified_since",
+          "xero-tenant-id": "input.xero_tenant_id"
+        }
+      },
+      "output": {
+        "pointer": "/Users",
+        "key": "users"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/Type"
+      }
+    },
+    {
+      "id": "user_get",
+      "effect": "read",
+      "scopes": [
+        "accounting.settings.read"
+      ],
+      "scopes_any": [
+        [
+          "accounting.settings.read"
+        ],
+        [
+          "accounting.settings"
+        ]
+      ],
+      "labels": {
+        "fr": "Lire un utilisateur",
+        "en": "Retrieves a specific user"
+      },
+      "input": {
+        "fields": {
+          "xero_tenant_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "user_id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "api.xro",
+          "2.0",
+          "Users",
+          "input.user_id"
+        ],
+        "headers": {
+          "xero-tenant-id": "input.xero_tenant_id"
+        }
+      },
+      "output": {
+        "pointer": "/Users",
+        "key": "users"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/Type"
+      }
+    }
+  ]
+}

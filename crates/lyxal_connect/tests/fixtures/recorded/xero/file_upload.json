@@ -1,0 +1,54 @@
+{
+  "connection": "oauth",
+  "scopes": [
+    "files"
+  ],
+  "input": {
+    "xero_tenant_id": "YOUR_XERO_TENANT_ID",
+    "filename": "devis.txt",
+    "content_type": "text/plain",
+    "content_base64": "Qm9uam91ciAhCg=="
+  },
+  "request": {
+    "method": "POST",
+    "path": "/files.xro/1.0/Files",
+    "query": {},
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "xero-tenant-id": "YOUR_XERO_TENANT_ID"
+    },
+    "headers_present": [
+      "idempotency-key"
+    ],
+    "body_contains": [
+      "Content-Disposition: form-data; name=\"name\"\r\n\r\ndevis.txt\r\n",
+      "Content-Disposition: form-data; name=\"mimeType\"\r\n\r\ntext/plain\r\n",
+      "Content-Disposition: form-data; name=\"body\"; filename=\"devis.txt\"",
+      "Content-Type: text/plain\r\n\r\nBonjour !\n\r\n--lyxal_"
+    ]
+  },
+  "response": {
+    "status": 201,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "Name": "devis.txt",
+      "MimeType": "text/plain",
+      "Size": 10,
+      "CreatedDateUtc": "2026-12-01T08:00:00.0000000",
+      "UpdatedDateUtc": "2026-12-01T08:00:00.0000000",
+      "FolderId": "4ff1e5cc-9835-40d5-bb18-09fdb118db9c",
+      "Id": "d290f1ee-6c54-4b01-90e6-d701748f0851"
+    }
+  },
+  "output": {
+    "Name": "devis.txt",
+    "MimeType": "text/plain",
+    "Size": 10,
+    "CreatedDateUtc": "2026-12-01T08:00:00.0000000",
+    "UpdatedDateUtc": "2026-12-01T08:00:00.0000000",
+    "FolderId": "4ff1e5cc-9835-40d5-bb18-09fdb118db9c",
+    "Id": "d290f1ee-6c54-4b01-90e6-d701748f0851"
+  }
+}

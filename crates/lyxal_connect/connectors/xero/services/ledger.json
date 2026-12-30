@@ -1,0 +1,1964 @@
+{
+  "operations": [
+    {
+      "id": "budget_list",
+      "effect": "read",
+      "scopes": [
+        "accounting.budgets.read"
+      ],
+      "labels": {
+        "fr": "Lister les budgets",
+        "en": "Retrieve a list of budgets"
+      },
+      "input": {
+        "fields": {
+          "xero_tenant_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "i_ds": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "date_to": {
+            "pipeline": [
+              {
+                "rule": "date_string"
+              }
+            ]
+          },
+          "date_from": {
+            "pipeline": [
+              {
+                "rule": "date_string"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "api.xro",
+          "2.0",
+          "Budgets"
+        ],
+        "query": {
+          "IDs": "input.i_ds",
+          "DateTo": "input.date_to",
+          "DateFrom": "input.date_from"
+        },
+        "headers": {
+          "xero-tenant-id": "input.xero_tenant_id"
+        }
+      },
+      "output": {
+        "pointer": "/Budgets",
+        "key": "budgets"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/Type"
+      }
+    },
+    {
+      "id": "budget_get",
+      "effect": "read",
+      "scopes": [
+        "accounting.budgets.read"
+      ],
+      "labels": {
+        "fr": "Lire un budget",
+        "en": "Retrieves a specific budget, which includes budget lines"
+      },
+      "input": {
+        "fields": {
+          "xero_tenant_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "budget_id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "date_to": {
+            "pipeline": [
+              {
+                "rule": "date_string"
+              }
+            ]
+          },
+          "date_from": {
+            "pipeline": [
+              {
+                "rule": "date_string"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "api.xro",
+          "2.0",
+          "Budgets",
+          "input.budget_id"
+        ],
+        "query": {
+          "DateTo": "input.date_to",
+          "DateFrom": "input.date_from"
+        },
+        "headers": {
+          "xero-tenant-id": "input.xero_tenant_id"
+        }
+      },
+      "output": {
+        "pointer": "/Budgets",
+        "key": "budgets"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/Type"
+      }
+    },
+    {
+      "id": "journal_list",
+      "effect": "read",
+      "scopes": [
+        "accounting.journals.read"
+      ],
+      "labels": {
+        "fr": "Lister les écritures du journal (cent au plus après un numéro)",
+        "en": "Retrieves journals"
+      },
+      "input": {
+        "fields": {
+          "xero_tenant_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "if_modified_since": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              }
+            ]
+          },
+          "offset": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "payments_only": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "api.xro",
+          "2.0",
+          "Journals"
+        ],
+        "query": {
+          "offset": "input.offset",
+          "paymentsOnly": "input.payments_only"
+        },
+        "headers": {
+          "if-modified-since": "input.if_modified_since",
+          "xero-tenant-id": "input.xero_tenant_id"
+        }
+      },
+      "output": {
+        "pointer": "/Journals",
+        "key": "journals"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/Type"
+      }
+    },
+    {
+      "id": "journal_get",
+      "effect": "read",
+      "scopes": [
+        "accounting.journals.read"
+      ],
+      "labels": {
+        "fr": "Lire une écriture du journal",
+        "en": "Retrieves a specific journal using a unique journal Id."
+      },
+      "input": {
+        "fields": {
+          "xero_tenant_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "journal_id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "api.xro",
+          "2.0",
+          "Journals",
+          "input.journal_id"
+        ],
+        "headers": {
+          "xero-tenant-id": "input.xero_tenant_id"
+        }
+      },
+      "output": {
+        "pointer": "/Journals",
+        "key": "journals"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/Type"
+      }
+    },
+    {
+      "id": "journal_by_number_get",
+      "effect": "read",
+      "scopes": [
+        "accounting.journals.read"
+      ],
+      "labels": {
+        "fr": "Lire une écriture du journal par son numéro",
+        "en": "Retrieves a specific journal using a unique journal number."
+      },
+      "input": {
+        "fields": {
+          "xero_tenant_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "journal_number": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "api.xro",
+          "2.0",
+          "Journals",
+          "input.journal_number"
+        ],
+        "headers": {
+          "xero-tenant-id": "input.xero_tenant_id"
+        }
+      },
+      "output": {
+        "pointer": "/Journals",
+        "key": "journals"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/Type"
+      }
+    },
+    {
+      "id": "manual_journal_list",
+      "effect": "read",
+      "scopes": [
+        "accounting.manualjournals.read"
+      ],
+      "scopes_any": [
+        [
+          "accounting.manualjournals.read"
+        ],
+        [
+          "accounting.manualjournals"
+        ]
+      ],
+      "labels": {
+        "fr": "Lister les écritures manuelles",
+        "en": "Retrieves manual journals"
+      },
+      "input": {
+        "fields": {
+          "xero_tenant_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "if_modified_since": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              }
+            ]
+          },
+          "where": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "order": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "page": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "default": 1
+          },
+          "page_size": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "max_value": 1000
+                }
+              }
+            ],
+            "default": 100
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "api.xro",
+          "2.0",
+          "ManualJournals"
+        ],
+        "query": {
+          "where": "input.where",
+          "order": "input.order",
+          "page": "input.page",
+          "pageSize": "input.page_size"
+        },
+        "headers": {
+          "if-modified-since": "input.if_modified_since",
+          "xero-tenant-id": "input.xero_tenant_id"
+        }
+      },
+      "pagination": {
+        "style": "page_number",
+        "param": "page",
+        "size": "input.page_size",
+        "total": "/pagination/itemCount"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/ManualJournals",
+        "key": "manual_journals"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/Type"
+      }
+    },
+    {
+      "id": "manual_journal_upsert",
+      "effect": "write",
+      "scopes": [
+        "accounting.manualjournals"
+      ],
+      "labels": {
+        "fr": "Créer ou modifier des écritures manuelles",
+        "en": "Updates or creates a single manual journal"
+      },
+      "input": {
+        "fields": {
+          "xero_tenant_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "summarize_errors": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ],
+            "default": true
+          },
+          "manual_journals": {
+            "pipeline": [
+              {
+                "rule": "array_objects",
+                "options": {
+                  "allow_empty_objects": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "is_object"
+                    },
+                    {
+                      "rule": "object",
+                      "options": {
+                        "schema": {
+                          "fields": {
+                            "Narration": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ],
+                              "required": true
+                            },
+                            "JournalLines": {
+                              "pipeline": [
+                                {
+                                  "rule": "array_objects",
+                                  "options": {
+                                    "allow_empty_objects": true
+                                  }
+                                },
+                                {
+                                  "rule": "array_length",
+                                  "options": {
+                                    "max_length": 1000
+                                  }
+                                },
+                                {
+                                  "rule": "each",
+                                  "options": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "is_object"
+                                      },
+                                      {
+                                        "rule": "object",
+                                        "options": {
+                                          "schema": {
+                                            "fields": {
+                                              "LineAmount": {
+                                                "pipeline": [
+                                                  {
+                                                    "rule": "number"
+                                                  }
+                                                ]
+                                              },
+                                              "AccountCode": {
+                                                "pipeline": [
+                                                  {
+                                                    "rule": "required_string",
+                                                    "options": {
+                                                      "min_length": 1,
+                                                      "max_length": 4096
+                                                    }
+                                                  }
+                                                ]
+                                              },
+                                              "AccountID": {
+                                                "pipeline": [
+                                                  {
+                                                    "rule": "regex",
+                                                    "options": {
+                                                      "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                                                    }
+                                                  }
+                                                ]
+                                              },
+                                              "Description": {
+                                                "pipeline": [
+                                                  {
+                                                    "rule": "required_string",
+                                                    "options": {
+                                                      "min_length": 1,
+                                                      "max_length": 4096
+                                                    }
+                                                  }
+                                                ]
+                                              },
+                                              "TaxType": {
+                                                "pipeline": [
+                                                  {
+                                                    "rule": "required_string",
+                                                    "options": {
+                                                      "min_length": 1,
+                                                      "max_length": 4096
+                                                    }
+                                                  }
+                                                ]
+                                              },
+                                              "Tracking": {
+                                                "pipeline": [
+                                                  {
+                                                    "rule": "array_objects",
+                                                    "options": {
+                                                      "allow_empty_objects": true
+                                                    }
+                                                  },
+                                                  {
+                                                    "rule": "array_length",
+                                                    "options": {
+                                                      "max_length": 1000
+                                                    }
+                                                  },
+                                                  {
+                                                    "rule": "each",
+                                                    "options": {
+                                                      "pipeline": [
+                                                        {
+                                                          "rule": "is_object"
+                                                        },
+                                                        {
+                                                          "rule": "max_serialized_length",
+                                                          "options": {
+                                                            "max_length": 65536
+                                                          }
+                                                        }
+                                                      ]
+                                                    }
+                                                  }
+                                                ]
+                                              },
+                                              "TaxAmount": {
+                                                "pipeline": [
+                                                  {
+                                                    "rule": "number"
+                                                  }
+                                                ]
+                                              },
+                                              "IsBlank": {
+                                                "pipeline": [
+                                                  {
+                                                    "rule": "boolean"
+                                                  }
+                                                ]
+                                              }
+                                            },
+                                            "unknown_keys": "reject"
+                                          }
+                                        }
+                                      }
+                                    ]
+                                  }
+                                }
+                              ]
+                            },
+                            "Date": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ]
+                            },
+                            "LineAmountTypes": {
+                              "pipeline": [
+                                {
+                                  "rule": "enum",
+                                  "options": {
+                                    "allowed": [
+                                      "Exclusive",
+                                      "Inclusive",
+                                      "NoTax"
+                                    ],
+                                    "case_sensitive": true
+                                  }
+                                }
+                              ]
+                            },
+                            "Status": {
+                              "pipeline": [
+                                {
+                                  "rule": "enum",
+                                  "options": {
+                                    "allowed": [
+                                      "DRAFT",
+                                      "POSTED",
+                                      "DELETED",
+                                      "VOIDED",
+                                      "ARCHIVED"
+                                    ],
+                                    "case_sensitive": true
+                                  }
+                                }
+                              ]
+                            },
+                            "Url": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ]
+                            },
+                            "ShowOnCashBasisReports": {
+                              "pipeline": [
+                                {
+                                  "rule": "boolean"
+                                }
+                              ]
+                            },
+                            "ManualJournalID": {
+                              "pipeline": [
+                                {
+                                  "rule": "regex",
+                                  "options": {
+                                    "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                                  }
+                                }
+                              ]
+                            },
+                            "Attachments": {
+                              "pipeline": [
+                                {
+                                  "rule": "array_objects",
+                                  "options": {
+                                    "allow_empty_objects": true
+                                  }
+                                },
+                                {
+                                  "rule": "array_length",
+                                  "options": {
+                                    "max_length": 1000
+                                  }
+                                },
+                                {
+                                  "rule": "each",
+                                  "options": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "is_object"
+                                      },
+                                      {
+                                        "rule": "object",
+                                        "options": {
+                                          "schema": {
+                                            "fields": {
+                                              "AttachmentID": {
+                                                "pipeline": [
+                                                  {
+                                                    "rule": "regex",
+                                                    "options": {
+                                                      "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                                                    }
+                                                  }
+                                                ]
+                                              },
+                                              "FileName": {
+                                                "pipeline": [
+                                                  {
+                                                    "rule": "required_string",
+                                                    "options": {
+                                                      "min_length": 1,
+                                                      "max_length": 4096
+                                                    }
+                                                  }
+                                                ]
+                                              },
+                                              "Url": {
+                                                "pipeline": [
+                                                  {
+                                                    "rule": "required_string",
+                                                    "options": {
+                                                      "min_length": 1,
+                                                      "max_length": 4096
+                                                    }
+                                                  }
+                                                ]
+                                              },
+                                              "MimeType": {
+                                                "pipeline": [
+                                                  {
+                                                    "rule": "required_string",
+                                                    "options": {
+                                                      "min_length": 1,
+                                                      "max_length": 4096
+                                                    }
+                                                  }
+                                                ]
+                                              },
+                                              "ContentLength": {
+                                                "pipeline": [
+                                                  {
+                                                    "rule": "integer"
+                                                  }
+                                                ]
+                                              },
+                                              "IncludeOnline": {
+                                                "pipeline": [
+                                                  {
+                                                    "rule": "boolean"
+                                                  }
+                                                ]
+                                              }
+                                            },
+                                            "unknown_keys": "reject"
+                                          }
+                                        }
+                                      }
+                                    ]
+                                  }
+                                }
+                              ]
+                            }
+                          },
+                          "unknown_keys": "reject"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "api.xro",
+          "2.0",
+          "ManualJournals"
+        ],
+        "query": {
+          "summarizeErrors": "input.summarize_errors"
+        },
+        "headers": {
+          "xero-tenant-id": "input.xero_tenant_id"
+        },
+        "body": {
+          "json": {
+            "ManualJournals": "input.manual_journals"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/ManualJournals",
+        "key": "manual_journals"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/Type"
+      },
+      "idempotency_header": "idempotency-key"
+    },
+    {
+      "id": "manual_journal_create",
+      "effect": "write",
+      "scopes": [
+        "accounting.manualjournals"
+      ],
+      "labels": {
+        "fr": "Créer des écritures manuelles",
+        "en": "Creates one or more manual journals"
+      },
+      "input": {
+        "fields": {
+          "xero_tenant_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "summarize_errors": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ],
+            "default": true
+          },
+          "manual_journals": {
+            "pipeline": [
+              {
+                "rule": "array_objects",
+                "options": {
+                  "allow_empty_objects": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "is_object"
+                    },
+                    {
+                      "rule": "object",
+                      "options": {
+                        "schema": {
+                          "fields": {
+                            "Narration": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ],
+                              "required": true
+                            },
+                            "JournalLines": {
+                              "pipeline": [
+                                {
+                                  "rule": "array_objects",
+                                  "options": {
+                                    "allow_empty_objects": true
+                                  }
+                                },
+                                {
+                                  "rule": "array_length",
+                                  "options": {
+                                    "max_length": 1000
+                                  }
+                                },
+                                {
+                                  "rule": "each",
+                                  "options": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "is_object"
+                                      },
+                                      {
+                                        "rule": "object",
+                                        "options": {
+                                          "schema": {
+                                            "fields": {
+                                              "LineAmount": {
+                                                "pipeline": [
+                                                  {
+                                                    "rule": "number"
+                                                  }
+                                                ]
+                                              },
+                                              "AccountCode": {
+                                                "pipeline": [
+                                                  {
+                                                    "rule": "required_string",
+                                                    "options": {
+                                                      "min_length": 1,
+                                                      "max_length": 4096
+                                                    }
+                                                  }
+                                                ]
+                                              },
+                                              "AccountID": {
+                                                "pipeline": [
+                                                  {
+                                                    "rule": "regex",
+                                                    "options": {
+                                                      "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                                                    }
+                                                  }
+                                                ]
+                                              },
+                                              "Description": {
+                                                "pipeline": [
+                                                  {
+                                                    "rule": "required_string",
+                                                    "options": {
+                                                      "min_length": 1,
+                                                      "max_length": 4096
+                                                    }
+                                                  }
+                                                ]
+                                              },
+                                              "TaxType": {
+                                                "pipeline": [
+                                                  {
+                                                    "rule": "required_string",
+                                                    "options": {
+                                                      "min_length": 1,
+                                                      "max_length": 4096
+                                                    }
+                                                  }
+                                                ]
+                                              },
+                                              "Tracking": {
+                                                "pipeline": [
+                                                  {
+                                                    "rule": "array_objects",
+                                                    "options": {
+                                                      "allow_empty_objects": true
+                                                    }
+                                                  },
+                                                  {
+                                                    "rule": "array_length",
+                                                    "options": {
+                                                      "max_length": 1000
+                                                    }
+                                                  },
+                                                  {
+                                                    "rule": "each",
+                                                    "options": {
+                                                      "pipeline": [
+                                                        {
+                                                          "rule": "is_object"
+                                                        },
+                                                        {
+                                                          "rule": "max_serialized_length",
+                                                          "options": {
+                                                            "max_length": 65536
+                                                          }
+                                                        }
+                                                      ]
+                                                    }
+                                                  }
+                                                ]
+                                              },
+                                              "TaxAmount": {
+                                                "pipeline": [
+                                                  {
+                                                    "rule": "number"
+                                                  }
+                                                ]
+                                              },
+                                              "IsBlank": {
+                                                "pipeline": [
+                                                  {
+                                                    "rule": "boolean"
+                                                  }
+                                                ]
+                                              }
+                                            },
+                                            "unknown_keys": "reject"
+                                          }
+                                        }
+                                      }
+                                    ]
+                                  }
+                                }
+                              ]
+                            },
+                            "Date": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ]
+                            },
+                            "LineAmountTypes": {
+                              "pipeline": [
+                                {
+                                  "rule": "enum",
+                                  "options": {
+                                    "allowed": [
+                                      "Exclusive",
+                                      "Inclusive",
+                                      "NoTax"
+                                    ],
+                                    "case_sensitive": true
+                                  }
+                                }
+                              ]
+                            },
+                            "Status": {
+                              "pipeline": [
+                                {
+                                  "rule": "enum",
+                                  "options": {
+                                    "allowed": [
+                                      "DRAFT",
+                                      "POSTED",
+                                      "DELETED",
+                                      "VOIDED",
+                                      "ARCHIVED"
+                                    ],
+                                    "case_sensitive": true
+                                  }
+                                }
+                              ]
+                            },
+                            "Url": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ]
+                            },
+                            "ShowOnCashBasisReports": {
+                              "pipeline": [
+                                {
+                                  "rule": "boolean"
+                                }
+                              ]
+                            },
+                            "ManualJournalID": {
+                              "pipeline": [
+                                {
+                                  "rule": "regex",
+                                  "options": {
+                                    "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                                  }
+                                }
+                              ]
+                            },
+                            "Attachments": {
+                              "pipeline": [
+                                {
+                                  "rule": "array_objects",
+                                  "options": {
+                                    "allow_empty_objects": true
+                                  }
+                                },
+                                {
+                                  "rule": "array_length",
+                                  "options": {
+                                    "max_length": 1000
+                                  }
+                                },
+                                {
+                                  "rule": "each",
+                                  "options": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "is_object"
+                                      },
+                                      {
+                                        "rule": "object",
+                                        "options": {
+                                          "schema": {
+                                            "fields": {
+                                              "AttachmentID": {
+                                                "pipeline": [
+                                                  {
+                                                    "rule": "regex",
+                                                    "options": {
+                                                      "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                                                    }
+                                                  }
+                                                ]
+                                              },
+                                              "FileName": {
+                                                "pipeline": [
+                                                  {
+                                                    "rule": "required_string",
+                                                    "options": {
+                                                      "min_length": 1,
+                                                      "max_length": 4096
+                                                    }
+                                                  }
+                                                ]
+                                              },
+                                              "Url": {
+                                                "pipeline": [
+                                                  {
+                                                    "rule": "required_string",
+                                                    "options": {
+                                                      "min_length": 1,
+                                                      "max_length": 4096
+                                                    }
+                                                  }
+                                                ]
+                                              },
+                                              "MimeType": {
+                                                "pipeline": [
+                                                  {
+                                                    "rule": "required_string",
+                                                    "options": {
+                                                      "min_length": 1,
+                                                      "max_length": 4096
+                                                    }
+                                                  }
+                                                ]
+                                              },
+                                              "ContentLength": {
+                                                "pipeline": [
+                                                  {
+                                                    "rule": "integer"
+                                                  }
+                                                ]
+                                              },
+                                              "IncludeOnline": {
+                                                "pipeline": [
+                                                  {
+                                                    "rule": "boolean"
+                                                  }
+                                                ]
+                                              }
+                                            },
+                                            "unknown_keys": "reject"
+                                          }
+                                        }
+                                      }
+                                    ]
+                                  }
+                                }
+                              ]
+                            }
+                          },
+                          "unknown_keys": "reject"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PUT",
+        "path": [
+          "api.xro",
+          "2.0",
+          "ManualJournals"
+        ],
+        "query": {
+          "summarizeErrors": "input.summarize_errors"
+        },
+        "headers": {
+          "xero-tenant-id": "input.xero_tenant_id"
+        },
+        "body": {
+          "json": {
+            "ManualJournals": "input.manual_journals"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/ManualJournals",
+        "key": "manual_journals"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/Type"
+      },
+      "idempotency_header": "idempotency-key"
+    },
+    {
+      "id": "manual_journal_get",
+      "effect": "read",
+      "scopes": [
+        "accounting.manualjournals.read"
+      ],
+      "scopes_any": [
+        [
+          "accounting.manualjournals.read"
+        ],
+        [
+          "accounting.manualjournals"
+        ]
+      ],
+      "labels": {
+        "fr": "Lire une écriture manuelle",
+        "en": "Retrieves a specific manual journal"
+      },
+      "input": {
+        "fields": {
+          "xero_tenant_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "manual_journal_id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "api.xro",
+          "2.0",
+          "ManualJournals",
+          "input.manual_journal_id"
+        ],
+        "headers": {
+          "xero-tenant-id": "input.xero_tenant_id"
+        }
+      },
+      "output": {
+        "pointer": "/ManualJournals",
+        "key": "manual_journals"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/Type"
+      }
+    },
+    {
+      "id": "manual_journal_update",
+      "effect": "write",
+      "scopes": [
+        "accounting.manualjournals"
+      ],
+      "labels": {
+        "fr": "Modifier une écriture manuelle",
+        "en": "Updates a specific manual journal"
+      },
+      "input": {
+        "fields": {
+          "xero_tenant_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "manual_journal_id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "manual_journals": {
+            "pipeline": [
+              {
+                "rule": "array_objects",
+                "options": {
+                  "allow_empty_objects": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "is_object"
+                    },
+                    {
+                      "rule": "object",
+                      "options": {
+                        "schema": {
+                          "fields": {
+                            "Narration": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ],
+                              "required": true
+                            },
+                            "JournalLines": {
+                              "pipeline": [
+                                {
+                                  "rule": "array_objects",
+                                  "options": {
+                                    "allow_empty_objects": true
+                                  }
+                                },
+                                {
+                                  "rule": "array_length",
+                                  "options": {
+                                    "max_length": 1000
+                                  }
+                                },
+                                {
+                                  "rule": "each",
+                                  "options": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "is_object"
+                                      },
+                                      {
+                                        "rule": "object",
+                                        "options": {
+                                          "schema": {
+                                            "fields": {
+                                              "LineAmount": {
+                                                "pipeline": [
+                                                  {
+                                                    "rule": "number"
+                                                  }
+                                                ]
+                                              },
+                                              "AccountCode": {
+                                                "pipeline": [
+                                                  {
+                                                    "rule": "required_string",
+                                                    "options": {
+                                                      "min_length": 1,
+                                                      "max_length": 4096
+                                                    }
+                                                  }
+                                                ]
+                                              },
+                                              "AccountID": {
+                                                "pipeline": [
+                                                  {
+                                                    "rule": "regex",
+                                                    "options": {
+                                                      "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                                                    }
+                                                  }
+                                                ]
+                                              },
+                                              "Description": {
+                                                "pipeline": [
+                                                  {
+                                                    "rule": "required_string",
+                                                    "options": {
+                                                      "min_length": 1,
+                                                      "max_length": 4096
+                                                    }
+                                                  }
+                                                ]
+                                              },
+                                              "TaxType": {
+                                                "pipeline": [
+                                                  {
+                                                    "rule": "required_string",
+                                                    "options": {
+                                                      "min_length": 1,
+                                                      "max_length": 4096
+                                                    }
+                                                  }
+                                                ]
+                                              },
+                                              "Tracking": {
+                                                "pipeline": [
+                                                  {
+                                                    "rule": "array_objects",
+                                                    "options": {
+                                                      "allow_empty_objects": true
+                                                    }
+                                                  },
+                                                  {
+                                                    "rule": "array_length",
+                                                    "options": {
+                                                      "max_length": 1000
+                                                    }
+                                                  },
+                                                  {
+                                                    "rule": "each",
+                                                    "options": {
+                                                      "pipeline": [
+                                                        {
+                                                          "rule": "is_object"
+                                                        },
+                                                        {
+                                                          "rule": "max_serialized_length",
+                                                          "options": {
+                                                            "max_length": 65536
+                                                          }
+                                                        }
+                                                      ]
+                                                    }
+                                                  }
+                                                ]
+                                              },
+                                              "TaxAmount": {
+                                                "pipeline": [
+                                                  {
+                                                    "rule": "number"
+                                                  }
+                                                ]
+                                              },
+                                              "IsBlank": {
+                                                "pipeline": [
+                                                  {
+                                                    "rule": "boolean"
+                                                  }
+                                                ]
+                                              }
+                                            },
+                                            "unknown_keys": "reject"
+                                          }
+                                        }
+                                      }
+                                    ]
+                                  }
+                                }
+                              ]
+                            },
+                            "Date": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ]
+                            },
+                            "LineAmountTypes": {
+                              "pipeline": [
+                                {
+                                  "rule": "enum",
+                                  "options": {
+                                    "allowed": [
+                                      "Exclusive",
+                                      "Inclusive",
+                                      "NoTax"
+                                    ],
+                                    "case_sensitive": true
+                                  }
+                                }
+                              ]
+                            },
+                            "Status": {
+                              "pipeline": [
+                                {
+                                  "rule": "enum",
+                                  "options": {
+                                    "allowed": [
+                                      "DRAFT",
+                                      "POSTED",
+                                      "DELETED",
+                                      "VOIDED",
+                                      "ARCHIVED"
+                                    ],
+                                    "case_sensitive": true
+                                  }
+                                }
+                              ]
+                            },
+                            "Url": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ]
+                            },
+                            "ShowOnCashBasisReports": {
+                              "pipeline": [
+                                {
+                                  "rule": "boolean"
+                                }
+                              ]
+                            },
+                            "ManualJournalID": {
+                              "pipeline": [
+                                {
+                                  "rule": "regex",
+                                  "options": {
+                                    "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                                  }
+                                }
+                              ]
+                            },
+                            "Attachments": {
+                              "pipeline": [
+                                {
+                                  "rule": "array_objects",
+                                  "options": {
+                                    "allow_empty_objects": true
+                                  }
+                                },
+                                {
+                                  "rule": "array_length",
+                                  "options": {
+                                    "max_length": 1000
+                                  }
+                                },
+                                {
+                                  "rule": "each",
+                                  "options": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "is_object"
+                                      },
+                                      {
+                                        "rule": "object",
+                                        "options": {
+                                          "schema": {
+                                            "fields": {
+                                              "AttachmentID": {
+                                                "pipeline": [
+                                                  {
+                                                    "rule": "regex",
+                                                    "options": {
+                                                      "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                                                    }
+                                                  }
+                                                ]
+                                              },
+                                              "FileName": {
+                                                "pipeline": [
+                                                  {
+                                                    "rule": "required_string",
+                                                    "options": {
+                                                      "min_length": 1,
+                                                      "max_length": 4096
+                                                    }
+                                                  }
+                                                ]
+                                              },
+                                              "Url": {
+                                                "pipeline": [
+                                                  {
+                                                    "rule": "required_string",
+                                                    "options": {
+                                                      "min_length": 1,
+                                                      "max_length": 4096
+                                                    }
+                                                  }
+                                                ]
+                                              },
+                                              "MimeType": {
+                                                "pipeline": [
+                                                  {
+                                                    "rule": "required_string",
+                                                    "options": {
+                                                      "min_length": 1,
+                                                      "max_length": 4096
+                                                    }
+                                                  }
+                                                ]
+                                              },
+                                              "ContentLength": {
+                                                "pipeline": [
+                                                  {
+                                                    "rule": "integer"
+                                                  }
+                                                ]
+                                              },
+                                              "IncludeOnline": {
+                                                "pipeline": [
+                                                  {
+                                                    "rule": "boolean"
+                                                  }
+                                                ]
+                                              }
+                                            },
+                                            "unknown_keys": "reject"
+                                          }
+                                        }
+                                      }
+                                    ]
+                                  }
+                                }
+                              ]
+                            }
+                          },
+                          "unknown_keys": "reject"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "api.xro",
+          "2.0",
+          "ManualJournals",
+          "input.manual_journal_id"
+        ],
+        "headers": {
+          "xero-tenant-id": "input.xero_tenant_id"
+        },
+        "body": {
+          "json": {
+            "ManualJournals": "input.manual_journals"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/ManualJournals",
+        "key": "manual_journals"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/Type"
+      },
+      "idempotency_header": "idempotency-key"
+    },
+    {
+      "id": "manual_journal_history_list",
+      "effect": "read",
+      "scopes": [
+        "accounting.manualjournals.read"
+      ],
+      "scopes_any": [
+        [
+          "accounting.manualjournals.read"
+        ],
+        [
+          "accounting.manualjournals"
+        ]
+      ],
+      "labels": {
+        "fr": "Lire l'historique d'une écriture manuelle",
+        "en": "Retrieves history for a specific manual journal"
+      },
+      "input": {
+        "fields": {
+          "xero_tenant_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "manual_journal_id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "api.xro",
+          "2.0",
+          "ManualJournals",
+          "input.manual_journal_id",
+          "History"
+        ],
+        "headers": {
+          "xero-tenant-id": "input.xero_tenant_id"
+        }
+      },
+      "output": {
+        "pointer": "/HistoryRecords",
+        "key": "history_records"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/Type"
+      }
+    },
+    {
+      "id": "manual_journal_history_note_create",
+      "effect": "write",
+      "scopes": [
+        "accounting.manualjournals"
+      ],
+      "labels": {
+        "fr": "Ajouter une note à l'historique d'une écriture manuelle",
+        "en": "Creates a history record for a specific manual journal"
+      },
+      "input": {
+        "fields": {
+          "xero_tenant_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "manual_journal_id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "history_records": {
+            "pipeline": [
+              {
+                "rule": "array_objects",
+                "options": {
+                  "allow_empty_objects": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "is_object"
+                    },
+                    {
+                      "rule": "object",
+                      "options": {
+                        "schema": {
+                          "fields": {
+                            "Details": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ]
+                            },
+                            "Changes": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ]
+                            },
+                            "User": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ]
+                            }
+                          },
+                          "unknown_keys": "reject"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PUT",
+        "path": [
+          "api.xro",
+          "2.0",
+          "ManualJournals",
+          "input.manual_journal_id",
+          "History"
+        ],
+        "headers": {
+          "xero-tenant-id": "input.xero_tenant_id"
+        },
+        "body": {
+          "json": {
+            "HistoryRecords": "input.history_records"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/HistoryRecords",
+        "key": "history_records"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/Type"
+      },
+      "idempotency_header": "idempotency-key"
+    }
+  ]
+}

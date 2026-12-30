@@ -1,0 +1,109 @@
+{
+  "connection": "oauth",
+  "scopes": [],
+  "credentials": {
+    "parts": {
+      "subscription_key": "cle-abonnement-essai"
+    }
+  },
+  "config": {
+    "region": "fr"
+  },
+  "input": {
+    "organization_id": "11111111-2222-4333-8444-555555555555"
+  },
+  "request": {
+    "method": "POST",
+    "path": "/graphql",
+    "query": {},
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "x-api-key": "cle-abonnement-essai",
+      "content-type": "application/json",
+      "x-organizationid": "11111111-2222-4333-8444-555555555555"
+    },
+    "body_json": {
+      "query": "query LyxalBankingRuleList($first: Int, $after: String) {\n  bankingRules(first: $first, after: $after) {\n    edges {\n      node {\n        id\n        accountingAccountId\n        bankAccountId\n        thirdPartyId\n        categoryId\n        action\n        kind\n        name\n        status\n        defaultProposalRule\n        ponderationScore\n        ruleApplied\n        sourceType\n        suggestionsProvided\n        createdByDefault\n        disabled\n        disabledDate\n        description\n        rationale\n        createdBy\n        updatedBy\n        creationDate\n        modificationDate\n      }\n    }\n    pageInfo {\n      hasNextPage\n      endCursor\n    }\n  }\n}",
+      "variables": {
+        "first": 100
+      },
+      "operationName": "LyxalBankingRuleList"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": {
+        "bankingRules": {
+          "edges": [
+            {
+              "node": {
+                "id": "99999999-8888-4777-8666-555555555555",
+                "accountingAccountId": "99999999-8888-4777-8666-555555555555",
+                "bankAccountId": "99999999-8888-4777-8666-555555555555",
+                "thirdPartyId": "99999999-8888-4777-8666-555555555555",
+                "categoryId": "99999999-8888-4777-8666-555555555555",
+                "action": "EXEMPLE",
+                "kind": "EXEMPLE",
+                "name": "EXEMPLE",
+                "status": "EXEMPLE",
+                "defaultProposalRule": "EXEMPLE",
+                "ponderationScore": "EXEMPLE",
+                "ruleApplied": "EXEMPLE",
+                "sourceType": "EXEMPLE",
+                "suggestionsProvided": "EXEMPLE",
+                "createdByDefault": "EXEMPLE",
+                "disabled": false,
+                "disabledDate": "2026-01-31T00:00:00.000Z",
+                "description": "EXEMPLE",
+                "rationale": "EXEMPLE",
+                "createdBy": "EXEMPLE",
+                "updatedBy": "EXEMPLE",
+                "creationDate": "2026-01-31T00:00:00.000Z",
+                "modificationDate": "2026-01-31T00:00:00.000Z"
+              }
+            }
+          ],
+          "pageInfo": {
+            "hasNextPage": false,
+            "endCursor": "curseur-exemple"
+          }
+        }
+      }
+    }
+  },
+  "output": {
+    "banking_rules": [
+      {
+        "node": {
+          "id": "99999999-8888-4777-8666-555555555555",
+          "accountingAccountId": "99999999-8888-4777-8666-555555555555",
+          "bankAccountId": "99999999-8888-4777-8666-555555555555",
+          "thirdPartyId": "99999999-8888-4777-8666-555555555555",
+          "categoryId": "99999999-8888-4777-8666-555555555555",
+          "action": "EXEMPLE",
+          "kind": "EXEMPLE",
+          "name": "EXEMPLE",
+          "status": "EXEMPLE",
+          "defaultProposalRule": "EXEMPLE",
+          "ponderationScore": "EXEMPLE",
+          "ruleApplied": "EXEMPLE",
+          "sourceType": "EXEMPLE",
+          "suggestionsProvided": "EXEMPLE",
+          "createdByDefault": "EXEMPLE",
+          "disabled": false,
+          "disabledDate": "2026-01-31T00:00:00.000Z",
+          "description": "EXEMPLE",
+          "rationale": "EXEMPLE",
+          "createdBy": "EXEMPLE",
+          "updatedBy": "EXEMPLE",
+          "creationDate": "2026-01-31T00:00:00.000Z",
+          "modificationDate": "2026-01-31T00:00:00.000Z"
+        }
+      }
+    ]
+  }
+}

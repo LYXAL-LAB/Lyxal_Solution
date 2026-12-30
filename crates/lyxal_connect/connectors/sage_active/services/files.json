@@ -1,0 +1,132 @@
+{
+  "operations": [
+    {
+      "id": "file_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les fichiers",
+        "en": "List files"
+      },
+      "input": {
+        "fields": {
+          "organization_id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "first": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 500
+                }
+              }
+            ],
+            "default": 100
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql"
+        ],
+        "body": {
+          "graphql": {
+            "query": "query LyxalFileList($first: Int, $after: String) {\n  files(first: $first, after: $after) {\n    edges {\n      node {\n        id\n        status\n        entityId\n        entityType\n        uploadDate\n        businessDate\n        fileName\n        type\n        comment\n        mimeType\n        size\n        filesExport\n      }\n    }\n    pageInfo {\n      hasNextPage\n      endCursor\n    }\n  }\n}",
+            "variables": {
+              "first": "input.first"
+            },
+            "operation_name": "LyxalFileList"
+          }
+        },
+        "headers": {
+          "x-organizationid": "input.organization_id"
+        }
+      },
+      "pagination": {
+        "style": "graphql_cursor",
+        "field": "after",
+        "next": "/data/files/pageInfo/endCursor",
+        "has_more": "/data/files/pageInfo/hasNextPage"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/data/files/edges",
+        "key": "files"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      }
+    },
+    {
+      "id": "file_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire la fiche d'un fichier",
+        "en": "Get a file"
+      },
+      "input": {
+        "fields": {
+          "organization_id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 64
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql"
+        ],
+        "body": {
+          "graphql": {
+            "query": "query LyxalFileGet($id: String!) {\n  files(where: { id: { eq: $id } }) {\n    edges {\n      node {\n        id\n        status\n        entityId\n        entityType\n        uploadDate\n        businessDate\n        fileName\n        type\n        comment\n        mimeType\n        size\n        filesExport\n      }\n    }\n  }\n}",
+            "variables": {
+              "id": "input.id"
+            },
+            "operation_name": "LyxalFileGet"
+          }
+        },
+        "headers": {
+          "x-organizationid": "input.organization_id"
+        }
+      },
+      "output": {
+        "pointer": "/data/files/edges/0/node"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      }
+    }
+  ]
+}

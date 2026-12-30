@@ -1,0 +1,54 @@
+{
+  "connection": "oauth",
+  "scopes": [],
+  "credentials": {
+    "parts": {
+      "subscription_key": "cle-abonnement-essai"
+    }
+  },
+  "config": {
+    "region": "fr"
+  },
+  "input": {
+    "organization_id": "11111111-2222-4333-8444-555555555555",
+    "id": "99999999-8888-4777-8666-555555555555",
+    "comments": "Exemple"
+  },
+  "request": {
+    "method": "POST",
+    "path": "/graphql",
+    "query": {},
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "x-api-key": "cle-abonnement-essai",
+      "content-type": "application/json",
+      "x-organizationid": "11111111-2222-4333-8444-555555555555"
+    },
+    "body_json": {
+      "query": "mutation LyxalSalesInvoiceUpdate($input: SalesInvoiceUpdateGLDtoInput!) {\n  updateSalesInvoice(input: $input) {\n    id\n  }\n}",
+      "variables": {
+        "input": {
+          "id": "99999999-8888-4777-8666-555555555555",
+          "comments": "Exemple"
+        }
+      },
+      "operationName": "LyxalSalesInvoiceUpdate"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": {
+        "updateSalesInvoice": {
+          "id": "99999999-8888-4777-8666-555555555555"
+        }
+      }
+    }
+  },
+  "output": {
+    "id": "99999999-8888-4777-8666-555555555555"
+  }
+}

@@ -1,0 +1,92 @@
+{
+  "connection": "oauth",
+  "scopes": [],
+  "credentials": {
+    "parts": {
+      "subscription_key": "cle-abonnement-essai"
+    }
+  },
+  "config": {
+    "region": "fr"
+  },
+  "input": {
+    "organization_id": "11111111-2222-4333-8444-555555555555",
+    "id": "99999999-8888-4777-8666-555555555555",
+    "customer_id": "99999999-8888-4777-8666-555555555555",
+    "sales_tariff_id": "99999999-8888-4777-8666-555555555555",
+    "sales_discount_group_id": "99999999-8888-4777-8666-555555555555",
+    "document_type_id": "99999999-8888-4777-8666-555555555555"
+  },
+  "request": {
+    "method": "POST",
+    "path": "/graphql",
+    "query": {},
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "x-api-key": "cle-abonnement-essai",
+      "content-type": "application/json",
+      "x-organizationid": "11111111-2222-4333-8444-555555555555"
+    },
+    "body_json": {
+      "query": "query LyxalProductPriceGet($id: ID!, $input: ProductPriceGLDtoInput!) {\n  productPriceById(id: $id, productPrice: $input) {\n    equivalenceSurchargePercentage\n    firstDiscount {\n      code\n      name\n      source\n      value\n    }\n    price {\n      code\n      name\n      source\n      value\n    }\n    taxGroupId\n    taxId\n    taxPercentage\n    taxTreatmentId\n  }\n}",
+      "variables": {
+        "id": "99999999-8888-4777-8666-555555555555",
+        "input": {
+          "customerId": "99999999-8888-4777-8666-555555555555",
+          "salesTariffId": "99999999-8888-4777-8666-555555555555",
+          "salesDiscountGroupId": "99999999-8888-4777-8666-555555555555",
+          "documentTypeId": "99999999-8888-4777-8666-555555555555"
+        }
+      },
+      "operationName": "LyxalProductPriceGet"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": {
+        "productPriceById": {
+          "equivalenceSurchargePercentage": 120.5,
+          "firstDiscount": {
+            "code": "EXEMPLE",
+            "name": "EXEMPLE",
+            "source": "EXEMPLE",
+            "value": 120.5
+          },
+          "price": {
+            "code": "EXEMPLE",
+            "name": "EXEMPLE",
+            "source": "EXEMPLE",
+            "value": 120.5
+          },
+          "taxGroupId": "99999999-8888-4777-8666-555555555555",
+          "taxId": "99999999-8888-4777-8666-555555555555",
+          "taxPercentage": 120.5,
+          "taxTreatmentId": "99999999-8888-4777-8666-555555555555"
+        }
+      }
+    }
+  },
+  "output": {
+    "equivalenceSurchargePercentage": 120.5,
+    "firstDiscount": {
+      "code": "EXEMPLE",
+      "name": "EXEMPLE",
+      "source": "EXEMPLE",
+      "value": 120.5
+    },
+    "price": {
+      "code": "EXEMPLE",
+      "name": "EXEMPLE",
+      "source": "EXEMPLE",
+      "value": 120.5
+    },
+    "taxGroupId": "99999999-8888-4777-8666-555555555555",
+    "taxId": "99999999-8888-4777-8666-555555555555",
+    "taxPercentage": 120.5,
+    "taxTreatmentId": "99999999-8888-4777-8666-555555555555"
+  }
+}

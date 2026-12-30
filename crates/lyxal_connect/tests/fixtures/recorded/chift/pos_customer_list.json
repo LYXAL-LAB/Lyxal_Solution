@@ -1,0 +1,97 @@
+{
+  "connection": "static",
+  "auth_mode": "session",
+  "credentials": {
+    "parts": {
+      "account_id": "account-id-essai",
+      "client_id": "client-id-essai",
+      "client_secret": "client-secret-essai"
+    }
+  },
+  "login": {
+    "request": {
+      "method": "POST",
+      "path": "/token",
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body_json": {
+        "accountId": "account-id-essai",
+        "clientId": "client-id-essai",
+        "clientSecret": "client-secret-essai"
+      }
+    },
+    "response": {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "access_token": "jeton-session-essai",
+        "expires_in": 1800
+      }
+    }
+  },
+  "input": {
+    "consumer_id": "0190a2b4-7c1e-7d3a-9f00-1234567890ab",
+    "size": 1
+  },
+  "request": {
+    "method": "GET",
+    "path": "/consumers/0190a2b4-7c1e-7d3a-9f00-1234567890ab/pos/customers",
+    "query": {
+      "size": "1"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-session-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "items": [
+        {
+          "id": "<this-customer-id>",
+          "first_name": "Camille",
+          "last_name": "Exemple",
+          "name": "Camille Exemple",
+          "phone": "+32 4 000 00 00",
+          "email": "client@exemple.test",
+          "created_on": "2025-01-01T00:00:00Z",
+          "addresses": [
+            {}
+          ],
+          "loyalty": 100,
+          "birthdate": "1990-01-01"
+        }
+      ],
+      "total": 1000,
+      "page": 1,
+      "size": 1
+    }
+  },
+  "output": {
+    "customers": [
+      {
+        "id": "<this-customer-id>",
+        "first_name": "Camille",
+        "last_name": "Exemple",
+        "name": "Camille Exemple",
+        "phone": "+32 4 000 00 00",
+        "email": "client@exemple.test",
+        "created_on": "2025-01-01T00:00:00Z",
+        "addresses": [
+          {}
+        ],
+        "loyalty": 100,
+        "birthdate": "1990-01-01"
+      }
+    ]
+  },
+  "next": {
+    "page": 2
+  }
+}

@@ -1,0 +1,54 @@
+{
+  "connection": "static",
+  "auth_mode": "composite_key",
+  "credentials": {
+    "parts": {
+      "api_token": "api-token-essai",
+      "third_party_secret": "third-party-secret-essai"
+    }
+  },
+  "input": {
+    "account_id": 1,
+    "contact_list": [
+      {
+        "lastname": "Nom exemple",
+        "firstname": "Prénom exemple",
+        "email": "client@exemple.test"
+      }
+    ]
+  },
+  "request": {
+    "method": "PUT",
+    "path": "/api/v1/account/contact",
+    "query": {},
+    "body_json": {
+      "account_id": 1,
+      "contact_list": [
+        {
+          "lastname": "Nom exemple",
+          "firstname": "Prénom exemple",
+          "email": "client@exemple.test"
+        }
+      ]
+    },
+    "headers": {
+      "authorization": "Bearer api-token-essai",
+      "x-third-party-secret": "third-party-secret-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "code": "Success",
+      "message": ""
+    }
+  },
+  "output": {
+    "code": "Success",
+    "message": ""
+  }
+}

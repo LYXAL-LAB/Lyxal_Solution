@@ -1,0 +1,76 @@
+{
+  "connection": "oauth",
+  "scopes": [],
+  "credentials": {
+    "parts": {
+      "subscription_key": "cle-abonnement-essai"
+    }
+  },
+  "config": {
+    "region": "fr"
+  },
+  "input": {},
+  "request": {
+    "method": "POST",
+    "path": "/graphql",
+    "query": {},
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "x-api-key": "cle-abonnement-essai",
+      "content-type": "application/json"
+    },
+    "body_json": {
+      "query": "query LyxalCountryList($first: Int, $after: String) {\n  countries(first: $first, after: $after) {\n    edges {\n      node {\n        id\n        name\n        isoCodeAlpha2\n        isoCodeAlpha3\n        isoNumber\n        creationDate\n        modificationDate\n        viesCode\n      }\n    }\n    pageInfo {\n      hasNextPage\n      endCursor\n    }\n  }\n}",
+      "variables": {
+        "first": 100
+      },
+      "operationName": "LyxalCountryList"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": {
+        "countries": {
+          "edges": [
+            {
+              "node": {
+                "id": "99999999-8888-4777-8666-555555555555",
+                "name": "EXEMPLE",
+                "isoCodeAlpha2": false,
+                "isoCodeAlpha3": false,
+                "isoNumber": false,
+                "creationDate": "2026-01-31T00:00:00.000Z",
+                "modificationDate": "2026-01-31T00:00:00.000Z",
+                "viesCode": "EXEMPLE"
+              }
+            }
+          ],
+          "pageInfo": {
+            "hasNextPage": false,
+            "endCursor": "curseur-exemple"
+          }
+        }
+      }
+    }
+  },
+  "output": {
+    "countries": [
+      {
+        "node": {
+          "id": "99999999-8888-4777-8666-555555555555",
+          "name": "EXEMPLE",
+          "isoCodeAlpha2": false,
+          "isoCodeAlpha3": false,
+          "isoNumber": false,
+          "creationDate": "2026-01-31T00:00:00.000Z",
+          "modificationDate": "2026-01-31T00:00:00.000Z",
+          "viesCode": "EXEMPLE"
+        }
+      }
+    ]
+  }
+}

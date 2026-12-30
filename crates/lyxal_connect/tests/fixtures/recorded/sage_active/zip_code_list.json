@@ -1,0 +1,72 @@
+{
+  "connection": "oauth",
+  "scopes": [],
+  "credentials": {
+    "parts": {
+      "subscription_key": "cle-abonnement-essai"
+    }
+  },
+  "config": {
+    "region": "fr"
+  },
+  "input": {},
+  "request": {
+    "method": "POST",
+    "path": "/graphql",
+    "query": {},
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "x-api-key": "cle-abonnement-essai",
+      "content-type": "application/json"
+    },
+    "body_json": {
+      "query": "query LyxalZipCodeList($first: Int, $after: String) {\n  zipCodes(first: $first, after: $after) {\n    edges {\n      node {\n        id\n        country\n        countryId\n        zipCode\n        province\n        town\n      }\n    }\n    pageInfo {\n      hasNextPage\n      endCursor\n    }\n  }\n}",
+      "variables": {
+        "first": 100
+      },
+      "operationName": "LyxalZipCodeList"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": {
+        "zipCodes": {
+          "edges": [
+            {
+              "node": {
+                "id": "99999999-8888-4777-8666-555555555555",
+                "country": "EXEMPLE",
+                "countryId": "99999999-8888-4777-8666-555555555555",
+                "zipCode": "EXEMPLE",
+                "province": "EXEMPLE",
+                "town": "EXEMPLE"
+              }
+            }
+          ],
+          "pageInfo": {
+            "hasNextPage": false,
+            "endCursor": "curseur-exemple"
+          }
+        }
+      }
+    }
+  },
+  "output": {
+    "zip_codes": [
+      {
+        "node": {
+          "id": "99999999-8888-4777-8666-555555555555",
+          "country": "EXEMPLE",
+          "countryId": "99999999-8888-4777-8666-555555555555",
+          "zipCode": "EXEMPLE",
+          "province": "EXEMPLE",
+          "town": "EXEMPLE"
+        }
+      }
+    ]
+  }
+}

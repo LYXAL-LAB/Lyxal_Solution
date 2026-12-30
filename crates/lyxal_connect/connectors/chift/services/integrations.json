@@ -1,0 +1,164 @@
+{
+  "operations": [
+    {
+      "id": "integration_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les logiciels offerts",
+        "en": "Get list of integrations"
+      },
+      "input": {
+        "fields": {
+          "status": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "active",
+                    "inactive"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "include_coverage": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "true",
+                    "false"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "integrations"
+        ],
+        "query": {
+          "status": "input.status",
+          "include_coverage": "input.include_coverage"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error_code"
+      }
+    },
+    {
+      "id": "integration_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire un logiciel offert",
+        "en": "Get one integration"
+      },
+      "input": {
+        "fields": {
+          "integrationid": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "include_coverage": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "true",
+                    "false"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "integrations",
+          "input.integrationid"
+        ],
+        "query": {
+          "include_coverage": "input.include_coverage"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error_code"
+      }
+    },
+    {
+      "id": "integration_image_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire le logo d'un logiciel offert",
+        "en": "Get integration logo/icon (as base64)"
+      },
+      "input": {
+        "fields": {
+          "integrationid": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "image_type": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "icon",
+                    "logo"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "integrations",
+          "input.integrationid",
+          {
+            "join": [
+              "input.image_type",
+              ".json"
+            ]
+          }
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error_code"
+      }
+    }
+  ]
+}

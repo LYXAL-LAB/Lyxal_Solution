@@ -1,0 +1,88 @@
+{
+  "connection": "oauth",
+  "scopes": [],
+  "credentials": {
+    "parts": {
+      "subscription_key": "cle-abonnement-essai"
+    }
+  },
+  "config": {
+    "region": "fr"
+  },
+  "input": {
+    "organization_id": "11111111-2222-4333-8444-555555555555",
+    "id": "99999999-8888-4777-8666-555555555555"
+  },
+  "request": {
+    "method": "POST",
+    "path": "/graphql",
+    "query": {},
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "x-api-key": "cle-abonnement-essai",
+      "content-type": "application/json",
+      "x-organizationid": "11111111-2222-4333-8444-555555555555"
+    },
+    "body_json": {
+      "query": "query LyxalPaymentMethodGet($id: UUID!) {\n  paymentMethods(where: { id: { eq: $id } }) {\n    edges {\n      node {\n        id\n        creationDate\n        referenceName\n        type\n        journalType {\n          code\n        }\n        subAccount {\n          code\n        }\n        modificationDate\n        disabled\n        isAccountForSepaPayments\n        isDefaultSepaPaymentsOut\n        isDefaultSepaCollection\n        journalTypeId\n        subAccountId\n      }\n    }\n  }\n}",
+      "variables": {
+        "id": "99999999-8888-4777-8666-555555555555"
+      },
+      "operationName": "LyxalPaymentMethodGet"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": {
+        "paymentMethods": {
+          "edges": [
+            {
+              "node": {
+                "id": "99999999-8888-4777-8666-555555555555",
+                "creationDate": "2026-01-31T00:00:00.000Z",
+                "referenceName": "EXEMPLE",
+                "type": "EXEMPLE",
+                "journalType": {
+                  "code": "EXEMPLE"
+                },
+                "subAccount": {
+                  "code": "EXEMPLE"
+                },
+                "modificationDate": "2026-01-31T00:00:00.000Z",
+                "disabled": false,
+                "isAccountForSepaPayments": false,
+                "isDefaultSepaPaymentsOut": false,
+                "isDefaultSepaCollection": false,
+                "journalTypeId": "99999999-8888-4777-8666-555555555555",
+                "subAccountId": "99999999-8888-4777-8666-555555555555"
+              }
+            }
+          ]
+        }
+      }
+    }
+  },
+  "output": {
+    "id": "99999999-8888-4777-8666-555555555555",
+    "creationDate": "2026-01-31T00:00:00.000Z",
+    "referenceName": "EXEMPLE",
+    "type": "EXEMPLE",
+    "journalType": {
+      "code": "EXEMPLE"
+    },
+    "subAccount": {
+      "code": "EXEMPLE"
+    },
+    "modificationDate": "2026-01-31T00:00:00.000Z",
+    "disabled": false,
+    "isAccountForSepaPayments": false,
+    "isDefaultSepaPaymentsOut": false,
+    "isDefaultSepaCollection": false,
+    "journalTypeId": "99999999-8888-4777-8666-555555555555",
+    "subAccountId": "99999999-8888-4777-8666-555555555555"
+  }
+}

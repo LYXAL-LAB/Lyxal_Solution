@@ -1,0 +1,153 @@
+{
+  "connection": "static",
+  "auth_mode": "session",
+  "credentials": {
+    "parts": {
+      "account_id": "account-id-essai",
+      "client_id": "client-id-essai",
+      "client_secret": "client-secret-essai"
+    }
+  },
+  "login": {
+    "request": {
+      "method": "POST",
+      "path": "/token",
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body_json": {
+        "accountId": "account-id-essai",
+        "clientId": "client-id-essai",
+        "clientSecret": "client-secret-essai"
+      }
+    },
+    "response": {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "access_token": "jeton-session-essai",
+        "expires_in": 1800
+      }
+    }
+  },
+  "input": {
+    "consumer_id": "0190a2b4-7c1e-7d3a-9f00-1234567890ab",
+    "syncid": "0190a2b4-7c1e-7d3a-9f00-1234567890ab",
+    "kind": "exemple",
+    "size": 1
+  },
+  "request": {
+    "method": "GET",
+    "path": "/consumers/0190a2b4-7c1e-7d3a-9f00-1234567890ab/syncs/0190a2b4-7c1e-7d3a-9f00-1234567890ab/objects/exemple",
+    "query": {
+      "size": "1"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-session-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "items": [
+        {
+          "id": "0190a2b4-7c1e-7d3a-9f00-1234567890ab",
+          "kind": "exemple",
+          "capability": "exemple",
+          "source_id": "exemple",
+          "scope": {},
+          "status": "exemple",
+          "status_title": "Given up on",
+          "status_description": "exemple",
+          "target_id": "exemple",
+          "booked_as": "exemple",
+          "attempts": 1,
+          "last_error_code": "exemple",
+          "created_at": "2026-01-15T10:00:00Z",
+          "updated_at": "2026-01-15T10:00:00Z",
+          "succeeded_at": "2026-01-15T10:00:00Z",
+          "fields": {},
+          "error": "exemple",
+          "issue_ids": [
+            "0190a2b4-7c1e-7d3a-9f00-1234567890ab"
+          ],
+          "actions": [
+            {
+              "key": "retry",
+              "title": "Retry now",
+              "description": "exemple",
+              "runs_here": false,
+              "params": {},
+              "confirm": false,
+              "available": false,
+              "unavailable_reason": "exemple"
+            }
+          ],
+          "last_action": {
+            "action": "mark_synced",
+            "by": "exemple",
+            "caller": "exemple",
+            "scope": "exemple",
+            "at": "2026-01-15T10:00:00Z"
+          }
+        }
+      ],
+      "total": 1000,
+      "page": 1,
+      "size": 1
+    }
+  },
+  "output": {
+    "objects": [
+      {
+        "id": "0190a2b4-7c1e-7d3a-9f00-1234567890ab",
+        "kind": "exemple",
+        "capability": "exemple",
+        "source_id": "exemple",
+        "scope": {},
+        "status": "exemple",
+        "status_title": "Given up on",
+        "status_description": "exemple",
+        "target_id": "exemple",
+        "booked_as": "exemple",
+        "attempts": 1,
+        "last_error_code": "exemple",
+        "created_at": "2026-01-15T10:00:00Z",
+        "updated_at": "2026-01-15T10:00:00Z",
+        "succeeded_at": "2026-01-15T10:00:00Z",
+        "fields": {},
+        "error": "exemple",
+        "issue_ids": [
+          "0190a2b4-7c1e-7d3a-9f00-1234567890ab"
+        ],
+        "actions": [
+          {
+            "key": "retry",
+            "title": "Retry now",
+            "description": "exemple",
+            "runs_here": false,
+            "params": {},
+            "confirm": false,
+            "available": false,
+            "unavailable_reason": "exemple"
+          }
+        ],
+        "last_action": {
+          "action": "mark_synced",
+          "by": "exemple",
+          "caller": "exemple",
+          "scope": "exemple",
+          "at": "2026-01-15T10:00:00Z"
+        }
+      }
+    ]
+  },
+  "next": {
+    "page": 2
+  }
+}

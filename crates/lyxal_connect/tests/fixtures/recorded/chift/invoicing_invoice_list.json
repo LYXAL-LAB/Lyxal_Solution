@@ -1,0 +1,189 @@
+{
+  "connection": "static",
+  "auth_mode": "session",
+  "credentials": {
+    "parts": {
+      "account_id": "account-id-essai",
+      "client_id": "client-id-essai",
+      "client_secret": "client-secret-essai"
+    }
+  },
+  "login": {
+    "request": {
+      "method": "POST",
+      "path": "/token",
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body_json": {
+        "accountId": "account-id-essai",
+        "clientId": "client-id-essai",
+        "clientSecret": "client-secret-essai"
+      }
+    },
+    "response": {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "access_token": "jeton-session-essai",
+        "expires_in": 1800
+      }
+    }
+  },
+  "input": {
+    "consumer_id": "0190a2b4-7c1e-7d3a-9f00-1234567890ab",
+    "size": 1
+  },
+  "request": {
+    "method": "GET",
+    "path": "/consumers/0190a2b4-7c1e-7d3a-9f00-1234567890ab/invoicing/invoices",
+    "query": {
+      "size": "1"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-session-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "items": [
+        {
+          "id": "<this-id>",
+          "source_ref": {
+            "id": "<target-software-id>",
+            "model": "invoice"
+          },
+          "currency": "EUR",
+          "invoice_type": "customer_invoice",
+          "status": "cancelled",
+          "invoice_date": "2026-01-15",
+          "tax_amount": 42.0,
+          "untaxed_amount": 200.0,
+          "total": 242.0,
+          "lines": [
+            {
+              "unit_price": 100.0,
+              "quantity": 2.0,
+              "tax_amount": 42.0,
+              "untaxed_amount": 200.0,
+              "total": 242.0
+            }
+          ],
+          "partner_id": "<invoicing-partner-id>",
+          "invoice_number": "INV-2026-0001",
+          "due_date": "2026-02-14",
+          "reference": "REF-0001",
+          "payment_communication": "+++000/0000/00000+++",
+          "customer_memo": "Thank you for your business.",
+          "journal_ref": {
+            "id": "<target-software-id>",
+            "model": "invoice",
+            "name": "Example Company S.A."
+          },
+          "italian_specificities": {
+            "stamp_duty_amount": 2.0,
+            "withholding_tax": {
+              "rate": 20.0,
+              "amount": 40.0
+            },
+            "welfare_fund": {
+              "rate": 4.0,
+              "amount": 8.0
+            },
+            "payment_reporting": {}
+          },
+          "spanish_specificities": {
+            "withholding_tax": {
+              "tax_rate": -19.0,
+              "tax_code": "<accounting-tax-code>",
+              "tax_amount": -38.0
+            }
+          },
+          "last_updated_on": "2026-01-15T10:30:00Z",
+          "outstanding_amount": 0.0,
+          "last_payment_date": "2026-02-14",
+          "accounting_date": "2026-01-15",
+          "payment_method_id": "<invoicing-payment-method-id>",
+          "currency_exchange_rate": 2,
+          "shipping_country": "FR"
+        }
+      ],
+      "total": 1000,
+      "page": 1,
+      "size": 1
+    }
+  },
+  "output": {
+    "invoices": [
+      {
+        "id": "<this-id>",
+        "source_ref": {
+          "id": "<target-software-id>",
+          "model": "invoice"
+        },
+        "currency": "EUR",
+        "invoice_type": "customer_invoice",
+        "status": "cancelled",
+        "invoice_date": "2026-01-15",
+        "tax_amount": 42.0,
+        "untaxed_amount": 200.0,
+        "total": 242.0,
+        "lines": [
+          {
+            "unit_price": 100.0,
+            "quantity": 2.0,
+            "tax_amount": 42.0,
+            "untaxed_amount": 200.0,
+            "total": 242.0
+          }
+        ],
+        "partner_id": "<invoicing-partner-id>",
+        "invoice_number": "INV-2026-0001",
+        "due_date": "2026-02-14",
+        "reference": "REF-0001",
+        "payment_communication": "+++000/0000/00000+++",
+        "customer_memo": "Thank you for your business.",
+        "journal_ref": {
+          "id": "<target-software-id>",
+          "model": "invoice",
+          "name": "Example Company S.A."
+        },
+        "italian_specificities": {
+          "stamp_duty_amount": 2.0,
+          "withholding_tax": {
+            "rate": 20.0,
+            "amount": 40.0
+          },
+          "welfare_fund": {
+            "rate": 4.0,
+            "amount": 8.0
+          },
+          "payment_reporting": {}
+        },
+        "spanish_specificities": {
+          "withholding_tax": {
+            "tax_rate": -19.0,
+            "tax_code": "<accounting-tax-code>",
+            "tax_amount": -38.0
+          }
+        },
+        "last_updated_on": "2026-01-15T10:30:00Z",
+        "outstanding_amount": 0.0,
+        "last_payment_date": "2026-02-14",
+        "accounting_date": "2026-01-15",
+        "payment_method_id": "<invoicing-payment-method-id>",
+        "currency_exchange_rate": 2,
+        "shipping_country": "FR"
+      }
+    ]
+  },
+  "next": {
+    "page": 2
+  }
+}

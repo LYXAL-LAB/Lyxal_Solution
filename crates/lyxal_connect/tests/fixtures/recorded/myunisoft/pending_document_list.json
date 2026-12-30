@@ -1,0 +1,72 @@
+{
+  "connection": "static",
+  "auth_mode": "composite_key",
+  "credentials": {
+    "parts": {
+      "api_token": "api-token-essai",
+      "third_party_secret": "third-party-secret-essai"
+    }
+  },
+  "input": {
+    "limit": 1
+  },
+  "request": {
+    "method": "GET",
+    "path": "/api/v1/document/pending",
+    "query": {
+      "limit": "1"
+    },
+    "headers": {
+      "authorization": "Bearer api-token-essai",
+      "x-third-party-secret": "third-party-secret-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "rows_number": 1,
+      "pages_number": 1,
+      "list_manual_document": [
+        {
+          "row_number": 1,
+          "created_date": "2026-01-31T10:00:00",
+          "document_attached_id": 1,
+          "documents": [
+            {
+              "document_id": 1,
+              "name": "Exemple",
+              "thumbnail": "Exemple",
+              "date": "2026-01-31T10:00:00",
+              "token": "Exemple",
+              "link": "Exemple",
+              "invoice_type_id": 1
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "output": {
+    "pending": [
+      {
+        "row_number": 1,
+        "created_date": "2026-01-31T10:00:00",
+        "document_attached_id": 1,
+        "documents": [
+          {
+            "document_id": 1,
+            "name": "Exemple",
+            "date": "2026-01-31T10:00:00",
+            "invoice_type_id": 1
+          }
+        ]
+      }
+    ]
+  },
+  "next": {
+    "offset": 1
+  }
+}

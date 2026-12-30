@@ -1,0 +1,60 @@
+{
+  "connection": "oauth",
+  "scopes": [],
+  "credentials": {
+    "parts": {
+      "subscription_key": "cle-abonnement-essai"
+    }
+  },
+  "config": {
+    "region": "fr"
+  },
+  "input": {
+    "organization_id": "11111111-2222-4333-8444-555555555555",
+    "document_id": "99999999-8888-4777-8666-555555555555",
+    "origin_id": "99999999-8888-4777-8666-555555555555"
+  },
+  "request": {
+    "method": "POST",
+    "path": "/graphql",
+    "query": {},
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "x-api-key": "cle-abonnement-essai",
+      "content-type": "application/json",
+      "x-organizationid": "11111111-2222-4333-8444-555555555555"
+    },
+    "body_json": {
+      "query": "mutation LyxalSalesDocumentLink($input: LinkRelatedSalesDocumentGLDtoInput!) {\n  linkRelatedSalesDocument(input: $input) {\n    documentId\n    documentType\n    originId\n    originDocumentType\n  }\n}",
+      "variables": {
+        "input": {
+          "documentId": "99999999-8888-4777-8666-555555555555",
+          "originId": "99999999-8888-4777-8666-555555555555"
+        }
+      },
+      "operationName": "LyxalSalesDocumentLink"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": {
+        "linkRelatedSalesDocument": {
+          "documentId": "99999999-8888-4777-8666-555555555555",
+          "documentType": "EXEMPLE",
+          "originId": "99999999-8888-4777-8666-555555555555",
+          "originDocumentType": "EXEMPLE"
+        }
+      }
+    }
+  },
+  "output": {
+    "documentId": "99999999-8888-4777-8666-555555555555",
+    "documentType": "EXEMPLE",
+    "originId": "99999999-8888-4777-8666-555555555555",
+    "originDocumentType": "EXEMPLE"
+  }
+}

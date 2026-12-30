@@ -1,0 +1,72 @@
+{
+  "connection": "oauth",
+  "scopes": [],
+  "credentials": {
+    "parts": {
+      "subscription_key": "cle-abonnement-essai"
+    }
+  },
+  "config": {
+    "region": "fr"
+  },
+  "input": {
+    "organization_id": "11111111-2222-4333-8444-555555555555",
+    "start_date": "2026-01-31",
+    "end_date": "2026-01-31",
+    "only_lines_with_amount": false,
+    "show_temporary_carry_forward": false
+  },
+  "request": {
+    "method": "POST",
+    "path": "/graphql",
+    "query": {},
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "x-api-key": "cle-abonnement-essai",
+      "content-type": "application/json",
+      "x-organizationid": "11111111-2222-4333-8444-555555555555"
+    },
+    "body_json": {
+      "query": "query LyxalBalanceSheetGet($input: AccountingBalanceSheetGLDtoInput!) {\n  accountingBalanceSheet(input: $input) {\n    code\n    description\n    lineType\n    order\n    multiColumn\n    amountColumn1\n    amountColumn2\n    amountTotal\n  }\n}",
+      "variables": {
+        "input": {
+          "startDate": "2026-01-31",
+          "endDate": "2026-01-31",
+          "onlyLinesWithAmount": false,
+          "showTemporaryCarryForward": false
+        }
+      },
+      "operationName": "LyxalBalanceSheetGet"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": {
+        "accountingBalanceSheet": {
+          "code": "EXEMPLE",
+          "description": "EXEMPLE",
+          "lineType": "EXEMPLE",
+          "order": "EXEMPLE",
+          "multiColumn": "EXEMPLE",
+          "amountColumn1": 120.5,
+          "amountColumn2": 120.5,
+          "amountTotal": 120.5
+        }
+      }
+    }
+  },
+  "output": {
+    "code": "EXEMPLE",
+    "description": "EXEMPLE",
+    "lineType": "EXEMPLE",
+    "order": "EXEMPLE",
+    "multiColumn": "EXEMPLE",
+    "amountColumn1": 120.5,
+    "amountColumn2": 120.5,
+    "amountTotal": 120.5
+  }
+}

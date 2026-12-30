@@ -1,0 +1,49 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "config": {
+    "account": "exemple"
+  },
+  "input": {
+    "id": 100,
+    "banking_payment": {
+      "name": "Nouveau nom"
+    }
+  },
+  "request": {
+    "method": "PATCH",
+    "path": "/banking/payments/100.json",
+    "query": {},
+    "body_json": {
+      "banking_payment": {
+        "name": "Nouveau nom"
+      }
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "id": 100,
+      "name": "Titre du paiement",
+      "price": "100.0",
+      "currency": "EUR",
+      "paid": true,
+      "kind": "api"
+    }
+  },
+  "output": {
+    "id": 100,
+    "name": "Titre du paiement",
+    "price": "100.0",
+    "currency": "EUR",
+    "paid": true,
+    "kind": "api"
+  }
+}

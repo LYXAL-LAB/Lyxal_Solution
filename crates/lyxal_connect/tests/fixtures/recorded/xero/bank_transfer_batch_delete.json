@@ -1,0 +1,93 @@
+{
+  "connection": "oauth",
+  "scopes": [
+    "accounting.banktransactions"
+  ],
+  "input": {
+    "xero_tenant_id": "YOUR_XERO_TENANT_ID",
+    "summarize_errors": true,
+    "bank_transfers": [
+      {
+        "BankTransferID": "6221458a-ef7a-4d5f-9b1c-1b96ce03833c",
+        "Status": "DELETED"
+      },
+      {
+        "BankTransferID": "9f0153d5-617c-4903-887b-3875807aa27a",
+        "Status": "DELETED"
+      }
+    ]
+  },
+  "request": {
+    "method": "POST",
+    "path": "/api.xro/2.0/BankTransfers",
+    "query": {
+      "summarizeErrors": "true"
+    },
+    "body_json": {
+      "BankTransfers": [
+        {
+          "BankTransferID": "6221458a-ef7a-4d5f-9b1c-1b96ce03833c",
+          "Status": "DELETED"
+        },
+        {
+          "BankTransferID": "9f0153d5-617c-4903-887b-3875807aa27a",
+          "Status": "DELETED"
+        }
+      ]
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "xero-tenant-id": "YOUR_XERO_TENANT_ID",
+      "content-type": "application/json"
+    },
+    "headers_present": [
+      "idempotency-key"
+    ]
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "Id": "dfc0d130-9007-4a98-a5ef-6f01700f18e2",
+      "Status": "OK",
+      "ProviderName": "Xero API Partner",
+      "DateTimeUTC": "/Date(1551311318988)/",
+      "BankTransfers": [
+        {
+          "BankTransferID": "6221458a-ef7a-4d5f-9b1c-1b96ce03833c",
+          "Status": "DELETED",
+          "FromBankAccount": {
+            "AccountID": "6f7594f2-f059-4d56-9e67-47ac9733bfe9",
+            "Name": "Business Wells Fargo"
+          },
+          "ToBankAccount": {
+            "AccountID": "7e5e243b-9fcd-4aef-8e3a-c70be1e39bfa",
+            "Name": "My Savings"
+          },
+          "Amount": 20.0,
+          "ValidationErrors": []
+        }
+      ]
+    }
+  },
+  "output": {
+    "bank_transfers": [
+      {
+        "BankTransferID": "6221458a-ef7a-4d5f-9b1c-1b96ce03833c",
+        "Status": "DELETED",
+        "FromBankAccount": {
+          "AccountID": "6f7594f2-f059-4d56-9e67-47ac9733bfe9",
+          "Name": "Business Wells Fargo"
+        },
+        "ToBankAccount": {
+          "AccountID": "7e5e243b-9fcd-4aef-8e3a-c70be1e39bfa",
+          "Name": "My Savings"
+        },
+        "Amount": 20.0,
+        "ValidationErrors": []
+      }
+    ]
+  }
+}

@@ -1,0 +1,41 @@
+{
+  "connection": "static",
+  "auth_mode": "composite_key",
+  "credentials": {
+    "parts": {
+      "api_token": "api-token-essai",
+      "third_party_secret": "third-party-secret-essai"
+    }
+  },
+  "input": {
+    "cursor": "2026-12-02T08:00:00Z"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/api/v1/mad/entries",
+    "query": {
+      "version": "1.0.0",
+      "dateFilter": "myunisoft",
+      "startDate": "2026-12-01"
+    },
+    "headers": {
+      "authorization": "Bearer api-token-essai",
+      "x-third-party-secret": "third-party-secret-essai"
+    }
+  },
+  "requests": 3,
+  "response": {
+    "status": 429,
+    "headers": {
+      "content-type": "application/json",
+      "retry-after": "0"
+    },
+    "body": {
+      "error": {
+        "code": "ERR-TOO-MANY-REQUEST",
+        "message": "Trop de requêtes"
+      }
+    }
+  },
+  "error": "CONNECT_REMOTE_RATE_LIMITED"
+}

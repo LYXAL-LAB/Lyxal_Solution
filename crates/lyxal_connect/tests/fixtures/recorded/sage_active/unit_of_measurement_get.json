@@ -1,0 +1,58 @@
+{
+  "connection": "oauth",
+  "scopes": [],
+  "credentials": {
+    "parts": {
+      "subscription_key": "cle-abonnement-essai"
+    }
+  },
+  "config": {
+    "region": "fr"
+  },
+  "input": {
+    "id": "99999999-8888-4777-8666-555555555555"
+  },
+  "request": {
+    "method": "POST",
+    "path": "/graphql",
+    "query": {},
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "x-api-key": "cle-abonnement-essai",
+      "content-type": "application/json"
+    },
+    "body_json": {
+      "query": "query LyxalUnitOfMeasurementGet($id: UUID!) {\n  unitOfMeasurements(where: { id: { eq: $id } }) {\n    edges {\n      node {\n        id\n        name\n        numberOfDecimals\n      }\n    }\n  }\n}",
+      "variables": {
+        "id": "99999999-8888-4777-8666-555555555555"
+      },
+      "operationName": "LyxalUnitOfMeasurementGet"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": {
+        "unitOfMeasurements": {
+          "edges": [
+            {
+              "node": {
+                "id": "99999999-8888-4777-8666-555555555555",
+                "name": "EXEMPLE",
+                "numberOfDecimals": "EXEMPLE"
+              }
+            }
+          ]
+        }
+      }
+    }
+  },
+  "output": {
+    "id": "99999999-8888-4777-8666-555555555555",
+    "name": "EXEMPLE",
+    "numberOfDecimals": "EXEMPLE"
+  }
+}

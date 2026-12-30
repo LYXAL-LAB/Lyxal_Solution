@@ -1,0 +1,117 @@
+{
+  "connection": "static",
+  "auth_mode": "session",
+  "credentials": {
+    "parts": {
+      "account_id": "account-id-essai",
+      "client_id": "client-id-essai",
+      "client_secret": "client-secret-essai"
+    }
+  },
+  "login": {
+    "request": {
+      "method": "POST",
+      "path": "/token",
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body_json": {
+        "accountId": "account-id-essai",
+        "clientId": "client-id-essai",
+        "clientSecret": "client-secret-essai"
+      }
+    },
+    "response": {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "access_token": "jeton-session-essai",
+        "expires_in": 1800
+      }
+    }
+  },
+  "input": {
+    "consumer_id": "0190a2b4-7c1e-7d3a-9f00-1234567890ab",
+    "bank_account_id": "exemple",
+    "size": 1
+  },
+  "request": {
+    "method": "GET",
+    "path": "/consumers/0190a2b4-7c1e-7d3a-9f00-1234567890ab/invoicing/bank-transactions",
+    "query": {
+      "size": "1",
+      "bank_account_id": "exemple"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-session-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "items": [
+        {
+          "id": "<this-id>",
+          "source_ref": {
+            "id": "<target-software-id>",
+            "model": "invoice"
+          },
+          "status": "draft",
+          "bank_account_id": "<invoicing-bank-account-id>",
+          "amount": 242.0,
+          "date": "2026-01-15",
+          "description": "Bank charges",
+          "currency": "EUR",
+          "currency_exchange_rate": 2,
+          "accounting_code": "<invoicing-account-number>",
+          "linked_documents": [
+            {
+              "id": "<this-id>",
+              "source_ref": {},
+              "amount": 242.0,
+              "type": "invoice"
+            }
+          ]
+        }
+      ],
+      "total": 1000,
+      "page": 1,
+      "size": 1
+    }
+  },
+  "output": {
+    "bank_transactions": [
+      {
+        "id": "<this-id>",
+        "source_ref": {
+          "id": "<target-software-id>",
+          "model": "invoice"
+        },
+        "status": "draft",
+        "bank_account_id": "<invoicing-bank-account-id>",
+        "amount": 242.0,
+        "date": "2026-01-15",
+        "description": "Bank charges",
+        "currency": "EUR",
+        "currency_exchange_rate": 2,
+        "accounting_code": "<invoicing-account-number>",
+        "linked_documents": [
+          {
+            "id": "<this-id>",
+            "source_ref": {},
+            "amount": 242.0,
+            "type": "invoice"
+          }
+        ]
+      }
+    ]
+  },
+  "next": {
+    "page": 2
+  }
+}

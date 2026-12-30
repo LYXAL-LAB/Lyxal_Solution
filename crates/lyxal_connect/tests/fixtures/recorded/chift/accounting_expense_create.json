@@ -1,0 +1,158 @@
+{
+  "connection": "static",
+  "auth_mode": "session",
+  "credentials": {
+    "parts": {
+      "account_id": "account-id-essai",
+      "client_id": "client-id-essai",
+      "client_secret": "client-secret-essai"
+    }
+  },
+  "login": {
+    "request": {
+      "method": "POST",
+      "path": "/token",
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body_json": {
+        "accountId": "account-id-essai",
+        "clientId": "client-id-essai",
+        "clientSecret": "client-secret-essai"
+      }
+    },
+    "response": {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "access_token": "jeton-session-essai",
+        "expires_in": 1800
+      }
+    }
+  },
+  "input": {
+    "consumer_id": "0190a2b4-7c1e-7d3a-9f00-1234567890ab",
+    "employee_id": "<accounting-employee-id>",
+    "total": 242.0,
+    "untaxed_amount": 200.0,
+    "tax_amount": 42.0,
+    "reference": "EXP-2026-0001",
+    "number": "EXP-2026-0001",
+    "currency": "EUR",
+    "date": "2026-01-15",
+    "lines": [
+      {
+        "total": 242.0,
+        "untaxed_amount": 200.0,
+        "tax_amount": 42.0,
+        "description": "Office supplies",
+        "category_id": "<accounting-expense-category-id>",
+        "tax_rate": 21.0,
+        "tax_id": "<accounting-tax-code>"
+      }
+    ]
+  },
+  "request": {
+    "method": "POST",
+    "path": "/consumers/0190a2b4-7c1e-7d3a-9f00-1234567890ab/accounting/expenses",
+    "query": {},
+    "body_json": {
+      "employee_id": "<accounting-employee-id>",
+      "total": 242.0,
+      "untaxed_amount": 200.0,
+      "tax_amount": 42.0,
+      "reference": "EXP-2026-0001",
+      "number": "EXP-2026-0001",
+      "currency": "EUR",
+      "date": "2026-01-15",
+      "lines": [
+        {
+          "total": 242.0,
+          "untaxed_amount": 200.0,
+          "tax_amount": 42.0,
+          "description": "Office supplies",
+          "category_id": "<accounting-expense-category-id>",
+          "tax_rate": 21.0,
+          "tax_id": "<accounting-tax-code>"
+        }
+      ]
+    },
+    "headers": {
+      "authorization": "Bearer jeton-session-essai",
+      "content-type": "application/json"
+    },
+    "headers_present": [
+      "x-chift-client-requestid"
+    ]
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "employee_id": "<accounting-employee-id>",
+      "total": 242.0,
+      "untaxed_amount": 200.0,
+      "tax_amount": 42.0,
+      "reference": "EXP-2026-0001",
+      "number": "EXP-2026-0001",
+      "currency": "EUR",
+      "currency_exchange_rate": 2,
+      "date": "2026-01-15",
+      "pdf": "exemple",
+      "pdf_name": "exemple",
+      "lines": [
+        {
+          "total": 242.0,
+          "untaxed_amount": 200.0,
+          "tax_amount": 42.0,
+          "description": "Office supplies",
+          "category_id": "<accounting-expense-category-id>",
+          "tax_rate": 21.0,
+          "tax_id": "<accounting-tax-code>",
+          "analytic_distribution": [
+            {
+              "analytic_plan": "<accounting-analytic-plan-id>",
+              "analytic_accounts": []
+            }
+          ]
+        }
+      ],
+      "id": "<this-expense-id>"
+    }
+  },
+  "output": {
+    "employee_id": "<accounting-employee-id>",
+    "total": 242.0,
+    "untaxed_amount": 200.0,
+    "tax_amount": 42.0,
+    "reference": "EXP-2026-0001",
+    "number": "EXP-2026-0001",
+    "currency": "EUR",
+    "currency_exchange_rate": 2,
+    "date": "2026-01-15",
+    "pdf": "exemple",
+    "pdf_name": "exemple",
+    "lines": [
+      {
+        "total": 242.0,
+        "untaxed_amount": 200.0,
+        "tax_amount": 42.0,
+        "description": "Office supplies",
+        "category_id": "<accounting-expense-category-id>",
+        "tax_rate": 21.0,
+        "tax_id": "<accounting-tax-code>",
+        "analytic_distribution": [
+          {
+            "analytic_plan": "<accounting-analytic-plan-id>",
+            "analytic_accounts": []
+          }
+        ]
+      }
+    ],
+    "id": "<this-expense-id>"
+  }
+}

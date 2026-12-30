@@ -40,6 +40,7 @@ deux restent séparés. La couche de protocole (XML DAV, iCalendar) est dans
 | `calendar_message` | invitation, réponse ou annulation : destinataire (aucun pour un courrier à envoyer, dont l'adresse est dans le texte chiffré), reçu par courrier ou non, sorte, texte chiffré, état de la remise |
 | `calendar_inbox` | réglages de la boîte d'arrivée d'une personne : agenda par défaut, heures de travail chiffrées |
 | `calendar_message_day` | messages envoyés par une personne en un jour |
+| `calendar_message_receipt` | reçu d'un message arrivé par courrier : son identifiant et l'organisation, 30 jours |
 | `calendar_settings` | limites de l'installation et des organisations, disponibilités ouvertes ou non |
 
 * **Numéros.** Chaque écriture d'un objet avance d'un le numéro (`seq`) de son agenda, que l'objet
@@ -130,10 +131,12 @@ l'organisation ; le meilleur niveau reçu l'emporte.
 - **Reçue** d'un collègue ou par courrier, d'un invité de la réunion seulement : elle entre dans la boîte
   d'arrivée de l'organisateur et ne change rien d'autre, ni la date ni la réponse de l'invité. La suivante du
   même invité pour la même occurrence la remplace. Arrivée après un changement de dates, elle est écartée.
-- **Acceptée** : l'organisateur change sa réunion, tous en sont prévenus. Nouvelle date, annulation ou
-  suppression retirent les propositions de cette réunion.
+- **Acceptée** : l'organisateur change sa réunion, tous en sont prévenus. Une nouvelle date ou une
+  annulation retire les propositions de ceux qu'elle concerne : pour les seules occurrences touchées, ou toutes
+  si la série entière change (heure, durée, règle, annulation). Supprimer la réunion les retire toutes.
 - **Refusée** : `POST` d'un `METHOD:DECLINECOUNTER` sur la boîte de départ ; l'invité le reçoit, la proposition est
-  retirée. L'effacer de la boîte d'arrivée la retire sans prévenir.
+  retirée. L'effacer de la boîte d'arrivée la retire sans prévenir. Son courrier, annoncé de nouveau
+  ou copié dans un autre dossier, ne la remet pas : son reçu (`calendar_message_receipt`) reste 30 jours.
 - **Envoyée** : `POST` d'un `METHOD:COUNTER`, sauf si l'organisateur l'interdit
   (`X-MICROSOFT-DISALLOW-COUNTER:TRUE`). De la demande, on ne prend que l'`UID`, l'occurrence, les dates, le lieu,
   le commentaire et la réponse ; le reste vient de la copie rangée.

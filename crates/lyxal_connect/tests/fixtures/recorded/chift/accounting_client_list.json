@@ -1,0 +1,135 @@
+{
+  "connection": "static",
+  "auth_mode": "session",
+  "credentials": {
+    "parts": {
+      "account_id": "account-id-essai",
+      "client_id": "client-id-essai",
+      "client_secret": "client-secret-essai"
+    }
+  },
+  "login": {
+    "request": {
+      "method": "POST",
+      "path": "/token",
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body_json": {
+        "accountId": "account-id-essai",
+        "clientId": "client-id-essai",
+        "clientSecret": "client-secret-essai"
+      }
+    },
+    "response": {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "access_token": "jeton-session-essai",
+        "expires_in": 1800
+      }
+    }
+  },
+  "input": {
+    "consumer_id": "0190a2b4-7c1e-7d3a-9f00-1234567890ab",
+    "size": 1
+  },
+  "request": {
+    "method": "GET",
+    "path": "/consumers/0190a2b4-7c1e-7d3a-9f00-1234567890ab/accounting/clients",
+    "query": {
+      "size": "1"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-session-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "items": [
+        {
+          "external_reference": "CUST-0001",
+          "first_name": "Camille",
+          "last_name": "Exemple",
+          "name": "Example Company S.A.",
+          "function": "Accountant",
+          "is_company": false,
+          "company_id": "<accounting-company-id>",
+          "phone": "+32 2 000 00 00",
+          "mobile": "+32 4 000 00 00",
+          "email": "client@exemple.test",
+          "language": "en",
+          "internal_notes": "Preferred contact: accounts payable team.",
+          "website": "https://www.example.com",
+          "vat": "BE0000000000",
+          "company_number": "0000000000",
+          "iban": "BE00000000000000",
+          "bank_account": "0000000000",
+          "currency": "EUR",
+          "active": false,
+          "account_number": "<accounting-account-number>",
+          "id": "<this-client-id>",
+          "last_updated_on": "2026-01-15T10:30:00Z",
+          "addresses": [
+            {
+              "address_type": "main"
+            }
+          ],
+          "third_party_account": "exemple",
+          "bank_accounts": [
+            {}
+          ]
+        }
+      ],
+      "total": 1000,
+      "page": 1,
+      "size": 1
+    }
+  },
+  "output": {
+    "clients": [
+      {
+        "external_reference": "CUST-0001",
+        "first_name": "Camille",
+        "last_name": "Exemple",
+        "name": "Example Company S.A.",
+        "function": "Accountant",
+        "is_company": false,
+        "company_id": "<accounting-company-id>",
+        "phone": "+32 2 000 00 00",
+        "mobile": "+32 4 000 00 00",
+        "email": "client@exemple.test",
+        "language": "en",
+        "internal_notes": "Preferred contact: accounts payable team.",
+        "website": "https://www.example.com",
+        "vat": "BE0000000000",
+        "company_number": "0000000000",
+        "iban": "BE00000000000000",
+        "bank_account": "0000000000",
+        "currency": "EUR",
+        "active": false,
+        "account_number": "<accounting-account-number>",
+        "id": "<this-client-id>",
+        "last_updated_on": "2026-01-15T10:30:00Z",
+        "addresses": [
+          {
+            "address_type": "main"
+          }
+        ],
+        "third_party_account": "exemple",
+        "bank_accounts": [
+          {}
+        ]
+      }
+    ]
+  },
+  "next": {
+    "page": 2
+  }
+}

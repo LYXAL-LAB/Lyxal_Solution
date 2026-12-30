@@ -1,0 +1,105 @@
+{
+  "connection": "static",
+  "auth_mode": "session",
+  "credentials": {
+    "parts": {
+      "account_id": "account-id-essai",
+      "client_id": "client-id-essai",
+      "client_secret": "client-secret-essai"
+    }
+  },
+  "login": {
+    "request": {
+      "method": "POST",
+      "path": "/token",
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body_json": {
+        "accountId": "account-id-essai",
+        "clientId": "client-id-essai",
+        "clientSecret": "client-secret-essai"
+      }
+    },
+    "response": {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "access_token": "jeton-session-essai",
+        "expires_in": 1800
+      }
+    }
+  },
+  "input": {
+    "consumer_id": "0190a2b4-7c1e-7d3a-9f00-1234567890ab",
+    "opportunity_id": "exemple"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/consumers/0190a2b4-7c1e-7d3a-9f00-1234567890ab/invoicing/opportunities/exemple",
+    "query": {},
+    "headers": {
+      "authorization": "Bearer jeton-session-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "id": "<this-id>",
+      "source_ref": {
+        "id": "<target-software-id>",
+        "model": "invoice"
+      },
+      "name": "New business opportunity",
+      "total": 1000.0,
+      "probability": 50.0,
+      "status": "open",
+      "partner_id": "<invoicing-partner-id>",
+      "comment": "Follow up next week.",
+      "currency": "EUR",
+      "description": "Potential new client.",
+      "pipe_status": "Qualification",
+      "pipe_name": "Sales pipeline",
+      "created_date": "2026-01-15",
+      "due_date": "2026-02-14",
+      "end_date": "2026-02-28",
+      "is_won": false,
+      "owner_ref": {
+        "id": "<target-software-id>",
+        "model": "invoice",
+        "name": "Example Company S.A."
+      }
+    }
+  },
+  "output": {
+    "id": "<this-id>",
+    "source_ref": {
+      "id": "<target-software-id>",
+      "model": "invoice"
+    },
+    "name": "New business opportunity",
+    "total": 1000.0,
+    "probability": 50.0,
+    "status": "open",
+    "partner_id": "<invoicing-partner-id>",
+    "comment": "Follow up next week.",
+    "currency": "EUR",
+    "description": "Potential new client.",
+    "pipe_status": "Qualification",
+    "pipe_name": "Sales pipeline",
+    "created_date": "2026-01-15",
+    "due_date": "2026-02-14",
+    "end_date": "2026-02-28",
+    "is_won": false,
+    "owner_ref": {
+      "id": "<target-software-id>",
+      "model": "invoice",
+      "name": "Example Company S.A."
+    }
+  }
+}

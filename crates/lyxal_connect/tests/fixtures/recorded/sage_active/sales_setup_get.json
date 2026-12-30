@@ -1,0 +1,76 @@
+{
+  "connection": "oauth",
+  "scopes": [],
+  "credentials": {
+    "parts": {
+      "subscription_key": "cle-abonnement-essai"
+    }
+  },
+  "config": {
+    "region": "fr"
+  },
+  "input": {
+    "organization_id": "11111111-2222-4333-8444-555555555555",
+    "id": "11111111-2222-4333-8444-555555555555"
+  },
+  "request": {
+    "method": "POST",
+    "path": "/graphql",
+    "query": {},
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "x-api-key": "cle-abonnement-essai",
+      "content-type": "application/json",
+      "x-organizationid": "11111111-2222-4333-8444-555555555555"
+    },
+    "body_json": {
+      "query": "query LyxalSalesSetupGet($id: ID!) {\n  organizationSalesSetupByOrgId(id: $id) {\n    salesInvoiceDefaultPresetTextId\n    salesCreditNoteDefaultPresetTextId\n    salesDeliveryNoteDefaultPresetTextId\n    salesOrderDefaultPresetTextId\n    salesQuoteDefaultPresetTextId\n    useSalesTracking\n    useVATRatesForDOM\n    defaultSalesPostingInvoiceJournalTypeId\n    defaultSalesPostingInvoiceSessionId\n    defaultPurchasePostingInvoiceJournalTypeId\n    defaultPurchasePostingInvoiceSessionId\n    askGenerateNonIdentifiedSalesInvoicesByDefault\n    nonIdentifiedSalesInvoiceMaxAmount\n    nonIdentifiedSalesInvoiceDefaultPresetTextId\n  }\n}",
+      "variables": {
+        "id": "11111111-2222-4333-8444-555555555555"
+      },
+      "operationName": "LyxalSalesSetupGet"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": {
+        "organizationSalesSetupByOrgId": {
+          "salesInvoiceDefaultPresetTextId": "99999999-8888-4777-8666-555555555555",
+          "salesCreditNoteDefaultPresetTextId": "99999999-8888-4777-8666-555555555555",
+          "salesDeliveryNoteDefaultPresetTextId": "99999999-8888-4777-8666-555555555555",
+          "salesOrderDefaultPresetTextId": "99999999-8888-4777-8666-555555555555",
+          "salesQuoteDefaultPresetTextId": "99999999-8888-4777-8666-555555555555",
+          "useSalesTracking": "EXEMPLE",
+          "useVATRatesForDOM": "EXEMPLE",
+          "defaultSalesPostingInvoiceJournalTypeId": "99999999-8888-4777-8666-555555555555",
+          "defaultSalesPostingInvoiceSessionId": "99999999-8888-4777-8666-555555555555",
+          "defaultPurchasePostingInvoiceJournalTypeId": "99999999-8888-4777-8666-555555555555",
+          "defaultPurchasePostingInvoiceSessionId": "99999999-8888-4777-8666-555555555555",
+          "askGenerateNonIdentifiedSalesInvoicesByDefault": "EXEMPLE",
+          "nonIdentifiedSalesInvoiceMaxAmount": 120.5,
+          "nonIdentifiedSalesInvoiceDefaultPresetTextId": "99999999-8888-4777-8666-555555555555"
+        }
+      }
+    }
+  },
+  "output": {
+    "salesInvoiceDefaultPresetTextId": "99999999-8888-4777-8666-555555555555",
+    "salesCreditNoteDefaultPresetTextId": "99999999-8888-4777-8666-555555555555",
+    "salesDeliveryNoteDefaultPresetTextId": "99999999-8888-4777-8666-555555555555",
+    "salesOrderDefaultPresetTextId": "99999999-8888-4777-8666-555555555555",
+    "salesQuoteDefaultPresetTextId": "99999999-8888-4777-8666-555555555555",
+    "useSalesTracking": "EXEMPLE",
+    "useVATRatesForDOM": "EXEMPLE",
+    "defaultSalesPostingInvoiceJournalTypeId": "99999999-8888-4777-8666-555555555555",
+    "defaultSalesPostingInvoiceSessionId": "99999999-8888-4777-8666-555555555555",
+    "defaultPurchasePostingInvoiceJournalTypeId": "99999999-8888-4777-8666-555555555555",
+    "defaultPurchasePostingInvoiceSessionId": "99999999-8888-4777-8666-555555555555",
+    "askGenerateNonIdentifiedSalesInvoicesByDefault": "EXEMPLE",
+    "nonIdentifiedSalesInvoiceMaxAmount": 120.5,
+    "nonIdentifiedSalesInvoiceDefaultPresetTextId": "99999999-8888-4777-8666-555555555555"
+  }
+}

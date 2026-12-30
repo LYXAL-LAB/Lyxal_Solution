@@ -1,0 +1,64 @@
+{
+  "connection": "static",
+  "auth_mode": "session",
+  "credentials": {
+    "parts": {
+      "mail": "client@exemple.test",
+      "password": "mot-de-passe-essai",
+      "third_party_secret": "third-party-secret-essai"
+    }
+  },
+  "login": {
+    "request": {
+      "method": "POST",
+      "path": "/api/authenticate/firm",
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body_json": {
+        "mail": "client@exemple.test",
+        "password": "mot-de-passe-essai"
+      }
+    },
+    "response": {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "api_token": "jeton-session-essai",
+        "expiresIn": "2026-12-02T14:00:00.000"
+      }
+    }
+  },
+  "input": {},
+  "request": {
+    "method": "GET",
+    "path": "/api/v1/key/info",
+    "query": {
+      "mode": "extended"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-session-essai",
+      "x-third-party-secret": "third-party-secret-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "isActivated": true,
+      "target": {
+        "type": "firm",
+        "schemaId": 1,
+        "thirdPartyId": 2
+      }
+    }
+  },
+  "output": {
+    "account_id": "1",
+    "account_label": "Cabinet 1"
+  }
+}

@@ -1,0 +1,327 @@
+{
+  "connection": "oauth",
+  "scopes": [
+    "accounting.invoices"
+  ],
+  "input": {
+    "xero_tenant_id": "YOUR_XERO_TENANT_ID",
+    "summarize_errors": true,
+    "unitdp": 4,
+    "allow_backorders": true,
+    "invoices": [
+      {
+        "Type": "ACCREC",
+        "Contact": {
+          "ContactID": "430fa14a-f945-44d3-9f97-5df5e28441b8"
+        },
+        "LineItems": [
+          {
+            "Description": "Acme Tires",
+            "Quantity": 2,
+            "UnitAmount": 20,
+            "AccountCode": "200",
+            "TaxType": "NONE",
+            "LineAmount": 40
+          }
+        ],
+        "Date": "2019-03-11",
+        "DueDate": "2018-12-10",
+        "Reference": "Website Design",
+        "Status": "AUTHORISED"
+      }
+    ]
+  },
+  "request": {
+    "method": "PUT",
+    "path": "/api.xro/2.0/Invoices",
+    "query": {
+      "summarizeErrors": "true",
+      "unitdp": "4",
+      "allowBackorders": "true"
+    },
+    "body_json": {
+      "Invoices": [
+        {
+          "Type": "ACCREC",
+          "Contact": {
+            "ContactID": "430fa14a-f945-44d3-9f97-5df5e28441b8"
+          },
+          "LineItems": [
+            {
+              "Description": "Acme Tires",
+              "Quantity": 2,
+              "UnitAmount": 20,
+              "AccountCode": "200",
+              "TaxType": "NONE",
+              "LineAmount": 40
+            }
+          ],
+          "Date": "2019-03-11",
+          "DueDate": "2018-12-10",
+          "Reference": "Website Design",
+          "Status": "AUTHORISED"
+        }
+      ]
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "xero-tenant-id": "YOUR_XERO_TENANT_ID",
+      "content-type": "application/json"
+    },
+    "headers_present": [
+      "idempotency-key"
+    ]
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "Id": "ccece84a-075c-4fcd-9073-149d4f7a91cf",
+      "Status": "OK",
+      "ProviderName": "Provider Name Example",
+      "DateTimeUTC": "/Date(1552327126164)/",
+      "Invoices": [
+        {
+          "Type": "ACCREC",
+          "InvoiceID": "ed255415-e141-4150-aab7-89c3bbbb851c",
+          "InvoiceNumber": "INV-0007",
+          "Reference": "Website Design",
+          "Prepayments": [],
+          "Overpayments": [],
+          "AmountDue": 40.0,
+          "AmountPaid": 0.0,
+          "SentToContact": false,
+          "CurrencyRate": 1.0,
+          "HasErrors": false,
+          "IsDiscounted": false,
+          "Contact": {
+            "ContactID": "430fa14a-f945-44d3-9f97-5df5e28441b8",
+            "ContactStatus": "ACTIVE",
+            "Name": "Liam Gallagher",
+            "FirstName": "Camille",
+            "LastName": "Exemple",
+            "EmailAddress": "client@exemple.test",
+            "BankAccountDetails": "",
+            "Addresses": [
+              {
+                "AddressType": "STREET",
+                "City": "",
+                "Region": "",
+                "PostalCode": "",
+                "Country": "",
+                "AttentionTo": ""
+              },
+              {
+                "AddressType": "POBOX",
+                "City": "Anytown",
+                "Region": "NY",
+                "PostalCode": "10101",
+                "Country": "USA",
+                "AttentionTo": ""
+              }
+            ],
+            "Phones": [
+              {
+                "PhoneType": "DEFAULT",
+                "PhoneNumber": "0100000000",
+                "PhoneAreaCode": "212",
+                "PhoneCountryCode": ""
+              },
+              {
+                "PhoneType": "DDI",
+                "PhoneNumber": "",
+                "PhoneAreaCode": "",
+                "PhoneCountryCode": ""
+              },
+              {
+                "PhoneType": "FAX",
+                "PhoneNumber": "0100000000",
+                "PhoneAreaCode": "212",
+                "PhoneCountryCode": ""
+              },
+              {
+                "PhoneType": "MOBILE",
+                "PhoneNumber": "0100000000",
+                "PhoneAreaCode": "212",
+                "PhoneCountryCode": ""
+              }
+            ],
+            "UpdatedDateUTC": "/Date(1551747281053+0000)/",
+            "ContactGroups": [
+              {
+                "ContactGroupID": "17b44ed7-4389-4162-91cb-3dd5766e4e22",
+                "Name": "Oasis",
+                "Status": "ACTIVE",
+                "Contacts": [],
+                "HasValidationErrors": false
+              }
+            ],
+            "IsSupplier": true,
+            "IsCustomer": true,
+            "SalesTrackingCategories": [],
+            "PurchasesTrackingCategories": [],
+            "ContactPersons": [
+              {
+                "FirstName": "Camille",
+                "LastName": "Exemple",
+                "EmailAddress": "client@exemple.test",
+                "IncludeInEmails": false
+              }
+            ],
+            "HasValidationErrors": false
+          },
+          "DateString": "2019-03-11T00:00:00",
+          "Date": "/Date(1552262400000+0000)/",
+          "DueDateString": "2018-12-10T00:00:00",
+          "DueDate": "/Date(1544400000000+0000)/",
+          "Status": "AUTHORISED",
+          "LineAmountTypes": "Exclusive",
+          "LineItems": [
+            {
+              "Description": "Acme Tires",
+              "UnitAmount": 20.0,
+              "TaxType": "NONE",
+              "TaxAmount": 0.0,
+              "LineAmount": 40.0,
+              "AccountCode": "200",
+              "Tracking": [],
+              "Quantity": 2.0,
+              "LineItemID": "5f7a612b-fdcc-4d33-90fa-a9f6bc6db32f",
+              "ValidationErrors": []
+            }
+          ],
+          "SubTotal": 40.0,
+          "TotalTax": 0.0,
+          "Total": 40.0,
+          "UpdatedDateUTC": "/Date(1552327126117+0000)/",
+          "UpdatedDateUTCString": "2019-03-11T17:58:46+00:00",
+          "CurrencyCode": "NZD",
+          "StatusAttributeString": "OK"
+        }
+      ]
+    }
+  },
+  "output": {
+    "invoices": [
+      {
+        "Type": "ACCREC",
+        "InvoiceID": "ed255415-e141-4150-aab7-89c3bbbb851c",
+        "InvoiceNumber": "INV-0007",
+        "Reference": "Website Design",
+        "Prepayments": [],
+        "Overpayments": [],
+        "AmountDue": 40.0,
+        "AmountPaid": 0.0,
+        "SentToContact": false,
+        "CurrencyRate": 1.0,
+        "HasErrors": false,
+        "IsDiscounted": false,
+        "Contact": {
+          "ContactID": "430fa14a-f945-44d3-9f97-5df5e28441b8",
+          "ContactStatus": "ACTIVE",
+          "Name": "Liam Gallagher",
+          "FirstName": "Camille",
+          "LastName": "Exemple",
+          "EmailAddress": "client@exemple.test",
+          "BankAccountDetails": "",
+          "Addresses": [
+            {
+              "AddressType": "STREET",
+              "City": "",
+              "Region": "",
+              "PostalCode": "",
+              "Country": "",
+              "AttentionTo": ""
+            },
+            {
+              "AddressType": "POBOX",
+              "City": "Anytown",
+              "Region": "NY",
+              "PostalCode": "10101",
+              "Country": "USA",
+              "AttentionTo": ""
+            }
+          ],
+          "Phones": [
+            {
+              "PhoneType": "DEFAULT",
+              "PhoneNumber": "0100000000",
+              "PhoneAreaCode": "212",
+              "PhoneCountryCode": ""
+            },
+            {
+              "PhoneType": "DDI",
+              "PhoneNumber": "",
+              "PhoneAreaCode": "",
+              "PhoneCountryCode": ""
+            },
+            {
+              "PhoneType": "FAX",
+              "PhoneNumber": "0100000000",
+              "PhoneAreaCode": "212",
+              "PhoneCountryCode": ""
+            },
+            {
+              "PhoneType": "MOBILE",
+              "PhoneNumber": "0100000000",
+              "PhoneAreaCode": "212",
+              "PhoneCountryCode": ""
+            }
+          ],
+          "UpdatedDateUTC": "/Date(1551747281053+0000)/",
+          "ContactGroups": [
+            {
+              "ContactGroupID": "17b44ed7-4389-4162-91cb-3dd5766e4e22",
+              "Name": "Oasis",
+              "Status": "ACTIVE",
+              "Contacts": [],
+              "HasValidationErrors": false
+            }
+          ],
+          "IsSupplier": true,
+          "IsCustomer": true,
+          "SalesTrackingCategories": [],
+          "PurchasesTrackingCategories": [],
+          "ContactPersons": [
+            {
+              "FirstName": "Camille",
+              "LastName": "Exemple",
+              "EmailAddress": "client@exemple.test",
+              "IncludeInEmails": false
+            }
+          ],
+          "HasValidationErrors": false
+        },
+        "DateString": "2019-03-11T00:00:00",
+        "Date": "/Date(1552262400000+0000)/",
+        "DueDateString": "2018-12-10T00:00:00",
+        "DueDate": "/Date(1544400000000+0000)/",
+        "Status": "AUTHORISED",
+        "LineAmountTypes": "Exclusive",
+        "LineItems": [
+          {
+            "Description": "Acme Tires",
+            "UnitAmount": 20.0,
+            "TaxType": "NONE",
+            "TaxAmount": 0.0,
+            "LineAmount": 40.0,
+            "AccountCode": "200",
+            "Tracking": [],
+            "Quantity": 2.0,
+            "LineItemID": "5f7a612b-fdcc-4d33-90fa-a9f6bc6db32f",
+            "ValidationErrors": []
+          }
+        ],
+        "SubTotal": 40.0,
+        "TotalTax": 0.0,
+        "Total": 40.0,
+        "UpdatedDateUTC": "/Date(1552327126117+0000)/",
+        "UpdatedDateUTCString": "2019-03-11T17:58:46+00:00",
+        "CurrencyCode": "NZD",
+        "StatusAttributeString": "OK"
+      }
+    ]
+  }
+}

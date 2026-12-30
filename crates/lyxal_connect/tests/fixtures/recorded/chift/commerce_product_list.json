@@ -1,0 +1,175 @@
+{
+  "connection": "static",
+  "auth_mode": "session",
+  "credentials": {
+    "parts": {
+      "account_id": "account-id-essai",
+      "client_id": "client-id-essai",
+      "client_secret": "client-secret-essai"
+    }
+  },
+  "login": {
+    "request": {
+      "method": "POST",
+      "path": "/token",
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body_json": {
+        "accountId": "account-id-essai",
+        "clientId": "client-id-essai",
+        "clientSecret": "client-secret-essai"
+      }
+    },
+    "response": {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "access_token": "jeton-session-essai",
+        "expires_in": 1800
+      }
+    }
+  },
+  "input": {
+    "consumer_id": "0190a2b4-7c1e-7d3a-9f00-1234567890ab",
+    "size": 1
+  },
+  "request": {
+    "method": "GET",
+    "path": "/consumers/0190a2b4-7c1e-7d3a-9f00-1234567890ab/commerce/products",
+    "query": {
+      "size": "1"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-session-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "items": [
+        {
+          "id": "<this-id>",
+          "source_ref": {
+            "id": "<target-software-id>",
+            "model": "invoice"
+          },
+          "name": "T-Shirt",
+          "description": "Classic cotton T-Shirt, available in several sizes.",
+          "description_html": "<p>Classic cotton T-Shirt, available in several sizes.</p>",
+          "categories": [
+            {
+              "id": "<this-category-id>",
+              "name": "Beverages"
+            }
+          ],
+          "created_on": "2026-01-15T10:30:00Z",
+          "last_updated_on": "2026-01-15T10:30:00Z",
+          "variants": [
+            {
+              "id": "<this-id>",
+              "source_ref": {},
+              "parent_id": "<commerce-product-id>",
+              "name": "T-Shirt - M"
+            }
+          ],
+          "status": "unknown",
+          "sku": "TSHIRT",
+          "common_attributes": [
+            {
+              "name": "Material",
+              "values": [
+                "Cotton"
+              ]
+            }
+          ],
+          "variant_attributes_options": [
+            {
+              "name": "Size",
+              "values": [
+                "S",
+                "M",
+                "L"
+              ]
+            }
+          ],
+          "common_images": [
+            {
+              "id": "<commerce-image-id>",
+              "main_image": false,
+              "url": "https://example.com/images/product.png"
+            }
+          ]
+        }
+      ],
+      "total": 1000,
+      "page": 1,
+      "size": 1
+    }
+  },
+  "output": {
+    "products": [
+      {
+        "id": "<this-id>",
+        "source_ref": {
+          "id": "<target-software-id>",
+          "model": "invoice"
+        },
+        "name": "T-Shirt",
+        "description": "Classic cotton T-Shirt, available in several sizes.",
+        "description_html": "<p>Classic cotton T-Shirt, available in several sizes.</p>",
+        "categories": [
+          {
+            "id": "<this-category-id>",
+            "name": "Beverages"
+          }
+        ],
+        "created_on": "2026-01-15T10:30:00Z",
+        "last_updated_on": "2026-01-15T10:30:00Z",
+        "variants": [
+          {
+            "id": "<this-id>",
+            "source_ref": {},
+            "parent_id": "<commerce-product-id>",
+            "name": "T-Shirt - M"
+          }
+        ],
+        "status": "unknown",
+        "sku": "TSHIRT",
+        "common_attributes": [
+          {
+            "name": "Material",
+            "values": [
+              "Cotton"
+            ]
+          }
+        ],
+        "variant_attributes_options": [
+          {
+            "name": "Size",
+            "values": [
+              "S",
+              "M",
+              "L"
+            ]
+          }
+        ],
+        "common_images": [
+          {
+            "id": "<commerce-image-id>",
+            "main_image": false,
+            "url": "https://example.com/images/product.png"
+          }
+        ]
+      }
+    ]
+  },
+  "next": {
+    "page": 2
+  }
+}

@@ -1,0 +1,108 @@
+{
+  "connection": "static",
+  "auth_mode": "session",
+  "credentials": {
+    "parts": {
+      "account_id": "account-id-essai",
+      "client_id": "client-id-essai",
+      "client_secret": "client-secret-essai"
+    }
+  },
+  "login": {
+    "request": {
+      "method": "POST",
+      "path": "/token",
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body_json": {
+        "accountId": "account-id-essai",
+        "clientId": "client-id-essai",
+        "clientSecret": "client-secret-essai"
+      }
+    },
+    "response": {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "access_token": "jeton-session-essai",
+        "expires_in": 1800
+      }
+    }
+  },
+  "input": {
+    "consumer_id": "0190a2b4-7c1e-7d3a-9f00-1234567890ab",
+    "financial_movement_id": "exemple"
+  },
+  "request": {
+    "method": "PATCH",
+    "path": "/consumers/0190a2b4-7c1e-7d3a-9f00-1234567890ab/spend_management/financial-movements/exemple/mark-as-exported",
+    "query": {},
+    "headers": {
+      "authorization": "Bearer jeton-session-essai"
+    },
+    "headers_present": [
+      "x-chift-client-requestid"
+    ]
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "id": "exemple",
+      "date": "2026-01-15",
+      "amount": 2,
+      "currency": "EUR",
+      "exchange_rate": 2,
+      "export_status": "unknown",
+      "external": false,
+      "type": "supplier_payment",
+      "description": "exemple",
+      "allocations": [
+        {
+          "amount": 2,
+          "currency": "EUR",
+          "payable_id": "exemple"
+        }
+      ],
+      "fees": [
+        {
+          "fee_type": "fx",
+          "amount": 2,
+          "currency": "EUR",
+          "date": "2026-01-15"
+        }
+      ]
+    }
+  },
+  "output": {
+    "id": "exemple",
+    "date": "2026-01-15",
+    "amount": 2,
+    "currency": "EUR",
+    "exchange_rate": 2,
+    "export_status": "unknown",
+    "external": false,
+    "type": "supplier_payment",
+    "description": "exemple",
+    "allocations": [
+      {
+        "amount": 2,
+        "currency": "EUR",
+        "payable_id": "exemple"
+      }
+    ],
+    "fees": [
+      {
+        "fee_type": "fx",
+        "amount": 2,
+        "currency": "EUR",
+        "date": "2026-01-15"
+      }
+    ]
+  }
+}

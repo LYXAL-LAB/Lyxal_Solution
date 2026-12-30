@@ -90,6 +90,37 @@ async fn a_client_proposes_another_date_by_mail() {
     post.site.stop().await;
 }
 
+/// Un courrier annoncé de nouveau, ou sa copie dans un autre dossier, après la décision de Jean.
+#[tokio::test(flavor = "multi_thread", worker_threads = 4)]
+async fn a_closed_proposal_does_not_come_back() {
+    let post = Post::start("proposal_closed").await;
+    let jean = post.site.jean();
+    let visit = meeting("visite", JEAN, &[("NEEDS-ACTION", CLIENT)]);
+    post.site.put("visite", &visit).await;
+    post.site.messages(1).await;
+
+    // Refusée
+    post.give(CLIENT, &counter(CLIENT)).await;
+    assert_eq!(jean.arrived("COUNTER").await.len(), 1);
+    let sent = jean.post(&declined("visite", CLIENT)).await;
+    assert_eq!(sent.status, 200, "{}", sent.body);
+    post.site.messages(2).await;
+    post.announce_again().await;
+    assert!(jean.arrived("COUNTER").await.is_empty());
+    post.announce_copy().await;
+    assert!(jean.arrived("COUNTER").await.is_empty());
+
+    // Effacée
+    post.give(CLIENT, &counter(CLIENT)).await;
+    let [(address, _)] = &jean.arrived("COUNTER").await[..] else {
+        panic!("une contre-proposition attendue");
+    };
+    assert_eq!(jean.ask("DELETE", address, "", "").await.status, 204);
+    post.announce_copy().await;
+    assert!(jean.arrived("COUNTER").await.is_empty());
+    post.site.stop().await;
+}
+
 /// Jean, invité par le client, propose une date ; le client refuse.
 #[tokio::test(flavor = "multi_thread", worker_threads = 4)]
 async fn a_client_declines_another_date_by_mail() {

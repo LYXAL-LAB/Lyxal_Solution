@@ -1,0 +1,166 @@
+{
+  "id": "xero",
+  "version": "0.1.0",
+  "labels": {
+    "name": "connect.xero.name",
+    "description": "connect.xero.description"
+  },
+  "categories": [
+    "accounting"
+  ],
+  "stability": "beta",
+  "documentation": "https://developer.xero.com/documentation/api/accounting/overview",
+  "hosts": {
+    "exact": [
+      "api.xero.com",
+      "identity.xero.com",
+      "login.xero.com"
+    ],
+    "suffixes": []
+  },
+  "base_url": "https://api.xero.com",
+  "auth": [
+    {
+      "kind": "oauth2_code",
+      "apply": "bearer",
+      "authorize_url": "https://login.xero.com/identity/connect/authorize",
+      "token_url": "https://identity.xero.com/connect/token",
+      "pkce": "none",
+      "client_auth": "client_secret_basic",
+      "default_scopes": [
+        "offline_access",
+        "accounting.settings.read"
+      ],
+      "offered_scopes": [
+        "accounting.attachments"
+      ]
+    }
+  ],
+  "rate_limit": {
+    "level": "connection",
+    "per_second": 1
+  },
+  "test": {
+    "operation": "connection_whoami"
+  },
+  "whoami": {
+    "operation": "connection_whoami"
+  },
+  "services": [
+    {
+      "id": "assets",
+      "labels": {
+        "fr": "Immobilisations",
+        "en": "Fixed assets"
+      }
+    },
+    {
+      "id": "attachments",
+      "labels": {
+        "fr": "Pièces jointes",
+        "en": "Attachments"
+      }
+    },
+    {
+      "id": "banking",
+      "labels": {
+        "fr": "Banque",
+        "en": "Banking"
+      }
+    },
+    {
+      "id": "connections",
+      "labels": {
+        "fr": "Organisations reliées",
+        "en": "Connected organisations"
+      }
+    },
+    {
+      "id": "contacts",
+      "labels": {
+        "fr": "Contacts",
+        "en": "Contacts"
+      }
+    },
+    {
+      "id": "expenses",
+      "labels": {
+        "fr": "Notes de frais",
+        "en": "Expenses"
+      }
+    },
+    {
+      "id": "files",
+      "labels": {
+        "fr": "Fichiers",
+        "en": "Files"
+      }
+    },
+    {
+      "id": "invoices",
+      "labels": {
+        "fr": "Factures et avoirs",
+        "en": "Invoices and credit notes"
+      }
+    },
+    {
+      "id": "ledger",
+      "labels": {
+        "fr": "Écritures et budgets",
+        "en": "Journals and budgets"
+      }
+    },
+    {
+      "id": "organisation",
+      "labels": {
+        "fr": "Organisation et réglages",
+        "en": "Organisation and settings"
+      }
+    },
+    {
+      "id": "payments",
+      "labels": {
+        "fr": "Paiements et acomptes",
+        "en": "Payments and prepayments"
+      }
+    },
+    {
+      "id": "projects",
+      "labels": {
+        "fr": "Projets",
+        "en": "Projects"
+      }
+    },
+    {
+      "id": "quotes_orders",
+      "labels": {
+        "fr": "Devis, commandes et articles",
+        "en": "Quotes, purchase orders and items"
+      }
+    },
+    {
+      "id": "reports",
+      "labels": {
+        "fr": "Rapports",
+        "en": "Reports"
+      }
+    }
+  ],
+  "triggers": [
+    {
+      "id": "events",
+      "kind": "webhook_manual",
+      "verification": "hmac",
+      "signature": {
+        "header": "x-xero-signature",
+        "encoding": "base64"
+      },
+      "secret": "supplied",
+      "items": "/events",
+      "event_type": "/eventCategory",
+      "labels": {
+        "name": "connect.xero.events"
+      }
+    }
+  ]
+}

@@ -1,0 +1,50 @@
+{
+  "connection": "static",
+  "auth_mode": "composite_key",
+  "credentials": {
+    "parts": {
+      "api_token": "api-token-essai",
+      "third_party_secret": "third-party-secret-essai"
+    }
+  },
+  "input": {
+    "effective_date": "2026-01-31",
+    "capital": 1000,
+    "social_part": 100
+  },
+  "request": {
+    "method": "POST",
+    "path": "/api/v1/society/capital",
+    "query": {},
+    "body_json": {
+      "effective_date": "2026-01-31",
+      "capital": 1000,
+      "social_part": 100
+    },
+    "headers": {
+      "authorization": "Bearer api-token-essai",
+      "x-third-party-secret": "third-party-secret-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "historical_id": 1,
+      "date": "2026-01-31",
+      "capital": 1000,
+      "social_part": 100,
+      "social_part_value": 10
+    }
+  },
+  "output": {
+    "historical_id": 1,
+    "date": "2026-01-31",
+    "capital": 1000,
+    "social_part": 100,
+    "social_part_value": 10
+  }
+}

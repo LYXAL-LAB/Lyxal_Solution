@@ -43,7 +43,7 @@ DEFINE FUNCTION OVERWRITE fn::calendar_object_put($params: object) {
         expected: { checks: [|$v: any| fn::validation_array_objects($v, false), |$v: any| fn::validation_array_length($v, 0, 128)], default: [] },
         messages: { checks: [|$v: any| fn::validation_array_length($v, 0, 200), |$v: any| $v.map(|$one| fn::calendar_message_check($one))], default: [] },
         scheduling: { checks: [|$v: any| fn::validation_boolean($v)], default: false },
-        settles: { checks: [|$v: any| fn::validation_array_of_strings($v, false, NONE, NONE), |$v: any| fn::validation_array_length($v, 0, 1000)], default: [] },
+        settles: { checks: [|$v: any| fn::validation_array_length($v, 0, 1000), |$v: any| $v.map(|$one| fn::calendar_settle_check($one))], default: [] },
         person: { checks: [|$v: any| fn::calendar_person_check($v)] },
         language: { checks: [|$v: any| fn::validation_language_code($v, false, NONE)], default: "fr" }
     }, "reject");
@@ -77,10 +77,10 @@ DEFINE FUNCTION OVERWRITE fn::calendar_object_put($params: object) {
     IF $refused IS NOT NONE { RETURN fn::error_result($refused, $p.language, {}); };
     LET $stored = fn::calendar_object_store($collection, $previous, $p);
     IF $stored.code IS NOT NONE { RETURN fn::error_result($stored.code, $p.language, $stored.details); };
-    IF !array::is_empty($p.settles) { fn::calendar_proposals_close($p.object, $p.settles, NONE); };
+    FOR $one IN $p.settles { fn::calendar_proposals_close($p.object, $one.senders, $one.instances); };
     fn::calendar_messages_insert($person, $p.messages, $p.object, $collection.owner);
     RETURN fn::result_ok({ created: $previous == NONE, epoch: $collection.epoch, seq: $stored.seq, schedule_seq: $stored.schedule_seq });
-} COMMENT "Écrit un objet ({ calendar, name, object (identifiant lié à la clé du texte : celui de la fiche, ou un nouveau), uid, component, size (avant chiffrement), starts_at, ends_at, recurring, content (texte chiffré), sealed_key, expected, scheduling (réunion : son UID ne sert qu'une fois chez son propriétaire), messages (invitations écrites avec lui, fn::calendar_message_check ; session système), settles (adresses prévenues d'une nouvelle date ou d'une annulation : leurs contre-propositions sont retirées), person (session système) }) : { created, epoch, seq (ETag), schedule_seq (Schedule-Tag, d'une réunion) }. CALENDAR_CHANGED si un état attendu ne vaut plus ; CALENDAR_UID_CONFLICT ({ name } : l'objet qui porte l'UID, ou l'objet remplacé s'il en porte un autre, RFC 4791 §5.3.2.1) ; CALENDAR_SCHEDULE_CONFLICT ({ calendar, name }) ; CALENDAR_MESSAGE_LIMIT ; CALENDAR_COMPONENT_NOT_SUPPORTED, CALENDAR_OBJECT_TOO_LARGE, CALENDAR_OBJECT_LIMIT, CALENDAR_QUOTA_EXCEEDED. Droit : écrire dans l'agenda";
+} COMMENT "Écrit un objet ({ calendar, name, object (identifiant lié à la clé du texte : celui de la fiche, ou un nouveau), uid, component, size (avant chiffrement), starts_at, ends_at, recurring, content (texte chiffré), sealed_key, expected, scheduling (réunion : son UID ne sert qu'une fois chez son propriétaire), messages (invitations écrites avec lui, fn::calendar_message_check ; session système), settles (fn::calendar_settle_check : invités prévenus d'une nouvelle date ou d'une annulation, et occurrences touchées ; leurs contre-propositions pour elles sont retirées), person (session système) }) : { created, epoch, seq (ETag), schedule_seq (Schedule-Tag, d'une réunion) }. CALENDAR_CHANGED si un état attendu ne vaut plus ; CALENDAR_UID_CONFLICT ({ name } : l'objet qui porte l'UID, ou l'objet remplacé s'il en porte un autre, RFC 4791 §5.3.2.1) ; CALENDAR_SCHEDULE_CONFLICT ({ calendar, name }) ; CALENDAR_MESSAGE_LIMIT ; CALENDAR_COMPONENT_NOT_SUPPORTED, CALENDAR_OBJECT_TOO_LARGE, CALENDAR_OBJECT_LIMIT, CALENDAR_QUOTA_EXCEEDED. Droit : écrire dans l'agenda";
 
 DEFINE FUNCTION OVERWRITE fn::calendar_object_delete($params: object) {
     LET $report = fn::validation_fields_execute($params, {

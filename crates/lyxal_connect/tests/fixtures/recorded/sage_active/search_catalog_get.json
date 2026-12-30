@@ -1,0 +1,77 @@
+{
+  "connection": "oauth",
+  "scopes": [],
+  "credentials": {
+    "parts": {
+      "subscription_key": "cle-abonnement-essai"
+    }
+  },
+  "config": {
+    "region": "fr"
+  },
+  "input": {
+    "organization_id": "11111111-2222-4333-8444-555555555555"
+  },
+  "request": {
+    "method": "POST",
+    "path": "/graphql",
+    "query": {},
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "x-api-key": "cle-abonnement-essai",
+      "content-type": "application/json",
+      "x-organizationid": "11111111-2222-4333-8444-555555555555"
+    },
+    "body_json": {
+      "query": "query LyxalSearchCatalogGet {\n  searchCatalog {\n    definitions {\n      entities {\n        entityKey\n        context\n        searchableFields {\n          name\n          description\n        }\n      }\n    }\n  }\n}",
+      "variables": {},
+      "operationName": "LyxalSearchCatalogGet"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": {
+        "searchCatalog": {
+          "definitions": [
+            {
+              "entities": [
+                {
+                  "entityKey": "EXEMPLE",
+                  "context": "EXEMPLE",
+                  "searchableFields": [
+                    {
+                      "name": "EXEMPLE",
+                      "description": "EXEMPLE"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      }
+    }
+  },
+  "output": {
+    "definitions": [
+      {
+        "entities": [
+          {
+            "entityKey": "EXEMPLE",
+            "context": "EXEMPLE",
+            "searchableFields": [
+              {
+                "name": "EXEMPLE",
+                "description": "EXEMPLE"
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

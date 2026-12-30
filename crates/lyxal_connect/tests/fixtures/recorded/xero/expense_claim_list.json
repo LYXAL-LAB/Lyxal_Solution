@@ -1,0 +1,83 @@
+{
+  "connection": "oauth",
+  "scopes": [
+    "accounting.classicexpenses.read"
+  ],
+  "input": {
+    "xero_tenant_id": "YOUR_XERO_TENANT_ID",
+    "if_modified_since": "2020-02-06T12:17:43.202-08:00",
+    "where": "Status==\"SUBMITTED\"",
+    "order": "Status ASC"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/api.xro/2.0/ExpenseClaims",
+    "query": {
+      "where": "Status==\"SUBMITTED\"",
+      "order": "Status ASC"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "xero-tenant-id": "YOUR_XERO_TENANT_ID",
+      "if-modified-since": "2020-02-06T12:17:43.202-08:00"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "Id": "f6a8867e-af29-41ee-8f77-855f5ff214fe",
+      "Status": "OK",
+      "ProviderName": "Provider Name Example",
+      "DateTimeUTC": "/Date(1552325853538)/",
+      "ExpenseClaims": [
+        {
+          "ExpenseClaimID": "646b15ab-b874-4e13-82ae-f4385b2ac4b6",
+          "Status": "AUTHORISED",
+          "UpdatedDateUTC": "/Date(1552325851767+0000)/",
+          "User": {
+            "UserID": "d1164823-0ac1-41ad-987b-b4e30fe0b273",
+            "EmailAddress": "client@exemple.test",
+            "FirstName": "Camille",
+            "LastName": "Exemple",
+            "UpdatedDateUTC": "/Date(1511957179217+0000)/",
+            "IsSubscriber": true,
+            "OrganisationRole": "FINANCIALADVISER"
+          },
+          "Receipts": [],
+          "Payments": [],
+          "Total": 40.0,
+          "AmountDue": 40.0,
+          "AmountPaid": 0.0,
+          "ReportingDate": "/Date(1552262400000+0000)/"
+        }
+      ]
+    }
+  },
+  "output": {
+    "expense_claims": [
+      {
+        "ExpenseClaimID": "646b15ab-b874-4e13-82ae-f4385b2ac4b6",
+        "Status": "AUTHORISED",
+        "UpdatedDateUTC": "/Date(1552325851767+0000)/",
+        "User": {
+          "UserID": "d1164823-0ac1-41ad-987b-b4e30fe0b273",
+          "EmailAddress": "client@exemple.test",
+          "FirstName": "Camille",
+          "LastName": "Exemple",
+          "UpdatedDateUTC": "/Date(1511957179217+0000)/",
+          "IsSubscriber": true,
+          "OrganisationRole": "FINANCIALADVISER"
+        },
+        "Receipts": [],
+        "Payments": [],
+        "Total": 40.0,
+        "AmountDue": 40.0,
+        "AmountPaid": 0.0,
+        "ReportingDate": "/Date(1552262400000+0000)/"
+      }
+    ]
+  }
+}

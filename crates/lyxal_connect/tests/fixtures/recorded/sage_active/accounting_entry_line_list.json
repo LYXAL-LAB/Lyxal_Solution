@@ -1,0 +1,99 @@
+{
+  "connection": "oauth",
+  "scopes": [],
+  "credentials": {
+    "parts": {
+      "subscription_key": "cle-abonnement-essai"
+    }
+  },
+  "config": {
+    "region": "fr"
+  },
+  "input": {
+    "organization_id": "11111111-2222-4333-8444-555555555555"
+  },
+  "request": {
+    "method": "POST",
+    "path": "/graphql",
+    "query": {},
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "x-api-key": "cle-abonnement-essai",
+      "content-type": "application/json",
+      "x-organizationid": "11111111-2222-4333-8444-555555555555"
+    },
+    "body_json": {
+      "query": "query LyxalAccountingEntryLineList($first: Int, $after: String) {\n  accountingEntryLines(first: $first, after: $after) {\n    edges {\n      node {\n        subAccount {\n          code\n          name\n        }\n        accountingEntry {\n          date\n          number\n          journalType {\n            code\n            name\n          }\n        }\n        accountingEntryThirdParty {\n          code\n        }\n        description\n        debitAmount\n        creditAmount\n      }\n    }\n    pageInfo {\n      hasNextPage\n      endCursor\n    }\n  }\n}",
+      "variables": {
+        "first": 100
+      },
+      "operationName": "LyxalAccountingEntryLineList"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": {
+        "accountingEntryLines": {
+          "edges": [
+            {
+              "node": {
+                "subAccount": {
+                  "code": "EXEMPLE",
+                  "name": "EXEMPLE"
+                },
+                "accountingEntry": {
+                  "date": "2026-01-31T00:00:00.000Z",
+                  "number": "EXEMPLE",
+                  "journalType": {
+                    "code": "EXEMPLE",
+                    "name": "EXEMPLE"
+                  }
+                },
+                "accountingEntryThirdParty": {
+                  "code": "EXEMPLE"
+                },
+                "description": "EXEMPLE",
+                "debitAmount": 120.5,
+                "creditAmount": 120.5
+              }
+            }
+          ],
+          "pageInfo": {
+            "hasNextPage": false,
+            "endCursor": "curseur-exemple"
+          }
+        }
+      }
+    }
+  },
+  "output": {
+    "accounting_entry_lines": [
+      {
+        "node": {
+          "subAccount": {
+            "code": "EXEMPLE",
+            "name": "EXEMPLE"
+          },
+          "accountingEntry": {
+            "date": "2026-01-31T00:00:00.000Z",
+            "number": "EXEMPLE",
+            "journalType": {
+              "code": "EXEMPLE",
+              "name": "EXEMPLE"
+            }
+          },
+          "accountingEntryThirdParty": {
+            "code": "EXEMPLE"
+          },
+          "description": "EXEMPLE",
+          "debitAmount": 120.5,
+          "creditAmount": 120.5
+        }
+      }
+    ]
+  }
+}

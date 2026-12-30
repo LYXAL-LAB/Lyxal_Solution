@@ -1,0 +1,103 @@
+{
+  "connection": "oauth",
+  "scopes": [
+    "projects"
+  ],
+  "input": {
+    "xero_tenant_id": "exemple",
+    "project_id": "0190a2b4-7c1e-7d3a-9f00-1234567890ab",
+    "name": "Pose des cloisons",
+    "rate": {
+      "currency": "EUR",
+      "value": 45
+    },
+    "charge_type": "TIME",
+    "estimate_minutes": 120
+  },
+  "request": {
+    "method": "POST",
+    "path": "/projects.xro/2.0/Projects/0190a2b4-7c1e-7d3a-9f00-1234567890ab/Tasks",
+    "query": {},
+    "body_json": {
+      "name": "Pose des cloisons",
+      "rate": {
+        "currency": "EUR",
+        "value": 45
+      },
+      "chargeType": "TIME",
+      "estimateMinutes": 120
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "xero-tenant-id": "exemple",
+      "content-type": "application/json"
+    },
+    "headers_present": [
+      "idempotency-key"
+    ]
+  },
+  "response": {
+    "status": 201,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "name": "Demolition",
+      "rate": {
+        "currency": "AUD",
+        "value": 20
+      },
+      "chargeType": "TIME",
+      "status": "ACTIVE",
+      "estimateMinutes": 12000,
+      "taskId": "00000000-0000-0000-0000-000000000000",
+      "projectId": "00000000-0000-0000-0000-000000000000",
+      "totalMinutes": 300,
+      "totalAmount": {
+        "currency": "AUD",
+        "value": 100
+      },
+      "minutesToBeInvoiced": 300,
+      "minutesInvoiced": 0,
+      "nonChargeableMinutes": 0,
+      "fixedMinutes": 0,
+      "amountToBeInvoiced": {
+        "currency": "AUD",
+        "value": 100
+      },
+      "amountInvoiced": {
+        "currency": "AUD",
+        "value": 0
+      }
+    }
+  },
+  "output": {
+    "name": "Demolition",
+    "rate": {
+      "currency": "AUD",
+      "value": 20
+    },
+    "chargeType": "TIME",
+    "status": "ACTIVE",
+    "estimateMinutes": 12000,
+    "taskId": "00000000-0000-0000-0000-000000000000",
+    "projectId": "00000000-0000-0000-0000-000000000000",
+    "totalMinutes": 300,
+    "totalAmount": {
+      "currency": "AUD",
+      "value": 100
+    },
+    "minutesToBeInvoiced": 300,
+    "minutesInvoiced": 0,
+    "nonChargeableMinutes": 0,
+    "fixedMinutes": 0,
+    "amountToBeInvoiced": {
+      "currency": "AUD",
+      "value": 100
+    },
+    "amountInvoiced": {
+      "currency": "AUD",
+      "value": 0
+    }
+  }
+}

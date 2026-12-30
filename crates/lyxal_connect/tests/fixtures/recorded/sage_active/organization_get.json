@@ -1,0 +1,72 @@
+{
+  "connection": "oauth",
+  "scopes": [],
+  "credentials": {
+    "parts": {
+      "subscription_key": "cle-abonnement-essai"
+    }
+  },
+  "config": {
+    "region": "fr"
+  },
+  "input": {
+    "id": "99999999-8888-4777-8666-555555555555"
+  },
+  "request": {
+    "method": "POST",
+    "path": "/graphql",
+    "query": {},
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "x-api-key": "cle-abonnement-essai",
+      "content-type": "application/json"
+    },
+    "body_json": {
+      "query": "query LyxalOrganizationGet($id: UUID!) {\n  organizations(where: { id: { eq: $id } }) {\n    edges {\n      node {\n        id\n        socialName\n        legislationCode\n        onboardingCompleted\n        onboardingDateCompleted\n        isTrial\n        trialExpiresAt\n        creationDate\n        modificationDate\n        status\n      }\n    }\n  }\n}",
+      "variables": {
+        "id": "99999999-8888-4777-8666-555555555555"
+      },
+      "operationName": "LyxalOrganizationGet"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": {
+        "organizations": {
+          "edges": [
+            {
+              "node": {
+                "id": "99999999-8888-4777-8666-555555555555",
+                "socialName": "EXEMPLE",
+                "legislationCode": "EXEMPLE",
+                "onboardingCompleted": "EXEMPLE",
+                "onboardingDateCompleted": "2026-01-31T00:00:00.000Z",
+                "isTrial": false,
+                "trialExpiresAt": "EXEMPLE",
+                "creationDate": "2026-01-31T00:00:00.000Z",
+                "modificationDate": "2026-01-31T00:00:00.000Z",
+                "status": "EXEMPLE"
+              }
+            }
+          ]
+        }
+      }
+    }
+  },
+  "output": {
+    "id": "99999999-8888-4777-8666-555555555555",
+    "socialName": "EXEMPLE",
+    "legislationCode": "EXEMPLE",
+    "onboardingCompleted": "EXEMPLE",
+    "onboardingDateCompleted": "2026-01-31T00:00:00.000Z",
+    "isTrial": false,
+    "trialExpiresAt": "EXEMPLE",
+    "creationDate": "2026-01-31T00:00:00.000Z",
+    "modificationDate": "2026-01-31T00:00:00.000Z",
+    "status": "EXEMPLE"
+  }
+}

@@ -1,0 +1,66 @@
+{
+  "connection": "static",
+  "auth_mode": "composite_key",
+  "credentials": {
+    "parts": {
+      "api_token": "api-token-essai",
+      "third_party_secret": "third-party-secret-essai"
+    }
+  },
+  "input": {
+    "exercice": [
+      {
+        "exercice_id": 420,
+        "start_date": "2026-01-01",
+        "end_date": "2026-11-30"
+      }
+    ]
+  },
+  "request": {
+    "method": "PUT",
+    "path": "/api/v1/society/exercice",
+    "query": {},
+    "body_json": {
+      "exercice": [
+        {
+          "exercice_id": 420,
+          "start_date": "2026-01-01",
+          "end_date": "2026-11-30"
+        }
+      ]
+    },
+    "headers": {
+      "authorization": "Bearer api-token-essai",
+      "x-third-party-secret": "third-party-secret-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": [
+      {
+        "exercice_id": 420,
+        "start_date": "20260101",
+        "end_date": "20261231",
+        "label": "N",
+        "duration": 12,
+        "closed": false,
+        "ca": 0
+      }
+    ]
+  },
+  "output": [
+    {
+      "exercice_id": 420,
+      "start_date": "20260101",
+      "end_date": "20261231",
+      "label": "N",
+      "duration": 12,
+      "closed": false,
+      "ca": 0
+    }
+  ]
+}

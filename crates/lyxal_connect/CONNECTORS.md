@@ -1597,6 +1597,12 @@ Sans compte, par la documentation et des appels anonymes en lecture. Le constat 
 | [`payplug`](connectors/payplug/) | `payments`, `installment_plans` (généré depuis une description écrite par Lyxal) | Clé d'API en `Bearer` | 16 : 11 générées, 5 écrites à la main ; 2 exclues (relevés) | `PayPlug-Version` ; pages depuis 0, `has_more` ; aucune clé d'idempotence ; déclencheur `payments_polled` |
 | [`stancer`](connectors/stancer/) | `payments`, `customers`, `account`, `api` (généré ; non recopiée) | Clé d'API en `Basic` | 66 : 65 générées et `payment_changes` ; 13 exclues (carte, secret d'alerte, dépréciées) | `Idempotency-Key` ; listes `start` et `limit` ; déclencheur `payments_polled` |
 | [`square`](connectors/square/) | 15 services (généré ; non recopiée) | Jeton en `Bearer`, ou OAuth 2.0 par code ; `environment` | 294 : 293 générées et `merchant_whoami` ; 39 exclues | `Square-Version` ; `idempotency_key` dans le corps ; source de paiement enregistrée ou notée à la main ; déclencheur `events` |
+| [`chift`](connectors/chift/) | 17 services (généré ; non recopiée) | Clé d'API en trois parties, jeton de 30 minutes (`session`) | 237 : générées ; 11 exclues | `x-chift-client-requestid` ; client désigné par `consumer_id` ; déclencheur `events` |
+| [`xero`](connectors/xero/) | 14 services (généré ; recopiées dans `specs/xero/`) | OAuth 2.0 par code sans PKCE, portées fines | 256 : 253 générées et 3 écrites à la main ; 22 exclues (corps binaire brut) | `xero_tenant_id` à chaque appel ; `Idempotency-Key` ; 60 appels par minute ; déclencheur `events` |
+| [`sage_accounting`](connectors/sage_accounting/) | 15 services (généré ; non recopiée) | OAuth 2.0 par code avec PKCE (`filter=apiv3.1`) | 286 : 283 générées et 3 écrites à la main | Canada, Royaume-Uni et Irlande seulement ; `x_business` ; `idempotency_id` ; déclencheur `documents_polled` |
+| [`vosfactures`](connectors/vosfactures/) | 7 services (généré depuis une description écrite par Lyxal) | Code API en `Bearer` ; étiquette d'adresse `account` | 64 : 62 générées et 2 écrites à la main ; 9 exclues | `oid` et `oid_unique` contre les doublons ; déclencheur `documents_polled` |
+| [`myunisoft`](connectors/myunisoft/) | 12 services (généré depuis une description écrite par Lyxal) | Clé de dossier ou de cabinet (`composite_key`), ou compte de cabinet (`session`) ; clé de partenaire en en-tête | 153 : 151 générées et 2 écrites à la main ; 25 exclues | `society_id` avec un accès cabinet ; déclencheurs `events` et `entries_polled` |
+| [`sage_active`](connectors/sage_active/) | 10 services (écrit à la main, GraphQL) | OAuth 2.0 par code sans PKCE ; `subscription_key` en en-tête `x-api-key` ; région `fr`, `es` ou `de` | 202 | `organization_id` à chaque appel ; `errors` d'un `200` lu comme un refus ; déclencheur `records_polled` |
 | [`webhook`](connectors/webhook/) | aucun | aucune (réception seule) | aucune | Webhook entrant générique : déclencheurs `received` (HMAC-SHA256 horodaté) et `received_token` (jeton partagé) ; point d'arrivée de l'organisation, sans connexion |
 
 Déclencheurs de webhooks (§14) : `slack` → `events` (webhook d'application, signature `v0`,
@@ -1647,7 +1653,11 @@ Webhooks » : `webhook-id`, `webhook-timestamp`, `webhook-signature`) ; `aircall
 saisi, jeton `/token` du corps, `shared_token`) ; `gocardless` → `events` (webhook saisi, lot d'événements,
 `Webhook-Signature`, HMAC-SHA256 du corps en hexadécimal) ; `mollie` → `events` (webhook saisi de nouvelle
 génération, `X-Mollie-Signature`, préfixe `sha256=`) ; `square` → `events` (webhook saisi,
-`x-square-hmacsha256-signature`, HMAC-SHA256 de l'adresse suivie du corps, en Base64). Déclencheurs par interrogation (§15) : `google` → `gmail_messages` (historique Gmail,
+`x-square-hmacsha256-signature`, HMAC-SHA256 de l'adresse suivie du corps, en Base64) ; `chift` → `events` (webhook saisi,
+`x-chift-signature`, HMAC-SHA256 du corps en hexadécimal, type `/event`) ; `xero` → `events` (webhook saisi, lot
+`/events`, `x-xero-signature` en Base64, type `/eventCategory`) ; `myunisoft` → `events` (webhook saisi, tableau à
+la racine, en-tête `signature`, HMAC-SHA256 du corps suivi de l'en-tête `date` en millisecondes, type `/name`).
+Déclencheurs par interrogation (§15) : `google` → `gmail_messages` (historique Gmail,
 curseur `historyId`), `calendar_changes` (Agenda, curseur `syncToken`) et `drive_changes` (Drive,
 curseur `pageToken` de `changes.getStartPageToken` puis `newStartPageToken`) ; `microsoft` →
 `mail_changes`, `calendar_changes` et `drive_changes` (requêtes delta, curseur `@odata.deltaLink` ;
@@ -1664,8 +1674,12 @@ plus grand horodatage à la seconde) ; `qonto` → `transactions` (transactions 
 curseur = plus grand `updated_at`) ; `pennylane` → `changes` (journal des changements d'une
 ressource, curseur = plus grand `processed_at`, 4 semaines conservées) ; `paypal` →
 `transactions_polled` (fenêtres closes d'un jour au plus, finies trois heures plus tôt, curseur = fin de la
-fenêtre) ; `payplug` → `payments_polled` (paiements réussis, relus sur les 15 derniers jours, curseur = plus
-grand `paid_at`) ; `stancer` → `payments_polled` (paiements créés, curseur = plus grand `created`).
+fenêtre) ; `payplug` → `payments_polled` (paiements réussis, liste relue jusqu'à 15 jours avant le curseur,
+curseur = plus grand `paid_at`) ; `stancer` → `payments_polled` (paiements créés, curseur = plus grand `created`) ;
+`sage_accounting` → `documents_polled` (une ressource, `updated_or_created_since`, curseur = plus grand
+`updated_at`) ; `vosfactures` → `documents_polled` (documents triés par date de modification, lus jusqu'au curseur) ;
+`myunisoft` → `entries_polled` (écritures enregistrées depuis le curseur, clé = identifiant de l'écriture) ;
+`sage_active` → `records_polled` (une ressource, curseur = plus grande `modificationDate`).
 
 La complétion de ces connecteurs (services complets) et les nouveaux connecteurs viennent des
 lots suivants (`ROADMAP.md`).
@@ -1690,7 +1704,7 @@ clés inconnues refusées ; incohérences : `fn::connect_trigger_problems`).
 | `subscription`, `subscription_options` | `google_watch` : `{ path, stop_path, ttl_seconds }` (segments ; `:nom` remplacé par la configuration du point) ; `ms_graph_subscription` : `{ resource, change_type, ttl_seconds }` ; `stripe_webhook_endpoint` : `{ enabled_events }` (remplacés par `config.events` s'ils sont donnés) ; `github_hook` : `{ path, events }` (`path` obligatoire : `["repos", ":owner", ":repo", "hooks"]`) ; `shopify_webhook_subscription` : `{ path, topic }` (`graphql.json` par défaut, `config.topic` prioritaire ; adresse rendue dans `uri`) ; `brevo_webhook` : `{ path, events, type }` (`webhooks` et `transactional` par défaut ; vérifier en `shared_token` sur `authorization`, préfixe `Bearer`) ; `qonto_webhook_subscription`, `pennylane_webhook_subscription` : `{ path, events }` (`v2/webhook_subscriptions` par défaut pour Qonto, dont l'adresse de base est à la racine de l'hôte, `webhook_subscriptions` pour Pennylane ; événements envoyés dans `types` pour Qonto, `events` pour Pennylane ; secret `provider`) ; `config.events` remplace `events` |
 | `scopes` | portées exigées d'une connexion OAuth pour créer le point (`CONNECT_SCOPE_MISSING`) |
 | `config` | schéma de la configuration du point au format de règles de `lyxal_core` ; sans schéma : aucune configuration |
-| `items` | pointeur JSON d'un lot d'éléments dans le corps (`/value` de Microsoft), ou `""` : le corps est lui-même un tableau (HubSpot, QuickBooks), refusé en `400` sans cette déclaration ; chaque élément (objet, 500 au plus) est rangé à part |
+| `items` | pointeur JSON d'un lot d'éléments dans le corps (`/value` de Microsoft), ou `""` : le corps est lui-même un tableau (HubSpot, QuickBooks), refusé en `400` sans cette déclaration ; chaque élément (objet, 500 au plus) est rangé à part ; lot vide signé au pointeur déclaré (contrôle de l'adresse par Xero, lot P4) : `200`, rien n'est rangé ; tableau vide à la racine, ou lot vide dont le jeton se lit dans chaque élément : `400` |
 | `event_id`, `event_id_headers`, `event_id_fields` | identifiant de l'événement chez le fournisseur (déduplication) : pointeur JSON dans l'élément, en-têtes joints par `:`, ou 2 à 6 pointeurs de l'élément joints par `:` quand aucun champ n'est unique à lui seul (HubSpot) ; à défaut, l'empreinte SHA-256 de l'élément |
 | `event_type`, `event_type_header` | type de l'événement : pointeur JSON ou en-tête |
 | `keep_headers` | en-têtes gardés avec le message, jamais celui de la signature, `authorization` ni `cookie` |

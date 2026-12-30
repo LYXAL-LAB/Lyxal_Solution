@@ -1,0 +1,44 @@
+{
+  "connection": "oauth",
+  "scopes": [
+    "projects"
+  ],
+  "input": {
+    "xero_tenant_id": "exemple",
+    "project_id": "0190a2b4-7c1e-7d3a-9f00-1234567890ab",
+    "time_entry_id": "0190a2b4-7c1e-7d3a-9f00-1234567890ab",
+    "user_id": "00000000-0000-0000-0000-000000000000",
+    "task_id": "00000000-0000-0000-0000-000000000000",
+    "date_utc": "2020-02-27T15:00:00Z",
+    "duration": 45,
+    "description": "My UPDATED description"
+  },
+  "request": {
+    "method": "PUT",
+    "path": "/projects.xro/2.0/Projects/0190a2b4-7c1e-7d3a-9f00-1234567890ab/Time/0190a2b4-7c1e-7d3a-9f00-1234567890ab",
+    "query": {},
+    "body_json": {
+      "userId": "00000000-0000-0000-0000-000000000000",
+      "taskId": "00000000-0000-0000-0000-000000000000",
+      "dateUtc": "2020-02-27T15:00:00Z",
+      "duration": 45,
+      "description": "My UPDATED description"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "xero-tenant-id": "exemple",
+      "content-type": "application/json"
+    },
+    "headers_present": [
+      "idempotency-key"
+    ]
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {}
+  },
+  "output": {}
+}

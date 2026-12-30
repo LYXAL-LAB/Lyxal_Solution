@@ -1,0 +1,44 @@
+{
+  "connection": "static",
+  "auth_mode": "composite_key",
+  "credentials": {
+    "parts": {
+      "api_token": "api-token-essai",
+      "third_party_secret": "third-party-secret-essai"
+    }
+  },
+  "input": {
+    "account_number": "411EXEMPLE",
+    "label": "Client exemple"
+  },
+  "request": {
+    "method": "POST",
+    "path": "/api/v1/account",
+    "query": {},
+    "body_json": {
+      "account_number": "411EXEMPLE",
+      "label": "Client exemple"
+    },
+    "headers": {
+      "authorization": "Bearer api-token-essai",
+      "x-third-party-secret": "third-party-secret-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "account_id": 37919,
+      "account_number": "411EXEMPLE",
+      "label": "Client exemple"
+    }
+  },
+  "output": {
+    "account_id": 37919,
+    "account_number": "411EXEMPLE",
+    "label": "Client exemple"
+  }
+}

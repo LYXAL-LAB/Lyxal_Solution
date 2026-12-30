@@ -1,0 +1,150 @@
+{
+  "connection": "oauth",
+  "scopes": [],
+  "credentials": {
+    "parts": {
+      "subscription_key": "cle-abonnement-essai"
+    }
+  },
+  "config": {
+    "region": "fr"
+  },
+  "input": {
+    "organization_id": "11111111-2222-4333-8444-555555555555",
+    "id": "99999999-8888-4777-8666-555555555555"
+  },
+  "request": {
+    "method": "POST",
+    "path": "/graphql",
+    "query": {},
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "x-api-key": "cle-abonnement-essai",
+      "content-type": "application/json",
+      "x-organizationid": "11111111-2222-4333-8444-555555555555"
+    },
+    "body_json": {
+      "query": "query LyxalBankMovementGet($id: UUID!) {\n  bankMovements(where: { id: { eq: $id } }) {\n    edges {\n      node {\n        bankAccountId\n        id\n        linkStatus\n        linkStatusDate\n        dateFundsAvailable\n        datePosted\n        narrative1\n        referenceNumber\n        transactionAmount\n        transactionNarrative\n        transactionStatus\n        transactionType\n        linkedAccountingEntries {\n          accountingEntryId\n          bankJournalTypeId\n          date\n          description\n          documentNumber\n          id\n          isClosed\n          number\n          status\n        }\n        proposalItems {\n          bankAccountingEntryId\n          bankBillOfExchangeId\n          bankingRuleId\n          id\n          itemAmount\n          ponderationScore\n        }\n        reconciledItems {\n          bankAccountingEntryId\n          bankBillOfExchangeId\n          bankingRuleId\n          bankingRuleRejected\n          id\n          linked\n          originProposalItemId\n          reconciledBy\n          suggestedBy\n        }\n      }\n    }\n  }\n}",
+      "variables": {
+        "id": "99999999-8888-4777-8666-555555555555"
+      },
+      "operationName": "LyxalBankMovementGet"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": {
+        "bankMovements": {
+          "edges": [
+            {
+              "node": {
+                "bankAccountId": "99999999-8888-4777-8666-555555555555",
+                "id": "99999999-8888-4777-8666-555555555555",
+                "linkStatus": "EXEMPLE",
+                "linkStatusDate": "2026-01-31T00:00:00.000Z",
+                "dateFundsAvailable": "2026-01-31T00:00:00.000Z",
+                "datePosted": "2026-01-31T00:00:00.000Z",
+                "narrative1": "EXEMPLE",
+                "referenceNumber": "EXEMPLE",
+                "transactionAmount": 120.5,
+                "transactionNarrative": "EXEMPLE",
+                "transactionStatus": "EXEMPLE",
+                "transactionType": "EXEMPLE",
+                "linkedAccountingEntries": [
+                  {
+                    "accountingEntryId": "99999999-8888-4777-8666-555555555555",
+                    "bankJournalTypeId": "99999999-8888-4777-8666-555555555555",
+                    "date": "2026-01-31T00:00:00.000Z",
+                    "description": "EXEMPLE",
+                    "documentNumber": "EXEMPLE",
+                    "id": "99999999-8888-4777-8666-555555555555",
+                    "isClosed": false,
+                    "number": "EXEMPLE",
+                    "status": "EXEMPLE"
+                  }
+                ],
+                "proposalItems": [
+                  {
+                    "bankAccountingEntryId": "99999999-8888-4777-8666-555555555555",
+                    "bankBillOfExchangeId": "99999999-8888-4777-8666-555555555555",
+                    "bankingRuleId": "99999999-8888-4777-8666-555555555555",
+                    "id": "99999999-8888-4777-8666-555555555555",
+                    "itemAmount": 120.5,
+                    "ponderationScore": "EXEMPLE"
+                  }
+                ],
+                "reconciledItems": [
+                  {
+                    "bankAccountingEntryId": "99999999-8888-4777-8666-555555555555",
+                    "bankBillOfExchangeId": "99999999-8888-4777-8666-555555555555",
+                    "bankingRuleId": "99999999-8888-4777-8666-555555555555",
+                    "bankingRuleRejected": "EXEMPLE",
+                    "id": "99999999-8888-4777-8666-555555555555",
+                    "linked": "EXEMPLE",
+                    "originProposalItemId": "99999999-8888-4777-8666-555555555555",
+                    "reconciledBy": "EXEMPLE",
+                    "suggestedBy": "EXEMPLE"
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      }
+    }
+  },
+  "output": {
+    "bankAccountId": "99999999-8888-4777-8666-555555555555",
+    "id": "99999999-8888-4777-8666-555555555555",
+    "linkStatus": "EXEMPLE",
+    "linkStatusDate": "2026-01-31T00:00:00.000Z",
+    "dateFundsAvailable": "2026-01-31T00:00:00.000Z",
+    "datePosted": "2026-01-31T00:00:00.000Z",
+    "narrative1": "EXEMPLE",
+    "referenceNumber": "EXEMPLE",
+    "transactionAmount": 120.5,
+    "transactionNarrative": "EXEMPLE",
+    "transactionStatus": "EXEMPLE",
+    "transactionType": "EXEMPLE",
+    "linkedAccountingEntries": [
+      {
+        "accountingEntryId": "99999999-8888-4777-8666-555555555555",
+        "bankJournalTypeId": "99999999-8888-4777-8666-555555555555",
+        "date": "2026-01-31T00:00:00.000Z",
+        "description": "EXEMPLE",
+        "documentNumber": "EXEMPLE",
+        "id": "99999999-8888-4777-8666-555555555555",
+        "isClosed": false,
+        "number": "EXEMPLE",
+        "status": "EXEMPLE"
+      }
+    ],
+    "proposalItems": [
+      {
+        "bankAccountingEntryId": "99999999-8888-4777-8666-555555555555",
+        "bankBillOfExchangeId": "99999999-8888-4777-8666-555555555555",
+        "bankingRuleId": "99999999-8888-4777-8666-555555555555",
+        "id": "99999999-8888-4777-8666-555555555555",
+        "itemAmount": 120.5,
+        "ponderationScore": "EXEMPLE"
+      }
+    ],
+    "reconciledItems": [
+      {
+        "bankAccountingEntryId": "99999999-8888-4777-8666-555555555555",
+        "bankBillOfExchangeId": "99999999-8888-4777-8666-555555555555",
+        "bankingRuleId": "99999999-8888-4777-8666-555555555555",
+        "bankingRuleRejected": "EXEMPLE",
+        "id": "99999999-8888-4777-8666-555555555555",
+        "linked": "EXEMPLE",
+        "originProposalItemId": "99999999-8888-4777-8666-555555555555",
+        "reconciledBy": "EXEMPLE",
+        "suggestedBy": "EXEMPLE"
+      }
+    ]
+  }
+}
