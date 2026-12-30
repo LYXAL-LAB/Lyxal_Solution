@@ -9,6 +9,22 @@
 -- Les clés d'une recherche par index sont mises dans des variables simples : SurrealDB 3.3.4 parcourt
 -- tout le carnet quand elles sont lues dans un objet qui porte des octets (0,4 s pour 10 000 contacts).
 
+DEFINE FUNCTION OVERWRITE fn::contacts_card_store($book: object, $previous: any, $p: object) -> object {
+    LET $next = {
+        tenant: $book.tenant, book: $book.id, name: $p.name, uid: $p.uid, kind: $p.kind, seq: $book.seq + 1,
+        size: $p.size, display_name: $p.display_name, organization: $p.organization, emails: $p.emails, members: $p.members
+    };
+    LET $refusal = fn::contacts_card_refusal($previous, $next);
+    IF $refusal IS NOT NONE { RETURN { code: $refusal, details: {} }; };
+    LET $body = type::record("contacts_body", record::id($p.card));
+    LET $content = { tenant: $book.tenant, card: $p.card, book: $book.id, content: $p.content, sealed_key: $p.sealed_key };
+    LET $saved = IF $previous == NONE { (CREATE ONLY $p.card CONTENT $next) } ELSE { (UPDATE ONLY $p.card MERGE $next) };
+    IF $saved == NONE { RETURN { code: "CONTACTS_WRITE_FORBIDDEN", details: { table: "contacts_card" } }; };
+    LET $stored = IF $previous == NONE { (CREATE ONLY $body CONTENT $content) } ELSE { (UPDATE ONLY $body MERGE $content) };
+    IF $stored == NONE { THROW "CONTACTS_WRITE_FORBIDDEN"; };
+    RETURN { seq: $saved.seq };
+} COMMENT "Interne : écrit la fiche et le texte d'un contact ($book, $previous : la fiche remplacée ou NONE, $p : { card, name, uid, kind, display_name, organization, emails, members, size, content, sealed_key }) : { seq }, ou { code, details }";
+
 DEFINE FUNCTION OVERWRITE fn::contacts_card_put($params: object) {
     LET $report = fn::validation_fields_execute($params, {
         book: { checks: [|$v: any| fn::validation_path_segment($v, 255)], required: true },
@@ -44,19 +60,9 @@ DEFINE FUNCTION OVERWRITE fn::contacts_card_put($params: object) {
     LET $holder = IF $previous == NONE { (SELECT VALUE name FROM ONLY contacts_card WHERE book = $home AND uid = $uid LIMIT 1) }
         ELSE IF $previous.uid != $p.uid { $previous.name } ELSE { NONE };
     IF $holder IS NOT NONE { RETURN fn::error_result("CONTACTS_UID_CONFLICT", $p.language, { name: $holder }); };
-    LET $next = {
-        tenant: $book.tenant, book: $book.id, name: $p.name, uid: $p.uid, kind: $p.kind, seq: $book.seq + 1,
-        size: $p.size, display_name: $p.display_name, organization: $p.organization, emails: $p.emails, members: $p.members
-    };
-    LET $refusal = fn::contacts_card_refusal($previous, $next);
-    IF $refusal IS NOT NONE { RETURN fn::error_result($refusal, $p.language, {}); };
-    LET $body = type::record("contacts_body", record::id($p.card));
-    LET $content = { tenant: $book.tenant, card: $p.card, book: $book.id, content: $p.content, sealed_key: $p.sealed_key };
-    LET $saved = IF $previous == NONE { (CREATE ONLY $p.card CONTENT $next) } ELSE { (UPDATE ONLY $p.card MERGE $next) };
-    IF $saved == NONE { RETURN fn::error_result("CONTACTS_WRITE_FORBIDDEN", $p.language, { table: "contacts_card" }); };
-    LET $stored = IF $previous == NONE { (CREATE ONLY $body CONTENT $content) } ELSE { (UPDATE ONLY $body MERGE $content) };
-    IF $stored == NONE { THROW "CONTACTS_WRITE_FORBIDDEN"; };
-    RETURN fn::result_ok({ created: $previous == NONE, epoch: $book.epoch, seq: $saved.seq });
+    LET $stored = fn::contacts_card_store($book, $previous, $p);
+    IF $stored.code IS NOT NONE { RETURN fn::error_result($stored.code, $p.language, $stored.details); };
+    RETURN fn::result_ok({ created: $previous == NONE, epoch: $book.epoch, seq: $stored.seq });
 } COMMENT "Écrit un contact ({ book, name, card (identifiant lié à la clé du texte : celui de la fiche, ou un nouveau), uid, kind (individual, group), display_name, organization, emails (50 au plus), members (UID des membres d'un groupe, 5 000 au plus), size (avant chiffrement), content (texte chiffré), sealed_key, expected }) : { created, epoch, seq } (ETag). CONTACTS_CHANGED si un état attendu ne vaut plus ; CONTACTS_UID_CONFLICT ({ name } : le contact qui porte l'UID, ou le contact remplacé s'il en porte un autre, RFC 6352 §6.3.2.1) ; CONTACTS_CARD_TOO_LARGE, CONTACTS_CARD_LIMIT, CONTACTS_QUOTA_EXCEEDED. Droit : écrire dans le carnet";
 
 DEFINE FUNCTION OVERWRITE fn::contacts_card_delete($params: object) {

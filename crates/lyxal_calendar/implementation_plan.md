@@ -675,7 +675,7 @@ non remplacée). `CONTACTS_IMPORT_*` : de même sans `_METHOD` ni `_MEETING`, av
 | Décision | Raison |
 | :--- | :--- |
 | `unchanged` est compté par Rust et absent de `_put_many` ; fonction de plus `_import_plan` | la base ne voit que des textes chiffrés : elle ne peut pas comparer |
-| Découpage du texte avant lecture (`CalendarFile`, `CardFile`) au lieu de lire tout le fichier avec `Limits::import` | §11.1 ; ces bornes d'import disparaissent, `split_by_uid` reste |
+| Découpage du texte avant lecture (`CalendarFile`, `CardFile`) au lieu de lire tout le fichier avec `Limits::import` | §11.1 ; ces bornes ne servent plus qu'à la taille et au nombre de composants du fichier, `split_by_uid` reste |
 | Le nom de l'objet est tiré de son identifiant par la base, et non donné par élément | aucun conflit de nom possible |
 | Réunion gérée ici (elle a un `Schedule-Tag`) jamais remplacée par un import | ses invités ont été prévenus par Lyxal ; la remplacer les laisserait avec une version périmée |
 | `METHOD` `ADD`, `REFRESH`, `COUNTER` et `DECLINECOUNTER` refusés aussi | ce sont des messages, pas des agendas |

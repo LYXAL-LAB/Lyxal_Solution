@@ -10,6 +10,7 @@
 mod convert;
 mod date;
 mod encoding;
+mod file;
 mod media;
 mod model;
 mod names;
@@ -18,6 +19,7 @@ mod projection;
 mod value;
 mod write;
 
+pub use file::CardFile;
 pub use model::{Entry, Vcard, VcardVersion};
 pub use names::Property;
 pub use parse::{parse_vcards, parse_vcards_import};

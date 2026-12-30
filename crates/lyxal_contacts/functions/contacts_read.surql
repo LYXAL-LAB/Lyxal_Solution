@@ -16,9 +16,7 @@ DEFINE FUNCTION OVERWRITE fn::contacts_card_get_many($params: object) {
         names: { checks: [|$v: any| fn::validation_array_length($v, 1, 1000), |$v: any| object::extend(fn::validation_array_of_strings($v, true, NONE, 255), { value: $v })], required: true },
         content: { checks: [|$v: any| fn::validation_boolean($v)], default: false },
         max_bytes: { checks: [|$v: any| fn::validation_integer($v, 0, NONE)] },
-        person: { checks: [|$v: any| fn::validation_fields_execute($v, {
-            identity: { checks: [|$x: any| fn::validation_record($x, "auth_identity")], required: true }, tenant: { checks: [|$x: any| fn::validation_record($x, "auth_organization")], required: true }
-        }, "reject")] },
+        person: { checks: [|$v: any| fn::contacts_person_check($v)] },
         language: { checks: [|$v: any| fn::validation_language_code($v, false, NONE)], default: "fr" }
     }, "reject");
     IF !$report.valid { RETURN fn::error_result("CONTACTS_INVALID_PARAMETERS", IF type::is_string($params.language) { $params.language } ELSE { NONE }, { fields: $report.by_field }); };
@@ -51,9 +49,7 @@ DEFINE FUNCTION OVERWRITE fn::contacts_card_list($params: object) {
         book: { checks: [|$v: any| fn::validation_path_segment($v, 255)], required: true },
         after: { checks: [|$v: any| fn::validation_path_segment($v, 255)] },
         limit: { checks: [|$v: any| fn::validation_integer($v, 1, 1000)], default: 1000 },
-        person: { checks: [|$v: any| fn::validation_fields_execute($v, {
-            identity: { checks: [|$x: any| fn::validation_record($x, "auth_identity")], required: true }, tenant: { checks: [|$x: any| fn::validation_record($x, "auth_organization")], required: true }
-        }, "reject")] },
+        person: { checks: [|$v: any| fn::contacts_person_check($v)] },
         language: { checks: [|$v: any| fn::validation_language_code($v, false, NONE)], default: "fr" }
     }, "reject");
     IF !$report.valid { RETURN fn::error_result("CONTACTS_INVALID_PARAMETERS", IF type::is_string($params.language) { $params.language } ELSE { NONE }, { fields: $report.by_field }); };
@@ -76,9 +72,7 @@ DEFINE FUNCTION OVERWRITE fn::contacts_changes($params: object) {
         until: { checks: [|$v: any| fn::validation_integer($v, 0, 9007199254740991)] },
         initial: { checks: [|$v: any| fn::validation_boolean($v)], default: false },
         limit: { checks: [|$v: any| fn::validation_integer($v, 1, 1000)], default: 1000 },
-        person: { checks: [|$v: any| fn::validation_fields_execute($v, {
-            identity: { checks: [|$x: any| fn::validation_record($x, "auth_identity")], required: true }, tenant: { checks: [|$x: any| fn::validation_record($x, "auth_organization")], required: true }
-        }, "reject")] },
+        person: { checks: [|$v: any| fn::contacts_person_check($v)] },
         language: { checks: [|$v: any| fn::validation_language_code($v, false, NONE)], default: "fr" }
     }, "reject");
     IF !$report.valid { RETURN fn::error_result("CONTACTS_INVALID_PARAMETERS", IF type::is_string($params.language) { $params.language } ELSE { NONE }, { fields: $report.by_field }); };
