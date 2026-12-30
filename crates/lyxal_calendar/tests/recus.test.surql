@@ -122,6 +122,68 @@ fn::calendar_mail_receive({ account: "mail_account:x", uid: "x", message: { mess
     RETURN $taken.by_mail AND $taken.recipient == auth_identity:jean AND $open.collection IS NOT NONE AND $open.found IS NONE;
 };
 
+-- test: une contre-proposition refusée ou effacée ne revient pas quand le même courrier est relivré ; un courrier nouveau, si
+{
+    UPDATE calendar_message_day SET received = 0;
+    LET $jean = { identity: "auth_identity:jean", tenant: "auth_organization:alpha" };
+    LET $put = fn::calendar_object_put({
+        person: $jean, calendar: "agenda", name: "chantier", object: "calendar_object:chantier", uid: "chantier", component: "VEVENT", size: 100, scheduling: true,
+        starts_at: d"2027-01-10T09:00:00Z", ends_at: d"2027-01-10T10:00:00Z", recurring: false, content: <bytes> "chiffre", sealed_key: "enc:v2:cle-a:QUJD"
+    });
+    DEFINE FUNCTION OVERWRITE fn::essai_counter($key: string) -> array {
+        LET $outcome = fn::essai_outcome("jean", "COUNTER", "client@ailleurs.test", "chantier", $key);
+        LET $seq = (SELECT VALUE seq FROM ONLY calendar_object:chantier);
+        FOR $one IN fn::calendar_message_claim({}).data.filter(|$one| $one.method = "COUNTER") {
+            LET $done = fn::calendar_schedule_apply({ message: <string> $one.message, lease: $one.lease, proposal: { object: "calendar_object:chantier", seq: $seq } });
+            IF !$done.ok { THROW $done.error.code; };
+        };
+        RETURN [$outcome, array::len(SELECT id FROM calendar_message WHERE method = "COUNTER")];
+    };
+    LET $first = fn::essai_counter("contre");
+    LET $refused = fn::calendar_proposal_send({
+        person: $jean, object: "calendar_object:chantier", seq: $put.data.seq, declined: "client@ailleurs.test",
+        message: { message: "calendar_message:refuse", method: "DECLINECOUNTER", guest: string::repeat("a", 64), sender: "jean@alpha.test", size: 9, content: <bytes> "c", sealed_key: "enc:v2:cle-a:QUJD" }
+    });
+    LET $again = fn::essai_counter("contre");
+    LET $other = fn::essai_counter("contre2");
+    RETURN [$put.ok, $first, $refused.ok, $again, $other] == [true, ["queued", 1], true, ["duplicate", 0], ["queued", 1]];
+};
+
+-- test: Jean l'efface de sa boîte d'arrivée
+-- en tant que: jean
+fn::calendar_inbox_delete({ name: "contre2.ics" }).data == { deleted: true };
+
+-- test: effacée, elle ne revient pas non plus
+fn::essai_counter("contre2") == ["duplicate", 0];
+
+-- test: un reçu ne dit ni qui, ni de qui ; Jean ne le lit pas
+(SELECT * OMIT id, created_at FROM ONLY calendar_message_receipt:contre) == { tenant: auth_organization:alpha };
+
+-- test: même par une lecture directe
+-- en tant que: jean
+(SELECT * FROM calendar_message_receipt) == [];
+
+-- test: reçus gardés autant que les messages, effacés après eux, par étapes
+{
+    LET $old = time::now() - 31d;
+    LET $kept = array::len(SELECT id FROM calendar_message_receipt);
+    FOR $one IN ["r1", "r2", "r3"] { CREATE type::record("calendar_message_receipt", $one) CONTENT { tenant: auth_organization:alpha, created_at: $old }; };
+    CREATE calendar_message:r1 CONTENT { tenant: auth_organization:alpha, recipient: auth_identity:jean, by_mail: true, method: "COUNTER", sender: "client@ailleurs.test", size: 1, content: <bytes> "x", sealed_key: "enc:v2:cle-a:QUJD", created_at: $old };
+    LET $left = || array::len(SELECT id FROM calendar_message_receipt) - $kept;
+    LET $first = [fn::calendar_purge({ step: "messages", limit: 1 }).data, $left()];
+    LET $second = [fn::calendar_purge({ step: "messages", limit: 2 }).data, $left()];
+    LET $third = [fn::calendar_purge({ step: "messages", limit: 2 }).data, $left()];
+    RETURN $first == [{ done: 1, after: NONE, more: true }, 3] AND $second == [{ done: 0, after: NONE, more: true }, 1]
+        AND $third == [{ done: 0, after: NONE, more: false }, 0] AND !record::exists(calendar_message:r1);
+};
+
+-- test: les reçus d'une organisation supprimée partent avec elle
+{
+    CREATE calendar_message_receipt:beta CONTENT { tenant: auth_organization:beta };
+    DELETE auth_organization:beta;
+    RETURN !record::exists(calendar_message_receipt:beta) AND record::exists(calendar_message_receipt:contre);
+};
+
 -- test: Jean efface la fiche du client avant la remise
 -- en tant que: jean
 fn::contacts_card_delete({ book: "a", name: "c" }).ok;

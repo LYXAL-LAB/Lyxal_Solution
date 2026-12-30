@@ -23,7 +23,9 @@ pub use object::{
     CalendarChange, CalendarChanges, CalendarObject, ChangesParams, ObjectDeleted, ObjectGetParams,
     ObjectListParams, ObjectMoveParams, ObjectPage, ObjectWritten, PersonRef,
 };
-pub(crate) use object::{FoundObject, FoundObjects, ObjectDeleteParams, ObjectPutParams};
+pub(crate) use object::{
+    FoundObject, FoundObjects, ObjectDeleteParams, ObjectPutParams, SettledProposals,
+};
 pub(crate) use schedule::{
     BusyAvailability, BusyAvailabilityParams, BusyPeople, BusyPeopleParams, BusyTexts,
     BusyTextsParams, ClaimedMessage, Colleague, FailedMeeting, FailedMessage, InboxGetParams,

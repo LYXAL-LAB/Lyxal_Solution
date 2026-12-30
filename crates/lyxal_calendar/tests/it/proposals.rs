@@ -8,6 +8,8 @@ use crate::{
     mailing::{correspondents, last},
     support::{Bench, Person, Reply},
 };
+use lyxal_surreal::ToSql;
+use surrealdb::types::RecordId;
 
 const MEETING: &str = "agenda/reunion.ics";
 const BRUNO: &str = "bruno@lyxal.test";
@@ -235,4 +237,121 @@ async fn a_proposal_and_its_refusal_go_by_mail() {
     assert_eq!(bench.worker().note_failures().await.unwrap(), 1);
     let mine = read(&anne, "agenda/chez-nous.ics").await;
     assert!(mine.contains("SCHEDULE-STATUS=5.2:mailto:client@ailleurs.test"));
+}
+
+/// Occurrence du `day` janvier, proposée à 14 h.
+fn later_on(day: u32) -> String {
+    let lines = format!(
+        "RECURRENCE-ID:202701{day}T090000Z\r\nDTSTART:202701{day}T140000Z\r\nDTEND:202701{day}T150000Z\r\n"
+    );
+    asked("COUNTER", &lines)
+}
+
+/// Occurrences proposées, `-` pour la réunion entière.
+async fn open(anne: &Person) -> Vec<String> {
+    let found = arrived(anne, "COUNTER").await.into_iter();
+    let dates = found.map(|(_, text)| {
+        let date = text.split("RECURRENCE-ID:").nth(1);
+        date.map_or("-", |rest| &rest[6..8]).to_string()
+    });
+    let mut dates: Vec<_> = dates.collect();
+    dates.sort();
+    dates
+}
+
+/// Réunion de tous les jours : une date changée n'emporte que ses propositions.
+#[tokio::test(flavor = "multi_thread")]
+async fn a_change_of_one_date_keeps_the_proposals_for_the_others() {
+    let (bench, anne, bruno) = team().await;
+    let daily = meeting(&[BRUNO]).replace("SUMMARY", "RRULE:FREQ=DAILY;COUNT=9\r\nSUMMARY");
+    assert_eq!(anne.put(MEETING, &daily).await.status, 201);
+    bench.deliver().await;
+    for text in [
+        later("Toujours à 14 h"),
+        later_on(11),
+        later_on(12),
+        later_on(13),
+    ] {
+        assert_eq!(post(&bruno, &text).await.status, 200);
+    }
+    bench.deliver().await;
+    assert_eq!(open(&anne).await, ["-", "11", "12", "13"]);
+
+    // Le 11 à 14 h ; puis la même, autrement nommée
+    let mine = read(&anne, MEETING).await;
+    let head = mine.find("BEGIN:VEVENT").unwrap();
+    let one = mine[head..]
+        .replace(
+            "RRULE:FREQ=DAILY;COUNT=9\r\n",
+            "RECURRENCE-ID:20270111T090000Z\r\n",
+        )
+        .replace("20270110T09", "20270111T14")
+        .replace("20270110T10", "20270111T15");
+    let moved = mine.replace("END:VCALENDAR\r\n", &one);
+    assert_eq!(anne.put(MEETING, &moved).await.status, 204);
+    assert_eq!(open(&anne).await, ["-", "12", "13"]);
+
+    // Le 12 annulé
+    let rule = "RRULE:FREQ=DAILY;COUNT=9\r\n";
+    let mine = read(&anne, MEETING).await;
+    let cancelled = mine.replace(rule, &format!("{rule}EXDATE:20270112T090000Z\r\n"));
+    assert_eq!(anne.put(MEETING, &cancelled).await.status, 204);
+    assert_eq!(open(&anne).await, ["-", "13"]);
+
+    // La règle change : plus aucune ne vaut
+    let mine = read(&anne, MEETING).await;
+    let every = mine.replace("FREQ=DAILY;COUNT=9", "FREQ=DAILY;INTERVAL=2;COUNT=9");
+    assert_eq!(anne.put(MEETING, &every).await.status, 204);
+    assert!(open(&anne).await.is_empty());
+}
+
+/// Ce que le handler de `mail.message.received` range pour Anne : le courrier `key` du client.
+async fn received(bench: &Bench, key: &str, text: &str) -> String {
+    let id = RecordId::new("calendar_message", key);
+    let tenant = RecordId::new("auth_organization", "alpha");
+    let sealed = bench.bodies.seal(&tenant, &id, text.as_bytes()).await;
+    let sealed = sealed.unwrap();
+    let query = "LET $account = (SELECT VALUE id FROM ONLY mail_account WHERE identity = auth_identity:anne LIMIT 1);
+        LET $done = fn::calendar_mail_receive({ account: <string> $account, uid: 'reunion', message: { message: $id, method: 'COUNTER', sender: 'client@ailleurs.test', size: $size, content: $content, sealed_key: $sealed_key } });
+        RETURN $done.data.outcome ?? $done.error.code;";
+    let answer = bench.client.query(query).bind(("id", id.to_sql()));
+    let answer = answer
+        .bind(("size", i64::try_from(text.len()).unwrap()))
+        .bind(("content", surrealdb::types::Bytes::from(sealed.content)))
+        .bind(("sealed_key", sealed.sealed_key));
+    let outcome: Option<String> = answer.await.unwrap().take(2).unwrap();
+    outcome.unwrap()
+}
+
+/// Un événement relivré, ou la copie du courrier dans un autre dossier.
+#[tokio::test(flavor = "multi_thread")]
+async fn a_closed_proposal_does_not_come_back_with_the_same_mail() {
+    let (bench, anne, _) = correspondents().await;
+    invited(&bench, &anne, &[CLIENT]).await;
+    let text = later("Plutôt à 14 h").replace(
+        "COMMENT",
+        &format!("ORGANIZER:mailto:anne@lyxal.test\r\nATTENDEE:mailto:{CLIENT}\r\nCOMMENT"),
+    );
+    assert_eq!(received(&bench, "premier", &text).await, "queued");
+    assert_eq!(bench.deliver().await, 1);
+    assert_eq!(arrived(&anne, "COUNTER").await.len(), 1);
+    assert_eq!(received(&bench, "premier", &text).await, "duplicate");
+
+    // Refusée
+    assert_eq!(post(&anne, &declined(CLIENT)).await.status, 200);
+    bench.deliver().await;
+    assert_eq!(received(&bench, "premier", &text).await, "duplicate");
+    bench.deliver().await;
+    assert!(arrived(&anne, "COUNTER").await.is_empty());
+
+    // Effacée de la boîte d'arrivée
+    assert_eq!(received(&bench, "second", &text).await, "queued");
+    bench.deliver().await;
+    let [(address, _)] = &arrived(&anne, "COUNTER").await[..] else {
+        panic!("une contre-proposition attendue");
+    };
+    assert_eq!(anne.send("DELETE", address, &[], "").await.status, 204);
+    assert_eq!(received(&bench, "second", &text).await, "duplicate");
+    bench.deliver().await;
+    assert!(arrived(&anne, "COUNTER").await.is_empty());
 }
