@@ -1,0 +1,26 @@
+{
+  "operations": [
+    {
+      "id": "service_check",
+      "effect": "read",
+      "labels": {
+        "fr": "Vérifier la clé d'API",
+        "en": "Ping"
+      },
+      "input": {
+        "fields": {},
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v2",
+          "ping"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    }
+  ]
+}

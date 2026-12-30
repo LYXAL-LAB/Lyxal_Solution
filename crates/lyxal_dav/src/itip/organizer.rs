@@ -4,6 +4,7 @@
 //! (RFC 6638 §3.2.1). Un invité ne reçoit que les occurrences où il est invité.
 
 use super::{
+    answers::{IGNORED, STATUS},
     render::{self, Draft},
     view::{dated, Instance, Part, View, DATED, NEEDS_ACTION, REPLIED},
     Changes, ItipError, Message, Method, Scheduling, MAX_ATTENDEES,
@@ -24,7 +25,6 @@ type Seats = BTreeSet<Instance>;
 #[derive(Default)]
 struct Seat {
     seats: Seats,
-    served: bool,
     forced: bool,
 }
 
@@ -79,12 +79,7 @@ impl Scheduling<'_> {
         let people: BTreeSet<&Address> = before.keys().chain(after.keys()).collect();
         for person in people {
             let was = before.get(person).unwrap_or(&nobody);
-            let is = after.get(person);
-            // Celui que l'organisateur prévient lui-même ne reçoit rien du serveur
-            if !is.unwrap_or(was).served {
-                continue;
-            }
-            let is = is.unwrap_or(&nobody);
+            let is = after.get(person).unwrap_or(&nobody);
             let gone: Seats = if is.seats.contains(&None) {
                 Seats::new()
             } else if was.seats.contains(&None) {
@@ -154,7 +149,8 @@ impl Scheduling<'_> {
         Ok(changes)
     }
 
-    /// Invités, le titulaire à part. Une occurrence annulée n'a pas d'invité : l'annuler, c'est
+    /// Invités, le titulaire à part. Celui que l'organisateur prévient lui-même n'a pas d'occurrence :
+    /// passer de l'un à l'autre l'invite ou le désinvite (table du §3.2.1.2). Une occurrence annulée n'a pas d'invité : l'annuler, c'est
     /// désinviter ; la supprimer ensuite ne prévient plus personne.
     fn seats(&self, view: &View<'_>) -> BTreeMap<Address, Seat> {
         let mut found: BTreeMap<Address, Seat> = BTreeMap::new();
@@ -165,9 +161,10 @@ impl Scheduling<'_> {
             for guest in &part.guests {
                 if !self.owner.contains(&guest.address) {
                     let seat = found.entry(guest.address.clone()).or_default();
-                    seat.seats.insert(*instance);
-                    seat.served |= guest.served;
-                    seat.forced |= guest.forced;
+                    if guest.served {
+                        seat.seats.insert(*instance);
+                        seat.forced |= guest.forced == Some(true);
+                    }
                 }
             }
         }
@@ -179,7 +176,7 @@ impl Scheduling<'_> {
     }
 
     /// Texte à ranger : `SEQUENCE` avancée et réponses remises à zéro là où les dates changent,
-    /// demande d'envoi forcé retirée.
+    /// réponses écrites à la place d'un invité et demande d'envoi forcé retirées.
     fn prepared(
         &self,
         old: Option<&View<'_>>,
@@ -188,6 +185,9 @@ impl Scheduling<'_> {
         let mut edits = Vec::new();
         let next = old.map(View::next_sequence);
         let old_series = old.and_then(|old| old.parts.get(&None));
+        let before = old.into_iter().flat_map(|old| old.parts.values());
+        let before = before.flat_map(|part| &part.guests);
+        let invited: BTreeSet<&Address> = before.map(|guest| &guest.address).collect();
         for (instance, part) in &new.parts {
             let known = old.and_then(|old| old.parts.get(instance));
             let (moved, redated) = match (known, instance, old_series) {
@@ -203,9 +203,14 @@ impl Scheduling<'_> {
                 (None, ..) => (false, old.is_some()),
             };
             let mut sequence = part.sequence.unwrap_or(0);
-            if let Some(next) = next.filter(|next| redated && sequence < *next) {
-                edits.push(render::set(part.component, &render::sequence(next))?);
-                sequence = next;
+            // Un logiciel qui n'a pas relu renvoie l'ancienne `SEQUENCE` : elle ne recule jamais
+            let least = match known.filter(|_| !redated) {
+                Some(known) => known.sequence,
+                None => next.filter(|_| redated),
+            };
+            if let Some(least) = least.filter(|least| sequence < *least) {
+                edits.push(render::set(part.component, &render::sequence(least))?);
+                sequence = least;
             }
             // Les dates n'ont pas changé : une réponse à la version d'avant, en route, vaut encore
             let organizer = part.component.entry(&Property::Organizer);
@@ -225,11 +230,20 @@ impl Scheduling<'_> {
                 let Some(line) = guest.entry.line() else {
                     continue;
                 };
-                if guest.forced {
+                if let Some(understood) = guest.forced {
                     edits.push(Edit::remove_param(line, "SCHEDULE-FORCE-SEND"));
+                    if !understood {
+                        edits.push(Edit::set_param(line, Param::new(STATUS, IGNORED)));
+                    }
                 }
                 let answered = guest.status != NEEDS_ACTION;
-                if moved && answered && guest.served && !self.owner.contains(&guest.address) {
+                // Une date changée se redemande ; et nul ne répond pour qui n'est pas encore invité
+                let first = !invited.contains(&guest.address);
+                if (moved || first)
+                    && answered
+                    && guest.served
+                    && !self.owner.contains(&guest.address)
+                {
                     edits.push(Edit::set_param(line, Param::new("PARTSTAT", NEEDS_ACTION)));
                     edits.push(Edit::remove_param(line, REPLIED));
                 }
@@ -244,7 +258,8 @@ impl Scheduling<'_> {
     /// Un invité de `old` ne l'est plus : il reçoit une annulation, d'une version de plus. S'il est
     /// réinvité, l'invitation doit être au moins aussi récente.
     fn lost(&self, old: &Part<'_>, new: &Part<'_>) -> bool {
-        let still: BTreeSet<&Address> = new.guests.iter().map(|guest| &guest.address).collect();
+        let still = new.guests.iter().filter(|guest| guest.served);
+        let still: BTreeSet<&Address> = still.map(|guest| &guest.address).collect();
         let mut before = old.guests.iter();
         before.any(|guest| {
             guest.served && !still.contains(&guest.address) && !self.owner.contains(&guest.address)

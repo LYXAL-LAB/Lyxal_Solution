@@ -77,7 +77,7 @@ fermée) ; modules arrêtés, nœud retiré de `runtime_node` ; enfin le port HT
 
 `build.rs` embarque (`lyxal_host::build::embed_modules`) : `lyxal_core`, `lyxal_error`,
 `lyxal_event`, `lyxal_auth`, `lyxal_secrets`, `lyxal_storage`, `lyxal_scheduler`, `lyxal_infra`,
-`lyxal_i18n`, `lyxal_mail`, `lyxal_calendar` et `lyxal_contacts` (chaque module ajouté aux dépendances de `lyxal_mail` ou dont il a besoin est hébergé dans le
+`lyxal_i18n`, `lyxal_mail`, `lyxal_contacts` et `lyxal_calendar` (chaque module ajouté aux dépendances de `lyxal_mail` ou dont il a besoin est hébergé dans le
 même lot, décision M13 ; les autres modules arrivent avec le premier lot qui s'en sert).
 Ceux qui ont une implémentation `LyxalModule` sont portés par elle, les autres par
 un `ManifestModule` ; aucun hook `install` n'écrit. `lyxal_infra` (licence permissive, dépendance
@@ -97,7 +97,7 @@ Services (`src/services.rs`, rendus par `runtime::start` dans `Started::services
 | `lyxal_scheduler` | Planificateur élu pour toute la base (bail `leader` du runtime, partagé avec `lyxal-server`), un exécuteur par file, sonde ; registre des handlers avec celui de `mail.maintenance` : seul un nœud de cet hôte réserve cette tâche ; les tâches `handler` de `lyxal-server` ne sont jamais réservées ici |
 | `lyxal_infra` | Fichiers SurrealQL seulement (`ManifestModule`) : `fn::infra_records_*` appelées par `fn::mail_dns_declare` et `fn::mail_dns_sync` |
 | `lyxal_i18n` | Langue et textes des invitations envoyées par courrier |
-| `lyxal_calendar` | Service DAV des agendas (§4 duodecies), worker des invitations `lyxal_calendar:calendar.scheduling` (collègues, et courrier par la file d'envoi), abonnements `mail.submission.failed` et `.bounced`, clés « fichiers », `CalendarMaintenance` (tâche `calendar.maintenance`, toutes les 10 minutes, chevauchement `skip`) |
+| `lyxal_calendar` | Service DAV des agendas (§4 duodecies), worker des invitations `lyxal_calendar:calendar.scheduling` (collègues, et courrier par la file d'envoi), abonnements `mail.submission.failed` et `.bounced` (échecs) et `mail.message.received` (invitations et réponses reçues), clés « fichiers », `CalendarMaintenance` (tâche `calendar.maintenance`, toutes les 10 minutes, chevauchement `skip`) |
 | `lyxal_contacts` | Service DAV des contacts (§4 duodecies), clés « fichiers », `ContactsMaintenance` (tâche `contacts.maintenance`, toutes les 10 minutes, chevauchement `skip`) |
 | `lyxal_mail` | `MailIngest` (dépôt, bucket chiffré `lyxal-mail` de chaque organisation créé sur le support `mail.storage_backend`, sans événements `storage.object.*` : `emit_events` faux, décision S14), `MailContent` (lecture), `MailMaintenance` (tâche `mail.maintenance`, toutes les 10 minutes, chevauchement `skip`), `MailHealthCheck` avec l'hôte requis `lyxal_server` (`RequiredHost`, §9), composée avec la sonde des écoutes |
 

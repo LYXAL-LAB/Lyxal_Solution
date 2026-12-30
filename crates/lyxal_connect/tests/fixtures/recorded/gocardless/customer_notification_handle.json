@@ -1,0 +1,58 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "customer_notification_id": "exemple"
+  },
+  "request": {
+    "method": "POST",
+    "path": "/customer_notifications/exemple/actions/handle",
+    "query": {},
+    "body_json": {},
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "gocardless-version": "2015-07-06",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "customer_notifications": {
+        "id": "EV1D18JEXAMPLE",
+        "type": "payment_created",
+        "action_taken": "handled",
+        "action_taken_at": "2026-01-15T10:00:00Z",
+        "action_taken_by": "exemple",
+        "links": {
+          "payment": "PM123",
+          "mandate": "MD123",
+          "refund": "RF123",
+          "subscription": "SB123",
+          "customer": "CU123",
+          "event": "EV123"
+        }
+      }
+    }
+  },
+  "output": {
+    "customer_notifications": {
+      "id": "EV1D18JEXAMPLE",
+      "type": "payment_created",
+      "action_taken": "handled",
+      "action_taken_at": "2026-01-15T10:00:00Z",
+      "action_taken_by": "exemple",
+      "links": {
+        "payment": "PM123",
+        "mandate": "MD123",
+        "refund": "RF123",
+        "subscription": "SB123",
+        "customer": "CU123",
+        "event": "EV123"
+      }
+    }
+  }
+}

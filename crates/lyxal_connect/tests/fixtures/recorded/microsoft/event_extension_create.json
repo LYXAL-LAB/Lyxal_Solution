@@ -1,32 +1,65 @@
 {
   "connection": "oauth",
-  "scopes": [],
+  "scopes": [
+    "Calendars.ReadWrite"
+  ],
   "input": {
     "event_id": "exemple",
-    "body": {}
+    "extension_name": "com.exemple.suivi",
+    "data": {
+      "client": "C-204",
+      "relance": true,
+      "etiquettes": [
+        "chantier",
+        "devis"
+      ]
+    }
   },
   "request": {
     "method": "POST",
     "path": "/v1.0/me/events/exemple/extensions",
     "query": {},
-    "body_json": {},
+    "body_json": {
+      "client": "C-204",
+      "relance": true,
+      "etiquettes": [
+        "chantier",
+        "devis"
+      ],
+      "@odata.type": "microsoft.graph.openTypeExtension",
+      "extensionName": "com.exemple.suivi"
+    },
     "headers": {
       "authorization": "Bearer jeton-essai",
       "content-type": "application/json"
     }
   },
   "response": {
-    "status": 200,
+    "status": 201,
     "headers": {
       "content-type": "application/json"
     },
     "body": {
-      "id": "exemple",
-      "@odata.type": "exemple"
+      "@odata.type": "#microsoft.graph.openTypeExtension",
+      "id": "com.exemple.suivi",
+      "extensionName": "com.exemple.suivi",
+      "client": "C-204",
+      "relance": true,
+      "etiquettes": [
+        "chantier",
+        "devis"
+      ]
     }
   },
   "output": {
-    "id": "exemple",
-    "@odata.type": "exemple"
+    "@odata.type": "#microsoft.graph.openTypeExtension",
+    "id": "com.exemple.suivi",
+    "extensionName": "com.exemple.suivi",
+    "client": "C-204",
+    "relance": true,
+    "etiquettes": [
+      "chantier",
+      "devis"
+    ]
   }
 }

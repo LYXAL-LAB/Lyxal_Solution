@@ -1,0 +1,94 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "creditor": "CR123"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/verification_details",
+    "query": {
+      "creditor": "CR123"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "gocardless-version": "2015-07-06"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "verification_details": [
+        {
+          "name": "Acme Limited",
+          "company_number": "07495895",
+          "description": "Wine and cheese seller",
+          "address_line1": "338-346 Goswell Road",
+          "address_line2": "Islington",
+          "address_line3": "exemple",
+          "city": "London",
+          "postal_code": "EC1V 7LQ",
+          "region": "Essex",
+          "country_code": "GB",
+          "directors": [
+            {
+              "given_name": "Tom",
+              "family_name": "Jones",
+              "date_of_birth": "1986-02-19",
+              "street": "exemple",
+              "city": "London",
+              "postal_code": "EC1V 7LQ",
+              "country_code": "GB"
+            }
+          ],
+          "links": {
+            "creditor": "CR123"
+          }
+        }
+      ],
+      "meta": {
+        "limit": 50,
+        "cursors": {
+          "before": "exemple",
+          "after": "exemple"
+        }
+      }
+    }
+  },
+  "output": {
+    "verification_details": [
+      {
+        "name": "Acme Limited",
+        "company_number": "07495895",
+        "description": "Wine and cheese seller",
+        "address_line1": "338-346 Goswell Road",
+        "address_line2": "Islington",
+        "address_line3": "exemple",
+        "city": "London",
+        "postal_code": "EC1V 7LQ",
+        "region": "Essex",
+        "country_code": "GB",
+        "directors": [
+          {
+            "given_name": "Tom",
+            "family_name": "Jones",
+            "date_of_birth": "1986-02-19",
+            "street": "exemple",
+            "city": "London",
+            "postal_code": "EC1V 7LQ",
+            "country_code": "GB"
+          }
+        ],
+        "links": {
+          "creditor": "CR123"
+        }
+      }
+    ]
+  },
+  "next": {
+    "after": "exemple"
+  }
+}

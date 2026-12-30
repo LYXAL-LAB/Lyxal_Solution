@@ -226,6 +226,16 @@
         AND fn::mail_search_account_resolve({ account: $jean, leaves: [], text_version: 2 }).error.code == "MAIL_INVALID_PARAMETERS";
 };
 
+-- test: clés de l'index comptées avant d'être rendues
+{
+    LET $jean = fn::essai_id("jean");
+    LET $ask = |$max: int| fn::mail_search_account_resolve({ account: $jean, leaves: [{ terms: [["cccccccccccccccc"]] }], text_version: 2, max_keys: $max }).data;
+    LET $all = $ask(10000);
+    LET $few = $ask($all.total - 1);
+    RETURN $all.total > 1 AND !$all.more AND $all.total == array::len($all.unindexed) + array::len($all.found[0])
+        AND $few == { found: [], more: true, total: $all.total, unindexed: [] } AND $ask($all.total) == $all;
+};
+
 -- test: index refusé au titulaire même : il passe par l'hôte
 -- en tant que: jean
 RETURN fn::mail_search_account_resolve({ account: fn::essai_id("jean"), leaves: [{ terms: [["aaaaaaaaaaaaaaaa"]] }], text_version: 2 }).error.code == "MAIL_PERMISSION_DENIED";

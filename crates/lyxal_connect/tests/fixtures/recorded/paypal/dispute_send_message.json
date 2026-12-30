@@ -1,0 +1,54 @@
+{
+  "connection": "oauth",
+  "scopes": [],
+  "input": {
+    "id": "PP-000-000-651-454",
+    "message": "Shipment is in progress.",
+    "documents": [
+      {
+        "name": "justificatif.pdf"
+      }
+    ]
+  },
+  "request": {
+    "method": "POST",
+    "path": "/v1/customer/disputes/PP-000-000-651-454/send-message",
+    "query": {},
+    "body_json": {
+      "message": "Shipment is in progress.",
+      "documents": [
+        {
+          "name": "justificatif.pdf"
+        }
+      ]
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "links": [
+        {
+          "rel": "self",
+          "method": "GET",
+          "href": "https://api-m.sandbox.paypal.com/v1/customer/disputes/PP-000-000-651-454"
+        }
+      ]
+    }
+  },
+  "output": {
+    "links": [
+      {
+        "rel": "self",
+        "method": "GET",
+        "href": "https://api-m.sandbox.paypal.com/v1/customer/disputes/PP-000-000-651-454"
+      }
+    ]
+  }
+}

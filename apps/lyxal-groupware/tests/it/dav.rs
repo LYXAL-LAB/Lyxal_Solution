@@ -954,8 +954,9 @@ pub(crate) async fn delivered(
     let config = configured(name, &format!("{}{dav}", certificates.tls_section()));
     let sockets = HttpsSockets::bind(&config).unwrap();
     let https = sockets.dav_addrs()[0];
+    let listeners = lyxal_groupware::net::bind::bind_listeners(&config).unwrap();
     let loaded = Certificates::load(&config.tls).unwrap();
-    let started = lyxal_groupware::runtime::start(&config, &database, Vec::new(), sockets, loaded);
+    let started = lyxal_groupware::runtime::start(&config, &database, listeners, sockets, loaded);
     let started = started.await.unwrap();
     let passwords = people(database.fixed(), &started, &config).await;
     (started, database, passwords, https)

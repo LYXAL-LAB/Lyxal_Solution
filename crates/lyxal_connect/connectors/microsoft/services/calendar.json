@@ -7278,60 +7278,6 @@
       }
     },
     {
-      "id": "event_extension_create",
-      "effect": "write",
-      "labels": {
-        "fr": "Créer une extension d'un événement",
-        "en": "Create an extension of an event"
-      },
-      "input": {
-        "fields": {
-          "event_id": {
-            "pipeline": [
-              {
-                "rule": "required_string",
-                "options": {
-                  "min_length": 1,
-                  "max_length": 4096
-                }
-              }
-            ],
-            "required": true
-          },
-          "body": {
-            "pipeline": [
-              {
-                "rule": "is_object"
-              },
-              {
-                "rule": "max_serialized_length",
-                "options": {
-                  "max_length": 65536
-                }
-              }
-            ],
-            "required": true
-          }
-        },
-        "unknown_keys": "reject"
-      },
-      "http": {
-        "method": "POST",
-        "path": [
-          "me",
-          "events",
-          "input.event_id",
-          "extensions"
-        ],
-        "body": {
-          "json": "input.body"
-        }
-      },
-      "errors": {
-        "style": "graph"
-      }
-    },
-    {
       "id": "event_extension_get",
       "effect": "read",
       "labels": {
@@ -7401,73 +7347,6 @@
         "query": {
           "$select": "input.select",
           "$expand": "input.expand"
-        }
-      },
-      "errors": {
-        "style": "graph"
-      }
-    },
-    {
-      "id": "event_extension_update",
-      "effect": "write",
-      "labels": {
-        "fr": "Modifier une extension d'un événement",
-        "en": "Update an extension of an event"
-      },
-      "input": {
-        "fields": {
-          "event_id": {
-            "pipeline": [
-              {
-                "rule": "required_string",
-                "options": {
-                  "min_length": 1,
-                  "max_length": 4096
-                }
-              }
-            ],
-            "required": true
-          },
-          "extension_id": {
-            "pipeline": [
-              {
-                "rule": "required_string",
-                "options": {
-                  "min_length": 1,
-                  "max_length": 4096
-                }
-              }
-            ],
-            "required": true
-          },
-          "body": {
-            "pipeline": [
-              {
-                "rule": "is_object"
-              },
-              {
-                "rule": "max_serialized_length",
-                "options": {
-                  "max_length": 65536
-                }
-              }
-            ],
-            "required": true
-          }
-        },
-        "unknown_keys": "reject"
-      },
-      "http": {
-        "method": "PATCH",
-        "path": [
-          "me",
-          "events",
-          "input.event_id",
-          "extensions",
-          "input.extension_id"
-        ],
-        "body": {
-          "json": "input.body"
         }
       },
       "errors": {
@@ -8233,6 +8112,126 @@
             "minimumAttendeePercentage": "input.minimum_attendee_percentage"
           }
         }
+      },
+      "errors": {
+        "style": "graph"
+      }
+    },
+    {
+      "id": "event_extension_create",
+      "effect": "write",
+      "scopes": [
+        "Calendars.ReadWrite"
+      ],
+      "labels": {
+        "fr": "Créer une extension d'un événement",
+        "en": "Create an extension of an event"
+      },
+      "input": {
+        "fields": {
+          "event_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "extension_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 256
+                }
+              }
+            ],
+            "required": true
+          },
+          "data": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "max_serialized_length",
+                "options": {
+                  "max_length": 65536
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "functions": {
+        "request": true
+      },
+      "errors": {
+        "style": "graph"
+      }
+    },
+    {
+      "id": "event_extension_update",
+      "effect": "write",
+      "scopes": [
+        "Calendars.ReadWrite"
+      ],
+      "labels": {
+        "fr": "Modifier une extension d'un événement",
+        "en": "Update an extension of an event"
+      },
+      "input": {
+        "fields": {
+          "event_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "extension_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "data": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "max_serialized_length",
+                "options": {
+                  "max_length": 65536
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "functions": {
+        "request": true
       },
       "errors": {
         "style": "graph"

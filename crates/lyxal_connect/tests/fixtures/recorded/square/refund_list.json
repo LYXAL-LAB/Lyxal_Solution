@@ -1,0 +1,80 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {},
+  "request": {
+    "method": "GET",
+    "path": "/v2/refunds",
+    "query": {},
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "square-version": "2026-12-16"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "cursor": "jeton-exemple",
+      "refunds": [
+        {
+          "amount_money": {
+            "amount": 555,
+            "currency": "USD"
+          },
+          "created_at": "2021-10-13T19:59:05.342Z",
+          "id": "bP9mAsEMYPUGjjGNaNO5ZDVyLhSZY_69MmgHubkLqx9wGhnmenRUHOaKitE6llfZuxcWYjGxd",
+          "location_id": "L88917AVBK2S5",
+          "order_id": "9ltv0bx5PuvGXUYHYHxYSKEqC3IZY",
+          "payment_id": "bP9mAsEMYPUGjjGNaNO5ZDVyLhSZY",
+          "processing_fee": [
+            {
+              "amount_money": {
+                "amount": -34,
+                "currency": "USD"
+              },
+              "effective_at": "2021-10-13T21:34:35.000Z",
+              "type": "INITIAL"
+            }
+          ],
+          "reason": "Example Refund",
+          "status": "COMPLETED",
+          "updated_at": "2021-10-13T20:00:03.497Z"
+        }
+      ]
+    }
+  },
+  "output": {
+    "refunds": [
+      {
+        "amount_money": {
+          "amount": 555,
+          "currency": "USD"
+        },
+        "created_at": "2021-10-13T19:59:05.342Z",
+        "id": "bP9mAsEMYPUGjjGNaNO5ZDVyLhSZY_69MmgHubkLqx9wGhnmenRUHOaKitE6llfZuxcWYjGxd",
+        "location_id": "L88917AVBK2S5",
+        "order_id": "9ltv0bx5PuvGXUYHYHxYSKEqC3IZY",
+        "payment_id": "bP9mAsEMYPUGjjGNaNO5ZDVyLhSZY",
+        "processing_fee": [
+          {
+            "amount_money": {
+              "amount": -34,
+              "currency": "USD"
+            },
+            "effective_at": "2021-10-13T21:34:35.000Z",
+            "type": "INITIAL"
+          }
+        ],
+        "reason": "Example Refund",
+        "status": "COMPLETED",
+        "updated_at": "2021-10-13T20:00:03.497Z"
+      }
+    ]
+  },
+  "next": {
+    "cursor": "jeton-exemple"
+  }
+}

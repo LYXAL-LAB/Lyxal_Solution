@@ -1,0 +1,87 @@
+{
+  "connection": "oauth",
+  "scopes": [],
+  "input": {
+    "pay_pal_client_metadata_id": "1295065d-6f34-42dc-ac65-fac0c86af250",
+    "customer": {
+      "country_code": "US",
+      "channel": {
+        "browser_type": "SAFARI",
+        "device_type": "MOBILE",
+        "client_os": "IOS"
+      }
+    },
+    "purchase_units": [
+      {
+        "amount": {
+          "currency_code": "USD",
+          "value": "100.00"
+        }
+      }
+    ],
+    "preferences": {
+      "payment_source_constraint": {
+        "constraint_type": "EXCLUDE",
+        "payment_sources": [
+          "PAYPAL"
+        ]
+      }
+    }
+  },
+  "request": {
+    "method": "POST",
+    "path": "/v2/payments/find-eligible-methods",
+    "query": {},
+    "body_json": {
+      "customer": {
+        "country_code": "US",
+        "channel": {
+          "browser_type": "SAFARI",
+          "device_type": "MOBILE",
+          "client_os": "IOS"
+        }
+      },
+      "purchase_units": [
+        {
+          "amount": {
+            "currency_code": "USD",
+            "value": "100.00"
+          }
+        }
+      ],
+      "preferences": {
+        "payment_source_constraint": {
+          "constraint_type": "EXCLUDE",
+          "payment_sources": [
+            "PAYPAL"
+          ]
+        }
+      }
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "paypal-client-metadata-id": "1295065d-6f34-42dc-ac65-fac0c86af250",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "eligible_methods": {
+        "venmo": {
+          "can_be_vaulted": true
+        }
+      }
+    }
+  },
+  "output": {
+    "eligible_methods": {
+      "venmo": {
+        "can_be_vaulted": true
+      }
+    }
+  }
+}

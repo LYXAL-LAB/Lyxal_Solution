@@ -1,0 +1,65 @@
+{
+  "id": "payplug",
+  "version": "0.1.0",
+  "labels": {
+    "name": "connect.payplug.name",
+    "description": "connect.payplug.description"
+  },
+  "categories": [
+    "payment"
+  ],
+  "stability": "beta",
+  "documentation": "https://docs.payplug.com/api/apiref.html",
+  "hosts": {
+    "exact": [
+      "api.payplug.com"
+    ],
+    "suffixes": []
+  },
+  "base_url": "https://api.payplug.com",
+  "auth": [
+    {
+      "kind": "bearer",
+      "apply": "bearer"
+    }
+  ],
+  "rate_limit": {
+    "level": "connection",
+    "per_second": 5
+  },
+  "test": {
+    "operation": "service_check"
+  },
+  "services": [
+    {
+      "id": "payments",
+      "labels": {
+        "fr": "Paiements, remboursements et cartes enregistrées",
+        "en": "Payments, refunds and saved cards"
+      }
+    },
+    {
+      "id": "installment_plans",
+      "labels": {
+        "fr": "Paiement en plusieurs fois",
+        "en": "Installment payments"
+      }
+    }
+  ],
+  "triggers": [
+    {
+      "id": "payments_polled",
+      "kind": "polling",
+      "config": {
+        "fields": {},
+        "unknown_keys": "reject"
+      },
+      "operation": "payment_changes",
+      "dedup": "key",
+      "interval_seconds": 300,
+      "labels": {
+        "name": "connect.payplug.payments_polled"
+      }
+    }
+  ]
+}

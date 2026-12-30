@@ -61,6 +61,7 @@ lit en lit tout. Un carnet partagé avec toute l'organisation sert d'annuaire co
 | `fn::contacts_card_put`, `_delete`, `_move` | écritures d'une fiche |
 | `fn::contacts_card_get_many`, `_list`, `fn::contacts_changes` | lectures par noms, par page, depuis un numéro |
 | `fn::contacts_complete` | destinataires proposés au fil de la frappe |
+| `fn::contacts_known` | une adresse est-elle dans un carnet que la personne voit (invitations reçues par courrier) |
 | `fn::contacts_settings_get`, `_set` | limites et annuaire |
 | `fn::contacts_purge`, `fn::contacts_sync_reset` | maintenance |
 | `fn::contacts_key_reseal_list`, `fn::contacts_key_reseal` | clés des textes après une rotation de la clé « fichiers » |

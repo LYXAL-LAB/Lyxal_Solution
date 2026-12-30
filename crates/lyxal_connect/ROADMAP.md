@@ -170,8 +170,8 @@ V1, PR V1-4 : Microsoft complet » ; plan §8.1 quinquies) ; restent pour Micros
 [`CONNECTEURS_A_VENIR.md`](CONNECTEURS_A_VENIR.md) : 24 lots de
 services dans l'ordre (P1 à P24), ajouts nécessaires au format (A1 à A9), accès à demander aux éditeurs et
 seuil au-delà duquel un connecteur ne s'écrit que sur demande. Cette liste fixe l'ordre ; les restes des
-lots C ci-dessous y sont repris. P1 et P2 sont réalisés (README,
-« Connecteurs du lot P1 » et « du lot P2 »).
+lots C ci-dessous y sont repris. P1, P2 et P3 sont réalisés (README,
+« Connecteurs du lot P1 », « du lot P2 » et « du lot P3 »).
 
 Compléments du lot P1 :
 
@@ -199,6 +199,19 @@ Compléments du lot P2 :
   dépôt de fichiers ; suppression par lot.
 * **Aircall** : exports et transcription en direct.
 * **folk** : traitements par lot, dont chaque ligne a son propre résultat.
+
+Compléments du lot P3 :
+
+* **GoCardless** : virements sortants (chaque requête signée en ECDSA P-521, RFC 9421 : besoin de
+  `lyxal_crypto`) ; coordonnées bancaires chiffrées (JSON Web Encryption).
+* **Mollie** : comptes professionnels et virements (en-tête `X-Client-Signature`, signature par la clé de
+  l'organisation) ; dépôt de fichiers ; révocation du jeton OAuth (appel `DELETE`, non déclarable).
+* **PayPal** : alertes (signature RSA sur un texte qui contient le CRC32 du corps, certificat à télécharger et à
+  vérifier) ; pièces d'un litige ; appel au nom d'un autre marchand (`PayPal-Auth-Assertion`).
+* **Stancer** : alertes (clé HMAC écrite en hexadécimal, à admettre dans le format, comme pour Close).
+* **PayPlug** : relevés comptables ; connexion OAuth 2.0 des partenaires.
+* **Square** : envoi d'images et de pièces (deux parties, dont une en JSON) ; révocation du jeton OAuth (en-tête
+  `Client`, non déclarable).
 
 ## Lots C
 
@@ -449,8 +462,8 @@ Compléments du lot C6 :
   paiement (IPN) et leur vérification, opérations absentes des pages publiques.
 * Treezor (reporté) : connexion d'application avec certificat client TLS (besoin de
   `lyxal_crypto`, déjà noté pour le lot A7) ; aucune description servie sans compte.
-* Powens, Mangopay (`docs.mangopay.com` : description refusée sans compte, 401), Stancer
-  (`api.stancer.com/v2/openapi.json` : 401), PayPlug, Lemonway, HiPay, Lyra (PayZen, Systempay),
+* Powens, Mangopay (`docs.mangopay.com` : description refusée sans compte, 401),
+  Lemonway, HiPay, Lyra (PayZen, Systempay),
   Monext, Shine, Agicap (reportés) : aucune description lisible par machine servie sans compte
   aux adresses sondées le 2026-12-22 (documentation HTML seule ; `developer.agicap.com` et
   `docs.monext.fr` injoignables, la référence « Monext Retail » étant en HTML).
@@ -932,8 +945,8 @@ d'instruction non publiés sauf mention contraire).
    `test-services.net-entreprises.fr`.
 4. **C6 — banque et paiement** : réalisé en partie (README, « Connecteurs du lot C6 » : SumUp,
    HelloAsso, Spendesk). Reste, listé ci-dessus (« Compléments du lot C6 ») : Powens,
-   Mangopay, HiPay, Lemonway, Lyra (PayZen, Systempay), PayPlug, Shine,
-   Stancer, Treezor, Agicap, Monext (Swan : livré au lot C6 bis ; Fintecture : livré au lot CM3). Les comptes bancaires passent par un agrégateur agréé
+   Mangopay, HiPay, Lemonway, Lyra (PayZen, Systempay), Shine,
+   Treezor, Agicap, Monext (Swan : livré au lot C6 bis ; Fintecture : livré au lot CM3 ; PayPlug et Stancer : livrés au lot P3). Les comptes bancaires passent par un agrégateur agréé
    (Bridge, Powens) : les API DSP2 des banques sont hors cible (agrément ACPR et certificats
    eIDAS). À demander : contrats commerciaux avec Bridge ou Powens (environnement d'essai
    gratuit), comptes marchands des prestataires de paiement.

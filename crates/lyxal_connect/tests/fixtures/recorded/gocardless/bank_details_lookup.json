@@ -1,0 +1,60 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "bank_details_lookups": {
+      "iban": "GB60BARC20000055779911",
+      "account_number": "55779912",
+      "bank_code": "20041",
+      "branch_code": "01005",
+      "country_code": "GB",
+      "account_holder_name": "John Smith"
+    }
+  },
+  "request": {
+    "method": "POST",
+    "path": "/bank_details_lookups",
+    "query": {},
+    "body_json": {
+      "bank_details_lookups": {
+        "iban": "GB60BARC20000055779911",
+        "account_number": "55779912",
+        "bank_code": "20041",
+        "branch_code": "01005",
+        "country_code": "GB",
+        "account_holder_name": "John Smith"
+      }
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "gocardless-version": "2015-07-06",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 201,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "bank_details_lookups": {
+        "bank_name": "NATWEST BANK PLC",
+        "bic": "BARCGB22XXX",
+        "available_debit_schemes": [
+          "bacs"
+        ],
+        "payer_name_verification_result": "full"
+      }
+    }
+  },
+  "output": {
+    "bank_details_lookups": {
+      "bank_name": "NATWEST BANK PLC",
+      "bic": "BARCGB22XXX",
+      "available_debit_schemes": [
+        "bacs"
+      ],
+      "payer_name_verification_result": "full"
+    }
+  }
+}

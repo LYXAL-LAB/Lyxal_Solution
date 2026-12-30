@@ -1,0 +1,186 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "from": "cbtr_j8NvRAM2WNZtsykpLEX8J",
+    "limit": 50,
+    "sort": "desc",
+    "testmode": false
+  },
+  "request": {
+    "method": "GET",
+    "path": "/v2/connect/balance-transfers",
+    "query": {
+      "from": "cbtr_j8NvRAM2WNZtsykpLEX8J",
+      "limit": "50",
+      "sort": "desc",
+      "testmode": "false"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "_embedded": {
+        "connect_balance_transfers": [
+          {
+            "resource": "connect-balance-transfer",
+            "id": "cbtr_bSAG5zQUrqbJGSv3ZSU9J",
+            "amount": {
+              "value": "200.00",
+              "currency": "EUR"
+            },
+            "source": {
+              "type": "organization",
+              "id": "org_1",
+              "description": "description for source"
+            },
+            "destination": {
+              "type": "organization",
+              "id": "org_42",
+              "description": "description for destination"
+            },
+            "description": "description for initiating party",
+            "status": "created",
+            "statusReason": {
+              "code": "request_created",
+              "message": "Balance transfer request created."
+            },
+            "createdAt": "2025-05-01T07:00:00+00:00",
+            "mode": "live"
+          },
+          {
+            "resource": "connect-balance-transfer",
+            "id": "cbtr_aGa49xYozWV8nhUzTSU9J",
+            "amount": {
+              "value": "100.00",
+              "currency": "EUR"
+            },
+            "source": {
+              "type": "organization",
+              "id": "org_42",
+              "description": "description for source"
+            },
+            "destination": {
+              "type": "organization",
+              "id": "org_2",
+              "description": "description for destination"
+            },
+            "description": "description for initiating party",
+            "status": "created",
+            "statusReason": {
+              "code": "request_created",
+              "message": "Balance transfer request created."
+            },
+            "metadata": {
+              "order_id": 12345,
+              "customer_id": 9876
+            },
+            "createdAt": "2025-05-01T06:00:00+00:00",
+            "mode": "live"
+          }
+        ]
+      },
+      "count": 2,
+      "_links": {
+        "self": {
+          "href": "https://api.mollie.com/v2/connect/balance-transfers?limit=50",
+          "type": "application/hal+json"
+        },
+        "previous": null,
+        "next": {
+          "href": "https://api.mollie.com/page-2"
+        },
+        "documentation": {
+          "href": "https://docs.mollie.com/reference/list-balance-transfers",
+          "type": "text/html"
+        }
+      }
+    }
+  },
+  "output": {
+    "_embedded": {
+      "connect_balance_transfers": [
+        {
+          "resource": "connect-balance-transfer",
+          "id": "cbtr_bSAG5zQUrqbJGSv3ZSU9J",
+          "amount": {
+            "value": "200.00",
+            "currency": "EUR"
+          },
+          "source": {
+            "type": "organization",
+            "id": "org_1",
+            "description": "description for source"
+          },
+          "destination": {
+            "type": "organization",
+            "id": "org_42",
+            "description": "description for destination"
+          },
+          "description": "description for initiating party",
+          "status": "created",
+          "statusReason": {
+            "code": "request_created",
+            "message": "Balance transfer request created."
+          },
+          "createdAt": "2025-05-01T07:00:00+00:00",
+          "mode": "live"
+        },
+        {
+          "resource": "connect-balance-transfer",
+          "id": "cbtr_aGa49xYozWV8nhUzTSU9J",
+          "amount": {
+            "value": "100.00",
+            "currency": "EUR"
+          },
+          "source": {
+            "type": "organization",
+            "id": "org_42",
+            "description": "description for source"
+          },
+          "destination": {
+            "type": "organization",
+            "id": "org_2",
+            "description": "description for destination"
+          },
+          "description": "description for initiating party",
+          "status": "created",
+          "statusReason": {
+            "code": "request_created",
+            "message": "Balance transfer request created."
+          },
+          "metadata": {
+            "order_id": 12345,
+            "customer_id": 9876
+          },
+          "createdAt": "2025-05-01T06:00:00+00:00",
+          "mode": "live"
+        }
+      ]
+    },
+    "count": 2,
+    "_links": {
+      "self": {
+        "href": "https://api.mollie.com/v2/connect/balance-transfers?limit=50",
+        "type": "application/hal+json"
+      },
+      "previous": null,
+      "next": {
+        "href": "https://api.mollie.com/page-2"
+      },
+      "documentation": {
+        "href": "https://docs.mollie.com/reference/list-balance-transfers",
+        "type": "text/html"
+      }
+    }
+  },
+  "next": {
+    "url": "https://api.mollie.com/page-2"
+  }
+}

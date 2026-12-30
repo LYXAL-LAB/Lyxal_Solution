@@ -1,0 +1,76 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "instalment_schedule_id": "exemple"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/instalment_schedules/exemple",
+    "query": {},
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "gocardless-version": "2015-07-06"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "instalment_schedules": {
+        "id": "IS123",
+        "created_at": "2014-01-01T12:00:00.000Z",
+        "total_amount": 1000,
+        "name": "Invoice 4404",
+        "currency": "EUR",
+        "metadata": {},
+        "status": "active",
+        "payment_errors": {
+          "0": [
+            {
+              "field": "charge_date",
+              "message": "must be on or after mandate's next_possible_customer_charge_date"
+            }
+          ]
+        },
+        "links": {
+          "mandate": "MD123",
+          "customer": "CU123",
+          "payments": [
+            "PM123",
+            "PM456"
+          ]
+        }
+      }
+    }
+  },
+  "output": {
+    "instalment_schedules": {
+      "id": "IS123",
+      "created_at": "2014-01-01T12:00:00.000Z",
+      "total_amount": 1000,
+      "name": "Invoice 4404",
+      "currency": "EUR",
+      "metadata": {},
+      "status": "active",
+      "payment_errors": {
+        "0": [
+          {
+            "field": "charge_date",
+            "message": "must be on or after mandate's next_possible_customer_charge_date"
+          }
+        ]
+      },
+      "links": {
+        "mandate": "MD123",
+        "customer": "CU123",
+        "payments": [
+          "PM123",
+          "PM456"
+        ]
+      }
+    }
+  }
+}

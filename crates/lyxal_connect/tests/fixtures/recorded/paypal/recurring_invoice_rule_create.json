@@ -1,0 +1,125 @@
+{
+  "connection": "oauth",
+  "scopes": [],
+  "input": {
+    "id": "RI-9Y6699772R09889EE",
+    "rules": [
+      {
+        "conditional_rule_type": "EARLY_PAYMENT_DISCOUNT",
+        "conditional_rule_value_type": "PERCENT",
+        "conditional_rule_value": "5",
+        "rule_expiry_terms": {
+          "rule_expiry_condition": "SEVEN_DAYS_AFTER_ISSUE_DATE"
+        }
+      }
+    ]
+  },
+  "request": {
+    "method": "POST",
+    "path": "/v2/invoicing/recurring-invoices/RI-9Y6699772R09889EE/conditional-rules",
+    "query": {},
+    "body_json": {
+      "rules": [
+        {
+          "conditional_rule_type": "EARLY_PAYMENT_DISCOUNT",
+          "conditional_rule_value_type": "PERCENT",
+          "conditional_rule_value": "5",
+          "rule_expiry_terms": {
+            "rule_expiry_condition": "SEVEN_DAYS_AFTER_ISSUE_DATE"
+          }
+        }
+      ]
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/json"
+    },
+    "headers_present": [
+      "paypal-request-id"
+    ]
+  },
+  "response": {
+    "status": 201,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "rules": [
+        {
+          "conditional_rule_id": "CR-11FF-A725-27C6999C-A699-33CD614E75EC",
+          "conditional_rule_type": "EARLY_PAYMENT_DISCOUNT",
+          "conditional_rule_value_type": "PERCENT",
+          "conditional_rule_value": "5",
+          "rule_expiry_terms": {
+            "rule_expiry_condition": "SEVEN_DAYS_AFTER_ISSUE_DATE"
+          },
+          "create_time": "2025-01-29T10:15:30Z",
+          "update_time": "2025-01-29T10:15:30Z",
+          "links": [
+            {
+              "href": "/v2/invoicing/recurring-invoices/RI-9Y6699772R09889EE/conditional-rules/CR-11FF-A725-27C6999C-A699-33CD614E75EC",
+              "rel": "self",
+              "method": "GET"
+            },
+            {
+              "href": "/v2/invoicing/recurring-invoices/RI-9Y6699772R09889EE/conditional-rules/CR-11FF-A725-27C6999C-A699-33CD614E75EC",
+              "rel": "update",
+              "method": "PUT"
+            },
+            {
+              "href": "/v2/invoicing/recurring-invoices/RI-9Y6699772R09889EE/conditional-rules/CR-11FF-A725-27C6999C-A699-33CD614E75EC",
+              "rel": "delete",
+              "method": "DELETE"
+            }
+          ]
+        }
+      ],
+      "links": [
+        {
+          "href": "/v2/invoicing/recurring-invoices/RI-9Y6699772R09889EE/conditional-rules",
+          "rel": "self",
+          "method": "GET"
+        }
+      ]
+    }
+  },
+  "output": {
+    "rules": [
+      {
+        "conditional_rule_id": "CR-11FF-A725-27C6999C-A699-33CD614E75EC",
+        "conditional_rule_type": "EARLY_PAYMENT_DISCOUNT",
+        "conditional_rule_value_type": "PERCENT",
+        "conditional_rule_value": "5",
+        "rule_expiry_terms": {
+          "rule_expiry_condition": "SEVEN_DAYS_AFTER_ISSUE_DATE"
+        },
+        "create_time": "2025-01-29T10:15:30Z",
+        "update_time": "2025-01-29T10:15:30Z",
+        "links": [
+          {
+            "href": "/v2/invoicing/recurring-invoices/RI-9Y6699772R09889EE/conditional-rules/CR-11FF-A725-27C6999C-A699-33CD614E75EC",
+            "rel": "self",
+            "method": "GET"
+          },
+          {
+            "href": "/v2/invoicing/recurring-invoices/RI-9Y6699772R09889EE/conditional-rules/CR-11FF-A725-27C6999C-A699-33CD614E75EC",
+            "rel": "update",
+            "method": "PUT"
+          },
+          {
+            "href": "/v2/invoicing/recurring-invoices/RI-9Y6699772R09889EE/conditional-rules/CR-11FF-A725-27C6999C-A699-33CD614E75EC",
+            "rel": "delete",
+            "method": "DELETE"
+          }
+        ]
+      }
+    ],
+    "links": [
+      {
+        "href": "/v2/invoicing/recurring-invoices/RI-9Y6699772R09889EE/conditional-rules",
+        "rel": "self",
+        "method": "GET"
+      }
+    ]
+  }
+}

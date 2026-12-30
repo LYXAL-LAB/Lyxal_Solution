@@ -356,3 +356,39 @@ RETURN fn::connect_op_microsoft_v0_delta_request({ input: {}, page: NONE }, ["a"
             AND array::all(object::entries($kept), |$e| $e[0] = $name OR array::any($shared, |$pair| $name IN $pair AND $e[0] IN $pair)
                 OR array::all($e[1], |$path| !$accepts($name, $base + $path))));
 };
+
+-- test: extensions ouvertes : nom exigé à la création, données à la racine du corps ; membre réservé ou objet imbriqué refusé avant tout envoi
+-- en tant que: runner
+{
+    LET $op = array::find(fn::test_connector_microsoft().operations, |$o| $o.id = "contact_extension_create");
+    LET $given = { contact_id: "c1", extension_name: "com.exemple.suivi", data: { client: "C-204", tags: ["a", "b"] } };
+    RETURN $op.input.fields.extension_name.required = true AND $op.input.fields.data.required = true AND $op.input.fields.body IS NONE
+        AND fn::connect_op_microsoft_v0_contact_extension_create_request({ input: $given, config: {}, account: {}, language: "fr" })
+            == { method: "POST", path: ["me", "contacts", "c1", "extensions"], query: {}, auth: "default",
+                body: { json: { "@odata.type": "microsoft.graph.openTypeExtension", extensionName: "com.exemple.suivi", client: "C-204", tags: ["a", "b"] } } }
+        AND fn::connect_op_microsoft_v0_contact_extension_update_request({ input: { contact_id: "c1", extension_id: "x1", data: { client: NULL } }, config: {}, account: {}, language: "fr" })
+            == { method: "PATCH", path: ["me", "contacts", "c1", "extensions", "x1"], query: {}, auth: "default",
+                body: { json: { "@odata.type": "#microsoft.graph.openTypeExtension", client: NULL } } }
+        AND array::all([{ id: "autre" }, { extensionName: "autre" }, { "@odata.type": "autre" }, { "contact@odata.bind": "autre" }, { fiche: { id: "autre" } }, { fiches: [{ id: "autre" }] }],
+            |$data| fn::connect_op_microsoft_v0_contact_extension_create_request({ input: { contact_id: "c1", extension_name: "n", data: $data }, config: {}, account: {}, language: "fr" }).path == [NONE]);
+};
+
+-- test: extensions ouvertes : chemin de chaque écriture ; méthode et corps communs
+-- en tant que: runner
+{
+    LET $p = { input: { contact_id: "c", device_id: "d", event_id: "e", message_id: "m", mail_folder_id: "f", todo_task_list_id: "l", todo_task_id: "t", extension_id: "x", extension_name: "n", data: { a: 1 } }, config: {}, account: {}, language: "fr" };
+    RETURN fn::connect_op_microsoft_v0_contact_extension_create_request($p).path == ["me", "contacts", "c", "extensions"]
+        AND fn::connect_op_microsoft_v0_contact_extension_update_request($p).path == ["me", "contacts", "c", "extensions", "x"]
+        AND fn::connect_op_microsoft_v0_device_extension_create_request($p).path == ["devices", "d", "extensions"]
+        AND fn::connect_op_microsoft_v0_device_extension_update_request($p).path == ["devices", "d", "extensions", "x"]
+        AND fn::connect_op_microsoft_v0_event_extension_create_request($p).path == ["me", "events", "e", "extensions"]
+        AND fn::connect_op_microsoft_v0_event_extension_update_request($p).path == ["me", "events", "e", "extensions", "x"]
+        AND fn::connect_op_microsoft_v0_list_extension_create_request($p).path == ["me", "todo", "lists", "l", "extensions"]
+        AND fn::connect_op_microsoft_v0_list_extension_update_request($p).path == ["me", "todo", "lists", "l", "extensions", "x"]
+        AND fn::connect_op_microsoft_v0_mail_folder_message_extension_create_request($p).path == ["me", "mailFolders", "f", "messages", "m", "extensions"]
+        AND fn::connect_op_microsoft_v0_me_message_extension_create_request($p).path == ["me", "messages", "m", "extensions"]
+        AND fn::connect_op_microsoft_v0_message_extension_update_request($p).path == ["me", "messages", "m", "extensions", "x"]
+        AND fn::connect_op_microsoft_v0_task_extension_create_request($p).path == ["me", "todo", "lists", "l", "tasks", "t", "extensions"]
+        AND fn::connect_op_microsoft_v0_task_extension_update_request($p).path == ["me", "todo", "lists", "l", "tasks", "t", "extensions", "x"]
+        AND fn::connect_op_microsoft_v0_extension_write($p, "PATCH", ["me"]) == { method: "PATCH", path: ["me"], query: {}, body: { json: { a: 1, "@odata.type": "#microsoft.graph.openTypeExtension" } }, auth: "default" };
+};

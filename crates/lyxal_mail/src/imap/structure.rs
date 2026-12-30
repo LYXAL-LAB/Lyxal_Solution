@@ -427,7 +427,12 @@ pub(crate) enum TransferEncoding {
 impl TransferEncoding {
     /// Encodage déclaré ; `None` pour un encodage inconnu (`NO [UNKNOWN-CTE]`).
     pub(crate) fn of(part: &BodyPart) -> Option<Self> {
-        match part.transfer_encoding.as_deref() {
+        Self::named(part.transfer_encoding.as_deref())
+    }
+
+    /// Encodage d'un nom en minuscules.
+    pub(crate) fn named(name: Option<&str>) -> Option<Self> {
+        match name {
             None | Some("7bit" | "8bit" | "binary") => Some(Self::Identity),
             Some("base64") => Some(Self::Base64),
             Some("quoted-printable") => Some(Self::QuotedPrintable),

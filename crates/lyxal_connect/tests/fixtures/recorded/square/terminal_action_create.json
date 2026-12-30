@@ -1,0 +1,78 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "idempotency_key": "cle-exemple",
+    "action": {
+      "deadline_duration": "PT5M",
+      "device_id": "{{DEVICE_ID}}",
+      "save_card_options": {
+        "customer_id": "{{CUSTOMER_ID}}",
+        "reference_id": "user-id-1"
+      },
+      "type": "SAVE_CARD"
+    }
+  },
+  "request": {
+    "method": "POST",
+    "path": "/v2/terminals/actions",
+    "query": {},
+    "body_json": {
+      "idempotency_key": "cle-exemple",
+      "action": {
+        "deadline_duration": "PT5M",
+        "device_id": "{{DEVICE_ID}}",
+        "save_card_options": {
+          "customer_id": "{{CUSTOMER_ID}}",
+          "reference_id": "user-id-1"
+        },
+        "type": "SAVE_CARD"
+      }
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "square-version": "2026-12-16",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "action": {
+        "app_id": "APP_ID",
+        "created_at": "2021-07-28T23:22:07.476Z",
+        "deadline_duration": "PT5M",
+        "device_id": "DEVICE_ID",
+        "id": "termapia:jveJIAkkAjILHkdCE",
+        "location_id": "LOCATION_ID",
+        "save_card_options": {
+          "customer_id": "CUSTOMER_ID",
+          "reference_id": "user-id-1"
+        },
+        "status": "PENDING",
+        "type": "SAVE_CARD",
+        "updated_at": "2021-07-28T23:22:07.476Z"
+      }
+    }
+  },
+  "output": {
+    "action": {
+      "app_id": "APP_ID",
+      "created_at": "2021-07-28T23:22:07.476Z",
+      "deadline_duration": "PT5M",
+      "device_id": "DEVICE_ID",
+      "id": "termapia:jveJIAkkAjILHkdCE",
+      "location_id": "LOCATION_ID",
+      "save_card_options": {
+        "customer_id": "CUSTOMER_ID",
+        "reference_id": "user-id-1"
+      },
+      "status": "PENDING",
+      "type": "SAVE_CARD",
+      "updated_at": "2021-07-28T23:22:07.476Z"
+    }
+  }
+}

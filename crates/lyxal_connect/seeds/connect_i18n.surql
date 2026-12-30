@@ -3662,3 +3662,183 @@ IF !record::exists(i18n_translation:["connect.salesforce.description", "fr", "in
 IF !record::exists(i18n_translation:["connect.salesforce.description", "en", "installation"]) THEN (
     CREATE i18n_translation:["connect.salesforce.description", "en", "installation"] CONTENT { key: i18n_key:⟨connect.salesforce.description⟩, locale: i18n_locale:⟨en⟩, text: "Salesforce CRM: records, queries, search, approvals and files", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("CRM Salesforce : fiches, requêtes, recherche, approbations et fichiers"), created_at: time::now(), updated_at: time::now() }
 ) END;
+
+IF !record::exists(i18n_key:⟨connect.gocardless.name⟩) THEN (
+    CREATE i18n_key:⟨connect.gocardless.name⟩ CONTENT { namespace: i18n_namespace:connect, name: "gocardless.name", full_key: "connect.gocardless.name", description: "Nom du connecteur gocardless", params: [], created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.gocardless.name", "fr", "installation"]) THEN (
+    CREATE i18n_translation:["connect.gocardless.name", "fr", "installation"] CONTENT { key: i18n_key:⟨connect.gocardless.name⟩, locale: i18n_locale:⟨fr⟩, text: "GoCardless", syntax: "plain", scope_key: "installation", is_source: true, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("GoCardless"), created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.gocardless.name", "en", "installation"]) THEN (
+    CREATE i18n_translation:["connect.gocardless.name", "en", "installation"] CONTENT { key: i18n_key:⟨connect.gocardless.name⟩, locale: i18n_locale:⟨en⟩, text: "GoCardless", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("GoCardless"), created_at: time::now(), updated_at: time::now() }
+) END;
+
+IF !record::exists(i18n_key:⟨connect.gocardless.description⟩) THEN (
+    CREATE i18n_key:⟨connect.gocardless.description⟩ CONTENT { namespace: i18n_namespace:connect, name: "gocardless.description", full_key: "connect.gocardless.description", description: "Description du connecteur gocardless", params: [], created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.gocardless.description", "fr", "installation"]) THEN (
+    CREATE i18n_translation:["connect.gocardless.description", "fr", "installation"] CONTENT { key: i18n_key:⟨connect.gocardless.description⟩, locale: i18n_locale:⟨fr⟩, text: "Prélèvements GoCardless : mandats, clients, paiements, abonnements, échéanciers, remboursements et virements reçus", syntax: "plain", scope_key: "installation", is_source: true, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Prélèvements GoCardless : mandats, clients, paiements, abonnements, échéanciers, remboursements et virements reçus"), created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.gocardless.description", "en", "installation"]) THEN (
+    CREATE i18n_translation:["connect.gocardless.description", "en", "installation"] CONTENT { key: i18n_key:⟨connect.gocardless.description⟩, locale: i18n_locale:⟨en⟩, text: "GoCardless bank debits: mandates, customers, payments, subscriptions, instalments, refunds and payouts", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Prélèvements GoCardless : mandats, clients, paiements, abonnements, échéanciers, remboursements et virements reçus"), created_at: time::now(), updated_at: time::now() }
+) END;
+
+IF !record::exists(i18n_key:⟨connect.gocardless.events⟩) THEN (
+    CREATE i18n_key:⟨connect.gocardless.events⟩ CONTENT { namespace: i18n_namespace:connect, name: "gocardless.events", full_key: "connect.gocardless.events", description: "Déclencheur d'un connecteur", params: [], created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.gocardless.events", "fr", "installation"]) THEN (
+    CREATE i18n_translation:["connect.gocardless.events", "fr", "installation"] CONTENT { key: i18n_key:⟨connect.gocardless.events⟩, locale: i18n_locale:⟨fr⟩, text: "Événement GoCardless (paiement, mandat, abonnement, virement)", syntax: "plain", scope_key: "installation", is_source: true, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Événement GoCardless (paiement, mandat, abonnement, virement)"), created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.gocardless.events", "en", "installation"]) THEN (
+    CREATE i18n_translation:["connect.gocardless.events", "en", "installation"] CONTENT { key: i18n_key:⟨connect.gocardless.events⟩, locale: i18n_locale:⟨en⟩, text: "GoCardless event (payment, mandate, subscription, payout)", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Événement GoCardless (paiement, mandat, abonnement, virement)"), created_at: time::now(), updated_at: time::now() }
+) END;
+
+IF !record::exists(i18n_key:⟨connect.mollie.name⟩) THEN (
+    CREATE i18n_key:⟨connect.mollie.name⟩ CONTENT { namespace: i18n_namespace:connect, name: "mollie.name", full_key: "connect.mollie.name", description: "Nom du connecteur mollie", params: [], created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.mollie.name", "fr", "installation"]) THEN (
+    CREATE i18n_translation:["connect.mollie.name", "fr", "installation"] CONTENT { key: i18n_key:⟨connect.mollie.name⟩, locale: i18n_locale:⟨fr⟩, text: "Mollie", syntax: "plain", scope_key: "installation", is_source: true, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Mollie"), created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.mollie.name", "en", "installation"]) THEN (
+    CREATE i18n_translation:["connect.mollie.name", "en", "installation"] CONTENT { key: i18n_key:⟨connect.mollie.name⟩, locale: i18n_locale:⟨en⟩, text: "Mollie", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Mollie"), created_at: time::now(), updated_at: time::now() }
+) END;
+
+IF !record::exists(i18n_key:⟨connect.mollie.description⟩) THEN (
+    CREATE i18n_key:⟨connect.mollie.description⟩ CONTENT { namespace: i18n_namespace:connect, name: "mollie.description", full_key: "connect.mollie.description", description: "Description du connecteur mollie", params: [], created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.mollie.description", "fr", "installation"]) THEN (
+    CREATE i18n_translation:["connect.mollie.description", "fr", "installation"] CONTENT { key: i18n_key:⟨connect.mollie.description⟩, locale: i18n_locale:⟨fr⟩, text: "Paiements Mollie : paiements, liens de paiement, remboursements, clients, mandats, abonnements, soldes et factures", syntax: "plain", scope_key: "installation", is_source: true, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Paiements Mollie : paiements, liens de paiement, remboursements, clients, mandats, abonnements, soldes et factures"), created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.mollie.description", "en", "installation"]) THEN (
+    CREATE i18n_translation:["connect.mollie.description", "en", "installation"] CONTENT { key: i18n_key:⟨connect.mollie.description⟩, locale: i18n_locale:⟨en⟩, text: "Mollie payments: payments, payment links, refunds, customers, mandates, subscriptions, balances and invoices", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Paiements Mollie : paiements, liens de paiement, remboursements, clients, mandats, abonnements, soldes et factures"), created_at: time::now(), updated_at: time::now() }
+) END;
+
+IF !record::exists(i18n_key:⟨connect.mollie.events⟩) THEN (
+    CREATE i18n_key:⟨connect.mollie.events⟩ CONTENT { namespace: i18n_namespace:connect, name: "mollie.events", full_key: "connect.mollie.events", description: "Déclencheur d'un connecteur", params: [], created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.mollie.events", "fr", "installation"]) THEN (
+    CREATE i18n_translation:["connect.mollie.events", "fr", "installation"] CONTENT { key: i18n_key:⟨connect.mollie.events⟩, locale: i18n_locale:⟨fr⟩, text: "Événement Mollie (paiement, lien, facture, virement)", syntax: "plain", scope_key: "installation", is_source: true, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Événement Mollie (paiement, lien, facture, virement)"), created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.mollie.events", "en", "installation"]) THEN (
+    CREATE i18n_translation:["connect.mollie.events", "en", "installation"] CONTENT { key: i18n_key:⟨connect.mollie.events⟩, locale: i18n_locale:⟨en⟩, text: "Mollie event (payment, link, invoice, transfer)", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Événement Mollie (paiement, lien, facture, virement)"), created_at: time::now(), updated_at: time::now() }
+) END;
+
+IF !record::exists(i18n_key:⟨connect.stancer.name⟩) THEN (
+    CREATE i18n_key:⟨connect.stancer.name⟩ CONTENT { namespace: i18n_namespace:connect, name: "stancer.name", full_key: "connect.stancer.name", description: "Nom du connecteur stancer", params: [], created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.stancer.name", "fr", "installation"]) THEN (
+    CREATE i18n_translation:["connect.stancer.name", "fr", "installation"] CONTENT { key: i18n_key:⟨connect.stancer.name⟩, locale: i18n_locale:⟨fr⟩, text: "Stancer", syntax: "plain", scope_key: "installation", is_source: true, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Stancer"), created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.stancer.name", "en", "installation"]) THEN (
+    CREATE i18n_translation:["connect.stancer.name", "en", "installation"] CONTENT { key: i18n_key:⟨connect.stancer.name⟩, locale: i18n_locale:⟨en⟩, text: "Stancer", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Stancer"), created_at: time::now(), updated_at: time::now() }
+) END;
+
+IF !record::exists(i18n_key:⟨connect.stancer.description⟩) THEN (
+    CREATE i18n_key:⟨connect.stancer.description⟩ CONTENT { namespace: i18n_namespace:connect, name: "stancer.description", full_key: "connect.stancer.description", description: "Description du connecteur stancer", params: [], created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.stancer.description", "fr", "installation"]) THEN (
+    CREATE i18n_translation:["connect.stancer.description", "fr", "installation"] CONTENT { key: i18n_key:⟨connect.stancer.description⟩, locale: i18n_locale:⟨fr⟩, text: "Paiements Stancer : intentions de paiement, paiements, remboursements, clients, mandats SEPA et versements", syntax: "plain", scope_key: "installation", is_source: true, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Paiements Stancer : intentions de paiement, paiements, remboursements, clients, mandats SEPA et versements"), created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.stancer.description", "en", "installation"]) THEN (
+    CREATE i18n_translation:["connect.stancer.description", "en", "installation"] CONTENT { key: i18n_key:⟨connect.stancer.description⟩, locale: i18n_locale:⟨en⟩, text: "Stancer payments: payment intents, payments, refunds, customers, SEPA mandates and payouts", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Paiements Stancer : intentions de paiement, paiements, remboursements, clients, mandats SEPA et versements"), created_at: time::now(), updated_at: time::now() }
+) END;
+
+IF !record::exists(i18n_key:⟨connect.stancer.payments_polled⟩) THEN (
+    CREATE i18n_key:⟨connect.stancer.payments_polled⟩ CONTENT { namespace: i18n_namespace:connect, name: "stancer.payments_polled", full_key: "connect.stancer.payments_polled", description: "Déclencheur d'un connecteur", params: [], created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.stancer.payments_polled", "fr", "installation"]) THEN (
+    CREATE i18n_translation:["connect.stancer.payments_polled", "fr", "installation"] CONTENT { key: i18n_key:⟨connect.stancer.payments_polled⟩, locale: i18n_locale:⟨fr⟩, text: "Nouveau paiement Stancer", syntax: "plain", scope_key: "installation", is_source: true, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Nouveau paiement Stancer"), created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.stancer.payments_polled", "en", "installation"]) THEN (
+    CREATE i18n_translation:["connect.stancer.payments_polled", "en", "installation"] CONTENT { key: i18n_key:⟨connect.stancer.payments_polled⟩, locale: i18n_locale:⟨en⟩, text: "New Stancer payment", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Nouveau paiement Stancer"), created_at: time::now(), updated_at: time::now() }
+) END;
+
+IF !record::exists(i18n_key:⟨connect.square.name⟩) THEN (
+    CREATE i18n_key:⟨connect.square.name⟩ CONTENT { namespace: i18n_namespace:connect, name: "square.name", full_key: "connect.square.name", description: "Nom du connecteur square", params: [], created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.square.name", "fr", "installation"]) THEN (
+    CREATE i18n_translation:["connect.square.name", "fr", "installation"] CONTENT { key: i18n_key:⟨connect.square.name⟩, locale: i18n_locale:⟨fr⟩, text: "Square", syntax: "plain", scope_key: "installation", is_source: true, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Square"), created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.square.name", "en", "installation"]) THEN (
+    CREATE i18n_translation:["connect.square.name", "en", "installation"] CONTENT { key: i18n_key:⟨connect.square.name⟩, locale: i18n_locale:⟨en⟩, text: "Square", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Square"), created_at: time::now(), updated_at: time::now() }
+) END;
+
+IF !record::exists(i18n_key:⟨connect.square.description⟩) THEN (
+    CREATE i18n_key:⟨connect.square.description⟩ CONTENT { namespace: i18n_namespace:connect, name: "square.description", full_key: "connect.square.description", description: "Description du connecteur square", params: [], created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.square.description", "fr", "installation"]) THEN (
+    CREATE i18n_translation:["connect.square.description", "fr", "installation"] CONTENT { key: i18n_key:⟨connect.square.description⟩, locale: i18n_locale:⟨fr⟩, text: "Commerce Square : paiements, remboursements, commandes, catalogue, clients, factures, stocks et équipe", syntax: "plain", scope_key: "installation", is_source: true, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Commerce Square : paiements, remboursements, commandes, catalogue, clients, factures, stocks et équipe"), created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.square.description", "en", "installation"]) THEN (
+    CREATE i18n_translation:["connect.square.description", "en", "installation"] CONTENT { key: i18n_key:⟨connect.square.description⟩, locale: i18n_locale:⟨en⟩, text: "Square commerce: payments, refunds, orders, catalog, customers, invoices, inventory and team", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Commerce Square : paiements, remboursements, commandes, catalogue, clients, factures, stocks et équipe"), created_at: time::now(), updated_at: time::now() }
+) END;
+
+IF !record::exists(i18n_key:⟨connect.square.events⟩) THEN (
+    CREATE i18n_key:⟨connect.square.events⟩ CONTENT { namespace: i18n_namespace:connect, name: "square.events", full_key: "connect.square.events", description: "Déclencheur d'un connecteur", params: [], created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.square.events", "fr", "installation"]) THEN (
+    CREATE i18n_translation:["connect.square.events", "fr", "installation"] CONTENT { key: i18n_key:⟨connect.square.events⟩, locale: i18n_locale:⟨fr⟩, text: "Événement Square (alerte signée)", syntax: "plain", scope_key: "installation", is_source: true, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Événement Square (alerte signée)"), created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.square.events", "en", "installation"]) THEN (
+    CREATE i18n_translation:["connect.square.events", "en", "installation"] CONTENT { key: i18n_key:⟨connect.square.events⟩, locale: i18n_locale:⟨en⟩, text: "Square event (signed webhook)", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Événement Square (alerte signée)"), created_at: time::now(), updated_at: time::now() }
+) END;
+
+IF !record::exists(i18n_key:⟨connect.paypal.name⟩) THEN (
+    CREATE i18n_key:⟨connect.paypal.name⟩ CONTENT { namespace: i18n_namespace:connect, name: "paypal.name", full_key: "connect.paypal.name", description: "Nom du connecteur paypal", params: [], created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.paypal.name", "fr", "installation"]) THEN (
+    CREATE i18n_translation:["connect.paypal.name", "fr", "installation"] CONTENT { key: i18n_key:⟨connect.paypal.name⟩, locale: i18n_locale:⟨fr⟩, text: "PayPal", syntax: "plain", scope_key: "installation", is_source: true, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("PayPal"), created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.paypal.name", "en", "installation"]) THEN (
+    CREATE i18n_translation:["connect.paypal.name", "en", "installation"] CONTENT { key: i18n_key:⟨connect.paypal.name⟩, locale: i18n_locale:⟨en⟩, text: "PayPal", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("PayPal"), created_at: time::now(), updated_at: time::now() }
+) END;
+
+IF !record::exists(i18n_key:⟨connect.paypal.description⟩) THEN (
+    CREATE i18n_key:⟨connect.paypal.description⟩ CONTENT { namespace: i18n_namespace:connect, name: "paypal.description", full_key: "connect.paypal.description", description: "Description du connecteur paypal", params: [], created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.paypal.description", "fr", "installation"]) THEN (
+    CREATE i18n_translation:["connect.paypal.description", "fr", "installation"] CONTENT { key: i18n_key:⟨connect.paypal.description⟩, locale: i18n_locale:⟨fr⟩, text: "Encaissement PayPal : commandes, paiements, remboursements, factures, abonnements, virements groupés et litiges", syntax: "plain", scope_key: "installation", is_source: true, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Encaissement PayPal : commandes, paiements, remboursements, factures, abonnements, virements groupés et litiges"), created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.paypal.description", "en", "installation"]) THEN (
+    CREATE i18n_translation:["connect.paypal.description", "en", "installation"] CONTENT { key: i18n_key:⟨connect.paypal.description⟩, locale: i18n_locale:⟨en⟩, text: "PayPal checkout: orders, payments, refunds, invoices, subscriptions, payouts and disputes", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Encaissement PayPal : commandes, paiements, remboursements, factures, abonnements, virements groupés et litiges"), created_at: time::now(), updated_at: time::now() }
+) END;
+
+IF !record::exists(i18n_key:⟨connect.paypal.transactions_polled⟩) THEN (
+    CREATE i18n_key:⟨connect.paypal.transactions_polled⟩ CONTENT { namespace: i18n_namespace:connect, name: "paypal.transactions_polled", full_key: "connect.paypal.transactions_polled", description: "Déclencheur d'un connecteur", params: [], created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.paypal.transactions_polled", "fr", "installation"]) THEN (
+    CREATE i18n_translation:["connect.paypal.transactions_polled", "fr", "installation"] CONTENT { key: i18n_key:⟨connect.paypal.transactions_polled⟩, locale: i18n_locale:⟨fr⟩, text: "Nouvelle transaction PayPal", syntax: "plain", scope_key: "installation", is_source: true, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Nouvelle transaction PayPal"), created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.paypal.transactions_polled", "en", "installation"]) THEN (
+    CREATE i18n_translation:["connect.paypal.transactions_polled", "en", "installation"] CONTENT { key: i18n_key:⟨connect.paypal.transactions_polled⟩, locale: i18n_locale:⟨en⟩, text: "New PayPal transaction", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Nouvelle transaction PayPal"), created_at: time::now(), updated_at: time::now() }
+) END;
+
+IF !record::exists(i18n_key:⟨connect.payplug.name⟩) THEN (
+    CREATE i18n_key:⟨connect.payplug.name⟩ CONTENT { namespace: i18n_namespace:connect, name: "payplug.name", full_key: "connect.payplug.name", description: "Nom du connecteur payplug", params: [], created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.payplug.name", "fr", "installation"]) THEN (
+    CREATE i18n_translation:["connect.payplug.name", "fr", "installation"] CONTENT { key: i18n_key:⟨connect.payplug.name⟩, locale: i18n_locale:⟨fr⟩, text: "PayPlug", syntax: "plain", scope_key: "installation", is_source: true, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("PayPlug"), created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.payplug.name", "en", "installation"]) THEN (
+    CREATE i18n_translation:["connect.payplug.name", "en", "installation"] CONTENT { key: i18n_key:⟨connect.payplug.name⟩, locale: i18n_locale:⟨en⟩, text: "PayPlug", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("PayPlug"), created_at: time::now(), updated_at: time::now() }
+) END;
+
+IF !record::exists(i18n_key:⟨connect.payplug.description⟩) THEN (
+    CREATE i18n_key:⟨connect.payplug.description⟩ CONTENT { namespace: i18n_namespace:connect, name: "payplug.description", full_key: "connect.payplug.description", description: "Description du connecteur payplug", params: [], created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.payplug.description", "fr", "installation"]) THEN (
+    CREATE i18n_translation:["connect.payplug.description", "fr", "installation"] CONTENT { key: i18n_key:⟨connect.payplug.description⟩, locale: i18n_locale:⟨fr⟩, text: "Encaissement PayPlug : paiements par carte, paiements différés, remboursements et paiement en plusieurs fois", syntax: "plain", scope_key: "installation", is_source: true, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Encaissement PayPlug : paiements par carte, paiements différés, remboursements et paiement en plusieurs fois"), created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.payplug.description", "en", "installation"]) THEN (
+    CREATE i18n_translation:["connect.payplug.description", "en", "installation"] CONTENT { key: i18n_key:⟨connect.payplug.description⟩, locale: i18n_locale:⟨en⟩, text: "PayPlug payments: card payments, deferred payments, refunds and installment plans", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Encaissement PayPlug : paiements par carte, paiements différés, remboursements et paiement en plusieurs fois"), created_at: time::now(), updated_at: time::now() }
+) END;
+
+IF !record::exists(i18n_key:⟨connect.payplug.payments_polled⟩) THEN (
+    CREATE i18n_key:⟨connect.payplug.payments_polled⟩ CONTENT { namespace: i18n_namespace:connect, name: "payplug.payments_polled", full_key: "connect.payplug.payments_polled", description: "Déclencheur d'un connecteur", params: [], created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.payplug.payments_polled", "fr", "installation"]) THEN (
+    CREATE i18n_translation:["connect.payplug.payments_polled", "fr", "installation"] CONTENT { key: i18n_key:⟨connect.payplug.payments_polled⟩, locale: i18n_locale:⟨fr⟩, text: "Paiement encaissé avec PayPlug", syntax: "plain", scope_key: "installation", is_source: true, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Paiement encaissé avec PayPlug"), created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.payplug.payments_polled", "en", "installation"]) THEN (
+    CREATE i18n_translation:["connect.payplug.payments_polled", "en", "installation"] CONTENT { key: i18n_key:⟨connect.payplug.payments_polled⟩, locale: i18n_locale:⟨en⟩, text: "PayPlug payment received", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Paiement encaissé avec PayPlug"), created_at: time::now(), updated_at: time::now() }
+) END;

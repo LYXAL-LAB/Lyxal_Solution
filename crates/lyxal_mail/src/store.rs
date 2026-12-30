@@ -28,7 +28,7 @@ use crate::models::{
     ThreadGetParams, Threads, TombstonesPurged, TransferParams,
 };
 use crate::models::{
-    AccountScope, AccountScopeParams, AccountTexts, EmailGetParams, EmailQueryChanges,
+    AccountResolution, AccountScope, AccountScopeParams, EmailGetParams, EmailQueryChanges,
     EmailQueryChangesParams, EmailQueryPage, EmailQueryParams, EmailRows, JmapChanges,
     JmapChangesParams, JmapMailboxes, JmapStates, MailboxChanges, SearchAccountResolveParams,
 };
@@ -403,7 +403,7 @@ impl MailStore {
     pub async fn search_account_resolve(
         &self,
         params: SearchAccountResolveParams,
-    ) -> Call<AccountTexts> {
+    ) -> Call<AccountResolution> {
         self.call_fn("mail_search_account_resolve", params).await
     }
 

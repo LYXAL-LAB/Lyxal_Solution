@@ -2,7 +2,7 @@
 
 //! Ce qui compte d'un objet pour l'invitation : occurrences décrites, dates, invités.
 
-use super::{ItipError, Scheduling};
+use super::{ItipError, Method, Scheduling};
 use crate::{
     civil::DAY,
     ical::{Calendar, Component, ComponentId, ComponentKind, Entry, Property, Value},
@@ -73,7 +73,8 @@ pub(super) struct Guest<'c> {
     pub status: &'static str,
     /// `SCHEDULE-AGENT` absent ou `SERVER`.
     pub served: bool,
-    pub forced: bool,
+    /// `SCHEDULE-FORCE-SEND` : demande comprise, ou non.
+    pub forced: Option<bool>,
 }
 
 pub(super) struct Part<'c> {
@@ -360,8 +361,15 @@ fn guest(entry: &Entry) -> Option<Guest<'_>> {
         entry,
         status: status(entry).unwrap_or(NEEDS_ACTION),
         served: served(entry),
-        forced: entry.param("SCHEDULE-FORCE-SEND").is_some(),
+        forced: forced(entry, Method::Request),
     })
+}
+
+/// Envoi forcé d'un message `method` : `Some(false)` si la valeur n'est pas celle qui convient (RFC
+/// 6638 §7.2).
+pub(super) fn forced(entry: &Entry, method: Method) -> Option<bool> {
+    let written = entry.param("SCHEDULE-FORCE-SEND")?;
+    Some(Method::parse(written) == Some(method))
 }
 
 /// `PARTSTAT` ; `None` s'il est absent ou inconnu.

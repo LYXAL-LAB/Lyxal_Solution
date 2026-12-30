@@ -1,0 +1,4172 @@
+{
+  "operations": [
+    {
+      "id": "channel_list",
+      "effect": "read",
+      "scopes": [
+        "CHANNELS_READ"
+      ],
+      "labels": {
+        "fr": "Lister les canaux de vente",
+        "en": "ListChannels"
+      },
+      "input": {
+        "fields": {
+          "reference_type": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "UNKNOWN_TYPE",
+                    "LOCATION",
+                    "FIRST_PARTY_INTEGRATION",
+                    "OAUTH_APPLICATION",
+                    "ONLINE_SITE",
+                    "ONLINE_CHECKOUT",
+                    "INVOICE",
+                    "GIFT_CARD",
+                    "GIFT_CARD_MARKETPLACE",
+                    "RECURRING_SUBSCRIPTION",
+                    "ONLINE_BOOKING_FLOW",
+                    "SQUARE_ASSISTANT",
+                    "CASH_LOCAL",
+                    "POINT_OF_SALE",
+                    "KIOSK"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "reference_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "status": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "ACTIVE",
+                    "INACTIVE"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "cursor": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v2",
+          "channels"
+        ],
+        "query": {
+          "reference_type": "input.reference_type",
+          "reference_id": "input.reference_id",
+          "status": "input.status",
+          "cursor": "input.cursor",
+          "limit": "input.limit"
+        },
+        "headers": {
+          "square-version": "2026-12-16"
+        }
+      },
+      "pagination": {
+        "style": "cursor_param",
+        "param": "cursor",
+        "next": "/cursor"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/channels",
+        "key": "channels"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/code"
+      }
+    },
+    {
+      "id": "channel_bulk_get",
+      "effect": "read",
+      "scopes": [
+        "CHANNELS_READ"
+      ],
+      "labels": {
+        "fr": "Lire plusieurs canaux de vente",
+        "en": "BulkRetrieveChannels"
+      },
+      "input": {
+        "fields": {
+          "channel_ids": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "v2",
+          "channels",
+          "bulk-retrieve"
+        ],
+        "headers": {
+          "square-version": "2026-12-16"
+        },
+        "body": {
+          "json": {
+            "channel_ids": "input.channel_ids"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/code"
+      }
+    },
+    {
+      "id": "channel_get",
+      "effect": "read",
+      "scopes": [
+        "CHANNELS_READ"
+      ],
+      "labels": {
+        "fr": "Lire un canal de vente",
+        "en": "RetrieveChannel"
+      },
+      "input": {
+        "fields": {
+          "channel_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v2",
+          "channels",
+          "input.channel_id"
+        ],
+        "headers": {
+          "square-version": "2026-12-16"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/code"
+      }
+    },
+    {
+      "id": "location_list",
+      "effect": "read",
+      "scopes": [
+        "MERCHANT_PROFILE_READ"
+      ],
+      "labels": {
+        "fr": "Lister les établissements",
+        "en": "ListLocations"
+      },
+      "input": {
+        "fields": {},
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v2",
+          "locations"
+        ],
+        "headers": {
+          "square-version": "2026-12-16"
+        }
+      },
+      "output": {
+        "pointer": "/locations",
+        "key": "locations"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/code"
+      }
+    },
+    {
+      "id": "location_create",
+      "effect": "write",
+      "scopes": [
+        "MERCHANT_PROFILE_WRITE"
+      ],
+      "labels": {
+        "fr": "Créer un établissement",
+        "en": "CreateLocation"
+      },
+      "input": {
+        "fields": {
+          "location": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "name": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 255
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "address": {
+                        "pipeline": [
+                          {
+                            "rule": "is_object"
+                          },
+                          {
+                            "rule": "object",
+                            "options": {
+                              "schema": {
+                                "fields": {
+                                  "address_line_1": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "required_string",
+                                        "options": {
+                                          "min_length": 1,
+                                          "max_length": 4096
+                                        }
+                                      }
+                                    ],
+                                    "nullable": true
+                                  },
+                                  "address_line_2": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "required_string",
+                                        "options": {
+                                          "min_length": 1,
+                                          "max_length": 4096
+                                        }
+                                      }
+                                    ],
+                                    "nullable": true
+                                  },
+                                  "address_line_3": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "required_string",
+                                        "options": {
+                                          "min_length": 1,
+                                          "max_length": 4096
+                                        }
+                                      }
+                                    ],
+                                    "nullable": true
+                                  },
+                                  "locality": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "required_string",
+                                        "options": {
+                                          "min_length": 1,
+                                          "max_length": 4096
+                                        }
+                                      }
+                                    ],
+                                    "nullable": true
+                                  },
+                                  "sublocality": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "required_string",
+                                        "options": {
+                                          "min_length": 1,
+                                          "max_length": 4096
+                                        }
+                                      }
+                                    ],
+                                    "nullable": true
+                                  },
+                                  "sublocality_2": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "required_string",
+                                        "options": {
+                                          "min_length": 1,
+                                          "max_length": 4096
+                                        }
+                                      }
+                                    ],
+                                    "nullable": true
+                                  },
+                                  "sublocality_3": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "required_string",
+                                        "options": {
+                                          "min_length": 1,
+                                          "max_length": 4096
+                                        }
+                                      }
+                                    ],
+                                    "nullable": true
+                                  },
+                                  "administrative_district_level_1": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "required_string",
+                                        "options": {
+                                          "min_length": 1,
+                                          "max_length": 4096
+                                        }
+                                      }
+                                    ],
+                                    "nullable": true
+                                  },
+                                  "administrative_district_level_2": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "required_string",
+                                        "options": {
+                                          "min_length": 1,
+                                          "max_length": 4096
+                                        }
+                                      }
+                                    ],
+                                    "nullable": true
+                                  },
+                                  "administrative_district_level_3": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "required_string",
+                                        "options": {
+                                          "min_length": 1,
+                                          "max_length": 4096
+                                        }
+                                      }
+                                    ],
+                                    "nullable": true
+                                  },
+                                  "postal_code": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "required_string",
+                                        "options": {
+                                          "min_length": 1,
+                                          "max_length": 4096
+                                        }
+                                      }
+                                    ],
+                                    "nullable": true
+                                  },
+                                  "country": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "enum",
+                                        "options": {
+                                          "allowed": [
+                                            "ZZ",
+                                            "AD",
+                                            "AE",
+                                            "AF",
+                                            "AG",
+                                            "AI",
+                                            "AL",
+                                            "AM",
+                                            "AO",
+                                            "AQ",
+                                            "AR",
+                                            "AS",
+                                            "AT",
+                                            "AU",
+                                            "AW",
+                                            "AX",
+                                            "AZ",
+                                            "BA",
+                                            "BB",
+                                            "BD",
+                                            "BE",
+                                            "BF",
+                                            "BG",
+                                            "BH",
+                                            "BI",
+                                            "BJ",
+                                            "BL",
+                                            "BM",
+                                            "BN",
+                                            "BO",
+                                            "BQ",
+                                            "BR",
+                                            "BS",
+                                            "BT",
+                                            "BV",
+                                            "BW",
+                                            "BY",
+                                            "BZ",
+                                            "CA",
+                                            "CC",
+                                            "CD",
+                                            "CF",
+                                            "CG",
+                                            "CH",
+                                            "CI",
+                                            "CK",
+                                            "CL",
+                                            "CM",
+                                            "CN",
+                                            "CO",
+                                            "CR",
+                                            "CU",
+                                            "CV",
+                                            "CW",
+                                            "CX",
+                                            "CY",
+                                            "CZ",
+                                            "DE",
+                                            "DJ",
+                                            "DK",
+                                            "DM",
+                                            "DO",
+                                            "DZ",
+                                            "EC",
+                                            "EE",
+                                            "EG",
+                                            "EH",
+                                            "ER",
+                                            "ES",
+                                            "ET",
+                                            "FI",
+                                            "FJ",
+                                            "FK",
+                                            "FM",
+                                            "FO",
+                                            "FR",
+                                            "GA",
+                                            "GB",
+                                            "GD",
+                                            "GE",
+                                            "GF",
+                                            "GG",
+                                            "GH",
+                                            "GI",
+                                            "GL",
+                                            "GM",
+                                            "GN",
+                                            "GP",
+                                            "GQ",
+                                            "GR",
+                                            "GS",
+                                            "GT",
+                                            "GU",
+                                            "GW",
+                                            "GY",
+                                            "HK",
+                                            "HM",
+                                            "HN",
+                                            "HR",
+                                            "HT",
+                                            "HU",
+                                            "ID",
+                                            "IE",
+                                            "IL",
+                                            "IM",
+                                            "IN",
+                                            "IO",
+                                            "IQ",
+                                            "IR",
+                                            "IS",
+                                            "IT",
+                                            "JE",
+                                            "JM",
+                                            "JO",
+                                            "JP",
+                                            "KE",
+                                            "KG",
+                                            "KH",
+                                            "KI",
+                                            "KM",
+                                            "KN",
+                                            "KP",
+                                            "KR",
+                                            "KW",
+                                            "KY",
+                                            "KZ",
+                                            "LA",
+                                            "LB",
+                                            "LC",
+                                            "LI",
+                                            "LK",
+                                            "LR",
+                                            "LS",
+                                            "LT",
+                                            "LU",
+                                            "LV",
+                                            "LY",
+                                            "MA",
+                                            "MC",
+                                            "MD",
+                                            "ME",
+                                            "MF",
+                                            "MG",
+                                            "MH",
+                                            "MK",
+                                            "ML",
+                                            "MM",
+                                            "MN",
+                                            "MO",
+                                            "MP",
+                                            "MQ",
+                                            "MR",
+                                            "MS",
+                                            "MT",
+                                            "MU",
+                                            "MV",
+                                            "MW",
+                                            "MX",
+                                            "MY",
+                                            "MZ",
+                                            "NA",
+                                            "NC",
+                                            "NE",
+                                            "NF",
+                                            "NG",
+                                            "NI",
+                                            "NL",
+                                            "NO",
+                                            "NP",
+                                            "NR",
+                                            "NU",
+                                            "NZ",
+                                            "OM",
+                                            "PA",
+                                            "PE",
+                                            "PF",
+                                            "PG",
+                                            "PH",
+                                            "PK",
+                                            "PL",
+                                            "PM",
+                                            "PN",
+                                            "PR",
+                                            "PS",
+                                            "PT",
+                                            "PW",
+                                            "PY",
+                                            "QA",
+                                            "RE",
+                                            "RO",
+                                            "RS",
+                                            "RU",
+                                            "RW",
+                                            "SA",
+                                            "SB",
+                                            "SC",
+                                            "SD",
+                                            "SE",
+                                            "SG",
+                                            "SH",
+                                            "SI",
+                                            "SJ",
+                                            "SK",
+                                            "SL",
+                                            "SM",
+                                            "SN",
+                                            "SO",
+                                            "SR",
+                                            "SS",
+                                            "ST",
+                                            "SV",
+                                            "SX",
+                                            "SY",
+                                            "SZ",
+                                            "TC",
+                                            "TD",
+                                            "TF",
+                                            "TG",
+                                            "TH",
+                                            "TJ",
+                                            "TK",
+                                            "TL",
+                                            "TM",
+                                            "TN",
+                                            "TO",
+                                            "TR",
+                                            "TT",
+                                            "TV",
+                                            "TW",
+                                            "TZ",
+                                            "UA",
+                                            "UG",
+                                            "UM",
+                                            "US",
+                                            "UY",
+                                            "UZ",
+                                            "VA",
+                                            "VC",
+                                            "VE",
+                                            "VG",
+                                            "VI",
+                                            "VN",
+                                            "VU",
+                                            "WF",
+                                            "WS",
+                                            "YE",
+                                            "YT",
+                                            "ZA",
+                                            "ZM",
+                                            "ZW"
+                                          ],
+                                          "case_sensitive": true
+                                        }
+                                      }
+                                    ],
+                                    "nullable": true
+                                  },
+                                  "first_name": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "required_string",
+                                        "options": {
+                                          "min_length": 1,
+                                          "max_length": 4096
+                                        }
+                                      }
+                                    ],
+                                    "nullable": true
+                                  },
+                                  "last_name": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "required_string",
+                                        "options": {
+                                          "min_length": 1,
+                                          "max_length": 4096
+                                        }
+                                      }
+                                    ],
+                                    "nullable": true
+                                  }
+                                },
+                                "unknown_keys": "reject"
+                              }
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "timezone": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 30
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "status": {
+                        "pipeline": [
+                          {
+                            "rule": "enum",
+                            "options": {
+                              "allowed": [
+                                "ACTIVE",
+                                "INACTIVE"
+                              ],
+                              "case_sensitive": true
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "language_code": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 2,
+                              "max_length": 5
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "phone_number": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 17
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "business_name": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 255
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "type": {
+                        "pipeline": [
+                          {
+                            "rule": "enum",
+                            "options": {
+                              "allowed": [
+                                "PHYSICAL",
+                                "MOBILE"
+                              ],
+                              "case_sensitive": true
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "website_url": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 255
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "business_hours": {
+                        "pipeline": [
+                          {
+                            "rule": "is_object"
+                          },
+                          {
+                            "rule": "object",
+                            "options": {
+                              "schema": {
+                                "fields": {
+                                  "periods": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "array_objects",
+                                        "options": {
+                                          "allow_empty_objects": true
+                                        }
+                                      },
+                                      {
+                                        "rule": "array_length",
+                                        "options": {
+                                          "max_length": 1000
+                                        }
+                                      },
+                                      {
+                                        "rule": "each",
+                                        "options": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "is_object"
+                                            },
+                                            {
+                                              "rule": "object",
+                                              "options": {
+                                                "schema": {
+                                                  "fields": {
+                                                    "day_of_week": {
+                                                      "pipeline": [
+                                                        {
+                                                          "rule": "enum",
+                                                          "options": {
+                                                            "allowed": [
+                                                              "SUN",
+                                                              "MON",
+                                                              "TUE",
+                                                              "WED",
+                                                              "THU",
+                                                              "FRI",
+                                                              "SAT"
+                                                            ],
+                                                            "case_sensitive": true
+                                                          }
+                                                        }
+                                                      ],
+                                                      "nullable": true
+                                                    },
+                                                    "start_local_time": {
+                                                      "pipeline": [
+                                                        {
+                                                          "rule": "required_string",
+                                                          "options": {
+                                                            "min_length": 1,
+                                                            "max_length": 4096
+                                                          }
+                                                        }
+                                                      ],
+                                                      "nullable": true
+                                                    },
+                                                    "end_local_time": {
+                                                      "pipeline": [
+                                                        {
+                                                          "rule": "required_string",
+                                                          "options": {
+                                                            "min_length": 1,
+                                                            "max_length": 4096
+                                                          }
+                                                        }
+                                                      ],
+                                                      "nullable": true
+                                                    }
+                                                  },
+                                                  "unknown_keys": "reject"
+                                                }
+                                              }
+                                            }
+                                          ]
+                                        }
+                                      }
+                                    ],
+                                    "nullable": true
+                                  }
+                                },
+                                "unknown_keys": "reject"
+                              }
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "business_email": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 255
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "description": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 1024
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "twitter_username": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 15
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "instagram_username": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 30
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "facebook_url": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 255
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "coordinates": {
+                        "pipeline": [
+                          {
+                            "rule": "is_object"
+                          },
+                          {
+                            "rule": "object",
+                            "options": {
+                              "schema": {
+                                "fields": {
+                                  "latitude": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "number"
+                                      }
+                                    ],
+                                    "nullable": true
+                                  },
+                                  "longitude": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "number"
+                                      }
+                                    ],
+                                    "nullable": true
+                                  }
+                                },
+                                "unknown_keys": "reject"
+                              }
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "mcc": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 4,
+                              "max_length": 4
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "custom_receipt_text": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 1000
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "return_policy": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 1000
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "v2",
+          "locations"
+        ],
+        "headers": {
+          "square-version": "2026-12-16"
+        },
+        "body": {
+          "json": {
+            "location": "input.location"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/code"
+      }
+    },
+    {
+      "id": "location_custom_attribute_definition_list",
+      "effect": "read",
+      "scopes": [
+        "MERCHANT_PROFILE_READ"
+      ],
+      "labels": {
+        "fr": "Lister les champs personnalisés des établissements",
+        "en": "ListLocationCustomAttributeDefinitions"
+      },
+      "input": {
+        "fields": {
+          "visibility_filter": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "ALL",
+                    "READ",
+                    "READ_WRITE"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "cursor": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v2",
+          "locations",
+          "custom-attribute-definitions"
+        ],
+        "query": {
+          "visibility_filter": "input.visibility_filter",
+          "limit": "input.limit",
+          "cursor": "input.cursor"
+        },
+        "headers": {
+          "square-version": "2026-12-16"
+        }
+      },
+      "pagination": {
+        "style": "cursor_param",
+        "param": "cursor",
+        "next": "/cursor"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/custom_attribute_definitions",
+        "key": "custom_attribute_definitions"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/code"
+      }
+    },
+    {
+      "id": "location_custom_attribute_definition_create",
+      "effect": "write",
+      "scopes": [
+        "MERCHANT_PROFILE_WRITE"
+      ],
+      "labels": {
+        "fr": "Créer un champ personnalisé des établissements",
+        "en": "CreateLocationCustomAttributeDefinition"
+      },
+      "input": {
+        "fields": {
+          "custom_attribute_definition": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "key": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          },
+                          {
+                            "rule": "regex",
+                            "options": {
+                              "pattern": "^([a-zA-Z0-9\\._-]+:)?[a-zA-Z0-9\\._-]{1,60}$"
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "schema": {
+                        "pipeline": [
+                          {
+                            "rule": "is_object"
+                          },
+                          {
+                            "rule": "max_serialized_length",
+                            "options": {
+                              "max_length": 65536
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "name": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 255
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "description": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 255
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "visibility": {
+                        "pipeline": [
+                          {
+                            "rule": "enum",
+                            "options": {
+                              "allowed": [
+                                "VISIBILITY_HIDDEN",
+                                "VISIBILITY_READ_ONLY",
+                                "VISIBILITY_READ_WRITE_VALUES"
+                              ],
+                              "case_sensitive": true
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "version": {
+                        "pipeline": [
+                          {
+                            "rule": "integer"
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ],
+            "required": true
+          },
+          "idempotency_key": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 45
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "v2",
+          "locations",
+          "custom-attribute-definitions"
+        ],
+        "headers": {
+          "square-version": "2026-12-16"
+        },
+        "body": {
+          "json": {
+            "custom_attribute_definition": "input.custom_attribute_definition",
+            "idempotency_key": "input.idempotency_key"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/code"
+      }
+    },
+    {
+      "id": "location_custom_attribute_definition_get",
+      "effect": "read",
+      "scopes": [
+        "MERCHANT_PROFILE_READ"
+      ],
+      "labels": {
+        "fr": "Lire un champ personnalisé des établissements",
+        "en": "RetrieveLocationCustomAttributeDefinition"
+      },
+      "input": {
+        "fields": {
+          "key": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "version": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v2",
+          "locations",
+          "custom-attribute-definitions",
+          "input.key"
+        ],
+        "query": {
+          "version": "input.version"
+        },
+        "headers": {
+          "square-version": "2026-12-16"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/code"
+      }
+    },
+    {
+      "id": "location_custom_attribute_definition_update",
+      "effect": "write",
+      "scopes": [
+        "MERCHANT_PROFILE_WRITE"
+      ],
+      "labels": {
+        "fr": "Modifier un champ personnalisé des établissements",
+        "en": "UpdateLocationCustomAttributeDefinition"
+      },
+      "input": {
+        "fields": {
+          "key": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "custom_attribute_definition": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "key": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          },
+                          {
+                            "rule": "regex",
+                            "options": {
+                              "pattern": "^([a-zA-Z0-9\\._-]+:)?[a-zA-Z0-9\\._-]{1,60}$"
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "schema": {
+                        "pipeline": [
+                          {
+                            "rule": "is_object"
+                          },
+                          {
+                            "rule": "max_serialized_length",
+                            "options": {
+                              "max_length": 65536
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "name": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 255
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "description": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 255
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "visibility": {
+                        "pipeline": [
+                          {
+                            "rule": "enum",
+                            "options": {
+                              "allowed": [
+                                "VISIBILITY_HIDDEN",
+                                "VISIBILITY_READ_ONLY",
+                                "VISIBILITY_READ_WRITE_VALUES"
+                              ],
+                              "case_sensitive": true
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "version": {
+                        "pipeline": [
+                          {
+                            "rule": "integer"
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ],
+            "required": true
+          },
+          "idempotency_key": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 45
+                }
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PUT",
+        "path": [
+          "v2",
+          "locations",
+          "custom-attribute-definitions",
+          "input.key"
+        ],
+        "headers": {
+          "square-version": "2026-12-16"
+        },
+        "body": {
+          "json": {
+            "custom_attribute_definition": "input.custom_attribute_definition",
+            "idempotency_key": "input.idempotency_key"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/code"
+      }
+    },
+    {
+      "id": "location_custom_attribute_definition_delete",
+      "effect": "write",
+      "scopes": [
+        "MERCHANT_PROFILE_WRITE"
+      ],
+      "labels": {
+        "fr": "Supprimer un champ personnalisé des établissements",
+        "en": "DeleteLocationCustomAttributeDefinition"
+      },
+      "input": {
+        "fields": {
+          "key": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "v2",
+          "locations",
+          "custom-attribute-definitions",
+          "input.key"
+        ],
+        "headers": {
+          "square-version": "2026-12-16"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/code"
+      }
+    },
+    {
+      "id": "location_custom_attribute_bulk_delete",
+      "effect": "write",
+      "scopes": [
+        "MERCHANT_PROFILE_WRITE"
+      ],
+      "labels": {
+        "fr": "Supprimer plusieurs valeurs de champs personnalisés des établissements",
+        "en": "BulkDeleteLocationCustomAttributes"
+      },
+      "input": {
+        "fields": {
+          "values": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "max_serialized_length",
+                "options": {
+                  "max_length": 65536
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "v2",
+          "locations",
+          "custom-attributes",
+          "bulk-delete"
+        ],
+        "headers": {
+          "square-version": "2026-12-16"
+        },
+        "body": {
+          "json": {
+            "values": "input.values"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/code"
+      }
+    },
+    {
+      "id": "location_custom_attribute_bulk_upsert",
+      "effect": "write",
+      "scopes": [
+        "MERCHANT_PROFILE_WRITE"
+      ],
+      "labels": {
+        "fr": "Enregistrer plusieurs valeurs de champs personnalisés des établissements",
+        "en": "BulkUpsertLocationCustomAttributes"
+      },
+      "input": {
+        "fields": {
+          "values": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "max_serialized_length",
+                "options": {
+                  "max_length": 65536
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "v2",
+          "locations",
+          "custom-attributes",
+          "bulk-upsert"
+        ],
+        "headers": {
+          "square-version": "2026-12-16"
+        },
+        "body": {
+          "json": {
+            "values": "input.values"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/code"
+      }
+    },
+    {
+      "id": "location_get",
+      "effect": "read",
+      "scopes": [
+        "MERCHANT_PROFILE_READ"
+      ],
+      "labels": {
+        "fr": "Lire un établissement",
+        "en": "RetrieveLocation"
+      },
+      "input": {
+        "fields": {
+          "location_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v2",
+          "locations",
+          "input.location_id"
+        ],
+        "headers": {
+          "square-version": "2026-12-16"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/code"
+      }
+    },
+    {
+      "id": "location_update",
+      "effect": "write",
+      "scopes": [
+        "MERCHANT_PROFILE_WRITE"
+      ],
+      "labels": {
+        "fr": "Modifier un établissement",
+        "en": "UpdateLocation"
+      },
+      "input": {
+        "fields": {
+          "location_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "location": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "name": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 255
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "address": {
+                        "pipeline": [
+                          {
+                            "rule": "is_object"
+                          },
+                          {
+                            "rule": "object",
+                            "options": {
+                              "schema": {
+                                "fields": {
+                                  "address_line_1": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "required_string",
+                                        "options": {
+                                          "min_length": 1,
+                                          "max_length": 4096
+                                        }
+                                      }
+                                    ],
+                                    "nullable": true
+                                  },
+                                  "address_line_2": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "required_string",
+                                        "options": {
+                                          "min_length": 1,
+                                          "max_length": 4096
+                                        }
+                                      }
+                                    ],
+                                    "nullable": true
+                                  },
+                                  "address_line_3": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "required_string",
+                                        "options": {
+                                          "min_length": 1,
+                                          "max_length": 4096
+                                        }
+                                      }
+                                    ],
+                                    "nullable": true
+                                  },
+                                  "locality": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "required_string",
+                                        "options": {
+                                          "min_length": 1,
+                                          "max_length": 4096
+                                        }
+                                      }
+                                    ],
+                                    "nullable": true
+                                  },
+                                  "sublocality": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "required_string",
+                                        "options": {
+                                          "min_length": 1,
+                                          "max_length": 4096
+                                        }
+                                      }
+                                    ],
+                                    "nullable": true
+                                  },
+                                  "sublocality_2": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "required_string",
+                                        "options": {
+                                          "min_length": 1,
+                                          "max_length": 4096
+                                        }
+                                      }
+                                    ],
+                                    "nullable": true
+                                  },
+                                  "sublocality_3": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "required_string",
+                                        "options": {
+                                          "min_length": 1,
+                                          "max_length": 4096
+                                        }
+                                      }
+                                    ],
+                                    "nullable": true
+                                  },
+                                  "administrative_district_level_1": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "required_string",
+                                        "options": {
+                                          "min_length": 1,
+                                          "max_length": 4096
+                                        }
+                                      }
+                                    ],
+                                    "nullable": true
+                                  },
+                                  "administrative_district_level_2": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "required_string",
+                                        "options": {
+                                          "min_length": 1,
+                                          "max_length": 4096
+                                        }
+                                      }
+                                    ],
+                                    "nullable": true
+                                  },
+                                  "administrative_district_level_3": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "required_string",
+                                        "options": {
+                                          "min_length": 1,
+                                          "max_length": 4096
+                                        }
+                                      }
+                                    ],
+                                    "nullable": true
+                                  },
+                                  "postal_code": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "required_string",
+                                        "options": {
+                                          "min_length": 1,
+                                          "max_length": 4096
+                                        }
+                                      }
+                                    ],
+                                    "nullable": true
+                                  },
+                                  "country": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "enum",
+                                        "options": {
+                                          "allowed": [
+                                            "ZZ",
+                                            "AD",
+                                            "AE",
+                                            "AF",
+                                            "AG",
+                                            "AI",
+                                            "AL",
+                                            "AM",
+                                            "AO",
+                                            "AQ",
+                                            "AR",
+                                            "AS",
+                                            "AT",
+                                            "AU",
+                                            "AW",
+                                            "AX",
+                                            "AZ",
+                                            "BA",
+                                            "BB",
+                                            "BD",
+                                            "BE",
+                                            "BF",
+                                            "BG",
+                                            "BH",
+                                            "BI",
+                                            "BJ",
+                                            "BL",
+                                            "BM",
+                                            "BN",
+                                            "BO",
+                                            "BQ",
+                                            "BR",
+                                            "BS",
+                                            "BT",
+                                            "BV",
+                                            "BW",
+                                            "BY",
+                                            "BZ",
+                                            "CA",
+                                            "CC",
+                                            "CD",
+                                            "CF",
+                                            "CG",
+                                            "CH",
+                                            "CI",
+                                            "CK",
+                                            "CL",
+                                            "CM",
+                                            "CN",
+                                            "CO",
+                                            "CR",
+                                            "CU",
+                                            "CV",
+                                            "CW",
+                                            "CX",
+                                            "CY",
+                                            "CZ",
+                                            "DE",
+                                            "DJ",
+                                            "DK",
+                                            "DM",
+                                            "DO",
+                                            "DZ",
+                                            "EC",
+                                            "EE",
+                                            "EG",
+                                            "EH",
+                                            "ER",
+                                            "ES",
+                                            "ET",
+                                            "FI",
+                                            "FJ",
+                                            "FK",
+                                            "FM",
+                                            "FO",
+                                            "FR",
+                                            "GA",
+                                            "GB",
+                                            "GD",
+                                            "GE",
+                                            "GF",
+                                            "GG",
+                                            "GH",
+                                            "GI",
+                                            "GL",
+                                            "GM",
+                                            "GN",
+                                            "GP",
+                                            "GQ",
+                                            "GR",
+                                            "GS",
+                                            "GT",
+                                            "GU",
+                                            "GW",
+                                            "GY",
+                                            "HK",
+                                            "HM",
+                                            "HN",
+                                            "HR",
+                                            "HT",
+                                            "HU",
+                                            "ID",
+                                            "IE",
+                                            "IL",
+                                            "IM",
+                                            "IN",
+                                            "IO",
+                                            "IQ",
+                                            "IR",
+                                            "IS",
+                                            "IT",
+                                            "JE",
+                                            "JM",
+                                            "JO",
+                                            "JP",
+                                            "KE",
+                                            "KG",
+                                            "KH",
+                                            "KI",
+                                            "KM",
+                                            "KN",
+                                            "KP",
+                                            "KR",
+                                            "KW",
+                                            "KY",
+                                            "KZ",
+                                            "LA",
+                                            "LB",
+                                            "LC",
+                                            "LI",
+                                            "LK",
+                                            "LR",
+                                            "LS",
+                                            "LT",
+                                            "LU",
+                                            "LV",
+                                            "LY",
+                                            "MA",
+                                            "MC",
+                                            "MD",
+                                            "ME",
+                                            "MF",
+                                            "MG",
+                                            "MH",
+                                            "MK",
+                                            "ML",
+                                            "MM",
+                                            "MN",
+                                            "MO",
+                                            "MP",
+                                            "MQ",
+                                            "MR",
+                                            "MS",
+                                            "MT",
+                                            "MU",
+                                            "MV",
+                                            "MW",
+                                            "MX",
+                                            "MY",
+                                            "MZ",
+                                            "NA",
+                                            "NC",
+                                            "NE",
+                                            "NF",
+                                            "NG",
+                                            "NI",
+                                            "NL",
+                                            "NO",
+                                            "NP",
+                                            "NR",
+                                            "NU",
+                                            "NZ",
+                                            "OM",
+                                            "PA",
+                                            "PE",
+                                            "PF",
+                                            "PG",
+                                            "PH",
+                                            "PK",
+                                            "PL",
+                                            "PM",
+                                            "PN",
+                                            "PR",
+                                            "PS",
+                                            "PT",
+                                            "PW",
+                                            "PY",
+                                            "QA",
+                                            "RE",
+                                            "RO",
+                                            "RS",
+                                            "RU",
+                                            "RW",
+                                            "SA",
+                                            "SB",
+                                            "SC",
+                                            "SD",
+                                            "SE",
+                                            "SG",
+                                            "SH",
+                                            "SI",
+                                            "SJ",
+                                            "SK",
+                                            "SL",
+                                            "SM",
+                                            "SN",
+                                            "SO",
+                                            "SR",
+                                            "SS",
+                                            "ST",
+                                            "SV",
+                                            "SX",
+                                            "SY",
+                                            "SZ",
+                                            "TC",
+                                            "TD",
+                                            "TF",
+                                            "TG",
+                                            "TH",
+                                            "TJ",
+                                            "TK",
+                                            "TL",
+                                            "TM",
+                                            "TN",
+                                            "TO",
+                                            "TR",
+                                            "TT",
+                                            "TV",
+                                            "TW",
+                                            "TZ",
+                                            "UA",
+                                            "UG",
+                                            "UM",
+                                            "US",
+                                            "UY",
+                                            "UZ",
+                                            "VA",
+                                            "VC",
+                                            "VE",
+                                            "VG",
+                                            "VI",
+                                            "VN",
+                                            "VU",
+                                            "WF",
+                                            "WS",
+                                            "YE",
+                                            "YT",
+                                            "ZA",
+                                            "ZM",
+                                            "ZW"
+                                          ],
+                                          "case_sensitive": true
+                                        }
+                                      }
+                                    ],
+                                    "nullable": true
+                                  },
+                                  "first_name": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "required_string",
+                                        "options": {
+                                          "min_length": 1,
+                                          "max_length": 4096
+                                        }
+                                      }
+                                    ],
+                                    "nullable": true
+                                  },
+                                  "last_name": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "required_string",
+                                        "options": {
+                                          "min_length": 1,
+                                          "max_length": 4096
+                                        }
+                                      }
+                                    ],
+                                    "nullable": true
+                                  }
+                                },
+                                "unknown_keys": "reject"
+                              }
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "timezone": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 30
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "status": {
+                        "pipeline": [
+                          {
+                            "rule": "enum",
+                            "options": {
+                              "allowed": [
+                                "ACTIVE",
+                                "INACTIVE"
+                              ],
+                              "case_sensitive": true
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "language_code": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 2,
+                              "max_length": 5
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "phone_number": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 17
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "business_name": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 255
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "type": {
+                        "pipeline": [
+                          {
+                            "rule": "enum",
+                            "options": {
+                              "allowed": [
+                                "PHYSICAL",
+                                "MOBILE"
+                              ],
+                              "case_sensitive": true
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "website_url": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 255
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "business_hours": {
+                        "pipeline": [
+                          {
+                            "rule": "is_object"
+                          },
+                          {
+                            "rule": "object",
+                            "options": {
+                              "schema": {
+                                "fields": {
+                                  "periods": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "array_objects",
+                                        "options": {
+                                          "allow_empty_objects": true
+                                        }
+                                      },
+                                      {
+                                        "rule": "array_length",
+                                        "options": {
+                                          "max_length": 1000
+                                        }
+                                      },
+                                      {
+                                        "rule": "each",
+                                        "options": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "is_object"
+                                            },
+                                            {
+                                              "rule": "object",
+                                              "options": {
+                                                "schema": {
+                                                  "fields": {
+                                                    "day_of_week": {
+                                                      "pipeline": [
+                                                        {
+                                                          "rule": "enum",
+                                                          "options": {
+                                                            "allowed": [
+                                                              "SUN",
+                                                              "MON",
+                                                              "TUE",
+                                                              "WED",
+                                                              "THU",
+                                                              "FRI",
+                                                              "SAT"
+                                                            ],
+                                                            "case_sensitive": true
+                                                          }
+                                                        }
+                                                      ],
+                                                      "nullable": true
+                                                    },
+                                                    "start_local_time": {
+                                                      "pipeline": [
+                                                        {
+                                                          "rule": "required_string",
+                                                          "options": {
+                                                            "min_length": 1,
+                                                            "max_length": 4096
+                                                          }
+                                                        }
+                                                      ],
+                                                      "nullable": true
+                                                    },
+                                                    "end_local_time": {
+                                                      "pipeline": [
+                                                        {
+                                                          "rule": "required_string",
+                                                          "options": {
+                                                            "min_length": 1,
+                                                            "max_length": 4096
+                                                          }
+                                                        }
+                                                      ],
+                                                      "nullable": true
+                                                    }
+                                                  },
+                                                  "unknown_keys": "reject"
+                                                }
+                                              }
+                                            }
+                                          ]
+                                        }
+                                      }
+                                    ],
+                                    "nullable": true
+                                  }
+                                },
+                                "unknown_keys": "reject"
+                              }
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "business_email": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 255
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "description": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 1024
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "twitter_username": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 15
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "instagram_username": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 30
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "facebook_url": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 255
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "coordinates": {
+                        "pipeline": [
+                          {
+                            "rule": "is_object"
+                          },
+                          {
+                            "rule": "object",
+                            "options": {
+                              "schema": {
+                                "fields": {
+                                  "latitude": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "number"
+                                      }
+                                    ],
+                                    "nullable": true
+                                  },
+                                  "longitude": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "number"
+                                      }
+                                    ],
+                                    "nullable": true
+                                  }
+                                },
+                                "unknown_keys": "reject"
+                              }
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "mcc": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 4,
+                              "max_length": 4
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "custom_receipt_text": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 1000
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "return_policy": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 1000
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PUT",
+        "path": [
+          "v2",
+          "locations",
+          "input.location_id"
+        ],
+        "headers": {
+          "square-version": "2026-12-16"
+        },
+        "body": {
+          "json": {
+            "location": "input.location"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/code"
+      }
+    },
+    {
+      "id": "location_custom_attribute_list",
+      "effect": "read",
+      "scopes": [
+        "MERCHANT_PROFILE_READ"
+      ],
+      "labels": {
+        "fr": "Lister les valeurs des champs personnalisés d'un établissement",
+        "en": "ListLocationCustomAttributes"
+      },
+      "input": {
+        "fields": {
+          "location_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "visibility_filter": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "ALL",
+                    "READ",
+                    "READ_WRITE"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "cursor": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "with_definitions": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v2",
+          "locations",
+          "input.location_id",
+          "custom-attributes"
+        ],
+        "query": {
+          "visibility_filter": "input.visibility_filter",
+          "limit": "input.limit",
+          "cursor": "input.cursor",
+          "with_definitions": "input.with_definitions"
+        },
+        "headers": {
+          "square-version": "2026-12-16"
+        }
+      },
+      "pagination": {
+        "style": "cursor_param",
+        "param": "cursor",
+        "next": "/cursor"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/custom_attributes",
+        "key": "custom_attributes"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/code"
+      }
+    },
+    {
+      "id": "location_custom_attribute_get",
+      "effect": "read",
+      "scopes": [
+        "MERCHANT_PROFILE_READ"
+      ],
+      "labels": {
+        "fr": "Lire la valeur d'un champ personnalisé d'un établissement",
+        "en": "RetrieveLocationCustomAttribute"
+      },
+      "input": {
+        "fields": {
+          "location_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "key": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "with_definition": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "version": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v2",
+          "locations",
+          "input.location_id",
+          "custom-attributes",
+          "input.key"
+        ],
+        "query": {
+          "with_definition": "input.with_definition",
+          "version": "input.version"
+        },
+        "headers": {
+          "square-version": "2026-12-16"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/code"
+      }
+    },
+    {
+      "id": "location_custom_attribute_upsert",
+      "effect": "write",
+      "scopes": [
+        "MERCHANT_PROFILE_WRITE"
+      ],
+      "labels": {
+        "fr": "Enregistrer la valeur d'un champ personnalisé d'un établissement",
+        "en": "UpsertLocationCustomAttribute"
+      },
+      "input": {
+        "fields": {
+          "location_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "key": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "custom_attribute": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "key": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          },
+                          {
+                            "rule": "regex",
+                            "options": {
+                              "pattern": "^([a-zA-Z0-9\\._-]+:)?[a-zA-Z0-9\\._-]{1,60}$"
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "value": {
+                        "pipeline": [
+                          {
+                            "rule": "allowed_types",
+                            "options": {
+                              "allowed_types": [
+                                "array",
+                                "bool",
+                                "decimal",
+                                "float",
+                                "int",
+                                "object",
+                                "string"
+                              ]
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "version": {
+                        "pipeline": [
+                          {
+                            "rule": "integer"
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ],
+            "required": true
+          },
+          "idempotency_key": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 45
+                }
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "v2",
+          "locations",
+          "input.location_id",
+          "custom-attributes",
+          "input.key"
+        ],
+        "headers": {
+          "square-version": "2026-12-16"
+        },
+        "body": {
+          "json": {
+            "custom_attribute": "input.custom_attribute",
+            "idempotency_key": "input.idempotency_key"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/code"
+      }
+    },
+    {
+      "id": "location_custom_attribute_delete",
+      "effect": "write",
+      "scopes": [
+        "MERCHANT_PROFILE_WRITE"
+      ],
+      "labels": {
+        "fr": "Supprimer la valeur d'un champ personnalisé d'un établissement",
+        "en": "DeleteLocationCustomAttribute"
+      },
+      "input": {
+        "fields": {
+          "location_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "key": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "v2",
+          "locations",
+          "input.location_id",
+          "custom-attributes",
+          "input.key"
+        ],
+        "headers": {
+          "square-version": "2026-12-16"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/code"
+      }
+    },
+    {
+      "id": "merchant_list",
+      "effect": "read",
+      "scopes": [
+        "MERCHANT_PROFILE_READ"
+      ],
+      "labels": {
+        "fr": "Lister les commerces du jeton",
+        "en": "ListMerchants"
+      },
+      "input": {
+        "fields": {
+          "cursor": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v2",
+          "merchants"
+        ],
+        "query": {
+          "cursor": "input.cursor"
+        },
+        "headers": {
+          "square-version": "2026-12-16"
+        }
+      },
+      "pagination": {
+        "style": "cursor_param",
+        "param": "cursor",
+        "next": "/cursor"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/merchant",
+        "key": "merchant"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/code"
+      }
+    },
+    {
+      "id": "merchant_custom_attribute_definition_list",
+      "effect": "read",
+      "scopes": [
+        "MERCHANT_PROFILE_READ"
+      ],
+      "labels": {
+        "fr": "Lister les champs personnalisés du commerce",
+        "en": "ListMerchantCustomAttributeDefinitions"
+      },
+      "input": {
+        "fields": {
+          "visibility_filter": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "ALL",
+                    "READ",
+                    "READ_WRITE"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "cursor": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v2",
+          "merchants",
+          "custom-attribute-definitions"
+        ],
+        "query": {
+          "visibility_filter": "input.visibility_filter",
+          "limit": "input.limit",
+          "cursor": "input.cursor"
+        },
+        "headers": {
+          "square-version": "2026-12-16"
+        }
+      },
+      "pagination": {
+        "style": "cursor_param",
+        "param": "cursor",
+        "next": "/cursor"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/custom_attribute_definitions",
+        "key": "custom_attribute_definitions"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/code"
+      }
+    },
+    {
+      "id": "merchant_custom_attribute_definition_create",
+      "effect": "write",
+      "scopes": [
+        "MERCHANT_PROFILE_WRITE"
+      ],
+      "labels": {
+        "fr": "Créer un champ personnalisé du commerce",
+        "en": "CreateMerchantCustomAttributeDefinition"
+      },
+      "input": {
+        "fields": {
+          "custom_attribute_definition": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "key": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          },
+                          {
+                            "rule": "regex",
+                            "options": {
+                              "pattern": "^([a-zA-Z0-9\\._-]+:)?[a-zA-Z0-9\\._-]{1,60}$"
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "schema": {
+                        "pipeline": [
+                          {
+                            "rule": "is_object"
+                          },
+                          {
+                            "rule": "max_serialized_length",
+                            "options": {
+                              "max_length": 65536
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "name": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 255
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "description": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 255
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "visibility": {
+                        "pipeline": [
+                          {
+                            "rule": "enum",
+                            "options": {
+                              "allowed": [
+                                "VISIBILITY_HIDDEN",
+                                "VISIBILITY_READ_ONLY",
+                                "VISIBILITY_READ_WRITE_VALUES"
+                              ],
+                              "case_sensitive": true
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "version": {
+                        "pipeline": [
+                          {
+                            "rule": "integer"
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ],
+            "required": true
+          },
+          "idempotency_key": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 45
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "v2",
+          "merchants",
+          "custom-attribute-definitions"
+        ],
+        "headers": {
+          "square-version": "2026-12-16"
+        },
+        "body": {
+          "json": {
+            "custom_attribute_definition": "input.custom_attribute_definition",
+            "idempotency_key": "input.idempotency_key"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/code"
+      }
+    },
+    {
+      "id": "merchant_custom_attribute_definition_get",
+      "effect": "read",
+      "scopes": [
+        "MERCHANT_PROFILE_READ"
+      ],
+      "labels": {
+        "fr": "Lire un champ personnalisé du commerce",
+        "en": "RetrieveMerchantCustomAttributeDefinition"
+      },
+      "input": {
+        "fields": {
+          "key": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "version": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v2",
+          "merchants",
+          "custom-attribute-definitions",
+          "input.key"
+        ],
+        "query": {
+          "version": "input.version"
+        },
+        "headers": {
+          "square-version": "2026-12-16"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/code"
+      }
+    },
+    {
+      "id": "merchant_custom_attribute_definition_update",
+      "effect": "write",
+      "scopes": [
+        "MERCHANT_PROFILE_WRITE"
+      ],
+      "labels": {
+        "fr": "Modifier un champ personnalisé du commerce",
+        "en": "UpdateMerchantCustomAttributeDefinition"
+      },
+      "input": {
+        "fields": {
+          "key": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "custom_attribute_definition": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "key": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          },
+                          {
+                            "rule": "regex",
+                            "options": {
+                              "pattern": "^([a-zA-Z0-9\\._-]+:)?[a-zA-Z0-9\\._-]{1,60}$"
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "schema": {
+                        "pipeline": [
+                          {
+                            "rule": "is_object"
+                          },
+                          {
+                            "rule": "max_serialized_length",
+                            "options": {
+                              "max_length": 65536
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "name": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 255
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "description": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 255
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "visibility": {
+                        "pipeline": [
+                          {
+                            "rule": "enum",
+                            "options": {
+                              "allowed": [
+                                "VISIBILITY_HIDDEN",
+                                "VISIBILITY_READ_ONLY",
+                                "VISIBILITY_READ_WRITE_VALUES"
+                              ],
+                              "case_sensitive": true
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "version": {
+                        "pipeline": [
+                          {
+                            "rule": "integer"
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ],
+            "required": true
+          },
+          "idempotency_key": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 45
+                }
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PUT",
+        "path": [
+          "v2",
+          "merchants",
+          "custom-attribute-definitions",
+          "input.key"
+        ],
+        "headers": {
+          "square-version": "2026-12-16"
+        },
+        "body": {
+          "json": {
+            "custom_attribute_definition": "input.custom_attribute_definition",
+            "idempotency_key": "input.idempotency_key"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/code"
+      }
+    },
+    {
+      "id": "merchant_custom_attribute_definition_delete",
+      "effect": "write",
+      "scopes": [
+        "MERCHANT_PROFILE_WRITE"
+      ],
+      "labels": {
+        "fr": "Supprimer un champ personnalisé du commerce",
+        "en": "DeleteMerchantCustomAttributeDefinition"
+      },
+      "input": {
+        "fields": {
+          "key": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "v2",
+          "merchants",
+          "custom-attribute-definitions",
+          "input.key"
+        ],
+        "headers": {
+          "square-version": "2026-12-16"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/code"
+      }
+    },
+    {
+      "id": "merchant_custom_attribute_bulk_delete",
+      "effect": "write",
+      "scopes": [
+        "MERCHANT_PROFILE_WRITE"
+      ],
+      "labels": {
+        "fr": "Supprimer plusieurs valeurs de champs personnalisés du commerce",
+        "en": "BulkDeleteMerchantCustomAttributes"
+      },
+      "input": {
+        "fields": {
+          "values": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "max_serialized_length",
+                "options": {
+                  "max_length": 65536
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "v2",
+          "merchants",
+          "custom-attributes",
+          "bulk-delete"
+        ],
+        "headers": {
+          "square-version": "2026-12-16"
+        },
+        "body": {
+          "json": {
+            "values": "input.values"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/code"
+      }
+    },
+    {
+      "id": "merchant_custom_attribute_bulk_upsert",
+      "effect": "write",
+      "scopes": [
+        "MERCHANT_PROFILE_WRITE"
+      ],
+      "labels": {
+        "fr": "Enregistrer plusieurs valeurs de champs personnalisés du commerce",
+        "en": "BulkUpsertMerchantCustomAttributes"
+      },
+      "input": {
+        "fields": {
+          "values": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "max_serialized_length",
+                "options": {
+                  "max_length": 65536
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "v2",
+          "merchants",
+          "custom-attributes",
+          "bulk-upsert"
+        ],
+        "headers": {
+          "square-version": "2026-12-16"
+        },
+        "body": {
+          "json": {
+            "values": "input.values"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/code"
+      }
+    },
+    {
+      "id": "merchant_get",
+      "effect": "read",
+      "scopes": [
+        "MERCHANT_PROFILE_READ"
+      ],
+      "labels": {
+        "fr": "Lire un commerce",
+        "en": "RetrieveMerchant"
+      },
+      "input": {
+        "fields": {
+          "merchant_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v2",
+          "merchants",
+          "input.merchant_id"
+        ],
+        "headers": {
+          "square-version": "2026-12-16"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/code"
+      }
+    },
+    {
+      "id": "merchant_custom_attribute_list",
+      "effect": "read",
+      "scopes": [
+        "MERCHANT_PROFILE_READ"
+      ],
+      "labels": {
+        "fr": "Lister les valeurs des champs personnalisés du commerce",
+        "en": "ListMerchantCustomAttributes"
+      },
+      "input": {
+        "fields": {
+          "merchant_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "visibility_filter": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "ALL",
+                    "READ",
+                    "READ_WRITE"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "cursor": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "with_definitions": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v2",
+          "merchants",
+          "input.merchant_id",
+          "custom-attributes"
+        ],
+        "query": {
+          "visibility_filter": "input.visibility_filter",
+          "limit": "input.limit",
+          "cursor": "input.cursor",
+          "with_definitions": "input.with_definitions"
+        },
+        "headers": {
+          "square-version": "2026-12-16"
+        }
+      },
+      "pagination": {
+        "style": "cursor_param",
+        "param": "cursor",
+        "next": "/cursor"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/custom_attributes",
+        "key": "custom_attributes"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/code"
+      }
+    },
+    {
+      "id": "merchant_custom_attribute_get",
+      "effect": "read",
+      "scopes": [
+        "MERCHANT_PROFILE_READ"
+      ],
+      "labels": {
+        "fr": "Lire la valeur d'un champ personnalisé du commerce",
+        "en": "RetrieveMerchantCustomAttribute"
+      },
+      "input": {
+        "fields": {
+          "merchant_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "key": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "with_definition": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "version": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v2",
+          "merchants",
+          "input.merchant_id",
+          "custom-attributes",
+          "input.key"
+        ],
+        "query": {
+          "with_definition": "input.with_definition",
+          "version": "input.version"
+        },
+        "headers": {
+          "square-version": "2026-12-16"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/code"
+      }
+    },
+    {
+      "id": "merchant_custom_attribute_upsert",
+      "effect": "write",
+      "scopes": [
+        "MERCHANT_PROFILE_WRITE"
+      ],
+      "labels": {
+        "fr": "Enregistrer la valeur d'un champ personnalisé du commerce",
+        "en": "UpsertMerchantCustomAttribute"
+      },
+      "input": {
+        "fields": {
+          "merchant_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "key": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "custom_attribute": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "key": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          },
+                          {
+                            "rule": "regex",
+                            "options": {
+                              "pattern": "^([a-zA-Z0-9\\._-]+:)?[a-zA-Z0-9\\._-]{1,60}$"
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "value": {
+                        "pipeline": [
+                          {
+                            "rule": "allowed_types",
+                            "options": {
+                              "allowed_types": [
+                                "array",
+                                "bool",
+                                "decimal",
+                                "float",
+                                "int",
+                                "object",
+                                "string"
+                              ]
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "version": {
+                        "pipeline": [
+                          {
+                            "rule": "integer"
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ],
+            "required": true
+          },
+          "idempotency_key": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 45
+                }
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "v2",
+          "merchants",
+          "input.merchant_id",
+          "custom-attributes",
+          "input.key"
+        ],
+        "headers": {
+          "square-version": "2026-12-16"
+        },
+        "body": {
+          "json": {
+            "custom_attribute": "input.custom_attribute",
+            "idempotency_key": "input.idempotency_key"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/code"
+      }
+    },
+    {
+      "id": "merchant_custom_attribute_delete",
+      "effect": "write",
+      "scopes": [
+        "MERCHANT_PROFILE_WRITE"
+      ],
+      "labels": {
+        "fr": "Supprimer la valeur d'un champ personnalisé du commerce",
+        "en": "DeleteMerchantCustomAttribute"
+      },
+      "input": {
+        "fields": {
+          "merchant_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "key": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "v2",
+          "merchants",
+          "input.merchant_id",
+          "custom-attributes",
+          "input.key"
+        ],
+        "headers": {
+          "square-version": "2026-12-16"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/code"
+      }
+    },
+    {
+      "id": "site_list",
+      "effect": "read",
+      "scopes": [
+        "ONLINE_STORE_SITE_READ"
+      ],
+      "labels": {
+        "fr": "Lister les sites en ligne",
+        "en": "ListSites"
+      },
+      "input": {
+        "fields": {},
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v2",
+          "sites"
+        ],
+        "headers": {
+          "square-version": "2026-12-16"
+        }
+      },
+      "output": {
+        "pointer": "/sites",
+        "key": "sites"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/code"
+      }
+    },
+    {
+      "id": "site_snippet_get",
+      "effect": "read",
+      "scopes": [
+        "ONLINE_STORE_SNIPPETS_READ"
+      ],
+      "labels": {
+        "fr": "Lire le script d'un site",
+        "en": "RetrieveSnippet"
+      },
+      "input": {
+        "fields": {
+          "site_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v2",
+          "sites",
+          "input.site_id",
+          "snippet"
+        ],
+        "headers": {
+          "square-version": "2026-12-16"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/code"
+      }
+    },
+    {
+      "id": "site_snippet_upsert",
+      "effect": "write",
+      "scopes": [
+        "ONLINE_STORE_SNIPPETS_WRITE"
+      ],
+      "labels": {
+        "fr": "Enregistrer le script d'un site",
+        "en": "UpsertSnippet"
+      },
+      "input": {
+        "fields": {
+          "site_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "snippet": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "content": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 65535
+                            }
+                          }
+                        ],
+                        "required": true
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "v2",
+          "sites",
+          "input.site_id",
+          "snippet"
+        ],
+        "headers": {
+          "square-version": "2026-12-16"
+        },
+        "body": {
+          "json": {
+            "snippet": "input.snippet"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/code"
+      }
+    },
+    {
+      "id": "site_snippet_delete",
+      "effect": "write",
+      "scopes": [
+        "ONLINE_STORE_SNIPPETS_WRITE"
+      ],
+      "labels": {
+        "fr": "Supprimer le script d'un site",
+        "en": "DeleteSnippet"
+      },
+      "input": {
+        "fields": {
+          "site_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "v2",
+          "sites",
+          "input.site_id",
+          "snippet"
+        ],
+        "headers": {
+          "square-version": "2026-12-16"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/code"
+      }
+    },
+    {
+      "id": "merchant_whoami",
+      "effect": "read",
+      "scopes": [
+        "MERCHANT_PROFILE_READ"
+      ],
+      "labels": {
+        "fr": "Lire le commerce Square connecté (qui suis-je)",
+        "en": "Read the connected Square merchant (who am I)"
+      },
+      "input": {
+        "fields": {},
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v2",
+          "merchants"
+        ],
+        "headers": {
+          "square-version": "2026-12-16"
+        }
+      },
+      "functions": {
+        "response": true
+      }
+    }
+  ]
+}

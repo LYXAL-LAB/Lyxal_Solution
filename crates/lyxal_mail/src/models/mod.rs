@@ -100,11 +100,11 @@ pub use report::{
     TlsFailureDetail, TlsReportRow, TlsRowsParams, TlsTallyKey,
 };
 pub use search::{
-    AccountTexts, PendingSearchContent, SearchAccountResolveParams, SearchExtracted,
-    SearchFailedParams, SearchFailedResult, SearchFailure, SearchIndexItem, SearchIndexWriteParams,
-    SearchIndexWritten, SearchKeyGetParams, SearchKeyRecord, SearchKeySetParams, SearchLeaf,
-    SearchPending, SearchPendingParams, SearchReindexParams, SearchReindexResult, SearchSkipped,
-    SearchTextResolveParams, SearchTexts,
+    AccountResolution, AccountTexts, PendingSearchContent, SearchAccountResolveParams,
+    SearchExtracted, SearchFailedParams, SearchFailedResult, SearchFailure, SearchIndexItem,
+    SearchIndexWriteParams, SearchIndexWritten, SearchKeyGetParams, SearchKeyRecord,
+    SearchKeySetParams, SearchLeaf, SearchPending, SearchPendingParams, SearchReindexParams,
+    SearchReindexResult, SearchSkipped, SearchTextResolveParams, SearchTexts,
 };
 pub use settings::{
     EffectiveSettings, SettingsGetParams, SettingsSetParams, SettingsView, StoredSettings,

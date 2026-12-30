@@ -1,0 +1,44 @@
+{
+  "connection": "static",
+  "auth_mode": "basic",
+  "input": {
+    "person": {
+      "first_name": "BENJAMIN",
+      "last_name": "SPENCER",
+      "date_birth": "1984-01-28"
+    },
+    "iban": "FR7664082183260009001300192"
+  },
+  "request": {
+    "method": "POST",
+    "path": "/v2/sepa/check/",
+    "query": {},
+    "body_json": {
+      "person": {
+        "first_name": "BENJAMIN",
+        "last_name": "SPENCER",
+        "date_birth": "1984-01-28"
+      },
+      "iban": "FR7664082183260009001300192"
+    },
+    "headers": {
+      "authorization": "Basic aWRlbnRpZmlhbnQtZXNzYWk6bW90LWRlLXBhc3NlLWVzc2Fp",
+      "content-type": "application/json"
+    },
+    "headers_present": [
+      "idempotency-key"
+    ]
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "id": "chck_yWYfCSzsUUhr9KwMv7vuLZHX"
+    }
+  },
+  "output": {
+    "id": "chck_yWYfCSzsUUhr9KwMv7vuLZHX"
+  }
+}

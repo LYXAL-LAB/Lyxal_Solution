@@ -1,0 +1,113 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "mandate_import_entries": {
+      "links": {
+        "mandate_import": "IM123"
+      },
+      "record_identifier": "bank-file.xml/line-1",
+      "customer": {
+        "given_name": "Frank",
+        "family_name": "Osborne",
+        "company_name": "Hamilton Trading Ltd.",
+        "email": "user@example.com",
+        "language": "en",
+        "address_line2": "Marylebone",
+        "address_line3": "City of Westminster",
+        "city": "London",
+        "region": "Greater London",
+        "country_code": "GB",
+        "phone_number": "+64 4 817 9999",
+        "swedish_identity_number": "556564-5404",
+        "danish_identity_number": "2205506218"
+      },
+      "bank_account": {
+        "account_holder_name": "Billie Jean",
+        "account_number": "55779911",
+        "branch_code": "20-00-00",
+        "country_code": "GB",
+        "iban": "GB60BARC20000055779911",
+        "account_type": "savings"
+      }
+    }
+  },
+  "request": {
+    "method": "POST",
+    "path": "/mandate_import_entries",
+    "query": {},
+    "body_json": {
+      "mandate_import_entries": {
+        "links": {
+          "mandate_import": "IM123"
+        },
+        "record_identifier": "bank-file.xml/line-1",
+        "customer": {
+          "given_name": "Frank",
+          "family_name": "Osborne",
+          "company_name": "Hamilton Trading Ltd.",
+          "email": "user@example.com",
+          "language": "en",
+          "address_line2": "Marylebone",
+          "address_line3": "City of Westminster",
+          "city": "London",
+          "region": "Greater London",
+          "country_code": "GB",
+          "phone_number": "+64 4 817 9999",
+          "swedish_identity_number": "556564-5404",
+          "danish_identity_number": "2205506218"
+        },
+        "bank_account": {
+          "account_holder_name": "Billie Jean",
+          "account_number": "55779911",
+          "branch_code": "20-00-00",
+          "country_code": "GB",
+          "iban": "GB60BARC20000055779911",
+          "account_type": "savings"
+        }
+      }
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "gocardless-version": "2015-07-06",
+      "content-type": "application/json"
+    },
+    "headers_present": [
+      "idempotency-key"
+    ]
+  },
+  "response": {
+    "status": 201,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "mandate_import_entries": {
+        "record_identifier": "bank-file.xml/line-1",
+        "created_at": "2014-01-01T12:00:00.000Z",
+        "mandate_reference": "REF-123456",
+        "links": {
+          "mandate_import": "IM0000AAAAAAA",
+          "mandate": "MD123",
+          "customer": "CU123",
+          "customer_bank_account": "BA123"
+        },
+        "processing_errors": {}
+      }
+    }
+  },
+  "output": {
+    "mandate_import_entries": {
+      "record_identifier": "bank-file.xml/line-1",
+      "created_at": "2014-01-01T12:00:00.000Z",
+      "mandate_reference": "REF-123456",
+      "links": {
+        "mandate_import": "IM0000AAAAAAA",
+        "mandate": "MD123",
+        "customer": "CU123",
+        "customer_bank_account": "BA123"
+      },
+      "processing_errors": {}
+    }
+  }
+}

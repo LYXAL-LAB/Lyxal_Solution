@@ -16,7 +16,7 @@ relevés le **25 décembre 2026** : ils peuvent changer, l'écran du service a t
 
 ## Mode d'emploi en une page
 
-**Ce qu'il y a à faire.** Lyxal sait parler à 134 services extérieurs (les « connecteurs »). Pour
+**Ce qu'il y a à faire.** Lyxal sait parler à 140 services extérieurs (les « connecteurs »). Pour
 vérifier que tout marche en vrai, il faut un compte d'essai chez chacun. 24 n'en demandent pas.
 
 **L'ordre.**
@@ -68,10 +68,10 @@ d'identité, RIB), et toute condition d'usage à signer au nom de l'entreprise.
 | A — rien à créer | Claude seul | 24 |
 | B — compte gratuit, simple clé | apprenti | 34 |
 | C — compte gratuit, application à déclarer | apprenti | 20 |
-| D — bac à sable ou compte développeur | apprenti | 16 |
+| D — bac à sable ou compte développeur | apprenti | 22 |
 | E — essai limité ⏳ | apprenti, sur ordre | 24 |
 | F — payant ou accès à demander 💶 ✉️ | apprenti pour les demandes, CTO pour le reste | 16 |
-| **Total** | | **134** |
+| **Total** | | **140** |
 
 En plus : **86 lignes d'accès** pour les prochains connecteurs (§7.H), dont 8 à la décision du CTO.
 
@@ -237,7 +237,7 @@ Toujours les mêmes partout : on les reconnaît, et on peut les effacer sans cra
 | Rendez-vous | « Essai Lyxal 1 » et « Essai Lyxal 2 », la semaine suivante, 30 minutes |
 | Tâche, carte, note | « Essai Lyxal 1 », « Essai Lyxal 2 », « Essai Lyxal 3 » |
 | Personne qui doit **vraiment** recevoir un message | la boîte d'essai avec un ajout : `<nom de la boîte>+camille@gmail.com` arrive dans la même boîte |
-| Carte bancaire de test | seulement sur Stripe **en mode test** : `4242 4242 4242 4242`, date future, 3 chiffres au choix |
+| Carte bancaire de test | seulement sur Stripe et PayPlug **en mode test** (les autres services de paiement ont les leurs, §7.D) : `4242 4242 4242 4242`, date future, 3 chiffres au choix |
 
 * Les adresses en `example.com` n'appartiennent à personne : aucun courrier n'arrivera chez quelqu'un.
 * Les numéros en `06 39 98` et `01 99 00` sont réservés à la fiction par l'Arcep : personne ne décrochera.
@@ -475,7 +475,7 @@ jeton **et** une application, créer les deux.
 | C18 | **Zoom** `zoom` | Un compte [Zoom](https://zoom.us/signup) Basic, puis une « General app » gérée par l'utilisateur sur le [Marketplace](https://marketplace.zoom.us/) ([aide](https://developers.zoom.us/docs/integrations/create/)), **sans la publier** | `Client ID`, `Client Secret` | `user:read:user`, réunions en lecture et écriture ; adresse de retour | 2 réunions futures sans invité | non | gratuit ; webinaires 💶 non testés | ✔ 25/12/2026 |
 | C19 | **Figma** `figma` | Un compte [Figma](https://www.figma.com/signup) Starter, un jeton personnel et une [application](https://www.figma.com/developers/apps) | `Personal access token` ; `Client ID`, `Client secret` | utilisateur, contenu de fichier et commentaires en lecture ; adresse de retour | 1 fichier avec 2 cadres et 1 commentaire | oui si l'offre le permet | gratuit, très peu d'appels permis | ✔ 25/12/2026 ; à vérifier : webhooks hors équipe payante |
 
-### 7.D Bac à sable ou compte développeur (16)
+### 7.D Bac à sable ou compte développeur (22)
 
 Un « bac à sable » est une copie du service avec de fausses données. Vérifier à chaque connexion que
 l'écran affiche bien « Test », « Sandbox » ou « Développement ».
@@ -498,6 +498,107 @@ l'écran affiche bien « Test », « Sandbox » ou « Développement ».
 | D14 | **WhatsApp** `whatsapp` | Un compte Meta Business, une application Meta avec le produit WhatsApp ([premiers pas](https://developers.facebook.com/documentation/business-messaging/whatsapp/get-started)) ; utiliser le **numéro de test** de Meta et y inscrire le téléphone de l'entreprise comme destinataire | `Jeton d'utilisateur système`, `ID du numéro de téléphone`, `ID du compte WhatsApp Business`, `Clé secrète de l'application` | `whatsapp_business_messaging`, `whatsapp_business_management` | le modèle `hello_world` fourni | oui : adresse à coller chez le service | gratuit avec le numéro de test | ✔ 25/12/2026 |
 | D15 | **PandaDoc** `pandadoc` | Un compte [PandaDoc](https://signup.pandadoc.com/), puis une clé d'API **Sandbox** | `API key` Sandbox, région du compte (US ou EU) | aucun choix à faire | 1 modèle, 1 document fictif adressé à la boîte 0.2 | non | gratuit : 5 documents par mois et bac à sable | ✔ 25/12/2026 |
 | D16 | **Salesforce** `salesforce` | ① Un compte **Developer Edition**, gratuit ([inscription](https://developer.salesforce.com/signup)). ② Dans Setup (roue dentée en haut à droite), taper « External Client App » dans la recherche à gauche → « New External Client App » → nom `lyxal-essais`. ③ Ouvrir la partie « OAuth », l'activer, coller l'adresse de retour, garder PKCE activé, enregistrer. ④ Attendre 10 minutes avant le premier essai | `Client ID` (parfois écrit « Consumer Key »), `Client secret` (« Consumer Secret »). ⚠️ Écrire aussi : **« Environnement : `production` »**, même si c'est un compte d'essai (voir ci-dessous) | deux droits seulement : « Manage user data via APIs (api) » et « Perform requests at any time (refresh_token) » ; adresse de retour | 3 entreprises (« Accounts »), 3 contacts, 2 affaires (« Opportunities ») | non | gratuit | 26/12/2026 ; à vérifier : libellés des écrans |
+| D17 | **GoCardless** `gocardless` | Un compte du [bac à sable](https://manage-sandbox.gocardless.com/sign-up). Pas à pas ci-dessous | `Access token` ; `Webhook secret` ; « Environnement : `sandbox` » | accès « Read-Write » | 1 client, 1 demande de mandat | oui : adresse à coller chez le service | gratuit | ✔ 29/12/2026 ; à vérifier : libellés des écrans |
+| D18 | **Mollie** `mollie` | Un compte [Mollie](https://my.mollie.com/dashboard/signup), resté **en mode test**. Pas à pas ci-dessous | `Test API key`, qui commence par `test_` ; secret du webhook | aucun choix à faire | 1 paiement de test de 10 € | oui : adresse à coller chez le service | gratuit en test (à confirmer) | ✔ 30/12/2026 ; à vérifier : informations demandées à l'inscription |
+| D19 | **PayPal** `paypal` | Un compte sur le [portail développeur](https://developer.paypal.com/), partie **Sandbox**. Pas à pas ci-dessous | `Client ID`, `Secret` de l'application **Sandbox** ; « Environnement : `sandbox` » | « Transaction search » coché | 1 commande de 10 € payée par le faux client fourni | non : Lyxal relit la liste | gratuit | ✔ 30/12/2026 ; à vérifier : libellés des écrans |
+| D20 | **PayPlug** `payplug` | Un compte sur le [portail PayPlug](https://portal.payplug.com/), resté **en mode test**. Pas à pas ci-dessous | la clé d'API **de test** (« Environment : Test ») | aucun choix à faire | 1 paiement de 10 € par carte de test | non : Lyxal relit la liste | à vérifier à l'écran | ◐ 30/12/2026 : l'inscription refuse notre outil |
+| D21 | **Stancer** `stancer` | Un compte dans l'[espace client](https://manage.stancer.com). Pas à pas ci-dessous | la clé secrète **de test**, qui commence par `stest_` | aucun choix à faire | 1 client, 1 paiement de 10 € | non : Lyxal relit la liste | gratuit en test (à confirmer) | ✔ 30/12/2026 ; à vérifier : informations demandées sur l'entreprise |
+| D22 | **Square** `square` | Un compte [Square](https://app.squareup.com/signup), puis une application dans la [console](https://developer.squareup.com/apps), en mode **Sandbox**. Pas à pas ci-dessous | `Sandbox Access Token` ; clé de signature du webhook ; pour l'écran d'accord : `Sandbox Application ID`, `Sandbox Application Secret` ; « Environnement : `sandbox` » | aucun choix à faire ; adresse de retour | 2 articles, 1 client, 1 paiement noté « espèces » | oui : adresse à coller chez le service | gratuit | ✔ 30/12/2026 ; à vérifier : libellés des écrans |
+
+#### Les six services de paiement, pas à pas (D17 à D22)
+
+**Avant de commencer, trois règles.**
+
+1. **Toujours la partie « Test » ou « Sandbox ».** Une clé réelle ferait bouger du vrai argent. Si l'écran
+   affiche « Live », « Production » ou « Réel », s'arrêter et revenir en arrière.
+2. **Jamais de vraie carte ni de vrai compte bancaire.** Seulement les cartes de test données par le service.
+3. **Ne pas « activer » le compte.** Si le service demande un Kbis, un RIB, une pièce d'identité ou une carte
+   bancaire : s'arrêter, noter « bloqué : document demandé », passer à la suivante.
+
+Pour chacun, faire d'abord les étapes 1 à 6 du §3.3 (fiche du coffre, inscription avec l'adresse d'essai, double
+authentification). Ensuite :
+
+**D17 — GoCardless (prélèvements)**
+
+1. L'adresse de la page doit commencer par `manage-sandbox.gocardless.com`. Sinon, ce n'est pas le bac à sable.
+2. Cliquer sur **Developers**, puis **Create**, puis **Access token**.
+3. Nom : `lyxal-essais`. Accès : **Read-Write**. Valider.
+4. Copier le jeton **tout de suite** dans le coffre, champ `Access token` : il ne s'affiche qu'une fois.
+5. Écrire dans la même fiche : `Environnement : sandbox`.
+6. Plus tard, quand Claude donne l'adresse de webhook : **Developers** → **Create** → **Webhook endpoint**, coller
+   l'adresse, enregistrer, puis copier le secret dans le champ `Webhook secret`.
+7. Vérifier : le bouton « Send test webhook » existe sur la page du webhook. C'est lui qui servira à l'essai.
+
+**D18 — Mollie (paiements en ligne)**
+
+1. Dans le tableau de bord, ouvrir **Developers**, puis **API keys**.
+2. Deux clés s'affichent : « Live » et « Test ». Copier **seulement** la clé de test. Elle commence par `test_`.
+   La ranger dans le champ `Test API key`.
+3. Si aucune clé ne s'affiche, il manque un « profil » (le site du commerçant) : le créer avec le nom
+   `Lyxal essais` et l'adresse du domaine d'essai (§4).
+4. Il n'y a pas d'environnement à noter : c'est la clé `test_` qui choisit le mode test.
+5. Plus tard, pour le webhook : **Developers** → **Webhooks**, coller l'adresse donnée par Claude, mode **Test**. Si
+   l'écran demande de choisir un secret, le faire générer par Bitwarden ; sinon, copier celui qui s'affiche.
+   Champ `Webhook secret`.
+6. Vérifier : la clé rangée commence bien par `test_`.
+
+**D19 — PayPal**
+
+1. Cliquer sur **Log in** ou **Sign up**, puis ouvrir **Apps & Credentials**.
+2. En haut, choisir **Sandbox** (pas « Live »).
+3. Cliquer sur **Create App**. Nom : `lyxal-essais`. Une application « Default Application » existe parfois déjà :
+   on peut la prendre.
+4. Copier `Client ID`, puis `Secret` (cliquer sur « Show » s'il est caché).
+5. Dans la page de l'application, partie des fonctions, **cocher « Transaction search »**, puis enregistrer. Sans
+   elle, Lyxal ne voit pas les nouveaux paiements. PayPal peut mettre quelques heures à l'appliquer.
+6. Ouvrir la page des comptes de test (**Sandbox accounts**). Deux faux comptes sont fournis : un vendeur
+   (« Business ») et un client (« Personal »). Ranger l'adresse et le mot de passe du **client** : il servira à payer.
+7. Écrire : `Environnement : sandbox`.
+8. Vérifier : la page affiche toujours « Sandbox », et « Transaction search » est resté coché après enregistrement.
+
+**D20 — PayPlug (français)**
+
+1. Dans le portail, ouvrir **Mon compte** (« My account »), puis la partie des **clés d'API** (« API keys »).
+2. Choisir le type « API Key », l'environnement **Test**, puis générer.
+3. Copier la clé **tout de suite** : elle ne s'affiche qu'une fois. La ranger dans le champ `Clé d'API de test`.
+4. Il n'y a pas d'environnement à noter : c'est la clé qui choisit le mode test.
+5. Au moment de l'essai, Claude donnera l'adresse d'une page de paiement, **valable 15 minutes**. Y payer avec la carte
+   `4242 4242 4242 4242`, date future, trois chiffres au choix. La carte `4000 0000 0000 0051` sert à essayer un
+   paiement refusé.
+6. Vérifier : le paiement apparaît dans le portail, en mode test.
+
+**D21 — Stancer (français)**
+
+1. S'inscrire : adresse électronique et mot de passe, puis cliquer sur le lien reçu par courriel.
+2. L'espace client demande des informations sur l'entreprise : prendre la note « Identité de l'entreprise » du
+   coffre. Rien à signer, aucun document à envoyer ; sinon s'arrêter.
+3. Ouvrir la page **Développeurs** (« Developers »).
+4. Copier la clé secrète **de test**, qui commence par `stest_`. **Ne jamais copier** celle qui commence par `sprod_`,
+   ni une clé dite « publique ».
+5. Il n'y a pas d'environnement à noter : c'est la clé qui choisit le mode test.
+6. Au moment de l'essai, Claude donnera l'adresse d'une page de paiement et une carte de test tirée de la
+   [documentation de Stancer](https://docs.stancer.com/en/API) (« Test cards »).
+7. Vérifier : la clé rangée commence bien par `stest_`.
+
+**D22 — Square (caisse)**
+
+1. Dans la console, cliquer sur le **+** ou « Create an application ». Nom : `Lyxal essais`. Passer les questions
+   facultatives.
+2. Ouvrir l'application. En haut, choisir **Sandbox** (pas « Production »).
+3. Page **Credentials** : copier `Sandbox Access Token` (cliquer sur « Show »).
+4. Page **OAuth** : toujours en **Sandbox**, copier `Application ID` et `Application Secret`, puis coller l'adresse de
+   retour du §4 et enregistrer.
+5. Écrire : `Environnement : sandbox`.
+6. Avant un essai de l'écran d'accord : revenir à l'accueil de la console, partie des comptes de test (« Sandbox
+   test accounts »), et ouvrir le compte de test avec « Open ». Laisser cet onglet ouvert.
+7. Plus tard, pour le webhook : page **Webhooks** → **Subscriptions** → **Add subscription**, coller l'adresse donnée par
+   Claude, cocher les événements des paiements, enregistrer, puis copier la « Signature key ».
+8. Vérifier : la page affiche toujours « Sandbox ».
+
+**Que saisir dans Lyxal, et où.** C'est Claude, côté projet, qui le fait avec les valeurs du coffre : créer une
+connexion, choisir le service, choisir le moyen (clé, jeton ou identifiants), coller la valeur, et mettre
+`sandbox` dans le réglage `environment` pour GoCardless, PayPal et Square. L'apprenti n'a rien à coller dans
+Lyxal ; il garde seulement la fiche du coffre exacte.
 
 ### 7.E ⏳ Essai limité dans le temps — seulement sur ordre du CTO (24)
 
@@ -882,6 +983,12 @@ s'ajoutent au parcours commun)
 | Bridge | connexion d'un utilisateur ; dernière page ; durée de la connexion |
 | SumUp | nom du compte marchand de la connexion ; fin de la liste des ventes ; droits ; erreurs ; débit |
 | HubSpot | opérations refusées par OAuth |
+| GoCardless | nom du créancier de la connexion ; alerte de test reçue, une fausse refusée ; mandat puis prélèvement ; écriture répétée sans doublon |
+| Mollie | clé de test ; paiement payé puis remboursé ; forme et signature des alertes ; dernière page |
+| PayPal | connexion ; paiement vu par la relecture (**trois heures plus tard au moins**) ; date de fin rendue ; remboursement ; droits ouverts au compte |
+| PayPlug | **toute la description** (écrite depuis la documentation) ; ordre de la liste ; champs `created_at`, `is_paid`, `paid_at` des lignes ; paiement refusé ; remboursement |
+| Stancer | essai de connexion ; forme de la date `created` ; paiement vu par la relecture ; capture et remboursement |
+| Square | échange du code de connexion ; renouvellement ; signature des alertes ; paiement noté « espèces », remboursement ; dernière page |
 | Shopify | le webhook se crée tout seul |
 | Pipedrive | droits ; nom obligatoire du webhook |
 | monday.com | échange du code de connexion ; coût des requêtes ; pages |
@@ -1080,6 +1187,12 @@ Déjà suivis plus haut avec leur compte commun : C2 Slack (ligne 2.7), C13 Disc
 | D14 WhatsApp `whatsapp` | ☐ | | ☐ | ☐ | ☐ |  |
 | D15 PandaDoc `pandadoc` | ☐ | | ☐ | ☐ | ☐ |  |
 | D16 Salesforce `salesforce` | ☐ | | ☐ | ☐ | ☐ | « Environnement : `production` » noté : ☐ |
+| D17 GoCardless `gocardless` | ☐ | | ☐ | ☐ | ☐ | « Environnement : `sandbox` » noté : ☐ |
+| D18 Mollie `mollie` | ☐ | | ☐ | ☐ | ☐ | clé en `test_` : ☐ |
+| D19 PayPal `paypal` | ☐ | | ☐ | ☐ | ☐ | « Environnement : `sandbox` » noté : ☐ ; « Transaction search » coché : ☐ |
+| D20 PayPlug `payplug` | ☐ | | ☐ | ☐ | ☐ | clé de test : ☐ |
+| D21 Stancer `stancer` | ☐ | | ☐ | ☐ | ☐ | clé en `stest_` : ☐ |
+| D22 Square `square` | ☐ | | ☐ | ☐ | ☐ | « Environnement : `sandbox` » noté : ☐ |
 
 ### Vague E — ⏳ sur ordre
 

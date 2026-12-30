@@ -1,0 +1,548 @@
+# Réglages du générateur (scripts/connect/generate.py) du connecteur mollie (lot P3 ; plan
+# §17.47). API de Mollie, version 2 : paiements, liens de paiement, remboursements, clients,
+# mandats, abonnements, soldes, versements et factures. Description OpenAPI publiée par Mollie,
+# puis relue (plan §6.3).
+#
+# Montants : { currency: "EUR", value: "10.00" }, valeur en texte aux décimales de la devise.
+# Mode test : clé d'API de test ; avec un jeton d'organisation ou OAuth 2.0, entrée testmode.
+
+# Opérations écrites à la main (functions/mollie.surql) : essai et « qui suis-je »
+keep = ["account_whoami", "organization_whoami"]
+
+[connector]
+id = "mollie"
+version = "0.1.0"
+stability = "beta"
+categories = ["payment"]
+documentation = "https://docs.mollie.com/reference/overview"
+base_url = "https://api.mollie.com"
+max_pages = 50
+
+[source]
+download = "https://raw.githubusercontent.com/mollie/openapi/main/specs.yaml"
+license = "Creative Commons BY-NC-SA 4.0, usage non commercial seulement : non recopiée dans le dépôt (sha256 19bb118e40d7ee23cc1e91d2eab1480e06639a9fe0609d6d9b24df6a592ae4c9, relevée en décembre 2026), lue pour les noms, chemins et schémas"
+
+# Bearer : clé d'API d'un profil de site (config.credential absent ou "api_key"), ou jeton d'accès
+# avancé de l'organisation (config.credential = "access_token"). OAuth 2.0 par code
+# (« Authentication (via OAuth) ») : jeton d'une heure, renouvelé ; PKCE non documenté ; la
+# révocation de Mollie est un appel DELETE, non déclarable.
+[auth]
+entries = [
+    { kind = "bearer", apply = "bearer" },
+    { kind = "oauth2_code", apply = "bearer", authorize_url = "https://my.mollie.com/oauth2/authorize", token_url = "https://api.mollie.com/oauth2/tokens", pkce = "none", client_auth = "client_secret_basic", default_scopes = ["organizations.read"], whoami = { operation = "organization_whoami" } },
+]
+
+[test]
+operation = "account_whoami"
+
+[whoami]
+operation = "account_whoami"
+
+# Débit propre à chaque compte, non publié (« Rate limiting ») : valeur prudente
+[rate_limit]
+level = "connection"
+per_second = 5
+
+# Refus : { status, title, detail, field } ; le champ refusé sert de code
+[errors]
+style = "json_pointer"
+code = "/field"
+
+# « Pagination » : lien de la page suivante, 250 éléments par page au plus
+[pagination.operations]
+balance_list = { style = "next_url", next = "/_links/next/href" }
+balance_transaction_list = { style = "next_url", next = "/_links/next/href" }
+settlement_list = { style = "next_url", next = "/_links/next/href" }
+settlement_payment_list = { style = "next_url", next = "/_links/next/href" }
+settlement_capture_list = { style = "next_url", next = "/_links/next/href" }
+settlement_refund_list = { style = "next_url", next = "/_links/next/href" }
+settlement_chargeback_list = { style = "next_url", next = "/_links/next/href" }
+invoice_list = { style = "next_url", next = "/_links/next/href" }
+profile_list = { style = "next_url", next = "/_links/next/href" }
+client_list = { style = "next_url", next = "/_links/next/href" }
+webhook_list = { style = "next_url", next = "/_links/next/href" }
+connect_balance_transfer_list = { style = "next_url", next = "/_links/next/href" }
+pricing_segment_list = { style = "next_url", next = "/_links/next/href" }
+segment_pricing_rate_list = { style = "next_url", next = "/_links/next/href" }
+segment_client_list = { style = "next_url", next = "/_links/next/href" }
+pricing_rate_list = { style = "next_url", next = "/_links/next/href" }
+partner_client_list = { style = "next_url", next = "/_links/next/href" }
+partner_client_pricing_rate_list = { style = "next_url", next = "/_links/next/href" }
+invoice_template_list = { style = "next_url", next = "/_links/next/href" }
+tax_scheme_list = { style = "next_url", next = "/_links/next/href" }
+payment_list = { style = "next_url", next = "/_links/next/href" }
+unmatched_credit_transfer_list = { style = "next_url", next = "/_links/next/href" }
+payment_refund_list = { style = "next_url", next = "/_links/next/href" }
+refund_list = { style = "next_url", next = "/_links/next/href" }
+payment_chargeback_list = { style = "next_url", next = "/_links/next/href" }
+chargeback_list = { style = "next_url", next = "/_links/next/href" }
+payment_capture_list = { style = "next_url", next = "/_links/next/href" }
+payment_link_list = { style = "next_url", next = "/_links/next/href" }
+payment_link_payment_list = { style = "next_url", next = "/_links/next/href" }
+terminal_list = { style = "next_url", next = "/_links/next/href" }
+payment_dispute_list = { style = "next_url", next = "/_links/next/href" }
+dispute_list = { style = "next_url", next = "/_links/next/href" }
+dispute_defense_list = { style = "next_url", next = "/_links/next/href" }
+file_list = { style = "next_url", next = "/_links/next/href" }
+customer_list = { style = "next_url", next = "/_links/next/href" }
+customer_payment_list = { style = "next_url", next = "/_links/next/href" }
+customer_mandate_list = { style = "next_url", next = "/_links/next/href" }
+customer_subscription_list = { style = "next_url", next = "/_links/next/href" }
+subscription_list = { style = "next_url", next = "/_links/next/href" }
+customer_subscription_payment_list = { style = "next_url", next = "/_links/next/href" }
+sales_invoice_list = { style = "next_url", next = "/_links/next/href" }
+draft_transfer_list = { style = "next_url", next = "/_links/next/href" }
+payout_list = { style = "next_url", next = "/_links/next/href" }
+
+# Clé d'idempotence gardée une heure (« API idempotency »)
+[writes]
+idempotency_header = "idempotency-key"
+# Mouvement d'argent ou droit de prélever
+sensitive = [
+    "connect_balance_transfer_create",
+    "customer_mandate_create",
+    "customer_mandate_revoke",
+    "customer_payment_create",
+    "customer_subscription_cancel",
+    "customer_subscription_create",
+    "customer_subscription_update",
+    "draft_transfer_cancel",
+    "draft_transfer_create",
+    "payment_authorization_release",
+    "payment_capture_create",
+    "payment_create",
+    "payment_link_create",
+    "payment_refund_cancel",
+    "payment_refund_create",
+    "payment_route_create",
+    "payout_cancel",
+    "payout_create",
+    "unmatched_credit_transfer_match",
+    "unmatched_credit_transfer_return",
+]
+
+[inputs]
+plain = ["phone"]
+headers_omitted = ["X-Client-Signature", "X-Client-Signed-At", "Idempotency-Key"]
+comma_lists = ["includeWallets", "orderLineCategories"]
+
+# Jetons de carte et de portefeuille, code secret d'un bon : ils appartiennent à la page de
+# paiement. Identifiant déjà dans le chemin, ou donné par Mollie : non demandé.
+[inputs.body_omitted]
+"POST /v2/payments" = ["applePayPaymentToken", "cardToken", "googlePayPaymentToken", "voucherNumber", "voucherPin"]
+"POST /v2/customers/{customerId}/mandates" = ["id"]
+"POST /v2/customers/{customerId}/payments" = ["customerId", "applePayPaymentToken", "cardToken", "googlePayPaymentToken", "voucherNumber", "voucherPin"]
+
+# Exemple de la description d'un autre type que son schéma (nombre pour un texte)
+[cases.input.client_link_create]
+registration_number = "12345678"
+
+[services.map]
+"Payments API" = "payments"
+"Refunds API" = "payments"
+"Chargebacks API" = "payments"
+"Captures API" = "payments"
+"Delayed Routing API" = "payments"
+"Disputes API" = "payments"
+"Files API" = "payments"
+"Unmatched Credit Transfers API" = "payments"
+"Payment Links API" = "payment_pages"
+"Methods API" = "payment_pages"
+"Terminals API" = "payment_pages"
+"Checkout Sessions API" = "payment_pages"
+"Wallets API" = "payment_pages"
+"Customers API" = "customers"
+"Mandates API" = "customers"
+"Subscriptions API" = "customers"
+"Balances API" = "accounting"
+"Settlements API" = "accounting"
+"Invoices API" = "accounting"
+"Sales Invoices API" = "accounting"
+"Payouts API" = "accounting"
+"Reports API" = "accounting"
+"Organizations API" = "organization"
+"Profiles API" = "organization"
+"Permissions API" = "organization"
+"Onboarding API" = "organization"
+"Capabilities API" = "organization"
+"Webhooks API" = "organization"
+"Webhook Events API" = "organization"
+"OAuth API" = "organization"
+"Clients API" = "partners"
+"Client Links API" = "partners"
+"Balance Transfers API" = "partners"
+"Resell Pricing API" = "partners"
+"Invoice Templates API" = "partners"
+"Tax Schemes API" = "partners"
+"Accounts API" = "business_accounts"
+"Transfers API" = "business_accounts"
+"Verify Payee API" = "business_accounts"
+"Draft Transfers API" = "business_accounts"
+
+[services.labels.payments]
+fr = "Paiements et remboursements"
+en = "Payments and refunds"
+
+[services.labels.payment_pages]
+fr = "Liens de paiement, moyens et terminaux"
+en = "Payment links, methods and terminals"
+
+[services.labels.customers]
+fr = "Clients, mandats et abonnements"
+en = "Customers, mandates and subscriptions"
+
+[services.labels.accounting]
+fr = "Soldes, versements et factures"
+en = "Balances, settlements and invoices"
+
+[services.labels.organization]
+fr = "Organisation, profils et alertes"
+en = "Organization, profiles and webhooks"
+
+[services.labels.partners]
+fr = "Clients et tarifs des partenaires"
+en = "Partner clients and pricing"
+
+[services.labels.business_accounts]
+fr = "Comptes professionnels Mollie"
+en = "Mollie business accounts"
+
+[exclude]
+"POST /oauth2/tokens" = "point de jeton, appelé par lyxal_connect"
+"DELETE /oauth2/tokens" = "révocation d'un jeton par un appel DELETE authentifié par l'application"
+"POST /v2/reports" = "rapport rendu par une adresse de téléchargement signée"
+"GET /v2/reports/{reportId}" = "adresse de téléchargement signée dans la réponse"
+"POST /v2/webhooks" = "rend le secret de signature de l'alerte ; la créer dans l'espace Mollie"
+"POST /v2/wallets/applepay/sessions" = "rend une session de paiement Apple Pay, à usage de la page de paiement"
+"POST /v2/terminals/pairing-codes" = "rend un code d'appairage secret"
+"GET /v2/terminals/pairing-codes" = "rend des codes d'appairage secrets"
+"GET /v2/terminals/pairing-codes/{pairingCodeId}" = "rend un code d'appairage secret"
+"POST /v2/business-accounts/accounts" = "requête signée par la clé de l'organisation exigée (en-tête X-Client-Signature), signature non offerte"
+"GET /v2/business-accounts/accounts" = "requête signée par la clé de l'organisation exigée (en-tête X-Client-Signature), signature non offerte"
+"GET /v2/business-accounts/accounts/{businessAccountId}" = "requête signée par la clé de l'organisation exigée (en-tête X-Client-Signature), signature non offerte"
+"GET /v2/business-accounts/accounts/{businessAccountId}/transactions" = "requête signée par la clé de l'organisation exigée (en-tête X-Client-Signature), signature non offerte"
+"GET /v2/business-accounts/accounts/{businessAccountId}/transactions/{transactionId}" = "requête signée par la clé de l'organisation exigée (en-tête X-Client-Signature), signature non offerte"
+"POST /v2/business-accounts/transfers" = "requête signée par la clé de l'organisation exigée (en-tête X-Client-Signature), signature non offerte"
+
+# Secrets rendus par les réponses (CONNECTORS.md §11.2)
+[secrets]
+redact = ["clientAccessToken", "cardToken", "payment_token", "token"]
+
+[secrets.operations]
+dispute_get = ["/**/_links/download"]
+payment_dispute_list = ["/**/_links/download"]
+
+[secrets.exceptions]
+href = "adresses de l'API ou de la documentation, et page de paiement à remettre au payeur : elle est faite pour lui et ne donne aucun accès au compte ; les adresses de téléchargement sont retirées"
+
+# Libellés français relus
+[labels_fr]
+balance_list = "Lister les soldes"
+balance_primary_get = "Lire le solde principal"
+balance_get = "Lire un solde"
+balance_report_get = "Lire le rapport d'un solde"
+balance_transaction_list = "Lister les mouvements d'un solde"
+invoice_list = "Lister les factures de Mollie"
+invoice_get = "Lire une facture de Mollie"
+payout_list = "Lister les virements vers la banque"
+payout_create = "Demander un virement vers la banque"
+payout_get = "Lire un virement vers la banque"
+payout_cancel = "Annuler un virement vers la banque"
+sales_invoice_list = "Lister les factures de vente"
+sales_invoice_create = "Créer une facture de vente"
+sales_invoice_get = "Lire une facture de vente"
+sales_invoice_update = "Modifier une facture de vente"
+sales_invoice_delete = "Supprimer une facture de vente"
+settlement_list = "Lister les règlements"
+settlement_next_get = "Lire le prochain règlement"
+settlement_open_get = "Lire le règlement en cours"
+settlement_get = "Lire un règlement"
+settlement_capture_list = "Lister les captures d'un règlement"
+settlement_chargeback_list = "Lister les rejets de paiement d'un règlement"
+settlement_payment_list = "Lister les paiements d'un règlement"
+settlement_refund_list = "Lister les remboursements d'un règlement"
+draft_transfer_list = "Lister les brouillons de virement"
+draft_transfer_create = "Créer un brouillon de virement"
+draft_transfer_get = "Lire un brouillon de virement"
+draft_transfer_cancel = "Annuler un brouillon de virement"
+payee_verify = "Vérifier le nom d'un bénéficiaire"
+transfer_get = "Lire un virement d'un compte professionnel"
+customer_list = "Lister les clients"
+customer_create = "Créer un client"
+customer_get = "Lire un client"
+customer_update = "Modifier un client"
+customer_delete = "Supprimer un client"
+customer_mandate_list = "Lister les mandats d'un client"
+customer_mandate_create = "Créer un mandat pour un client"
+customer_mandate_get = "Lire un mandat d'un client"
+customer_mandate_revoke = "Révoquer un mandat d'un client"
+customer_payment_list = "Lister les paiements d'un client"
+customer_payment_create = "Créer un paiement pour un client"
+customer_subscription_list = "Lister les abonnements d'un client"
+customer_subscription_create = "Créer un abonnement pour un client"
+customer_subscription_get = "Lire un abonnement d'un client"
+customer_subscription_update = "Modifier un abonnement d'un client"
+customer_subscription_cancel = "Annuler un abonnement d'un client"
+customer_subscription_payment_list = "Lister les paiements d'un abonnement"
+subscription_list = "Lister tous les abonnements"
+capability_list = "Lister les capacités de l'organisation"
+webhook_event_get = "Lire un événement d'alerte"
+onboarding_status_get = "Lire l'état de l'inscription"
+onboarding_submit = "Envoyer les informations de l'inscription"
+organization_current_get = "Lire l'organisation connectée"
+partner_status_get = "Lire le statut de partenaire"
+organization_get = "Lire une organisation"
+permission_list = "Lister les permissions du jeton"
+permission_get = "Lire une permission du jeton"
+profile_list = "Lister les profils de site"
+profile_create = "Créer un profil de site"
+profile_current_get = "Lire le profil de site de la clé"
+profile_get = "Lire un profil de site"
+profile_update = "Modifier un profil de site"
+profile_delete = "Supprimer un profil de site"
+webhook_list = "Lister les alertes"
+webhook_get = "Lire une alerte"
+webhook_update = "Modifier une alerte"
+webhook_delete = "Supprimer une alerte"
+webhook_test = "Envoyer un essai d'une alerte"
+client_link_create = "Créer un lien d'inscription pour un client partenaire"
+client_list = "Lister les clients rattachés"
+client_get = "Lire un client rattaché"
+client_billing_configuration_get = "Lire la facturation d'un client rattaché"
+client_billing_configuration_update = "Modifier la facturation d'un client rattaché"
+connect_balance_transfer_list = "Lister les transferts entre soldes"
+connect_balance_transfer_create = "Créer un transfert entre soldes"
+connect_balance_transfer_get = "Lire un transfert entre soldes"
+partner_client_list = "Lister les clients et leur segment de prix"
+partner_client_get = "Lire un client et son segment de prix"
+partner_client_update = "Changer le segment de prix d'un client"
+partner_client_pricing_rate_list = "Lister les tarifs d'un client"
+invoice_template_list = "Lister les modèles de facture"
+invoice_template_create = "Créer un modèle de facture"
+invoice_template_get = "Lire un modèle de facture"
+invoice_template_update = "Modifier un modèle de facture"
+invoice_template_delete = "Supprimer un modèle de facture"
+pricing_rate_list = "Lister les tarifs de base"
+pricing_rate_update = "Modifier un tarif de base"
+pricing_rate_delete = "Rétablir un tarif de base"
+pricing_segment_list = "Lister les segments de prix"
+pricing_segment_create = "Créer un segment de prix"
+pricing_segment_get = "Lire un segment de prix"
+pricing_segment_update = "Modifier un segment de prix"
+pricing_segment_delete = "Supprimer un segment de prix"
+segment_client_list = "Lister les clients d'un segment de prix"
+segment_pricing_rate_list = "Lister les tarifs d'un segment de prix"
+segment_pricing_rate_update = "Modifier un tarif d'un segment de prix"
+segment_pricing_rate_delete = "Rétablir un tarif d'un segment de prix"
+tax_scheme_list = "Lister les régimes de taxe"
+tax_scheme_create = "Créer un régime de taxe"
+tax_scheme_get = "Lire un régime de taxe"
+tax_scheme_update = "Modifier un régime de taxe"
+tax_scheme_delete = "Supprimer un régime de taxe"
+method_list = "Lister les moyens de paiement actifs"
+method_all_list = "Lister tous les moyens de paiement"
+method_get = "Lire un moyen de paiement"
+payment_link_list = "Lister les liens de paiement"
+payment_link_create = "Créer un lien de paiement"
+payment_link_get = "Lire un lien de paiement"
+payment_link_update = "Modifier un lien de paiement"
+payment_link_delete = "Supprimer un lien de paiement"
+payment_link_payment_list = "Lister les paiements d'un lien"
+profile_method_enable = "Activer un moyen de paiement d'un profil"
+profile_method_disable = "Désactiver un moyen de paiement d'un profil"
+profile_method_issuer_enable = "Activer un émetteur d'un moyen de paiement"
+profile_method_issuer_disable = "Désactiver un émetteur d'un moyen de paiement"
+session_create = "Créer une session de paiement"
+session_get = "Lire une session de paiement"
+terminal_list = "Lister les terminaux"
+terminal_pairing_code_revoke = "Révoquer un code d'appairage de terminal"
+terminal_get = "Lire un terminal"
+chargeback_list = "Lister tous les rejets de paiement"
+dispute_list = "Lister les litiges"
+dispute_get = "Lire un litige"
+dispute_defense_list = "Lister les défenses d'un litige"
+dispute_defense_create = "Défendre un litige"
+dispute_defense_get = "Lire une défense d'un litige"
+dispute_resolution_create = "Clore un litige"
+file_list = "Lister les fichiers"
+file_get = "Lire la fiche d'un fichier"
+payment_list = "Lister les paiements"
+payment_create = "Créer un paiement"
+payment_get = "Lire un paiement"
+payment_update = "Modifier un paiement"
+payment_cancel = "Annuler un paiement"
+payment_capture_list = "Lister les captures d'un paiement"
+payment_capture_create = "Capturer un paiement autorisé"
+payment_capture_get = "Lire une capture d'un paiement"
+payment_chargeback_list = "Lister les rejets d'un paiement"
+payment_chargeback_get = "Lire un rejet d'un paiement"
+payment_dispute_list = "Lister les litiges d'un paiement"
+payment_refund_list = "Lister les remboursements d'un paiement"
+payment_refund_create = "Rembourser un paiement"
+payment_refund_get = "Lire un remboursement d'un paiement"
+payment_refund_cancel = "Annuler un remboursement d'un paiement"
+payment_authorization_release = "Libérer l'autorisation d'un paiement"
+payment_route_list = "Lister les répartitions d'un paiement"
+payment_route_create = "Créer une répartition différée d'un paiement"
+payment_route_get = "Lire une répartition d'un paiement"
+refund_list = "Lister tous les remboursements"
+unmatched_credit_transfer_list = "Lister les virements reçus non rapprochés"
+unmatched_credit_transfer_get = "Lire un virement reçu non rapproché"
+unmatched_credit_transfer_match = "Rapprocher un virement reçu"
+unmatched_credit_transfer_return = "Retourner un virement reçu non rapproché"
+
+# --- Noms stables : table tenue par generate.py (dernière table du fichier) ---
+[names]
+"DELETE /v2/business-accounts/draft-transfers/{draftTransferId}" = "draft_transfer_cancel"
+"DELETE /v2/connect/invoice-templates/{invoiceTemplateId}" = "invoice_template_delete"
+"DELETE /v2/connect/pricing-rates" = "pricing_rate_delete"
+"DELETE /v2/connect/pricing-segments/{pricingSegmentId}" = "pricing_segment_delete"
+"DELETE /v2/connect/pricing-segments/{pricingSegmentId}/rates" = "segment_pricing_rate_delete"
+"DELETE /v2/connect/tax-schemes/{taxSchemeId}" = "tax_scheme_delete"
+"DELETE /v2/customers/{customerId}" = "customer_delete"
+"DELETE /v2/customers/{customerId}/mandates/{mandateId}" = "customer_mandate_revoke"
+"DELETE /v2/customers/{customerId}/subscriptions/{subscriptionId}" = "customer_subscription_cancel"
+"DELETE /v2/payment-links/{paymentLinkId}" = "payment_link_delete"
+"DELETE /v2/payments/{paymentId}" = "payment_cancel"
+"DELETE /v2/payments/{paymentId}/refunds/{refundId}" = "payment_refund_cancel"
+"DELETE /v2/payouts/{payoutId}" = "payout_cancel"
+"DELETE /v2/profiles/{profileId}" = "profile_delete"
+"DELETE /v2/profiles/{profileId}/methods/{methodId}" = "profile_method_disable"
+"DELETE /v2/profiles/{profileId}/methods/{methodId}/issuers/{issuerId}" = "profile_method_issuer_disable"
+"DELETE /v2/sales-invoices/{salesInvoiceId}" = "sales_invoice_delete"
+"DELETE /v2/terminals/pairing-codes/{pairingCodeId}" = "terminal_pairing_code_revoke"
+"DELETE /v2/webhooks/{webhookId}" = "webhook_delete"
+"GET /v2/balances" = "balance_list"
+"GET /v2/balances/primary" = "balance_primary_get"
+"GET /v2/balances/{balanceId}" = "balance_get"
+"GET /v2/balances/{balanceId}/report" = "balance_report_get"
+"GET /v2/balances/{balanceId}/transactions" = "balance_transaction_list"
+"GET /v2/business-accounts/draft-transfers" = "draft_transfer_list"
+"GET /v2/business-accounts/draft-transfers/{draftTransferId}" = "draft_transfer_get"
+"GET /v2/business-accounts/transfers/{businessAccountsTransferId}" = "transfer_get"
+"GET /v2/capabilities" = "capability_list"
+"GET /v2/chargebacks" = "chargeback_list"
+"GET /v2/clients" = "client_list"
+"GET /v2/clients/{organizationId}" = "client_get"
+"GET /v2/clients/{organizationId}/billing-configuration" = "client_billing_configuration_get"
+"GET /v2/connect/balance-transfers" = "connect_balance_transfer_list"
+"GET /v2/connect/balance-transfers/{balanceTransferId}" = "connect_balance_transfer_get"
+"GET /v2/connect/clients" = "partner_client_list"
+"GET /v2/connect/clients/{organizationId}" = "partner_client_get"
+"GET /v2/connect/clients/{organizationId}/pricing-rates" = "partner_client_pricing_rate_list"
+"GET /v2/connect/invoice-templates" = "invoice_template_list"
+"GET /v2/connect/invoice-templates/{invoiceTemplateId}" = "invoice_template_get"
+"GET /v2/connect/pricing-rates" = "pricing_rate_list"
+"GET /v2/connect/pricing-segments" = "pricing_segment_list"
+"GET /v2/connect/pricing-segments/{pricingSegmentId}" = "pricing_segment_get"
+"GET /v2/connect/pricing-segments/{pricingSegmentId}/clients" = "segment_client_list"
+"GET /v2/connect/pricing-segments/{pricingSegmentId}/rates" = "segment_pricing_rate_list"
+"GET /v2/connect/tax-schemes" = "tax_scheme_list"
+"GET /v2/connect/tax-schemes/{taxSchemeId}" = "tax_scheme_get"
+"GET /v2/customers" = "customer_list"
+"GET /v2/customers/{customerId}" = "customer_get"
+"GET /v2/customers/{customerId}/mandates" = "customer_mandate_list"
+"GET /v2/customers/{customerId}/mandates/{mandateId}" = "customer_mandate_get"
+"GET /v2/customers/{customerId}/payments" = "customer_payment_list"
+"GET /v2/customers/{customerId}/subscriptions" = "customer_subscription_list"
+"GET /v2/customers/{customerId}/subscriptions/{subscriptionId}" = "customer_subscription_get"
+"GET /v2/customers/{customerId}/subscriptions/{subscriptionId}/payments" = "customer_subscription_payment_list"
+"GET /v2/disputes" = "dispute_list"
+"GET /v2/disputes/{disputeId}" = "dispute_get"
+"GET /v2/disputes/{disputeId}/defenses" = "dispute_defense_list"
+"GET /v2/disputes/{disputeId}/defenses/{defenseId}" = "dispute_defense_get"
+"GET /v2/events/{webhookEventId}" = "webhook_event_get"
+"GET /v2/files" = "file_list"
+"GET /v2/files/{fileId}" = "file_get"
+"GET /v2/invoices" = "invoice_list"
+"GET /v2/invoices/{invoiceId}" = "invoice_get"
+"GET /v2/methods" = "method_list"
+"GET /v2/methods/all" = "method_all_list"
+"GET /v2/methods/{methodId}" = "method_get"
+"GET /v2/onboarding/me" = "onboarding_status_get"
+"GET /v2/organizations/me" = "organization_current_get"
+"GET /v2/organizations/me/partner" = "partner_status_get"
+"GET /v2/organizations/{organizationId}" = "organization_get"
+"GET /v2/payment-links" = "payment_link_list"
+"GET /v2/payment-links/{paymentLinkId}" = "payment_link_get"
+"GET /v2/payment-links/{paymentLinkId}/payments" = "payment_link_payment_list"
+"GET /v2/payments" = "payment_list"
+"GET /v2/payments/{paymentId}" = "payment_get"
+"GET /v2/payments/{paymentId}/captures" = "payment_capture_list"
+"GET /v2/payments/{paymentId}/captures/{captureId}" = "payment_capture_get"
+"GET /v2/payments/{paymentId}/chargebacks" = "payment_chargeback_list"
+"GET /v2/payments/{paymentId}/chargebacks/{chargebackId}" = "payment_chargeback_get"
+"GET /v2/payments/{paymentId}/disputes" = "payment_dispute_list"
+"GET /v2/payments/{paymentId}/refunds" = "payment_refund_list"
+"GET /v2/payments/{paymentId}/refunds/{refundId}" = "payment_refund_get"
+"GET /v2/payments/{paymentId}/routes" = "payment_route_list"
+"GET /v2/payments/{paymentId}/routes/{routeId}" = "payment_route_get"
+"GET /v2/payouts" = "payout_list"
+"GET /v2/payouts/{payoutId}" = "payout_get"
+"GET /v2/permissions" = "permission_list"
+"GET /v2/permissions/{permissionId}" = "permission_get"
+"GET /v2/profiles" = "profile_list"
+"GET /v2/profiles/me" = "profile_current_get"
+"GET /v2/profiles/{profileId}" = "profile_get"
+"GET /v2/refunds" = "refund_list"
+"GET /v2/sales-invoices" = "sales_invoice_list"
+"GET /v2/sales-invoices/{salesInvoiceId}" = "sales_invoice_get"
+"GET /v2/sessions/{sessionId}" = "session_get"
+"GET /v2/settlements" = "settlement_list"
+"GET /v2/settlements/next" = "settlement_next_get"
+"GET /v2/settlements/open" = "settlement_open_get"
+"GET /v2/settlements/{settlementId}" = "settlement_get"
+"GET /v2/settlements/{settlementId}/captures" = "settlement_capture_list"
+"GET /v2/settlements/{settlementId}/chargebacks" = "settlement_chargeback_list"
+"GET /v2/settlements/{settlementId}/payments" = "settlement_payment_list"
+"GET /v2/settlements/{settlementId}/refunds" = "settlement_refund_list"
+"GET /v2/subscriptions" = "subscription_list"
+"GET /v2/terminals" = "terminal_list"
+"GET /v2/terminals/{terminalId}" = "terminal_get"
+"GET /v2/unmatched-credit-transfers" = "unmatched_credit_transfer_list"
+"GET /v2/unmatched-credit-transfers/{unmatchedCreditTransferId}" = "unmatched_credit_transfer_get"
+"GET /v2/webhooks" = "webhook_list"
+"GET /v2/webhooks/{webhookId}" = "webhook_get"
+"PATCH /v2/clients/{organizationId}/billing-configuration" = "client_billing_configuration_update"
+"PATCH /v2/connect/clients/{organizationId}" = "partner_client_update"
+"PATCH /v2/connect/invoice-templates/{invoiceTemplateId}" = "invoice_template_update"
+"PATCH /v2/connect/pricing-rates" = "pricing_rate_update"
+"PATCH /v2/connect/pricing-segments/{pricingSegmentId}" = "pricing_segment_update"
+"PATCH /v2/connect/pricing-segments/{pricingSegmentId}/rates" = "segment_pricing_rate_update"
+"PATCH /v2/connect/tax-schemes/{taxSchemeId}" = "tax_scheme_update"
+"PATCH /v2/customers/{customerId}" = "customer_update"
+"PATCH /v2/customers/{customerId}/subscriptions/{subscriptionId}" = "customer_subscription_update"
+"PATCH /v2/payment-links/{paymentLinkId}" = "payment_link_update"
+"PATCH /v2/payments/{paymentId}" = "payment_update"
+"PATCH /v2/profiles/{profileId}" = "profile_update"
+"PATCH /v2/sales-invoices/{salesInvoiceId}" = "sales_invoice_update"
+"PATCH /v2/webhooks/{webhookId}" = "webhook_update"
+"POST /v2/business-accounts/draft-transfers" = "draft_transfer_create"
+"POST /v2/business-accounts/payee-verifications" = "payee_verify"
+"POST /v2/client-links" = "client_link_create"
+"POST /v2/connect/balance-transfers" = "connect_balance_transfer_create"
+"POST /v2/connect/invoice-templates" = "invoice_template_create"
+"POST /v2/connect/pricing-segments" = "pricing_segment_create"
+"POST /v2/connect/tax-schemes" = "tax_scheme_create"
+"POST /v2/customers" = "customer_create"
+"POST /v2/customers/{customerId}/mandates" = "customer_mandate_create"
+"POST /v2/customers/{customerId}/payments" = "customer_payment_create"
+"POST /v2/customers/{customerId}/subscriptions" = "customer_subscription_create"
+"POST /v2/disputes/{disputeId}/defenses" = "dispute_defense_create"
+"POST /v2/disputes/{disputeId}/resolutions" = "dispute_resolution_create"
+"POST /v2/onboarding/me" = "onboarding_submit"
+"POST /v2/payment-links" = "payment_link_create"
+"POST /v2/payments" = "payment_create"
+"POST /v2/payments/{paymentId}/captures" = "payment_capture_create"
+"POST /v2/payments/{paymentId}/refunds" = "payment_refund_create"
+"POST /v2/payments/{paymentId}/release-authorization" = "payment_authorization_release"
+"POST /v2/payments/{paymentId}/routes" = "payment_route_create"
+"POST /v2/payouts" = "payout_create"
+"POST /v2/profiles" = "profile_create"
+"POST /v2/profiles/{profileId}/methods/{methodId}" = "profile_method_enable"
+"POST /v2/profiles/{profileId}/methods/{methodId}/issuers/{issuerId}" = "profile_method_issuer_enable"
+"POST /v2/sales-invoices" = "sales_invoice_create"
+"POST /v2/sessions" = "session_create"
+"POST /v2/unmatched-credit-transfers/{unmatchedCreditTransferId}/match" = "unmatched_credit_transfer_match"
+"POST /v2/unmatched-credit-transfers/{unmatchedCreditTransferId}/return" = "unmatched_credit_transfer_return"
+"POST /v2/webhooks/{webhookId}/ping" = "webhook_test"

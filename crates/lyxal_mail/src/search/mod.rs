@@ -56,10 +56,10 @@ use surrealdb::types::RecordIdKey;
 use crate::error::{MailError, MailResult};
 use crate::grant::{AccountGrant, MailboxGrant};
 use crate::models::{
-    AccountTexts, MailRecordId, PendingSearchContent, SearchAccountResolveParams, SearchExtracted,
-    SearchFailedParams, SearchFailure, SearchIndexItem, SearchIndexWriteParams, SearchKeyGetParams,
-    SearchKeySetParams, SearchLeaf, SearchPendingParams, SearchReindexParams, SearchReindexResult,
-    SearchTextResolveParams, SearchTexts,
+    AccountResolution, MailRecordId, PendingSearchContent, SearchAccountResolveParams,
+    SearchExtracted, SearchFailedParams, SearchFailure, SearchIndexItem, SearchIndexWriteParams,
+    SearchKeyGetParams, SearchKeySetParams, SearchLeaf, SearchPendingParams, SearchReindexParams,
+    SearchReindexResult, SearchTextResolveParams, SearchTexts,
 };
 use crate::store::MailStore;
 use crate::MODULE_ID;
@@ -454,7 +454,8 @@ impl SearchIndex {
         &self,
         grant: &AccountGrant,
         criteria: &[Criterion],
-    ) -> MailResult<AccountTexts> {
+        max_keys: i64,
+    ) -> MailResult<AccountResolution> {
         let leaves = self
             .leaves(grant.tenant(), grant.account(), criteria)
             .await?;
@@ -465,6 +466,7 @@ impl SearchIndex {
             .search_account_resolve(SearchAccountResolveParams {
                 account: grant.account().to_sql(),
                 leaves,
+                max_keys,
                 text_version: i64::from(TEXT_VERSION),
             })
             .await?)

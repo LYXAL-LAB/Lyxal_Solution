@@ -451,6 +451,18 @@ pub const CRISP: EmbeddedPackage = embedded!("crisp");
 pub const NOCRM: EmbeddedPackage = embedded!("nocrm");
 /// Connecteur Salesforce (API REST v67.0, adresse de l'organisation rendue par le point de jeton).
 pub const SALESFORCE: EmbeddedPackage = embedded!("salesforce");
+/// Connecteur GoCardless (prélèvements et mandats, lot P3).
+pub const GOCARDLESS: EmbeddedPackage = embedded!("gocardless");
+/// Connecteur Mollie (paiements en ligne, lot P3).
+pub const MOLLIE: EmbeddedPackage = embedded!("mollie");
+/// Connecteur Stancer (paiement par carte et prélèvement SEPA, lot P3).
+pub const STANCER: EmbeddedPackage = embedded!("stancer");
+/// Connecteur Square (encaissement en magasin et en ligne, lot P3).
+pub const SQUARE: EmbeddedPackage = embedded!("square");
+/// Connecteur PayPal (encaissement en ligne, lot P3).
+pub const PAYPAL: EmbeddedPackage = embedded!("paypal");
+/// Connecteur PayPlug (encaissement par carte, lot P3).
+pub const PAYPLUG: EmbeddedPackage = embedded!("payplug");
 /// Webhook entrant générique (réception seule).
 pub const WEBHOOK: EmbeddedPackage = embedded!("webhook");
 
@@ -592,6 +604,12 @@ pub const RELEASE_CONNECTORS: &[EmbeddedPackage] = &[
     CRISP,
     NOCRM,
     SALESFORCE,
+    GOCARDLESS,
+    MOLLIE,
+    STANCER,
+    SQUARE,
+    PAYPAL,
+    PAYPLUG,
 ];
 
 /// Module `lyxal_connect`.

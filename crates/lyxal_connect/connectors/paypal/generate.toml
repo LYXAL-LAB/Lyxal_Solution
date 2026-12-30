@@ -1,0 +1,784 @@
+# Réglages du générateur (scripts/connect/generate.py) du connecteur paypal (lot P3 ; plan
+# §17.47). API REST de PayPal : commandes, paiements, remboursements, factures, abonnements,
+# catalogue, virements groupés, litiges, suivi des colis, moyens enregistrés, relevés et alertes.
+# Générée depuis les douze descriptions OpenAPI servies par la documentation de PayPal
+# (developer.paypal.com/api/<api>/schema.json), réunies par merge_openapi, puis relue (plan §6.3).
+#
+# Les descriptions servies ne portent aucune licence : elles ne sont pas recopiées dans le dépôt.
+# (Le dépôt public paypal/paypal-rest-api-specifications se dit lui-même en retard : 27 opérations
+# de moins.) Chaque description est enregistrée sous <api>_<version>.json. Régénérer :
+#   python3 -I scripts/connect/generate.py crates/lyxal_connect/connectors/paypal --spec <répertoire>
+#
+# Montants : { currency_code, value }, value en texte décimal ("10.50").
+
+# Opération écrite à la main (functions/paypal.surql) : transactions arrivées, déclencheur
+keep = ["transaction_changes"]
+
+[connector]
+id = "paypal"
+version = "0.1.0"
+stability = "beta"
+categories = ["payment"]
+documentation = "https://developer.paypal.com/api/rest/"
+base_url = "https://{environment.api}"
+max_pages = 50
+
+[source]
+url = "https://developer.paypal.com/api/rest/ (douze descriptions OpenAPI : catalog-products v1, customer-disputes v1, invoicing v2, orders v2, payment-experience v1, payment-tokens v3, payments v2, payments.payouts-batch v1, subscriptions v1, tracking v1, transaction-search v1, webhooks v1 ; lues le 2026-12-30)"
+download = "https://developer.paypal.com/api/orders/v2/schema.json"
+license = "aucune licence déclarée par les descriptions servies : non recopiées dans le dépôt, lues pour les noms, chemins et schémas"
+
+# « Authentication » : identifiant et secret de l'application en Basic au point de jeton de
+# l'environnement ; aucune portée demandée, PayPal rend celles de l'application.
+[auth]
+entries = [
+    { kind = "oauth2_client_credentials", apply = "bearer", token_url = "https://{environment.api}/v1/oauth2/token", client_auth = "client_secret_basic", default_scopes = [] },
+]
+
+# Liste courte, ouverte à toute application. Pas de « qui suis-je » : le compte (account_id) n'est
+# rendu que par balance_list, refusée tant que l'option « Transaction search » de l'application
+# n'est pas cochée.
+[cases]
+auth = "oauth2_client_credentials"
+
+# Exemples qui ressemblent à une personne, une entreprise, une adresse ou un jeton
+[cases.replace]
+"or-business-611332276259149@paypal.com" = "marchand@exemple.test"
+"test@paypal.com" = "marchand@exemple.test"
+"test@gmail.com" = "client@exemple.test"
+"ABcNkWSfb5ICTt73nD3QON1fnnpgNKBy-Jb5SeuGj185MNNw6g" = "FR-EXEMPLE-1"
+"ABcNkWSfb5ICTt73nD3QON1fnnpgNKBy- Jb5SeuGj185MNNw6g" = "FR-EXEMPLE-1"
+"Orss Elishass" = "Camille Exemple"
+"Orss" = "Camille"
+"Elishass" = "Exemple"
+"David" = "Camille"
+"Larusso" = "Exemple"
+"Stephanie" = "Dominique"
+"Meyers" = "Exemple"
+"Lesley Paul" = "Camille Exemple"
+"Lupe Justin" = "Dominique Exemple"
+"John" = "Camille"
+"Doe" = "Exemple"
+"Stateline Marine Center" = "Atelier Exemple"
+"business.biz" = "https://exemple.test"
+"www.test.com" = "https://exemple.test"
+"2123334459" = "100000001"
+"4085551234" = "100000002"
+"4884551234" = "100000003"
+"2211 N First Street" = "1 rue Exemple"
+"1234 First Street" = "1 rue Exemple"
+"337673 Hillside Court" = "Bâtiment A"
+"Building 17" = "Bâtiment A"
+"San Jose" = "Villexemple"
+"443844607820" = "SUIVI-1"
+
+# Valeurs conformes à la place d'exemples absents ou contraires aux motifs de la description
+[cases.input.balance_net_summary_get]
+from_date = "2026-01-01"
+to_date = "2026-01-31"
+locale = "fr_FR"
+
+[cases.input.daily_summary_get]
+from_date = "2026-01-01"
+to_date = "2026-01-31"
+locale = "fr_FR"
+
+[cases.input.invoice_reminders_cancel]
+id = "INV2-S884-EJT6-73AU-QF4C"
+
+[cases.input.invoice_rule_create]
+id = "INV2-S884-EJT6-73AU-QF4C"
+
+[cases.input.invoice_rule_delete]
+id = "INV2-S884-EJT6-73AU-QF4C"
+conditional_rule_id = "CR-11FF-A725-27C6999C-A699-33CD614E75EC"
+
+[cases.input.order_tracker_update]
+tracker_id = "8MC585209K746392HSUIVI1"
+
+[cases.input.plan_create]
+product_id = "PROD-XXCD1234QWER65782"
+
+[cases.input.subscription_create]
+plan_id = "P-5ML4271244454362WXNWU5NQ"
+
+[cases.input.subscription_transaction_list]
+start_time = "2026-01-21T07:50:20Z"
+end_time = "2026-02-21T07:50:20Z"
+
+[cases.input.transaction_search]
+start_date = "2026-01-01T00:00:00Z"
+end_date = "2026-01-31T00:00:00Z"
+
+[cases.input.dispute_send_message]
+documents = [{ name = "justificatif.pdf" }]
+
+[cases.input.dispute_provide_supporting_info]
+documents = [{ name = "justificatif.pdf" }]
+
+[cases.input.dispute_appeal]
+evidences = [{ evidence_type = "PROOF_OF_FULFILLMENT", notes = "Colis remis au client" }]
+
+[cases.input.invoice_create]
+detail = { currency_code = "EUR", invoice_number = "FA-2026-001", note = "Merci de votre commande." }
+primary_recipients = [{ billing_info = { email_address = "client@exemple.test" } }]
+
+[cases.input.invoice_update]
+detail = { currency_code = "EUR", invoice_number = "FA-2026-001", note = "Merci de votre commande." }
+primary_recipients = [{ billing_info = { email_address = "client@exemple.test" } }]
+
+[cases.input.invoice_template_create]
+settings = { template_item_settings = [{ field_name = "ITEMS_DATE", display_preference = { hidden = true } }] }
+
+[cases.input.recurring_invoice_create]
+recurring_info = { detail = { currency_code = "EUR", note = "Merci de votre confiance." }, primary_recipients = [{ billing_info = { email_address = "client@exemple.test" } }], items = [{ name = "Prestation", quantity = "1", unit_amount = { currency_code = "EUR", value = "50.00" } }] }
+
+[cases.input.recurring_invoice_update]
+recurring_info = { detail = { currency_code = "EUR", note = "Merci de votre confiance." }, primary_recipients = [{ billing_info = { email_address = "client@exemple.test" } }], items = [{ name = "Prestation", quantity = "1", unit_amount = { currency_code = "EUR", value = "50.00" } }] }
+
+[services.map]
+"orders" = "orders"
+"trackers" = "tracking"
+"trackers-batch" = "tracking"
+"authorizations" = "payments"
+"captures" = "payments"
+"refunds" = "payments"
+"find-eligible-methods" = "payments"
+"Invoices" = "invoices"
+"Search Invoices" = "invoices"
+"Conditional Rules" = "invoices"
+"Auto Reminder Configuration" = "invoices"
+"Templates" = "invoice_templates"
+"Recurring Invoices" = "recurring_invoices"
+"Recurring Conditional Rules" = "recurring_invoices"
+"plans" = "subscriptions"
+"subscriptions" = "subscriptions"
+"products" = "products"
+"webhooks" = "webhooks"
+"webhooks-lookup" = "webhooks"
+"webhooks-event-types" = "webhooks"
+"webhooks-events" = "webhooks"
+"simulate-event" = "webhooks"
+"payouts" = "payouts"
+"payouts-item" = "payouts"
+"transactions" = "reporting"
+"balances" = "reporting"
+"get-balance-net-summary" = "reporting"
+"get-daily-summary" = "reporting"
+"disputes" = "disputes"
+"disputes-actions" = "disputes"
+"payment-tokens" = "vault"
+"setup-tokens" = "vault"
+"web-profiles" = "web_profiles"
+
+[services.labels.orders]
+fr = "Commandes"
+en = "Orders"
+
+[services.labels.tracking]
+fr = "Suivi des colis"
+en = "Shipment tracking"
+
+[services.labels.payments]
+fr = "Autorisations, encaissements et remboursements"
+en = "Authorizations, captures and refunds"
+
+[services.labels.invoices]
+fr = "Factures, remises, frais de retard et rappels"
+en = "Invoices, conditional rules and reminders"
+
+[services.labels.invoice_templates]
+fr = "Modèles de facture"
+en = "Invoice templates"
+
+[services.labels.recurring_invoices]
+fr = "Factures récurrentes"
+en = "Recurring invoices"
+
+[services.labels.subscriptions]
+fr = "Formules et abonnements"
+en = "Plans and subscriptions"
+
+[services.labels.products]
+fr = "Catalogue de produits"
+en = "Product catalog"
+
+[services.labels.webhooks]
+fr = "Alertes : adresses et événements"
+en = "Webhooks and events"
+
+[services.labels.payouts]
+fr = "Virements groupés"
+en = "Payouts"
+
+[services.labels.reporting]
+fr = "Transactions, soldes et relevés"
+en = "Transactions, balances and reports"
+
+[services.labels.disputes]
+fr = "Litiges"
+en = "Disputes"
+
+[services.labels.vault]
+fr = "Moyens de paiement enregistrés"
+en = "Saved payment methods"
+
+[services.labels.web_profiles]
+fr = "Présentation de la page de paiement"
+en = "Payment page profiles"
+
+[test]
+operation = "webhook_list"
+
+# « Rate limiting guidelines » : débit non publié, valeur prudente
+[rate_limit]
+level = "connection"
+per_second = 5
+
+# { name, message, debug_id, details }
+[errors]
+style = "json_pointer"
+code = "/name"
+
+# Listes comptées depuis 1 ; aucune ne rend de curseur
+[pagination.operations]
+plan_list = { style = "page_number", param = "page", size = "input.page_size", items = "/plans" }
+subscription_list = { style = "page_number", param = "page", size = "input.page_size", items = "/subscriptions" }
+product_list = { style = "page_number", param = "page", size = "input.page_size", items = "/products" }
+invoice_list = { style = "page_number", param = "page", size = "input.page_size", items = "/items" }
+invoice_search = { style = "page_number", param = "page", size = "input.page_size", items = "/items" }
+recurring_invoice_search = { style = "page_number", param = "page", size = "input.page_size", items = "/items" }
+invoice_template_list = { style = "page_number", param = "page", size = "input.page_size", items = "/templates" }
+payout_get = { style = "page_number", param = "page", size = "input.page_size", items = "/items" }
+transaction_search = { style = "page_number", param = "page", size = "input.page_size", items = "/transaction_details" }
+payment_token_list = { style = "page_number", param = "page", size = "input.page_size", items = "/payment_tokens" }
+dispute_list = { style = "page_number", param = "page", size = "input.page_size", items = "/items" }
+
+# Recherches en POST : elles n'écrivent rien
+[effects]
+"POST /v2/invoicing/search-invoices" = "read"
+"POST /v2/invoicing/search-recurring-invoices" = "read"
+"POST /v2/payments/find-eligible-methods" = "read"
+
+# « Make idempotent REST API calls » : PayPal-Request-Id, 38 caractères au plus, seulement là où la
+# description de l'API le déclare
+[writes]
+idempotency_header = "paypal-request-id"
+idempotent = [
+    "product_create",
+    "invoice_rule_create",
+    "recurring_invoice_rule_create",
+    "order_create",
+    "order_authorize",
+    "order_capture",
+    "web_profile_create",
+    "payment_token_create",
+    "setup_token_create",
+    "payout_create",
+    "authorization_capture",
+    "authorization_reauthorize",
+    "authorization_void",
+    "capture_refund",
+    "plan_create",
+    "subscription_create",
+    "subscription_capture",
+]
+# Mouvement d'argent, moyen de prélever ou issue d'un litige
+sensitive = [
+    "order_create",
+    "order_payment_source_confirm",
+    "order_authorize",
+    "order_capture",
+    "authorization_capture",
+    "authorization_reauthorize",
+    "authorization_void",
+    "capture_refund",
+    "subscription_create",
+    "subscription_activate",
+    "subscription_revise",
+    "subscription_capture",
+    "plan_update_pricing_schemes",
+    "payout_create",
+    "payout_item_cancel",
+    "payment_token_create",
+    "payment_token_delete",
+    "setup_token_create",
+    "dispute_accept_claim",
+    "dispute_make_offer",
+    "dispute_accept_offer",
+    "invoice_send",
+    "recurring_invoice_activate",
+]
+
+[scopes]
+"POST /v1/catalogs/products" = []
+"GET /v1/catalogs/products" = []
+"GET /v1/catalogs/products/{product_id}" = []
+"PATCH /v1/catalogs/products/{product_id}" = []
+"GET /v1/customer/disputes" = []
+"GET /v1/customer/disputes/{id}" = []
+"PATCH /v1/customer/disputes/{id}" = []
+"POST /v1/customer/disputes/{id}/provide-evidence" = []
+"POST /v1/customer/disputes/{id}/appeal" = []
+"POST /v1/customer/disputes/{id}/accept-claim" = []
+"POST /v1/customer/disputes/{id}/adjudicate" = []
+"POST /v1/customer/disputes/{id}/require-evidence" = []
+"POST /v1/customer/disputes/{id}/escalate" = []
+"POST /v1/customer/disputes/{id}/send-message" = []
+"POST /v1/customer/disputes/{id}/make-offer" = []
+"POST /v1/customer/disputes/{id}/accept-offer" = []
+"POST /v1/customer/disputes/{id}/deny-offer" = []
+"POST /v1/customer/disputes/{id}/acknowledge-return-item" = []
+"POST /v1/customer/disputes/{id}/provide-supporting-info" = []
+"GET /v2/invoicing/invoices" = []
+"POST /v2/invoicing/invoices" = []
+"POST /v2/invoicing/invoices/{invoice_id}/send" = []
+"POST /v2/invoicing/invoices/{invoice_id}/remind" = []
+"POST /v2/invoicing/invoices/{invoice_id}/cancel" = []
+"POST /v2/invoicing/invoices/{invoice_id}/payments" = []
+"DELETE /v2/invoicing/invoices/{invoice_id}/payments/{transaction_id}" = []
+"POST /v2/invoicing/invoices/{invoice_id}/refunds" = []
+"DELETE /v2/invoicing/invoices/{invoice_id}/refunds/{transaction_id}" = []
+"POST /v2/invoicing/invoices/{invoice_id}/generate-qr-code" = []
+"POST /v2/invoicing/generate-next-invoice-number" = []
+"GET /v2/invoicing/invoices/{invoice_id}" = []
+"PUT /v2/invoicing/invoices/{invoice_id}" = []
+"DELETE /v2/invoicing/invoices/{invoice_id}" = []
+"POST /v2/invoicing/search-invoices" = []
+"GET /v2/invoicing/templates" = []
+"POST /v2/invoicing/templates" = []
+"GET /v2/invoicing/templates/{template_id}" = []
+"PUT /v2/invoicing/templates/{template_id}" = []
+"DELETE /v2/invoicing/templates/{template_id}" = []
+"GET /v2/invoicing/invoices/{id}/conditional-rules/{conditional_rule_id}" = []
+"PUT /v2/invoicing/invoices/{id}/conditional-rules/{conditional_rule_id}" = []
+"DELETE /v2/invoicing/invoices/{id}/conditional-rules/{conditional_rule_id}" = []
+"GET /v2/invoicing/invoices/{id}/conditional-rules" = []
+"POST /v2/invoicing/invoices/{id}/conditional-rules" = []
+"POST /v2/invoicing/recurring-invoices" = []
+"GET /v2/invoicing/recurring-invoices/{id}" = []
+"PUT /v2/invoicing/recurring-invoices/{id}" = []
+"DELETE /v2/invoicing/recurring-invoices/{id}" = []
+"POST /v2/invoicing/recurring-invoices/{id}/activate" = []
+"POST /v2/invoicing/recurring-invoices/{id}/cancel" = []
+"GET /v2/invoicing/recurring-invoices/{id}/conditional-rules" = []
+"POST /v2/invoicing/recurring-invoices/{id}/conditional-rules" = []
+"GET /v2/invoicing/recurring-invoices/{id}/conditional-rules/{conditional_rule_id}" = []
+"PUT /v2/invoicing/recurring-invoices/{id}/conditional-rules/{conditional_rule_id}" = []
+"DELETE /v2/invoicing/recurring-invoices/{id}/conditional-rules/{conditional_rule_id}" = []
+"POST /v2/invoicing/setup-reminders" = []
+"GET /v2/invoicing/reminders" = []
+"GET /v2/invoicing/reminders/{id}" = []
+"PUT /v2/invoicing/reminders/{id}" = []
+"POST /v2/invoicing/reminders/{id}/suspend" = []
+"POST /v2/invoicing/reminders/{id}/resume" = []
+"POST /v2/invoicing/invoices/{id}/cancel-reminders" = []
+"POST /v2/invoicing/search-recurring-invoices" = []
+"POST /v2/checkout/orders" = []
+"GET /v2/checkout/orders/{id}" = []
+"PATCH /v2/checkout/orders/{id}" = []
+"POST /v2/checkout/orders/{id}/confirm-payment-source" = []
+"POST /v2/checkout/orders/{id}/authorize" = []
+"POST /v2/checkout/orders/{id}/capture" = []
+"POST /v2/checkout/orders/{id}/track" = []
+"PATCH /v2/checkout/orders/{id}/trackers/{tracker_id}" = []
+"POST /v1/payment-experience/web-profiles" = []
+"GET /v1/payment-experience/web-profiles" = []
+"PUT /v1/payment-experience/web-profiles/{id}" = []
+"PATCH /v1/payment-experience/web-profiles/{id}" = []
+"GET /v1/payment-experience/web-profiles/{id}" = []
+"DELETE /v1/payment-experience/web-profiles/{id}" = []
+"POST /v3/vault/payment-tokens" = []
+"GET /v3/vault/payment-tokens" = []
+"GET /v3/vault/payment-tokens/{id}" = []
+"DELETE /v3/vault/payment-tokens/{id}" = []
+"POST /v3/vault/setup-tokens" = []
+"GET /v3/vault/setup-tokens/{id}" = []
+"POST /v1/payments/payouts" = []
+"GET /v1/payments/payouts/{id}" = []
+"GET /v1/payments/payouts-item/{payout_item_id}" = []
+"POST /v1/payments/payouts-item/{payout_item_id}/cancel" = []
+"GET /v2/payments/authorizations/{authorization_id}" = []
+"POST /v2/payments/authorizations/{authorization_id}/capture" = []
+"POST /v2/payments/authorizations/{authorization_id}/reauthorize" = []
+"POST /v2/payments/authorizations/{authorization_id}/void" = []
+"GET /v2/payments/captures/{capture_id}" = []
+"POST /v2/payments/captures/{capture_id}/refund" = []
+"POST /v2/payments/find-eligible-methods" = []
+"GET /v2/payments/refunds/{refund_id}" = []
+"POST /v1/billing/plans" = []
+"GET /v1/billing/plans" = []
+"GET /v1/billing/plans/{id}" = []
+"PATCH /v1/billing/plans/{id}" = []
+"POST /v1/billing/plans/{id}/activate" = []
+"POST /v1/billing/plans/{id}/deactivate" = []
+"POST /v1/billing/plans/{id}/update-pricing-schemes" = []
+"POST /v1/billing/subscriptions" = []
+"GET /v1/billing/subscriptions" = []
+"GET /v1/billing/subscriptions/{id}" = []
+"PATCH /v1/billing/subscriptions/{id}" = []
+"POST /v1/billing/subscriptions/{id}/revise" = []
+"POST /v1/billing/subscriptions/{id}/suspend" = []
+"POST /v1/billing/subscriptions/{id}/cancel" = []
+"POST /v1/billing/subscriptions/{id}/activate" = []
+"POST /v1/billing/subscriptions/{id}/capture" = []
+"GET /v1/billing/subscriptions/{id}/transactions" = []
+"POST /v1/shipping/trackers-batch" = []
+"POST /v1/shipping/trackers" = []
+"GET /v1/shipping/trackers" = []
+"PUT /v1/shipping/trackers/{id}" = []
+"GET /v1/shipping/trackers/{id}" = []
+"GET /v1/reporting/transactions" = []
+"GET /v1/reporting/balances" = []
+"GET /v1/reporting/get-balance-net-summary" = []
+"GET /v1/reporting/get-daily-summary" = []
+"POST /v1/notifications/webhooks" = []
+"GET /v1/notifications/webhooks" = []
+"GET /v1/notifications/webhooks/{webhook_id}" = []
+"PATCH /v1/notifications/webhooks/{webhook_id}" = []
+"DELETE /v1/notifications/webhooks/{webhook_id}" = []
+"GET /v1/notifications/webhooks/{webhook_id}/event-types" = []
+"POST /v1/notifications/webhooks-lookup" = []
+"GET /v1/notifications/webhooks-lookup" = []
+"GET /v1/notifications/webhooks-lookup/{webhook_lookup_id}" = []
+"DELETE /v1/notifications/webhooks-lookup/{webhook_lookup_id}" = []
+"GET /v1/notifications/webhooks-event-types" = []
+"GET /v1/notifications/webhooks-events" = []
+"GET /v1/notifications/webhooks-events/{event_id}" = []
+"POST /v1/notifications/webhooks-events/{event_id}/resend" = []
+"POST /v1/notifications/simulate-event" = []
+
+# authorization : posé par Rust ; PayPal-Auth-Assertion : appel au nom d'un autre marchand,
+# réservé aux partenaires ; user-agent : posé par
+# lyxal_outbound ; PayPal-Request-Id : clé d'idempotence de l'appel (idempotency_key)
+[inputs]
+headers_omitted = ["Authorization", "PayPal-Auth-Assertion", "User-Agent", "Content-Type", "PayPal-Request-Id"]
+# value des corrections JSON Patch : tout type JSON
+untyped_values = true
+
+# Jetons de carte et de portefeuille ; adresse d'un fichier joint, dont l'exemple porte un jeton
+[secrets]
+redact = ["network_token", "token", "reference_url"]
+
+[secrets.exceptions]
+href = "liens d'une commande, dont le lien d'approbation à donner à l'acheteur : son paramètre token est l'identifiant de la commande"
+"eligible_payment_method_search:payment_tokens" = "identifiants des moyens enregistrés du client, sans effet sans les identifiants de l'application"
+
+# Moyens de paiement : ni donnée de carte, ni jeton à usage unique, ni code d'autorisation. Une
+# carte se désigne par son moyen enregistré (vault_id) ; les autres moyens passent par la page de
+# PayPal
+[inputs.body_omitted]
+"POST /v2/checkout/orders" = ["payment_source/apple_pay", "payment_source/google_pay", "payment_source/token", "payment_source/blik/level_0", "payment_source/blik/one_click", "payment_source/card/id", "payment_source/card/name", "payment_source/card/number", "payment_source/card/expiry", "payment_source/card/security_code", "payment_source/card/last_digits", "payment_source/card/card_type", "payment_source/card/type", "payment_source/card/brand", "payment_source/card/billing_address", "payment_source/card/single_use_token", "payment_source/card/network_token"]
+"POST /v2/checkout/orders/{id}/confirm-payment-source" = ["payment_source/apple_pay", "payment_source/google_pay", "payment_source/token", "payment_source/blik/level_0", "payment_source/blik/one_click", "payment_source/card/id", "payment_source/card/name", "payment_source/card/number", "payment_source/card/expiry", "payment_source/card/security_code", "payment_source/card/last_digits", "payment_source/card/card_type", "payment_source/card/type", "payment_source/card/brand", "payment_source/card/billing_address", "payment_source/card/single_use_token", "payment_source/card/network_token"]
+"POST /v2/checkout/orders/{id}/authorize" = ["payment_source/apple_pay", "payment_source/google_pay", "payment_source/token", "payment_source/blik/level_0", "payment_source/blik/one_click", "payment_source/card/id", "payment_source/card/name", "payment_source/card/number", "payment_source/card/expiry", "payment_source/card/security_code", "payment_source/card/last_digits", "payment_source/card/card_type", "payment_source/card/type", "payment_source/card/brand", "payment_source/card/billing_address", "payment_source/card/single_use_token", "payment_source/card/network_token"]
+"POST /v2/checkout/orders/{id}/capture" = ["payment_source/apple_pay", "payment_source/google_pay", "payment_source/token", "payment_source/blik/level_0", "payment_source/blik/one_click", "payment_source/card/id", "payment_source/card/name", "payment_source/card/number", "payment_source/card/expiry", "payment_source/card/security_code", "payment_source/card/last_digits", "payment_source/card/card_type", "payment_source/card/type", "payment_source/card/brand", "payment_source/card/billing_address", "payment_source/card/single_use_token", "payment_source/card/network_token"]
+"POST /v3/vault/payment-tokens" = ["payment_source/card"]
+"POST /v3/vault/setup-tokens" = ["payment_source/card", "payment_source/apple_pay", "payment_source/bank", "payment_source/token"]
+"POST /v1/billing/subscriptions" = ["subscriber/payment_source"]
+
+# Motifs à anticipation, refusés par SurrealDB : récrits sans elle, un peu plus larges
+[inputs.body_patterns]
+email_address = '^[^@\s]{1,64}@[^@\s]+\.[A-Za-z]{2,}$'
+search_text = '^.*\S.*$'
+
+# Règles à créer : marquées en lecture seule par la description, alors que l'opération n'a rien
+# d'autre à recevoir
+[inputs.added."POST /v2/invoicing/invoices/{id}/conditional-rules"]
+rules = { type = "array", required = true, minItems = 1, maxItems = 5, items = { "$ref" = "#/components/schemas/rules" } }
+
+# Listes : { <liste>, total_items, total_pages, links }
+[output.operations]
+plan_list = { pointer = "/plans", key = "plans" }
+subscription_list = { pointer = "/subscriptions", key = "subscriptions" }
+product_list = { pointer = "/products", key = "products" }
+invoice_search = { pointer = "/items", key = "invoices" }
+recurring_invoice_search = { pointer = "/items", key = "recurring_invoices" }
+invoice_template_list = { pointer = "/templates", key = "templates" }
+transaction_search = { pointer = "/transaction_details", key = "transactions" }
+payment_token_list = { pointer = "/payment_tokens", key = "payment_tokens" }
+subscription_transaction_list = { pointer = "/transactions", key = "transactions" }
+webhook_event_list = { pointer = "/events", key = "events" }
+
+[exclude]
+"POST /v2/checkout/orders/order-update-callback" = "adresse de rappel tenue par le marchand, pas une adresse de PayPal"
+"GET /v2/checkout/callback/certs/{cert_id}" = "certificat public qui sert à vérifier un rappel reçu par le marchand, sans objet ici"
+"POST /v1/notifications/verify-webhook-signature" = "vérification d'une alerte reçue : affaire du point d'arrivée, jamais d'un appelant"
+
+
+# Libellés français relus
+[labels_fr]
+product_create = "Créer un produit du catalogue"
+product_list = "Lister les produits du catalogue"
+product_get = "Lire un produit du catalogue"
+product_update = "Modifier un produit du catalogue"
+dispute_list = "Lister les litiges"
+dispute_get = "Lire un litige"
+dispute_update = "Modifier un litige"
+dispute_provide_evidence = "Fournir des preuves pour un litige"
+dispute_appeal = "Faire appel d'un litige"
+dispute_accept_claim = "Accepter une réclamation (remboursement)"
+dispute_adjudicate = "Trancher un litige du bac à sable"
+dispute_require_evidence = "Demander des preuves pour un litige du bac à sable"
+dispute_escalate = "Transformer un litige en réclamation"
+dispute_send_message = "Envoyer un message sur un litige à l'autre partie"
+dispute_make_offer = "Proposer un arrangement pour un litige"
+dispute_accept_offer = "Accepter l'arrangement proposé pour un litige"
+dispute_deny_offer = "Refuser l'arrangement proposé pour un litige"
+dispute_acknowledge_return_item = "Confirmer le retour d'un article en litige"
+dispute_provide_supporting_info = "Fournir des informations complémentaires sur un litige"
+invoice_list = "Lister les factures"
+invoice_create = "Créer un brouillon de facture"
+invoice_send = "Envoyer une facture"
+invoice_remind = "Envoyer un rappel de facture"
+invoice_cancel = "Annuler une facture envoyée"
+invoice_payment_record = "Noter un paiement reçu pour une facture"
+invoice_payment_delete = "Supprimer un paiement noté sur une facture"
+invoice_refund_record = "Noter un remboursement fait pour une facture"
+invoice_refund_delete = "Supprimer un remboursement noté sur une facture"
+invoice_qr_code_generate = "Produire le QR code d'une facture"
+invoice_number_generate = "Obtenir le prochain numéro de facture"
+invoice_get = "Lire une facture"
+invoice_update = "Remplacer une facture"
+invoice_delete = "Supprimer une facture"
+invoice_search = "Chercher des factures"
+invoice_template_list = "Lister les modèles de facture"
+invoice_template_create = "Créer un modèle de facture"
+invoice_template_get = "Lire un modèle de facture"
+invoice_template_update = "Remplacer un modèle de facture"
+invoice_template_delete = "Supprimer un modèle de facture"
+invoice_rule_get = "Lire une règle conditionnelle d'une facture"
+invoice_rule_update = "Remplacer une règle conditionnelle d'une facture"
+invoice_rule_delete = "Supprimer une règle conditionnelle d'une facture"
+invoice_rule_list = "Lister les règles conditionnelles d'une facture"
+invoice_rule_create = "Créer des règles conditionnelles pour une facture"
+recurring_invoice_create = "Créer une série de factures récurrentes"
+recurring_invoice_get = "Lire une série de factures récurrentes"
+recurring_invoice_update = "Remplacer une série de factures récurrentes"
+recurring_invoice_delete = "Supprimer une série de factures récurrentes"
+recurring_invoice_activate = "Activer une série de factures récurrentes"
+recurring_invoice_cancel = "Arrêter une série de factures récurrentes"
+recurring_invoice_rule_list = "Lister les règles conditionnelles d'une série de factures"
+recurring_invoice_rule_create = "Créer des règles conditionnelles pour une série de factures"
+recurring_invoice_rule_get = "Lire une règle conditionnelle d'une série de factures"
+recurring_invoice_rule_update = "Remplacer une règle conditionnelle d'une série de factures"
+recurring_invoice_rule_delete = "Supprimer une règle conditionnelle d'une série de factures"
+reminder_setup = "Régler les rappels automatiques des factures"
+reminder_list = "Lister les réglages de rappel automatique"
+reminder_get = "Lire un réglage de rappel automatique"
+reminder_update = "Remplacer un réglage de rappel automatique"
+reminder_suspend = "Suspendre un réglage de rappel automatique"
+reminder_resume = "Reprendre un réglage de rappel automatique"
+invoice_reminders_cancel = "Annuler les rappels automatiques d'une facture"
+recurring_invoice_search = "Chercher des séries de factures récurrentes"
+order_create = "Créer une commande à payer"
+order_get = "Lire une commande"
+order_update = "Modifier une commande"
+order_payment_source_confirm = "Confirmer le moyen de paiement d'une commande"
+order_authorize = "Autoriser le paiement d'une commande approuvée"
+order_capture = "Encaisser une commande approuvée"
+order_tracker_create = "Ajouter le suivi de colis d'une commande"
+order_tracker_update = "Modifier ou annuler le suivi de colis d'une commande"
+web_profile_create = "Créer une présentation de la page de paiement"
+web_profile_list = "Lister les présentations de la page de paiement"
+web_profile_update = "Remplacer une présentation de la page de paiement"
+web_profile_patch = "Modifier une présentation de la page de paiement"
+web_profile_get = "Lire une présentation de la page de paiement"
+web_profile_delete = "Supprimer une présentation de la page de paiement"
+payment_token_create = "Enregistrer un moyen de paiement approuvé par un client"
+payment_token_list = "Lister les moyens de paiement enregistrés d'un client"
+payment_token_get = "Lire un moyen de paiement enregistré"
+payment_token_delete = "Supprimer un moyen de paiement enregistré"
+setup_token_create = "Demander à un client d'enregistrer son moyen de paiement"
+setup_token_get = "Lire une demande d'enregistrement d'un moyen de paiement"
+payout_create = "Envoyer un virement groupé"
+payout_get = "Lire un virement groupé et ses lignes"
+payout_item_get = "Lire une ligne d'un virement groupé"
+payout_item_cancel = "Annuler une ligne de virement non réclamée"
+authorization_get = "Lire une autorisation de paiement"
+authorization_capture = "Encaisser une autorisation de paiement"
+authorization_reauthorize = "Renouveler une autorisation de paiement"
+authorization_void = "Annuler une autorisation de paiement"
+capture_get = "Lire un encaissement"
+capture_refund = "Rembourser un encaissement"
+eligible_payment_method_search = "Chercher les moyens de paiement ouverts à un client"
+refund_get = "Lire un remboursement"
+plan_create = "Créer une formule d'abonnement"
+plan_list = "Lister les formules d'abonnement"
+plan_get = "Lire une formule d'abonnement"
+plan_update = "Modifier une formule d'abonnement"
+plan_activate = "Activer une formule d'abonnement"
+plan_deactivate = "Désactiver une formule d'abonnement"
+plan_update_pricing_schemes = "Modifier les tarifs d'une formule d'abonnement"
+subscription_create = "Créer un abonnement"
+subscription_list = "Lister les abonnements"
+subscription_get = "Lire un abonnement"
+subscription_update = "Modifier un abonnement"
+subscription_revise = "Changer la formule ou la quantité d'un abonnement"
+subscription_suspend = "Suspendre un abonnement"
+subscription_cancel = "Résilier un abonnement"
+subscription_activate = "Activer un abonnement"
+subscription_capture = "Encaisser l'impayé d'un abonnement"
+subscription_transaction_list = "Lister les transactions d'un abonnement"
+tracker_batch_create = "Ajouter le suivi de colis de plusieurs transactions"
+tracker_create = "Ajouter le suivi de colis d'une transaction"
+tracker_find = "Chercher le suivi de colis d'une transaction"
+tracker_update = "Modifier ou annuler un suivi de colis"
+tracker_get = "Lire un suivi de colis"
+transaction_search = "Chercher des transactions"
+balance_list = "Lire les soldes du compte"
+balance_net_summary_get = "Lire la synthèse des soldes et de l'activité nette"
+daily_summary_get = "Lire la synthèse par jour"
+webhook_create = "Créer une adresse d'alerte"
+webhook_list = "Lister les adresses d'alerte"
+webhook_get = "Lire une adresse d'alerte"
+webhook_update = "Modifier une adresse d'alerte"
+webhook_delete = "Supprimer une adresse d'alerte"
+webhook_event_type_list = "Lister les événements suivis par une adresse d'alerte"
+webhook_lookup_create = "Associer l'application au compte qui reçoit les alertes"
+webhook_lookup_list = "Lister les associations d'alerte"
+webhook_lookup_get = "Lire une association d'alerte"
+webhook_lookup_delete = "Supprimer une association d'alerte"
+available_event_type_list = "Lister les types d'événement disponibles"
+webhook_event_list = "Lister les événements envoyés"
+webhook_event_get = "Lire un événement envoyé"
+webhook_event_resend = "Renvoyer un événement"
+webhook_event_simulate = "Simuler un événement"
+
+# --- Noms stables : table tenue par generate.py (dernière table du fichier) ---
+[names]
+"DELETE /v1/notifications/webhooks-lookup/{webhook_lookup_id}" = "webhook_lookup_delete"
+"DELETE /v1/notifications/webhooks/{webhook_id}" = "webhook_delete"
+"DELETE /v1/payment-experience/web-profiles/{id}" = "web_profile_delete"
+"DELETE /v2/invoicing/invoices/{id}/conditional-rules/{conditional_rule_id}" = "invoice_rule_delete"
+"DELETE /v2/invoicing/invoices/{invoice_id}" = "invoice_delete"
+"DELETE /v2/invoicing/invoices/{invoice_id}/payments/{transaction_id}" = "invoice_payment_delete"
+"DELETE /v2/invoicing/invoices/{invoice_id}/refunds/{transaction_id}" = "invoice_refund_delete"
+"DELETE /v2/invoicing/recurring-invoices/{id}" = "recurring_invoice_delete"
+"DELETE /v2/invoicing/recurring-invoices/{id}/conditional-rules/{conditional_rule_id}" = "recurring_invoice_rule_delete"
+"DELETE /v2/invoicing/templates/{template_id}" = "invoice_template_delete"
+"DELETE /v3/vault/payment-tokens/{id}" = "payment_token_delete"
+"GET /v1/billing/plans" = "plan_list"
+"GET /v1/billing/plans/{id}" = "plan_get"
+"GET /v1/billing/subscriptions" = "subscription_list"
+"GET /v1/billing/subscriptions/{id}" = "subscription_get"
+"GET /v1/billing/subscriptions/{id}/transactions" = "subscription_transaction_list"
+"GET /v1/catalogs/products" = "product_list"
+"GET /v1/catalogs/products/{product_id}" = "product_get"
+"GET /v1/customer/disputes" = "dispute_list"
+"GET /v1/customer/disputes/{id}" = "dispute_get"
+"GET /v1/notifications/webhooks" = "webhook_list"
+"GET /v1/notifications/webhooks-event-types" = "available_event_type_list"
+"GET /v1/notifications/webhooks-events" = "webhook_event_list"
+"GET /v1/notifications/webhooks-events/{event_id}" = "webhook_event_get"
+"GET /v1/notifications/webhooks-lookup" = "webhook_lookup_list"
+"GET /v1/notifications/webhooks-lookup/{webhook_lookup_id}" = "webhook_lookup_get"
+"GET /v1/notifications/webhooks/{webhook_id}" = "webhook_get"
+"GET /v1/notifications/webhooks/{webhook_id}/event-types" = "webhook_event_type_list"
+"GET /v1/payment-experience/web-profiles" = "web_profile_list"
+"GET /v1/payment-experience/web-profiles/{id}" = "web_profile_get"
+"GET /v1/payments/payouts-item/{payout_item_id}" = "payout_item_get"
+"GET /v1/payments/payouts/{id}" = "payout_get"
+"GET /v1/reporting/balances" = "balance_list"
+"GET /v1/reporting/get-balance-net-summary" = "balance_net_summary_get"
+"GET /v1/reporting/get-daily-summary" = "daily_summary_get"
+"GET /v1/reporting/transactions" = "transaction_search"
+"GET /v1/shipping/trackers" = "tracker_find"
+"GET /v1/shipping/trackers/{id}" = "tracker_get"
+"GET /v2/checkout/orders/{id}" = "order_get"
+"GET /v2/invoicing/invoices" = "invoice_list"
+"GET /v2/invoicing/invoices/{id}/conditional-rules" = "invoice_rule_list"
+"GET /v2/invoicing/invoices/{id}/conditional-rules/{conditional_rule_id}" = "invoice_rule_get"
+"GET /v2/invoicing/invoices/{invoice_id}" = "invoice_get"
+"GET /v2/invoicing/recurring-invoices/{id}" = "recurring_invoice_get"
+"GET /v2/invoicing/recurring-invoices/{id}/conditional-rules" = "recurring_invoice_rule_list"
+"GET /v2/invoicing/recurring-invoices/{id}/conditional-rules/{conditional_rule_id}" = "recurring_invoice_rule_get"
+"GET /v2/invoicing/reminders" = "reminder_list"
+"GET /v2/invoicing/reminders/{id}" = "reminder_get"
+"GET /v2/invoicing/templates" = "invoice_template_list"
+"GET /v2/invoicing/templates/{template_id}" = "invoice_template_get"
+"GET /v2/payments/authorizations/{authorization_id}" = "authorization_get"
+"GET /v2/payments/captures/{capture_id}" = "capture_get"
+"GET /v2/payments/refunds/{refund_id}" = "refund_get"
+"GET /v3/vault/payment-tokens" = "payment_token_list"
+"GET /v3/vault/payment-tokens/{id}" = "payment_token_get"
+"GET /v3/vault/setup-tokens/{id}" = "setup_token_get"
+"PATCH /v1/billing/plans/{id}" = "plan_update"
+"PATCH /v1/billing/subscriptions/{id}" = "subscription_update"
+"PATCH /v1/catalogs/products/{product_id}" = "product_update"
+"PATCH /v1/customer/disputes/{id}" = "dispute_update"
+"PATCH /v1/notifications/webhooks/{webhook_id}" = "webhook_update"
+"PATCH /v1/payment-experience/web-profiles/{id}" = "web_profile_patch"
+"PATCH /v2/checkout/orders/{id}" = "order_update"
+"PATCH /v2/checkout/orders/{id}/trackers/{tracker_id}" = "order_tracker_update"
+"POST /v1/billing/plans" = "plan_create"
+"POST /v1/billing/plans/{id}/activate" = "plan_activate"
+"POST /v1/billing/plans/{id}/deactivate" = "plan_deactivate"
+"POST /v1/billing/plans/{id}/update-pricing-schemes" = "plan_update_pricing_schemes"
+"POST /v1/billing/subscriptions" = "subscription_create"
+"POST /v1/billing/subscriptions/{id}/activate" = "subscription_activate"
+"POST /v1/billing/subscriptions/{id}/cancel" = "subscription_cancel"
+"POST /v1/billing/subscriptions/{id}/capture" = "subscription_capture"
+"POST /v1/billing/subscriptions/{id}/revise" = "subscription_revise"
+"POST /v1/billing/subscriptions/{id}/suspend" = "subscription_suspend"
+"POST /v1/catalogs/products" = "product_create"
+"POST /v1/customer/disputes/{id}/accept-claim" = "dispute_accept_claim"
+"POST /v1/customer/disputes/{id}/accept-offer" = "dispute_accept_offer"
+"POST /v1/customer/disputes/{id}/acknowledge-return-item" = "dispute_acknowledge_return_item"
+"POST /v1/customer/disputes/{id}/adjudicate" = "dispute_adjudicate"
+"POST /v1/customer/disputes/{id}/appeal" = "dispute_appeal"
+"POST /v1/customer/disputes/{id}/deny-offer" = "dispute_deny_offer"
+"POST /v1/customer/disputes/{id}/escalate" = "dispute_escalate"
+"POST /v1/customer/disputes/{id}/make-offer" = "dispute_make_offer"
+"POST /v1/customer/disputes/{id}/provide-evidence" = "dispute_provide_evidence"
+"POST /v1/customer/disputes/{id}/provide-supporting-info" = "dispute_provide_supporting_info"
+"POST /v1/customer/disputes/{id}/require-evidence" = "dispute_require_evidence"
+"POST /v1/customer/disputes/{id}/send-message" = "dispute_send_message"
+"POST /v1/notifications/simulate-event" = "webhook_event_simulate"
+"POST /v1/notifications/webhooks" = "webhook_create"
+"POST /v1/notifications/webhooks-events/{event_id}/resend" = "webhook_event_resend"
+"POST /v1/notifications/webhooks-lookup" = "webhook_lookup_create"
+"POST /v1/payment-experience/web-profiles" = "web_profile_create"
+"POST /v1/payments/payouts" = "payout_create"
+"POST /v1/payments/payouts-item/{payout_item_id}/cancel" = "payout_item_cancel"
+"POST /v1/shipping/trackers" = "tracker_create"
+"POST /v1/shipping/trackers-batch" = "tracker_batch_create"
+"POST /v2/checkout/orders" = "order_create"
+"POST /v2/checkout/orders/{id}/authorize" = "order_authorize"
+"POST /v2/checkout/orders/{id}/capture" = "order_capture"
+"POST /v2/checkout/orders/{id}/confirm-payment-source" = "order_payment_source_confirm"
+"POST /v2/checkout/orders/{id}/track" = "order_tracker_create"
+"POST /v2/invoicing/generate-next-invoice-number" = "invoice_number_generate"
+"POST /v2/invoicing/invoices" = "invoice_create"
+"POST /v2/invoicing/invoices/{id}/cancel-reminders" = "invoice_reminders_cancel"
+"POST /v2/invoicing/invoices/{id}/conditional-rules" = "invoice_rule_create"
+"POST /v2/invoicing/invoices/{invoice_id}/cancel" = "invoice_cancel"
+"POST /v2/invoicing/invoices/{invoice_id}/generate-qr-code" = "invoice_qr_code_generate"
+"POST /v2/invoicing/invoices/{invoice_id}/payments" = "invoice_payment_record"
+"POST /v2/invoicing/invoices/{invoice_id}/refunds" = "invoice_refund_record"
+"POST /v2/invoicing/invoices/{invoice_id}/remind" = "invoice_remind"
+"POST /v2/invoicing/invoices/{invoice_id}/send" = "invoice_send"
+"POST /v2/invoicing/recurring-invoices" = "recurring_invoice_create"
+"POST /v2/invoicing/recurring-invoices/{id}/activate" = "recurring_invoice_activate"
+"POST /v2/invoicing/recurring-invoices/{id}/cancel" = "recurring_invoice_cancel"
+"POST /v2/invoicing/recurring-invoices/{id}/conditional-rules" = "recurring_invoice_rule_create"
+"POST /v2/invoicing/reminders/{id}/resume" = "reminder_resume"
+"POST /v2/invoicing/reminders/{id}/suspend" = "reminder_suspend"
+"POST /v2/invoicing/search-invoices" = "invoice_search"
+"POST /v2/invoicing/search-recurring-invoices" = "recurring_invoice_search"
+"POST /v2/invoicing/setup-reminders" = "reminder_setup"
+"POST /v2/invoicing/templates" = "invoice_template_create"
+"POST /v2/payments/authorizations/{authorization_id}/capture" = "authorization_capture"
+"POST /v2/payments/authorizations/{authorization_id}/reauthorize" = "authorization_reauthorize"
+"POST /v2/payments/authorizations/{authorization_id}/void" = "authorization_void"
+"POST /v2/payments/captures/{capture_id}/refund" = "capture_refund"
+"POST /v2/payments/find-eligible-methods" = "eligible_payment_method_search"
+"POST /v3/vault/payment-tokens" = "payment_token_create"
+"POST /v3/vault/setup-tokens" = "setup_token_create"
+"PUT /v1/payment-experience/web-profiles/{id}" = "web_profile_update"
+"PUT /v1/shipping/trackers/{id}" = "tracker_update"
+"PUT /v2/invoicing/invoices/{id}/conditional-rules/{conditional_rule_id}" = "invoice_rule_update"
+"PUT /v2/invoicing/invoices/{invoice_id}" = "invoice_update"
+"PUT /v2/invoicing/recurring-invoices/{id}" = "recurring_invoice_update"
+"PUT /v2/invoicing/recurring-invoices/{id}/conditional-rules/{conditional_rule_id}" = "recurring_invoice_rule_update"
+"PUT /v2/invoicing/reminders/{id}" = "reminder_update"
+"PUT /v2/invoicing/templates/{template_id}" = "invoice_template_update"

@@ -1099,6 +1099,27 @@ async fn limits_hold_and_a_damaged_file_is_never_served_whole() {
         .as_str()
         .unwrap()
         .to_string();
+    // Fil plus long que la première lecture (compte annoncé grossi) : relu, ou refusé sans être lu
+    let long = |total: u32| {
+        let host = &host;
+        async move {
+            host.client
+                .query("UPDATE mail_thread SET boxes = [{ mailbox: boxes[0].mailbox, unread: 0, total: $total }]")
+                .bind(("total", total))
+                .await
+                .unwrap()
+                .check()
+                .unwrap();
+        }
+    };
+    let all = json!([["Thread/get", { "accountId": account, "ids": null }, "0"]]);
+    long(5_000).await;
+    let replies = jean.calls(all.clone()).await;
+    assert_eq!(replies[0]["list"][0]["emailIds"], json!([mail.email]));
+    long(900_000).await;
+    let replies = jean.calls(all).await;
+    assert_eq!(replies[0]["type"], "requestTooLarge");
+    long(1).await;
     // Le corps est lu, mais trois fois sa taille dépasse la borne : l'appel échoue seul
     let calls = json!([
         ["Email/get", get(json!(["bodyValues"])), "0"],

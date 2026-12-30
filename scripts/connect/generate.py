@@ -4,7 +4,7 @@ PR G2).
 Outil hors exécution (plan `crates/lyxal_connect/implementation_plan.md` §6.1 à §6.3) : il n'est
 jamais appelé par Lyxal en marche, ne fait aucun appel réseau et ne traduit rien. Il lit :
 
-* la description de l'API : OpenAPI 3.0 et 3.1 (JSON ; YAML si le module `yaml` (PyYAML) est
+* la description de l'API : OpenAPI 3.0, 3.1 et 3.2 (JSON ; YAML si le module `yaml` (PyYAML) est
   installé), ou Swagger 2.0, converti en OpenAPI 3 avant la lecture ; et, PR G2, ramenés à la
   même forme avant la lecture (extensions `x-lyxal-*`) : un schéma GraphQL (SDL `.graphql`,
   `.graphqls`, `.gql`, ou résultat d'introspection JSON : une opération par requête et mutation
@@ -484,10 +484,28 @@ def read_spec(path: Path, settings: dict | None = None) -> tuple[dict, str]:
         return discovery_to_openapi(document), f"Google Discovery {document.get('id', '?')}"
     if str(document.get("swagger", "")).startswith("2."):
         return swagger_to_openapi(document), "Swagger 2.0 (converti)"
-    version = str(document.get("openapi", ""))
-    if not re.match(r"3\.[01]\.", version):
-        raise GenerateError("description : OpenAPI 3.0, 3.1, Swagger 2.0, GraphQL, Google Discovery ou Dropbox Stone attendu")
+    version = openapi_version(document)
+    if version is None:
+        raise GenerateError("description : OpenAPI 3.0 à 3.2, Swagger 2.0, GraphQL, Google Discovery ou Dropbox Stone attendu")
     return document, f"OpenAPI {version}"
+
+
+def openapi_version(document: dict) -> str | None:
+    """Version OpenAPI 3.0, 3.1 ou 3.2 d'une description, sinon `None`. Les formes propres à 3.2 que
+    le générateur ne lit pas (`query`, `additionalOperations`, paramètre `querystring`, `itemSchema`)
+    arrêtent la génération plutôt que d'être ignorées (descriptions de PayPal, lot P3)."""
+    version = str(document.get("openapi", ""))
+    if not re.match(r"3\.[0-2]\.", version):
+        return None
+    if version.startswith("3.2."):
+        for path, item in (document.get("paths") or {}).items():
+            unread = sorted({"query", "additionalOperations"} & set(item if isinstance(item, dict) else {}))
+            if unread:
+                raise GenerateError(f"{path} : forme OpenAPI 3.2 non lue : {', '.join(unread)}")
+        text = json.dumps([document.get("paths"), document.get("components")], default=str)
+        if '"in": "querystring"' in text or '"itemSchema": {' in text:
+            raise GenerateError("description : forme OpenAPI 3.2 non lue : paramètre querystring ou itemSchema")
+    return version
 
 
 def spec_files(path: Path) -> list[Path]:
@@ -541,9 +559,9 @@ def merge_openapi(files: list[Path], several_hosts: bool = False) -> dict:
     documents = [(file, load_document(file)) for file in files]
     prefixes = merged_prefixes(documents)
     for file, document in documents:
-        version = str(document.get("openapi", ""))
-        if not re.match(r"3\.[01]\.", version):
-            raise GenerateError(f"{file.name} : OpenAPI 3.0 ou 3.1 attendu")
+        version = openapi_version(document)
+        if version is None:
+            raise GenerateError(f"{file.name} : OpenAPI 3.0 à 3.2 attendu")
         merged["openapi"] = merged["openapi"] or version
         servers = [s.get("url") for s in document.get("servers") or []][:1]
         if file.name in prefixes:
@@ -2254,6 +2272,21 @@ def stone_to_openapi(reader: StoneReader, settings: dict) -> dict:
 # Schémas
 # ---------------------------------------------------------------------------
 
+def typed_text(forms: list[dict]) -> dict | None:
+    """Forme typée d'un choix « entier ou texte », ou « booléen ou texte true / false » ; texte d'un
+    choix « texte ou liste sans éléments décrits » (valeurs séparées par des virgules)."""
+    by_type = {form.get("type"): form for form in forms}
+    if len(forms) != 2 or "string" not in by_type:
+        return None
+    if "integer" in by_type and "enum" not in by_type["string"]:
+        return by_type["integer"]
+    if "boolean" in by_type and by_type["string"].get("enum") in (None, ["true", "false"], ["false", "true"]):
+        return by_type["boolean"]
+    if "array" in by_type and not by_type["array"].get("items"):
+        return by_type["string"]
+    return None
+
+
 class Spec:
     def __init__(self, document: dict):
         self.document = document
@@ -2282,6 +2315,8 @@ class Spec:
         self.merge_alternatives: bool | str = False
         # Listes au choix dont les éléments n'ont pas le même type : tous admis ([inputs] mixed_items)
         self.mixed_items = False
+        # Nombre entier ou booléen, ou le même écrit en texte : lu typé ([inputs] typed_texts)
+        self.typed_texts = False
         self.body_patterns_used: set[str] = set()
         # Longueur admise d'un texte de corps sans maxLength ([inputs.text_lengths], lot C8 b :
         # contenu HTML d'une campagne ou d'un article, au-delà de MAX_STRING) et noms où elle a servi
@@ -2597,6 +2632,16 @@ class Spec:
                         notes.append(f"{key} : première forme retenue")
                 elif len(real) == 1:
                     schema = {**real[0], **rest}
+                elif self.typed_texts and (typed := typed_text(real)):
+                    # Entier ou booléen, ou le même en texte ([inputs] typed_texts, lot P3,
+                    # GoCardless : montants en centimes) : la seule forme typée, contrôlée
+                    schema = {**{k: v for k, v in rest.items() if k != "type"}, **typed}
+                    if isinstance(schema.get("example"), str):
+                        try:
+                            schema["example"] = json.loads(schema["example"])
+                        except ValueError:
+                            schema.pop("example")
+                    notes.append(f"{key} : " + ("texte ou liste, texte seul admis" if typed["type"] == "string" else f"{typed['type']} ou texte, forme typée seule admise"))
                 else:
                     # Formes mêlées : types admis (contrôlés par allowed_types), forme non contrôlée
                     schema = {k: v for k, v in rest.items() if k not in ("type", "properties")}
@@ -3640,6 +3685,10 @@ class Generator:
         if not isinstance(mixed_items, bool):
             raise GenerateError("[inputs] mixed_items : booléen attendu")
         self.spec.mixed_items = mixed_items
+        typed_texts = (settings.get("inputs") or {}).get("typed_texts", False)
+        if not isinstance(typed_texts, bool):
+            raise GenerateError("[inputs] typed_texts : booléen attendu")
+        self.spec.typed_texts = typed_texts
         untyped = (settings.get("inputs") or {}).get("untyped_values", False)
         if not isinstance(untyped, bool):
             raise GenerateError("[inputs] untyped_values : booléen attendu")
@@ -4556,21 +4605,25 @@ class Generator:
             raise GenerateError(f"{where} : liste de noms de propriétés attendue")
         if not operation.body_media or not isinstance(operation.body_schema.get("properties"), dict):
             raise GenerateError(f"{where} : opération sans corps objet décrit")
-        operation.body_schema = self.omit_properties(operation.body_schema, [n.split("/") for n in omitted], where)
+        # Propriété redécrite par `[inputs.added]` : elle remplace celle de la spécification, exigence
+        # comprise (moyen de paiement réduit à un identifiant durable de Square, lot P3)
+        replaced = set((((self.settings.get("inputs") or {}).get("added") or {}).get(operation.key)) or {})
+        operation.body_schema = self.omit_properties(operation.body_schema, [n.split("/") for n in omitted], where, replaced)
         operation.body_example = omit_example(operation.body_example, [n.split("/") for n in omitted])
         self.body_omitted_used.add(operation.key)
         self.ctx.note("inputs", f"{operation.key} : propriétés du corps non reprises (réglages [inputs.body_omitted]) : {', '.join(sorted(omitted))}")
 
-    def omit_properties(self, schema: dict, paths: list[list[str]], where: str) -> dict:
+    def omit_properties(self, schema: dict, paths: list[list[str]], where: str, replaced: set[str] = frozenset()) -> dict:
         """Copie du schéma d'objet sans les propriétés désignées (chemins de noms) : une propriété
-        absente ou exigée, ou un objet parent sans propriétés décrites, arrêtent la génération."""
+        absente, ou exigée et sans remplaçante (`replaced`), ou un objet parent sans propriétés
+        décrites, arrêtent la génération."""
         properties = dict(schema["properties"])
         names = {path[0] for path in paths}
         missing = sorted(names - set(properties))
         if missing:
             raise GenerateError(f"{where} : propriétés absentes du corps : {', '.join(missing)}")
         whole = {path[0] for path in paths if len(path) == 1}
-        required = sorted(whole & set(schema.get("required") or []))
+        required = sorted((whole - replaced) & set(schema.get("required") or []))
         if required:
             raise GenerateError(f"{where} : propriétés exigées par la spécification : {', '.join(required)}")
         for name in names - whole:
@@ -5166,7 +5219,8 @@ class Generator:
                     continue
             schema = parameter.get("schema") or {}
             resolved = self.spec.flatten(schema)[0]
-            if where == "query" and original in integers and resolved.get("type") == "string":
+            if where == "query" and original in integers and (
+                    resolved.get("type") == "string" or (resolved.get("type") == "integer" and original in self.integer_bounds)):
                 # Numéro, taille ou rang de page déclaré en texte par la spécification ([inputs]
                 # integers) : lu comme un entier, bornes de la spécification gardées, sinon celles
                 # des réglages ([inputs.integer_bounds]), sinon entier positif (page_number)

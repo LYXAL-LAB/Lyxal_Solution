@@ -25,7 +25,7 @@ use crate::login::{app_logins, mail_authenticator, AppLogins};
 use async_trait::async_trait;
 use lyxal_calendar::{
     CalendarMaintenance, CalendarScheduleWorker, CalendarStore, InvitationMail,
-    MailOutcomeConsumer, ScheduleSignal,
+    MailOutcomeConsumer, ReceivedMailConsumer, ScheduleSignal,
 };
 use lyxal_contacts::{ContactsMaintenance, ContactsStore};
 use lyxal_host::database::Database;
@@ -159,7 +159,7 @@ pub struct HostedServices {
     pub mail_probe: Arc<dyn ModuleHealthCheck>,
     /// Services DAV.
     pub dav: Vec<DavService>,
-    outcomes: MailOutcomeConsumer,
+    calendar_mail: calendar::MailFollowers,
     scheduler: SchedulerEngine,
     workers: u32,
     has_master_key: bool,
@@ -570,7 +570,16 @@ pub fn register_services(
             Translator::new(I18nStore::new(database.clone())),
         ),
     )?))?;
-    let outcomes = MailOutcomeConsumer::new(calendar_store.clone(), signal);
+    let calendar_mail = calendar::MailFollowers {
+        outcomes: MailOutcomeConsumer::new(calendar_store.clone(), signal.clone()),
+        received: ReceivedMailConsumer::new(
+            calendar_store.clone(),
+            bodies.clone(),
+            system.clone(),
+            content.clone(),
+            signal,
+        ),
+    };
     let contacts_store = ContactsStore::new(database.clone());
     let contacts_maintenance = ContactsMaintenance::new(contacts_store, cards, MAINTENANCE_BATCH);
     let calendar_maintenance = CalendarMaintenance::new(calendar_store, bodies, MAINTENANCE_BATCH);
@@ -684,7 +693,7 @@ pub fn register_services(
         mail,
         dav,
         mail_probe,
-        outcomes,
+        calendar_mail,
         scheduler,
         workers: config.scheduler.workers,
         has_master_key,
@@ -732,7 +741,7 @@ pub async fn complete_services(
     services: &HostedServices,
 ) -> Result<(), GroupwareError> {
     crate::modules::install_host_seeds(database.fixed()).await?;
-    calendar::follow_mail(runtime, services.outcomes.clone()).await?;
+    calendar::follow_mail(runtime, services.calendar_mail.clone()).await?;
     let mut spec = ScheduleSpec::new("UTC");
     spec.every = vec![MAIL_MAINTENANCE_EVERY.into()];
     spec.jitter = Some(JITTER.into());

@@ -259,10 +259,25 @@ pub struct SearchAccountResolveParams {
     pub leaves: Vec<SearchLeaf>,
     /// Version du découpage des jetons.
     pub text_version: i64,
+    /// Clés rendues au plus, tous ensembles réunis.
+    pub max_keys: i64,
+}
+
+/// Résultat de `fn::mail_search_account_resolve`.
+#[derive(Debug, Clone, SurrealValue)]
+pub struct AccountResolution {
+    /// Messages trouvés par chaque feuille.
+    pub found: Vec<Vec<String>>,
+    /// Messages dont le contenu n'est pas indexé à cette version.
+    pub unindexed: Vec<String>,
+    /// Vrai, sans aucune clé : `total` dépasse `max_keys`.
+    pub more: bool,
+    /// Clés trouvées, tous ensembles réunis.
+    pub total: i64,
 }
 
 /// Ensembles de messages (clés de `mail_message`) des feuilles de texte d'un compte
-/// (`fn::mail_search_account_resolve`, paramètre `texts` de `fn::mail_email_query`).
+/// (paramètre `texts` de `fn::mail_email_query`).
 #[derive(Debug, Clone, Default, PartialEq, Eq, SurrealValue)]
 pub struct AccountTexts {
     /// Messages trouvés par chaque feuille.

@@ -1,0 +1,88 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "name": "John Doe",
+    "email": "example@email.com",
+    "locale": "en_US",
+    "testmode": false
+  },
+  "request": {
+    "method": "POST",
+    "path": "/v2/customers",
+    "query": {},
+    "body_json": {
+      "name": "John Doe",
+      "email": "example@email.com",
+      "locale": "en_US",
+      "testmode": false
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/json"
+    },
+    "headers_present": [
+      "idempotency-key"
+    ]
+  },
+  "response": {
+    "status": 201,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "resource": "customer",
+      "id": "cst_tKt44u85MM",
+      "mode": "test",
+      "name": "Jane Doe",
+      "email": "test@mollie.com",
+      "locale": "en_US",
+      "metadata": {
+        "someProperty": "someValue",
+        "anotherProperty": "anotherValue"
+      },
+      "createdAt": "2022-01-03T13:42:04+00:00",
+      "_links": {
+        "self": {
+          "href": "...",
+          "type": "application/hal+json"
+        },
+        "dashboard": {
+          "href": "https://www.mollie.com/dashboard/org_13514547/customers/cst_tKt44u85MM",
+          "type": "text/html"
+        },
+        "documentation": {
+          "href": "...",
+          "type": "text/html"
+        }
+      }
+    }
+  },
+  "output": {
+    "resource": "customer",
+    "id": "cst_tKt44u85MM",
+    "mode": "test",
+    "name": "Jane Doe",
+    "email": "test@mollie.com",
+    "locale": "en_US",
+    "metadata": {
+      "someProperty": "someValue",
+      "anotherProperty": "anotherValue"
+    },
+    "createdAt": "2022-01-03T13:42:04+00:00",
+    "_links": {
+      "self": {
+        "href": "...",
+        "type": "application/hal+json"
+      },
+      "dashboard": {
+        "href": "https://www.mollie.com/dashboard/org_13514547/customers/cst_tKt44u85MM",
+        "type": "text/html"
+      },
+      "documentation": {
+        "href": "...",
+        "type": "text/html"
+      }
+    }
+  }
+}

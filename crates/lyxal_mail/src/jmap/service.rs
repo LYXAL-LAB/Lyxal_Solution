@@ -132,6 +132,36 @@ impl Meter {
         self.reservation.shrink_to(self.used);
     }
 
+    /// Rend `bytes` octets déjà pris, quel que soit ce qui a été pris depuis.
+    pub fn give_back(&mut self, bytes: u64) {
+        self.release_to(self.used.saturating_sub(bytes));
+    }
+
+    /// Exécute `work` hors de la boucle asynchrone. Il emporte ce qui a été pris au-delà de `used` :
+    /// abandonné par l'appelant (délai dépassé), il garde sa mémoire comptée jusqu'à sa fin.
+    ///
+    /// # Errors
+    ///
+    /// `serverFail` si le travail s'est interrompu.
+    pub async fn blocking<T: Send + 'static>(
+        &mut self,
+        used: u64,
+        work: impl FnOnce() -> T + Send + 'static,
+    ) -> Result<T, MethodError> {
+        self.used = self.used.min(used);
+        let held = self.reservation.split_off(self.used);
+        let task = tokio::task::spawn_blocking(move || {
+            // `work` rend ses octets avant la réservation
+            let result = work();
+            drop(held);
+            result
+        });
+        task.await.map_err(|_| {
+            tracing::error!("JMAP : calcul interrompu");
+            MethodErrorKind::ServerFail.into()
+        })
+    }
+
     /// Réservation restante, pour ce qui survit à la requête (corps de la réponse).
     pub fn into_reservation(self) -> MemoryReservation {
         self.reservation
@@ -502,6 +532,27 @@ mod tests {
         let response: Value = serde_json::from_slice(&text).unwrap();
         assert_eq!(response["sessionState"], session.session().state);
         Ok(response["methodResponses"].clone())
+    }
+
+    #[tokio::test]
+    async fn abandoned_work_keeps_its_memory() {
+        let budget = MemoryBudget::new(64 << 20);
+        let mut meter = Meter::new(budget.reservation(MemoryClass::Read, 32 << 20));
+        meter.take(1 << 20).unwrap();
+        let start = meter.used();
+        meter.take(8 << 20).unwrap();
+        let (go, wait) = std::sync::mpsc::channel::<()>();
+        let work = meter.blocking(start, move || wait.recv());
+        let abandoned = tokio::time::timeout(Duration::from_millis(50), work).await;
+        assert!(abandoned.is_err());
+        assert_eq!(meter.used(), start);
+        assert_eq!(budget.used(), 9 << 20);
+        go.send(()).unwrap();
+        while budget.used() > 1 << 20 {
+            tokio::time::sleep(Duration::from_millis(5)).await;
+        }
+        drop(meter);
+        assert_eq!(budget.used(), 0);
     }
 
     #[tokio::test(start_paused = true)]

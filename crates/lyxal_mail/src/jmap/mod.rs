@@ -210,16 +210,16 @@ impl JmapScope for MailScope {
             Some(MailMethod::MailboxChanges) => {
                 self.changes(objects::Synced::Mailbox, arguments).await
             }
-            Some(MailMethod::ThreadGet) => self.thread_get(arguments).await,
+            Some(MailMethod::ThreadGet) => self.thread_get(arguments, meter).await,
             Some(MailMethod::ThreadChanges) => {
                 self.changes(objects::Synced::Thread, arguments).await
             }
             Some(MailMethod::EmailGet) => self.email_get(arguments, meter).await,
             Some(MailMethod::EmailChanges) => self.changes(objects::Synced::Email, arguments).await,
-            Some(MailMethod::MailboxQuery) => self.mailbox_query(arguments).await,
+            Some(MailMethod::MailboxQuery) => self.mailbox_query(arguments, meter).await,
             Some(MailMethod::MailboxQueryChanges) => self.mailbox_query_changes(arguments),
             Some(MailMethod::EmailQuery) => self.email_query(arguments, meter).await,
-            Some(MailMethod::EmailQueryChanges) => self.email_query_changes(arguments).await,
+            Some(MailMethod::EmailQueryChanges) => self.email_query_changes(arguments, meter).await,
             Some(MailMethod::SearchSnippetGet) => self.snippet_get(arguments, meter).await,
             Some(MailMethod::EmailParse) => self.email_parse(arguments, meter).await,
             Some(MailMethod::QuotaGet) => self.quota_get(arguments).await,

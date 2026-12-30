@@ -166,7 +166,7 @@ impl DavEngine {
             DavCall::Put(content) => self.put(path, headers, &content).await,
             DavCall::Post(content) => {
                 let kind = headers.content_type.as_deref();
-                self.ask_busy(path, kind, content, memory).await
+                self.post(path, kind, content, memory).await
             }
             DavCall::Mkcol(properties) => self.create(path, headers, properties).await,
             DavCall::Mkcalendar(properties) => {

@@ -16,7 +16,10 @@ use crate::{
 };
 use std::collections::BTreeMap;
 
-const STATUS: &str = "SCHEDULE-STATUS";
+/// Sort du dernier message échangé avec un participant (RFC 6638 §7.3).
+pub(super) const STATUS: &str = "SCHEDULE-STATUS";
+/// Demande d'envoi forcé non comprise, donc ignorée (RFC 6638 §7.2).
+pub(super) const IGNORED: &str = "2.3";
 /// Ce qu'une réponse écrit sur la ligne d'un invité.
 const ANSWER: [&str; 3] = ["PARTSTAT", REPLIED, STATUS];
 

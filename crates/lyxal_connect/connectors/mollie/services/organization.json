@@ -1,0 +1,1477 @@
+{
+  "operations": [
+    {
+      "id": "capability_list",
+      "effect": "read",
+      "scopes": [
+        "onboarding.read"
+      ],
+      "labels": {
+        "fr": "Lister les capacités de l'organisation",
+        "en": "List capabilities"
+      },
+      "input": {
+        "fields": {},
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v2",
+          "capabilities"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/field"
+      }
+    },
+    {
+      "id": "webhook_event_get",
+      "effect": "read",
+      "scopes": [
+        "events.read"
+      ],
+      "labels": {
+        "fr": "Lire un événement d'alerte",
+        "en": "Get a Webhook Event"
+      },
+      "input": {
+        "fields": {
+          "webhook_event_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^event_.+$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "testmode": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v2",
+          "events",
+          "input.webhook_event_id"
+        ],
+        "query": {
+          "testmode": "input.testmode"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/field"
+      }
+    },
+    {
+      "id": "onboarding_status_get",
+      "effect": "read",
+      "scopes": [
+        "onboarding.read"
+      ],
+      "labels": {
+        "fr": "Lire l'état de l'inscription",
+        "en": "Get onboarding status"
+      },
+      "input": {
+        "fields": {},
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v2",
+          "onboarding",
+          "me"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/field"
+      }
+    },
+    {
+      "id": "onboarding_submit",
+      "effect": "write",
+      "scopes": [
+        "onboarding.write"
+      ],
+      "labels": {
+        "fr": "Envoyer les informations de l'inscription",
+        "en": "Submit onboarding data"
+      },
+      "input": {
+        "fields": {
+          "organization": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "name": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ]
+                      },
+                      "address": {
+                        "pipeline": [
+                          {
+                            "rule": "is_object"
+                          },
+                          {
+                            "rule": "object",
+                            "options": {
+                              "schema": {
+                                "fields": {
+                                  "streetAndNumber": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "required_string",
+                                        "options": {
+                                          "min_length": 1,
+                                          "max_length": 4096
+                                        }
+                                      }
+                                    ],
+                                    "required": true
+                                  },
+                                  "postalCode": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "required_string",
+                                        "options": {
+                                          "min_length": 1,
+                                          "max_length": 4096
+                                        }
+                                      }
+                                    ],
+                                    "required": true
+                                  },
+                                  "city": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "required_string",
+                                        "options": {
+                                          "min_length": 1,
+                                          "max_length": 4096
+                                        }
+                                      }
+                                    ],
+                                    "required": true
+                                  },
+                                  "country": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "country_code_iso2"
+                                      }
+                                    ],
+                                    "required": true
+                                  }
+                                },
+                                "unknown_keys": "reject"
+                              }
+                            }
+                          }
+                        ]
+                      },
+                      "registrationNumber": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ]
+                      },
+                      "vatNumber": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "vatRegulation": {
+                        "pipeline": [
+                          {
+                            "rule": "enum",
+                            "options": {
+                              "allowed": [
+                                "dutch",
+                                "british",
+                                "shifted"
+                              ],
+                              "case_sensitive": true
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ]
+          },
+          "profile": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "name": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ]
+                      },
+                      "url": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ]
+                      },
+                      "email": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ]
+                      },
+                      "phone": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ]
+                      },
+                      "description": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "businessCategory": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "v2",
+          "onboarding",
+          "me"
+        ],
+        "body": {
+          "json": {
+            "organization": "input.organization",
+            "profile": "input.profile"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/field"
+      },
+      "idempotency_header": "idempotency-key"
+    },
+    {
+      "id": "organization_current_get",
+      "effect": "read",
+      "scopes": [
+        "organizations.read"
+      ],
+      "labels": {
+        "fr": "Lire l'organisation connectée",
+        "en": "Get current organization"
+      },
+      "input": {
+        "fields": {},
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v2",
+          "organizations",
+          "me"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/field"
+      }
+    },
+    {
+      "id": "partner_status_get",
+      "effect": "read",
+      "scopes": [
+        "organizations.read"
+      ],
+      "labels": {
+        "fr": "Lire le statut de partenaire",
+        "en": "Get partner status"
+      },
+      "input": {
+        "fields": {},
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v2",
+          "organizations",
+          "me",
+          "partner"
+        ]
+      },
+      "output": {
+        "redact": [
+          "token"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/field"
+      }
+    },
+    {
+      "id": "organization_get",
+      "effect": "read",
+      "scopes": [
+        "organizations.read"
+      ],
+      "labels": {
+        "fr": "Lire une organisation",
+        "en": "Get organization"
+      },
+      "input": {
+        "fields": {
+          "organization_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^org_.+$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "testmode": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v2",
+          "organizations",
+          "input.organization_id"
+        ],
+        "query": {
+          "testmode": "input.testmode"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/field"
+      }
+    },
+    {
+      "id": "permission_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les permissions du jeton",
+        "en": "List permissions"
+      },
+      "input": {
+        "fields": {},
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v2",
+          "permissions"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/field"
+      }
+    },
+    {
+      "id": "permission_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire une permission du jeton",
+        "en": "Get permission"
+      },
+      "input": {
+        "fields": {
+          "permission_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "testmode": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v2",
+          "permissions",
+          "input.permission_id"
+        ],
+        "query": {
+          "testmode": "input.testmode"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/field"
+      }
+    },
+    {
+      "id": "profile_list",
+      "effect": "read",
+      "scopes": [
+        "profiles.read"
+      ],
+      "labels": {
+        "fr": "Lister les profils de site",
+        "en": "List profiles"
+      },
+      "input": {
+        "fields": {
+          "from": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 250
+                }
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v2",
+          "profiles"
+        ],
+        "query": {
+          "from": "input.from",
+          "limit": "input.limit"
+        }
+      },
+      "pagination": {
+        "style": "next_url",
+        "next": "/_links/next/href"
+      },
+      "max_pages": 50,
+      "errors": {
+        "style": "json_pointer",
+        "code": "/field"
+      }
+    },
+    {
+      "id": "profile_create",
+      "effect": "write",
+      "scopes": [
+        "profiles.write"
+      ],
+      "labels": {
+        "fr": "Créer un profil de site",
+        "en": "Create profile"
+      },
+      "input": {
+        "fields": {
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "website": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 255
+                }
+              }
+            ],
+            "required": true
+          },
+          "email": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "phone": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "description": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 500
+                }
+              }
+            ]
+          },
+          "countries_of_activity": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          },
+          "business_category": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "v2",
+          "profiles"
+        ],
+        "body": {
+          "json": {
+            "name": "input.name",
+            "website": "input.website",
+            "email": "input.email",
+            "phone": "input.phone",
+            "description": "input.description",
+            "countriesOfActivity": "input.countries_of_activity",
+            "businessCategory": "input.business_category"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/field"
+      },
+      "idempotency_header": "idempotency-key"
+    },
+    {
+      "id": "profile_current_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire le profil de site de la clé",
+        "en": "Get current profile"
+      },
+      "input": {
+        "fields": {},
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v2",
+          "profiles",
+          "me"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/field"
+      }
+    },
+    {
+      "id": "profile_get",
+      "effect": "read",
+      "scopes": [
+        "profiles.read"
+      ],
+      "labels": {
+        "fr": "Lire un profil de site",
+        "en": "Get profile"
+      },
+      "input": {
+        "fields": {
+          "profile_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^pfl_.+$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "testmode": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v2",
+          "profiles",
+          "input.profile_id"
+        ],
+        "query": {
+          "testmode": "input.testmode"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/field"
+      }
+    },
+    {
+      "id": "profile_update",
+      "effect": "write",
+      "scopes": [
+        "profiles.write"
+      ],
+      "labels": {
+        "fr": "Modifier un profil de site",
+        "en": "Update profile"
+      },
+      "input": {
+        "fields": {
+          "profile_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^pfl_.+$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "website": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "email": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "phone": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "description": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 500
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "countries_of_activity": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "business_category": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PATCH",
+        "path": [
+          "v2",
+          "profiles",
+          "input.profile_id"
+        ],
+        "body": {
+          "json": {
+            "name": "input.name",
+            "website": "input.website",
+            "email": "input.email",
+            "phone": "input.phone",
+            "description": "input.description",
+            "countriesOfActivity": "input.countries_of_activity",
+            "businessCategory": "input.business_category"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/field"
+      },
+      "idempotency_header": "idempotency-key"
+    },
+    {
+      "id": "profile_delete",
+      "effect": "write",
+      "scopes": [
+        "profiles.write"
+      ],
+      "labels": {
+        "fr": "Supprimer un profil de site",
+        "en": "Delete profile"
+      },
+      "input": {
+        "fields": {
+          "profile_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^pfl_.+$"
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "v2",
+          "profiles",
+          "input.profile_id"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/field"
+      },
+      "idempotency_header": "idempotency-key"
+    },
+    {
+      "id": "webhook_list",
+      "effect": "read",
+      "scopes": [
+        "webhooks.read"
+      ],
+      "labels": {
+        "fr": "Lister les alertes",
+        "en": "List all webhooks"
+      },
+      "input": {
+        "fields": {
+          "from": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 250
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "sort": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "asc",
+                    "desc"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "event_types": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "payment.paid",
+                    "payment.authorized",
+                    "payment.failed",
+                    "payment.canceled",
+                    "payment.expired",
+                    "payment.pending",
+                    "refund.queued",
+                    "refund.pending",
+                    "refund.processing",
+                    "refund.refunded",
+                    "refund.failed",
+                    "refund.canceled",
+                    "chargeback.received",
+                    "chargeback.reversed",
+                    "capture.succeeded",
+                    "capture.failed",
+                    "payment-link.paid",
+                    "balance-transaction.created",
+                    "payout.initiated",
+                    "payout.processing-at-bank",
+                    "payout.completed",
+                    "payout.canceled",
+                    "payout.failed",
+                    "sales-invoice.created",
+                    "sales-invoice.issued",
+                    "sales-invoice.canceled",
+                    "sales-invoice.paid",
+                    "sales-invoice.e-invoice-failed",
+                    "sales-invoice.e-invoice-issued",
+                    "business-account-transfer.requested",
+                    "business-account-transfer.initiated",
+                    "business-account-transfer.pending-review",
+                    "business-account-transfer.processed",
+                    "business-account-transfer.failed",
+                    "business-account-transfer.blocked",
+                    "business-account-transfer.returned",
+                    "business-account-draft-transfer.created",
+                    "business-account-draft-transfer.approved",
+                    "business-account-draft-transfer.declined",
+                    "business-account-draft-transfer.requested",
+                    "business-account-draft-transfer.executed",
+                    "business-account-draft-transfer.failed",
+                    "business-account.created",
+                    "unmatched-credit-transfer.received",
+                    "unmatched-credit-transfer.matched",
+                    "unmatched-credit-transfer.returned",
+                    "unmatched-credit-transfer.expired",
+                    "unmatched-credit-transfer.match.completed",
+                    "unmatched-credit-transfer.match.failed",
+                    "unmatched-credit-transfer.return.completed",
+                    "unmatched-credit-transfer.return.failed",
+                    "report.completed",
+                    "report.failed",
+                    "dispute.created",
+                    "dispute.updated",
+                    "dispute.resolved",
+                    "file.accepted",
+                    "file.rejected",
+                    "file.failed",
+                    "*"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "testmode": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v2",
+          "webhooks"
+        ],
+        "query": {
+          "from": "input.from",
+          "limit": "input.limit",
+          "sort": "input.sort",
+          "eventTypes": "input.event_types",
+          "testmode": "input.testmode"
+        }
+      },
+      "pagination": {
+        "style": "next_url",
+        "next": "/_links/next/href"
+      },
+      "max_pages": 50,
+      "errors": {
+        "style": "json_pointer",
+        "code": "/field"
+      }
+    },
+    {
+      "id": "webhook_get",
+      "effect": "read",
+      "scopes": [
+        "webhooks.read"
+      ],
+      "labels": {
+        "fr": "Lire une alerte",
+        "en": "Get a webhook"
+      },
+      "input": {
+        "fields": {
+          "webhook_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^hook_.+$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "testmode": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v2",
+          "webhooks",
+          "input.webhook_id"
+        ],
+        "query": {
+          "testmode": "input.testmode"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/field"
+      }
+    },
+    {
+      "id": "webhook_update",
+      "effect": "write",
+      "scopes": [
+        "webhooks.write"
+      ],
+      "labels": {
+        "fr": "Modifier une alerte",
+        "en": "Update a webhook"
+      },
+      "input": {
+        "fields": {
+          "webhook_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^hook_.+$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "url": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "event_types": {
+            "pipeline": [
+              {
+                "rule": "allowed_types",
+                "options": {
+                  "allowed_types": [
+                    "array",
+                    "string"
+                  ]
+                }
+              }
+            ]
+          },
+          "testmode": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PATCH",
+        "path": [
+          "v2",
+          "webhooks",
+          "input.webhook_id"
+        ],
+        "body": {
+          "json": {
+            "name": "input.name",
+            "url": "input.url",
+            "eventTypes": "input.event_types",
+            "testmode": "input.testmode"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/field"
+      },
+      "idempotency_header": "idempotency-key"
+    },
+    {
+      "id": "webhook_delete",
+      "effect": "write",
+      "scopes": [
+        "webhooks.write"
+      ],
+      "labels": {
+        "fr": "Supprimer une alerte",
+        "en": "Delete a webhook"
+      },
+      "input": {
+        "fields": {
+          "webhook_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^hook_.+$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "testmode": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "v2",
+          "webhooks",
+          "input.webhook_id"
+        ],
+        "body": {
+          "json": {
+            "testmode": "input.testmode"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/field"
+      },
+      "idempotency_header": "idempotency-key"
+    },
+    {
+      "id": "webhook_test",
+      "effect": "write",
+      "scopes": [
+        "webhooks.write"
+      ],
+      "labels": {
+        "fr": "Envoyer un essai d'une alerte",
+        "en": "Test a webhook"
+      },
+      "input": {
+        "fields": {
+          "webhook_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^hook_.+$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "testmode": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "v2",
+          "webhooks",
+          "input.webhook_id",
+          "ping"
+        ],
+        "body": {
+          "json": {
+            "testmode": "input.testmode"
+          }
+        }
+      },
+      "output": {
+        "format": "any"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/field"
+      },
+      "idempotency_header": "idempotency-key"
+    },
+    {
+      "id": "account_whoami",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire le compte Mollie connecté (qui suis-je)",
+        "en": "Read the connected Mollie account (who am I)"
+      },
+      "input": {
+        "fields": {},
+        "unknown_keys": "reject"
+      },
+      "functions": {
+        "request": true,
+        "response": true
+      }
+    },
+    {
+      "id": "organization_whoami",
+      "effect": "read",
+      "scopes": [
+        "organizations.read"
+      ],
+      "labels": {
+        "fr": "Lire l'organisation Mollie autorisée (qui suis-je)",
+        "en": "Read the authorised Mollie organisation (who am I)"
+      },
+      "input": {
+        "fields": {},
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v2",
+          "organizations",
+          "me"
+        ]
+      },
+      "functions": {
+        "response": true
+      }
+    }
+  ]
+}

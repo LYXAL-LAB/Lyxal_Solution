@@ -1972,7 +1972,7 @@ méthode répond `unknownMethod`.
 | :--- | :--- |
 | `fn::mail_jmap_mailboxes` | dossiers, compteurs et abonnement, avec l'état |
 | `fn::mail_email_get` | `{ account, ids? (500 au plus), parts? (envelope, structure, content) }` → `{ emails, missing, more, state }` |
-| `fn::mail_thread_get` | `{ account, threads? (500 au plus) }` → `{ threads: [{ id, emails }], missing, more, state }` |
+| `fn::mail_thread_get` | `{ account, threads? (500 au plus), max_emails? }` → `{ threads: [{ id, emails }], missing, more, total, state }` ; les messages sont comptés dans `mail_thread` avant d'être lus, pour réserver leur mémoire |
 
 **Rust.** `MailJmap` (méthodes du courrier, `download`) s'inscrit dans `jmap::service::JmapServer`, qui
 exécute une requête sans rien savoir du courrier et servira aussi aux agendas et aux contacts (lot 20).
@@ -2017,6 +2017,9 @@ une connexion sans compte ; [`ROADMAP.md`](ROADMAP.md)).
   texte, 2 000 contenus ou 256 Mio à lire faute d'index : `unsupportedFilter`, ou `unsupportedSort` si
   seul le tri oblige à tout lire. Sans index sur le nœud, `text`, `body` et les en-têtes absents de
   l'enveloppe répondent aussi `unsupportedFilter`.
+* **Mémoire.** Prise sur la requête avant chaque lecture : fenêtres, clés de l'index (comptées
+  d'abord au-delà de 10 000), contenus, extraits. Un tri ou un extrait abandonné garde la sienne
+  jusqu'à sa fin.
 * **Isolation.** Comme la lecture. Un dossier inconnu ou d'autrui donne une liste vide ; un message
   d'autrui est `notFound` dans `SearchSnippet/get`.
 * **`queryState`** est l'état `Email` : tout changement de message le change.
@@ -2026,7 +2029,7 @@ une connexion sans compte ; [`ROADMAP.md`](ROADMAP.md)).
 | :--- | :--- |
 | `fn::mail_email_query` | `{ account, criteria?, mailbox?, after?, limit? (500, 5 000 au plus), messages?, texts?, keys? }` → `{ rows, matched?, unindexed, next?, state }` : une fenêtre, ou les messages nommés |
 | `fn::mail_email_query_changes` | `{ account, since, mailbox?, max_changes? }` → `{ removed, added: [{ id, rank }], total, state }` |
-| `fn::mail_search_account_resolve` | textes cherchés dans l'index de tout un compte ; session système seulement |
+| `fn::mail_search_account_resolve` | textes cherchés dans l'index de tout un compte ; au-delà de `max_keys` messages, seulement leur nombre ; session système seulement |
 
 `fn::mail_search_check` reçoit la portée du programme : IMAP (`mailbox`) garde ses feuilles, JMAP
 (`account`) ajoute dossiers, pièce jointe et mots-clés du fil.

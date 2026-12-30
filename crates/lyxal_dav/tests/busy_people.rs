@@ -248,6 +248,43 @@ fn only_the_outbox_takes_a_question() {
     );
 }
 
+/// Extension de Lyxal : la boîte de départ prend aussi les contre-propositions.
+#[test]
+fn the_outbox_takes_a_proposal() {
+    let store = store(0);
+    let asked = |method: &str, title: &str| {
+        let lines = "BEGIN:VEVENT\nUID:u\nDTSTAMP:20270101T000000Z\nDTSTART:20270110T100000Z\n";
+        wrapped(&format!(
+            "METHOD:{method}\n{lines}SUMMARY:{title}\nEND:VEVENT\n"
+        ))
+    };
+    for method in ["COUNTER", "declinecounter"] {
+        let reply = post(&store, &asked(method, "Point"));
+        assert_eq!(reply.status, 200);
+        for part in ["mailto:anne@lyxal.test", "1.2;Delivered"] {
+            assert!(reply.body.contains(part), "{}", reply.body);
+        }
+    }
+    assert_eq!(post(&store, &asked("COUNTER", "inconnue")).status, 404);
+    assert_eq!(post(&store, &asked("COUNTER", "trop")).status, 507);
+    for (title, status, condition) in [
+        ("interdite", 400, "valid-scheduling-message"),
+        ("autre", 403, "valid-organizer"),
+    ] {
+        let reply = post(&store, &asked("COUNTER", title));
+        assert_eq!(reply.status, status);
+        assert!(reply.body.contains(condition));
+    }
+    // Une invitation ne s'envoie pas par là
+    for method in ["REQUEST", "REPLY", "CANCEL", "PUBLISH"] {
+        assert_eq!(
+            post(&store, &asked(method, "Point")).status,
+            400,
+            "{method}"
+        );
+    }
+}
+
 /// Trop de périodes pour une réponse : cette personne seule est indisponible.
 #[test]
 fn an_oversized_answer_spares_the_others() {

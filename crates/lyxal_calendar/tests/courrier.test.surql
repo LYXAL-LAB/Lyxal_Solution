@@ -152,9 +152,26 @@ fn::calendar_home_open({}).ok;
         AND fn::calendar_message_fail({ message: "calendar_message:x", lease: "x", reason: "X", retry: true, status: "2.0" }).error.code == "CALENDAR_INVALID_PARAMETERS";
 };
 
+-- test: cinquante échecs impossibles à noter : chacun repoussé, le suivant n'attend pas derrière eux
+{
+    LET $copies = (SELECT * OMIT id FROM ONLY calendar_message WHERE state = "failed" LIMIT 1);
+    LET $many = array::range(0, 50).map(|$n| type::record("calendar_message", string::concat("bloque", <string> $n)));
+    FOR $id IN $many { CREATE $id CONTENT object::extend($copies, { due_at: time::now() - 1h, attempts: 0 }); };
+    UPDATE calendar_message SET due_at = time::now() - 1m WHERE state = "failed" AND id NOT IN $many;
+    LET $first = array::flatten(fn::calendar_status_open({}).data.messages).message;
+    LET $next = array::flatten(fn::calendar_status_open({}).data.messages).message;
+    LET $waiting = (SELECT attempts, due_at FROM ONLY calendar_message:bloque0);
+    LET $none = fn::calendar_status_open({}).data;
+    DELETE $many;
+    RETURN array::len($first) == 50 AND array::complement($first, $many) == [] AND array::len($next) == 2 AND array::intersect($next, $many) == [] AND $none == []
+        AND $waiting.attempts == 1 AND $waiting.due_at > time::now() + 5s AND $waiting.due_at < time::now() + 11s
+        AND [0, 1, 2, 9, 10, 400].map(|$n| fn::calendar_retry_delay($n)) == [10s, 10s, 20s, 2560s, 1h, 1h];
+};
+
 -- test: événement supprimé avant que l'échec soit noté : messages soldés, son annulation part sans lui
 {
     LET $gone = fn::calendar_object_delete({ person: fn::essai_person(), calendar: "agenda", name: "visite", messages: [fn::essai_mail("client", "CANCEL")] });
+    UPDATE calendar_message SET due_at = time::now() - 1s WHERE state = "failed";
     LET $open = fn::calendar_status_open({}).data;
     LET $cancel = fn::essai_sent();
     LET $noted = fn::calendar_message_outcome({ message: $cancel, status: "5.2", reason: "mail_bounced" }).data.noted;

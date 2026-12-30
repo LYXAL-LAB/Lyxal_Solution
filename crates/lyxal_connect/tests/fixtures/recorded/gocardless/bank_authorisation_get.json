@@ -1,0 +1,56 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "bank_authorisation_id": "exemple"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/bank_authorisations/exemple",
+    "query": {},
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "gocardless-version": "2015-07-06"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "bank_authorisations": {
+        "id": "BAU123",
+        "redirect_uri": "https://my-website.com/abc/callback",
+        "url": "https://pay.gocardless.com/obauth/BAU123",
+        "qr_code_url": "https://pay.gocardless.com/obauth/BAU123/qr_code",
+        "authorisation_type": "mandate",
+        "created_at": "2026-01-15T10:00:00Z",
+        "expires_at": "2026-01-15T10:00:00Z",
+        "last_visited_at": "2020-01-01T12:00:00.000Z",
+        "authorised_at": "2020-01-01T12:00:00.000Z",
+        "links": {
+          "billing_request": "BRQ123",
+          "institution": "monzo"
+        }
+      }
+    }
+  },
+  "output": {
+    "bank_authorisations": {
+      "id": "BAU123",
+      "redirect_uri": "https://my-website.com/abc/callback",
+      "url": "https://pay.gocardless.com/obauth/BAU123",
+      "qr_code_url": "https://pay.gocardless.com/obauth/BAU123/qr_code",
+      "authorisation_type": "mandate",
+      "created_at": "2026-01-15T10:00:00Z",
+      "expires_at": "2026-01-15T10:00:00Z",
+      "last_visited_at": "2020-01-01T12:00:00.000Z",
+      "authorised_at": "2020-01-01T12:00:00.000Z",
+      "links": {
+        "billing_request": "BRQ123",
+        "institution": "monzo"
+      }
+    }
+  }
+}

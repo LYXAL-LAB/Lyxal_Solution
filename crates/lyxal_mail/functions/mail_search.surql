@@ -421,6 +421,7 @@ DEFINE FUNCTION OVERWRITE fn::mail_search_account_resolve($params: object) {
         account: { checks: [|$v: any| fn::validation_record($v, "mail_account")], required: true },
         leaves: { checks: [|$v: any| fn::validation_array_length($v, 1, 32), |$v: any| fn::validation_max_serialized_length($v, 65536), |$v: any| fn::mail_search_leaves_check($v)], required: true },
         text_version: { checks: [|$v: any| fn::validation_integer($v, 1, 1000000)], required: true },
+        max_keys: { checks: [|$v: any| fn::validation_integer($v, 1, 10000000)], default: 10000 },
         language: { checks: [|$v: any| fn::validation_language_code($v, false, NONE)], default: "fr" }
     }, "reject");
     IF !$report.valid {
@@ -436,9 +437,11 @@ DEFINE FUNCTION OVERWRITE fn::mail_search_account_resolve($params: object) {
     IF $unindexed IS NONE OR array::any($found, |$set| $set IS NONE OR array::len($set) > 50000) {
         RETURN fn::error_result("MAIL_SEARCH_LIMIT", $p.language, { max_messages: 50000, max_unindexed_documents: 50000 });
     };
+    LET $total = array::len($unindexed) + math::sum(array::map($found, |$set| array::len($set)));
+    IF $total > $p.max_keys { RETURN fn::result_ok({ found: [], unindexed: [], more: true, total: $total }); };
     LET $keys = |$set: array| array::map($set, |$message| <string> record::id($message));
-    RETURN fn::result_ok({ found: array::map($found, |$set| $keys($set)), unindexed: $keys($unindexed) });
-} COMMENT "Messages d'un compte pour des critères de texte, lus dans son index plein texte ({ account (contrôlé par fn::mail_account_scope), leaves : 1 à 32 × { terms : 1 à 32 groupes de 1 à 16 jetons opaques }, text_version }) : { found : clés de mail_message trouvées par chaque feuille, \\Deleted compris ; unindexed : clés dont le contenu n'est pas indexé à cette version, à vérifier en lisant le message } ; MAIL_SEARCH_LIMIT au-delà de 50 000 messages par feuille ou de 50 000 contenus pas encore indexés. Session système de l'hôte seulement : toute autre identité reçoit MAIL_PERMISSION_DENIED";
+    RETURN fn::result_ok({ found: array::map($found, |$set| $keys($set)), unindexed: $keys($unindexed), more: false, total: $total });
+} COMMENT "Messages d'un compte pour des critères de texte, lus dans son index plein texte ({ account (contrôlé par fn::mail_account_scope), leaves : 1 à 32 × { terms : 1 à 32 groupes de 1 à 16 jetons opaques }, text_version, max_keys (clés rendues au plus, tous ensembles réunis, 10 000 par défaut) }) : { found : clés de mail_message trouvées par chaque feuille, \\Deleted compris ; unindexed : clés dont le contenu n'est pas indexé à cette version, à vérifier en lisant le message ; more (vrai, sans aucune clé : elles dépassent max_keys) ; total (clés trouvées) } ; MAIL_SEARCH_LIMIT au-delà de 50 000 messages par feuille ou de 50 000 contenus pas encore indexés. Session système de l'hôte seulement : toute autre identité reçoit MAIL_PERMISSION_DENIED";
 
 DEFINE FUNCTION OVERWRITE fn::mail_search_leaves_check($leaves: any) -> object {
     LET $valid = array::all($leaves, |$leaf| type::is_object($leaf) AND object::keys($leaf) == ["terms"]
