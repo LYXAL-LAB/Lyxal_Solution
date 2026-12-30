@@ -15,6 +15,7 @@ use mail_parser::{
     PartFlags, PartId, PartKind, Source, TextList,
 };
 use std::collections::HashSet;
+use std::convert::Infallible;
 use time::{Date, Month, OffsetDateTime, PrimitiveDateTime, Time, UtcOffset};
 
 use super::{
@@ -407,41 +408,7 @@ impl Context {
 
     /// Liste d'adresses d'un champ, comptée dans la limite.
     fn addresses(&mut self, list: Option<AddressList<'_>>) -> Result<Vec<AddressEntry>, MimeError> {
-        let mut entries = Vec::new();
-        for item in list.iter().flat_map(AddressList::iter) {
-            match item {
-                Address::Mailbox(mailbox) => {
-                    entries.push(AddressEntry::Mailbox(
-                        self.address(mailbox.name(), mailbox.address())?,
-                    ));
-                }
-                Address::Group(group) => {
-                    let mut members = Vec::with_capacity(group.len());
-                    for mailbox in group.mailboxes() {
-                        // Commentaire seul dans un groupe nommé (`groupe: (texte) ;`) :
-                        // `mail-parser` en fait une boîte sans adresse, que la grammaire d'un
-                        // groupe n'admet pas (RFC 5322 §3.4) ; écartée, le groupe reste vide
-                        // (script `fetch-envelope` d'`imaptest`, sous-lot 9f)
-                        if group.name().is_some()
-                            && mailbox
-                                .address()
-                                .is_none_or(|address| address.trim().is_empty())
-                        {
-                            continue;
-                        }
-                        members.push(self.address(mailbox.name(), mailbox.address())?);
-                    }
-                    match group.name() {
-                        Some(name) => entries.push(AddressEntry::Group {
-                            name: name.to_owned(),
-                            members,
-                        }),
-                        None => entries.extend(members.into_iter().map(AddressEntry::Mailbox)),
-                    }
-                }
-            }
-        }
-        Ok(entries)
+        address_entries(list, |name, address| self.address(name, address))
     }
 
     fn address(
@@ -459,6 +426,65 @@ impl Context {
             name: name.map(str::to_owned),
             address: address.map(str::to_owned),
         })
+    }
+}
+
+/// Entrées d'une liste d'adresses ; `make` fait chaque adresse, ou l'arrête.
+fn address_entries<E>(
+    list: Option<AddressList<'_>>,
+    mut make: impl FnMut(Option<&str>, Option<&str>) -> Result<MailAddress, E>,
+) -> Result<Vec<AddressEntry>, E> {
+    let mut entries = Vec::new();
+    for item in list.iter().flat_map(AddressList::iter) {
+        match item {
+            Address::Mailbox(mailbox) => {
+                entries.push(AddressEntry::Mailbox(make(
+                    mailbox.name(),
+                    mailbox.address(),
+                )?));
+            }
+            Address::Group(group) => {
+                let mut members = Vec::with_capacity(group.len());
+                for mailbox in group.mailboxes() {
+                    // Commentaire seul dans un groupe nommé (`groupe: (texte) ;`) :
+                    // `mail-parser` en fait une boîte sans adresse, que la grammaire d'un
+                    // groupe n'admet pas (RFC 5322 §3.4) ; écartée, le groupe reste vide
+                    // (script `fetch-envelope` d'`imaptest`, sous-lot 9f)
+                    if group.name().is_some()
+                        && mailbox
+                            .address()
+                            .is_none_or(|address| address.trim().is_empty())
+                    {
+                        continue;
+                    }
+                    members.push(make(mailbox.name(), mailbox.address())?);
+                }
+                match group.name() {
+                    Some(name) => entries.push(AddressEntry::Group {
+                        name: name.to_owned(),
+                        members,
+                    }),
+                    None => entries.extend(members.into_iter().map(AddressEntry::Mailbox)),
+                }
+            }
+        }
+    }
+    Ok(entries)
+}
+
+/// Adresses d'une valeur de champ lue seule, sans limite de nombre : la valeur vient d'un message
+/// dont la taille est déjà bornée.
+pub(crate) fn parse_addresses(value: &[u8]) -> Vec<AddressEntry> {
+    let parsed = HeaderForm::Addresses.parse(value);
+    let entries = address_entries::<Infallible>(parsed.value().as_address(), |name, address| {
+        Ok(MailAddress {
+            name: name.map(str::to_owned),
+            address: address.map(str::to_owned),
+        })
+    });
+    match entries {
+        Ok(entries) => entries,
+        Err(never) => match never {},
     }
 }
 
@@ -499,7 +525,7 @@ fn parameter_list<'a>(attributes: impl Iterator<Item = (&'a str, &'a str)>) -> V
 }
 
 /// Identifiants `Message-ID`, `In-Reply-To` ou `References`, sans `<>` ni vides.
-fn identifiers<'a>(values: impl IntoIterator<Item = &'a str>) -> Vec<String> {
+pub(crate) fn identifiers<'a>(values: impl IntoIterator<Item = &'a str>) -> Vec<String> {
     values
         .into_iter()
         .filter_map(|id| {
