@@ -242,7 +242,7 @@ async fn working_hours_are_told_to_colleagues() {
     // Elles ne disent rien d'un agenda
     let query = "<C:free-busy-query xmlns:C=\"urn:ietf:params:xml:ns:caldav\"><C:time-range \
                  start=\"20270110T000000Z\" end=\"20270111T000000Z\"/></C:free-busy-query>";
-    let one = bruno.send("REPORT", "agenda/", &DEPTH, query).await;
+    let one = bruno.send("REPORT", "agenda/", DEPTH, query).await;
     assert!(
         one.body.contains("FREEBUSY") && !one.body.contains("UNAVAILABLE"),
         "{}",

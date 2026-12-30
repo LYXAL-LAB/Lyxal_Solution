@@ -2,8 +2,8 @@
 
 **État : modèle de données et règles (sous-lot 16a), magasin WebDAV et maintenance (16b), recherches et
 création CalDAV (16c), requêtes des logiciels rejouées (16d), export, restauration et conformité (16e), servis par `lyxal-groupware`, qui annonce
-`calendar-access`.** Aucun logiciel d'agenda réel n'a encore été essayé ; partage et temps occupé servis (17) ; invitations entre collègues (18b1) et disponibilités (18b2) servies ; suite :
-`Schedule-Tag`, heures de travail, invitations par courrier (18)
+`calendar-access`.** Aucun logiciel d'agenda réel n'a encore été essayé ; partage et temps occupé servis (17) ; invitations entre collègues (18b1), disponibilités (18b2), `Schedule-Tag`, heures de travail et agenda par
+défaut (18b3) servis ; suite : invitations par courrier (18)
 ([`ROADMAP.md`](ROADMAP.md)).
 
 Le programme courrier, agendas et contacts (architecture, 23 lots, décisions F1 à F5 et P1 à P15
@@ -38,6 +38,7 @@ deux restent séparés. La couche de protocole (XML DAV, iCalendar) est dans
 | `calendar_body` | texte iCalendar chiffré par `lyxal_crypto` et sa clé scellée ; la base ne lit ni titre ni lieu |
 | `calendar_tombstone` | objets supprimés, pour la synchronisation |
 | `calendar_message` | invitation, réponse ou annulation : destinataire, sorte, texte chiffré, état de la remise |
+| `calendar_inbox` | réglages de la boîte d'arrivée d'une personne : agenda par défaut, heures de travail chiffrées |
 | `calendar_message_day` | messages envoyés par une personne en un jour |
 | `calendar_settings` | limites de l'installation et des organisations, disponibilités ouvertes ou non |
 
@@ -100,8 +101,8 @@ l'organisation ; le meilleur niveau reçu l'emporte.
 - **État** (`SCHEDULE-STATUS`) : `1.2` pour un collègue, `5.2` pour toute autre adresse, à qui rien
   n'est encore envoyé (courrier : 18c). Le texte rangé diffère alors du texte reçu : la réponse n'a pas
   d'ETag et le logiciel relit.
-- **Agenda qui reçoit** : celui où la réunion est déjà, sinon le premier de la personne qui accepte les
-  événements, créé au besoin.
+- **Agenda qui reçoit** : celui où la réunion est déjà, sinon l'agenda par défaut de la personne, sinon
+  son premier qui accepte les événements, créé au besoin.
 - **Refus** : `unique-scheduling-object-resource` (réunion déjà dans un autre agenda de la personne),
   `same-organizer-in-all-components` (organisateur remplacé), `max-attendees-per-instance`.
 - Une session de personne ne peut pas ranger de message : seul l'hôte le fait, au nom de la personne,
@@ -116,6 +117,26 @@ l'organisation ; le meilleur niveau reçu l'emporte.
   interroger rendent la même réponse (`3.7`).
 - `freebusy_open` de `calendar_settings` (oui sans réglage, par installation ou par organisation) : les
   collègues voient quand chacun est occupé. Fermé, il faut un partage, au niveau `freebusy` au moins.
+
+### `Schedule-Tag`
+
+- Numéro d'une réunion que le propriétaire de l'agenda organise ou à laquelle il est invité. Une
+  réponse d'invité appliquée change l'`ETag`, pas lui ; toute autre écriture change les deux.
+- `If-Schedule-Tag-Match` : `412` si le tag a changé, recontrôlé dans la transaction de l'écriture. Un
+  `PUT` ainsi conditionné garde les réponses arrivées depuis la lecture ; l'`ETag` est alors tu et le
+  logiciel relit. Sans cette condition, le texte du logiciel vaut tel quel.
+
+### Réglages de la boîte d'arrivée
+
+Écrits par `PROPPATCH` sur la boîte d'arrivée, ensemble ou pas du tout, par la personne seule.
+
+- **Agenda par défaut** (`schedule-default-calendar-URL`) : à soi, actif, d'événements, sinon `403`
+  `valid-schedule-default-calendar-URL`. Adresse vide ou propriété retirée : le premier créé. Un agenda par
+  défaut peut être supprimé ou transféré ; le premier le remplace.
+- **Heures de travail** (`calendar-availability`, RFC 7953) : 64 Kio au plus, chiffrées comme un
+  événement ; illisibles, `valid-calendar-data` et rien ne change. Hors de ces heures, les questions
+  posées à la boîte de départ rendent `BUSY-UNAVAILABLE`, sans aucun titre ; `free-busy-query`, qui parle
+  d'un seul agenda, n'en dit rien.
 
 ## Fonctions publiques
 
@@ -132,7 +153,8 @@ l'organisation ; le meilleur niveau reçu l'emporte.
 | `fn::calendar_message_claim`, `_fail`, `fn::calendar_schedule_open`, `_apply` | remise des messages (worker) |
 | `fn::calendar_inbox_list`, `_get`, `_delete` | boîte d'arrivée |
 | `fn::calendar_changes` | changements depuis un numéro |
-| `fn::calendar_busy_people`, `fn::calendar_busy_texts` | temps occupé d'un collègue (session système) |
+| `fn::calendar_inbox_settings`, `_set` | agenda par défaut et heures de travail |
+| `fn::calendar_busy_people`, `fn::calendar_busy_texts`, `fn::calendar_busy_availability` | temps occupé et heures de travail d'un collègue (session système) |
 | `fn::calendar_settings_get`, `_set` | limites |
 | `fn::calendar_purge`, `fn::calendar_sync_reset` | maintenance |
 | `fn::calendar_key_reseal_list`, `fn::calendar_key_reseal` | clés des textes après une rotation de la clé « fichiers » |
@@ -226,8 +248,7 @@ l'hôte complet. Relevé du 28 décembre 2026, avec 1 500 objets : 113 fonctions
 
 | Fonction | Raison |
 | :--- | :--- |
-| disponibilités d'un collègue | réalisées au 18b2, relevé à refaire au 18e |
-| heures de travail | 18b3 |
+| disponibilités d'un collègue, heures de travail | réalisées aux 18b2 et 18b3, relevé à refaire au 18e |
 | recherche de personnes | personne n'est trouvé avant l'annuaire du lot 17 |
 | couleur donnée par son nom (`blue`) | refusée : seuls `#RRGGBB` et `#RRGGBBAA` sont gardés |
 | agenda créé en y accédant | jamais : `MKCALENDAR` |

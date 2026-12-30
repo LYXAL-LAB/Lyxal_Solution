@@ -9,7 +9,7 @@ sous-lots 18a et 18b1 à 18b3 ; les suivants y seront détaillés, fonctions Sur
 | 18a | Moteur des invitations dans `lyxal_dav`, sans base ni réseau | fusionné |
 | 18b1 | Invitations entre collègues, boîtes d'arrivée et de départ, adresses d'une personne | fusionné |
 | 18b2 | Disponibilités des collègues par `POST` | réalisé |
-| 18b3 | `Schedule-Tag`, heures de travail, agenda par défaut choisi | à valider par le CTO |
+| 18b3 | `Schedule-Tag`, heures de travail, agenda par défaut choisi | réalisé, à valider par le CTO |
 | 18c | Invitations envoyées par courrier | à détailler |
 | 18d | Invitations et réponses reçues par courrier | à détailler |
 | 18e | Conformité RFC 6638, contre-propositions, logiciels simulés | à détailler |
@@ -298,7 +298,12 @@ budget épuisé, refus), cible de fuzzing `webdav_engine` étendue, `tests/dispo
 
 Étendues : `fn::calendar_object_put`, `_store`, `_move`, `_refusal`, `fn::calendar_objects_project`,
 `fn::calendar_expected_holds`, `fn::calendar_schedule_open`, `_apply`, `fn::calendar_busy_people`,
-`fn::calendar_sealed_check`, `fn::calendar_key_reseal_list`, `fn::calendar_key_reseal`.
+`fn::calendar_sealed_check`, `fn::calendar_key_reseal_list`, `fn::calendar_key_reseal`, `fn::calendar_purge`
+(réglages d'une personne partie, effacés avec ses agendas).
+
+`DavStore::busy_people`, `_texts` et `_availability` reçoivent l'adresse de la boîte de départ : l'hôte
+choisit par elle le magasin qui répond. Sans elle, `POST` échouait sur l'hôte (18b2), que seuls les essais
+du magasin couvraient. Capacité `calendar-availability` annoncée.
 
 Aucun code d'erreur nouveau. Core : `fn::validation_*`, rien à ajouter. Cryptographie : aucune
 primitive ; heures scellées par `SealedTexts`, liées à leur fiche, rescellées avec les autres textes.
@@ -319,4 +324,6 @@ primitive ; heures scellées par `SealedTexts`, liées à leur fiche, rescellée
 ### Preuves
 
 `lyxal_dav` : `tests/schedule_tag.rs`, `tests/availability.rs`, `tests/itip.rs`, cibles de fuzzing
-étendues ; `tests/planification.test.surql` ; essais entre deux personnes dans `tests/it/planning.rs`.
+étendues ; `tests/planification.test.surql` ; essais entre deux personnes dans `tests/it/planning.rs`
+(réponse et écriture simultanées comprises) ; tag, heures et `POST` par l'hôte
+(`the_hosted_calendars_and_contacts_are_served`).

@@ -66,7 +66,7 @@ impl Scheduling<'_> {
         known
             .filter(|(guest, answer)| {
                 let differs = |name: &&str| guest.entry.param(name) != answer.entry.param(name);
-                ANSWER.iter().any(|name| differs(&name))
+                ANSWER.iter().any(differs)
             })
             .collect()
     }

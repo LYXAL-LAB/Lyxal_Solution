@@ -10,7 +10,7 @@ dépôt ; chaque lot a son propre plan, validé par le CTO avant toute ligne de 
 
 | Lot | Contenu pour ce crate | Sources principales | Prérequis |
 | :- | :--- | :--- | :--- |
-| 18 — Planification | `Schedule-Tag`, heures de travail, invitations par e-mail (envoi et réception), réponses, contre-propositions | Stalwart `groupware/scheduling` ; sabre/dav `Schedule` | lots 5, 6 |
+| 18 — Planification | Invitations par e-mail (envoi et réception), réponses, contre-propositions | Stalwart `groupware/scheduling` ; sabre/dav `Schedule` | lots 5, 6 |
 | 20 — JMAP agendas et contacts | JSCalendar, méthodes JMAP ; adresse d'abonnement `.ics` secrète, import d'un fichier, rappels par `lyxal_notification` | Stalwart `jmap` (agendas) | lots 12, 18, 19 |
 | 21 — Durcissement et conformité | Suites de conformité (CalDAVTester, `caldav-server-tester`, litmus), essais de charge, corrections | Tests de sabre/dav et de RustiCal transposés | lots 12, 20 |
 | 22 — Essais réels et clôture | Essais ci-dessous, audit `lyxal-audit`, procédures d'exploitation, documents définitifs | — | lot 21, moyens P11 |

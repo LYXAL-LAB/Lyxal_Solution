@@ -139,7 +139,7 @@ fn a_higher_priority_covers_the_others() {
     let day = "DTSTART:20260601T060000Z\nDTEND:20260601T120000Z\n";
     let away = hours(&format!("PRIORITY:9\nBUSYTYPE:BUSY\n{day}"), &[]);
     let back = hours(
-        &format!("PRIORITY:1\nBUSYTYPE:BUSY-TENTATIVE\nDTSTART:20260601T063000Z\nDURATION:PT2H\n"),
+        "PRIORITY:1\nBUSYTYPE:BUSY-TENTATIVE\nDTSTART:20260601T063000Z\nDURATION:PT2H\n",
         &[morning],
     );
     let expected = [
