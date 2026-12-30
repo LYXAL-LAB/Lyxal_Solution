@@ -96,9 +96,9 @@ DEFINE FUNCTION OVERWRITE fn::connect_op_jira_v0_issue_changes_response($p: obje
         }
     });
     LET $count = ($p.page.count ?? 0) + 1;
-    LET $token = $p.response.body.nextPageToken;
-    IF fn::validation_required_string($token, 1, 4096).valid AND $count < 10 {
-        RETURN fn::result_ok({ output: { items: $items }, next: { token: $token, top: $top, count: $count } });
+    LET $following = $p.response.body.nextPageToken;
+    IF fn::validation_required_string($following, 1, 4096).valid AND $count < 10 {
+        RETURN fn::result_ok({ output: { items: $items }, next: { token: $following, top: $top, count: $count } });
     };
     RETURN fn::result_ok({ output: { items: $items, cursor: $top } });
 } COMMENT "Jira POST /rest/api/3/search/jql : lit la réponse (tickets modifiés depuis le curseur : clé = ticket et date de modification, type issue.created ou issue.updated ; curseur = date la plus récente, sur la dernière page ; page suivante = { token, top, count }, 10 pages au plus ; premier passage : curseur seul)" PERMISSIONS FULL;
