@@ -37,20 +37,20 @@ DEFINE FUNCTION OVERWRITE fn::mail_thread_shift($message: object, $total: int, $
     LET $own = $boxes[WHERE mailbox = $box][0];
     LET $mine = { mailbox: $box, total: ($own.total ?? 0) + $total, unread: ($own.unread ?? 0) + $unread };
     LET $others = $boxes[WHERE mailbox != $box];
-    LET $after = IF $mine.total > 0 { array::append($others, $mine) } ELSE { $others };
+    LET $shifted = IF $mine.total > 0 { array::append($others, $mine) } ELSE { $others };
     IF $was == NONE {
-        CREATE $key CONTENT { tenant: $message.tenant, account: $message.account, owner: $message.owner, thread: $message.thread, boxes: $after, modseq: $modseq, create_modseq: $modseq } RETURN NONE;
+        CREATE $key CONTENT { tenant: $message.tenant, account: $message.account, owner: $message.owner, thread: $message.thread, boxes: $shifted, modseq: $modseq, create_modseq: $modseq } RETURN NONE;
     } ELSE IF $total = 0 {
-        UPDATE $key SET boxes = $after RETURN NONE;
+        UPDATE $key SET boxes = $shifted RETURN NONE;
     } ELSE IF $total < 0 {
-        UPDATE $key SET boxes = $after, modseq_before = modseq, modseq = $modseq RETURN NONE;
+        UPDATE $key SET boxes = $shifted, modseq_before = modseq, modseq = $modseq RETURN NONE;
     } ELSE IF $message.visible_modseq < $modseq AND $was.modseq = $modseq {
         -- Déplacement : le message vient de quitter le fil sous ce même numéro ; le fil n'a pas changé
-        UPDATE $key SET boxes = $after, modseq = modseq_before, modseq_before = NONE RETURN NONE;
+        UPDATE $key SET boxes = $shifted, modseq = modseq_before, modseq_before = NONE RETURN NONE;
     } ELSE {
-        UPDATE $key SET boxes = $after, modseq = $modseq, modseq_before = NONE, create_modseq = IF array::len($boxes) = 0 { $modseq } ELSE { create_modseq } RETURN NONE;
+        UPDATE $key SET boxes = $shifted, modseq = $modseq, modseq_before = NONE, create_modseq = IF array::len($boxes) = 0 { $modseq } ELSE { create_modseq } RETURN NONE;
     };
-    LET $threads = array::len($after) - array::len($boxes);
+    LET $threads = array::len($shifted) - array::len($boxes);
     -- Cas courant : le fil n'a de message que dans ce dossier, la corbeille ne change rien
     IF array::len($others) = 0 {
         RETURN { threads: $threads, unread: (IF $mine.unread > 0 { 1 } ELSE { 0 }) - (IF $own.unread > 0 { 1 } ELSE { 0 }), others: [] };
@@ -58,7 +58,7 @@ DEFINE FUNCTION OVERWRITE fn::mail_thread_shift($message: object, $total: int, $
     LET $account = $message.account;
     LET $trash = (SELECT VALUE id FROM ONLY mail_mailbox WHERE account = $account AND role = "trash" LIMIT 1);
     LET $before_unread = fn::mail_thread_unread($boxes, $trash);
-    LET $after_unread = fn::mail_thread_unread($after, $trash);
+    LET $after_unread = fn::mail_thread_unread($shifted, $trash);
     LET $step = |$id: record| (IF $id IN $after_unread { 1 } ELSE { 0 }) - (IF $id IN $before_unread { 1 } ELSE { 0 });
     RETURN {
         threads: $threads, unread: $step($box),
