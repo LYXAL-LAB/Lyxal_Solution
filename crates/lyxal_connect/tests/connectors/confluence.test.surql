@@ -76,3 +76,86 @@
         AND ($call(NONE, [$old])).data.output == { items: [], cursor: "2024-02-29T23:59:59.000Z" }
         AND (fn::connect_op_confluence_v0_page_changes_request({ input: $given, page: { cursor: "suite" }, config: {}, account: {}, language: "fr" })).query == { sort: "-modified-date", status: "current", limit: "100", "space-id": "65", cursor: "suite" };
 };
+
+-- test: listes : chacune rend ses éléments sous son nom et le curseur de la page suivante
+-- en tant que: runner
+{
+    LET $given = { response: { status: 200, headers: {}, body: { results: [{ id: "1" }], "_links": { next: "/wiki/api/v2/pages?limit=2&cursor=suite" } } }, input: {}, language: "fr" };
+    LET $good = |$answer: any, $name: string| $answer.ok AND $answer.data.output[$name] == [{ id: "1" }] AND $answer.data.next == { cursor: "suite" };
+    RETURN $good(fn::connect_op_confluence_v0_attachment_list_response($given), "attachments")
+        AND $good(fn::connect_op_confluence_v0_blog_post_attachment_list_response($given), "attachments")
+        AND $good(fn::connect_op_confluence_v0_label_attachment_list_response($given), "attachments")
+        AND $good(fn::connect_op_confluence_v0_page_attachment_list_response($given), "attachments")
+        AND $good(fn::connect_op_confluence_v0_blog_post_list_response($given), "blog_posts")
+        AND $good(fn::connect_op_confluence_v0_label_blog_post_list_response($given), "blog_posts")
+        AND $good(fn::connect_op_confluence_v0_space_blog_post_list_response($given), "blog_posts")
+        AND $good(fn::connect_op_confluence_v0_attachment_footer_comment_list_response($given), "footer_comments")
+        AND $good(fn::connect_op_confluence_v0_blog_post_footer_comment_list_response($given), "footer_comments")
+        AND $good(fn::connect_op_confluence_v0_blog_post_inline_comment_list_response($given), "inline_comments")
+        AND $good(fn::connect_op_confluence_v0_footer_comment_list_response($given), "footer_comments")
+        AND $good(fn::connect_op_confluence_v0_footer_comment_reply_list_response($given), "replies")
+        AND $good(fn::connect_op_confluence_v0_inline_comment_list_response($given), "inline_comments")
+        AND $good(fn::connect_op_confluence_v0_inline_comment_reply_list_response($given), "replies")
+        AND $good(fn::connect_op_confluence_v0_page_footer_comment_list_response($given), "footer_comments")
+        AND $good(fn::connect_op_confluence_v0_page_inline_comment_list_response($given), "inline_comments")
+        AND $good(fn::connect_op_confluence_v0_database_descendant_list_response($given), "descendants")
+        AND $good(fn::connect_op_confluence_v0_database_child_list_response($given), "children")
+        AND $good(fn::connect_op_confluence_v0_embed_descendant_list_response($given), "descendants")
+        AND $good(fn::connect_op_confluence_v0_embed_child_list_response($given), "children")
+        AND $good(fn::connect_op_confluence_v0_folder_descendant_list_response($given), "descendants")
+        AND $good(fn::connect_op_confluence_v0_folder_child_list_response($given), "children")
+        AND $good(fn::connect_op_confluence_v0_whiteboard_descendant_list_response($given), "descendants")
+        AND $good(fn::connect_op_confluence_v0_whiteboard_child_list_response($given), "children")
+        AND $good(fn::connect_op_confluence_v0_attachment_label_list_response($given), "labels")
+        AND $good(fn::connect_op_confluence_v0_blog_post_label_list_response($given), "labels")
+        AND $good(fn::connect_op_confluence_v0_label_list_response($given), "labels")
+        AND $good(fn::connect_op_confluence_v0_page_label_list_response($given), "labels")
+        AND $good(fn::connect_op_confluence_v0_space_content_label_list_response($given), "labels")
+        AND $good(fn::connect_op_confluence_v0_space_label_list_response($given), "labels")
+        AND $good(fn::connect_op_confluence_v0_label_page_list_response($given), "pages")
+        AND $good(fn::connect_op_confluence_v0_page_list_response($given), "pages")
+        AND $good(fn::connect_op_confluence_v0_page_descendant_list_response($given), "descendants")
+        AND $good(fn::connect_op_confluence_v0_page_child_list_response($given), "children")
+        AND $good(fn::connect_op_confluence_v0_space_page_list_response($given), "pages")
+        AND $good(fn::connect_op_confluence_v0_content_search_response($given), "results")
+        AND $good(fn::connect_op_confluence_v0_blog_post_permission_list_response($given), "permissions")
+        AND $good(fn::connect_op_confluence_v0_page_permission_list_response($given), "permissions")
+        AND $good(fn::connect_op_confluence_v0_attachment_property_list_response($given), "properties")
+        AND $good(fn::connect_op_confluence_v0_blog_post_property_list_response($given), "properties")
+        AND $good(fn::connect_op_confluence_v0_comment_property_list_response($given), "properties")
+        AND $good(fn::connect_op_confluence_v0_page_property_list_response($given), "properties")
+        AND $good(fn::connect_op_confluence_v0_space_property_list_response($given), "properties")
+        AND $good(fn::connect_op_confluence_v0_search_response($given), "results")
+        AND $good(fn::connect_op_confluence_v0_space_permission_kind_list_response($given), "permissions")
+        AND $good(fn::connect_op_confluence_v0_space_role_list_response($given), "roles")
+        AND $good(fn::connect_op_confluence_v0_space_list_response($given), "spaces")
+        AND $good(fn::connect_op_confluence_v0_space_permission_list_response($given), "permissions")
+        AND $good(fn::connect_op_confluence_v0_space_role_assignment_list_response($given), "role_assignments")
+        AND $good(fn::connect_op_confluence_v0_task_list_response($given), "tasks")
+        AND $good(fn::connect_op_confluence_v0_attachment_version_list_response($given), "versions")
+        AND $good(fn::connect_op_confluence_v0_blog_post_like_user_list_response($given), "users")
+        AND $good(fn::connect_op_confluence_v0_blog_post_version_list_response($given), "versions")
+        AND $good(fn::connect_op_confluence_v0_footer_comment_like_user_list_response($given), "users")
+        AND $good(fn::connect_op_confluence_v0_footer_comment_version_list_response($given), "versions")
+        AND $good(fn::connect_op_confluence_v0_inline_comment_like_user_list_response($given), "users")
+        AND $good(fn::connect_op_confluence_v0_inline_comment_version_list_response($given), "versions")
+        AND $good(fn::connect_op_confluence_v0_page_like_user_list_response($given), "users")
+        AND $good(fn::connect_op_confluence_v0_page_version_list_response($given), "versions");
+};
+
+-- test: page : liste sous le nom demandé, fin sans adresse suivante, corps illisible refusé
+-- en tant que: runner
+{
+    LET $call = |$body: any| fn::connect_op_confluence_v0_page({ response: { status: 200, headers: {}, body: $body }, input: {}, language: "fr" }, "pages");
+    RETURN ($call({ results: [{ id: "3" }], "_links": {} })).data == { output: { pages: [{ id: "3" }] } }
+        AND ($call({ results: "x" })).error.code = "CONNECT_RESPONSE_INVALID";
+};
+
+-- test: erreurs : classées, texte du service jamais recopié
+-- en tant que: runner
+{
+    LET $err = |$status: int| fn::connect_op_confluence_v0_error({ response: { status: $status, headers: { "retry-after": "2" }, body: { message: "personne@exemple.test" } }, language: "fr" }).error;
+    RETURN ($err(429)).code = "CONNECT_REMOTE_RATE_LIMITED" AND ($err(429)).details.retry_after = "2"
+        AND ($err(401)).code = "CONNECT_REMOTE_AUTH_FAILED" AND ($err(503)).code = "CONNECT_REMOTE_UNAVAILABLE"
+        AND ($err(403)).code = "CONNECT_REMOTE_REJECTED" AND ($err(403)).details == { status: 403 };
+};

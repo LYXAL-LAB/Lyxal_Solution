@@ -67,3 +67,12 @@
         AND ($call({ offset: 450, top: "2026-12-03T00:00:00Z" })).data.output.cursor = "2026-12-03T00:00:00Z"
         AND (fn::connect_op_miro_v0_board_changes_request({ input: $given, page: { offset: 50 }, config: {}, account: {}, language: "fr" })).query.offset = "50";
 };
+
+-- test: erreurs : classées, texte du service jamais recopié
+-- en tant que: runner
+{
+    LET $err = |$status: int| fn::connect_op_miro_v0_error({ response: { status: $status, headers: { "retry-after": "2" }, body: { message: "personne@exemple.test" } }, language: "fr" }).error;
+    RETURN ($err(429)).code = "CONNECT_REMOTE_RATE_LIMITED" AND ($err(429)).details.retry_after = "2"
+        AND ($err(401)).code = "CONNECT_REMOTE_AUTH_FAILED" AND ($err(503)).code = "CONNECT_REMOTE_UNAVAILABLE"
+        AND ($err(403)).code = "CONNECT_REMOTE_REJECTED" AND ($err(403)).details == { status: 403 };
+};

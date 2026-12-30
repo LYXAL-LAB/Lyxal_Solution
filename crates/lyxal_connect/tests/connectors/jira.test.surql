@@ -77,3 +77,19 @@
         AND $data.next == { token: "suite", top: "2026-01-15T11:00:00.000Z", count: 2 }
         AND $last.next IS NONE AND $last.output.cursor = "2026-01-15T11:00:00.000Z";
 };
+
+-- test: date : décalage sans deux-points lu, date illisible sans valeur
+-- en tant que: runner
+{
+    RETURN fn::connect_op_jira_v0_date("2026-01-15T11:00:00.250+0100") = "2026-01-15T10:00:00.250Z"
+        AND fn::connect_op_jira_v0_date("hier") IS NONE AND fn::connect_op_jira_v0_date(NONE) IS NONE;
+};
+
+-- test: erreurs : classées, texte du service jamais recopié
+-- en tant que: runner
+{
+    LET $err = |$status: int| fn::connect_op_jira_v0_error({ response: { status: $status, headers: { "retry-after": "2" }, body: { message: "personne@exemple.test" } }, language: "fr" }).error;
+    RETURN ($err(429)).code = "CONNECT_REMOTE_RATE_LIMITED" AND ($err(429)).details.retry_after = "2"
+        AND ($err(401)).code = "CONNECT_REMOTE_AUTH_FAILED" AND ($err(503)).code = "CONNECT_REMOTE_UNAVAILABLE"
+        AND ($err(403)).code = "CONNECT_REMOTE_REJECTED" AND ($err(403)).details == { status: 403 };
+};
