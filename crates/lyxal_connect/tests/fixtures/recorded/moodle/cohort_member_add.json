@@ -1,6 +1,6 @@
 {
   "connection": "static",
-  "auth_mode": "api_key_query",
+  "auth_mode": "api_key_form",
   "config": {
     "base_url": "https://moodle.example"
   },
@@ -13,8 +13,7 @@
     "path": "/webservice/rest/server.php",
     "query": {
       "wsfunction": "core_cohort_add_cohort_members",
-      "moodlewsrestformat": "json",
-      "wstoken": "cle-essai"
+      "moodlewsrestformat": "json"
     },
     "headers": {
       "content-type": "application/x-www-form-urlencoded"
@@ -23,7 +22,8 @@
       "members[0][cohorttype][type]": "id",
       "members[0][cohorttype][value]": "4",
       "members[0][usertype][type]": "id",
-      "members[0][usertype][value]": "7"
+      "members[0][usertype][value]": "7",
+      "wstoken": "cle-essai"
     }
   },
   "response": {

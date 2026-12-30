@@ -1,6 +1,6 @@
 {
   "connection": "static",
-  "auth_mode": "api_key_query",
+  "auth_mode": "api_key_form",
   "config": {
     "base_url": "https://moodle.example"
   },
@@ -15,8 +15,7 @@
     "path": "/webservice/rest/server.php",
     "query": {
       "wsfunction": "core_role_unassign_roles",
-      "moodlewsrestformat": "json",
-      "wstoken": "cle-essai"
+      "moodlewsrestformat": "json"
     },
     "headers": {
       "content-type": "application/x-www-form-urlencoded"
@@ -25,7 +24,8 @@
       "unassignments[0][roleid]": "3",
       "unassignments[0][userid]": "7",
       "unassignments[0][contextlevel]": "course",
-      "unassignments[0][instanceid]": "12"
+      "unassignments[0][instanceid]": "12",
+      "wstoken": "cle-essai"
     }
   },
   "response": {

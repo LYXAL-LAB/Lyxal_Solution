@@ -70,6 +70,7 @@ mod credentials;
 pub mod encoder;
 pub mod endpoints;
 pub mod error;
+pub mod form_key;
 pub mod health;
 pub mod installer;
 pub mod models;

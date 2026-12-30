@@ -65,6 +65,50 @@
       "output": {
         "key": "note"
       }
+    },
+    {
+      "id": "form_note_create",
+      "effect": "write",
+      "scopes": [],
+      "labels": {
+        "fr": "Écrire une note par formulaire",
+        "en": "Write a note with a form"
+      },
+      "input": {
+        "fields": {
+          "text": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 256
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "forms"
+        ],
+        "query": {
+          "function": "note_create"
+        },
+        "body": {
+          "form": {
+            "text": "input.text"
+          }
+        },
+        "auth": "api_key_form"
+      },
+      "output": {
+        "key": "note"
+      }
     }
   ]
 }

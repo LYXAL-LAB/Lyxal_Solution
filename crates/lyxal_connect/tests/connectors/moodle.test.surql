@@ -5,12 +5,12 @@
 --
 -- identité runner: { "id": "connect_runner:runner" }
 
--- test: données : jeton posé par Rust, jamais demandé ; aucun mot de passe saisi ; clé d'un groupe et mot de passe d'un test retirés
+-- test: données : jeton posé par Rust dans le formulaire, jamais demandé ; aucun mot de passe saisi ; clé d'un groupe et mot de passe d'un test retirés
 -- en tant que: runner
 {
     LET $pkg = fn::test_connector_moodle();
     LET $op = |$id: string| array::find($pkg.operations, |$o| $o.id = $id);
-    RETURN $pkg.header.destination = "user_chosen" AND $pkg.header.auth == [{ kind: "api_key_query", apply: "api_key_query", param: "wstoken" }]
+    RETURN $pkg.header.destination = "user_chosen" AND $pkg.header.auth == [{ kind: "api_key_form", apply: "api_key_form", param: "wstoken" }]
         AND array::len($pkg.operations) = 55
         AND array::all($pkg.operations, |$o| $o.input.fields.wstoken IS NONE AND $o.input.fields.password IS NONE)
         AND ($op("group_list")).output.redact == ["enrolmentkey"] AND ($op("quiz_list")).output.redact == ["password"];

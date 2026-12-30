@@ -49,6 +49,16 @@ pub enum Auth<'a> {
         /// Clé.
         key: &'a SecretString,
     },
+    /// Clé d'API en champ du corps `application/x-www-form-urlencoded` (service qui la lit dans
+    /// l'adresse ou dans le corps, jamais dans un en-tête) : ajoutée au corps à l'envoi, jamais
+    /// dans l'adresse, donc absente des journaux d'accès du service et de ses mandataires. Une
+    /// requête sans formulaire, ou dont l'adresse ou le corps porte déjà ce nom, est refusée.
+    ApiKeyForm {
+        /// Nom du champ.
+        name: &'a str,
+        /// Clé.
+        key: &'a SecretString,
+    },
     /// `Authorization: Basic` (RFC 7617).
     Basic {
         /// Identifiant (`api` pour Mailgun, identifiant du compte pour Twilio).
@@ -72,6 +82,7 @@ impl fmt::Debug for Auth<'_> {
         f.write_str(match self {
             Self::ApiKeyHeader { .. } => "Auth::ApiKeyHeader([REDACTED])",
             Self::ApiKeyQuery { .. } => "Auth::ApiKeyQuery([REDACTED])",
+            Self::ApiKeyForm { .. } => "Auth::ApiKeyForm([REDACTED])",
             Self::Basic { .. } => "Auth::Basic([REDACTED])",
             Self::Bearer(_) => "Auth::Bearer([REDACTED])",
             Self::Headers(_) => "Auth::Headers([REDACTED])",
@@ -81,14 +92,14 @@ impl fmt::Debug for Auth<'_> {
 }
 
 impl Auth<'_> {
-    /// En-têtes fixes à ajouter (aucun pour une clé en paramètre ; la signature AWS, qui dépend
+    /// En-têtes fixes à ajouter (aucun pour une clé en paramètre ou en champ de formulaire ; la signature AWS, qui dépend
     /// de l'essai, est calculée par le client au moment de l'envoi).
     pub(crate) fn headers(&self) -> Result<Vec<(HeaderName, HeaderValue)>, OutboundError> {
         Ok(match self {
             Self::ApiKeyHeader { name, key } => {
                 vec![(name.clone(), sensitive_header(key.expose_secret())?)]
             }
-            Self::ApiKeyQuery { .. } | Self::AwsSigV4(_) => Vec::new(),
+            Self::ApiKeyQuery { .. } | Self::ApiKeyForm { .. } | Self::AwsSigV4(_) => Vec::new(),
             Self::Basic { username, password } => vec![(
                 AUTHORIZATION,
                 basic_header(username, password.expose_secret())?,
@@ -187,6 +198,12 @@ mod tests {
         .headers()
         .expect("rien")
         .is_empty());
+        let form = Auth::ApiKeyForm {
+            name: "key",
+            key: &key,
+        };
+        assert!(form.headers().expect("rien").is_empty());
+        assert_eq!(format!("{form:?}"), "Auth::ApiKeyForm([REDACTED])");
         let composed = Auth::Headers(vec![
             (
                 HeaderName::from_static("authorization"),

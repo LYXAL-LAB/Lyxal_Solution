@@ -1,6 +1,6 @@
 {
   "connection": "static",
-  "auth_mode": "api_key_query",
+  "auth_mode": "api_key_form",
   "config": {
     "base_url": "https://moodle.example"
   },
@@ -13,8 +13,7 @@
     "path": "/webservice/rest/server.php",
     "query": {
       "wsfunction": "core_course_delete_categories",
-      "moodlewsrestformat": "json",
-      "wstoken": "cle-essai"
+      "moodlewsrestformat": "json"
     },
     "headers": {
       "content-type": "application/x-www-form-urlencoded"
@@ -22,7 +21,8 @@
     "body_form": {
       "categories[0][id]": "5",
       "categories[0][newparent]": "3",
-      "categories[0][recursive]": "0"
+      "categories[0][recursive]": "0",
+      "wstoken": "cle-essai"
     }
   },
   "response": {

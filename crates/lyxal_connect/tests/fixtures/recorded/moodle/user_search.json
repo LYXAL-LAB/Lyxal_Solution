@@ -1,6 +1,6 @@
 {
   "connection": "static",
-  "auth_mode": "api_key_query",
+  "auth_mode": "api_key_form",
   "config": {
     "base_url": "https://moodle.example"
   },
@@ -13,15 +13,15 @@
     "path": "/webservice/rest/server.php",
     "query": {
       "wsfunction": "core_user_get_users",
-      "moodlewsrestformat": "json",
-      "wstoken": "cle-essai"
+      "moodlewsrestformat": "json"
     },
     "headers": {
       "content-type": "application/x-www-form-urlencoded"
     },
     "body_form": {
       "criteria[0][key]": "lastname",
-      "criteria[0][value]": "Exemple"
+      "criteria[0][value]": "Exemple",
+      "wstoken": "cle-essai"
     }
   },
   "response": {

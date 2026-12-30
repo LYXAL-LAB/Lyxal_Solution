@@ -19,6 +19,7 @@ fn object(value: Value) -> Map<String, Value> {
 const RULES: RequestRules<'static> = RequestRules {
     apply: "bearer",
     secret_headers: &[],
+    form_key: None,
 };
 
 #[tokio::test]

@@ -1,6 +1,6 @@
 {
   "connection": "static",
-  "auth_mode": "api_key_query",
+  "auth_mode": "api_key_form",
   "config": {
     "base_url": "https://moodle.example"
   },
@@ -15,8 +15,7 @@
     "path": "/webservice/rest/server.php",
     "query": {
       "wsfunction": "core_calendar_get_calendar_events",
-      "moodlewsrestformat": "json",
-      "wstoken": "cle-essai"
+      "moodlewsrestformat": "json"
     },
     "headers": {
       "content-type": "application/x-www-form-urlencoded"
@@ -25,7 +24,8 @@
       "events[courseids][0]": "12",
       "options[userevents]": "0",
       "options[siteevents]": "0",
-      "options[timestart]": "1798761600"
+      "options[timestart]": "1798761600",
+      "wstoken": "cle-essai"
     }
   },
   "response": {

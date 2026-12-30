@@ -2590,7 +2590,7 @@ async fn replay_group(index: usize) {
                     }
                     _ => {
                         let credentials = match case["auth_mode"].as_str() {
-                            Some("api_key_header" | "api_key_query") => {
+                            Some("api_key_header" | "api_key_query" | "api_key_form") => {
                                 StaticCredentials::ApiKey(secret("cle-essai"))
                             }
                             // Identifiant et mot de passe des cas d'un moyen `basic` (generate.py)

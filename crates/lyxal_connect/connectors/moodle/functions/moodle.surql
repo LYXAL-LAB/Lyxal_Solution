@@ -12,7 +12,8 @@
 --   * submission_changes : déclencheur par interrogation des remises de devoirs. Moodle n'a pas de
 --     webhook.
 -- Jeton (wstoken) : lu par Moodle dans l'adresse ou dans le corps, jamais dans un en-tête ; posé par
--- Rust (api_key_query), aucune opération ne le voit.
+-- Rust dans le corps du formulaire (api_key_form), pour ne pas rester dans un journal d'accès du
+-- site ; aucune opération ne le voit. Une fonction sans paramètre envoie un formulaire vide.
 --
 -- Documentation du fournisseur : https://docs.moodle.org/en/Web_services et
 -- https://moodledev.io/docs/apis/subsystems/external.
@@ -44,8 +45,7 @@ DEFINE FUNCTION OVERWRITE fn::connect_op_moodle_v0_error($p: object) -> object {
 } COMMENT "Moodle : erreur d'une réponse refusée (code de Moodle ; ni message ni trace ; jeton refusé, débit, indisponibilité, autre refus)" PERMISSIONS FULL;
 
 DEFINE FUNCTION OVERWRITE fn::connect_op_moodle_v0_call($name: string, $fields: object) -> object {
-    LET $call = { method: "POST", path: ["webservice", "rest", "server.php"], query: { wsfunction: $name, moodlewsrestformat: "json" }, auth: "default" };
-    RETURN IF object::is_empty($fields) { $call } ELSE { object::extend($call, { body: { encoder: "form_brackets", value: $fields } }) };
+    RETURN { method: "POST", path: ["webservice", "rest", "server.php"], query: { wsfunction: $name, moodlewsrestformat: "json" }, auth: "default", body: { encoder: "form_brackets", value: $fields } };
 } COMMENT "Moodle : requête d'une fonction des services web ($name) avec ses paramètres en formulaire à crochets" PERMISSIONS FULL;
 
 -- ----------------------------------------------------------------------------

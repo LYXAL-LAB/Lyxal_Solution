@@ -829,6 +829,7 @@ impl ConnectClient {
         let rules = RequestRules {
             apply: &apply,
             secret_headers: &secret_headers,
+            form_key: crate::form_key::param(&apply, &auth),
         };
         let mut declaration = whoami.declaration.into_json_value();
         address::own_base(Some(&mut declaration), address, &hosts, &mut call_hosts)?;
@@ -1031,6 +1032,7 @@ impl ConnectClient {
         let rules = RequestRules {
             apply: &prepared.apply,
             secret_headers: &secret_headers,
+            form_key: crate::form_key::param(&prepared.apply, &auth),
         };
         let effect = self
             .effect(&prepared)
@@ -2557,6 +2559,14 @@ fn apply<'a>(
                 .get("param")
                 .and_then(Value::as_str)
                 .ok_or_else(|| OutboundError::invalid("paramètre de la clé non déclaré"))?,
+            key: secret.ok_or_else(missing)?,
+        },
+        // Champ du formulaire, ajouté par lyxal_outbound à l'envoi : jamais dans l'adresse
+        "api_key_form" => Auth::ApiKeyForm {
+            name: auth
+                .get("param")
+                .and_then(Value::as_str)
+                .ok_or_else(|| OutboundError::invalid("champ de la clé non déclaré"))?,
             key: secret.ok_or_else(missing)?,
         },
         _ => return Err(OutboundError::invalid("moyen d'authentification inconnu")),
