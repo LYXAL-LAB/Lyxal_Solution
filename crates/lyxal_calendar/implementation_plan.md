@@ -915,6 +915,8 @@ n'est gardé que le nom des fuseaux, compté aussi.
 | Nom de l'agenda rendu au niveau `details` seulement, « Occupé » sinon | un nom d'agenda peut en dire long |
 | Niveau `busy`, série : si elle occupe, ses exceptions annulées ou libres restent, marquées comme telles ; sinon seules les exceptions qui occupent restent | sans elles, la date annulée réapparaîtrait à son heure d'origine |
 | Niveau `busy` : une invitation refusée par le propriétaire n'occupe pas | même règle que ses disponibilités (`lyxal_dav`) |
+| Une date refusée d'une série qui occupe est écrite `TRANSP:TRANSPARENT`, aux deux niveaux | la réponse de la personne n'est pas montrée : sans cela, la date paraîtrait occupée |
+| État de l'organisation lu par `fn::auth_organization_get`, dont les entrées passent par `fn::validation_fields_execute` | contrat public (§5.1) ; appelée à chaque page |
 | Réponse écrite entière en mémoire avant le premier octet | une panne rend `503` : un fichier coupé effacerait des événements chez l'abonné |
 | Adresse d'un nœud à l'autre : débits comptés par nœud, en mémoire | §5.1 ; aucune écriture en base par lecture |
 | `HEAD` sans `Content-Length` | la longueur demanderait d'écrire tout le fichier |

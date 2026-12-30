@@ -16,7 +16,12 @@ DEFINE FUNCTION OVERWRITE fn::calendar_feed_live($feed: any) -> option<object> {
     LET $tenant = $feed.tenant;
     LET $collection = (SELECT id, tenant, owner, state, epoch, seq FROM ONLY $feed.collection);
     IF $collection == NONE OR $collection.state != "active" OR $collection.owner IS NONE OR $collection.tenant != $tenant { RETURN NONE; };
-    IF (SELECT VALUE state FROM ONLY $tenant) != "active" { RETURN NONE; };
+    LET $organization = fn::auth_organization_get({ organization: <string> $tenant });
+    IF !$organization.ok {
+        IF $organization.error.code == "AUTH_ORGANIZATION_NOT_FOUND" { RETURN NONE; };
+        THROW $organization.error.code;
+    };
+    IF $organization.data.state != "active" { RETURN NONE; };
     IF !fn::calendar_feed_level_allows(fn::calendar_settings_effective({ tenant: $tenant }).feed_level, $feed.level) { RETURN NONE; };
     LET $people = array::distinct([$collection.owner, $feed.created_by]);
     LET $able = fn::auth_members_permitted({ organization: <string> $tenant, permission: "calendar.access", identities: $people.map(|$one| <string> $one) });

@@ -118,6 +118,30 @@ fn a_busy_series_keeps_its_cancelled_date_and_a_free_one_only_its_busy_dates() {
 }
 
 #[test]
+fn a_date_declined_in_a_busy_series_shows_as_free() {
+    let guest = |answer: &str| {
+        format!("ORGANIZER:mailto:a@b.fr\nATTENDEE;PARTSTAT={answer}:mailto:jean@essai.fr\n")
+    };
+    let series = event(
+        "s",
+        &format!("RRULE:FREQ=DAILY;COUNT=3\n{}", guest("ACCEPTED")),
+    );
+    let declined = format!(
+        "RECURRENCE-ID;TZID=Chantier:20270111T090000\nTRANSP:OPAQUE\n{}",
+        guest("DECLINED")
+    );
+    let texts = [series + &*event("s", &declined)];
+    for busy in [false, true] {
+        let (whole, _) = written(busy, &texts);
+        let mut events = whole.split("BEGIN:VEVENT").skip(1);
+        assert!(!events.next().unwrap().contains("TRANSP:TRANSPARENT"));
+        let date = events.next().unwrap();
+        assert!(date.contains("TRANSP:TRANSPARENT"), "{whole}");
+        assert!(!date.contains("OPAQUE") && !whole.contains("PARTSTAT"));
+    }
+}
+
+#[test]
 fn an_unreadable_event_is_counted_and_the_text_never_exceeds_its_room() {
     let mut writer = Writer::new(None, true, Vec::new(), "e").unwrap();
     let page = writer
