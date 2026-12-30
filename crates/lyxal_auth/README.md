@@ -401,6 +401,8 @@ transaction : il n'est jamais enregistré.
   interne à l'hôte, sans secret ni renouvellement), clés d'API, lien d'installation ; `authenticate` identifie
   l'appelant d'un jeton d'accès (signature vérifiée avec la clé de son emplacement, puis
   session contrôlée par `fn::auth_session_check`).
+* `SessionVerifier` : le seul contrôle d'un jeton d'accès (`authenticate`), sans le reste d'`AccessService`, qui s'en
+  sert ; pour un hôte qui ne connecte personne par jeton mais en lit un.
 * `SigningKeyService` : clés générées (`OsRng`), scellées sous
   `SecretContext::global("lyxal_auth.<usage>")`, relues au plus toutes les 30 s ; accès
   `lyxal_auth_a|b` définis ; rotation.

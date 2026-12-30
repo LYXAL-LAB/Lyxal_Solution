@@ -60,14 +60,11 @@ DEFINE FUNCTION OVERWRITE fn::auth_organization_create($params: object) {
 -- ----------------------------------------------------------------------------
 
 DEFINE FUNCTION OVERWRITE fn::auth_organization_get($params: object) {
-    LET $report = fn::validation_object_execute($params, {
-        fields: {
-            organization: { pipeline: [{ rule: "record", options: { expected_table: "auth_organization" } }] },
-            slug: { pipeline: [{ rule: "slug", options: { max_length: 64 } }] },
-            language: { pipeline: [{ rule: "language_code", options: { allow_alpha3: false } }], default: "fr" }
-        },
-        unknown_keys: "reject"
-    }, 20);
+    LET $report = fn::validation_fields_execute($params, {
+        organization: { checks: [|$v: any| fn::validation_record($v, "auth_organization")] },
+        slug: { checks: [|$v: any| fn::validation_slug($v, 64)] },
+        language: { checks: [|$v: any| fn::validation_language_code($v, false, NONE)], default: "fr" }
+    }, "reject");
     IF !$report.valid OR ($report.value.organization IS NONE AND $report.value.slug IS NONE) {
         RETURN fn::error_result("AUTH_INVALID_PARAMETERS", IF type::is_string($params.language) { $params.language } ELSE { NONE }, { fields: $report.by_field });
     };

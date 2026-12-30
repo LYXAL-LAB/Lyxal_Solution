@@ -33,7 +33,7 @@
         AND ($read(NONE)).error.code = "CONNECT_RESPONSE_INVALID";
 };
 
--- test: form_data_changes : relecture depuis le curseur, premier passage sur une veille, 500 saisies par passe
+-- test: form_data_changes : relecture depuis le curseur, premier passage sur une veille, plus de 500 saisies de même date lues en une passe
 -- en tant que: runner
 {
     LET $read = |$body: any, $cursor: any| fn::connect_op_kizeo_forms_v0_form_data_changes_response({ response: { status: 200, headers: {}, body: $body }, input: { form_id: 100, cursor: $cursor }, language: "fr" });
@@ -44,7 +44,7 @@
     LET $bare = $read([{ _id: 1, _create_time: "2026-12-02 09:00:00", _update_time: "2026-12-02 09:00:00" }], "2026-12-01 08:00:00");
     RETURN $request.body.json.filters[0].val = "2026-12-01 08:00:00" AND $request.path == ["v3", "forms", "100", "data", "advanced"]
         AND fn::validation_regex($first.body.json.filters[0].val, "^[0-9]{4}-[0-9]{2}-[0-9]{2} [0-9:]{8}$").valid
-        AND array::len($page.data.output.items) = 500 AND $page.data.output.cursor = "2026-12-02 08:00:00"
+        AND array::len($page.data.output.items) = 501 AND array::last($page.data.output.items).key = "0|2026-12-03 08:00:00" AND $page.data.output.cursor = "2026-12-03 08:00:00"
         AND $bare.data.output.items[0].type = "form_data.created" AND $bare.data.output.items[0].key = "1|2026-12-02 09:00:00"
         AND ($read([], "2026-12-01 08:00:00")).data.output == { items: [], cursor: "2026-12-01 08:00:00" }
         AND ($read({ status: "ok", data: [{ _id: 1, _update_time: "hier" }] }, NONE)).error.code = "CONNECT_RESPONSE_INVALID";

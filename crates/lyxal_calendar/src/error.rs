@@ -26,6 +26,9 @@ pub enum CalendarError {
     /// Texte rangé que personne ne sait lire.
     #[error("texte illisible")]
     Unreadable,
+    /// Budget mémoire du nœud épuisé.
+    #[error("mémoire du nœud épuisée")]
+    Memory,
     /// Calcul arrêté avant sa fin.
     #[error("calcul interrompu")]
     Interrupted,
@@ -57,6 +60,7 @@ impl CalendarError {
             Self::Mail(error) => error.code(),
             Self::Crypto(_) => "CRYPTO_ERROR".to_string(),
             Self::Unreadable => "UNREADABLE".to_string(),
+            Self::Memory => "MEMORY".to_string(),
             Self::Interrupted => "INTERRUPTED".to_string(),
         }
     }

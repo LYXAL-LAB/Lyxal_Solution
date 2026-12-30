@@ -3,7 +3,7 @@
 **État : modèle de données et règles (sous-lot 16a), magasin WebDAV et maintenance (16b), recherches et
 création CalDAV (16c), requêtes des logiciels rejouées (16d), export, restauration et conformité (16e), servis par `lyxal-groupware`, qui annonce
 `calendar-access`.** Aucun logiciel d'agenda réel n'a encore été essayé ; partage et temps occupé servis (17) ; invitations entre collègues (18b1), disponibilités (18b2), `Schedule-Tag`, heures de travail et agenda par
-défaut (18b3), invitations envoyées (18c) et reçues (18d) par courrier, contre-propositions (18e) servies ; fichiers `.ics` importés (20b) ; rappels (20c) ; suite : abonnement `.ics` et JMAP
+défaut (18b3), invitations envoyées (18c) et reçues (18d) par courrier, contre-propositions (18e) servies ; fichiers `.ics` importés (20b) ; adresse `.ics` secrète (20a) ; rappels (20c) ; suite : JMAP
 (lot 20) ([`ROADMAP.md`](ROADMAP.md)).
 
 Le programme courrier, agendas et contacts (architecture, 23 lots, décisions F1 à F5 et P1 à P15
@@ -42,9 +42,10 @@ deux restent séparés. La couche de protocole (XML DAV, iCalendar) est dans
 | `calendar_message_day` | messages envoyés par une personne en un jour |
 | `calendar_message_receipt` | reçu d'un message arrivé par courrier : son identifiant et l'organisation, 30 jours |
 | `calendar_import` | suivi d'un fichier importé : état, comptes, rang et code des 100 premiers éléments signalés ; ni fichier, ni titre ; 30 jours |
+| `calendar_feed` | adresse `.ics` secrète d'un agenda : empreinte du jeton, niveau, échéance, révocation, jour de dernière lecture ; jamais l'adresse |
 | `calendar_alarm` | objets qui ont une alarme : prochain examen, ce qui a déjà sonné, génération ; au worker seul |
 | `calendar_reminder_count` | rappels d'une personne par heure, deux jours |
-| `calendar_settings` | limites de l'installation et des organisations, disponibilités et rappels permis ou non |
+| `calendar_settings` | limites de l'installation et des organisations, disponibilités, rappels et adresses `.ics` permis ou non |
 
 * **Numéros.** Chaque écriture d'un objet avance d'un le numéro (`seq`) de son agenda, que l'objet
   reçoit : il ordonne la synchronisation et fait l'ETag avec l'époque. Une époque nouvelle
@@ -241,6 +242,22 @@ que la partie `text/calendar`, et la range chiffrée dans la même file que les 
   limite ou quota atteint : `failed`, et ce qui est rangé reste. Hôte arrêté ou base en panne :
   `interrupted`.
 
+### Adresse `.ics` secrète
+
+Une adresse par laquelle un logiciel extérieur relit un agenda sans mot de passe
+([routes](../../apps/lyxal-groupware/README.md#adresses-ics-dagenda-sous-lot-20a)). Qui la connaît lit l'agenda.
+
+* **Rendue une fois**, à sa création : 32 octets d'`OsRng`, dont la base ne garde que l'empreinte. Perdue, elle se
+  remplace. Dix en cours par agenda, avec une échéance facultative.
+* **Deux niveaux** : `busy` (plages occupées, sans titre ni nom d'agenda) ou `details` (titre, lieu, description).
+  L'organisation choisit ce qu'elle permet (`feed_level` : `none`, `busy` sans réglage, `details`). Un événement
+  privé n'est jamais qu'« Occupé ». Ni participants, ni alarmes, ni pièces jointes, ni vrai `UID`.
+* **Droits relus à chaque lecture**, et à chaque page d'une lecture : agenda et organisation actifs, propriétaire et
+  créateur encore membres avec `calendar.access`, créateur toujours propriétaire ou au niveau `manage`. Un droit
+  rendu rend l'adresse ; une révocation, un transfert ou la suppression de l'agenda la coupent pour toujours.
+* **Fenêtre** : 90 jours passés, 400 à venir, 5 000 objets et 10 Mio. Au-delà, ce qui commence le plus tard manque,
+  et l'hôte le compte et le journalise.
+
 ### Rappels
 
 Éteints par défaut : une personne les allume agenda par agenda (`fn::calendar_reminders_set`), pour ses
@@ -288,6 +305,10 @@ logiciels d'agenda continuent de sonner de leur côté.
 | `fn::calendar_import_open`, `_plan`, `_progress` | import d'un fichier : ouverture, ce que devient chaque élément, avancement (session système) |
 | `fn::calendar_object_put_many` | écriture d'un lot de 100 objets importés (session système, au nom d'une personne) |
 | `fn::calendar_import_get` | suivi, pour la personne qui a remis le fichier |
+| `fn::calendar_feed_create` | adresse `.ics` d'un agenda (session système, au nom d'une personne) |
+| `fn::calendar_feed_list`, `_revoke` | adresses en cours d'un agenda ; en couper une |
+| `fn::calendar_feed_audit` | adresses de l'organisation, sans leur nom (`calendar.manage`) |
+| `fn::calendar_feed_open`, `_window`, `_texts` | lecture par une adresse : droits, objets de la fenêtre, textes (session système) |
 | `fn::calendar_reminders_set` | allumer ou éteindre les rappels d'un agenda pour soi |
 | `fn::calendar_alarm_claim`, `_page`, `_commit`, `_fail` | objets dont une alarme sonne : réservation, personnes suivantes, publication, échec (worker) |
 | `fn::calendar_purge`, `fn::calendar_sync_reset` | maintenance |
@@ -323,6 +344,7 @@ fermeture par ligne coûte cinq fois plus.
 | `CalendarDav` | magasin du moteur de `lyxal_dav` pour une personne |
 | `sealed_texts` | chiffrement des textes par `lyxal_secrets::SealedTexts` |
 | `CalendarImports` | range un fichier `.ics` dans un agenda |
+| `CalendarFeeds` | crée une adresse `.ics` et écrit ce qu'elle montre |
 | `CalendarMaintenance` | suppressions, agendas et réglages des personnes parties, textes rescellés après une rotation puis ancienne clé libérée |
 | `CalendarReminderWorker` | alarmes à l'échéance |
 | `CalendarScheduleWorker`, `ScheduleSignal` | remise des invitations ; son réveil |
@@ -466,7 +488,7 @@ Lyxal. Chaque élément porté est inscrit dans [`SOURCES.md`](SOURCES.md).
 | :- | :--- |
 | 16 — CalDAV | Création du module : agendas, événements, recherche par période, lecture groupée, propriétés Apple |
 | 18 — Planification | iTIP / iMIP : invitations internes et par e-mail, réponses, contre-propositions |
-| 20 — JMAP agendas et contacts | Import (20b) et rappels (20c), réalisés ; abonnement `.ics`, JSCalendar, méthodes JMAP |
+| 20 — JMAP agendas et contacts | Import (20b) et rappels (20c), réalisés, comme l'adresse `.ics` (20a) ; JSCalendar, méthodes JMAP |
 | 21, 22 — Durcissement, essais réels, clôture | Conformité, essais sur appareils réels, audit |
 
 Prérequis : lots 1 (mots de passe d'application, réalisé), 3 (hôte), 14 et 15 (`lyxal_dav`) ;

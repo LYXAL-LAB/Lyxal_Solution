@@ -12,6 +12,7 @@ WHEN $event IN ["CREATE", "UPDATE"]
 THEN {
     LET $refusal = fn::calendar_collection_refusal($before, $after);
     IF $refusal IS NOT NONE { THROW $refusal; };
+    IF $event = "UPDATE" AND ($before.owner != $after.owner OR $before.state != $after.state) { fn::calendar_feed_cut($after.id); };
     -- Une date sans fuseau sonne à une autre heure
     IF $event = "UPDATE" AND $before.timezone != $after.timezone { fn::calendar_alarm_wake($after.id, false); };
 };

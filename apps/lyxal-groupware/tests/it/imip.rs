@@ -315,8 +315,8 @@ pub(crate) fn calendar(message: &str) -> String {
 
 /// Une personne de l'installation et son logiciel d'agendas.
 pub(crate) struct Person {
-    login: String,
-    password: String,
+    pub(crate) login: String,
+    pub(crate) password: String,
     https: SocketAddr,
     pub(crate) agenda: String,
 }

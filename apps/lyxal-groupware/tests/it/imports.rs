@@ -21,7 +21,7 @@ fn answer(reply: &Reply) -> Value {
 }
 
 /// Statut et code d'un refus.
-fn refusal(reply: &Reply) -> (u16, String) {
+pub(crate) fn refusal(reply: &Reply) -> (u16, String) {
     let answer = answer(reply);
     assert_eq!(
         (&answer["ok"], &answer["data"]),
@@ -59,7 +59,7 @@ async fn import(person: &Person, path: &str, kind: &str, file: &str) -> Value {
     panic!("import sans fin");
 }
 
-fn metric(site: &Site, name: &str) -> u64 {
+pub(crate) fn metric(site: &Site, name: &str) -> u64 {
     let dav = site.started.mail.snapshot().https.unwrap().dav.unwrap();
     dav.get(name).copied().unwrap_or_default()
 }
@@ -179,7 +179,7 @@ async fn a_contacts_file_is_imported_once() {
 }
 
 /// Paul et l'agenda de jean : son adresse chez lui.
-async fn shared(site: &Site, paul: &Person, level: &str) -> String {
+pub(crate) async fn shared(site: &Site, paul: &Person, level: &str) -> String {
     run(
         &site.client,
         &format!("LET $agenda = (SELECT VALUE id FROM ONLY calendar_collection WHERE owner = (SELECT VALUE identity FROM ONLY auth_session:jean) LIMIT 1);
