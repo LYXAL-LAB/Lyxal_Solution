@@ -611,7 +611,7 @@ Exemples des RFC 8620, 8621, 8887, 9425 et 9661 rejoués ; algorithme de §4.1.4
 
 # Sous-lot 12a — socle de synchronisation (SurrealQL, enveloppes Rust)
 
-> **À valider par le CTO** (validation déléguée au pilote). Écrit et mesuré ; rien de ce qui suit n'appartient au 12c ni aux suivants.
+> **Validé par le CTO le 2026-12-30 (délégation)**, décisions A-1 à A-6 comprises. Écrit et mesuré ; rien de ce qui suit n'appartient au 12c ni aux suivants.
 
 ## A1. Champs et table
 
@@ -692,7 +692,7 @@ L'objectif (moins de 5 % sur la remise) est tenu sur la remise entière ; il ne 
 
 Lectures, compte de 5 000 messages et 100 dossiers, p95 côté base : `Email/changes` de 100 changements 13 ms (objectif 60 ms, à revoir de bout en bout au 12c), 500 créations 101 ms, `Thread/changes` 5 ms, `Mailbox/changes` 7 ms, liste des 100 dossiers 7 ms, états 3 ms, 50 messages de la vue de compte 2 ms.
 
-## A8. Décisions à valider
+## A8. Décisions (validées)
 
 | N° | Décision |
 | :--- | :--- |
