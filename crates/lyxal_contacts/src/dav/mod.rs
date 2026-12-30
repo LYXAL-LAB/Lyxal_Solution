@@ -770,7 +770,12 @@ impl DavStore for ContactsDav {
         }
     }
 
-    async fn delete(&self, path: &ResourcePath, expected: &[ExpectedState]) -> Written<()> {
+    async fn delete(
+        &self,
+        path: &ResourcePath,
+        expected: &[ExpectedState],
+        _reply: bool,
+    ) -> Written<()> {
         let Some(expected) = self.expected(expected) else {
             return Ok(Err(WriteRefusal::Changed));
         };

@@ -283,6 +283,14 @@ fn depth_overwrite_and_destination() {
 }
 
 #[test]
+fn a_guest_may_delete_without_answering() {
+    assert!(read(&[]).unwrap().schedule_reply);
+    assert!(one("Schedule-Reply", "T").schedule_reply);
+    assert!(!one("Schedule-Reply", " f ").schedule_reply);
+    refused("Schedule-Reply", "no", DavHeader::ScheduleReply);
+}
+
+#[test]
 fn preferences() {
     let minimal = Prefer {
         returns: Some(ReturnPreference::Minimal),

@@ -4,9 +4,10 @@
 //! méthode d'accès d'essai.
 
 use base64::{engine::general_purpose::URL_SAFE_NO_PAD, Engine};
+use futures::TryStreamExt;
 use lyxal_calendar::{
     sealed_texts, CalendarDav, CalendarMaintenance, CalendarPerson, CalendarScheduleWorker,
-    CalendarStore, ScheduleSignal, MODULE_ID,
+    CalendarStore, InvitationMail, ScheduleSignal, MODULE_ID,
 };
 use lyxal_crypto::{
     hmac::sign_hmac_sha256, EncryptionKey, HmacKey, KeyId, ResolvedKey, SecretBytes,
@@ -15,9 +16,17 @@ use lyxal_dav::webdav::{
     DavBody, DavContext, DavEngine, DavHeaders, DavLimits, DavMemory, DavMethod, DavStore,
     ResourcePath,
 };
+use lyxal_i18n::{I18nStore, Translator};
+use lyxal_mail::{
+    models::{AccountCreateParams, DomainCreateParams},
+    MailIngest, MailStore,
+};
 use lyxal_runtime::{manifest::ManifestParser, resource::ResourceProvider, RuntimeError};
 use lyxal_secrets::{FileKeys, MasterKeys, SealedTexts, SecretsStore};
-use lyxal_surreal::SurrealValue;
+use lyxal_storage::{
+    models::ObjectGetParams, BackendConfig, Backends, StorageService, StorageStore,
+};
+use lyxal_surreal::{SurrealValue, ToSql};
 use std::{
     path::PathBuf,
     sync::Arc,
@@ -50,6 +59,9 @@ pub struct Bench {
     pub master: MasterKeys,
     pub bodies: SealedTexts,
     pub maintenance: CalendarMaintenance,
+    storage: StorageService,
+    /// Dossier des courriers en file.
+    _folder: tempfile::TempDir,
 }
 
 pub async fn bench() -> Bench {
@@ -75,6 +87,7 @@ pub async fn bench() -> Bench {
         "lyxal_storage",
         "lyxal_infra",
         "lyxal_mail",
+        "lyxal_i18n",
         MODULE_ID,
     ] {
         let (manifest, folder) = load(name);
@@ -106,6 +119,16 @@ fn opened(client: Surreal<Any>, master: MasterKeys) -> Bench {
     let secrets = SecretsStore::new(client.clone());
     let keys = FileKeys::new(secrets, Some(master.clone()), MODULE_ID).with_cache();
     let bodies = sealed_texts(&keys);
+    let folder = tempfile::tempdir().unwrap();
+    let root = folder.path().to_path_buf();
+    let backends = Backends::new().with("default", BackendConfig::Disk { root });
+    let files = StorageStore::new(client.clone());
+    let keys = FileKeys::new(
+        SecretsStore::new(client.clone()),
+        Some(master.clone()),
+        lyxal_mail::MODULE_ID,
+    );
+    let storage = StorageService::new(files.clone(), Arc::new(backends.unwrap()));
     Bench {
         maintenance: CalendarMaintenance::new(
             CalendarStore::new(client.clone()),
@@ -115,6 +138,8 @@ fn opened(client: Surreal<Any>, master: MasterKeys) -> Bench {
         client,
         master,
         bodies,
+        storage: storage.with_file_keys(keys, files),
+        _folder: folder,
     }
 }
 
@@ -153,11 +178,69 @@ impl Bench {
         person
     }
 
+    /// Donne un compte de courrier, `<name>@lyxal.test`, à une personne.
+    pub async fn mailbox(&self, name: &str) {
+        let system = MailStore::new(self.client.clone());
+        if self
+            .values::<RecordId>("SELECT VALUE id FROM mail_domain;")
+            .await
+            .is_empty()
+        {
+            self.run("CREATE auth_organization_domain:alpha CONTENT { organization: auth_organization:alpha, domain: 'lyxal.test', state: 'verified', challenge_hash: 'af1349b9f5f9a1a6a0404dea36dcc9499bcb25c9adc112b7cc9a93cae41f3262' };
+                      RELATE auth_role:agenda->auth_role_grants->auth_permission:⟨mail.send⟩;")
+                .await;
+            let domain = DomainCreateParams {
+                auth_domain: "auth_organization_domain:alpha".to_string(),
+                subaddress_separator: None,
+                dmarc_report_local: None,
+                tls_report_local: None,
+                mta_sts: None,
+            };
+            system.domain_create(domain).await.unwrap();
+        }
+        let domains: Vec<RecordId> = self.values("SELECT VALUE id FROM mail_domain;").await;
+        let account = AccountCreateParams {
+            identity: format!("auth_identity:{name}"),
+            domain: domains[0].to_sql(),
+            local_part: name.to_string(),
+            quota_bytes: None,
+        };
+        system.account_create(account).await.unwrap();
+    }
+
+    /// Courriers mis en file, dans l'ordre : expéditeur d'enveloppe et octets.
+    pub async fn queued(&self) -> Vec<(String, Vec<u8>)> {
+        let senders = "SELECT VALUE sender FROM (SELECT sender, created_at FROM mail_submission WHERE state = 'queued' ORDER BY created_at);";
+        let files = "SELECT VALUE object FROM (SELECT content.object AS object, created_at FROM mail_submission WHERE state = 'queued' ORDER BY created_at);";
+        let senders: Vec<String> = self.values(senders).await;
+        let files: Vec<RecordId> = self.values(files).await;
+        let mut found = Vec::new();
+        for (sender, file) in senders.into_iter().zip(files) {
+            let file = ObjectGetParams::by_id(file.to_sql());
+            let content = self.storage.open(file, None).await.unwrap().content;
+            let chunks: Vec<_> = content.try_collect().await.unwrap();
+            found.push((sender, chunks.concat()));
+        }
+        found
+    }
+
+    /// Le worker de l'hôte, sur cette base.
+    pub fn worker(&self) -> CalendarScheduleWorker {
+        let system = MailStore::new(self.client.clone());
+        let ingest = MailIngest::new(system.clone(), self.storage.clone(), "default");
+        let translator = Translator::new(I18nStore::new(self.client.clone()));
+        CalendarScheduleWorker::new(
+            CalendarStore::new(self.client.clone()),
+            self.bodies.clone(),
+            ScheduleSignal::default(),
+            InvitationMail::new(system, ingest, translator),
+        )
+        .unwrap()
+    }
+
     /// Remet toutes les invitations dues, comme le worker ; rend leur nombre.
     pub async fn deliver(&self) -> usize {
-        let store = CalendarStore::new(self.client.clone());
-        let signal = ScheduleSignal::default();
-        let worker = CalendarScheduleWorker::new(store, self.bodies.clone(), signal).unwrap();
+        let worker = self.worker();
         let mut total = 0;
         loop {
             match worker.deliver_pending().await.unwrap() {

@@ -66,6 +66,7 @@ async fn host_starts_serves_health_and_drains_on_shutdown() {
         "lyxal_storage",
         "lyxal_scheduler",
         "lyxal_infra",
+        "lyxal_i18n",
         "lyxal_mail",
         "lyxal_calendar",
         "lyxal_contacts",

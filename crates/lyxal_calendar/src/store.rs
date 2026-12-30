@@ -199,6 +199,33 @@ impl CalendarStore {
             .await
     }
 
+    /// `fn::calendar_message_sent`.
+    pub(crate) async fn message_sent(&self, params: MessageSentParams) -> Call<MessageSent> {
+        self.call_fn_replayed(REPLAY, "calendar_message_sent", params)
+            .await
+    }
+
+    /// `fn::calendar_message_outcome`.
+    pub(crate) async fn message_outcome(
+        &self,
+        params: MessageOutcomeParams,
+    ) -> Call<MessageOutcome> {
+        self.call_fn_replayed(REPLAY, "calendar_message_outcome", params)
+            .await
+    }
+
+    /// `fn::calendar_status_open`.
+    pub(crate) async fn status_open(&self, params: StatusOpenParams) -> Call<Vec<FailedMeeting>> {
+        self.call_fn_replayed(REPLAY, "calendar_status_open", params)
+            .await
+    }
+
+    /// `fn::calendar_status_apply`.
+    pub(crate) async fn status_apply(&self, params: StatusApplyParams) -> Call<StatusApplied> {
+        self.call_fn_replayed(REPLAY, "calendar_status_apply", params)
+            .await
+    }
+
     /// `fn::calendar_inbox_list`.
     pub async fn inbox_list(&self, params: InboxListParams) -> Call<InboxPage> {
         self.call_fn("calendar_inbox_list", params).await

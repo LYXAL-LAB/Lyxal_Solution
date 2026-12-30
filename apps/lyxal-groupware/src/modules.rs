@@ -2,8 +2,9 @@
 
 //! Modules hébergés par l'hôte : manifestes et fichiers SurrealQL embarqués à la compilation
 //! (`build.rs`) : le socle, `lyxal_event`, `lyxal_auth`, `lyxal_secrets`, `lyxal_storage`,
-//! `lyxal_scheduler`, `lyxal_infra` et `lyxal_mail`. Les modules qui ont une implémentation
-//! `LyxalModule` (`lyxal_secrets`, `lyxal_storage`, `lyxal_scheduler`, `lyxal_mail`) sont portés
+//! `lyxal_scheduler`, `lyxal_infra`, `lyxal_i18n`, `lyxal_mail`, `lyxal_calendar` et
+//! `lyxal_contacts`. Les modules qui ont une implémentation
+//! `LyxalModule` sont portés
 //! par elle, les autres par un `ManifestModule` (leurs hooks `install` n'écrivent rien) ; leurs
 //! services sont enregistrés par `services`. `lyxal_infra` n'apporte ici que ses fichiers
 //! SurrealQL (contrat public appelé par le courrier, décision I13) : aucun code Rust lié, aucun
@@ -82,6 +83,7 @@ pub fn packages() -> Result<Vec<ModulePackage>, GroupwareError> {
                 lyxal_scheduler::MODULE_ID => Arc::new(lyxal_scheduler::SchedulerModule::new()),
                 lyxal_calendar::MODULE_ID => Arc::new(lyxal_calendar::CalendarModule::new()),
                 lyxal_contacts::MODULE_ID => Arc::new(lyxal_contacts::ContactsModule::new()),
+                lyxal_i18n::MODULE_ID => Arc::new(lyxal_i18n::I18nModule::new()),
                 lyxal_mail::MODULE_ID => Arc::new(lyxal_mail::MailModule::new()),
                 _ => Arc::new(ManifestModule::new(&manifest)?),
             };

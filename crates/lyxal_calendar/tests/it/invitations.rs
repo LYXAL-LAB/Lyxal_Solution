@@ -15,7 +15,9 @@ pub fn meeting(guests: &[&str]) -> String {
          ATTENDEE;PARTSTAT=ACCEPTED:mailto:anne@lyxal.test\r\n",
     );
     for guest in guests {
-        lines += &format!("ATTENDEE;PARTSTAT=NEEDS-ACTION;RSVP=TRUE:mailto:{guest}\r\n");
+        lines.push_str(&format!(
+            "ATTENDEE;PARTSTAT=NEEDS-ACTION;RSVP=TRUE:mailto:{guest}\r\n"
+        ));
     }
     event("reunion", "x").replace("SUMMARY:x\r\n", &lines)
 }
@@ -61,10 +63,11 @@ async fn a_meeting_lives_in_both_calendars() {
         mine.contains("SCHEDULE-STATUS=1.2:mailto:bruno@lyxal.test"),
         "{mine}"
     );
-    assert!(mine.contains("SCHEDULE-STATUS=5.2:mailto:client@ailleurs.test"));
+    assert!(mine.contains("SCHEDULE-STATUS=1.1:mailto:client@ailleurs.test"));
 
     assert!(listed(&bruno, "agenda/").await.is_empty());
-    assert_eq!(bench.deliver().await, 1);
+    // Bruno et le client
+    assert_eq!(bench.deliver().await, 2);
     let [copy] = &listed(&bruno, "agenda/").await[..] else {
         panic!("une copie attendue");
     };
@@ -112,7 +115,7 @@ async fn a_meeting_lives_in_both_calendars() {
         .replace("T090000Z", "T130000Z")
         .replace("T100000Z", "T140000Z");
     assert_eq!(anne.put("agenda/reunion.ics", &later).await.status, 204);
-    assert_eq!(bench.deliver().await, 1);
+    assert_eq!(bench.deliver().await, 2);
     let text = read(&bruno, copy).await;
     assert!(
         text.contains("DTSTART:20270110T130000Z") && text.contains("NEEDS-ACTION"),
@@ -122,7 +125,7 @@ async fn a_meeting_lives_in_both_calendars() {
     // Annulation
     let gone = anne.send("DELETE", "agenda/reunion.ics", &[], "").await;
     assert_eq!(gone.status, 204);
-    assert_eq!(bench.deliver().await, 1);
+    assert_eq!(bench.deliver().await, 2);
     assert!(read(&bruno, copy).await.contains("STATUS:CANCELLED"));
     // Bruno efface une réunion annulée : personne n'est prévenu
     assert_eq!(bruno.send("DELETE", copy, &[], "").await.status, 204);
@@ -156,8 +159,9 @@ async fn a_first_invitation_opens_a_calendar() {
     let sent = meeting(&["claire@lyxal.test", "denis@lyxal.test"]);
     assert_eq!(anne.put("agenda/reunion.ics", &sent).await.status, 201);
     let mine = read(&anne, "agenda/reunion.ics").await;
-    assert!(mine.contains("SCHEDULE-STATUS=5.2:mailto:denis@lyxal.test"));
-    assert_eq!(bench.deliver().await, 1);
+    // Par courrier, comme quelqu'un d'ailleurs
+    assert!(mine.contains("SCHEDULE-STATUS=1.1:mailto:denis@lyxal.test"));
+    assert_eq!(bench.deliver().await, 2);
     assert_eq!(listed(&claire, "agenda/").await.len(), 1);
 }
 

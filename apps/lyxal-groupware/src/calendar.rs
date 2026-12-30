@@ -1,13 +1,18 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
-//! Agendas (`lyxal_calendar`) : service DAV, invitations et tâche `calendar.maintenance`.
+//! Agendas (`lyxal_calendar`) : service DAV, invitations, suites de leur envoi par
+//! courrier et tâche `calendar.maintenance`.
 
 use crate::dav::DavService;
+use crate::error::GroupwareError;
 use async_trait::async_trait;
 use lyxal_calendar::{
-    CalendarDav, CalendarMaintenance, CalendarPerson, CalendarStore, ScheduleSignal,
+    CalendarDav, CalendarMaintenance, CalendarPerson, CalendarStore, MailOutcomeConsumer,
+    ScheduleSignal, MAIL_OUTCOME_HANDLER, MAIL_SUBSCRIPTIONS,
 };
 use lyxal_dav::xml::{XmlName, XmlNamespace};
+use lyxal_event::EventSubscription;
+use lyxal_runtime::{LyxalRuntime, RuntimeError};
 use lyxal_scheduler::{RunContext, TaskFailure, TaskHandler, TaskOutput};
 use lyxal_secrets::SealedTexts;
 use lyxal_surreal::SurrealPool;
@@ -20,6 +25,9 @@ pub const CALENDAR_MAINTENANCE_TASK: &str = "calendar.maintenance";
 pub const CALENDAR_MAINTENANCE_SCHEDULE: &str = "calendar-maintenance";
 /// Intervalle entre deux passages.
 pub(crate) const CALENDAR_MAINTENANCE_EVERY: Duration = Duration::from_secs(600);
+
+/// Essais d'un échec d'envoi avant sa mise de côté.
+const OUTCOME_ATTEMPTS: u32 = 10;
 
 /// Service DAV des agendas. `database` : session système de l'hôte ; `signal` : réveil
 /// du worker des invitations.
@@ -51,6 +59,36 @@ pub(crate) fn service(
             Arc::new(CalendarDav::new(user, host, bodies, person, signal.clone()))
         }),
     }
+}
+
+/// Après l'installation des modules : les échecs d'envoi des invitations nous parviennent.
+pub(crate) async fn follow_mail(
+    runtime: &LyxalRuntime,
+    outcomes: MailOutcomeConsumer,
+) -> Result<(), GroupwareError> {
+    runtime.register_event_consumer(Arc::new(outcomes)).await;
+    let store = runtime.event_store().ok_or(RuntimeError::StoreMissing {
+        component: "event_store",
+    })?;
+    for (name, event_type) in MAIL_SUBSCRIPTIONS {
+        let subscription = EventSubscription {
+            id: None,
+            name: name.to_string(),
+            target_module: lyxal_calendar::MODULE_ID.to_string(),
+            host: crate::modules::HOST_ID.to_string(),
+            event_pattern: event_type.to_string(),
+            handler_name: MAIL_OUTCOME_HANDLER.to_string(),
+            is_active: true,
+            max_attempts: OUTCOME_ATTEMPTS,
+            created_at: None,
+        };
+        let done = store.register_subscription(&subscription).await;
+        done.map_err(|error| GroupwareError::ModuleInstall {
+            module: lyxal_calendar::MODULE_ID.to_string(),
+            message: format!("abonnement {name} : {error}"),
+        })?;
+    }
+    Ok(())
 }
 
 /// Handler de `calendar.maintenance`.

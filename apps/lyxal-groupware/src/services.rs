@@ -23,10 +23,14 @@ use crate::dav::DavService;
 use crate::error::GroupwareError;
 use crate::login::{app_logins, mail_authenticator, AppLogins};
 use async_trait::async_trait;
-use lyxal_calendar::{CalendarMaintenance, CalendarScheduleWorker, CalendarStore, ScheduleSignal};
+use lyxal_calendar::{
+    CalendarMaintenance, CalendarScheduleWorker, CalendarStore, InvitationMail,
+    MailOutcomeConsumer, ScheduleSignal,
+};
 use lyxal_contacts::{ContactsMaintenance, ContactsStore};
 use lyxal_host::database::Database;
 use lyxal_host::services::{master_keys, storage_backends, storage_scanner};
+use lyxal_i18n::{I18nStore, Translator};
 use lyxal_mail::auth::EmbeddedSuffixList;
 use lyxal_mail::dkim::{DkimKeyCache, DkimProvisioner, ProvisionReport};
 use lyxal_mail::dns::{DnssecMode, DnssecProbeWorker, HickoryResolver, MailResolver};
@@ -153,6 +157,7 @@ pub struct HostedServices {
     pub mail_probe: Arc<dyn ModuleHealthCheck>,
     /// Services DAV.
     pub dav: Vec<DavService>,
+    outcomes: MailOutcomeConsumer,
     scheduler: SchedulerEngine,
     workers: u32,
     has_master_key: bool,
@@ -555,8 +560,15 @@ pub fn register_services(
     runtime.register_worker(Arc::new(CalendarScheduleWorker::new(
         calendar_store.clone(),
         bodies.clone(),
-        signal,
+        signal.clone(),
+        // Invités d'ailleurs : par la file d'envoi du courrier, au nom de l'organisateur
+        InvitationMail::new(
+            system.clone(),
+            ingest.clone(),
+            Translator::new(I18nStore::new(database.clone())),
+        ),
     )?))?;
+    let outcomes = MailOutcomeConsumer::new(calendar_store.clone(), signal);
     let contacts_store = ContactsStore::new(database.clone());
     let contacts_maintenance = ContactsMaintenance::new(contacts_store, cards, MAINTENANCE_BATCH);
     let calendar_maintenance = CalendarMaintenance::new(calendar_store, bodies, MAINTENANCE_BATCH);
@@ -669,6 +681,7 @@ pub fn register_services(
         mail,
         dav,
         mail_probe,
+        outcomes,
         scheduler,
         workers: config.scheduler.workers,
         has_master_key,
@@ -716,6 +729,7 @@ pub async fn complete_services(
     services: &HostedServices,
 ) -> Result<(), GroupwareError> {
     crate::modules::install_host_seeds(database.fixed()).await?;
+    calendar::follow_mail(runtime, services.outcomes.clone()).await?;
     let mut spec = ScheduleSpec::new("UTC");
     spec.every = vec![MAIL_MAINTENANCE_EVERY.into()];
     spec.jitter = Some(JITTER.into());

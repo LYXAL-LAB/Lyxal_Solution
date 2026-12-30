@@ -32,7 +32,11 @@ struct Seat {
 #[derive(PartialEq, Eq, PartialOrd, Ord)]
 enum Group {
     Cancel(Seats),
-    Request { seats: Seats, significant: bool },
+    Request {
+        seats: Seats,
+        first: bool,
+        significant: bool,
+    },
 }
 
 impl Scheduling<'_> {
@@ -105,23 +109,32 @@ impl Scheduling<'_> {
             };
             if changed {
                 let seats = is.seats.clone();
-                let group = Group::Request { seats, significant };
+                let group = Group::Request {
+                    seats,
+                    first: was.seats.is_empty(),
+                    significant,
+                };
                 groups.entry(group).or_default().push(person.clone());
             }
         }
 
         let mut bytes = 0;
         for (group, recipients) in groups {
-            let (method, significant, text) = match group {
+            let (method, first, significant, text) = match group {
                 Group::Cancel(seats) => {
                     let now = new.as_ref().map_or(0, View::sequence);
                     let Some(old) = &old else { continue };
                     let text = self.cancel(old, &seats, &recipients, next.max(now))?;
-                    (Method::Cancel, true, text)
+                    (Method::Cancel, false, true, text)
                 }
-                Group::Request { seats, significant } => {
+                Group::Request {
+                    seats,
+                    first,
+                    significant,
+                } => {
                     let Some(new) = &new else { continue };
-                    (Method::Request, significant, self.request(new, &seats)?)
+                    let text = self.request(new, &seats)?;
+                    (Method::Request, first, significant, text)
                 }
             };
             bytes += text.len();
@@ -132,6 +145,7 @@ impl Scheduling<'_> {
                 method,
                 sender: sender.clone(),
                 recipients,
+                first,
                 significant,
                 text,
             });

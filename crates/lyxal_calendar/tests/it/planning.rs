@@ -314,7 +314,7 @@ async fn invitations_arrive_in_the_chosen_calendar() {
         );
     }
     // Tout ou rien
-    let both = favourite(&format!("{home}/chantier/")) + &hours("x");
+    let both = favourite(&format!("{home}/chantier/")) + hours("x").as_str();
     assert!(settle(&bruno, "set", &both).await.body.contains("424"));
     let other = favourite(&format!("{home}/chantier/")) + "<displayname>x</displayname>";
     assert!(settle(&bruno, "set", &other).await.body.contains("403"));
@@ -323,7 +323,8 @@ async fn invitations_arrive_in_the_chosen_calendar() {
         .body
         .contains(&format!("{home}/agenda/")));
 
-    let both = favourite(&format!("https://dav.example.test{home}/chantier/")) + &hours(WEEK);
+    let both =
+        favourite(&format!("https://dav.example.test{home}/chantier/")) + hours(WEEK).as_str();
     let set = settle(&bruno, "set", &both).await;
     assert!(
         !set.body.contains("403") && set.body.contains("200 OK"),

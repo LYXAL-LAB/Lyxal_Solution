@@ -23,6 +23,7 @@ use async_trait::async_trait;
 use jiff::Timestamp;
 use lyxal_dav::{
     ical::Calendar as Parsed,
+    itip::Method,
     tz::Zone,
     webdav::{
         BusyPage, BusyPerson, CalendarScope, Collection, Content, ContentRead, DavCondition,
@@ -497,21 +498,18 @@ impl CalendarDav {
     async fn plan(
         &self,
         calendar: &str,
-        writes: bool,
+        object: &CalendarRecordId,
         old: Option<Vec<u8>>,
         new: Option<Parsed>,
         keep: bool,
     ) -> Result<Result<Planned, DavCondition>, DavFailure> {
-        if !writes {
-            return Ok(Ok(Planned::default()));
-        }
         let invitations = Invitations {
             host: self.host.clone(),
             texts: self.bodies.clone(),
             organization: self.person.organization.clone(),
             person: self.reader(),
         };
-        let planned = invitations.plan(calendar, old, new, keep).await;
+        let planned = invitations.plan(calendar, object, old, new, keep).await;
         // Agenda disparu entre-temps : l'écriture le dira
         match planned {
             Err(error) if error.refusal() == Some("CALENDAR_NOT_FOUND") => {
@@ -546,9 +544,16 @@ impl CalendarDav {
             let there = self.replaced(calendar, name).await?;
             let writes = there.is_some();
             let (previous, old) = there.flatten().unzip();
-            let planned = self
-                .plan(calendar, writes, old, Some(text.calendar.clone()), keep)
-                .await?;
+            let object = previous
+                .as_ref()
+                .map_or_else(new_object, |previous| previous.object.clone());
+            let planned = match writes {
+                true => {
+                    let new = Some(text.calendar.clone());
+                    self.plan(calendar, &object, old, new, keep).await?
+                }
+                false => Ok(Planned::default()),
+            };
             let planned = match planned {
                 Ok(planned) => planned,
                 Err(condition) => return Ok(Err(WriteRefusal::Condition(condition))),
@@ -564,9 +569,6 @@ impl CalendarDav {
                 }
             };
             let kept = edited.as_ref().unwrap_or(&text);
-            let object = previous
-                .as_ref()
-                .map_or_else(new_object, |previous| previous.object.clone());
             let organization = &self.person.organization;
             let sealed = self.bodies.seal(organization, &object, &kept.text).await;
             let sealed = sealed.map_err(failure)?;
@@ -622,15 +624,19 @@ impl CalendarDav {
         path: &ResourcePath,
         (calendar, name): (&str, &str),
         expected: Vec<ExpectedEntry>,
+        reply: bool,
     ) -> Written<()> {
         let own = pinned(&expected, calendar, name);
         let mut round = 0;
         loop {
             round += 1;
             let there = self.replaced(calendar, name).await?;
-            let writes = there.is_some();
             let (previous, old) = there.flatten().unzip();
-            let planned = match self.plan(calendar, writes, old, None, false).await? {
+            let planned = match &previous {
+                Some(there) => self.plan(calendar, &there.object, old, None, false).await?,
+                None => Ok(Planned::default()),
+            };
+            let mut planned = match planned {
                 Ok(planned) => planned,
                 // Une suppression n'est jamais refusée pour ce qu'elle devait annoncer
                 Err(_) => {
@@ -638,6 +644,10 @@ impl CalendarDav {
                     Planned::default()
                 }
             };
+            if !reply {
+                let answer = Method::Reply.as_str();
+                planned.messages.retain(|one| one.method != answer);
+            }
             let mut expected = expected.clone();
             let (sends, judged) = (!planned.messages.is_empty(), planned.judged);
             if judged {
@@ -1099,7 +1109,12 @@ impl DavStore for CalendarDav {
         }
     }
 
-    async fn delete(&self, path: &ResourcePath, expected: &[ExpectedState]) -> Written<()> {
+    async fn delete(
+        &self,
+        path: &ResourcePath,
+        expected: &[ExpectedState],
+        reply: bool,
+    ) -> Written<()> {
         let Some(expected) = self.expected(expected) else {
             return Ok(Err(WriteRefusal::Changed));
         };
@@ -1108,7 +1123,9 @@ impl DavStore for CalendarDav {
             Place::Home | Place::Inbox | Place::Outbox => return denied(path, Privilege::Unbind),
             Place::Message(name) => return self.dismiss(path, name).await,
             Place::Object(calendar, name) => {
-                return self.delete_object(path, (calendar, name), expected).await
+                return self
+                    .delete_object(path, (calendar, name), expected, reply)
+                    .await
             }
             Place::Calendar(calendar) => calendar.to_string(),
         };

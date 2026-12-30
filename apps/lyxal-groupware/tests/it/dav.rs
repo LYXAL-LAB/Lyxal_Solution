@@ -34,8 +34,8 @@ use crate::submission::{people, run, value, Passwords, Stream, APPLICATION_KEY_V
 use crate::support::{capture_logs_at, database, eventually, toml, try_config, TestCertificates};
 use crate::two_hosts::remote;
 
-const HOST: &str = "dav.example.test";
-const DAV: &str = "[dav]\nenabled = true\nbind = [\"127.0.0.1:0\"]\nredirect_bind = [\"127.0.0.2:0\"]\nhost = \"dav.example.test\"\n";
+pub(crate) const HOST: &str = "dav.example.test";
+pub(crate) const DAV: &str = "[dav]\nenabled = true\nbind = [\"127.0.0.1:0\"]\nredirect_bind = [\"127.0.0.2:0\"]\nhost = \"dav.example.test\"\n";
 const PROPFIND: &str = "<propfind xmlns=\"DAV:\"><prop><current-user-principal/><resourcetype/><inconnue/></prop></propfind>";
 
 fn configured(name: &str, extra: &str) -> GroupwareConfig {
@@ -155,7 +155,7 @@ impl Host {
     }
 }
 
-fn basic(username: &str, password: &str) -> String {
+pub(crate) fn basic(username: &str, password: &str) -> String {
     let encoded =
         base64::engine::general_purpose::STANDARD.encode(format!("{username}:{password}"));
     format!("Authorization: Basic {encoded}\r\n")
@@ -182,15 +182,15 @@ async fn tls(address: SocketAddr, sni: &str, alpn: &[&[u8]]) -> impl Stream + 's
     stream
 }
 
-struct Reply {
-    status: u16,
+pub(crate) struct Reply {
+    pub(crate) status: u16,
     /// En-têtes en minuscules, sans `date`.
     head: String,
-    body: String,
+    pub(crate) body: String,
 }
 
 impl Reply {
-    fn header(&self, name: &str) -> Option<&str> {
+    pub(crate) fn header(&self, name: &str) -> Option<&str> {
         self.head
             .lines()
             .find_map(|line| line.strip_prefix(name)?.strip_prefix(": "))
@@ -198,14 +198,14 @@ impl Reply {
 }
 
 /// Connexion HTTP/1.1.
-struct Connection(Box<dyn Stream>);
+pub(crate) struct Connection(Box<dyn Stream>);
 
 impl Connection {
-    async fn open(address: SocketAddr, sni: &str) -> Self {
+    pub(crate) async fn open(address: SocketAddr, sni: &str) -> Self {
         Self(Box::new(tls(address, sni, &[]).await))
     }
 
-    async fn send(&mut self, method: &str, path: &str, headers: &str, body: &str) {
+    pub(crate) async fn send(&mut self, method: &str, path: &str, headers: &str, body: &str) {
         let request = format!(
             "{method} {path} HTTP/1.1\r\nHost: {HOST}\r\nContent-Length: {}\r\n{headers}\r\n{body}",
             body.len()
@@ -215,7 +215,7 @@ impl Connection {
     }
 
     /// Réponse entière ; un corps par morceaux est réuni.
-    async fn reply(&mut self) -> Reply {
+    pub(crate) async fn reply(&mut self) -> Reply {
         let mut head = Vec::new();
         while !head.ends_with(b"\r\n\r\n") {
             head.push(self.0.read_u8().await.expect("réponse"));
@@ -942,10 +942,10 @@ async fn h2(
     replies
 }
 
-const EVENT: &str = "BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//Essai//FR\r\nBEGIN:VEVENT\r\nUID:rdv\r\nDTSTAMP:20270101T000000Z\r\nDTSTART:20270110T090000Z\r\nEND:VEVENT\r\nEND:VCALENDAR\r\n";
+pub(crate) const EVENT: &str = "BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//Essai//FR\r\nBEGIN:VEVENT\r\nUID:rdv\r\nDTSTAMP:20270101T000000Z\r\nDTSTART:20270110T090000Z\r\nEND:VEVENT\r\nEND:VCALENDAR\r\n";
 
 /// Hôte et ses agendas, tels que livrés, sur une base neuve.
-async fn delivered(
+pub(crate) async fn delivered(
     certificates: &TestCertificates,
     name: &str,
     dav: &str,
