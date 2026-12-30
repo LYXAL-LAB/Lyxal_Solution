@@ -333,7 +333,8 @@ async fn a_reply_received_by_mail_is_shown_in_the_meeting() {
 
     let accepted = || mail(CLIENT, "REPLY", &answer(CLIENT, "ACCEPTED", 2));
     post.give(CLIENT, &accepted()).await;
-    let (text, tag) = post.site.read("chantier").await;
+    // L'état d'envoi de l'autre invité est définitif : le texte ne change plus que par une réponse
+    let (text, tag) = post.site.shown("chantier", "SCHEDULE-STATUS=5.2").await;
     assert!(text.contains("PARTSTAT=ACCEPTED"), "{text}");
     post.give(CLIENT, &accepted()).await;
     assert_eq!(post.site.read("chantier").await, (text, tag));
