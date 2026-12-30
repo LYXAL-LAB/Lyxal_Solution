@@ -616,6 +616,8 @@ pub enum Proposed {
     },
     /// Réunion ou occurrence inconnue de la personne.
     Unknown,
+    /// Trop de messages envoyés.
+    Full,
     /// Refus.
     Refused(DavCondition),
 }

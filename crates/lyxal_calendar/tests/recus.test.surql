@@ -76,8 +76,10 @@
     fn::essai_outcome("jean", "REQUEST", "inconnu@ailleurs.test", "visite", "refus"),
     fn::essai_outcome("jean", "REPLY", "client@ailleurs.test", "absente", "refus"),
     fn::essai_outcome("jean", "CANCEL", "client@ailleurs.test", "absente", "refus"),
+    fn::essai_outcome("jean", "COUNTER", "client@ailleurs.test", "absente", "refus"),
+    fn::essai_outcome("jean", "DECLINECOUNTER", "client@ailleurs.test", "absente", "refus"),
     record::exists(calendar_message:refus)
-] == ["unknown", "unknown", "unknown", false];
+] == ["unknown", "unknown", "unknown", "unknown", "unknown", false];
 
 -- test: sa propre invitation, d'une de ses adresses, ne revient pas dans son agenda
 [fn::essai_outcome("jean", "REQUEST", "Jean@alpha.test", "visite", "soi"), fn::essai_outcome("jean", "CANCEL", "jean@alpha.test", "visite", "soi")] == ["own", "own"];
@@ -105,7 +107,7 @@
 {
     LET $message = { message: "calendar_message:faux", method: "REQUEST", sender: "client@ailleurs.test", size: 9, content: <bytes> "c", sealed_key: "enc:v2:cle-a:QUJD" };
     LET $ask = |$extra: object| fn::calendar_mail_receive({ account: fn::essai_account("jean"), uid: "x", message: object::extend($message, $extra) }).error.code;
-    RETURN [$ask({ recipient: "auth_identity:marie" }), $ask({ method: "COUNTER" }), $ask({ sender: "" })]
+    RETURN [$ask({ recipient: "auth_identity:marie" }), $ask({ method: "REFRESH" }), $ask({ sender: "" })]
         == ["CALENDAR_INVALID_PARAMETERS", "CALENDAR_INVALID_PARAMETERS", "CALENDAR_INVALID_PARAMETERS"] AND !record::exists(calendar_message:faux);
 };
 

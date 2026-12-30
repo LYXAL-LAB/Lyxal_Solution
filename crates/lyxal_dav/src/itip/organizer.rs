@@ -180,7 +180,7 @@ impl Scheduling<'_> {
     }
 
     /// Texte à ranger : `SEQUENCE` avancée et réponses remises à zéro là où les dates changent,
-    /// demande d'envoi forcé retirée.
+    /// réponses écrites à la place d'un invité et demande d'envoi forcé retirées.
     fn prepared(
         &self,
         old: Option<&View<'_>>,
@@ -189,6 +189,9 @@ impl Scheduling<'_> {
         let mut edits = Vec::new();
         let next = old.map(View::next_sequence);
         let old_series = old.and_then(|old| old.parts.get(&None));
+        let before = old.into_iter().flat_map(|old| old.parts.values());
+        let before = before.flat_map(|part| &part.guests);
+        let invited: BTreeSet<&Address> = before.map(|guest| &guest.address).collect();
         for (instance, part) in &new.parts {
             let known = old.and_then(|old| old.parts.get(instance));
             let (moved, redated) = match (known, instance, old_series) {
@@ -204,9 +207,14 @@ impl Scheduling<'_> {
                 (None, ..) => (false, old.is_some()),
             };
             let mut sequence = part.sequence.unwrap_or(0);
-            if let Some(next) = next.filter(|next| redated && sequence < *next) {
-                edits.push(render::set(part.component, &render::sequence(next))?);
-                sequence = next;
+            // Un logiciel qui n'a pas relu renvoie l'ancienne `SEQUENCE` : elle ne recule jamais
+            let least = match known.filter(|_| !redated) {
+                Some(known) => known.sequence,
+                None => next.filter(|_| redated),
+            };
+            if let Some(least) = least.filter(|least| sequence < *least) {
+                edits.push(render::set(part.component, &render::sequence(least))?);
+                sequence = least;
             }
             // Les dates n'ont pas changé : une réponse à la version d'avant, en route, vaut encore
             let organizer = part.component.entry(&Property::Organizer);
@@ -233,7 +241,13 @@ impl Scheduling<'_> {
                     }
                 }
                 let answered = guest.status != NEEDS_ACTION;
-                if moved && answered && guest.served && !self.owner.contains(&guest.address) {
+                // Une date changée se redemande ; et nul ne répond pour qui n'est pas encore invité
+                let first = !invited.contains(&guest.address);
+                if (moved || first)
+                    && answered
+                    && guest.served
+                    && !self.owner.contains(&guest.address)
+                {
                     edits.push(Edit::set_param(line, Param::new("PARTSTAT", NEEDS_ACTION)));
                     edits.push(Edit::remove_param(line, REPLIED));
                 }

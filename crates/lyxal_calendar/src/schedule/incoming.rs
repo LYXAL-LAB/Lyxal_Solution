@@ -13,6 +13,7 @@ use crate::{
 use async_trait::async_trait;
 use lyxal_dav::{
     ical::{parse_calendar, Property},
+    itip::Method,
     Address, Limits,
 };
 use lyxal_event::{Event, Handler, HandlerContext, HandlerRegistry, LyxalEventError};
@@ -36,8 +37,6 @@ pub const MAIL_RECEIVED_SUBSCRIPTION: (&str, &str) =
 
 /// Octets lus au plus : un texte de 1 Mio en Base64, fins de ligne comprises.
 const MAX_ENCODED: u64 = 1_572_864;
-/// Méthodes traitées ; les autres laissent le message dans la boîte.
-const METHODS: [&str; 3] = ["REQUEST", "REPLY", "CANCEL"];
 
 /// Ce que nous lisons de `mail.message.received`.
 #[derive(Serialize, Deserialize)]
@@ -277,9 +276,8 @@ fn calendar_part(structure: &Value) -> Result<Option<CalendarPart>, &'static str
             continue;
         }
         let method = parameter(part, "method").and_then(|name| {
-            METHODS
-                .into_iter()
-                .find(|method| method.eq_ignore_ascii_case(name.trim()))
+            // Les autres laissent le message dans la boîte
+            Method::parse(name).map(Method::as_str)
         });
         let Some(method) = method else { continue };
         match text(part, "disposition") {
@@ -398,8 +396,12 @@ mod tests {
             ("REQUEST", 100, 300)
         );
         assert!(found(&[part("REPLY", attached.clone())]).unwrap().is_some());
+        for method in ["CANCEL", "COUNTER", "DECLINECOUNTER"] {
+            let taken = found(&[part(method, none.clone())]).unwrap().unwrap();
+            assert_eq!(taken.method, method);
+        }
         // Autres méthodes, partie sans méthode, agenda d'un message joint
-        for method in ["COUNTER", "DECLINECOUNTER", "ADD", "REFRESH", "PUBLISH", ""] {
+        for method in ["ADD", "REFRESH", "PUBLISH", ""] {
             assert_eq!(found(&[part(method, none.clone())]), Ok(None), "{method}");
         }
         let joined = serde_json::json!({ "type": "message", "subtype": "rfc822", "message": { "structure": part("REQUEST", none.clone()) } });

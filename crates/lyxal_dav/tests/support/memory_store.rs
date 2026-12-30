@@ -530,6 +530,7 @@ impl DavStore for MemoryStore {
     async fn propose(&self, _outbox: &ResourcePath, asked: &str) -> Result<Proposed, DavFailure> {
         Ok(match asked {
             _ if asked.contains("SUMMARY:inconnue") => Proposed::Unknown,
+            _ if asked.contains("SUMMARY:trop") => Proposed::Full,
             _ if asked.contains("SUMMARY:interdite") => {
                 Proposed::Refused(DavCondition::ValidSchedulingMessage)
             }

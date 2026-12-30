@@ -104,7 +104,9 @@ impl Scheduling<'_> {
         let series = stored.parts.get(&None);
         let current = |instance: &Instance, part: &Part<'_>| {
             if let Some(known) = stored.parts.get(instance) {
-                return part.rank() >= known.rank();
+                // Annulée puis créée de nouveau : `SEQUENCE` repart de zéro, l'heure du message compte
+                let again = known.cancelled && !part.cancelled && part.stamp > known.stamp;
+                return again || part.rank() >= known.rank();
             }
             let revoked = instance.and_then(|origin| stored.revoked.get(&origin.at));
             if revoked.is_some_and(|(rank, _)| part.rank() < *rank) {

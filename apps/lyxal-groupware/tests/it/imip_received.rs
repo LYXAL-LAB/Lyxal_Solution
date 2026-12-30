@@ -5,32 +5,24 @@
 //! organisations de l'installation, le courrier passe par la route locale, signé DKIM.
 
 use std::cell::Cell;
-use std::sync::Arc;
 use std::time::Duration;
 
 use base64::{engine::general_purpose::STANDARD, Engine};
-use lyxal_auth::models::SessionCaller;
-use lyxal_auth::{
-    AppPasswordRequest, AppPasswordService, AppProtocol, AuthStore, SigningKeyService,
-};
 use lyxal_groupware::services::{MAIL_DKIM_SCHEDULE, MAIL_DKIM_TASK};
 use lyxal_scheduler::SchedulerStore;
-use lyxal_surreal::{RecordId, ToSql};
 use tokio::io::{AsyncBufReadExt, AsyncWriteExt, BufReader};
 use tokio::net::TcpStream;
 
-use crate::dav::{basic, configured, Connection, Reply, HOST};
-use crate::imip::{meeting, Site, CLIENT, JEAN};
+use crate::imip::{meeting, Person, Site, CLIENT, JEAN};
 use crate::mail_service::lenient_spam;
 use crate::outbound::triggered;
 use crate::submission::{run, value};
 use crate::support::{smtp_listener, Captured};
 
 const OLGA: &str = "olga@beta.test";
-const OLGA_LOGIN: &str = "olga@exemple.fr";
 
 /// Un message d'agenda : `text` sous `method`, dans un courrier de `from`.
-fn mail(from: &str, method: &str, text: &str) -> String {
+pub(crate) fn mail(from: &str, method: &str, text: &str) -> String {
     let text = text.replace(
         "VERSION:2.0\r\n",
         &format!("VERSION:2.0\r\nMETHOD:{method}\r\n"),
@@ -39,7 +31,7 @@ fn mail(from: &str, method: &str, text: &str) -> String {
 }
 
 /// Courrier qui annonce `method`, quoi que dise `text`.
-fn announced(from: &str, method: &str, text: &str) -> String {
+pub(crate) fn announced(from: &str, method: &str, text: &str) -> String {
     let body = STANDARD.encode(text);
     let lines: Vec<_> = body
         .as_bytes()
@@ -53,7 +45,7 @@ fn announced(from: &str, method: &str, text: &str) -> String {
     around(from, &part)
 }
 
-fn around(from: &str, parts: &str) -> String {
+pub(crate) fn around(from: &str, parts: &str) -> String {
     format!(
         "From: <{from}>\r\nTo: <{JEAN}>\r\nSubject: Rendez-vous\r\nMessage-ID: <{}@ailleurs.test>\r\nDate: Mon, 04 Jan 2027 09:00:00 +0000\r\nMIME-Version: 1.0\r\nContent-Type: multipart/alternative; boundary=b\r\n\r\n--b\r\nContent-Type: text/plain\r\n\r\nBonjour.\r\n{parts}--b--\r\n",
         rand_id()
@@ -66,7 +58,7 @@ fn rand_id() -> String {
     format!("m{next}")
 }
 
-fn sequence(text: &str, number: u32) -> String {
+pub(crate) fn sequence(text: &str, number: u32) -> String {
     let stamp = format!(
         "SEQUENCE:{number}\r\nDTSTAMP:202701{:02}T000000Z",
         number + 1
@@ -75,7 +67,7 @@ fn sequence(text: &str, number: u32) -> String {
 }
 
 /// Ce que Jean a dans son agenda sous cet `UID`, déplié.
-async fn found(site: &Site, uid: &str) -> Option<String> {
+pub(crate) async fn found(site: &Site, uid: &str) -> Option<String> {
     let body = format!("<c:calendar-query xmlns:d=\"DAV:\" xmlns:c=\"urn:ietf:params:xml:ns:caldav\"><d:prop><c:calendar-data/></d:prop><c:filter><c:comp-filter name=\"VCALENDAR\"><c:comp-filter name=\"VEVENT\"><c:prop-filter name=\"UID\"><c:text-match>{uid}</c:text-match></c:prop-filter></c:comp-filter></c:comp-filter></c:filter></c:calendar-query>");
     let reply = site
         .ask(
@@ -95,13 +87,13 @@ async fn found(site: &Site, uid: &str) -> Option<String> {
 }
 
 /// Un nœud qui reçoit du courrier ; le client est dans le carnet de Jean.
-struct Post {
-    site: Site,
+pub(crate) struct Post {
+    pub(crate) site: Site,
     received: Cell<i64>,
 }
 
 impl Post {
-    async fn start(name: &str) -> Self {
+    pub(crate) async fn start(name: &str) -> Self {
         let site = Site::start_with(name, &smtp_listener("smtp", "")).await;
         lenient_spam(&site.client).await;
         let post = Self {
@@ -112,7 +104,7 @@ impl Post {
         post
     }
 
-    async fn card(&self, name: &str, address: &str) {
+    pub(crate) async fn card(&self, name: &str, address: &str) {
         let home = self.site.agenda.replace("/calendars/", "/contacts/");
         let home = home.trim_end_matches("agenda/");
         self.site.ask("PROPFIND", home, "Depth: 1\r\n", "").await;
@@ -128,13 +120,13 @@ impl Post {
     }
 
     /// Remet un message de `sender` (enveloppe) à Jean, et attend que les agendas l'aient traité.
-    async fn give(&self, sender: &str, message: &str) {
+    pub(crate) async fn give(&self, sender: &str, message: &str) {
         self.send(sender, message).await;
         self.received.set(self.received.get() + 1);
         self.settled().await;
     }
 
-    async fn send(&self, sender: &str, message: &str) {
+    pub(crate) async fn send(&self, sender: &str, message: &str) {
         let address = self.site.started.mail.local_addrs("smtp")[0];
         let mut stream = BufReader::new(TcpStream::connect(address).await.unwrap());
         let body = format!("{message}.\r\n");
@@ -165,7 +157,7 @@ impl Post {
         }
     }
 
-    async fn settled(&self) {
+    pub(crate) async fn settled(&self) {
         for _ in 0..300 {
             let state: String = value(
                 &self.site.client,
@@ -405,7 +397,7 @@ async fn mail_that_may_not_act_changes_nothing() {
             mail(CLIENT, "PUBLISH", &from(CLIENT)),
         ),
         (
-            "contre-proposition",
+            "contre-proposition à une réunion d'un autre",
             CLIENT,
             mail(CLIENT, "COUNTER", &from(CLIENT)),
         ),
@@ -461,91 +453,37 @@ async fn mail_that_may_not_act_changes_nothing() {
     post.site.stop().await;
 }
 
-/// Olga, d'une autre organisation de la même installation : son mot de passe et son agenda.
-async fn olga(site: &Site, name: &str) -> (String, String) {
+/// Olga, d'une autre organisation de la même installation.
+pub(crate) async fn olga(site: &Site, name: &str) -> Person {
     run(
         &site.client,
         "CREATE auth_organization:beta CONTENT { slug: 'beta', name: 'Beta Bois' };
          CREATE auth_organization_domain:beta CONTENT { organization: auth_organization:beta, domain: 'beta.test', state: 'verified', challenge_hash: 'af1349b9f5f9a1a6a0404dea36dcc9499bcb25c9adc112b7cc9a93cae41f3262' };
          fn::auth_identity_create({ traits: { email: 'olga@exemple.fr' }, organization: 'auth_organization:beta' });
          LET $olga = (SELECT VALUE identity FROM ONLY auth_credential_identifier WHERE value = 'olga@exemple.fr' LIMIT 1);
-         CREATE auth_session:olga CONTENT { identity: $olga, organization: auth_organization:beta, idle_expires_at: time::now() + 1h, expires_at: time::now() + 1d };
          LET $domain = <string> fn::mail_domain_create({ auth_domain: 'auth_organization_domain:beta' }).data.id;
          LET $made = fn::mail_account_create({ identity: <string> $olga, domain: $domain, local_part: 'olga' });
          IF !$made.ok { THROW $made.error.code; };",
     )
     .await;
-    let identity: RecordId = value(
-        &site.client,
-        "SELECT VALUE identity FROM ONLY auth_session:olga",
-    )
-    .await;
-    let config = configured(name, "");
-    let crypto = lyxal_host::services::application_crypto(&config.crypto, "LYXAL_GROUPWARE")
-        .unwrap()
-        .unwrap();
-    let store = AuthStore::new(site.client.clone());
-    let keys = Arc::new(SigningKeyService::new(store.clone(), crypto));
-    let database = &config.database;
-    let service = AppPasswordService::new(
-        store,
-        keys,
-        database.namespace.clone(),
-        database.database.clone(),
-    );
-    let caller = SessionCaller {
-        session: RecordId::parse_simple("auth_session:olga").unwrap(),
-        identity: Some(identity.clone()),
-        application: None,
-        organization: Some(RecordId::parse_simple("auth_organization:beta").unwrap()),
-        kind: "interactive".into(),
-    };
-    let request = AppPasswordRequest {
-        name: "Agendas".to_string(),
-        permissions: ["calendar.access", "contacts.access"]
-            .map(str::to_string)
-            .to_vec(),
-        protocols: vec![AppProtocol::Dav.as_str().to_string()],
-        expires_at: None,
-    };
-    let issued = service.create(&caller, request).await.unwrap();
-    let key = identity.to_sql().replace("auth_identity:", "");
-    let key = key.trim_matches(['`', '⟨', '⟩']);
-    let password = issued.password.expose_secret().to_string();
-    (password, format!("/dav/beta/calendars/{key}/agenda/"))
+    Person::new(site, name, "olga", "beta").await
 }
 
 #[tokio::test(flavor = "multi_thread", worker_threads = 4)]
 async fn another_organization_of_the_installation_is_checked_like_any_other() {
     let post = Post::start("imip_local").await;
     let site = &post.site;
-    let (password, agenda) = olga(site, "imip_local").await;
-    let ask = async |method: &str, path: &str, headers: &str, body: &str| -> Reply {
-        let headers = format!("{}{headers}", basic(OLGA_LOGIN, &password));
-        let mut connection = Connection::open(site.https, HOST).await;
-        connection.send(method, path, &headers, body).await;
-        connection.reply().await
-    };
-    for home in [agenda.clone(), agenda.replace("/calendars/", "/contacts/")] {
-        let home = home.trim_end_matches("agenda/").to_string();
-        let listed = ask("PROPFIND", &home, "Depth: 1\r\n", "").await;
-        assert_eq!(listed.status, 207, "{}", listed.body);
-    }
-    let card = format!(
-        "{}contacts/jean.vcf",
-        agenda
-            .replace("/calendars/", "/contacts/")
-            .trim_end_matches("agenda/")
-    );
+    let olga = olga(site, "imip_local").await;
+    let contacts = olga.agenda.replace("/calendars/", "/contacts/");
+    let contacts = contacts.trim_end_matches("agenda/").to_string();
+    olga.members(&contacts).await;
+    let card = format!("{contacts}contacts/jean.vcf");
     let text = format!("BEGIN:VCARD\r\nVERSION:3.0\r\nUID:jean\r\nFN:Jean\r\nN:Jean;;;;\r\nEMAIL:{JEAN}\r\nEND:VCARD\r\n");
-    let made = ask("PUT", &card, "Content-Type: text/vcard\r\n", &text).await;
+    let made = olga
+        .ask("PUT", &card, "Content-Type: text/vcard\r\n", &text)
+        .await;
     assert_eq!(made.status, 201, "{}", made.body);
-    let members = async || {
-        let listed = ask("PROPFIND", &agenda, "Depth: 1\r\n", "").await.body;
-        let paths = listed.split("href>").filter(|one| one.contains(".ics</"));
-        let paths = paths.map(|one| one.split("</").next().unwrap_or_default().to_string());
-        paths.collect::<Vec<_>>()
-    };
+    let members = || olga.members(&olga.agenda);
     let handled = async |count: i64| {
         post.received.set(count);
         post.settled().await;
@@ -576,7 +514,7 @@ async fn another_organization_of_the_installation_is_checked_like_any_other() {
     let [address] = &there[..] else {
         panic!("une réunion attendue : {there:?}");
     };
-    let copy = ask("GET", address, "", "").await.body.replace("\r\n ", "");
+    let copy = olga.read(address).await;
     let waiting = format!("PARTSTAT=NEEDS-ACTION:mailto:{OLGA}");
     assert!(
         copy.contains("UID:commune") && copy.contains(&waiting),
@@ -585,7 +523,7 @@ async fn another_organization_of_the_installation_is_checked_like_any_other() {
 
     // Olga accepte dans son agenda, Jean le voit dans le sien
     let accepted = copy.replace(&waiting, &format!("PARTSTAT=ACCEPTED:mailto:{OLGA}"));
-    let done = ask("PUT", address, "Content-Type: text/calendar\r\n", &accepted).await;
+    let done = olga.put(address, &accepted).await;
     assert_eq!(done.status, 204, "{}", done.body);
     let (text, _) = site.shown("commune", "PARTSTAT=ACCEPTED").await;
     assert!(text.contains(&format!("mailto:{OLGA}")), "{text}");

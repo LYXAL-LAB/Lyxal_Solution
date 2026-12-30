@@ -11,7 +11,11 @@ use super::{
     mail::{InvitationMail, MailFailure},
     parsed, ScheduleSignal,
 };
-use crate::{models::*, object::CalendarText, CalendarError, CalendarStore, MODULE_ID};
+use crate::{
+    models::*,
+    object::{datetime, CalendarText},
+    CalendarError, CalendarStore, MODULE_ID,
+};
 use async_trait::async_trait;
 use jiff::Timestamp;
 use lyxal_dav::{
@@ -63,6 +67,15 @@ type Place<'a> = (
     Option<i64>,
 );
 
+/// Ce que donne un message chez son destinataire.
+enum Received {
+    /// Texte à ranger ; vrai si ce ne sont que des réponses.
+    Store(String, bool),
+    /// Contre-proposition, pour cette occurrence.
+    Proposed(Option<i64>),
+    Nothing,
+}
+
 /// Pourquoi un message n'est pas remis.
 enum Failure {
     /// Il ne le sera jamais ; `SCHEDULE-STATUS` d'un courrier.
@@ -89,7 +102,7 @@ impl From<MailFailure> for Failure {
 
 /// Ce qu'un message change à l'objet rangé ; `None` : rien. Texte à ranger, et s'il
 /// n'apporte que des réponses d'invités.
-type Outcome = Result<Option<(String, bool)>, ItipError>;
+type Outcome = Result<Received, ItipError>;
 
 impl CalendarScheduleWorker {
     /// `store` : session système ; `signal` : celui des magasins DAV du nœud.
@@ -194,11 +207,12 @@ impl CalendarScheduleWorker {
                 component: component.to_string(),
             };
             let target = self.store.schedule_open(params).await?;
-            let write = self.applied(message, &text, &sender, target).await?;
+            let (write, proposal) = self.applied(message, &text, &sender, target).await?;
             let params = ScheduleApplyParams {
                 message: id.to_sql(),
                 lease: message.lease.clone(),
                 write,
+                proposal,
             };
             let Err(error) = self.store.schedule_apply(params).await else {
                 return Ok(());
@@ -211,14 +225,15 @@ impl CalendarScheduleWorker {
         }
     }
 
-    /// Objet que le message fait écrire, chiffré ; `None` s'il ne change rien.
+    /// Objet que le message fait écrire, chiffré, ou réunion que vise une contre-proposition ; ni
+    /// l'un ni l'autre s'il ne change rien.
     async fn applied(
         &self,
         message: &ClaimedMessage,
         text: &[u8],
         sender: &Address,
         target: ScheduleTarget,
-    ) -> Result<Option<ScheduleWrite>, Failure> {
+    ) -> Result<(Option<ScheduleWrite>, Option<ProposalTarget>), Failure> {
         let stored = match &target.found {
             None => None,
             Some(found) => {
@@ -246,8 +261,19 @@ impl CalendarScheduleWorker {
         let done = tokio::task::spawn_blocking(work).await;
         let done = done.map_err(|_| CalendarError::Interrupted)?;
         let refused = |reason: &str| Failure::Refused(reason.to_string(), None);
-        let Some((text, answers)) = done.map_err(|error| refused(reason(error)))? else {
-            return Ok(None);
+        let (text, answers) = match done.map_err(|error| refused(reason(error)))? {
+            Received::Store(text, answers) => (text, answers),
+            Received::Nothing => return Ok((None, None)),
+            Received::Proposed(instance) => {
+                let found = target.found.ok_or_else(|| refused("unknown"))?;
+                let at = instance.and_then(|at| Timestamp::from_second(at).ok());
+                let proposal = ProposalTarget {
+                    object: found.object.to_sql(),
+                    seq: found.seq,
+                    instance: at.and_then(datetime),
+                };
+                return Ok((None, Some(proposal)));
+            }
         };
         let Some(collection) = target.collection else {
             return Err(refused("unknown"));
@@ -259,7 +285,7 @@ impl CalendarScheduleWorker {
         let seq = target.found.map(|found| found.seq);
         let place = (&message.tenant, &collection, &object, seq);
         let write = self.written(place, text, answers).await?;
-        Ok(Some(write.ok_or_else(|| refused("unreadable"))?))
+        Ok((Some(write.ok_or_else(|| refused("unreadable"))?), None))
     }
 
     /// Note dans les réunions les courriers non parvenus ; rend le nombre de réunions traitées.
@@ -380,8 +406,9 @@ fn receive(
     let stored = stored.map(read).transpose()?;
     let applied = scheduling.receive(stored.as_ref(), &read(message)?, sender)?;
     Ok(match applied {
-        Applied::Store { change, text } => Some((text, change.keeps_schedule_tag())),
-        Applied::Unchanged | Applied::Outdated => None,
+        Applied::Store { change, text } => Received::Store(text, change.keeps_schedule_tag()),
+        Applied::Proposed { instance } => Received::Proposed(instance),
+        Applied::Unchanged | Applied::Outdated => Received::Nothing,
     })
 }
 
@@ -409,12 +436,14 @@ fn with_failures(
     let mut calendar = parsed(text)?;
     let before = calendar.source().as_str().to_string();
     for method in [Method::Request, Method::Reply] {
+        // Ce qu'a écrit un invité se note sur l'organisateur
+        let own = |name: &str| matches!(Method::parse(name), Some(Method::Reply | Method::Counter));
         let reply = method == Method::Reply;
         let status = |address: &Address| {
             let mark = guest_mark(object, address);
             let found = messages
                 .iter()
-                .find(|one| one.guest == mark && (one.method == Method::Reply.as_str()) == reply)?;
+                .find(|one| one.guest == mark && own(&one.method) == reply)?;
             FAILED.into_iter().find(|code| *code == found.status)
         };
         let text = with_statuses(&calendar, method, status, &Limits::default()).ok()?;
@@ -429,6 +458,7 @@ fn reason(error: ItipError) -> &'static str {
         ItipError::OrganizerMismatch => "organizer_mismatch",
         ItipError::NotInvited => "not_invited",
         ItipError::Unknown => "unknown",
+        ItipError::Forbidden => "counter_disallowed",
         ItipError::TooManyAttendees | ItipError::MessagesTooLarge => "too_large",
         _ => "unreadable",
     }

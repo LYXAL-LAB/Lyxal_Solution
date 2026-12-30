@@ -11,7 +11,7 @@ use crate::{models::*, CalendarError, CalendarStore};
 use jiff::Timestamp;
 use lyxal_dav::{
     ical::{Calendar, Property},
-    itip::{with_statuses, Changes, ItipError, Method, Scheduling},
+    itip::{with_statuses, Changes, ItipError, Message, Method, Scheduling},
     tz::Zone,
     webdav::DavCondition,
     Address, Limits,
@@ -23,6 +23,8 @@ use uuid::Uuid;
 
 /// Adresses cherchées par appel, et messages rangés avec une écriture.
 const MAX_MESSAGES: usize = 200;
+/// Contre-propositions retirées par une écriture.
+const MAX_SETTLED: usize = 1_000;
 /// Remis à l'agenda du destinataire (RFC 5546 §3.6).
 const DELIVERED: &str = "1.2";
 /// Confié au courrier, remise inconnue (RFC 6638 §3.2.9 : le cas d'iMIP).
@@ -38,7 +40,7 @@ pub(crate) struct Invitations {
 
 /// À qui va un message.
 #[derive(PartialEq, Eq, PartialOrd, Ord)]
-enum Recipient<'a> {
+pub(super) enum Recipient<'a> {
     /// Son identité.
     Colleague(&'a String),
     /// Une adresse d'ailleurs : par courrier.
@@ -55,6 +57,9 @@ pub(crate) struct Planned {
     /// Texte à ranger à la place de celui reçu.
     pub(crate) text: Option<String>,
     pub(crate) messages: Vec<OutgoingMessage>,
+    /// Invités prévenus d'une autre date ou d'une annulation : leurs contre-propositions n'ont plus
+    /// lieu d'être.
+    pub(crate) settles: Vec<String>,
 }
 
 /// Ce que donne la comparaison de deux versions.
@@ -122,33 +127,7 @@ impl Invitations {
                 if messages.len() == MAX_MESSAGES {
                     return Ok(Err(DavCondition::MaxAttendees));
                 }
-                // Une lettre d'abord : l'identifiant s'écrit sans guillemets
-                let key = format!("m{}", Uuid::now_v7().simple());
-                let id = CalendarRecordId::new("calendar_message", key);
-                let (colleague, guest, sealed) = match recipient {
-                    Recipient::Colleague(colleague) => {
-                        let text = message.text.as_bytes();
-                        let sealed = self.texts.seal(&self.organization, &id, text).await?;
-                        (Some(colleague.clone()), None, sealed)
-                    }
-                    Recipient::Guest(address) => {
-                        let mut text = heading(Kind::of(message), address);
-                        text.push_str(&message.text);
-                        let text = text.as_bytes();
-                        let sealed = self.texts.seal(&self.organization, &id, text).await?;
-                        (None, Some(guest_mark(object, address)), sealed)
-                    }
-                };
-                messages.push(OutgoingMessage {
-                    message: id.to_sql(),
-                    recipient: colleague,
-                    guest,
-                    method: message.method.as_str().to_string(),
-                    sender: message.sender.as_str().to_string(),
-                    size: i64::try_from(message.text.len()).unwrap_or(i64::MAX),
-                    content: sealed.content.into(),
-                    sealed_key: sealed.sealed_key,
-                });
+                messages.push(self.sealed(object, message, recipient).await?);
             }
         }
         let text = match new {
@@ -164,11 +143,44 @@ impl Invitations {
             scheduling: meeting,
             text,
             messages,
+            settles: settled(&changes),
         }))
     }
 
+    /// Message chiffré pour l'un de ses destinataires, à propos de `object`.
+    pub(super) async fn sealed(
+        &self,
+        object: &CalendarRecordId,
+        message: &Message,
+        recipient: Recipient<'_>,
+    ) -> Result<OutgoingMessage, CalendarError> {
+        // Une lettre d'abord : l'identifiant s'écrit sans guillemets
+        let key = format!("m{}", Uuid::now_v7().simple());
+        let id = CalendarRecordId::new("calendar_message", key);
+        let (recipient, guest, text) = match recipient {
+            Recipient::Colleague(colleague) => (Some(colleague.clone()), None, String::new()),
+            Recipient::Guest(address) => {
+                let heading = heading(Kind::of(message), address);
+                (None, Some(guest_mark(object, address)), heading)
+            }
+        };
+        let text = text + message.text.as_str();
+        let sealed = self.texts.seal(&self.organization, &id, text.as_bytes());
+        let sealed = sealed.await?;
+        Ok(OutgoingMessage {
+            message: id.to_sql(),
+            recipient,
+            guest,
+            method: message.method.as_str().to_string(),
+            sender: message.sender.as_str().to_string(),
+            size: i64::try_from(message.text.len()).unwrap_or(i64::MAX),
+            content: sealed.content.into(),
+            sealed_key: sealed.sealed_key,
+        })
+    }
+
     /// Collègue à qui est chaque adresse ; les autres sont absentes.
-    async fn colleagues(
+    pub(super) async fn colleagues(
         &self,
         wanted: BTreeSet<&Address>,
     ) -> Result<BTreeMap<Address, String>, CalendarError> {
@@ -187,6 +199,18 @@ impl Invitations {
         }
         Ok(found)
     }
+}
+
+fn settled(changes: &Changes) -> Vec<String> {
+    let mut found = BTreeSet::new();
+    for one in &changes.messages {
+        let moved = one.method == Method::Request && one.significant && !one.first;
+        if moved || one.method == Method::Cancel {
+            found.extend(one.recipients.iter().map(Address::as_str));
+        }
+    }
+    let found = found.into_iter().take(MAX_SETTLED);
+    found.map(str::to_string).collect()
 }
 
 fn organized(calendar: &Calendar) -> bool {
@@ -269,7 +293,7 @@ fn noted(
     };
     let method = match first.method {
         Method::Reply => Method::Reply,
-        Method::Request | Method::Cancel => Method::Request,
+        _ => Method::Request,
     };
     Ok(Some(with_statuses(
         new,

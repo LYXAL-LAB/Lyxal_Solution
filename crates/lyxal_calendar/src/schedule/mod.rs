@@ -10,6 +10,7 @@ mod mail;
 mod notice;
 mod outcome;
 mod outgoing;
+mod proposal;
 mod worker;
 
 use crate::models::CalendarRecordId;

@@ -266,6 +266,7 @@ fn the_outbox_takes_a_proposal() {
         }
     }
     assert_eq!(post(&store, &asked("COUNTER", "inconnue")).status, 404);
+    assert_eq!(post(&store, &asked("COUNTER", "trop")).status, 507);
     for (title, status, condition) in [
         ("interdite", 400, "valid-scheduling-message"),
         ("autre", 403, "valid-organizer"),

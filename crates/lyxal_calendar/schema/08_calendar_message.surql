@@ -2,13 +2,14 @@
 -- ============================================================================
 -- TABLE  : calendar_message
 -- MODULE : lyxal_calendar
--- RÔLE   : Invitations, réponses et annulations à remettre ; boîte d'arrivée
+-- RÔLE   : Invitations, réponses, annulations et contre-propositions à remettre ; boîte d'arrivée
 -- ============================================================================
 -- Écrit avec l'événement qui le cause, ou à la réception d'un courrier (by_mail). Pour un collègue (recipient) : appliqué par le worker à son agenda
 -- (pending → delivered), puis visible dans sa boîte jusqu'à ce que son logiciel l'efface. Pour une personne
 -- d'ailleurs (author, guest) : courrier confié à lyxal_mail (pending → sent) ; un échec (failed) est noté
 -- dans l'événement, puis soldé (refused). L'hôte seul écrit : une session de personne ne peut pas forger une invitation. Pas de relation : l'annulation doit
--- survivre à l'événement supprimé.
+-- survivre à l'événement supprimé. Une contre-proposition remise (COUNTER) attend dans la boîte la décision de
+-- l'organisateur : une par invité et par occurrence, retirée quand il change la date, annule ou refuse.
 
 DEFINE TABLE OVERWRITE calendar_message
     TYPE NORMAL
@@ -45,7 +46,11 @@ DEFINE FIELD OVERWRITE by_mail ON TABLE calendar_message
 
 DEFINE FIELD OVERWRITE object ON TABLE calendar_message
     TYPE option<record<calendar_object>>
-    COMMENT "Courrier : événement où noter un échec ; NONE s'il est supprimé, ou si un message plus récent est parti au même invité";
+    COMMENT "Courrier : événement où noter un échec ; NONE s'il est supprimé, ou si un message plus récent est parti au même invité. Contre-proposition remise : réunion visée";
+
+DEFINE FIELD OVERWRITE instance ON TABLE calendar_message
+    TYPE option<datetime>
+    COMMENT "Contre-proposition remise : date d'origine de l'occurrence visée ; NONE : la réunion entière";
 
 DEFINE FIELD OVERWRITE guest ON TABLE calendar_message
     TYPE option<string>
@@ -55,7 +60,7 @@ DEFINE FIELD OVERWRITE guest ON TABLE calendar_message
 
 DEFINE FIELD OVERWRITE method ON TABLE calendar_message
     TYPE string
-    ASSERT $value IN ["REQUEST", "REPLY", "CANCEL"]
+    ASSERT $value IN ["REQUEST", "REPLY", "CANCEL", "COUNTER", "DECLINECOUNTER"]
     READONLY
     COMMENT "Méthode iTIP";
 

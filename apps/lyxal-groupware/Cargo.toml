@@ -79,6 +79,8 @@ lyxal_mail_proto.workspace = true
 # Client SMTP réel des essais d'interopérabilité (MIT OR Apache-2.0, déjà dans l'arbre), en clair
 # seulement : aucune fonctionnalité TLS (STARTTLS essayé par `openssl s_client`).
 lettre = { version = "0.11.23", default-features = false, features = ["builder", "smtp-transport", "tokio1"] }
+# Lecture des courriers envoyés par les agendas (déjà dans l'arbre par lyxal_mail_proto)
+mail-parser = { version = "=1.0.1", default-features = false, features = ["full_encoding"] }
 tempfile.workspace = true
 # Client TLS d'essai : `openssl s_client` lancé par les essais (outil, pas une bibliothèque)
 tokio = { workspace = true, features = ["process", "test-util"] }

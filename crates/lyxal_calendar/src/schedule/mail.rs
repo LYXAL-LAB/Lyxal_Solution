@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
-//! Courrier d'une invitation (iMIP, RFC 6047) : un texte lisible, l'iCalendar, et la pièce
-//! `invite.ics` que lisent les logiciels qui ne regardent pas l'alternative. Déposé dans la file
+//! Courrier d'une invitation (iMIP, RFC 6047) : un texte lisible, le même en HTML, l'iCalendar, et
+//! la pièce `invite.ics` que lisent les logiciels qui ne regardent pas l'alternative. Déposé dans la file
 //! de `lyxal_mail` au nom de l'auteur ; rien ici ne parle à un serveur.
 
 use super::notice::{self, Answer, Moment, Notice};
@@ -38,21 +38,29 @@ pub(super) enum Kind {
     Updated,
     Cancellation,
     Reply,
+    /// Contre-proposition d'un invité.
+    Countered,
+    /// Contre-proposition refusée : la date ne change pas.
+    Kept,
 }
 
 impl Kind {
-    const ALL: [Self; 5] = [
+    const ALL: [Self; 7] = [
         Self::Invitation,
         Self::Moved,
         Self::Updated,
         Self::Cancellation,
         Self::Reply,
+        Self::Countered,
+        Self::Kept,
     ];
 
     pub(super) fn of(message: &Message) -> Self {
         match message.method {
             Method::Reply => Self::Reply,
             Method::Cancel => Self::Cancellation,
+            Method::Counter => Self::Countered,
+            Method::DeclineCounter => Self::Kept,
             Method::Request if message.first => Self::Invitation,
             Method::Request if message.significant => Self::Moved,
             Method::Request => Self::Updated,
@@ -66,6 +74,8 @@ impl Kind {
             Self::Updated => "updated",
             Self::Cancellation => "cancelled",
             Self::Reply => "reply",
+            Self::Countered => "countered",
+            Self::Kept => "kept",
         }
     }
 
@@ -185,13 +195,12 @@ impl InvitationMail {
             tenant: &tenant,
             locale,
         };
-        let (subject, body) = words.write(kind, &notice).await?;
+        let text = words.write(kind, &notice).await?;
         let draft = Draft {
             person: &notice.person,
             sender: &sender,
             recipient: &recipient,
-            subject: &subject,
-            body: &body,
+            text: &text,
             method: &message.method,
             calendar: &calendar,
             boundary: key,
@@ -235,6 +244,58 @@ fn writable(address: &Address) -> bool {
     !address.as_str().contains(special)
 }
 
+/// Ce que lit le destinataire.
+struct Written {
+    subject: String,
+    lines: Vec<String>,
+    locale: String,
+}
+
+impl Written {
+    fn plain(&self) -> String {
+        let mut text = self.lines.join("\r\n");
+        text.push_str("\r\n");
+        text
+    }
+
+    /// Les mêmes lignes : ni lien, ni image, ni style.
+    fn html(&self) -> String {
+        let mut text = format!("<html lang=\"{}\">\r\n<body>\r\n<p>", html(&self.locale));
+        for (n, line) in self.lines.iter().enumerate() {
+            match line.is_empty() {
+                true => text.push_str("</p>\r\n<p>"),
+                false => {
+                    let first = n == 0 || self.lines[n - 1].is_empty();
+                    let _ = write!(
+                        text,
+                        "{}{}",
+                        if first { "" } else { "<br>\r\n" },
+                        html(line)
+                    );
+                }
+            }
+        }
+        text.push_str("</p>\r\n</body>\r\n</html>\r\n");
+        text
+    }
+}
+
+/// `text` dans une page HTML.
+fn html(text: &str) -> String {
+    let mut out = String::with_capacity(text.len() + text.len() / 8);
+    for c in text.chars() {
+        match c {
+            '&' => out.push_str("&amp;"),
+            '<' => out.push_str("&lt;"),
+            '>' => out.push_str("&gt;"),
+            '"' => out.push_str("&quot;"),
+            '\'' => out.push_str("&#39;"),
+            c => out.push(c),
+        }
+    }
+    out
+}
+
 /// Textes d'une langue.
 struct Words<'a> {
     translator: &'a Translator,
@@ -263,8 +324,7 @@ impl Words<'_> {
         Ok(self.text(key, MessageArgs::new()).await?.0)
     }
 
-    /// Objet et texte.
-    async fn write(&self, kind: Kind, notice: &Notice) -> Result<(String, String), MailFailure> {
+    async fn write(&self, kind: Kind, notice: &Notice) -> Result<Written, MailFailure> {
         let wording = kind.wording(notice.answer);
         let title = match &notice.title {
             Some(title) => title.clone(),
@@ -275,9 +335,8 @@ impl Words<'_> {
         let args = MessageArgs::new().text("person", notice.person.clone());
         let intro = self.text(&format!("intro_{wording}"), args).await?.0;
         // Les dates dans la langue du texte, qui n'est pas toujours celle demandée
-        let formatter = self
-            .translator
-            .formatter(locale.as_deref().unwrap_or(self.locale))?;
+        let locale = locale.unwrap_or_else(|| self.locale.to_string());
+        let formatter = self.translator.formatter(&locale)?;
         let dates = notice.dates.iter();
         let dates: Vec<_> = dates
             .map(|(start, end)| range(&formatter, start, end))
@@ -305,8 +364,11 @@ impl Words<'_> {
             lines.push(String::new());
             lines.extend(description.lines().map(str::to_string));
         }
-        lines.push(String::new());
-        Ok((subject, lines.join("\r\n")))
+        Ok(Written {
+            subject,
+            lines,
+            locale,
+        })
     }
 }
 
@@ -344,44 +406,71 @@ struct Draft<'a> {
     person: &'a str,
     sender: &'a Address,
     recipient: &'a Address,
-    subject: &'a str,
-    body: &'a str,
+    text: &'a Written,
     method: &'a str,
     calendar: &'a str,
-    /// Propre au message ; les corps sont en Base64, qui n'a pas de « _ ».
+    /// Propre au message.
     boundary: &'a str,
 }
 
 impl Draft<'_> {
     /// `Message-ID` et `Date` sont mis par le worker d'envoi.
     fn write(&self) -> Bytes {
-        let boundary = self.boundary;
-        let mut out = String::with_capacity(self.calendar.len() * 3 + self.body.len() * 2 + 1_024);
-        if self.person != self.sender.as_str() {
-            let _ = write!(
-                out,
-                "From: {}\r\n <{}>\r\n",
-                words(self.person),
-                self.sender.as_str()
-            );
-        } else {
-            let _ = write!(out, "From: {}\r\n", self.sender.as_str());
+        // « =_ » n'existe ni en quoted-printable ni en Base64 (RFC 2045 §6.7)
+        let mixed = format!("=_m_{}", self.boundary);
+        let inner = format!("=_a_{}", self.boundary);
+        let mut out = String::with_capacity(self.calendar.len() * 3 + 16_384);
+        match self.person == self.sender.as_str() {
+            true => {
+                let _ = write!(out, "From: {}\r\n", self.sender.as_str());
+            }
+            false => {
+                let person = phrase(self.person);
+                let _ = write!(out, "From: {person}\r\n <{}>\r\n", self.sender.as_str());
+            }
         }
         let _ = write!(
             out,
-            "To: {}\r\nSubject: {}\r\nAuto-Submitted: auto-generated\r\nMIME-Version: 1.0\r\n\
-             Content-Type: multipart/mixed;\r\n boundary=\"m_{boundary}\"\r\n\r\n\
-             --m_{boundary}\r\nContent-Type: multipart/alternative;\r\n boundary=\"a_{boundary}\"\r\n\r\n",
+            "To: {}\r\nSubject: {}\r\nAuto-Submitted: auto-generated\r\nMIME-Version: 1.0\r\n",
             self.recipient.as_str(),
-            words(self.subject),
+            unstructured(&self.text.subject),
         );
-        let part = |out: &mut String, outer: &str, headers: &str, content: &str| {
+        // Réponse, contre-proposition ou refus : lu par un agenda, jamais ouvert à la main
+        let method = Method::parse(self.method);
+        let attached = matches!(method, Some(Method::Request | Method::Cancel));
+        if attached {
             let _ = write!(
                 out,
-                "--{outer}_{boundary}\r\nContent-Type: {headers}\r\n\
+                "Content-Type: multipart/mixed;\r\n boundary=\"{mixed}\"\r\n\r\n--{mixed}\r\n"
+            );
+        }
+        let _ = write!(
+            out,
+            "Content-Type: multipart/alternative;\r\n boundary=\"{inner}\"\r\n\r\n"
+        );
+        let calendar = format!("text/calendar; method={}; charset=UTF-8", self.method);
+        for (kind, content) in [
+            ("text/plain; charset=UTF-8", &*self.text.plain()),
+            ("text/html; charset=UTF-8", &self.text.html()),
+            (&calendar, self.calendar),
+        ] {
+            let _ = write!(
+                out,
+                "--{inner}\r\nContent-Type: {kind}\r\n\
+                 Content-Transfer-Encoding: quoted-printable\r\n\r\n"
+            );
+            quoted_printable(&mut out, content);
+            out.push_str("\r\n");
+        }
+        let _ = write!(out, "--{inner}--\r\n");
+        if attached {
+            let _ = write!(
+                out,
+                "--{mixed}\r\nContent-Type: application/ics; name=\"invite.ics\"\r\n\
+                 Content-Disposition: attachment; filename=\"invite.ics\"\r\n\
                  Content-Transfer-Encoding: base64\r\n\r\n"
             );
-            let encoded = STANDARD.encode(content);
+            let encoded = STANDARD.encode(self.calendar);
             let mut rest = encoded.as_str();
             while !rest.is_empty() {
                 let (line, after) = rest.split_at(rest.len().min(LINE));
@@ -389,20 +478,79 @@ impl Draft<'_> {
                 out.push_str("\r\n");
                 rest = after;
             }
-        };
-        part(&mut out, "a", "text/plain; charset=UTF-8", self.body);
-        let calendar = format!("text/calendar; method={}; charset=UTF-8", self.method);
-        part(&mut out, "a", &calendar, self.calendar);
-        let _ = write!(out, "--a_{boundary}--\r\n");
-        // Une réponse est lue par l'agenda de l'organisateur, jamais ouverte à la main
-        if self.method != Method::Reply.as_str() {
-            let attached = "application/ics; name=\"invite.ics\"\r\n\
-                            Content-Disposition: attachment; filename=\"invite.ics\"";
-            part(&mut out, "m", attached, self.calendar);
+            let _ = write!(out, "--{mixed}--\r\n");
         }
-        let _ = write!(out, "--m_{boundary}--\r\n");
         out.into()
     }
+}
+
+/// Quoted-printable (RFC 2045 §6.7) ; les fins de ligne CRLF restent des fins de ligne.
+fn quoted_printable(out: &mut String, text: &str) {
+    let bytes = text.as_bytes();
+    let mut width = 0;
+    let mut at = 0;
+    while let Some(&byte) = bytes.get(at) {
+        if bytes[at..].starts_with(b"\r\n") {
+            out.push_str("\r\n");
+            (width, at) = (0, at + 2);
+            continue;
+        }
+        // Une espace en fin de ligne se perd en route
+        let last = at + 1 == bytes.len() || bytes[at + 1..].starts_with(b"\r\n");
+        let clear = match byte {
+            b' ' | b'\t' => !last,
+            b'=' => false,
+            byte => byte.is_ascii_graphic(),
+        };
+        let needed = if clear { 1 } else { 3 };
+        // Une place est gardée pour le « = » de coupure
+        if width + needed > LINE - 1 {
+            out.push_str("=\r\n");
+            width = 0;
+        }
+        match clear {
+            true => out.push(char::from(byte)),
+            false => {
+                let _ = write!(out, "={byte:02X}");
+            }
+        }
+        (width, at) = (width + needed, at + 1);
+    }
+}
+
+/// Texte qui s'écrit sans mot encodé, sur des lignes de longueur ordinaire.
+fn clear(text: &str) -> bool {
+    let ascii = text.bytes().all(|byte| (b' '..=b'~').contains(&byte));
+    let kept = !text.contains("=?") && !text.contains("  ");
+    ascii && kept && text.split(' ').all(|word| word.len() <= WORD)
+}
+
+/// Nom devant une adresse.
+fn phrase(text: &str) -> String {
+    match clear(text) && text.len() <= WORD {
+        true => format!("\"{}\"", text.replace('\\', "\\\\").replace('"', "\\\"")),
+        false => words(text),
+    }
+}
+
+/// Valeur d'un en-tête de texte libre.
+fn unstructured(text: &str) -> String {
+    if !clear(text) {
+        return words(text);
+    }
+    let mut out = String::with_capacity(text.len());
+    let mut width = "Subject: ".len();
+    for word in text.split_inclusive(' ') {
+        // Coupée avant une espace, la ligne se recolle telle quelle (RFC 5322 §2.2.3)
+        if width + word.len() > LINE && out.ends_with(' ') {
+            out.pop();
+            out.push_str("\r\n ");
+            width = 1;
+        }
+        out.push_str(word);
+        width += word.len();
+    }
+    out
 }
 
 /// Texte d'en-tête en mots encodés (RFC 2047) : aucun caractère de `text` n'y est écrit tel quel.
@@ -422,4 +570,47 @@ fn words(text: &str) -> String {
         rest = after;
     }
     out
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use lyxal_mail::mime::decode_transfer;
+
+    #[test]
+    fn a_text_survives_quoted_printable() {
+        let long = "é=\t".repeat(100);
+        for text in [
+            "",
+            "court",
+            "fin avec espace \r\n\tdébut\t\r\n\r\n",
+            "a=3D\nseul\rretour",
+            "🏗️ 今日は",
+            &long,
+            &"x".repeat(200),
+        ] {
+            let mut out = String::new();
+            quoted_printable(&mut out, text);
+            assert!(out.is_ascii() && out.split("\r\n").all(|line| line.len() <= LINE));
+            assert!(!out.contains(" \r\n") && !out.contains("=_"), "{out}");
+            let read = decode_transfer(Some("quoted-printable"), out.as_bytes()).unwrap();
+            assert_eq!(String::from_utf8(read).unwrap(), text);
+        }
+    }
+
+    #[test]
+    fn a_header_is_never_more_than_a_header() {
+        let long = format!("Point {}", "x".repeat(2_000));
+        for text in ["a\r\nBcc: x@y", "=?UTF-8?B?QQ==?=", "été", "a\u{0}b", "a  b", &long] {
+            for out in [unstructured(text), phrase(text)] {
+                assert!(out.starts_with("=?UTF-8?B?"), "{out}");
+                assert!(out.split("\r\n ").all(|word| word.len() <= 75 && word.ends_with("?=")));
+            }
+        }
+        assert_eq!(phrase("Anne \"A\" \\"), "\"Anne \\\"A\\\" \\\\\"");
+        let folded = unstructured(&"mot ".repeat(60));
+        assert!(folded.split("\r\n").all(|line| line.len() <= 78));
+        assert!(!folded.contains(" \r\n"));
+        assert_eq!(folded.replace("\r\n ", " "), "mot ".repeat(60));
+    }
 }

@@ -137,6 +137,7 @@ impl DavEngine {
                 answered(xml)
             }
             Proposed::Unknown => Ok(DavReply::status(404)),
+            Proposed::Full => Ok(DavReply::status(507)),
             Proposed::Refused(condition @ DavCondition::ValidSchedulingMessage) => {
                 DavReply::refused(400, &condition)
             }

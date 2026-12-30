@@ -140,7 +140,7 @@ DEFINE FUNCTION OVERWRITE fn::calendar_mail_receive($params: object) {
     LET $person = { identity: $owner, tenant: $tenant };
     LET $sender = fn::sanitize_lowercase($message.sender);
     -- Sa propre invitation, revenue par une liste ou une copie : l'original est déjà dans son agenda
-    IF $message.method != "REPLY" AND $sender IN fn::calendar_addresses($person).map(|$one| string::lowercase($one)) { RETURN fn::result_ok({ outcome: "own" }); };
+    IF $message.method NOT IN ["REPLY", "COUNTER"] AND $sender IN fn::calendar_addresses($person).map(|$one| string::lowercase($one)) { RETURN fn::result_ok({ outcome: "own" }); };
     LET $here = fn::calendar_uid_elsewhere({ id: NONE, owner: $owner, tenant: $tenant }, $p.uid) != NONE;
     IF !$here AND ($message.method != "REQUEST" OR !fn::calendar_correspondent_known($person, $sender)) { RETURN fn::result_ok({ outcome: "unknown" }); };
     LET $day = fn::calendar_message_day($owner);

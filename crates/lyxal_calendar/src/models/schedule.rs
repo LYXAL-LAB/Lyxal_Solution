@@ -124,6 +124,49 @@ pub(crate) struct ScheduleApplyParams {
     pub(crate) message: String,
     pub(crate) lease: String,
     pub(crate) write: Option<ScheduleWrite>,
+    pub(crate) proposal: Option<ProposalTarget>,
+}
+
+/// Réunion que vise une contre-proposition.
+#[derive(Clone, SurrealValue)]
+pub(crate) struct ProposalTarget {
+    pub(crate) object: String,
+    pub(crate) seq: i64,
+    /// Date d'origine de l'occurrence ; `None` : la réunion entière.
+    pub(crate) instance: Option<CalendarDatetime>,
+}
+
+/// Paramètres de `fn::calendar_proposal_open`.
+#[derive(Clone, SurrealValue)]
+pub(crate) struct ProposalOpenParams {
+    pub(crate) person: PersonRef,
+    pub(crate) uid: String,
+}
+
+/// Réunion d'une personne, pour en proposer une autre date ou refuser d'en changer.
+#[derive(Clone, SurrealValue)]
+pub(crate) struct ProposalMeeting {
+    pub(crate) addresses: Vec<String>,
+    pub(crate) timezone: Option<String>,
+    pub(crate) found: TargetObject,
+}
+
+/// Paramètres de `fn::calendar_proposal_send`.
+#[derive(Clone, SurrealValue)]
+pub(crate) struct ProposalSendParams {
+    pub(crate) person: PersonRef,
+    pub(crate) object: String,
+    pub(crate) seq: i64,
+    pub(crate) message: OutgoingMessage,
+    /// Refus : adresse de l'invité.
+    pub(crate) declined: Option<String>,
+    pub(crate) instance: Option<CalendarDatetime>,
+}
+
+/// Résultat de `fn::calendar_proposal_send`.
+#[derive(Clone, SurrealValue)]
+pub(crate) struct ProposalSent {
+    pub(crate) queued: bool,
 }
 
 /// Résultat de `fn::calendar_schedule_apply`.

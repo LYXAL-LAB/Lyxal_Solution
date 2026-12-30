@@ -30,9 +30,10 @@ pub(crate) use schedule::{
     InboxHoursDraft, InboxMessage, InboxSettings, InboxSettingsParams, InboxSettingsSetParams,
     InboxSettingsWritten, MailReceiveParams, MailReceived, MessageClaimParams, MessageFailParams,
     MessageFailed, MessageOutcome, MessageOutcomeParams, MessageSent, MessageSentParams,
-    OutgoingMessage, ReceivedMessage, ScheduleApplied, ScheduleApplyParams, ScheduleContext,
+    OutgoingMessage, ProposalMeeting, ProposalOpenParams, ProposalSendParams, ProposalSent,
+    ProposalTarget, ReceivedMessage, ScheduleApplied, ScheduleApplyParams, ScheduleContext,
     ScheduleContextParams, ScheduleOpenParams, SchedulePeopleParams, ScheduleTarget, ScheduleWrite,
-    StatusApplied, StatusApplyParams, StatusOpenParams,
+    StatusApplied, StatusApplyParams, StatusOpenParams, TargetObject,
 };
 pub use schedule::{InboxDeleteParams, InboxDeleted, InboxEntry, InboxListParams, InboxPage};
 pub use settings::{

@@ -125,7 +125,6 @@ fn a_new_meeting_invites_everyone_but_its_organizer() {
         "{SINGLE}\nBEGIN:VALARM\nACTION:DISPLAY\nTRIGGER:-PT15M\nEND:VALARM"
     ));
     let found = changes(ANNE, None, Some(&new));
-    assert_eq!(found.text, None);
     let [message] = &found.messages[..] else {
         panic!("{found:?}")
     };
@@ -196,6 +195,35 @@ fn a_new_time_asks_everyone_again() {
             ],
         );
     }
+}
+
+/// Seul un invité répond pour lui (RFC 6638 §3.2.1), sauf à qui le logiciel écrit lui-même.
+#[test]
+fn an_answer_written_for_a_new_guest_is_forgotten() {
+    let anne = "ORGANIZER:mailto:anne@example.org\n";
+    let own = "ATTENDEE;PARTSTAT=ACCEPTED;SCHEDULE-AGENT=CLIENT:mailto:claire@example.org\n";
+    let yes = "ATTENDEE;PARTSTAT=ACCEPTED:mailto:bruno@example.org\n";
+    let new = event(&format!("{anne}{own}{yes}{SINGLE}"));
+    let alone = event(&format!("{anne}{own}{SINGLE}"));
+    for old in [None, Some(&alone)] {
+        let found = changes(ANNE, old, Some(&new));
+        let asked = "ATTENDEE;PARTSTAT=NEEDS-ACTION:mailto:bruno@example.org";
+        has(found.text.as_ref().unwrap(), &[asked, own.trim()]);
+        has(&found.messages[0].text, &[asked]);
+    }
+    // Déjà invité : l'organisateur peut noter ce qu'il lui a dit
+    let waiting = event(&format!("{anne}{own}{yes}{SINGLE}").replace("ACCEPTED:", "NEEDS-ACTION:"));
+    assert_eq!(changes(ANNE, Some(&waiting), Some(&new)).text, None);
+}
+
+/// CalDAVTester, `implicitsequence.xml` : un logiciel renvoie la `SEQUENCE` d'avant.
+#[test]
+fn a_sequence_never_goes_back() {
+    let old = meeting(&format!("SEQUENCE:3\n{SINGLE}"));
+    let new = meeting(&format!("SEQUENCE:0\n{SINGLE}"));
+    let found = changes(ANNE, Some(&old), Some(&new));
+    assert!(found.messages.is_empty());
+    has(&found.text.unwrap(), &["SEQUENCE:3"]);
 }
 
 #[test]
@@ -666,6 +694,15 @@ fn a_cancellation_marks_the_copy() {
         receive(CLAIRE, None, &cancel, ANNE),
         Err(ItipError::Unknown)
     );
+    // Créée de nouveau, à partir de zéro, elle revient ; l'ancienne invitation, non
+    // (CalDAVTester, implicitsequence.xml)
+    let again = message_to(CLAIRE, None, Some(&meeting(SINGLE)));
+    assert!(!again.contains("SEQUENCE"));
+    let late = receive(CLAIRE, Some(&gone), &again, ANNE);
+    assert_eq!(late, Ok(Applied::Outdated));
+    let again = again.replace("DTSTAMP:20260501T080000Z", "DTSTAMP:20260501T080001Z");
+    let back = receive(CLAIRE, Some(&gone), &again, ANNE);
+    lacks(&text(&stored(back, Received::Update)), &["CANCELLED"]);
     // Supprimer ensuite l'événement annulé ne répond rien
     assert!(changes(CLAIRE, Some(&gone), None).messages.is_empty());
     // Une seule date
@@ -1119,8 +1156,8 @@ fn an_invitation_with_new_answers_only_is_told_apart() {
         receive(CLAIRE, None, &invitation(SINGLE), ANNE),
         Received::Invitation,
     );
-    let said = invitation(SINGLE).replace(
-        "PARTSTAT=ACCEPTED;RSVP=TRUE:mailto:bruno",
+    let said = plain(&invitation(SINGLE)).replace(
+        "PARTSTAT=NEEDS-ACTION;RSVP=TRUE:mailto:bruno",
         "PARTSTAT=DECLINED:mailto:bruno",
     );
     let said = said.replace("DTSTAMP:20260501", "DTSTAMP:20260502");
@@ -1128,7 +1165,7 @@ fn an_invitation_with_new_answers_only_is_told_apart() {
     assert!(Received::Answers.keeps_schedule_tag() && Received::Reply.keeps_schedule_tag());
     for changed in [
         said.replace("SUMMARY:Réunion", "SUMMARY:Point"),
-        said.replace("END:VEVENT", "X-SALLE:12\r\nEND:VEVENT"),
+        said.replace("END:VEVENT", "X-SALLE:12\nEND:VEVENT"),
         said.replace(
             "PARTSTAT=DECLINED:mailto:bruno",
             "PARTSTAT=DECLINED;CN=B:mailto:bruno",
