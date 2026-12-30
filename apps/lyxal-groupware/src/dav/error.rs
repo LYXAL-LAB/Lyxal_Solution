@@ -7,14 +7,13 @@ use crate::error::{
     GroupwareErrorInfo, DAV_BAD_REQUEST, DAV_RATE_LIMITED, DAV_TOO_LARGE, DAV_UNAUTHORIZED,
     DAV_UNAVAILABLE,
 };
+use crate::web::body::BodyError;
+use crate::web::{retry_after, Refused, CHALLENGE, RETRY_UNAVAILABLE};
 use axum::body::Body;
 use axum::http::{header, HeaderValue, StatusCode};
 use axum::response::{IntoResponse, Response};
 use lyxal_dav::webdav::{DavCondition, DavLimit, DavRequestError};
 use std::time::Duration;
-
-/// Attente demandée quand la mémoire, la base ou les clés manquent.
-const RETRY_UNAVAILABLE: Duration = Duration::from_secs(5);
 
 /// Requête refusée.
 #[derive(Debug)]
@@ -90,16 +89,35 @@ impl From<DavRequestError> for DavError {
     }
 }
 
+impl From<Refused> for DavError {
+    fn from(refused: Refused) -> Self {
+        match refused {
+            Refused::Unauthorized => Self::Unauthorized,
+            Refused::NoIdentity => Self::NotFound,
+            Refused::Concurrent(delay) | Refused::Requests(delay) => Self::RateLimited(delay),
+            Refused::Unavailable => Self::Unavailable,
+        }
+    }
+}
+
+impl From<BodyError> for DavError {
+    fn from(error: BodyError) -> Self {
+        match error {
+            BodyError::TooLarge => Self::TooLarge,
+            BodyError::Memory => Self::Unavailable,
+            BodyError::Broken => Self::BadRequest,
+            BodyError::Timeout => Self::Timeout,
+        }
+    }
+}
+
 impl IntoResponse for DavError {
     fn into_response(self) -> Response {
         let mut response = self.status().into_response();
         let headers = response.headers_mut();
         match &self {
             Self::Unauthorized => {
-                headers.insert(
-                    header::WWW_AUTHENTICATE,
-                    HeaderValue::from_static("Basic realm=\"Lyxal\", charset=\"UTF-8\""),
-                );
+                headers.insert(header::WWW_AUTHENTICATE, CHALLENGE);
             }
             Self::RateLimited(delay) => {
                 headers.insert(header::RETRY_AFTER, retry_after(*delay));
@@ -122,14 +140,4 @@ impl IntoResponse for DavError {
         }
         response
     }
-}
-
-/// Secondes entières, une au moins.
-fn retry_after(delay: Duration) -> HeaderValue {
-    HeaderValue::from(
-        delay
-            .as_secs()
-            .saturating_add(u64::from(delay.subsec_nanos() > 0))
-            .max(1),
-    )
 }

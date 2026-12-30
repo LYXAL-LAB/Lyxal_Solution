@@ -109,6 +109,9 @@ pub struct GroupwareConfig {
     /// Agendas et contacts (DAV) en HTTPS.
     #[serde(default)]
     pub dav: DavSection,
+    /// Courrier en JMAP, en HTTPS.
+    #[serde(default)]
+    pub jmap: JmapSection,
 }
 
 /// Écoute HTTPS des politiques MTA-STS de nos domaines (plan du lot 7 de `lyxal_mail`, §5.4) :
@@ -156,6 +159,40 @@ impl Default for DavSection {
             proxy_networks: Vec::new(),
             requests_per_minute_per_account: 600,
             concurrent_requests_per_account: 8,
+        }
+    }
+}
+
+/// Courrier en JMAP (README, §4 terdecies) : désactivé par défaut. HTTPS sur `bind`, avec le
+/// magasin `[tls]` ; une adresse de `[mta_sts]` ou de `[dav]` peut y figurer, elle n'est liée
+/// qu'une fois. `host` : seul nom servi, qui peut être celui de `[dav]`. La clé applicative est
+/// obligatoire.
+#[derive(Clone, Debug, Deserialize)]
+#[serde(deny_unknown_fields, default)]
+pub struct JmapSection {
+    pub enabled: bool,
+    /// Adresses liées en HTTPS (`[::]:443`).
+    pub bind: Vec<SocketAddr>,
+    pub host: Option<String>,
+    /// Réseaux des répartiteurs, depuis lesquels l'en-tête PROXY est exigé (décision G9).
+    pub proxy_networks: Vec<IpNetwork>,
+    pub requests_per_minute_per_account: u32,
+    /// Annoncées aux clients (`maxConcurrentRequests`).
+    pub concurrent_requests_per_account: u32,
+    /// Mémoire d'une requête et de sa réponse, en octets (16 Mio à 256 Mio).
+    pub max_response_bytes: u64,
+}
+
+impl Default for JmapSection {
+    fn default() -> Self {
+        Self {
+            enabled: false,
+            bind: Vec::new(),
+            host: None,
+            proxy_networks: Vec::new(),
+            requests_per_minute_per_account: 600,
+            concurrent_requests_per_account: 4,
+            max_response_bytes: 32 * 1024 * 1024,
         }
     }
 }
@@ -1493,8 +1530,9 @@ fn tls_mode<'de, D: Deserializer<'de>>(deserializer: D) -> Result<TlsMode, D::Er
 
 /// Bornes des réglages (`README.md` de l'hôte, §5 et §6).
 const MAX_CONNECTIONS: std::ops::RangeInclusive<u32> = 1..=65_536;
-const DAV_REQUESTS_PER_MINUTE: std::ops::RangeInclusive<u32> = 10..=100_000;
-const DAV_CONCURRENT_REQUESTS: std::ops::RangeInclusive<u32> = 1..=256;
+const JMAP_RESPONSE_BYTES: std::ops::RangeInclusive<u64> = 16 << 20..=256 << 20;
+const ACCOUNT_REQUESTS_PER_MINUTE: std::ops::RangeInclusive<u32> = 10..=100_000;
+const ACCOUNT_CONCURRENT_REQUESTS: std::ops::RangeInclusive<u32> = 1..=256;
 const PER_NETWORK: std::ops::RangeInclusive<u64> = 1..=100_000;
 const PER_MINUTE: std::ops::RangeInclusive<u64> = 1..=1_000_000;
 const TRACKED: std::ops::RangeInclusive<usize> = 1_000..=10_000_000;
@@ -1594,6 +1632,7 @@ impl GroupwareConfig {
         self.reports.identity()?;
         self.validate_mta_sts()?;
         self.validate_dav()?;
+        self.validate_jmap()?;
 
         let mut ids = BTreeSet::new();
         let mut addresses = BTreeSet::from([self.http.bind]);
@@ -1612,6 +1651,15 @@ impl GroupwareConfig {
                 if address.port() != 0 && !addresses.insert(*address) && !shared {
                     return invalid(format!("dav.{field} : adresse {address} liée deux fois"));
                 }
+            }
+        }
+        let mut own = BTreeSet::new();
+        for address in &self.jmap.bind {
+            // Écoute HTTPS commune avec [mta_sts] et [dav]
+            let shared = self.mta_sts.bind.contains(address) || self.dav.bind.contains(address);
+            let twice = !own.insert(*address) || !addresses.insert(*address) && !shared;
+            if address.port() != 0 && twice {
+                return invalid(format!("jmap.bind : adresse {address} liée deux fois"));
             }
         }
         for listener in &self.listeners {
@@ -1719,13 +1767,75 @@ impl GroupwareConfig {
         if shared && section.proxy_networks != self.mta_sts.proxy_networks {
             return invalid("dav.proxy_networks : la même liste que mta_sts.proxy_networks est exigée sur une adresse commune");
         }
-        if !DAV_REQUESTS_PER_MINUTE.contains(&section.requests_per_minute_per_account) {
+        if !ACCOUNT_REQUESTS_PER_MINUTE.contains(&section.requests_per_minute_per_account) {
             return invalid(
                 "dav.requests_per_minute_per_account doit être compris entre 10 et 100000",
             );
         }
-        if !DAV_CONCURRENT_REQUESTS.contains(&section.concurrent_requests_per_account) {
+        if !ACCOUNT_CONCURRENT_REQUESTS.contains(&section.concurrent_requests_per_account) {
             return invalid("dav.concurrent_requests_per_account doit être compris entre 1 et 256");
+        }
+        Ok(())
+    }
+
+    /// `[jmap]` actif : adresses, nom public, certificats et limites exigés.
+    fn validate_jmap(&self) -> Result<(), GroupwareError> {
+        let section = &self.jmap;
+        if !section.enabled {
+            return Ok(());
+        }
+        let invalid = |message: &str| {
+            Err(GroupwareError::Configuration {
+                message: message.to_string(),
+            })
+        };
+        if section.bind.is_empty() {
+            return invalid("jmap.bind : au moins une adresse avec jmap.enabled = true");
+        }
+        let Some(host) = section.host.as_deref().filter(|host| is_public_name(host)) else {
+            return invalid("jmap.host : nom public de l'écoute (nom DNS complet) obligatoire avec jmap.enabled = true");
+        };
+        if host.to_ascii_lowercase().starts_with("mta-sts.") {
+            return invalid("jmap.host : un nom « mta-sts. » est réservé aux politiques MTA-STS");
+        }
+        if !self.tls.has_certificates() {
+            return invalid("jmap.enabled = true : aucun certificat déclaré (section [tls])");
+        }
+        for (name, enabled, bind, networks) in [
+            (
+                "mta_sts",
+                self.mta_sts.enabled,
+                &self.mta_sts.bind,
+                &self.mta_sts.proxy_networks,
+            ),
+            (
+                "dav",
+                self.dav.enabled,
+                &self.dav.bind,
+                &self.dav.proxy_networks,
+            ),
+        ] {
+            let shared = enabled && section.bind.iter().any(|address| bind.contains(address));
+            if shared && section.proxy_networks != *networks {
+                return Err(GroupwareError::Configuration {
+                    message: format!("jmap.proxy_networks : la même liste que {name}.proxy_networks est exigée sur une adresse commune"),
+                });
+            }
+        }
+        if !ACCOUNT_REQUESTS_PER_MINUTE.contains(&section.requests_per_minute_per_account) {
+            return invalid(
+                "jmap.requests_per_minute_per_account doit être compris entre 10 et 100000",
+            );
+        }
+        if !ACCOUNT_CONCURRENT_REQUESTS.contains(&section.concurrent_requests_per_account) {
+            return invalid(
+                "jmap.concurrent_requests_per_account doit être compris entre 1 et 256",
+            );
+        }
+        if !JMAP_RESPONSE_BYTES.contains(&section.max_response_bytes) {
+            return invalid(
+                "jmap.max_response_bytes doit être compris entre 16777216 et 268435456",
+            );
         }
         Ok(())
     }
@@ -1908,6 +2018,15 @@ impl GroupwareConfig {
             ttl: Some(i64::from(publish.ttl)),
             mta_sts: self.mta_sts_publish(),
             dav: self.dav_publish(dav),
+            jmap: self.jmap_publish(),
+        })
+    }
+
+    /// Découverte du courrier en JMAP : nom public de `[jmap]`, s'il est actif.
+    fn jmap_publish(&self) -> Option<lyxal_mail::models::DnsJmapConfig> {
+        let host = self.jmap.host.as_deref().filter(|_| self.jmap.enabled)?;
+        Some(lyxal_mail::models::DnsJmapConfig {
+            host: host.to_ascii_lowercase(),
         })
     }
 

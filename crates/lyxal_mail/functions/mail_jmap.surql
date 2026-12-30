@@ -1,9 +1,10 @@
 -- SPDX-License-Identifier: AGPL-3.0-only
 -- ============================================================================
--- FONCTIONS : synchronisation JMAP d'un compte (états et changements)
+-- FONCTIONS : lecture et synchronisation JMAP d'un compte (objets, états et changements)
 -- MODULE    : lyxal_mail
 -- ============================================================================
--- Sous-lot 12a (RFC 8620 §5.2, RFC 8621 §2.2, §3.2, §4.3). Un état est un numéro de modification du
+-- Sous-lots 12a et 12c (RFC 8620 §5.1, §5.2, RFC 8621 §2, §3, §4). Un état rendu avec des objets est lu
+-- dans la même transaction qu'eux. Un état est un numéro de modification du
 -- compte. Un appel /changes dont la réponse est coupée rend un point intermédiaire de deux
 -- nombres : state (tout est rendu jusqu'à lui) et base (l'état que le client avait vraiment en
 -- commençant). « Créé » et « modifié » se jugent toujours sur base : un objet apparu avant la
@@ -30,8 +31,13 @@ DEFINE FUNCTION OVERWRITE fn::mail_account_scope($params: object) {
     LET $p = $report.value;
     LET $loaded = fn::mail_changes_account($p.account);
     IF $loaded.code IS NOT NONE { RETURN fn::error_result($loaded.code, $p.language, {}); };
-    RETURN fn::result_ok({ account: $loaded.account.id, tenant: $loaded.account.tenant });
-} COMMENT "Contrôle des droits du titulaire sur un compte avant des lectures sous la session système de l'hôte ({ account (absent : celui de la session) }) : le seul contrôle fn::mail_can d'une requête JMAP, fait au nom de l'utilisateur (modèle de fn::mail_mailbox_scope) ; { account, tenant } ; compte invisible : MAIL_ACCOUNT_NOT_FOUND ; autre identité, administrateur compris (décision M11) : MAIL_PERMISSION_DENIED. Droit : titulaire du compte, compte de service";
+    LET $id = $loaded.account.id;
+    RETURN fn::result_ok({
+        account: $id, tenant: $loaded.account.tenant,
+        name: (SELECT VALUE primary_address.address FROM ONLY $id),
+        max_message_bytes: fn::mail_settings_effective({ tenant: $loaded.account.tenant }).max_message_bytes
+    });
+} COMMENT "Contrôle des droits du titulaire sur un compte avant des lectures sous la session système de l'hôte ({ account (absent : celui de la session) }) : le seul contrôle fn::mail_can d'une requête JMAP, fait au nom de l'utilisateur (modèle de fn::mail_mailbox_scope) ; { account, tenant, name (adresse principale), max_message_bytes (réglage effectif) } pour la session JMAP ; compte invisible : MAIL_ACCOUNT_NOT_FOUND ; autre identité, administrateur compris (décision M11) : MAIL_PERMISSION_DENIED. Droit : titulaire du compte, compte de service";
 
 -- ----------------------------------------------------------------------------
 -- fn::mail_jmap_states
@@ -50,6 +56,65 @@ DEFINE FUNCTION OVERWRITE fn::mail_jmap_states($params: object) {
     IF $loaded.code IS NOT NONE { RETURN fn::error_result($loaded.code, $p.language, {}); };
     RETURN fn::result_ok($loaded.account.states);
 } COMMENT "États JMAP courants d'un compte ({ account (absent : celui de la session) }) : { mailbox, email, thread, delivery } (numéros de modification, champ states du compte). Droit : titulaire du compte, compte de service";
+
+-- ----------------------------------------------------------------------------
+-- fn::mail_jmap_mailboxes
+-- ----------------------------------------------------------------------------
+
+DEFINE FUNCTION OVERWRITE fn::mail_jmap_mailboxes($params: object) {
+    LET $report = fn::validation_fields_execute($params, {
+        account: { checks: [|$v: any| fn::validation_record($v, "mail_account")] },
+        language: { checks: [|$v: any| fn::validation_language_code($v, false, NONE)], default: "fr" }
+    }, "reject");
+    IF !$report.valid {
+        RETURN fn::error_result("MAIL_INVALID_PARAMETERS", IF type::is_string($params.language) { $params.language } ELSE { NONE }, { fields: $report.by_field });
+    };
+    LET $p = $report.value;
+    LET $loaded = fn::mail_changes_account($p.account);
+    IF $loaded.code IS NOT NONE { RETURN fn::error_result($loaded.code, $p.language, {}); };
+    LET $account = $loaded.account.id;
+    LET $subscribed = (SELECT VALUE path FROM mail_subscription WHERE account = $account);
+    LET $boxes = (SELECT id, name, path, parent, role, sort_order, visible_total, unread, total_threads, unread_threads, path IN $subscribed AS subscribed FROM mail_mailbox WHERE account = $account ORDER BY path, id);
+    RETURN fn::result_ok({ mailboxes: $boxes, state: $loaded.account.states.mailbox });
+} COMMENT "Mailbox/get (RFC 8621 §2) : dossiers d'un compte ({ account (absent : celui de la session) }), par chemin : { mailboxes : [{ id, name, path, parent, role, sort_order, visible_total, unread, total_threads, unread_threads (messages \\Deleted exclus), subscribed }], state (à passer à fn::mail_mailbox_changes) }. Droit : titulaire du compte, compte de service";
+
+-- ----------------------------------------------------------------------------
+-- fn::mail_email_get
+-- ----------------------------------------------------------------------------
+
+DEFINE FUNCTION OVERWRITE fn::mail_email_get($params: object) {
+    LET $report = fn::validation_fields_execute($params, {
+        account: { checks: [|$v: any| fn::validation_record($v, "mail_account")] },
+        ids: { checks: [|$v: any| fn::validation_array_of_strings($v, true, 1, 255), |$v: any| fn::validation_array_length($v, 0, 500), |$v: any| fn::validation_array_unique($v)] },
+        parts: { checks: [|$v: any| fn::validation_array_length($v, 0, 3), |$v: any| array::map($v, |$x: any| fn::validation_enum($x, ["envelope", "structure", "content"], true))], default: [] },
+        language: { checks: [|$v: any| fn::validation_language_code($v, false, NONE)], default: "fr" }
+    }, "reject");
+    IF !$report.valid {
+        RETURN fn::error_result("MAIL_INVALID_PARAMETERS", IF type::is_string($params.language) { $params.language } ELSE { NONE }, { fields: $report.by_field });
+    };
+    LET $p = $report.value;
+    LET $loaded = fn::mail_changes_account($p.account);
+    IF $loaded.code IS NOT NONE { RETURN fn::error_result($loaded.code, $p.language, {}); };
+    LET $account = $loaded.account.id;
+    LET $state = $loaded.account.states.email;
+    LET $ids = $p.ids ?? (SELECT VALUE email_id FROM mail_message WHERE account = $account AND visible_modseq IS NOT NONE LIMIT 501);
+    IF array::len($ids) > 500 { RETURN fn::result_ok({ emails: [], missing: [], more: true, state: $state }); };
+    LET $emails = fn::mail_emails_read($account, $ids, $p.parts);
+    RETURN fn::result_ok({ emails: $emails, missing: array::complement($ids, $emails.email_id), more: false, state: $state });
+} COMMENT "Email/get (RFC 8621 §4.2) : messages d'un compte ({ account (absent : celui de la session), ids (email_id, 500 au plus, sans doublon ; absent : tous ceux du compte), parts (envelope, structure, content : ce qui est lu en plus des propriétés courtes) }) : { emails (fn::mail_emails_read), missing (inconnus, \\Deleted ou d'un autre compte, sans distinction), more (vrai, sans aucun message : le compte en a plus de 500 et ids est absent), state (à passer à fn::mail_email_changes) }. Droit : titulaire du compte, compte de service";
+
+DEFINE FUNCTION OVERWRITE fn::mail_emails_read($account: record<mail_account>, $ids: array<string>, $parts: array<string>) -> array {
+    -- Une recherche dans l'index unique (account, email_id) par identifiant : IN en coûte cent fois plus
+    LET $envelope = "envelope" IN $parts;
+    LET $structure = "structure" IN $parts;
+    LET $content = "content" IN $parts;
+    RETURN array::flatten(array::map($ids, |$id| (SELECT
+            email_id, thread, mailbox, content, size, received_at, sent_at, sent_offset, has_attachment, seen, flagged, answered, draft, keywords,
+            IF $envelope { envelope } ELSE { NONE } AS envelope,
+            IF $structure { structure } ELSE { NONE } AS structure,
+            IF $content AND content.state = "stored" { content.{ object, size, protection, key_fingerprint } } ELSE { NONE } AS file
+        FROM mail_message WHERE account = $account AND email_id = $id AND visible_modseq IS NOT NONE LIMIT 1)));
+} COMMENT "Interne : messages visibles par JMAP du compte $account, dans l'ordre de $ids (email_id ; un inconnu est sauté) : { email_id, thread, mailbox, content, size, received_at, sent_at, sent_offset, has_attachment, seen, flagged, answered, draft, keywords }, et selon $parts : envelope, structure, file (content : fichier chiffré à lire, comme fn::mail_content_open ; NONE s'il n'est pas stocké)";
 
 -- ----------------------------------------------------------------------------
 -- fn::mail_email_changes

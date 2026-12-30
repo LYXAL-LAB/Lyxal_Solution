@@ -157,7 +157,7 @@ compte actif de son organisation. Le domaine de `lyxal_auth` est lu par son cont
 | Dossiers | `mail_mailbox_create` (par nom et parent, ou par chemin complet : parents manquants créés dans la transaction, 16 niveaux, rôle sur le dernier ; `CREATE` d'IMAP), `_get`, `_list` (`deleted_count`, `keywords`, `keywords_full`), `_update` (renommage, déplacement, par chemin complet avec parents créés ; sous-dossiers réécrits et abonnements déplacés ; `INBOX` jamais renommée), `_delete` (abonnement gardé) |
 | Abonnements | `mail_subscription_list` (`{ items: [{ path, exists }], next }`, page par chemin : `after`, `limit` de 1 000, 2 000 au plus ; les abonnements des dossiers créés dépassent la limite des abonnements demandés, rien n'est tronqué), `mail_subscription_set` (idempotente, nom existant ou non) |
 | Messages | `mail_message_create`, `_get`, `_list` (curseur de date, plage d'UID ou liste d'UID épars ; projections `uid` (50 000 par page), `flags` (5 000), `summary`, `full`), `_keys` (lecture propre des clés, sous-lot 9f : projections `size` (UID et taille, photographie de POP3, 50 000 par appel), `sort` et `thread` (clés de `SORT` et de `THREAD`, 5 000 par appel) ; plage d'UID avec `limit`, ou liste de 5 000 UID ; une lecture bornée par appel ; session système de l'hôte seulement, après le contrôle du titulaire par `mail_mailbox_scope` ; § « Lot 9 : décisions du CTO et bilan »), `_changes` (depuis un numéro de modification, effacements compris), `_flags_set` (`CONDSTORE` ; état après l'appel rendu), `_move` (nouvelle fiche dans le dossier cible, ancienne retirée, même `email_id` ; un message déjà dans le dossier cible reste inchangé), `_copy` (`_move` et `_copy` : `uid_validity` de la cible pour `COPYUID`), `_expunge` (messages nommés, UID `\Deleted`, ou tous les messages du dossier par lots de 500) ; messages désignés par identifiants (`messages`) ou par UID d'un dossier (`mailbox` et `uids`, décision I32, UID absents ignorés) ; `mail_thread_get` |
-| Synchronisation JMAP | `mail_account_scope`, `mail_jmap_states`, `mail_email_changes`, `mail_thread_changes`, `mail_mailbox_changes` (§ « État actuel : synchronisation JMAP ») |
+| JMAP | `mail_account_scope`, `mail_jmap_mailboxes`, `mail_email_get`, `mail_thread_get`, `mail_jmap_states`, `mail_email_changes`, `mail_thread_changes`, `mail_mailbox_changes` (§ « État actuel : synchronisation JMAP », « JMAP en lecture ») |
 | Recherche | `mail_message_search` : critères de `SEARCH` sur les métadonnées (drapeaux, mots-clés, tailles, dates, `MODSEQ`, `EMAILID`, `THREADID`, enveloppe) et feuille `text` de l'index plein texte (lot 9, § « État actuel : index plein texte »), programme en notation postfixe évalué par une pile (SurrealDB 3.3.4 refuse une fonction récursive au-delà d'une dizaine de niveaux), une fenêtre de 1 000 à 50 000 messages par appel (`next_uid`), aucun fichier lu ; `{ uids, scanned, next_uid, unindexed }` ; `MAIL_SEARCH_LIMIT` au-delà de 5 000 000 évaluations par appel |
 | Anti-spam | `mail_spam_feedback`, `mail_spam_sender_list`, `_sender_add`, `_sender_remove`, `mail_spam_model_status`, `_model_reset` ; compte de service : `mail_spam_prepare`, `_key_set`, `_sample_claim`, `_sample_record`, `_model_claim`, `_model_commit`, `_model_open`, `_sample_page`, `_retrain_due`, `_training_backlog`, `_sent_record` ; quarantaine : `mail_quarantine_list`, `_release`, `_delete` (titulaire), `_summary` (administrateur) (§ « État actuel : anti-spam, socle SurrealQL ») |
 | Index plein texte | `mail_search_key_get`, `_key_set`, `_index_write`, `_pending`, `_failed`, `_reindex`, `_status` (§ « État actuel : index plein texte ») |
@@ -1833,6 +1833,7 @@ identifiant du domaine (`mail_domain:<clé>`, opaque), organisation du domaine.
 | SPF (TXT) | apex | `shared`, préfixe unique `v=spf1` | `v=spf1 a:<smtp.hostname> [ip4:…] [ip6:…] -all`, ou `spf` (exigé avec un relais sortant) |
 | DMARC (TXT) | `_dmarc` | `shared`, préfixe unique `v=DMARC1` | `v=DMARC1; p=none` (durcissement domaine par domaine plus tard) |
 | DKIM (TXT) | `<sélecteur>._domainkey` | `exclusive` | `v=DKIM1; k=rsa|ed25519; p=…`, une par clé `pending`, `active` ou `retiring` (rotation du lot 13 : l'ancienne clé reste publiée tant qu'elle se retire) |
+| Découverte de JMAP (SRV, RFC 8620 §2.2) | `_jmap._tcp` | `exclusive` | `0 1 443 <jmap.host>`, si l'hôte sert JMAP (`config.jmap`) |
 | Découverte des agendas et des contacts (SRV et TXT, RFC 6764) | `_caldavs._tcp`, `_carddavs._tcp` | `exclusive` | `0 1 443 <dav.host>` et `path=/dav/`, pour les seuls services que l'hôte sert (`config.dav`) ; retirés avec le service |
 
 Tâche `mail.dkim_provision` (`DkimProvisioner::with_dns`, toutes les 10 minutes) : clés
@@ -1877,8 +1878,7 @@ clés par le statut `published`, domaine sans zone activé par le résolveur).
 
 ## État actuel : synchronisation JMAP (sous-lot 12a du lot 12)
 
-Socle des méthodes `/changes` et des vues JMAP. Les méthodes et les routes HTTP viennent aux
-sous-lots suivants.
+Socle des méthodes `/changes` et des vues JMAP ; méthodes : section suivante.
 
 * **États.** `mail_account.states` garde le dernier numéro de modification de chaque type
   (`mailbox`, `email`, `thread`, `delivery`), écrit avec `modseq`.
@@ -1896,7 +1896,7 @@ sous-lots suivants.
 
 | Fonction | Contrat |
 | :--- | :--- |
-| `fn::mail_account_scope` | contrôle unique du titulaire sur un compte : `{ account, tenant }` |
+| `fn::mail_account_scope` | contrôle unique du titulaire sur un compte : `{ account, tenant, name, max_message_bytes }` |
 | `fn::mail_jmap_states` | `{ mailbox, email, thread, delivery }` |
 | `fn::mail_email_changes`, `fn::mail_thread_changes`, `fn::mail_mailbox_changes` | `{ account, since, base, limit (500, 5 000 au plus) }` → `{ created, updated, destroyed, state, base, more }` ; dossiers : `counters_only` en plus |
 
@@ -1910,7 +1910,7 @@ créé ou modifié pour lui. En cas de doute, l'appel refuse plutôt que de rend
 `models::{JmapStates, SyncPoint, JmapChanges, MailboxChanges}` ; `AccountGrant` : preuve du contrôle du
 titulaire sur un compte, seule entrée des lectures faites ensuite sous la session système.
 La structure rangée avec le message porte la taille décodée de chaque partie
-(`decoded_size`, si elle diffère de `size`) : `Email/get` n'aura pas à ouvrir le fichier.
+(`decoded_size`, si elle diffère de `size`) : `Email/get` n'ouvre pas le fichier pour la donner.
 
 **Essais.** Modèle aléatoire `tests/it/jmap_sync.rs` : remises, drapeaux, `\Deleted` posé puis
 retiré, déplacements, copies, effacements, dossiers supprimés, rôle de la corbeille, purge ; des
@@ -1933,6 +1933,69 @@ complète (messages, fils, dossiers, compteurs). `LYXAL_JMAP_SEED` et `LYXAL_JMA
 Lectures d'un compte de 5 000 messages et 100 dossiers, p95 côté base : `Email/changes` de 100
 changements 13 ms, de 500 créations 101 ms, `Thread/changes` 5 ms, `Mailbox/changes` 7 ms, liste des
 dossiers 7 ms, 50 messages de la vue de compte 2 ms.
+
+## État actuel : JMAP en lecture (sous-lot 12c du lot 12)
+
+Un logiciel lit une boîte et la tient à jour (`lyxal_mail::jmap`) ; adresses HTTP, connexion et
+limites : [`lyxal-groupware`](../../apps/lyxal-groupware/README.md), §4 terdecies.
+
+| Méthodes | Particularités |
+| :--- | :--- |
+| `Core/echo` | |
+| `Mailbox/get`, `/changes` | `updatedProperties` quand seuls les compteurs ont changé ; `myRights` : `mayReadItems` seul |
+| `Thread/get`, `/changes` | messages visibles, du plus ancien au plus récent |
+| `Email/get`, `/changes` | toutes les propriétés, dont `header:…`, corps et aperçu |
+| `Email/parse` | message joint, encodé ou non, ou message entier |
+| `Quota/get`, `/changes`, `/query`, `/queryChanges` | un quota, `storage`, si le compte en a un ; `queryChanges` répond toujours `cannotCalculateChanges` |
+
+Aucune écriture ni recherche : le compte est annoncé `isReadOnly` et toute autre méthode répond
+`unknownMethod`.
+
+* **Isolation.** Un seul contrôle au nom de la personne par requête HTTP
+  (`fn::mail_account_scope` → `AccountGrant`), puis des lectures système toujours filtrées par ce
+  compte. Un autre `accountId` répond `accountNotFound` sans interroger la base ; l'identifiant d'un
+  objet d'autrui est `notFound`, comme un identifiant inventé.
+* **États.** `1.<state>`, ou `1.<state>.<base>` au milieu d'une synchronisation par pages. `Quota` :
+  `1.<volume>` ou `1.<volume>.<limite>`. Un état illisible ou trop vieux répond
+  `cannotCalculateChanges`.
+* **`ids: null`** : tous les objets s'ils sont 500 au plus, sinon `requestTooLarge`.
+* **`/changes` sans `maxChanges`** : 500 changements ; si un seul geste en porte davantage, 5 000.
+* **Lecture des fichiers.** Seulement si une propriété le demande (champ d'en-tête, corps, aperçu) et
+  par plages, huit fichiers à la fois. Aperçu : 4 Kio lus (16 Kio pour du HTML), 256 caractères au
+  plus, gardés dans un cache de 8 Mio par nœud.
+* **Mémoire.** La requête, les octets lus et les réponses tiennent dans une même réserve, bornée par
+  l'hôte (`max_response_bytes`). Au-delà, la méthode répond `requestTooLarge` ; budget du nœud
+  épuisé : `serverUnavailable`. Une méthode dispose de 30 s.
+* **Erreurs.** `lyxal_mail::jmap::error` traduit les codes `MAIL_*` ; le journal ne reçoit que le code.
+
+| Fonction | Contrat |
+| :--- | :--- |
+| `fn::mail_jmap_mailboxes` | dossiers, compteurs et abonnement, avec l'état |
+| `fn::mail_email_get` | `{ account, ids? (500 au plus), parts? (envelope, structure, content) }` → `{ emails, missing, more, state }` |
+| `fn::mail_thread_get` | `{ account, threads? (500 au plus) }` → `{ threads: [{ id, emails }], missing, more, state }` |
+
+**Rust.** `MailJmap` (méthodes du courrier, `download`) s'inscrit dans `jmap::service::JmapServer`, qui
+exécute une requête sans rien savoir du courrier et servira aussi aux agendas et aux contacts (lot 20).
+
+**Mesures** (`jmap_measures` de l'hôte, 30 décembre 2026 : client en HTTPS sur une connexion gardée,
+hôte non optimisé, serveur SurrealDB 3.3.4 en mémoire, machine de 4 cœurs partagée avec d'autres
+compilations ; boîte de 5 000 messages de 2 Kio, 96 dossiers). Deux objectifs sur six sont
+tenus, quatre sont manqués ; une boîte de 100 000 messages n'a pas été mesurée.
+
+| Requête | Médiane | 95ᵉ centile | Objectif |
+| :--- | ---: | ---: | ---: |
+| Session | 64 ms | 75 ms | 50 ms |
+| `Email/get` de 50, métadonnées | 82 ms | 96 ms | 100 ms |
+| la même avec aperçu, à froid | 529 ms | 590 ms | 300 ms |
+| la même avec aperçu, en cache | 89 ms | 106 ms | 120 ms |
+| `Email/changes` de 100 changements | 76 ms | 90 ms | 60 ms |
+| `Mailbox/get` de 96 dossiers | 74 ms | 88 ms | 50 ms |
+| `Email/get` de 50 fils, puis `Thread/get` | 205 ms | 222 ms | |
+
+Un socle d'environ 60 ms est commun à toute requête : ouvrir la session SurrealDB de la personne en
+prend 47, l'authentification 4 et le contrôle du compte 12. La moitié environ de ces 47 ms vient du
+SDK, qui rejoue la connexion du compte système sur chaque session clonée (24 ms par clone, 0,5 ms sur
+une connexion sans compte ; [`ROADMAP.md`](ROADMAP.md)).
 
 ## Mesures (`scripts/bench/mailbox/bench_mail_module.py`)
 

@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 //! Écoute HTTPS de l'hôte (README, §4 duodecies) : **un** worker supervisé
-//! (`lyxal_mail:mail.https`, `Required`) pour les adresses de `[mta_sts]` et de `[dav]`, liées au
-//! démarrage avant toute installation. Une adresse commune aux deux sections n'est liée qu'une
+//! (`lyxal_mail:mail.https`, `Required`) pour les adresses de `[mta_sts]`, `[dav]` et `[jmap]`, liées
+//! au démarrage avant toute installation. Une adresse commune à plusieurs sections n'est liée qu'une
 //! fois (AG15).
 //!
 //! Une connexion suit le chemin des écoutes de courrier (`super::accept`) : en-tête PROXY exigé
@@ -12,7 +12,8 @@
 //! Chaque **requête** choisit ensuite son site par le nom demandé, qui doit être celui de la
 //! poignée de main (SNI). La règle est contrôlée à chaque requête et non une fois par connexion :
 //! en HTTP/2, une connexion peut en porter pour plusieurs noms. Nom absent, répété, différent
-//! entre l'adresse et `Host`, différent du SNI ou inconnu : `404`, sans dire lequel.
+//! entre l'adresse et `Host`, différent du SNI ou inconnu : `404`, sans dire lequel. DAV et JMAP
+//! peuvent partager un nom : les adresses de JMAP (`crate::jmap::serves`) les départagent.
 //!
 //! Les adresses `dav.redirect_bind` sont en HTTP clair : elles renvoient vers HTTPS et ne lisent
 //! jamais un mot de passe.
@@ -26,8 +27,10 @@ use super::tls::ListenerTls;
 use super::Acceptance;
 use super::PolicyService;
 use crate::config::{GroupwareConfig, TlsMinVersion};
-use crate::dav::{self, Answers, DavSite, Link};
+use crate::dav::{self, DavSite};
 use crate::error::GroupwareError;
+use crate::jmap::{self, JmapSite};
+use crate::web::{Answers, Link};
 use async_trait::async_trait;
 use axum::extract::{Request, State};
 use axum::http::{header, StatusCode};
@@ -65,10 +68,18 @@ const ACCEPT_BACKOFF: Duration = Duration::from_millis(50);
 /// Ce que sert une adresse.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 enum Role {
-    /// HTTPS : la politique MTA-STS, DAV, ou les deux.
-    Sites { mta_sts: bool, dav: bool },
+    /// HTTPS : au moins un de ces sites.
+    Sites(Served),
     /// HTTP clair : renvoi vers HTTPS.
     Redirect,
+}
+
+/// Sites servis à une adresse en HTTPS.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+struct Served {
+    mta_sts: bool,
+    dav: bool,
+    jmap: bool,
 }
 
 /// Adresses de l'écoute HTTPS, liées au démarrage.
@@ -83,30 +94,51 @@ impl HttpsSockets {
     /// Lie les adresses des sections actives. Une adresse indisponible arrête le démarrage.
     pub fn bind(config: &GroupwareConfig) -> Result<Self, GroupwareError> {
         let mut wanted: Vec<(SocketAddr, Role, &[IpNetwork])> = Vec::new();
-        if config.mta_sts.enabled {
-            let role = Role::Sites {
-                mta_sts: true,
-                dav: false,
-            };
-            let networks = config.mta_sts.proxy_networks.as_slice();
-            wanted.extend(config.mta_sts.bind.iter().map(|a| (*a, role, networks)));
-        }
-        if config.dav.enabled {
-            let networks = config.dav.proxy_networks.as_slice();
-            for address in &config.dav.bind {
-                match wanted.iter_mut().find(|(bound, ..)| bound == address) {
-                    Some((_, Role::Sites { dav, .. }, _)) => *dav = true,
-                    _ => {
-                        let role = Role::Sites {
-                            mta_sts: false,
-                            dav: true,
-                        };
-                        wanted.push((*address, role, networks));
-                    }
+        let (mta_sts, dav, jmap) = (&config.mta_sts, &config.dav, &config.jmap);
+        let none = Served::default();
+        let sections = [
+            (
+                Served {
+                    mta_sts: mta_sts.enabled,
+                    ..none
+                },
+                &mta_sts.bind,
+                &mta_sts.proxy_networks,
+            ),
+            (
+                Served {
+                    dav: dav.enabled,
+                    ..none
+                },
+                &dav.bind,
+                &dav.proxy_networks,
+            ),
+            (
+                Served {
+                    jmap: jmap.enabled,
+                    ..none
+                },
+                &jmap.bind,
+                &jmap.proxy_networks,
+            ),
+        ];
+        for (site, bind, networks) in sections {
+            for address in bind.iter().filter(|_| site != none) {
+                let known = wanted.iter_mut().find(|(bound, ..)| bound == address);
+                if let Some((_, Role::Sites(served), _)) = known {
+                    served.mta_sts |= site.mta_sts;
+                    served.dav |= site.dav;
+                    served.jmap |= site.jmap;
+                    continue;
                 }
+                wanted.push((*address, Role::Sites(site), networks));
             }
-            let clear = config.dav.redirect_bind.iter();
-            wanted.extend(clear.map(|address| (*address, Role::Redirect, networks)));
+        }
+        if dav.enabled {
+            let clear = dav.redirect_bind.iter();
+            wanted.extend(
+                clear.map(|address| (*address, Role::Redirect, dav.proxy_networks.as_slice())),
+            );
         }
         let all: Vec<_> = wanted.iter().map(|(address, ..)| *address).collect();
         let mut bound = Self::default();
@@ -117,7 +149,7 @@ impl HttpsSockets {
         Ok(bound)
     }
 
-    /// Aucune adresse : les deux sections sont coupées.
+    /// Aucune adresse : toutes les sections sont coupées.
     pub fn is_empty(&self) -> bool {
         self.sockets.is_empty()
     }
@@ -133,12 +165,17 @@ impl HttpsSockets {
 
     /// Adresses liées qui servent la politique MTA-STS.
     pub fn mta_sts_addrs(&self) -> Vec<SocketAddr> {
-        self.addresses(|role| matches!(role, Role::Sites { mta_sts: true, .. }))
+        self.addresses(|role| matches!(role, Role::Sites(served) if served.mta_sts))
     }
 
     /// Adresses liées qui servent DAV.
     pub fn dav_addrs(&self) -> Vec<SocketAddr> {
-        self.addresses(|role| matches!(role, Role::Sites { dav: true, .. }))
+        self.addresses(|role| matches!(role, Role::Sites(served) if served.dav))
+    }
+
+    /// Adresses liées qui servent JMAP.
+    pub fn jmap_addrs(&self) -> Vec<SocketAddr> {
+        self.addresses(|role| matches!(role, Role::Sites(served) if served.jmap))
     }
 
     /// Adresses liées en HTTP clair.
@@ -152,6 +189,8 @@ pub(crate) struct Sites {
     pub(crate) policy: PolicyService,
     /// Site DAV, si `[dav]` est actif.
     pub(crate) dav: Option<Arc<DavSite>>,
+    /// Site JMAP, si `[jmap]` est actif.
+    pub(crate) jmap: Option<Arc<JmapSite>>,
 }
 
 /// Ce que chaque connexion utilise.
@@ -164,7 +203,7 @@ struct Shared {
     sites: Sites,
 }
 
-/// Mesures de l'écoute HTTPS et de DAV.
+/// Mesures de l'écoute HTTPS, de DAV et de JMAP.
 #[derive(Clone)]
 pub struct HttpsMetrics(Arc<Shared>);
 
@@ -175,6 +214,8 @@ pub struct HttpsSnapshot {
     /// Requêtes DAV par méthode, par modèle de route et par statut, connexions par issue,
     /// limites, octets, durée ; aucune adresse, aucun compte. Absent sans `[dav]`.
     pub dav: Option<std::collections::BTreeMap<String, u64>>,
+    /// Requêtes JMAP, de même. Absent sans `[jmap]`.
+    pub jmap: Option<std::collections::BTreeMap<String, u64>>,
 }
 
 impl HttpsMetrics {
@@ -187,6 +228,7 @@ impl HttpsMetrics {
                 self.0.limiter.max(),
             ),
             dav: self.0.sites.dav.as_ref().map(|site| site.snapshot()),
+            jmap: self.0.sites.jmap.as_ref().map(|site| site.snapshot()),
         }
     }
 }
@@ -213,7 +255,9 @@ impl HttpsWorker {
         let name = "mail.https";
         let drain = config.drain();
         let descriptor = WorkerDescriptor::new(WorkerId::new(&module, name)?, module, name)
-            .with_description("Écoute HTTPS : politiques MTA-STS, agendas et contacts (DAV)")
+            .with_description(
+                "Écoute HTTPS : politiques MTA-STS, agendas et contacts (DAV), courrier (JMAP)",
+            )
             .with_criticality(WorkerCriticality::Required)
             .with_restart_policy(RestartPolicy::OnFailure {
                 max_retries: 5,
@@ -221,7 +265,7 @@ impl HttpsWorker {
             })
             .with_shutdown_timeout(drain + Duration::from_secs(5));
         // Un expéditeur MTA-STS parle HTTP/1.1 et n'annonce souvent aucun ALPN
-        let alpn: &[&[u8]] = if sites.dav.is_some() {
+        let alpn: &[&[u8]] = if sites.dav.is_some() || sites.jmap.is_some() {
             &[b"h2", b"http/1.1"]
         } else {
             &[]
@@ -413,14 +457,14 @@ fn requested_authority(request: &Request) -> Option<String> {
 /// Site d'une requête.
 async fn route(State(connection): State<Connection>, request: Request) -> Response {
     let sites = &connection.shared.sites;
-    let (mta_sts, dav) = match connection.role {
+    let served = match connection.role {
         Role::Redirect => {
             return match &sites.dav {
                 Some(site) => dav::redirect(site, request.uri().path()),
                 None => StatusCode::NOT_FOUND.into_response(),
             }
         }
-        Role::Sites { mta_sts, dav } => (mta_sts, dav),
+        Role::Sites(served) => served,
     };
     let not_found = || StatusCode::NOT_FOUND.into_response();
     let Some(authority) = requested_authority(&request) else {
@@ -430,12 +474,17 @@ async fn route(State(connection): State<Connection>, request: Request) -> Respon
     if connection.sni.as_ref() != Some(&host) {
         return not_found();
     }
+    if let Some(site) = sites.jmap.as_ref().filter(|_| served.jmap) {
+        if host == site.host() && jmap::serves(request.uri().path()) {
+            return site.respond(request, &connection.link).await;
+        }
+    }
     match &sites.dav {
-        Some(site) if dav && host == site.host() => {
+        Some(site) if served.dav && host == site.host() => {
             let site = site.clone();
             site.respond(request, &authority, &connection.link).await
         }
-        _ if mta_sts && host.starts_with("mta-sts.") => {
+        _ if served.mta_sts && host.starts_with("mta-sts.") => {
             sites
                 .policy
                 .respond(request.method(), request.uri().path(), &host)
@@ -462,6 +511,7 @@ impl LyxalWorker for HttpsWorker {
         tracing::info!(
             mta_sts = ?self.bound.mta_sts_addrs(),
             dav = ?self.bound.dav_addrs(),
+            jmap = ?self.bound.jmap_addrs(),
             redirect = ?self.bound.redirect_addrs(),
             "écoute HTTPS démarrée"
         );

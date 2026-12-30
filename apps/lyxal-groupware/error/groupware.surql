@@ -408,3 +408,138 @@ IF !record::exists(error_definition:GROUPWARE_DAV_UNAVAILABLE) THEN (
         }
     }
 ) END;
+
+IF !record::exists(error_definition:GROUPWARE_JMAP_BAD_REQUEST) THEN (
+    CREATE error_definition:GROUPWARE_JMAP_BAD_REQUEST CONTENT {
+        code: "GROUPWARE_JMAP_BAD_REQUEST",
+        module: "groupware",
+        domain: "jmap",
+        category: "validation",
+        severity: "error",
+        message: "The JMAP request is malformed",
+        default_language: "fr",
+        http_status: 400,
+        retryable: false,
+        enabled: true,
+        translations: {
+            fr: {
+                label: "Requête JMAP illisible",
+                description: "Le corps de la requête n'est pas du JSON conforme, cite une capacité inconnue ou dépasse une borne annoncée.",
+                resolution: "Mettre à jour le logiciel de courrier ; signaler sa version si le refus persiste."
+            },
+            en: {
+                label: "Malformed JMAP request",
+                description: "The body of the request is not valid JSON, names an unknown capability or exceeds an announced limit.",
+                resolution: "Update the mail software; report its version if the refusal persists."
+            }
+        }
+    }
+) END;
+
+IF !record::exists(error_definition:GROUPWARE_JMAP_UNAUTHORIZED) THEN (
+    CREATE error_definition:GROUPWARE_JMAP_UNAUTHORIZED CONTENT {
+        code: "GROUPWARE_JMAP_UNAUTHORIZED",
+        module: "groupware",
+        domain: "jmap",
+        category: "authentication",
+        severity: "error",
+        message: "JMAP sign-in refused",
+        default_language: "fr",
+        http_status: 401,
+        retryable: false,
+        enabled: true,
+        translations: {
+            fr: {
+                label: "Connexion JMAP refusée",
+                description: "Mot de passe d'application absent, faux, révoqué ou expiré, compte inconnu, protocole ou droit manquant, ou adresse bloquée après trop d'échecs. Le logiciel ne reçoit jamais la raison.",
+                resolution: "Vérifier l'adresse et le mot de passe d'application, et que ce mot de passe permet le courrier (jmap)."
+            },
+            en: {
+                label: "JMAP sign-in refused",
+                description: "Application password missing, wrong, revoked or expired, unknown account, missing protocol or permission, or address blocked after too many failures. The software never receives the reason.",
+                resolution: "Check the address and the application password, and that this password allows mail (jmap)."
+            }
+        }
+    }
+) END;
+
+IF !record::exists(error_definition:GROUPWARE_JMAP_RATE_LIMITED) THEN (
+    CREATE error_definition:GROUPWARE_JMAP_RATE_LIMITED CONTENT {
+        code: "GROUPWARE_JMAP_RATE_LIMITED",
+        module: "groupware",
+        domain: "jmap",
+        category: "rate_limit",
+        severity: "error",
+        message: "Too many JMAP requests for this account",
+        default_language: "fr",
+        http_status: 429,
+        retryable: true,
+        enabled: true,
+        translations: {
+            fr: {
+                label: "Trop de requêtes JMAP pour ce compte",
+                description: "Le compte a dépassé son nombre de requêtes par minute ou de requêtes en même temps.",
+                resolution: "Attendre le délai rendu ; sinon régler jmap.requests_per_minute_per_account ou jmap.concurrent_requests_per_account."
+            },
+            en: {
+                label: "Too many JMAP requests",
+                description: "The account exceeded its requests per minute or its concurrent requests.",
+                resolution: "Wait for the returned delay; otherwise adjust jmap.requests_per_minute_per_account or jmap.concurrent_requests_per_account."
+            }
+        }
+    }
+) END;
+
+IF !record::exists(error_definition:GROUPWARE_JMAP_TOO_LARGE) THEN (
+    CREATE error_definition:GROUPWARE_JMAP_TOO_LARGE CONTENT {
+        code: "GROUPWARE_JMAP_TOO_LARGE",
+        module: "groupware",
+        domain: "jmap",
+        category: "validation",
+        severity: "error",
+        message: "The JMAP request or its response is too large",
+        default_language: "fr",
+        http_status: 413,
+        retryable: false,
+        enabled: true,
+        translations: {
+            fr: {
+                label: "Requête JMAP trop grande",
+                description: "Le corps de la requête dépasse maxSizeRequest, ou la réponse dépasse jmap.max_response_bytes.",
+                resolution: "Demander moins d'objets à la fois ; au besoin, augmenter jmap.max_response_bytes."
+            },
+            en: {
+                label: "JMAP request too large",
+                description: "The body of the request exceeds maxSizeRequest, or its response exceeds jmap.max_response_bytes.",
+                resolution: "Ask for fewer objects at once; if needed, raise jmap.max_response_bytes."
+            }
+        }
+    }
+) END;
+
+IF !record::exists(error_definition:GROUPWARE_JMAP_UNAVAILABLE) THEN (
+    CREATE error_definition:GROUPWARE_JMAP_UNAVAILABLE CONTENT {
+        code: "GROUPWARE_JMAP_UNAVAILABLE",
+        module: "groupware",
+        domain: "jmap",
+        category: "dependency",
+        severity: "error",
+        message: "The JMAP service is temporarily unavailable",
+        default_language: "fr",
+        http_status: 503,
+        retryable: true,
+        enabled: true,
+        translations: {
+            fr: {
+                label: "Service JMAP indisponible",
+                description: "La mémoire réservée aux connexions, la base ou les clés du nœud ne permettent pas de répondre.",
+                resolution: "Vérifier la base, la clé applicative et limits.memory_budget_bytes ; le logiciel réessaie seul."
+            },
+            en: {
+                label: "JMAP service unavailable",
+                description: "The memory reserved for connections, the database or the node keys do not allow an answer.",
+                resolution: "Check the database, the application key and limits.memory_budget_bytes; the software retries by itself."
+            }
+        }
+    }
+) END;

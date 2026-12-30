@@ -821,7 +821,7 @@ RETURN array::len(fn::mail_subscription_list({ account: fn::essai_id("jean") }).
         AND fn::mail_subscription_list({}).error.code == "MAIL_ACCOUNT_NOT_FOUND"
         AND fn::mail_subscription_set({ path: "Assurance", subscribed: false }).error.code == "MAIL_ACCOUNT_NOT_FOUND"
         AND fn::mail_mailbox_list({}).error.code == "MAIL_ACCOUNT_NOT_FOUND"
-        AND fn::mail_thread_get({ thread: fn::essai_id("aal_thread") }).error.code == "MAIL_ACCOUNT_NOT_FOUND";
+        AND fn::mail_thread_get({ threads: [fn::essai_id("aal_thread")] }).error.code == "MAIL_ACCOUNT_NOT_FOUND";
 };
 
 -- test: niveau d'assurance : à l'AAL 1, le compte lisible par la gestion du domaine ne suffit pas (dossiers, abonnements, fil, changements refusés)
@@ -831,7 +831,7 @@ RETURN array::len(fn::mail_subscription_list({ account: fn::essai_id("jean") }).
     RETURN fn::mail_mailbox_list({ account: $jean }).error.code == "MAIL_PERMISSION_DENIED"
         AND fn::mail_subscription_list({ account: $jean }).error.code == "MAIL_PERMISSION_DENIED"
         AND fn::mail_subscription_set({ account: $jean, path: "Assurance", subscribed: false }).error.code == "MAIL_PERMISSION_DENIED"
-        AND fn::mail_thread_get({ thread: fn::essai_id("aal_thread"), account: $jean }).error.code == "MAIL_PERMISSION_DENIED"
+        AND fn::mail_thread_get({ threads: [fn::essai_id("aal_thread")], account: $jean }).error.code == "MAIL_PERMISSION_DENIED"
         AND fn::mail_message_changes({ account: $jean, since: 0 }).error.code == "MAIL_PERMISSION_DENIED"
         AND fn::mail_mailbox_get({ mailbox: fn::essai_id("recherche") }).error.code == "MAIL_PERMISSION_DENIED";
 };
@@ -857,7 +857,7 @@ RETURN (SELECT VALUE path FROM ONLY type::record(fn::essai_id("recherche"))) == 
         AND fn::mail_mailbox_list({}).ok AND fn::mail_mailbox_list({ account: $jean }).ok
         AND fn::mail_subscription_list({}).ok
         AND fn::mail_subscription_set({ path: "Assurance", subscribed: false }).ok
-        AND array::len(fn::mail_thread_get({ thread: fn::essai_id("aal_thread") }).data.messages) >= 1
+        AND array::len(fn::mail_thread_get({ threads: [fn::essai_id("aal_thread")] }).data.threads) == 1
         AND fn::mail_message_changes({ account: $jean, since: 0 }).ok
         AND fn::mail_message_flags_set({ mailbox: $box, uids: [5], add: ["$flagged"] }).ok
         AND fn::mail_message_flags_set({ mailbox: $box, uids: [5], remove: ["$flagged"] }).ok

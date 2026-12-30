@@ -81,6 +81,7 @@ Avant d'écrire ou de recommander une construction SurrealQL, appliquer ces règ
   -- Attendu : l'identifiant ferme l'ordre
   SELECT * FROM notification_run WHERE scope_key = $scope ORDER BY created_at DESC, id DESC LIMIT $p.limit START $p.start;
   ```
+  - **Jamais `ORDER BY id DESC LIMIT n` sur une plage d'identifiants** (`FROM table:a..b`) : la 3.3.4 rend des fiches fausses. Trier par un champ indexé, ou lire la plage en ordre croissant.
   - **Clés de tri parmi les champs renvoyés**, sous le nom écrit dans `ORDER BY` : un champ renommé se trie par son alias (`SELECT in AS identity ... ORDER BY joined_at, identity`), et une clé calculée n'est pas retirée par `OMIT` (la retirer après la requête, par `object::remove`). `SELECT VALUE` n'est pas concerné. Quand la fonction est appelée depuis une fermeture (`array::map($pages, |$start| fn::...)`), la 3.3.4 exécute la requête autrement : une clé absente des champs renvoyés y est ignorée sans erreur ou refusée (`Cannot ORDER BY ... not in the statement selection`), et `$parent` y est vide dans une sous-requête de projection.
   - **Index** : `, id` ajouté dans le même sens après la clé d'un index à un seul champ garde la lecture par l'index. Un index composé n'est repris que si le tri suit tous ses champs dans l'ordre (index `(exhausted_at, replayed)` : `ORDER BY exhausted_at DESC, replayed DESC, id DESC`) ; sinon toute la table est triée. Vérifier par `EXPLAIN`.
   - **Non concernés** : les lots des workers (réservations, purges, échéances), qui traitent toutes les lignes sélectionnées.
