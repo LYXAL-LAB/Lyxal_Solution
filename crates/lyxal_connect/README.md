@@ -54,8 +54,9 @@ PostHog), le **lot C11 b** (connecteurs Hunter, Freshservice, Baserow, Tally, Fa
 **lot C12 a** (connecteurs Cal.com, Attio, PandaDoc, Bitly et SurveyMonkey), les **environnements de
 test** de quinze connecteurs (production par défaut), le **lot P1** (sept logiciels à l'adresse
 saisie : portails Opendatasoft et Data Fair, Odoo, PrestaShop, Dolibarr, WordPress, Magento), le
-**lot P2** (connecteurs Salesforce, Aircall, Crisp, noCRM.io, folk et Close) et le **lot P3**
-(connecteurs GoCardless, Mollie, PayPal, PayPlug, Stancer et Square) ; la suite est dans
+**lot P2** (connecteurs Salesforce, Aircall, Crisp, noCRM.io, folk et Close), le **lot P3**
+(connecteurs GoCardless, Mollie, PayPal, PayPlug, Stancer et Square) et le **lot P4** (connecteurs
+Chift, Xero, Sage Accounting, Sage Active, MyUnisoft et VosFactures) ; la suite est dans
 [`ROADMAP.md`](ROADMAP.md). Écrire ou publier un connecteur :
 [`CONNECTORS.md`](CONNECTORS.md).
 
@@ -2470,6 +2471,117 @@ pages par `tests/it/addresses.rs` (connecteur d'essai) et, pour `singlesend_sear
 lectures en POST de `microsoft`, marquées paginées par la description sans que la documentation décrive
 une page suivante, rendent maintenant leur réponse sans suite.
 
+## Connecteurs du lot P4 : comptabilité et facturation
+
+Six connecteurs, en version `0.1.0`, un cas enregistré par opération au moins. Aucun compte créé, aucune
+API appelée avec des identifiants : essais réels à l'étape finale.
+
+| Connecteur | Source | Moyens | Opérations |
+| :--- | :--- | :--- | :--- |
+| `chift` | OpenAPI de l'éditeur, non recopiée (adresse et empreinte) | clé d'API en trois parties, échangée contre un jeton de 30 minutes (`session`) ; test ou production selon la clé | 237, dont 159 lectures ; 11 exclues |
+| `xero` | 5 descriptions OpenAPI de l'éditeur, recopiées compressées (`specs/xero/`) | OAuth 2.0 par code ; `xero_tenant_id` à chaque appel | 256, dont 148 lectures ; 3 écrites à la main ; 22 exclues |
+| `sage_accounting` | Fragments OpenAPI des pages de l'éditeur réunis, non recopiés (adresse et empreinte) | OAuth 2.0 par code avec PKCE ; `x_business` choisit l'entreprise | 286, dont 167 lectures ; 3 écrites à la main ; aucune exclue |
+| `sage_active` | Écrit à la main d'après la documentation GraphQL publique | OAuth 2.0 par code et clé d'abonnement (`subscription_key`) ; région `fr`, `es` ou `de` ; `organization_id` à chaque appel | 202, dont 134 lectures |
+| `myunisoft` | Description écrite par Lyxal d'après la documentation publique (`specs/myunisoft/`) | clé de dossier ou de cabinet, ou connexion d'un compte de cabinet (`session`) ; clé secrète de partenaire dans les deux cas | 153, dont 101 lectures ; 2 écrites à la main ; 25 exclues |
+| `vosfactures` | Description écrite par Lyxal d'après la documentation publique (`specs/vosfactures/`) | code API en `Bearer` ; nom du compte dans l'adresse | 64, dont 28 lectures ; 2 écrites à la main ; 9 exclues |
+
+**À savoir avant de proposer un connecteur à un client.**
+
+* `sage_accounting` : l'autorisation de Sage n'accepte que le Canada, le Royaume-Uni et l'Irlande. **Une
+  entreprise française prend `sage_active`.** Sage 50 et Sage 100 n'ont pas d'API web publique ; Chift y mène.
+* `chift` et `myunisoft` demandent un partenariat de l'éditeur Lyxal avec le service.
+* `xero` : cinq organisations reliées au plus et 1 000 appels par jour et par organisation avant une offre
+  payante de Xero.
+
+**Documents comptables : écrire deux fois.** Une écriture d'issue inconnue n'est jamais rejouée.
+
+| Service | Protection |
+| :--- | :--- |
+| `chift` | en-tête `x-chift-client-requestid` |
+| `xero` | en-tête `Idempotency-Key` |
+| `sage_accounting` | entrée `idempotency_id` des créations, gardée 7 jours par Sage |
+| `vosfactures` | aucune clé ; `oid` avec `oid_unique` refuse deux documents pour la même commande |
+| `myunisoft` | aucune clé ; `entry_origin_partner_id`, unique, permet de retrouver l'écriture (`entry_origin_get`) |
+| `sage_active` | aucune : relire la liste avant de recommencer |
+
+**Écritures sensibles.** Créations et validations de documents, comptabilisation, clôture, lettrage, paiements,
+envois de courriels et suppressions ; listées dans le `coverage.md` de chaque connecteur. `sage_active` n'a pas de
+`coverage.md` (rien n'est généré) ; ses 40 écritures sensibles :
+
+* suppressions : `accounting_account`, `accounting_entry`, `journal_type`, `fixed_asset`, `customer`, `supplier`,
+  `employee`, `business_area`, `payment_mean`, `payment_term`, `product`, `sales_quote`, `sales_order`,
+  `sales_delivery_note`, `sales_invoice`, `purchase_invoice`, `remittance` (suffixe `_delete`) ;
+* comptabilité : `accounting_entry_create`, `accounting_entry_create_by_code`, `accounting_exercise_create` ;
+* banque : `bank_movement_reconcile`, `bank_movement_unreconcile`, `sepa_payment_batch_create`,
+  `sepa_collection_batch_create`, `remittance_update`, `sepa_file_generate` ;
+* ventes : `sales_invoice_create`, `_close`, `_post` et `_retry_submission`, `credit_note_generate`,
+  `sales_open_item_settle`, `sales_receipt_create`, `sales_document_email`, `reminder_email_send` ;
+* achats : `purchase_invoice_create`, `_accept`, `_refuse` et `_post`, `purchase_open_item_settle`.
+
+**Compte de la connexion.** `xero` : la première organisation reliée ; `sage_accounting` et
+`sage_active` : la personne connectée ; `vosfactures` : le département principal ; `myunisoft` : la portée de la clé
+(ce premier appel l'active). `chift` n'a aucune adresse documentée : l'essai lit les types d'alerte
+(`webhook_type_list`), sans nom de compte.
+
+**Déclencheurs.**
+
+| Connecteur | Déclencheur | Forme |
+| :--- | :--- | :--- |
+| `chift`, `xero`, `myunisoft` | `events` | alerte signée (HMAC-SHA256), vérifiée ; le secret se copie de l'espace du service |
+| `myunisoft` | `entries_polled` | interrogation toutes les 15 minutes ; écritures enregistrées depuis le dernier passage ; une écriture modifiée n'est pas signalée |
+| `sage_accounting` | `documents_polled` | interrogation toutes les 5 minutes ; une ressource au choix parmi douze, nouvelle ou modifiée |
+| `sage_active` | `records_polled` | interrogation toutes les 5 minutes ; une ressource au choix parmi dix, nouvelle ou modifiée |
+| `vosfactures` | `documents_polled` | interrogation toutes les 5 minutes ; documents nouveaux ou modifiés, de vente ou d'achat ; les alertes du service ne sont pas signées |
+
+Xero vérifie une adresse en envoyant un lot vide signé : Lyxal répond `200` et ne range rien.
+
+| Connecteur | Opérations exclues |
+| :--- | :--- |
+| `chift` | dépréciées, demande de jeton, création et modification d'alerte (secret en entrée), programme à installer |
+| `xero` | 22 dépôts de pièce jointe en corps binaire brut ; paie, relevés bancaires et finance ne sont pas repris (autres pays ou partenaires choisis) |
+| `sage_active` | création d'entreprise, dépôt de fichier, adresses temporaires de téléchargement et d'aperçu, doublons de lecture |
+| `myunisoft` | fichiers en corps binaire brut ou en plusieurs parties, mots de passe, alertes (adresse et secret en entrée), jetons d'une personne, modification au chemin ambigu, paramètres comptables mal décrits |
+| `vosfactures` | comptes et connexion (mot de passe ou code API), suppression du compte, pièces jointes par adresse signée, création et modification d'alerte (code en entrée) |
+
+**Comparaison avec des projets ouverts** (n8n, Activepieces, Pipedream, Airbyte, Nango ; faits seulement) :
+
+| Connecteur | Ce qui a changé ou été confirmé |
+| :--- | :--- |
+| `xero` | Nango, Pipedream : mêmes adresses et même en-tête `xero-tenant-id` ; Airbyte : pages de 1 000, `If-Modified-Since`, reprise après un `429`. La connexion d'application de Nango n'est pas reprise : Xero ne l'offre pas en France |
+| `sage_accounting` | Nango : mêmes adresses, même paramètre `filter=apiv3.1` ; module vide chez Pipedream |
+| `chift` | Airbyte en lit une partie, en lecture seule |
+| `vosfactures` | Module vide chez Pipedream |
+| `myunisoft`, `sage_active` | Absents de ces projets : la documentation fait foi seule |
+
+**Non confirmé sans compte réel** :
+
+* Chift : débit (non publié, 5 appels par seconde retenus) ; signature des alertes ;
+* Xero : dépôt d'un fichier en plusieurs parties ; alerte dont `events` vaut `null` (refusée) ;
+* Sage Accounting : champ `updated_at` et ordre des listes de l'interrogation ;
+* Sage Active : tri et filtre sur la date de modification, corps des mises à jour, nom d'un type d'entrée
+  (`ThirdPartyIdentificationDtoInput` dans un exemple, `thirdPartyIdentificationGLDtoInput` dans un tableau),
+  reconnexion mensuelle (renouvellement limité à 30 jours) ;
+* MyUnisoft : hôte de l'appel de connexion, durée du jeton, taille des exports, unité des dates, rôle de
+  `society-id` selon la clé ;
+* VosFactures : débit (non publié, 2 appels par seconde retenus), listes sans pagination documentée.
+
+**Essais.** Cas rejoués (`recorded_cases_lot_p4`), un fichier SurrealQL par connecteur, qui éprouve chaque
+fonction écrite à la main ; signature des alertes de Xero et de MyUnisoft (`tests/it/webhook_forms.rs`) ; compte
+extérieur et en-têtes joints (`tests/it/environments.rs`).
+
+## Décisions prises au lot P4, absentes du plan (à valider par le CTO)
+
+| Sujet | Décision |
+| :--- | :--- |
+| Lot d'alertes vide | Un lot vide signé, au pointeur déclaré, répond `200` sans rien ranger. Avant, il était refusé, et Xero n'aurait jamais accepté l'adresse. Seul changement du Rust d'exécution |
+| Xero, portées | Portées fines seulement, les seules offertes aux applications créées depuis le 2 mars 2026 |
+| Sage Accounting | Livré bien que fermé à la France : utile aux filiales britanniques, irlandaises et canadiennes |
+| Sage Active | Écrit à la main d'après la documentation : le fichier du schéma est refusé à notre outil (`403`), sans contournement. `sales_document_email` compte comme une écriture alors que Sage l'offre en lecture : elle envoie un courriel |
+| Sage Active, clé d'abonnement | Rangée avec le secret de l'application dans `lyxal_secrets`, jointe au jeton par le mécanisme du lot M2 |
+| MyUnisoft | Alertes à créer hors du connecteur, car leur création demande un secret en entrée ; interrogation offerte à côté |
+| VosFactures | Interrogation à la place d'alertes non signées |
+| Chift | Les liens d'activation d'un client sont rendus : c'est leur seul usage (exception motivée dans `generate.toml`) |
+
 ## Connecteurs du lot P3 : encaissement
 
 Six connecteurs, en version `0.1.0`, un cas enregistré par opération au moins. Aucun compte créé, aucune
@@ -4397,7 +4509,6 @@ Services prévus au lot C7 **reportés** (ROADMAP, « Compléments du lot C7 »)
 | Inqom, autres API | Facturation (161 opérations, corps OData), paiement (82) et analytique (80) : descriptions propres, autres chemins de base et autres portées (`billingapi`, `paymentapi`, `analyticsapi`) ; dépôt d'une pièce comptable (`multipart/form-data`) |
 | Fieldwire | Description lisible (634 blocs OpenAPI de la référence) et moyen `session` existant, mais la suite des listes est rendue dans des **en-têtes de réponse** (`X-Has-More`, `X-Last-Synced-At`) qu'aucun style de pagination ne lit (144 listes) : format de paquet à étendre d'abord (lot de format) ; 123 étiquettes à regrouper sous 64 services |
 | PlanRadar | Description servie dans l'application seulement (`401` sans compte) |
-| MyUnisoft | Documentation Postman, sans OpenAPI ; clé de partenaire `X-Third-Party-Secret` jointe à un jeton saisi (en-têtes joints offerts aux moyens `oauth2_client_credentials` et `session` seulement) ; inscription de partenaire |
 | Finalcad | Documentation Postman, sans OpenAPI ; offre Entreprise |
 | Archireport | Service joignable (`api.archireport.com`, version 6.40.0), toute documentation derrière un jeton (`401`) |
 | Divalto | Aucun portail de développeur public joignable ; API sur partenariat |
@@ -4693,7 +4804,7 @@ documentation dit de se fier à `hasNextPage`, ce que fait le connecteur), débi
 Services prévus au lot C4 **reportés** (ROADMAP, « Compléments du lot C4 ») : connecteur générique
 des plateformes agréées XP Z12-013 (fichiers associés servis à un compte AFNOR seulement ; norme
 jamais recopiée), Chorus Pro (livré au lot CM2 pour l'API « Factures », après les en-têtes joints
-du lot M2), Tiime, Iopole, VosFactures, Libeo, Esker, Generix, Docoon,
+du lot M2), Tiime, Iopole, Libeo, Esker, Generix, Docoon,
 iPaidThat (aucune description lisible par machine servie sans compte, ou portail injoignable).
 
 ## Décisions prises au lot C4, absentes du plan (validées par le CTO le 2026-12-22, délégation)

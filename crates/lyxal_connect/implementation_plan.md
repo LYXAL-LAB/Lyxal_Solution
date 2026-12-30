@@ -5247,7 +5247,7 @@ moyen d'authentification, aucune dépendance nouveaux ; ni le format de paquet n
 `lyxal_core` et `lyxal_crypto` inchangés ; aucun compte créé, aucune API appelée avec des identifiants.
 
 **Pour reprendre.** Fait : les six connecteurs, leurs essais et les documents. Reste : les essais
-réels. Le lot P4 n'est pas commencé.
+réels.
 
 Bilan : `gocardless` (119 opérations), `mollie` (155), `paypal` (137), `payplug` (16), `stancer` (66) et `square`
 (294), un cas enregistré par opération au moins. Catalogue : 148 connecteurs dont 8 d'essai, 22 163 opérations
@@ -5316,6 +5316,85 @@ interrogation signale plus tard qu'une alerte ; données de paiement et données
 **Checklist.** Architecture : tout reste dans `lyxal_connect`. SurrealQL : fonctions pures à `COMMENT`, sous la
 liste blanche. Rust : constantes des paquets et listes d'essais seulement. Erreurs : codes existants, aucun
 message du fournisseur recopié. Événements, cryptographie : inchangés. Zéro dette : versions `0.1.0`.
+Validation CTO : à obtenir pour les décisions ci-dessus.
+
+### 17.48. Lot P4 : Chift, Xero, Sage Accounting, Sage Active, MyUnisoft et VosFactures (fait) — décisions hors plan à valider par le CTO
+
+Ce qui existe est décrit par le `README.md` (« Connecteurs du lot P4 », « Décisions prises au lot P4 »),
+`CONNECTORS.md` (§13, §14) et `ROADMAP.md` (« Compléments du lot P4 »). Aucune table, aucun code d'erreur, aucun
+moyen d'authentification, aucune dépendance nouveaux ; le format de paquet ne change pas ; `lyxal_core` et
+`lyxal_crypto` inchangés ; aucun compte créé, aucune API appelée avec des identifiants.
+
+**Pour reprendre.** Fait : les six connecteurs, leurs essais et les documents. Reste : les essais réels. Le lot
+P5 n'est pas commencé.
+
+Bilan : `chift` (237 opérations), `xero` (256), `sage_accounting` (286), `sage_active` (202), `myunisoft` (153) et
+`vosfactures` (64), un cas enregistré par opération au moins. Catalogue : 154 connecteurs dont 8 d'essai, 23 361
+opérations déclarées.
+
+Décisions hors plan, à valider par le CTO :
+
+1. **Lot d'alertes vide** (seul changement du Rust d'exécution, `src/webhook/mod.rs`) : un lot vide au pointeur
+   `items` déclaré, dont la signature est bonne, répond `200` sans rien ranger. Xero contrôle ainsi l'adresse. Un
+   tableau vide à la racine, un lot vide sans signature vérifiée ou dont le jeton est dans le corps restent refusés.
+2. **Xero** : portées fines seulement ; paie, relevés bancaires et finance non repris ; connexion d'application non
+   offerte, car Xero la réserve à d'autres pays que la France.
+3. **Sage Accounting** livré bien que fermé à la France : son autorisation n'accepte que `ca`, `gb` et `ie`.
+4. **Sage Active** écrit à la main d'après les pages publiques ; le fichier du schéma est refusé à notre outil et ce
+   refus n'a pas été contourné. Donc pas de `generate.toml` ni de `coverage.md` : la liste des écritures sensibles est
+   au `README.md`. `sales_document_email` a l'effet « écriture » alors que Sage l'offre en lecture.
+5. **Clé d'abonnement de Sage Active** : partie rangée avec le secret de l'application, jointe au jeton (lot M2).
+6. **Entreprise, client ou dossier visé** : une entrée de chaque appel (`xero_tenant_id`, `x_business`,
+   `organization_id`, `consumer_id`, `society_id`), car une connexion peut en ouvrir plusieurs.
+7. **Alertes** : reçues quand la signature se vérifie avec le format actuel (Chift, Xero, MyUnisoft) ; leur création
+   chez Chift, MyUnisoft et VosFactures n'est pas reprise, car elle demande un secret en entrée. Interrogation pour
+   Sage Accounting, Sage Active, VosFactures, et en plus pour MyUnisoft. Première passe sans rien signaler ;
+   ni nom de tiers ni montant dans l'alerte.
+8. **Chift, liens d'activation** : rendus, car ils sont le seul moyen de relier un client ; exception motivée dans
+   `generate.toml`.
+9. **PayPlug (lot P3)** : la limite de relecture part du curseur, plus de l'heure de la passe (§17.47, point 5). Les
+   autres interrogations bornées par l'heure ont été relues : aucune autre ne perd d'élément après une interruption,
+   sauf `brevo` au-delà de 90 jours (limite de son API) ; `pennylane` signale un curseur trop ancien.
+
+**Fonctions du Core réutilisées** : règles des catalogues pour toutes les entrées. **Manquante, signalée** : un
+UUID reçu en texte (la règle `uuid` n'accepte qu'un UUID natif) ; `regex` est utilisée à la place.
+
+| Fonction nouvelle (`$p: object`, pure, interne au connecteur) | Rôle |
+| :--- | :--- |
+| `fn::connect_op_<id>_v0_error` (`xero`, `sage_accounting`, `sage_active`, `myunisoft`, `vosfactures`) | erreur d'une réponse d'une fonction propre |
+| `fn::connect_op_<id>_v0_*_whoami_response` (les mêmes) | « qui suis-je », sans adresse électronique |
+| `fn::connect_op_sage_accounting_v0_document_changes_*`, `_sage_active_v0_record_changes_*`, `_myunisoft_v0_entry_changes_*`, `_vosfactures_v0_invoice_changes_*` | interrogation : requête depuis le curseur, éléments réduits, nouveau curseur |
+| `fn::connect_op_sage_active_v0_refused` | refus rendu dans un `200` |
+| `fn::connect_op_sage_active_v0_sales_document_email_request` | envoi d'un document par courriel |
+
+**Comparaison avec des projets ouverts** : README, même section.
+
+**Signalé, rien d'écrit** :
+
+* **format** : corps binaire brut (22 dépôts de Xero, 12 de MyUnisoft) ;
+* **`lyxal_core`** : règle pour un UUID reçu en texte ;
+* **`lyxal_crypto`** : aucun besoin.
+
+**Risques** : les descriptions de MyUnisoft, de VosFactures et de Sage Active, écrites d'après leur documentation,
+peuvent s'écarter du service ; trois services sans clé d'idempotence, donc une écriture d'issue inconnue
+doit être relue avant d'être recommencée ; Sage Active demande de se reconnecter chaque mois ; deux services
+demandent un partenariat.
+
+**Possibilités SurrealDB évaluées.**
+
+| Possibilité | Choix |
+| :--- | :--- |
+| Relations, vecteurs, séquences, vues, `LIVE`, `CHANGEFEED` | Non retenues : fonctions pures sur une requête ou une réponse, aucune donnée nouvelle |
+| Plein texte | Utilisé tel quel : les opérations nouvelles entrent dans l'index du catalogue |
+| Tables, index, événements, permissions, accès, transactions | Inchangés : paquets, curseurs et boîte d'arrivée passent par les tables existantes |
+| Objets imbriqués | Lus en entrée par les règles du Core ; sorties réduites par les quatre fonctions d'interrogation |
+
+**Essais.** Un fichier SurrealQL par connecteur ; cas rejoués (`recorded_cases_lot_p4`) ; signatures des alertes de
+Xero (lot vide compris) et de MyUnisoft ; compte extérieur de Xero, de Sage Accounting et de Sage Active.
+
+**Checklist.** Architecture : tout reste dans `lyxal_connect`. SurrealQL : fonctions pures à `COMMENT`, sous la
+liste blanche. Rust : lot vide des alertes, constantes des paquets et listes d'essais. Erreurs : codes existants,
+aucun message du fournisseur recopié. Événements, cryptographie : inchangés. Zéro dette : versions `0.1.0`.
 Validation CTO : à obtenir pour les décisions ci-dessus.
 
 ## Annexe A — Décisions L1 à L32 en vigueur

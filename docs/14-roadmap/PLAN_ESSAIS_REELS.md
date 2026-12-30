@@ -16,7 +16,7 @@ relevés le **25 décembre 2026** : ils peuvent changer, l'écran du service a t
 
 ## Mode d'emploi en une page
 
-**Ce qu'il y a à faire.** Lyxal sait parler à 140 services extérieurs (les « connecteurs »). Pour
+**Ce qu'il y a à faire.** Lyxal sait parler à 146 services extérieurs (les « connecteurs »). Pour
 vérifier que tout marche en vrai, il faut un compte d'essai chez chacun. 24 n'en demandent pas.
 
 **L'ordre.**
@@ -66,14 +66,14 @@ d'identité, RIB), et toute condition d'usage à signer au nom de l'entreprise.
 | Vague | Pour qui | Connecteurs |
 | :--- | :--- | :-: |
 | A — rien à créer | Claude seul | 24 |
-| B — compte gratuit, simple clé | apprenti | 34 |
+| B — compte gratuit, simple clé | apprenti | 35 |
 | C — compte gratuit, application à déclarer | apprenti | 20 |
-| D — bac à sable ou compte développeur | apprenti | 22 |
-| E — essai limité ⏳ | apprenti, sur ordre | 24 |
-| F — payant ou accès à demander 💶 ✉️ | apprenti pour les demandes, CTO pour le reste | 16 |
-| **Total** | | **140** |
+| D — bac à sable ou compte développeur | apprenti | 23 |
+| E — essai limité ⏳ | apprenti, sur ordre | 25 |
+| F — payant ou accès à demander 💶 ✉️ | apprenti pour les demandes, CTO pour le reste | 19 |
+| **Total** | | **146** |
 
-En plus : **86 lignes d'accès** pour les prochains connecteurs (§7.H), dont 8 à la décision du CTO.
+En plus : **85 lignes d'accès** pour les prochains connecteurs (§7.H), dont 8 à la décision du CTO.
 
 ---
 
@@ -406,7 +406,7 @@ dans le projet le 25/12/2026.
 | A23 | **Tout portail Opendatasoft** `opendatasoft` | l'adresse de deux portails publics (éducation, énergie) : liste, recherche, page suivante |
 | A24 | **Toute instance Data Fair** `data_fair` | l'adresse d'un portail public : jeux de données, lignes, page suivante |
 
-### 7.B Compte gratuit et simple clé (34)
+### 7.B Compte gratuit et simple clé (35)
 
 S'inscrire, créer la clé, la ranger. À faire dès que la vague 0 est finie.
 
@@ -446,6 +446,20 @@ S'inscrire, créer la clé, la ranger. À faire dès que la vague 0 est finie.
 | B32 | **WordPress** `wordpress` | Le site installé pour B5. Se connecter → Comptes → Profil → tout en bas « Mots de passe d'application » → donner le nom `lyxal-essais` → « Ajouter ». Il ne s'affiche **qu'une fois** ; ce n'est pas le mot de passe du site | `Identifiant`, `Mot de passe d'application`, adresse du site | ceux du compte : éditeur ou administrateur | 3 articles, 1 page, 2 commentaires, 1 image | non | gratuit (compris dans la vague 0) | à vérifier : libellés des écrans |
 | B33 | **Magento** `magento` | **Claude installe Magento 2.4** et range les accès. Système → Intégrations → « Ajouter une nouvelle intégration » → nom `lyxal-essais` → onglet API : choisir les droits → enregistrer → « Activer » → « Autoriser ». Quatre valeurs s'affichent : **seule** la troisième, « Access Token », sert | `Access Token`, adresse donnée par Claude (elle finit par `/rest/default`) | **toutes les ressources** (boutique d'essai seulement) | 3 produits, 2 clients, 2 commandes | non | gratuit (compris dans la vague 0) | à vérifier : libellés des écrans |
 | B34 | **Crisp** `crisp` | Un compte [Crisp](https://app.crisp.chat/initiate/signup/), offre gratuite. Puis Settings → Workspace Settings → Advanced configuration → « API Token » → « Generate Token ». La clé ne s'affiche **qu'une fois** ([aide](https://docs.crisp.chat/guides/rest-api/authentication/website-token/)) | `Identifier`, `Key`, **et** `Website ID` (l'identifiant de l'espace : Settings → Workspace Settings → Setup Instructions) | aucun choix à faire | 1 conversation avec la boîte 0.2, 2 contacts | non | gratuit (2 personnes) | 26/12/2026 ; à vérifier : libellés des écrans |
+| B35 | **VosFactures** `vosfactures` | Un compte [VosFactures](https://app.vosfactures.fr/signup) : 30 jours d'essai, puis l'offre gratuite toute seule. Pas à pas ci-dessous | `Code d'autorisation API` ; nom du compte : si l'adresse est `https://atelier.vosfactures.fr`, c'est `atelier` | aucun choix à faire | 2 clients, 2 produits, 1 facture marquée « test » | non : Lyxal relit la liste | gratuit : 3 documents par mois après l'essai | ✔ 30/12/2026 ; à vérifier : API ouverte dans l'offre gratuite |
+
+#### VosFactures, pas à pas (B35)
+
+1. Ouvrir la page d'inscription de la ligne et remplir avec l'adresse d'essai et une entreprise **fictive** (§3.5).
+2. Choisir un nom de compte court, par exemple `lyxal-essais`. Il devient le début de l'adresse du site : le noter dans
+   le coffre.
+3. Ne donner aucune carte bancaire. Au bout de 30 jours, le compte passe seul à l'offre gratuite.
+4. Aller dans **Paramètres** → **Paramètres du compte** → **Intégration**. Copier « Code d'autorisation API » dans le
+   coffre.
+5. Créer 2 clients et 2 produits fictifs. L'adresse électronique des clients est **la boîte 0.2**, jamais celle d'une
+   vraie personne : une facture peut partir par courriel.
+6. Ne pas relier de banque, ne pas activer la facturation électronique réelle.
+7. Vérifier : le coffre contient le nom du compte et le code.
 
 ### 7.C Compte gratuit et application à déclarer (20)
 
@@ -475,7 +489,7 @@ jeton **et** une application, créer les deux.
 | C18 | **Zoom** `zoom` | Un compte [Zoom](https://zoom.us/signup) Basic, puis une « General app » gérée par l'utilisateur sur le [Marketplace](https://marketplace.zoom.us/) ([aide](https://developers.zoom.us/docs/integrations/create/)), **sans la publier** | `Client ID`, `Client Secret` | `user:read:user`, réunions en lecture et écriture ; adresse de retour | 2 réunions futures sans invité | non | gratuit ; webinaires 💶 non testés | ✔ 25/12/2026 |
 | C19 | **Figma** `figma` | Un compte [Figma](https://www.figma.com/signup) Starter, un jeton personnel et une [application](https://www.figma.com/developers/apps) | `Personal access token` ; `Client ID`, `Client secret` | utilisateur, contenu de fichier et commentaires en lecture ; adresse de retour | 1 fichier avec 2 cadres et 1 commentaire | oui si l'offre le permet | gratuit, très peu d'appels permis | ✔ 25/12/2026 ; à vérifier : webhooks hors équipe payante |
 
-### 7.D Bac à sable ou compte développeur (22)
+### 7.D Bac à sable ou compte développeur (23)
 
 Un « bac à sable » est une copie du service avec de fausses données. Vérifier à chaque connexion que
 l'écran affiche bien « Test », « Sandbox » ou « Développement ».
@@ -504,6 +518,7 @@ l'écran affiche bien « Test », « Sandbox » ou « Développement ».
 | D20 | **PayPlug** `payplug` | Un compte sur le [portail PayPlug](https://portal.payplug.com/), resté **en mode test**. Pas à pas ci-dessous | la clé d'API **de test** (« Environment : Test ») | aucun choix à faire | 1 paiement de 10 € par carte de test | non : Lyxal relit la liste | à vérifier à l'écran | ◐ 30/12/2026 : l'inscription refuse notre outil |
 | D21 | **Stancer** `stancer` | Un compte dans l'[espace client](https://manage.stancer.com). Pas à pas ci-dessous | la clé secrète **de test**, qui commence par `stest_` | aucun choix à faire | 1 client, 1 paiement de 10 € | non : Lyxal relit la liste | gratuit en test (à confirmer) | ✔ 30/12/2026 ; à vérifier : informations demandées sur l'entreprise |
 | D22 | **Square** `square` | Un compte [Square](https://app.squareup.com/signup), puis une application dans la [console](https://developer.squareup.com/apps), en mode **Sandbox**. Pas à pas ci-dessous | `Sandbox Access Token` ; clé de signature du webhook ; pour l'écran d'accord : `Sandbox Application ID`, `Sandbox Application Secret` ; « Environnement : `sandbox` » | aucun choix à faire ; adresse de retour | 2 articles, 1 client, 1 paiement noté « espèces » | oui : adresse à coller chez le service | gratuit | ✔ 30/12/2026 ; à vérifier : libellés des écrans |
+| D23 | **Xero** `xero` | Une [connexion Xero gratuite](https://www.xero.com/signup/developers/), puis la société de démonstration, puis une application dans [My Apps](https://developer.xero.com/app/manage). Pas à pas après ceux des services de paiement | `Client id`, `Client secret` ; clé de signature du webhook (« Webhooks key ») | choisis par Claude à la connexion ; adresse de retour | celles de la société de démonstration | oui : adresse à coller chez le service | gratuit : 5 sociétés reliées, 1 000 appels par jour | ✔ 30/12/2026 ; à vérifier : libellés des écrans |
 
 #### Les six services de paiement, pas à pas (D17 à D22)
 
@@ -600,7 +615,27 @@ connexion, choisir le service, choisir le moyen (clé, jeton ou identifiants), c
 `sandbox` dans le réglage `environment` pour GoCardless, PayPal et Square. L'apprenti n'a rien à coller dans
 Lyxal ; il garde seulement la fiche du coffre exacte.
 
-### 7.E ⏳ Essai limité dans le temps — seulement sur ordre du CTO (24)
+#### Xero, pas à pas (D23)
+
+Xero est un logiciel de comptabilité néo-zélandais, en anglais. Tout se fait dans sa **société de démonstration**
+(« Demo Company ») : elle est fausse et se remet à zéro.
+
+1. Ouvrir la page d'inscription de la ligne et remplir. Téléphone : celui des essais. Aucune carte n'est demandée.
+2. Ouvrir le courrier de confirmation et choisir un mot de passe généré par le coffre. Activer la double
+   authentification si elle est demandée.
+3. Se connecter sur [login.xero.com](https://login.xero.com/). Ne pas créer de vraie société : chercher la
+   « Demo Company » dans la liste des sociétés et cliquer sur « Try the Demo Company »
+   ([aide](https://central.xero.com/s/article/Use-the-demo-company)). Choisir un pays si l'écran le demande : Royaume-Uni.
+4. Ouvrir [My Apps](https://developer.xero.com/app/manage) → **New app**. Nom : `Lyxal essais`. Type : **Web app**.
+   Ne pas choisir « Custom connection » (payant, et fermé à la France).
+5. Adresse du site : celle de l'entreprise. Adresse de retour : celle du §4.
+6. Créer, puis ouvrir **Configuration** : copier `Client id`, cliquer sur « Generate a secret » et copier
+   `Client secret`. Le secret ne s'affiche **qu'une fois**.
+7. Plus tard, pour le webhook : page **Webhooks**, cocher les factures et les contacts, coller l'adresse donnée par Claude,
+   enregistrer, copier « Webhooks key ». Xero contrôle l'adresse : l'état doit devenir « OK ».
+8. À l'écran d'accord, choisir **Demo Company** seulement.
+
+### 7.E ⏳ Essai limité dans le temps — seulement sur ordre du CTO (25)
 
 **Ne rien ouvrir maintenant.** Au signal du CTO, ouvrir les comptes **par petits groupes** (3 à 5 à la
 fois), le jour même où Claude est prêt. Noter dans le suivi la date de fin. **Ne pas donner de carte
@@ -632,13 +667,30 @@ bancaire** ; si elle est exigée, s'arrêter. Avant la fin de l'essai, vérifier
 | E22 | **folk** `folk` | Un [essai de 14 jours](https://www.folk.app/) sans carte, puis réglages de l'espace → « API » ([page directe](https://app.folk.app/apps/contacts/network/settings/api-keys)) → créer une clé | `API key`, et plus tard le secret du webhook | aucun choix à faire | 1 groupe, 3 personnes, 1 entreprise | oui : adresse à coller chez le service | ⏳ 14 jours, puis payant 💶 | 26/12/2026 ; à vérifier : l'offre qui contient l'API (au-dessus de « Standard ») |
 | E23 | **Aircall** `aircall` | Un [essai gratuit](https://aircall.io/fr/), puis dans le tableau de bord (dashboard.aircall.io) : Integrations → API Keys → « Add a new API key ». Le jeton ne s'affiche **qu'une fois** | `API ID` **et** `API token` ; plus tard le `token` du webhook | aucun choix à faire | 2 contacts fictifs, 1 appel entre deux postes de l'entreprise. **Ne jamais lancer de campagne d'appels** | oui : adresse à coller chez le service | ⏳ durée à vérifier, puis payant 💶 | 26/12/2026 ; à vérifier : durée, API ouverte pendant l'essai |
 | E24 | **noCRM.io** `nocrm` | Un [essai de 15 jours](https://www.nocrm.io/fr/pricing) sans carte, puis Administration → « API » → créer une clé ([aide](https://www.nocrm.io/api)) | `Clé d'API`, sous-domaine : si l'adresse est `https://atelier.nocrm.io`, c'est `atelier` | compte administrateur | 3 pistes, 1 liste de prospection de 3 lignes | non | ⏳ 15 jours, puis payant 💶 | 26/12/2026 ; à vérifier : libellés des écrans |
+| E25 | **Sage Accounting** `sage_accounting` | **Service fermé aux entreprises françaises** (Royaume-Uni, Irlande et Canada seulement) : à ouvrir seulement si le CTO veut cet essai. Un compte développeur sur le [portail Sage](https://developerselfservice.sageone.com/), puis un essai du logiciel britannique. Pas à pas ci-dessous | `Client ID`, `Client Secret` | accès complet (`full_access`) ; adresse de retour | 2 clients, 1 facture brouillon | non : Lyxal relit la liste | ⏳ durée et prix à vérifier 💶 | portail développeur ✔ 30/12/2026 ; à vérifier : page de l'essai, que notre outil n'a pas pu ouvrir |
 
-### 7.F 💶 ✉️ Payant, ou accès à demander à l'éditeur (16)
+#### Sage Accounting, pas à pas (E25)
+
+**Ne pas confondre** : pour une entreprise française, c'est Sage Active (F19). Cette ligne sert aux clients qui ont une
+société au Royaume-Uni, en Irlande ou au Canada.
+
+1. Attendre le signal du CTO, comme pour toute la vague E.
+2. Ouvrir le [portail développeur](https://developerselfservice.sageone.com/) → « Login or Sign Up » → « Use your Email
+   Address », avec l'adresse d'essai.
+3. Créer une application : nom `Lyxal essais`, adresse de retour du §4. Copier `Client ID` et `Client Secret`.
+4. Ouvrir l'essai de « Sage Accounting » du Royaume-Uni depuis [sage.com/en-gb](https://www.sage.com/en-gb/), avec une
+   société **fictive** et la même adresse. Si une carte bancaire ou un numéro officiel est exigé, s'arrêter et le noter.
+5. Créer 2 clients fictifs et 1 facture laissée en **brouillon**.
+6. Noter dans le suivi la date de fin de l'essai.
+7. Vérifier : l'écran d'accord propose bien « United Kingdom ».
+
+### 7.F 💶 ✉️ Payant, ou accès à demander à l'éditeur (19)
 
 **Le premier jour**, depuis l'adresse de l'entreprise (accord du CTO du 25 décembre 2026) :
 
 * **s'inscrire seul** : F2 Qonto, F7 HelloAsso, F8 QuickBooks, F9 Procore, F11 Fintecture, F12 Alma ;
-* **envoyer un message** ✉️ : F10 Inqom, F13 Ankorstore, F14 Weezevent, F15 Taleez, F16 iAdvize, et E1 Pennylane ;
+* **envoyer un message** ✉️ : F10 Inqom, F13 Ankorstore, F14 Weezevent, F15 Taleez, F16 iAdvize, F17 Chift,
+  F18 MyUnisoft, F19 Sage Active, et E1 Pennylane ;
 * **ne rien envoyer** : F1 PayFit (fermé), F3 Urssaf (dossier avec le CTO), F4 Lucca, F5 Factorial et
   F6 Spendesk (décision du CTO).
 
@@ -705,6 +757,50 @@ La ligne 🛑 toucherait de vraies personnes : on ne branche rien sans l'accord 
 | F14 | **Weezevent (billetterie)** `weezevent` | Un compte gratuit [Weezevent](https://weezevent.com/fr/), puis écrire à **support@weezevent.com**. Objet : « Demande de client ID et client secret pour l'API ». Ajouter le nom et le numéro de l'organisation ([aide](https://docapi.weezevent.com/#/authentication)) | `Client ID`, `Client secret`, numéro de l'organisation | billetterie en lecture | 1 événement gratuit non publié | non | ✉️ compte sans abonnement | ✔ 25/12/2026 ; à vérifier : délai du support |
 | F15 | **Taleez (recrutement)** `taleez` | Le [formulaire de démonstration](https://taleez.com/contact/demo) ; questions d'API : **tech.support@taleez.com**. Objet : « Compte d'essai avec API & Webhooks ». Clés ensuite dans Paramètres → « API & Webhooks » | `Clé secrète` d'API | offres et candidats en lecture et écriture | 1 offre non publiée, 2 candidats fictifs | non | ✉️ prix non affiché | ✔ 25/12/2026 |
 | F16 | **iAdvize** `iadvize` | Le [formulaire de compte développeur](https://docs.google.com/forms/d/e/1FAIpQLSfKbBBwHtXU60D0bw6dPejF1_h2VBiPAf60LpQWtJ7h6dvXeg/viewform) (compte Google nécessaire ; réponse annoncée sous 48 h, [aide](https://docs.iadvize.dev/apps/build-your-app/getting-started)). Projet : « Relier les conversations iAdvize à un logiciel de gestion » | adresse et mot de passe d'un **utilisateur réservé aux essais** | utilisateur administrateur | 1 projet d'essai, 1 conversation | non | ✉️ 💶 sur contrat | ✔ 25/12/2026 |
+| F17 | **Chift** `chift` | Le [formulaire de contact](https://www.chift.eu/contact). Objet : « Éditeur de logiciel : accès Sandbox à l'API unifiée ». Pas à pas ci-dessous | `Account ID`, `Client ID`, `Client secret` d'une clé **Sandbox** ; plus tard le secret du webhook | toutes les API de la Sandbox | celles de la Sandbox | oui : adresse à coller chez le service | ✉️ 💶 prix non affiché | page de contact ✔ 30/12/2026 ; à vérifier : champs du formulaire |
+| F18 | **MyUnisoft** `myunisoft` | [Devenir éditeur partenaire](https://myu.fr/cabinet-comptable/programme-editeurs-partenaires/) → « Devenez partenaire » ; sinon commercial@myunisoft.fr, 01 87 44 95 80. Objet : « Éditeur partenaire : clé d'API et environnement de test ». Pas à pas ci-dessous | clé secrète de partenaire (`X-Third-Party-Secret`), clé du dossier d'essai ; plus tard le secret du webhook | écritures, plan comptable, balance, documents | 1 dossier fictif du cabinet d'essai | oui : créé avec MyUnisoft | ✉️ convention de partenariat → CTO | page ✔ 30/12/2026 ; à vérifier : champs à l'écran |
+| F19 | **Sage Active** `sage_active` | Demander un abonnement d'essai par le [formulaire d'aide de Sage](https://developer.sage.com/active/docs/latest/g/resources/overview/support). Objet : « Sage Active subscription for a software integration (France) ». Pas à pas ci-dessous | `Client ID`, `Client Secret`, `Subscription Key` ; « Région : `fr` » | lecture et écriture ; adresse de retour | 2 clients, 1 produit, 1 devis | non : Lyxal relit la liste | ✉️ 💶 prix à demander | connexion au logiciel ✔ 30/12/2026 ; à vérifier : pages de Sage, que notre outil n'a pas pu ouvrir |
+
+#### Chift, MyUnisoft et Sage Active, pas à pas (F17 à F19)
+
+**Dans les trois cas** : utiliser l'adresse de l'entreprise et le modèle de demande plus bas ; noter la date dans le suivi ;
+relancer une seule fois après 7 jours ; ne signer aucun contrat et n'accepter aucun prix : tout va au CTO.
+
+**Chift (F17)** — un service qui relie un logiciel à beaucoup de logiciels de comptabilité et de caisse.
+
+1. Ouvrir le formulaire de la ligne. Copier le modèle de demande et ajouter : « Nous souhaitons d'abord un accès Sandbox. »
+2. Si un rendez-vous est proposé, le transmettre au CTO.
+3. À l'ouverture du compte, se connecter à la plateforme Chift et choisir l'environnement **Sandbox**, jamais Production.
+4. Page **API Keys** ([aide](https://docs.chift.eu/platform/getting-started/create-api-key.md)) : l'`Account ID` est en haut
+   à gauche ; créer une clé `lyxal-essais`. Le `Client secret` ne s'affiche **qu'une fois**.
+5. Vérifier : trois valeurs dans le coffre, et la mention « Sandbox ».
+
+**MyUnisoft (F18)** — le logiciel des cabinets comptables français.
+
+1. Préparer ce qui est demandé : nom du logiciel, description en deux phrases, logo, adresse du site, et ce que l'on veut
+   lire et écrire (écritures, plan comptable, balance, documents).
+2. Ouvrir la page de la ligne → « Devenez partenaire ». Si rien ne répond, écrire à l'adresse de la ligne avec le modèle.
+3. La **convention** reçue va au CTO, sans la signer.
+4. Après accord, MyUnisoft remet une clé de partenaire et un accès à un cabinet d'essai. Ranger la clé.
+5. Dans le cabinet d'essai : **Paramètres** → **Connecteurs dossier** → créer une clé pour le dossier fictif, et la ranger.
+   Une clé de dossier suffit ; ne pas créer de clé pour tout le cabinet.
+6. Demander à MyUnisoft comment créer le webhook d'essai, sans donner l'adresse avant que Claude la fournisse.
+7. Vérifier : deux clés dans le coffre, et le nom du dossier fictif.
+
+**Sage Active (F19)** — le logiciel de gestion en ligne de Sage pour la France.
+
+1. Créer un « Sage ID » avec l'adresse de l'entreprise, sur le site développeur de Sage (« Sign up », en haut à droite).
+2. Envoyer la demande par le formulaire de la ligne, en décrivant le projet avec le modèle. Le programme pour éditeurs
+   n'est pas encore ouvert : c'est la voie indiquée par Sage.
+3. Une fois l'accès reçu, se connecter à [Sage Active France](https://www.fr.active.sage.com/). « Organization not found »
+   veut dire que l'adresse n'est pas encore reconnue : le signaler à Sage, ne pas créer un second compte.
+4. Aller dans **Configuration** → **Public API** → **Application keys** ; remplir les coordonnées, puis « Add a new
+   application ». Nom : `Lyxal essais`. Type : **Web Application**.
+5. Choisir **Sage Active FR**. « Callback URLs » : l'adresse de retour du §4. « Permissions » : lecture et écriture.
+6. Copier `Client ID`, `Client Secret` et `Subscription Key`. Écrire aussi : `Région : fr`.
+7. Créer 2 clients, 1 produit et 1 devis fictifs. **Ne valider aucune facture** : elle ne pourrait plus s'effacer. L'adresse
+   électronique des clients est la boîte 0.2.
+8. Vérifier : trois valeurs et la région dans le coffre. La connexion est à refaire environ une fois par mois.
 
 **Modèle de demande ✉️** — à copier ; ce qui est entre crochets se remplace. Sans document joint ; une
 seule relance après 7 jours sans réponse.
@@ -743,7 +839,7 @@ seule relance après 7 jours sans réponse.
 Dépense nécessaire : **environ 130 à 255 € sur un an** (domaine et serveur), plus les SMS ; moins si le
 serveur est arrêté après les essais.
 
-### 7.H Demandes d'accès pour les prochains connecteurs (86)
+### 7.H Demandes d'accès pour les prochains connecteurs (85)
 
 Ces services **n'ont pas encore de connecteur** dans Lyxal. On demande les accès maintenant parce que les
 réponses peuvent être longues ; Claude écrira le connecteur ensuite. **Rien à brancher, rien à tester ici** :
@@ -800,7 +896,6 @@ Commencer par le premier tableau. La colonne « Objet » donne l'objet du messag
 | N° | Service | Où | Ce qui est demandé | Délai et prix affichés | Objet, et phrase à ajouter | Vérifié |
 | :-: | :--- | :--- | :--- | :--- | :--- | :--- |
 | H20 | **Silae** | [Formulaire partenaires](https://www.silae.fr/contacter-silae/partenaires/) · 04 42 50 96 07 | Nom, adresse professionnelle, téléphone, fonction, société, **SIRET**, code postal | Non affichés | « Partenariat éditeur et environnement de test de l'API ». Profil le plus proche : intégrateur ; écrire « éditeur » dans le message | Oui — [API](https://www.silae.fr/api-silae/) |
-| H21 | **MyUnisoft** | [Devenir éditeur partenaire](https://myu.fr/cabinet-comptable/programme-editeurs-partenaires/) → « Devenez partenaire ». Sinon commercial@myunisoft.fr, 01 87 44 95 80 | Convention de partenariat → CTO ; champs à vérifier à l'écran | Non affichés | « Éditeur partenaire : clé d'API et environnement de test » | Page : oui |
 | H22 | **Sage 50 et 100** | <https://www.sage.com/fr-fr/partenaires/partenaires-technologiques/> | À vérifier à l'écran | Aucun prix français trouvé | « Éditeur : accès développeur Sage 50 et Sage 100 France ». Préciser **France** | **À vérifier à l'écran** : le site refuse notre outil (403) |
 | H23 | **Tiime** | <https://www.tiime.fr/partenaires> (« Partenariat technologique ») · contact@tiime.fr | Clientèle, programme, nombre de clients, téléphone | Non affichés | « Partenariat technologique : accès à l'API » | Oui |
 | H24 | **Docoon** | <https://docoon.com/partenaires/?get=Éditeurs> → « Devenir partenaire » · contact@docoon.com | À vérifier à l'écran | Non affichés | « Éditeur partenaire : bac à sable de l'API » | Oui |
@@ -1022,6 +1117,9 @@ s'ajoutent au parcours commun)
 | folk | signature des alertes ; champs personnalisés ; écriture répétée sans doublon |
 | Aircall | **toute la description** ; échange du code de connexion ; alerte reçue ; fin des listes |
 | noCRM.io | **toute la description** ; retrait d'un membre d'équipe ; 2 000 demandes par jour au plus |
+| VosFactures | **toute la description** ; code API en en-tête ; liste triée par date de modification ; documents « test » rangés à part ; débit |
+| Xero | société choisie à chaque appel ; contrôle de l'adresse du webhook ; dépôt d'un fichier ; fin des listes ; 60 appels par minute |
+| Sage Accounting | pays proposés à l'écran d'accord ; renouvellement toutes les 5 minutes ; date de modification des listes |
 | PandaDoc | adresse de la région européenne ; débit ; une clé Sandbox suffit |
 | PayFit | signature et forme des alertes |
 | Qonto | le « Staging token » est accepté à la connexion et à chaque appel ; le webhook se crée tout seul |
@@ -1039,6 +1137,9 @@ s'ajoutent au parcours commun)
 | Weezevent | réponse de l'essai ; listes ; droits |
 | Taleez | droits de la clé ; erreurs |
 | iAdvize | connexion ; 10 connexions par minute au plus ; taille des pages |
+| Chift | signature des alertes ; débit ; création répétée sans doublon ; client et connexion fictifs |
+| MyUnisoft | **toute la description** ; clé refusée sans la clé de partenaire ; écriture retrouvée par son identifiant d'origine ; signature des alertes ; unité des dates |
+| Sage Active | **toute la description** ; clé d'abonnement ; tri et filtre par date de modification ; refus rendu dans une réponse réussie ; reconnexion mensuelle |
 
 ---
 
@@ -1142,6 +1243,7 @@ Déjà suivis plus haut avec leur compte commun : B1 Brevo (ligne 2.1), B4 Scale
 | B32 WordPress `wordpress` | ☐ | | ☐ | — | ☐ | installé par Claude : ☐ |
 | B33 Magento `magento` | ☐ | | ☐ | — | ☐ | installé par Claude : ☐ |
 | B34 Crisp `crisp` | ☐ | | ☐ | ☐ | ☐ | identifiant de l'espace noté : ☐ |
+| B35 VosFactures `vosfactures` | ☐ | | ☐ | — | ☐ | nom du compte noté : ☐ |
 
 ### Vague C — application à déclarer
 
@@ -1193,6 +1295,7 @@ Déjà suivis plus haut avec leur compte commun : C2 Slack (ligne 2.7), C13 Disc
 | D20 PayPlug `payplug` | ☐ | | ☐ | ☐ | ☐ | clé de test : ☐ |
 | D21 Stancer `stancer` | ☐ | | ☐ | ☐ | ☐ | clé en `stest_` : ☐ |
 | D22 Square `square` | ☐ | | ☐ | ☐ | ☐ | « Environnement : `sandbox` » noté : ☐ |
+| D23 Xero `xero` | ☐ | | ☐ | ☐ | ☐ | « Demo Company » ouverte : ☐ |
 
 ### Vague E — ⏳ sur ordre
 
@@ -1223,6 +1326,7 @@ Déjà suivis plus haut avec leur compte commun : E7 Twilio (ligne 2.5).
 | E22 folk `folk` | ☐ | | ☐ | ☐ | ☐ | ouvert le … / fin le … ; API ouverte : ☐ |
 | E23 Aircall `aircall` | ☐ | | ☐ | ☐ | ☐ | ouvert le … / fin le … ; API ouverte : ☐ |
 | E24 noCRM.io `nocrm` | ☐ | | ☐ | ☐ | ☐ | ouvert le … / fin le … |
+| E25 Sage Accounting `sage_accounting` | ☐ | | ☐ | ☐ | ☐ | ouvert le … / fin le … ; hors de France |
 
 ### Vague F — 💶 ✉️ demandes à envoyer
 
@@ -1244,6 +1348,9 @@ Déjà suivis plus haut avec leur compte commun : E7 Twilio (ligne 2.5).
 | F14 Weezevent (billetterie) `weezevent` | ☐ | | ☐ | ☐ | ☐ | demande envoyée le … / réponse le … ; accord du CTO pour payer ou brancher : ☐ |
 | F15 Taleez (recrutement) `taleez` | ☐ | | ☐ | ☐ | ☐ | demande envoyée le … / réponse le … ; accord du CTO pour payer ou brancher : ☐ |
 | F16 iAdvize `iadvize` | ☐ | | ☐ | ☐ | ☐ | demande envoyée le … / réponse le … ; accord du CTO pour payer ou brancher : ☐ |
+| F17 Chift `chift` | ☐ | | ☐ | ☐ | ☐ | demande envoyée le … / réponse le … ; clé Sandbox rangée : ☐ |
+| F18 MyUnisoft `myunisoft` | ☐ | | ☐ | ☐ | ☐ | demande envoyée le … / réponse le … ; convention remise au CTO le … |
+| F19 Sage Active `sage_active` | ☐ | | ☐ | ☐ | ☐ | demande envoyée le … / réponse le … ; région notée : ☐ |
 
 ### Vague H — accès pour les prochains connecteurs
 
@@ -1269,7 +1376,6 @@ Déjà suivis plus haut avec leur compte commun : E7 Twilio (ligne 2.5).
 | H18 GRDF ADICT (gaz) |  | | | | ☐ |
 | H19 RDV Service Public |  | | | | ☐ |
 | H20 Silae |  | | | | ☐ |
-| H21 MyUnisoft |  | | | | ☐ |
 | H22 Sage 50 et 100 |  | | | | ☐ |
 | H23 Tiime |  | | | | ☐ |
 | H24 Docoon |  | | | | ☐ |

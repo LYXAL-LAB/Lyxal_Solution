@@ -1,4 +1,4 @@
-# Connecteurs à venir : lots P4 à P24, ajouts et accès
+# Connecteurs à venir : lots P5 à P24, ajouts et accès
 
 Liste ordonnée des services à connecter, établie le 2026-12-25 à la demande du CTO : les connecteurs que
 tout le monde utilise, et ceux du marché français dans tous les secteurs. Une ligne est retirée quand son
@@ -25,9 +25,9 @@ d'API n'a encore été fait pour ces services.
 | Nango | 65fa432 | 1 931 |
 
 - Réunion avec l'inventaire : 5 670 noms, avec quelques doublons d'écriture. 1 364 sont dans au moins deux des cinq projets, 427 dans trois, 106 dans quatre, 68 dans les cinq.
-- Chez nous : 140 connecteurs réels, ceux des lots C12 a (Cal.com, Attio, PandaDoc, Bitly, SurveyMonkey), P1, P2 et P3 compris, non reproposés.
+- Chez nous : 146 connecteurs réels, ceux des lots C12 a (Cal.com, Attio, PandaDoc, Bitly, SurveyMonkey) et P1 à P4 compris, non reproposés.
 - Manquants présents dans au moins 4 des 7 sources : **517**, ces 5 compris. Liste en annexe A.
-- Présents dans les 7 sources et manquants : OpenAI, Xero, LinkedIn, Wufoo, Clockify, Customer.io, PagerDuty, Copper, Harvest, GitLab, Okta, Reddit.
+- Présents dans les 7 sources et manquants : OpenAI, LinkedIn, Wufoo, Clockify, Customer.io, PagerDuty, Copper, Harvest, GitLab, Okta, Reddit.
 - 179 services présents dans au moins deux projets ouverts manquaient à notre inventaire ; notables : Akeneo, TikTok Ads, Lightspeed Retail, Sage HR, Zoho Expense, Fleetio, Plaid, Pretix, Threads, Saleor, BigQuery.
 
 **Limite importante** : ces projets couvrent mal la France. Sont absents des sources lues : Silae, Cegid, EBP, Libeo, Agicap, Swile, Edenred, Skello, Docage, Universign, Goodflag, Zelty, Zenchef, Hiboutik, Mondial Relay, Chronopost, Doctolib, Digiforma, Dendreo, Yuman, Dashdoc, Partoo, Mapotempo, Lengow, Innovorder. Pour eux, seule la documentation de l'éditeur fait foi.
@@ -44,22 +44,9 @@ d'API n'a encore été fait pour ces services.
 
 ## 3. Lots proposés, dans l'ordre
 
-Le lot P1 (logiciels à l'adresse saisie : Odoo, PrestaShop, Dolibarr, WordPress, Magento) est livré : `README.md`, « Connecteurs du lot P1 ». Le lot P2 (Salesforce, Aircall, Crisp, noCRM.io, Folk, Close) aussi : « Connecteurs du lot P2 ». Le lot P3 (GoCardless, Mollie, PayPal, PayPlug, Stancer, Square) aussi : « Connecteurs du lot P3 ».
+Le lot P1 (logiciels à l'adresse saisie : Odoo, PrestaShop, Dolibarr, WordPress, Magento) est livré : `README.md`, « Connecteurs du lot P1 ». Le lot P2 (Salesforce, Aircall, Crisp, noCRM.io, Folk, Close) aussi : « Connecteurs du lot P2 ». Le lot P3 (GoCardless, Mollie, PayPal, PayPlug, Stancer, Square) aussi : « Connecteurs du lot P3 ». Le lot P4 (Chift, Xero, Sage Accounting, Sage Active, MyUnisoft, VosFactures) aussi : « Connecteurs du lot P4 ».
 
-Règle d'ordre : usage en France d'abord, puis popularité, à source technique vérifiée. Les lots P4 à P24 n'exigent pas d'ajout au format, **sauf** les cas notés dans la dernière colonne. « Description à écrire » = même méthode que WooCommerce et Freshdesk.
-
-### Lot P4 — Comptabilité et facturation
-
-
-| Service | Présence, rang Zapier | Secteur, pourquoi | Source technique | Authentification | Taille | Ce qui bloque |
-|---|---|---|---|---|---|---|
-| **Chift** | 1/7 (AB) | API unique vers de nombreux logiciels de compta, caisse, hôtel et facturation européens : seule voie publique trouvée vers Sage 100 France | [V] `docs.chift.eu/api-reference/openapi.json` ; Airbyte `source-chift` | [V] jeton de session | 248 op. | Service payant : contrat du client ou de l'éditeur |
-| **Sage Accounting** | 3/7 (AP PD Z) Z1165 | Compta en ligne Sage (n'est pas Sage 50 ni 100) | [V] `developer.sage.com/accounting/llms.txt` : pages à bloc OpenAPI 3.1 | [S] OAuth 2.0 code | [S] ~250 op. (839 pages sur plusieurs versions) | — |
-| **MyUnisoft** | absent des sources | Compta des cabinets français | [V] collection Postman officielle, 167 requêtes ; portail `partners.api.myunisoft.fr` | [V] Bearer ; appels d'authentification cabinet puis utilisateur | 167 op. | Clé de partenaire pour s'en servir ; conversion Postman à écrire |
-| **VosFactures** | 2/7 (MK PD) | Facturation TPE française | [V] `vosfactures/api` README officiel | [V] jeton, sous-domaine | [S] 40 à 60 op. | Description à écrire |
-| **Xero** | 7/7 (AB AP MK n8n NG PD Z) Z78 | Compta, 7 sources sur 7 (usage France faible) | [V] `XeroAPI/Xero-OpenAPI` `xero_accounting.yaml` | [V] OAuth 2.0 ; en-tête `Xero-tenant-id` par appel [S] | 235 op. | — |
-| **Sage Active** | absent des sources | Nouvelle offre cloud Sage en France | [V] documentation GraphQL `developer.sage.com/active/docs/latest/…` | [S] OAuth 2.0 | à mesurer | Schéma complet non trouvé en fichier |
-
+Règle d'ordre : usage en France d'abord, puis popularité, à source technique vérifiée. Les lots P5 à P24 n'exigent pas d'ajout au format, **sauf** les cas notés dans la dernière colonne. « Description à écrire » = même méthode que WooCommerce et Freshdesk.
 
 ### Lot P5 — Travail d'équipe et développement
 
@@ -329,7 +316,7 @@ Ordre conseillé : A2 et A5 d'abord, car ils débloquent le plus. Chaque ajout r
 | **A6** — corps et réponses XML, SOAP | Mondial Relay (API 2 en XML sur HTTP, recherche de point relais encore en SOAP), Chronopost, écriture PrestaShop avant la version 9, Amazon S3 | PDF Mondial Relay `storage.mondialrelay.fr/Présentation des WebServices V1.2-1.pdf` (lu par la recherche web) ; Chronopost non vérifié. Contournement déjà livré : Sendcloud et Boxtal |
 | **A7** — variantes de signature des webhooks (date ISO, corps + date, corps + adresse, HMAC-SHA512, ECDSA, PBKDF2) | déclencheurs de connecteurs livrés : Zendesk, Webflow, Klaviyo, BambooHR, Trello, SendGrid, Weezevent | `ROADMAP.md`. Les trois dernières variantes relèvent de `lyxal_crypto` |
 | **A8** — signature HMAC propre de chaque requête | Worldline Direct, ancienne API d'OVHcloud, Outscale | schéma Worldline [S]. Besoin `lyxal_crypto` à étudier |
-| **A9** — conversion de collections Postman | MyUnisoft (167 requêtes), Teamtailor (197) | collections lues. Outil de génération seulement |
+| **A9** — conversion de collections Postman | Teamtailor (197) | collection lue. Outil de génération seulement |
 
 **Hors du modèle HTTP, décision à part** : bases de données (PostgreSQL, MySQL, SQL Server, MongoDB), SFTP / FTP, IMAP et SMTP génériques. Elles sont très utilisées dans n8n et demandées par les ETI (export Sage ou EBP par fichier), mais relèvent d'autres briques que `lyxal_connect`.
 
@@ -347,7 +334,7 @@ Par ordre d'intérêt. Les adresses exactes, le message à copier et le suivi de
 | AFNOR | Fichiers associés à la norme XP Z12-013 | Le texte se lit gratuitement en ligne ; les fichiers associés s'achètent. Un seul connecteur générique servirait toutes les plateformes agréées |
 | Tiime | Inscription à la bêta | [V] réservée aux cabinets inscrits ; 10 pages publiques |
 | Iopole (bac à sable en libre inscription), Docoon, Esker, Generix, Libeo, iPaidThat | Accès partenaire facturation électronique | Pas de description lisible ; Iopole a une documentation courte |
-| MyUnisoft | Clé de partenaire | [V] la description suffit pour écrire, pas pour essayer |
+| Chift, MyUnisoft | Partenariat éditeur | Connecteurs livrés (lot P4), essais à faire : `docs/14-roadmap/PLAN_ESSAIS_REELS.md` |
 | Doctolib | Agrément « Partner API » | [V] documentation `partner-api.doctolib.com`, réservée aux partenaires approuvés |
 | La Poste (portail développeurs), France Travail, Météo-France | Compte gratuit | Descriptions servies à un compte |
 | Swile, Edenred, Skello, Combo, Eurecia, Nibelis, Kelio | Accès partenaire RH et titres-restaurant | Injoignable d'ici ou derrière connexion |
@@ -366,10 +353,9 @@ Par ordre d'intérêt. Les adresses exactes, le message à copier et le suivi de
 | Verdict | Services | Preuve |
 |---|---|---|
 | **Faisable maintenant** (description lisible trouvée depuis) | HiPay, Lemonway, Colissimo, Clever Cloud, Mattermost, Okta, Discourse, NocoDB, 5 services Zoho | adresses en partie 3 |
-| **Faisable en écrivant la description** (documentation HTML ou Markdown précise) | VosFactures, Copper, Welcome to the Jungle, Powens, Batch, Universign, Goodflag, Lightspeed, Mention (lectures) | partie 3 |
+| **Faisable en écrivant la description** (documentation HTML ou Markdown précise) | Copper, Welcome to the Jungle, Powens, Batch, Universign, Goodflag, Lightspeed, Mention (lectures) | partie 3 |
 | **Faisable, intérêt à décider** | Societe.com (référence HTML de 1 Mo, API payante), Didomi (`api.didomi.io/docs`, description inexacte à corriger à la main) | vérifié |
 | **Petit ajout nécessaire** | Telegram (A4), Harvest (A1), Fieldwire (A3), Docage (A2), LinkedIn (A5), Mondial Relay et Chronopost (A6), Outscale (A8) | partie 4 |
-| **Description prête, essai avec accès** | MyUnisoft (A9 + clé) | collection Postman |
 | **Accès de l'éditeur nécessaire** | Cegid, EBP, Sage 50 et 100, Silae, Tiime, Iopole, Libeo, Esker, Generix, Docoon, iPaidThat, Edenred, Swile, Combo, Skello, Mangopay, Lyra, Monext, Shine, Agicap, Mirakl, Cdiscount, leboncoin, Hiboutik, Zelty, Zenchef, PlanRadar, Finalcad, Archireport, Divalto, Diabolocom, Sarbacane, Plezi, Kaspr, Pappers, La Poste (hors Colissimo), France Travail, Météo-France, Urssaf, XP Z12-013, autres API de Chorus Pro | partie 5 |
 | **Rien de neuf trouvé ou non réexaminé en détail** | Expensya, N2F, WiziShop, Oodrive Sign, Contralia, Axeptio, Gandi (HTML), IONOS (401), Sitadel, Gels des avoirs | — |
 | **Écarté, inchangé** | Treezor (certificat client), DSN et DPAE (plan propre) | `ROADMAP.md` |
@@ -410,7 +396,7 @@ Seuil conseillé : un service présent dans **au moins 4 sources sur 7**, **ou**
 Classés par nombre de sources, puis par rang Zapier. Comprend les 5 du lot C12 a.
 
 
-**7 sources sur 7** : OpenAI; Xero; LinkedIn; Cal.com; Wufoo; SurveyMonkey; Bitly; Clockify; Customer.io; PagerDuty; Copper; Harvest; GitLab; Okta; Reddit;
+**7 sources sur 7** : OpenAI; LinkedIn; Cal.com; Wufoo; SurveyMonkey; Bitly; Clockify; Customer.io; PagerDuty; Copper; Harvest; GitLab; Okta; Reddit;
 
 **6 sources sur 7** : Telegram; Instagram for Business; Strava; Netlify; PandaDoc; WordPress; Eventbrite; RingCentral; TickTick; Pushover; EmailOctopus; Paperform; Zoho Books; SignNow; Help Scout; Omnisend; Zoho Desk; Spotify; NetSuite; Teamwork; Pinterest; BigCommerce; Zoho Invoice; Quickbase; Wrike; Ashby; Bubble; Productboard; Zendesk Sell; Invoice Ninja; Gong; FreeAgent; Missive; Beamer; AssemblyAI; Databricks; Gorgias; Bannerbear; Agile CRM; Mattermost; Workable; Canny; Mixpanel; ServiceNow; PhantomBuster; Discourse; Onfleet; Kustomer; Salesloft; Datadog; Everhour; Contentful; Elastic Email; Mistral AI; NocoDB; DeepL; Paddle; Freshsales; Metabase; Segment; Confluence; Postmark;
 
