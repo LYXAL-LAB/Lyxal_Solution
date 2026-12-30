@@ -123,6 +123,11 @@ async fn a_mailbox_is_searched_as_the_standard_says() {
             json!({ "operator": "OR", "conditions": [{ "body": "toiture" }, { "hasKeyword": "projet" }] }),
             "cb",
         ),
+        // Le texte ne décide de rien : tous les messages conviennent
+        (
+            json!({ "operator": "OR", "conditions": [{}, { "text": "toiture" }] }),
+            "edcba",
+        ),
         (
             json!({ "operator": "NOT", "conditions": [{ "text": "toiture" }] }),
             "edba",
