@@ -16,8 +16,10 @@ use super::MAX_JSON_DEPTH;
 
 /// Segments d'un pointeur au plus.
 pub const MAX_POINTER_TOKENS: usize = 32;
-/// Valeurs rendues au plus par une référence.
-pub const MAX_REFERENCE_VALUES: usize = 5_000;
+/// Éléments de la liste rendue par une référence au plus : 5 000 identifiants.
+pub const MAX_REFERENCE_ITEMS: usize = 5_000;
+/// Valeurs parcourues au plus pour une référence, tableaux et objets compris.
+pub const MAX_REFERENCE_VALUES: usize = 20_000;
 /// Octets de texte rendus au plus par une référence.
 pub const MAX_REFERENCE_BYTES: usize = 512 * 1024;
 /// Références au plus dans un appel.
@@ -70,12 +72,16 @@ impl Pointer {
             values: MAX_REFERENCE_VALUES,
             bytes: MAX_REFERENCE_BYTES,
         };
-        match self.tokens.split_first() {
-            None => budget.copy_object(root, 1),
+        let result = match self.tokens.split_first() {
+            None => budget.copy_object(root, 1)?,
             Some((token, rest)) => {
                 let value = root.get(token).ok_or(PointerError::NotFound)?;
-                walk(value, rest, &mut budget)
+                walk(value, rest, &mut budget)?
             }
+        };
+        match result.as_array() {
+            Some(items) if items.len() > MAX_REFERENCE_ITEMS => Err(PointerError::TooLarge),
+            _ => Ok(result),
         }
     }
 }
@@ -333,10 +339,16 @@ mod tests {
     #[test]
     fn borne_le_resultat() {
         let ids = |count: usize| json!({"ids": vec!["a"; count]});
-        assert!(evaluate(ids(4_999), "/ids").is_ok());
-        assert_eq!(evaluate(ids(5_000), "/ids"), Err(PointerError::TooLarge));
+        assert!(evaluate(ids(5_000), "/ids").is_ok());
+        assert_eq!(evaluate(ids(5_001), "/ids"), Err(PointerError::TooLarge));
+        let threads = |count: usize| json!({"l": vec![ids(10); count]});
+        assert!(evaluate(threads(500), "/l/*/ids").is_ok());
         assert_eq!(
-            evaluate(json!({"x": vec![Value::Array(vec![]); 6_000]}), "/x/*/*"),
+            evaluate(threads(501), "/l/*/ids"),
+            Err(PointerError::TooLarge)
+        );
+        assert_eq!(
+            evaluate(json!({"x": vec![Value::Array(vec![]); 20_001]}), "/x/*/*"),
             Err(PointerError::TooLarge)
         );
         assert_eq!(
