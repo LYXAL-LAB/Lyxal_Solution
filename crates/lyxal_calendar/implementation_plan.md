@@ -255,7 +255,7 @@ Core : `fn::validation_*`, rien à ajouter. Cryptographie : aucune primitive nou
 
 ### Corrections : propositions qui reviennent, ou retirées à tort
 
-**À valider par le CTO.**
+**Validé par le CTO le 2026-12-30 (délégation).**
 
 * **Une proposition refusée ou effacée revenait** quand `mail.message.received` était relivré, ou que Sieve avait
   rangé le courrier dans deux dossiers : seule la ligne de `calendar_message`, supprimée, disait qu'on l'avait vu.
