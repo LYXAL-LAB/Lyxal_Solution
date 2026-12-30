@@ -573,7 +573,7 @@ Référence du dépôt : enregistrer 68 ms, lire 19 ms, mois de 280 objets 0,27 
 | Import de 1 000 événements | ≤ 20 s |
 | Import de 10 000 fiches | ≤ 3 min, mémoire ≤ 100 Mio |
 | Enregistrement avec une alarme | + 3 ms au plus |
-| Rappel : de l'échéance à l'événement publié | ≤ 5 s p95, 1 000 à la même minute |
+| Rappel : de l'échéance à l'événement publié | ≤ 5 s p95, 1 000 à la même minute — **non prouvé**, à mesurer au 20j en version optimisée (§12.6) |
 | Conversion d'un événement ordinaire | ≤ 100 µs ; série de 500 exceptions ≤ 20 ms |
 | `ContactCard/get` de 500 fiches | ≤ 700 ms p95 |
 | `CalendarEvent/query` et `get` d'un mois (280 objets) | ≤ 400 ms p95 |
@@ -775,7 +775,7 @@ identity, email, locale, timezone } }`, `contact` absent pour qui n'est pas memb
 | `COMPUTED`, vues | non retenus : la prochaine alarme demande le texte déchiffré |
 | `CHANGEFEED`, séquences, relations, plein texte, vecteurs, `FLEXIBLE`, `DEFINE ACCESS` | sans objet ici |
 
-### 12.6 Décisions hors plan — à valider par le CTO
+### 12.6 Décisions hors plan — validées par le CTO le 2026-12-30 (délégation)
 
 | Décision | Raison |
 | :--- | :--- |
@@ -795,5 +795,117 @@ identity, email, locale, timezone } }`, `contact` absent pour qui n'est pas memb
 | « Un seul rappel par événement » après un arrêt : un par occurrence, le plus récent | deux dates d'une série sont deux rendez-vous |
 | Un rappel expire à la fin de l'événement, une heure après l'alarme au plus tôt et 24 h au plus tard | retenu par des heures calmes, il ne part pas après coup |
 | Heure lue dans le fuseau de la personne, sinon dans celui de l'événement ; une journée entière garde sa date | aucune règle au plan |
-| Mille rappels à la même minute : 24 s mesurées en version d'essai, sur une machine partagée ; environ 3,5 s calculées d'après les durées de la base optimisée (10 ms par conclusion, 25 ms par lot de 40) | l'objectif de 5 s (§9.4) reste à mesurer en version optimisée |
+| Mille rappels à la même minute : 24 s mesurées en version d'essai, sur une machine partagée ; environ 3,5 s calculées d'après les durées de la base optimisée (10 ms par conclusion, 25 ms par lot de 40) | objectif de 5 s (§9.3) **non prouvé** : la mesure en version optimisée est reportée au lot 20j |
 | Invitation refusée : jugée sur les adresses du propriétaire de l'agenda, pour tous ses lecteurs | la réunion n'a plus lieu dans cet agenda |
+
+## 13. Sous-lot 20a : contrats à la réalisation
+
+Précise les §3.2, §3.3, §3.7, §3.8 et §5.1. Les points qui s'en écartent ou les complètent sont au §13.7.
+
+### 13.1 Déroulement
+
+```text
+POST /api/v1/calendars/<agenda>/feeds   Authorization: Bearer <jeton de session interactive>
+  lyxal_auth vérifie le jeton (signature, révocation, version des droits) ─► session de la personne : l'agenda est-il
+  à elle, ou partagé au niveau manage ? ─► 32 octets d'OsRng ─► fn::calendar_feed_create reçoit l'empreinte ─► { url }
+
+GET /feeds/<43 caractères>.ics
+  débit du réseau ─► forme de l'adresse ─► débit de l'adresse ─► fn::calendar_feed_open : droits relus
+   ├─ même ETag ─► 304, aucun texte lu
+   └─ sinon ─► fn::calendar_feed_window (objets de la fenêtre) ─► par pages : fn::calendar_feed_texts (droits relus),
+        déchiffrer, réduire, écrire ─► 200 une fois tout écrit, donc jamais un fichier tronqué
+```
+
+### 13.2 Table `calendar_feed`
+
+| Champ | Contenu |
+| :--- | :--- |
+| `tenant`, `collection`, `created_by` | références, effacement en cascade |
+| `label` | 1 à 64 caractères ; lu par qui partage l'agenda, jamais par l'administrateur |
+| `digest` | BLAKE3 du jeton, 64 chiffres hexadécimaux, unique ; illisible de toute session de personne |
+| `level` | `busy` ou `details` |
+| `expires_at` | facultatif |
+| `revoked_at` | posé une fois, jamais retiré |
+| `last_read_on` | jour UTC de la dernière lecture, écrit une fois par jour |
+| `created_at` | création |
+
+Tout est figé à la création, sauf `revoked_at` et `last_read_on`. Aucune session de personne ne crée ni n'efface une
+ligne. `calendar_settings.feed_level` : `none`, `busy` (sans réglage) ou `details` ; celui d'une organisation est
+plafonné par celui de l'installation, s'il y en a un.
+
+### 13.3 Fonctions (`functions/calendar_feed.surql`)
+
+| Fonction | Paramètres → données | Droit |
+| :--- | :--- | :--- |
+| `fn::calendar_feed_create` | `{ calendar, label, level, digest, expires_at?, person }` → `{ feed, label, level, expires_at }` | session système, au nom d'une personne propriétaire ou au niveau `manage` |
+| `fn::calendar_feed_list` | `{ calendar }` → `{ items: [{ feed, label, level, expires_at, last_read_on, created_at }] }` ; en cours seulement | propriétaire ou `manage` |
+| `fn::calendar_feed_revoke` | `{ feed }` → `{ revoked: true }` ; rejouable | propriétaire, `manage`, ou `calendar.manage` |
+| `fn::calendar_feed_audit` | `{ tenant, limit (50), after }` → `{ items: [{ feed, collection, owner, created_by, level, expires_at, last_read_on, created_at }], after }` | `calendar.manage` |
+| `fn::calendar_feed_open` | `{ digest }` → `{ feed, tenant, level, name, epoch, seq, day }` ; note le jour de lecture | session système |
+| `fn::calendar_feed_window` | `{ feed, limit (1 à 5 000) }` → `{ objects, addresses (du propriétaire), more }`, du plus tôt au plus tard | session système |
+| `fn::calendar_feed_texts` | `{ feed, objects (1 à 200), max_bytes }` → `{ items: [{ object, content, sealed_key }], taken }` | session système |
+| internes | `fn::calendar_feed_live` (l'adresse vaut-elle encore ?), `fn::calendar_feed_level_allows`, `fn::calendar_feed_cut` (garde de l'agenda) | — |
+
+`fn::calendar_feed_live` est le contrôle unique, refait à l'ouverture, à la fenêtre et à **chaque page** : ni révoquée
+ni échue ; agenda actif ; organisation active ; propriétaire et créateur membres actifs avec `calendar.access` ;
+créateur toujours propriétaire ou au niveau `manage` ; niveau encore permis. `fn::calendar_purge` gagne l'étape
+`feeds` : adresses coupées ou échues depuis 90 jours.
+
+### 13.4 Codes et routes
+
+`CALENDAR_FEED_NOT_FOUND` (404), `CALENDAR_FEED_LIMIT` (409), `CALENDAR_FEED_LEVEL_FORBIDDEN` (403).
+
+| Route | Réponses |
+| :--- | :--- |
+| `POST /api/v1/calendars/<agenda>/feeds`, `{ label, level, expires_at? }` | `201 { ok, data: { feed, url, label, level, expires_at }, error }` ; `401` avec `WWW-Authenticate: Bearer`, y compris pour un mot de passe d'application ; `403`, `404`, `409`, `415`, `429` |
+| `GET`, `HEAD /feeds/<jeton>.ics` | `200`, `304`, `404` (une seule réponse), `429`, `503` ; autre méthode : `405` |
+
+Sur l'hôte, `Bearer` ne sert qu'à cette création. `lyxal_auth` gagne `SessionVerifier` (extrait d'`AccessService`,
+qui s'en sert) ; seule une session `interactive` d'une personne dans une organisation est admise.
+
+### 13.5 Bornes
+
+| Borne | Valeur |
+| :--- | :--- |
+| Adresses en cours par agenda | 10 |
+| Fenêtre | 90 jours passés, 400 à venir, depuis minuit UTC |
+| Objets, texte rendu | 5 000 et 10 Mio ; au-delà, ce qui commence le plus tard manque, et c'est compté |
+| Page de textes | 200 objets et 2 Mio |
+| Par adresse et par nœud | 600 demandes et 30 lectures entières par heure, 2 à la fois |
+| Par réseau et par nœud (adresse, `/26`, `/21` ; IPv6 `/64`, `/48`, `/32`) | 300, 900 et 2 700 échecs par heure |
+| Corps de la création | 4 Kio |
+
+**Mémoire** : réservée avant d'être prise, sur le budget du nœud : le texte rendu à sa capacité réelle, la page
+chiffrée et déchiffrée, et 20 fois le plus grand texte de la page pour les arbres du seul objet en cours (celui lu,
+celui réduit, celui relu à la réunion). Un objet est lu, réduit, écrit et oublié avant le suivant ; rien d'autre
+n'est gardé que le nom des fuseaux, compté aussi.
+
+### 13.6 Possibilités SurrealDB évaluées pour le 20a
+
+| Possibilité | Décision |
+| :--- | :--- |
+| Index unique | **utilisé** : `digest` ; une lecture trouve l'adresse sans parcours |
+| Index composé | **utilisé** : `calendar_object_ends` (agenda, fin) pour la fenêtre ; `collection` et `tenant` pour les adresses |
+| `DEFINE EVENT` | **utilisé** : événements ; coupure au transfert et à la suppression, d'où que vienne l'écriture |
+| Permissions par champ | **utilisées** : `digest` illisible, `label` caché à l'administrateur, `last_read_on` écrit par l'hôte seul |
+| Références | **utilisées** : l'adresse part avec l'agenda, la personne et l'organisation |
+| `COMPUTED` | non retenu pour « encore valable ? » : la réponse dépend de rôles et de réglages d'autres modules, relus par fonction |
+| Relations `TYPE RELATION` | non retenue : une adresse n'a personne à l'autre bout (§7) |
+| `DEFINE ACCESS` | non retenue : une session par lecture anonyme donnerait une identité inutile (§7) |
+| `CHANGEFEED`, `LIVE SELECT` | non retenus : `epoch` et `seq` de l'agenda disent déjà s'il a changé |
+| Séquences, vues, plein texte, vecteurs, `FLEXIBLE` | sans objet ici |
+
+### 13.7 Décisions hors plan — à valider par le CTO
+
+| Décision | Raison |
+| :--- | :--- |
+| Le créateur aussi doit garder ses droits : une adresse créée au niveau `manage` cesse quand ce partage est retiré | sinon elle survivrait au partage |
+| Un droit rendu (adhésion, partage, niveau de l'organisation) rend l'adresse ; révocation, transfert et suppression de l'agenda sont définitifs | rien n'est écrit quand un droit change ailleurs ; une lecture le constate |
+| Nom de l'agenda rendu au niveau `details` seulement, « Occupé » sinon | un nom d'agenda peut en dire long |
+| Niveau `busy`, série : si elle occupe, ses exceptions annulées ou libres restent, marquées comme telles ; sinon seules les exceptions qui occupent restent | sans elles, la date annulée réapparaîtrait à son heure d'origine |
+| Niveau `busy` : une invitation refusée par le propriétaire n'occupe pas | même règle que ses disponibilités (`lyxal_dav`) |
+| Réponse écrite entière en mémoire avant le premier octet | une panne rend `503` : un fichier coupé effacerait des événements chez l'abonné |
+| Adresse d'un nœud à l'autre : débits comptés par nœud, en mémoire | §5.1 ; aucune écriture en base par lecture |
+| `HEAD` sans `Content-Length` | la longueur demanderait d'écrire tout le fichier |
+| Dix adresses : simple compte ; deux créations simultanées peuvent dépasser d'une | aucun effet sur la sécurité |
+| Aucune route HTTP pour lister et révoquer : fonctions SurrealQL sous la session de la personne | le plan n'en prévoit pas ; l'interface les appelle comme les autres fonctions |
