@@ -69,3 +69,12 @@
         AND ($error(401)).error.code = "CONNECT_REMOTE_AUTH_FAILED" AND ($error(422)).error.details == { status: 422 }
         AND ($error(429)).error.code = "CONNECT_REMOTE_RATE_LIMITED" AND ($error(503)).error.code = "CONNECT_REMOTE_UNAVAILABLE";
 };
+
+-- test: erreurs communes : statut lu, corps jamais recopié
+-- en tant que: runner
+{
+    LET $read = |$status: int| fn::connect_op_stancer_v0_error({ response: { status: $status, headers: { "retry-after": "2" }, body: { message: "texte du service" } }, language: "fr" });
+    RETURN ($read(401)).error.code = "CONNECT_REMOTE_AUTH_FAILED" AND ($read(404)).error.details == { status: 404 }
+        AND ($read(429)).error.details == { status: 429, retry_after: "2" } AND ($read(500)).error.code = "CONNECT_REMOTE_UNAVAILABLE"
+        AND !string::contains(<string> $read(404), "texte du service");
+};

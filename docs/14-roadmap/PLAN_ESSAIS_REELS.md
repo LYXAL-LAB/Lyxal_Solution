@@ -574,7 +574,7 @@ authentification). Ensuite :
    coffre. Rien à signer, aucun document à envoyer ; sinon s'arrêter.
 3. Ouvrir la page **Développeurs** (« Developers »).
 4. Copier la clé secrète **de test**, qui commence par `stest_`. **Ne jamais copier** celle qui commence par `sprod_`,
-   ni la clé publique (`ptest_`).
+   ni une clé dite « publique ».
 5. Il n'y a pas d'environnement à noter : c'est la clé qui choisit le mode test.
 6. Au moment de l'essai, Claude donnera l'adresse d'une page de paiement et une carte de test tirée de la
    [documentation de Stancer](https://docs.stancer.com/en/API) (« Test cards »).

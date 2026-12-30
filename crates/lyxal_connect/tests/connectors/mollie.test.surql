@@ -68,3 +68,20 @@
         AND ($call(429, {})).error.details == { status: 429, retry_after: "2" }
         AND ($call(503, "")).error.code = "CONNECT_REMOTE_UNAVAILABLE";
 };
+
+-- test: erreurs communes : statut lu, corps jamais recopié
+-- en tant que: runner
+{
+    LET $read = |$status: int| fn::connect_op_mollie_v0_error({ response: { status: $status, headers: { "retry-after": "2" }, body: { message: "texte du service" } }, language: "fr" });
+    RETURN ($read(401)).error.code = "CONNECT_REMOTE_AUTH_FAILED" AND ($read(404)).error.details == { status: 404 }
+        AND ($read(429)).error.details == { status: 429, retry_after: "2" } AND ($read(500)).error.code = "CONNECT_REMOTE_UNAVAILABLE"
+        AND !string::contains(<string> $read(404), "texte du service");
+};
+
+-- test: compte : un objet d'un autre genre que celui attendu est refusé
+-- en tant que: runner
+{
+    LET $p = { response: { status: 200, headers: {}, body: { resource: "profile", id: "pfl_1", name: "Boutique" } }, input: {}, language: "fr" };
+    RETURN fn::connect_op_mollie_v0_account($p, ["profile"]).data == { output: { account_id: "pfl_1", account_label: "Boutique" } }
+        AND fn::connect_op_mollie_v0_account($p, ["organization"]).error.code = "CONNECT_RESPONSE_INVALID";
+};
