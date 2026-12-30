@@ -12,7 +12,10 @@
 //! * lecture et synchronisation JMAP (sous-lots 12a et 12c) : [`AccountGrant::scope`] →
 //!   `fn::mail_jmap_states`, `fn::mail_jmap_mailboxes`, `fn::mail_email_get` et
 //!   `fn::mail_thread_get`, [`AccountGrant::changes`] → `fn::mail_email_changes`, `fn::mail_thread_changes` et
-//!   `fn::mail_mailbox_changes`.
+//!   `fn::mail_mailbox_changes` ;
+//! * recherche JMAP (sous-lot 12d) : [`AccountGrant::query`] → `fn::mail_email_query`, et
+//!   [`SearchIndex::resolve_account`](crate::SearchIndex::resolve_account) →
+//!   `fn::mail_search_account_resolve`.
 //!
 //! Un seul `fn::mail_can` au nom de l'utilisateur par commande, par photographie ou par requête.
 //! Les deux premières fonctions refusent toute autre identité que la session système et un dossier
@@ -20,8 +23,8 @@
 
 use crate::error::MailResult;
 use crate::models::{
-    AccountScopeParams, JmapChangesParams, MailRecordId, MailboxScopeParams, MessageKeysParams,
-    SyncPoint,
+    AccountScopeParams, EmailQueryParams, JmapChangesParams, MailRecordId, MailboxScopeParams,
+    MessageKeysParams, SyncPoint,
 };
 use crate::store::MailStore;
 use lyxal_surreal::ToSql;
@@ -148,6 +151,15 @@ impl AccountGrant {
     pub fn scope(&self) -> AccountScopeParams {
         AccountScopeParams {
             account: Some(self.account.to_sql()),
+        }
+    }
+
+    /// Paramètres d'une recherche dans le compte ([`MailStore::email_query`]), à compléter et à
+    /// passer à la session système de l'hôte.
+    pub fn query(&self) -> EmailQueryParams {
+        EmailQueryParams {
+            account: Some(self.account.to_sql()),
+            ..EmailQueryParams::default()
         }
     }
 

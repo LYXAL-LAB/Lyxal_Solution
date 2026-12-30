@@ -279,12 +279,24 @@ impl<'a> BodyStructure<'a> {
     /// Partie dont le début sert d'aperçu : le premier texte non vide de `textBody`, sinon de
     /// `htmlBody`.
     pub fn preview_part(&self) -> Option<&'a BodyPart> {
-        self.text
-            .iter()
-            .chain(&self.html)
+        self.texts(&self.text).chain(self.texts(&self.html)).next()
+    }
+
+    /// Parties `text/*` non vides de `textBody`, à défaut de `htmlBody`, dans l'ordre.
+    pub fn text_parts(&self) -> Vec<&'a BodyPart> {
+        let text: Vec<_> = self.texts(&self.text).collect();
+        if text.is_empty() {
+            self.texts(&self.html).collect()
+        } else {
+            text
+        }
+    }
+
+    fn texts<'s>(&'s self, list: &'s [usize]) -> impl Iterator<Item = &'a BodyPart> + 's {
+        list.iter()
             .filter_map(|index| self.nodes.get(*index))
             .map(|node| node.part)
-            .find(|part| part.media_type == "text" && part.decoded_size > 0)
+            .filter(|part| part.media_type == "text" && part.decoded_size > 0)
     }
 
     /// Arbre des parties. Une partie est rangée avant ses descendantes : parcourues à l'envers,

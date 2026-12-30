@@ -26,6 +26,11 @@ pub fn preview_bytes(part: &BodyPart) -> u64 {
 
 /// Aperçu tiré de `head`, début du corps encodé de `part`.
 pub fn preview(part: &BodyPart, head: &[u8]) -> String {
+    one_line(&plain_text(part, head))
+}
+
+/// Texte de `head`, début du corps encodé de la partie `text/*` `part` ; HTML ramené au texte.
+pub fn plain_text(part: &BodyPart, head: &[u8]) -> String {
     let decoded = part.encoding().0.decode(head);
     // Le début lu peut couper le dernier caractère
     let bytes = match std::str::from_utf8(&decoded) {
@@ -36,12 +41,12 @@ pub fn preview(part: &BodyPart, head: &[u8]) -> String {
     };
     let text = decode_text(part, bytes).0;
     if part.media_subtype != "html" {
-        return one_line(&text);
+        return text.into_owned();
     }
     let mut html = text.into_owned();
     let length = html.len();
     truncate(&mut html, length, true);
-    one_line(&html_to_text(&html))
+    html_to_text(&html)
 }
 
 /// Mots séparés par une seule espace, sans caractère de commande, dans la borne.

@@ -54,12 +54,12 @@ use std::time::{Duration, Instant};
 use surrealdb::types::RecordIdKey;
 
 use crate::error::{MailError, MailResult};
-use crate::grant::MailboxGrant;
+use crate::grant::{AccountGrant, MailboxGrant};
 use crate::models::{
-    MailRecordId, PendingSearchContent, SearchExtracted, SearchFailedParams, SearchFailure,
-    SearchIndexItem, SearchIndexWriteParams, SearchKeyGetParams, SearchKeySetParams, SearchLeaf,
-    SearchPendingParams, SearchReindexParams, SearchReindexResult, SearchTextResolveParams,
-    SearchTexts,
+    AccountTexts, MailRecordId, PendingSearchContent, SearchAccountResolveParams, SearchExtracted,
+    SearchFailedParams, SearchFailure, SearchIndexItem, SearchIndexWriteParams, SearchKeyGetParams,
+    SearchKeySetParams, SearchLeaf, SearchPendingParams, SearchReindexParams, SearchReindexResult,
+    SearchTextResolveParams, SearchTexts,
 };
 use crate::store::MailStore;
 use crate::MODULE_ID;
@@ -426,7 +426,58 @@ impl SearchIndex {
         criteria: &[Criterion],
         uid_max: Option<u32>,
     ) -> MailResult<SearchTexts> {
-        let (key, created) = self.inner.keys.key(grant.tenant(), grant.account()).await?;
+        let leaves = self
+            .leaves(grant.tenant(), grant.account(), criteria)
+            .await?;
+        self.inner.metrics.resolves.fetch_add(1, Ordering::Relaxed);
+        Ok(self
+            .inner
+            .system
+            .search_text_resolve(SearchTextResolveParams {
+                mailbox: grant.mailbox().to_sql(),
+                account: grant.account().to_sql(),
+                leaves,
+                text_version: i64::from(TEXT_VERSION),
+                uid_min: None,
+                uid_max: uid_max.map(i64::from),
+            })
+            .await?)
+    }
+
+    /// Messages du compte contrôlé trouvés par chaque critère, lus dans l'index sous la session
+    /// système de l'hôte.
+    ///
+    /// # Errors
+    ///
+    /// `MAIL_SEARCH_LIMIT` au-delà des bornes de `fn::mail_search_account_resolve`.
+    pub async fn resolve_account(
+        &self,
+        grant: &AccountGrant,
+        criteria: &[Criterion],
+    ) -> MailResult<AccountTexts> {
+        let leaves = self
+            .leaves(grant.tenant(), grant.account(), criteria)
+            .await?;
+        self.inner.metrics.resolves.fetch_add(1, Ordering::Relaxed);
+        Ok(self
+            .inner
+            .system
+            .search_account_resolve(SearchAccountResolveParams {
+                account: grant.account().to_sql(),
+                leaves,
+                text_version: i64::from(TEXT_VERSION),
+            })
+            .await?)
+    }
+
+    /// Critères en jetons opaques du compte.
+    async fn leaves(
+        &self,
+        tenant: &RecordId,
+        account: &RecordId,
+        criteria: &[Criterion],
+    ) -> MailResult<Vec<SearchLeaf>> {
+        let (key, created) = self.inner.keys.key(tenant, account).await?;
         if created {
             self.inner
                 .metrics
@@ -448,19 +499,7 @@ impl SearchIndex {
             }
             leaves.push(SearchLeaf { terms: groups });
         }
-        self.inner.metrics.resolves.fetch_add(1, Ordering::Relaxed);
-        Ok(self
-            .inner
-            .system
-            .search_text_resolve(SearchTextResolveParams {
-                mailbox: grant.mailbox().to_sql(),
-                account: grant.account().to_sql(),
-                leaves,
-                text_version: i64::from(TEXT_VERSION),
-                uid_min: None,
-                uid_max: uid_max.map(i64::from),
-            })
-            .await?)
+        Ok(leaves)
     }
 
     /// Termes d'un message, calculés hors de la boucle asynchrone sous le délai des réglages ;

@@ -15,7 +15,7 @@ racine du dépôt ; chaque lot a son propre plan, validé par le CTO avant toute
 
 | Lot | Contenu pour ce crate | Sources principales | Prérequis |
 | :- | :--- | :--- | :--- |
-| 12 — JMAP courrier (lecture et synchronisation faites, sous-lots 12a à 12c) | Recherche, écriture, téléversement, dépôt, identités, push, WebSocket, Sieve | Stalwart `jmap` | lots 6, 8 |
+| 12 — JMAP courrier (lecture, synchronisation et recherche faites, sous-lots 12a à 12d) | Écriture, téléversement, dépôt, identités, push, WebSocket, Sieve | Stalwart `jmap` | lots 6, 8 |
 | 13 — Administration du courrier | Routes HTTP (domaines, clés DKIM et rotation, contrôle DNS, file, quarantaine), certificats automatiques, configuration automatique des logiciels | Stalwart `common/network/{acme,autoconfig}` ; Mox `autotls` | lot 6 |
 | 21 — Durcissement et conformité | Fuzzing, essais de charge, suites de conformité (décision P10), corrections | Bancs de Mox transposés | lots 12, 20 |
 | 22 — Essais réels et clôture | Essais ci-dessous, audit `lyxal-audit`, procédures d'exploitation, documents définitifs | — | lot 21, moyens P11 |
@@ -240,8 +240,10 @@ Mesures et essais détaillés dans [`RECHERCHE_SOURCES.md`](RECHERCHE_SOURCES.md
 
 Mesures : [`README.md`](README.md), section « Mesures ».
 
-* **Vue par date pour JMAP (lot 12).** `mail_message_date` sert les pages par date du lot 4 ;
-  la vue par date de tout le compte est faite. Reste au lot 12 : `Email/query` et ses filtres.
+* **`Email/queryChanges` élargi (sous-lot 12j).** Servi sans autre filtre que le dossier, trié par
+  réception ; à élargir selon ce que demandent les vrais clients (décision J5).
+* **Suites de mots (sous-lot 12d).** `"toiture nord"` trouve les messages qui ont les deux mots, même
+  séparés : l'index n'a pas les positions.
 * **Ouverture de la session d'une personne à chaque requête JMAP (lot 12).** 47 ms par requête, dont
   la moitié pour rejouer la connexion du compte système sur la session clonée : quatre objectifs du
   lot sont manqués (`README.md`, « JMAP en lecture »). DAV et IMAP paient le même prix, IMAP une fois

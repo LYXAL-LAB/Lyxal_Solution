@@ -4,7 +4,7 @@
 //! requête et la session de base de la personne, et reçoit le corps de la réponse.
 //!
 //! * [`service`] : registre et exécution, neutres ;
-//! * [`MailJmap`] : méthodes du courrier en lecture et contenus à télécharger.
+//! * [`MailJmap`] : méthodes du courrier en lecture, recherche et contenus à télécharger.
 //!
 //! Écrit pour Lyxal depuis les RFC. Un seul contrôle du titulaire par requête
 //! ([`AccountGrant::check`], au nom de la personne) ; toutes les lectures suivantes passent par la
@@ -14,10 +14,13 @@
 mod blob;
 mod email;
 mod error;
+mod filter;
 mod objects;
+mod query;
 mod read;
 pub mod service;
 mod state;
+mod text;
 
 use std::collections::BTreeMap;
 use std::sync::Arc;
@@ -29,6 +32,7 @@ use lyxal_mail_proto::jmap::core::request::CoreLimits;
 use lyxal_mail_proto::jmap::core::session::Account;
 use lyxal_mail_proto::jmap::core::types::Id;
 use lyxal_mail_proto::jmap::mail::method::{MailCapability, MailMethod, MAIL, QUOTA};
+use lyxal_mail_proto::jmap::mail::search::EmailSort;
 use lyxal_surreal::SurrealPool;
 use serde_json::{json, Value};
 use surrealdb::types::RecordIdKey;
@@ -36,6 +40,7 @@ use surrealdb::types::RecordIdKey;
 use crate::content::MailContent;
 use crate::grant::AccountGrant;
 use crate::models::MailRecordId;
+use crate::search::SearchIndex;
 use crate::store::MailStore;
 
 pub use blob::Download;
@@ -57,16 +62,25 @@ struct Inner {
     store: MailStore,
     content: MailContent,
     limits: CoreLimits,
+    /// Index plein texte ; sans lui, une recherche dans le texte est refusée.
+    search: Option<SearchIndex>,
     previews: PreviewCache,
 }
 
 impl MailJmap {
-    /// Service sur la session système de l'hôte (`store`) et ses fichiers (`content`).
-    pub fn new(store: MailStore, content: MailContent, limits: CoreLimits) -> Self {
+    /// Service sur la session système de l'hôte (`store`), ses fichiers (`content`) et l'index
+    /// plein texte du nœud (`search`), s'il en a un.
+    pub fn new(
+        store: MailStore,
+        content: MailContent,
+        search: Option<SearchIndex>,
+        limits: CoreLimits,
+    ) -> Self {
         Self(Arc::new(Inner {
             store,
             content,
             limits,
+            search,
             previews: PreviewCache::new(PREVIEW_CACHE_BYTES),
         }))
     }
@@ -111,18 +125,23 @@ struct MailScope {
     id: Id,
 }
 
-/// Méthodes en lecture (sous-lot 12c) ; les autres n'existent pas encore.
+/// Méthodes en lecture et recherche (sous-lots 12c et 12d) ; les autres n'existent pas encore.
 fn served(method: &str) -> Option<MailMethod> {
     MailMethod::parse(method).filter(|method| {
         matches!(
             method,
             MailMethod::MailboxGet
                 | MailMethod::MailboxChanges
+                | MailMethod::MailboxQuery
+                | MailMethod::MailboxQueryChanges
                 | MailMethod::ThreadGet
                 | MailMethod::ThreadChanges
                 | MailMethod::EmailGet
                 | MailMethod::EmailChanges
+                | MailMethod::EmailQuery
+                | MailMethod::EmailQueryChanges
                 | MailMethod::EmailParse
+                | MailMethod::SearchSnippetGet
                 | MailMethod::QuotaGet
                 | MailMethod::QuotaChanges
                 | MailMethod::QuotaQuery
@@ -165,8 +184,8 @@ impl JmapScope for MailScope {
             max_mailbox_depth: None,
             max_size_mailbox_name: MAX_MAILBOX_NAME_BYTES,
             max_size_attachments_per_email: self.grant.max_message_bytes(),
-            // Aucune recherche ni aucune écriture avant les sous-lots 12d et 12e
-            email_query_sort_options: Vec::new(),
+            email_query_sort_options: EmailSort::PROPERTIES.to_vec(),
+            // Aucune écriture avant le sous-lot 12e
             may_create_top_level_mailbox: false,
         };
         Account {
@@ -197,6 +216,11 @@ impl JmapScope for MailScope {
             }
             Some(MailMethod::EmailGet) => self.email_get(arguments, meter).await,
             Some(MailMethod::EmailChanges) => self.changes(objects::Synced::Email, arguments).await,
+            Some(MailMethod::MailboxQuery) => self.mailbox_query(arguments).await,
+            Some(MailMethod::MailboxQueryChanges) => self.mailbox_query_changes(arguments),
+            Some(MailMethod::EmailQuery) => self.email_query(arguments, meter).await,
+            Some(MailMethod::EmailQueryChanges) => self.email_query_changes(arguments).await,
+            Some(MailMethod::SearchSnippetGet) => self.snippet_get(arguments, meter).await,
             Some(MailMethod::EmailParse) => self.email_parse(arguments, meter).await,
             Some(MailMethod::QuotaGet) => self.quota_get(arguments).await,
             Some(MailMethod::QuotaChanges) => self.quota_changes(arguments).await,

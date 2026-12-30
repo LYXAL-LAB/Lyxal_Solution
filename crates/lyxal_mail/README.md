@@ -206,7 +206,7 @@ le lot ; le service de remise reprend alors le lot élément par élément, et l
 
 ### Erreurs et événements
 
-93 codes `MAIL_*` en master data (`error/<thème>/`, traduits en français et en anglais ;
+96 codes `MAIL_*` en master data (`error/<thème>/`, traduits en français et en anglais ;
 `MAIL_CONTENT_UNAVAILABLE`, `MAIL_SCANNER_UNAVAILABLE`, `MAIL_QUEUE_CLAIM_LOST`, `MAIL_SEARCH_INDEX_BUSY`,
 `MAIL_SEND_LIMIT_EXCEEDED`, `MAIL_SIEVE_VERSION_CONFLICT` et `MAIL_SPAM_LEASE_LOST` à réessayer), dont 10 pour l'anti-spam (thème `antispam`, § « État actuel : anti-spam, socle SurrealQL »), 10 pour les filtres
 Sieve (thème `sieve`, § « État actuel : filtres Sieve »), 11 pour l'envoi (« État actuel : envoi »), 1 pour la publication DNS (`MAIL_DNS_REFUSED`, thème `dns`), 4 pour les rapports reçus et 2 pour MTA-STS (thème
@@ -1948,8 +1948,8 @@ limites : [`lyxal-groupware`](../../apps/lyxal-groupware/README.md), §4 terdeci
 | `Email/parse` | message joint, encodé ou non, ou message entier |
 | `Quota/get`, `/changes`, `/query`, `/queryChanges` | un quota, `storage`, si le compte en a un ; `queryChanges` répond toujours `cannotCalculateChanges` |
 
-Aucune écriture ni recherche : le compte est annoncé `isReadOnly` et toute autre méthode répond
-`unknownMethod`.
+Recherche : section suivante. Aucune écriture : le compte est annoncé `isReadOnly` et toute autre
+méthode répond `unknownMethod`.
 
 * **Isolation.** Un seul contrôle au nom de la personne par requête HTTP
   (`fn::mail_account_scope` → `AccountGrant`), puis des lectures système toujours filtrées par ce
@@ -1996,6 +1996,47 @@ Un socle d'environ 60 ms est commun à toute requête : ouvrir la session Surrea
 prend 47, l'authentification 4 et le contrôle du compte 12. La moitié environ de ces 47 ms vient du
 SDK, qui rejoue la connexion du compte système sur chaque session clonée (24 ms par clone, 0,5 ms sur
 une connexion sans compte ; [`ROADMAP.md`](ROADMAP.md)).
+
+## État actuel : recherche JMAP (sous-lot 12d du lot 12)
+
+| Méthodes | Particularités |
+| :--- | :--- |
+| `Mailbox/query`, `/queryChanges` | filtre, tri, `sortAsTree`, `filterAsTree` ; `queryChanges` répond toujours `cannotCalculateChanges` |
+| `Email/query` | tous les filtres de la RFC 8621 ; tris `receivedAt`, `sentAt`, `size`, `from`, `to`, `subject`, `hasKeyword` ; `collapseThreads`, `position`, `anchor`, `calculateTotal` |
+| `Email/queryChanges` | sans filtre ou `inMailbox` seul, trié par `receivedAt`, sans `collapseThreads` ; sinon `cannotCalculateChanges` |
+| `SearchSnippet/get` | sujet et passage du corps, mots trouvés entre `<mark>` et `</mark>`, tout le reste échappé |
+
+* **Chemins.** Trié par réception décroissante, sans texte : la vue par date du dossier ou du compte
+  est lue fenêtre après fenêtre, jusqu'à la page demandée. Un autre tri, un total que les compteurs
+  ne donnent pas ou une position comptée depuis la fin obligent à tout lire. Un texte part de ce que
+  trouve l'index ; les autres messages ne sont lus que si le filtre peut leur convenir (`OR`, `NOT`).
+* **Texte.** Comme IMAP : par la racine des mots dans `text` et `body`, par leur début dans les
+  adresses et le sujet. Des mots entre guillemets doivent tous être présents, pas forcément côte à
+  côte. Un contenu pas encore indexé est lu et comparé.
+* **Jamais de résultat incomplet.** Au-delà de 200 000 messages parcourus, 50 000 trouvés par un
+  texte, 2 000 contenus ou 256 Mio à lire faute d'index : `unsupportedFilter`, ou `unsupportedSort` si
+  seul le tri oblige à tout lire. Sans index sur le nœud, `text`, `body` et les en-têtes absents de
+  l'enveloppe répondent aussi `unsupportedFilter`.
+* **Isolation.** Comme la lecture. Un dossier inconnu ou d'autrui donne une liste vide ; un message
+  d'autrui est `notFound` dans `SearchSnippet/get`.
+* **`queryState`** est l'état `Email` : tout changement de message le change.
+* **Extraits.** 256 Kio de texte lus par message, 16 Mio par appel ; au-delà, `preview` vaut `null`.
+
+| Fonction | Contrat |
+| :--- | :--- |
+| `fn::mail_email_query` | `{ account, criteria?, mailbox?, after?, limit? (500, 5 000 au plus), messages?, texts?, keys? }` → `{ rows, matched?, unindexed, next?, state }` : une fenêtre, ou les messages nommés |
+| `fn::mail_email_query_changes` | `{ account, since, mailbox?, max_changes? }` → `{ removed, added: [{ id, rank }], total, state }` |
+| `fn::mail_search_account_resolve` | textes cherchés dans l'index de tout un compte ; session système seulement |
+
+`fn::mail_search_check` reçoit la portée du programme : IMAP (`mailbox`) garde ses feuilles, JMAP
+(`account`) ajoute dossiers, pièce jointe et mots-clés du fil.
+
+**Rust.** `lyxal_mail::jmap::{filter, query, text}`, `SearchIndex::resolve_account`.
+
+**Essais.** `tests/jmap_requetes.test.surql` ; `tests/it/jmap_sync.rs` : des listes tenues par
+`queryChanges` pendant les suites aléatoires, comparées à chaque fois à la requête relancée ;
+`jmap_search.rs` et `jmap.rs` de l'hôte, en HTTPS.
+
 
 ## Mesures (`scripts/bench/mailbox/bench_mail_module.py`)
 

@@ -17,6 +17,7 @@ mod imap;
 mod imaptest;
 mod imip;
 mod jmap;
+mod jmap_search;
 mod limits;
 mod listeners;
 mod mail_service;

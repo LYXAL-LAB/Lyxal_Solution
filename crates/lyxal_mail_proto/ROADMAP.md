@@ -20,9 +20,6 @@ avant toute ligne de code (`.agents/AGENTS.md` §3).
 
 ## Syntaxe JMAP : points ouverts (sous-lot 12b)
 
-* **Ordre en arbre des dossiers** (`sortAsTree`, `filterAsTree`), mise en valeur des extraits de
-  recherche et aperçu d'un message : écrits avec les méthodes qui les servent (sous-lots 12c, 12d
-  et 12g).
 * **Tris `allInThreadHaveKeyword` et `someInThreadHaveKeyword`** d'`Email/query` : refusés
   (`unsupportedSort`), à ajouter si un client les demande.
 * **Cœur pour les agendas et les contacts** (lot 20) : `jmap::core` est prêt, leurs types restent à

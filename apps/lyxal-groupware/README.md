@@ -611,10 +611,11 @@ Section `[dav]`, désactivée par défaut. Services inscrits, chacun annoncé et
 Code : `src/net/https.rs`, `src/dav/`, `src/web/` (connexion, corps, réponses longues et mesures,
 communs avec JMAP), `src/login.rs` (connexion commune à tous les protocoles).
 
-## 4 terdecies. JMAP : courrier (sous-lot 12c de `lyxal_mail`)
+## 4 terdecies. JMAP : courrier (sous-lots 12c et 12d de `lyxal_mail`)
 
-Section `[jmap]`, désactivée par défaut. Lecture et synchronisation d'une boîte ; méthodes :
-[`lyxal_mail`](../../crates/lyxal_mail/README.md), « JMAP en lecture ».
+Section `[jmap]`, désactivée par défaut. Lecture, synchronisation et recherche dans une boîte ;
+méthodes : [`lyxal_mail`](../../crates/lyxal_mail/README.md), « JMAP en lecture » et « recherche
+JMAP ». La recherche dans le texte demande l'index du nœud (`[search]`).
 
 | Adresse | Réponse |
 | :--- | :--- |

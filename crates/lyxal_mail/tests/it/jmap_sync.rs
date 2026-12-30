@@ -7,6 +7,10 @@
 //! moments ; après chaque synchronisation, leur état est identique à une lecture complète, pour
 //! les messages, les fils, les dossiers et leurs compteurs (recalculés ici, sans la base).
 //!
+//! D'autres clients tiennent une liste par `fn::mail_email_query_changes` (sous-lot 12d), du
+//! compte entier ou d'un dossier : à chaque synchronisation, elle est identique, dans le même
+//! ordre, à la requête relancée.
+//!
 //! Une suite se rejoue par sa graine : `LYXAL_JMAP_SEED=<n> cargo test -p lyxal_mail jmap_sync`.
 //! `LYXAL_JMAP_STEPS` allonge les suites.
 
@@ -14,9 +18,9 @@ use std::collections::{BTreeMap, BTreeSet};
 
 use bytes::Bytes;
 use lyxal_mail::models::{
-    ExpungeParams, FlagsSetParams, JmapChanges, JmapStates, MailValue, Mailbox,
-    MailboxCreateParams, MailboxDeleteParams, MailboxListParams, MailboxUpdateParams,
-    MessageTarget, SubscriptionSetParams, SyncPoint, TransferParams,
+    EmailQueryChangesParams, EmailQueryParams, ExpungeParams, FlagsSetParams, JmapChanges,
+    JmapStates, MailValue, Mailbox, MailboxCreateParams, MailboxDeleteParams, MailboxListParams,
+    MailboxUpdateParams, MessageTarget, SubscriptionSetParams, SyncPoint, TransferParams,
 };
 use lyxal_mail::{AccountGrant, Delivery, DeliveryFlags, MailError, MailResult};
 use lyxal_surreal::{SurrealValue, ToSql};
@@ -79,6 +83,14 @@ struct Client {
     limit: i64,
     objects: [Objects; 3],
     points: [SyncPoint; 3],
+}
+
+/// Client qui ne tient les résultats d'une requête que par `queryChanges`.
+struct ListClient {
+    /// Dossier de la requête ; `None` : tout le compte.
+    mailbox: Option<String>,
+    ids: Vec<String>,
+    state: i64,
 }
 
 struct Scene<'a> {
@@ -278,6 +290,83 @@ impl Scene<'_> {
         }
     }
 
+    /// Requête entière, par fenêtres de `window` fiches ; contrôlée contre les fiches lues.
+    async fn listed(&self, mailbox: Option<&str>, window: i64, truth: &Truth) -> Vec<String> {
+        let mut params = EmailQueryParams {
+            mailbox: mailbox.map(str::to_owned),
+            limit: Some(window),
+            ..self.grant.query()
+        };
+        let mut ids = Vec::new();
+        loop {
+            let system = &self.bench.system;
+            let page = system.email_query(params.clone()).await.expect("requête");
+            assert_eq!(page.state, truth.states.email);
+            assert!(page.matched.is_none() && page.unindexed.is_empty());
+            ids.extend(page.rows.into_iter().map(|row| row.id));
+            params.after = page.next;
+            if params.after.is_none() {
+                break;
+            }
+        }
+        let expected: BTreeSet<&str> = truth
+            .rows
+            .iter()
+            .filter(|row| !row.deleted && mailbox.is_none_or(|mailbox| row.mailbox == mailbox))
+            .map(|row| row.email_id.as_str())
+            .collect();
+        assert_eq!(ids.len(), expected.len(), "doublon ou manque");
+        assert_eq!(
+            ids.iter().map(String::as_str).collect::<BTreeSet<_>>(),
+            expected
+        );
+        ids
+    }
+
+    async fn sync_list(&mut self, client: &mut ListClient, truth: &Truth) {
+        let window = self.rng.i64(1..=9);
+        let full = self.listed(client.mailbox.as_deref(), window, truth).await;
+        let max_changes = self.rng.bool().then_some(3);
+        let changes = self
+            .bench
+            .system
+            .email_query_changes(EmailQueryChangesParams {
+                account: self.grant.query().account,
+                since: client.state,
+                mailbox: client.mailbox.clone(),
+                max_changes,
+            })
+            .await
+            .map_err(MailError::from);
+        match changes {
+            Ok(changes) => {
+                assert_eq!(changes.state, truth.states.email);
+                assert_eq!(changes.total, full.len() as i64);
+                let count = changes.removed.len() + changes.added.len();
+                assert!(max_changes.is_none_or(|max| count <= max as usize));
+                client.ids.retain(|id| !changes.removed.contains(id));
+                for added in changes.added {
+                    assert!(!client.ids.contains(&added.id), "ajouté mais déjà là");
+                    client.ids.insert(added.rank as usize, added.id);
+                }
+                assert_eq!(client.ids, full, "requête sur {:?}", client.mailbox);
+            }
+            Err(error) => {
+                let code = error.code();
+                let expected = match code.as_str() {
+                    "MAIL_QUERY_CHANGES_TOO_MANY" => max_changes.is_some(),
+                    "MAIL_QUERY_CHANGES_UNSUPPORTED" => client.mailbox.as_ref().is_some_and(|id| {
+                        truth.boxes.iter().all(|mailbox| mailbox.id.to_sql() != *id)
+                    }),
+                    code => ["MAIL_CHANGES_UNAVAILABLE", "MAIL_CHANGES_TOO_OLD"].contains(&code),
+                };
+                assert!(expected, "{error:?}");
+                client.ids = full;
+            }
+        }
+        client.state = truth.states.email;
+    }
+
     fn some(&mut self, rows: &[Row], max: usize) -> MessageTarget {
         let count = self.rng.usize(1..=max).min(rows.len());
         MessageTarget::Messages {
@@ -471,6 +560,15 @@ async fn replay(seed: u64, steps: usize) {
             points: KINDS.map(|kind| SyncPoint::at(kind.state(&truth.states))),
         })
         .collect();
+    let mut lists: Vec<ListClient> = [None, None]
+        .into_iter()
+        .chain(truth.boxes.iter().map(|mailbox| Some(mailbox.id.to_sql())))
+        .map(|mailbox| ListClient {
+            mailbox,
+            ids: Vec::new(),
+            state: truth.states.email,
+        })
+        .collect();
     for step in 0..steps {
         if let Err(error) = scene.write(&truth).await {
             // Refus attendus d'une suite tirée au hasard : emboîtement, dossier non vide, rôle pris
@@ -501,6 +599,14 @@ async fn replay(seed: u64, steps: usize) {
                 _ => {}
             }
         }
+        for list in &mut lists {
+            if scene.rng.f32() < 0.25 {
+                scene.sync_list(list, &truth).await;
+            }
+        }
+    }
+    for list in &mut lists {
+        scene.sync_list(list, &truth).await;
     }
     for client in &mut clients {
         scene.sync(client, &truth).await;

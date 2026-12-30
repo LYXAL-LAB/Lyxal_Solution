@@ -40,12 +40,12 @@ pub(super) enum Synced {
 }
 
 /// Compteur de la base, jamais négatif.
-fn count(value: i64) -> u64 {
+pub(super) fn count(value: i64) -> u64 {
     u64::try_from(value).unwrap_or_default()
 }
 
 /// Dossier tel que JMAP le montre.
-fn mailbox(row: JmapMailbox) -> Result<Mailbox, MethodError> {
+pub(super) fn mailbox(row: JmapMailbox) -> Result<Mailbox, MethodError> {
     let id = |record| key(record).ok_or_else(|| unreadable("clé d'un dossier"));
     Ok(Mailbox {
         id: id(&row.id)?,
