@@ -58,8 +58,8 @@
     LET $call = |$given: object, $page: any, $body: any| fn::connect_op_smartsheet_v0_sheet_row_changes_response({ response: { status: 200, headers: {}, body: $body }, input: $given, page: $page, language: "fr" });
     LET $old = { sheet_id: 45, cursor: "2024-02-29T23:59:59Z" };
     LET $row = { id: 1, rowNumber: 3, createdAt: "2024-02-01T00:00:00Z", modifiedAt: "2024-03-01T08:00:00Z", cells: [{ value: "contenu" }] };
-    LET $before = { id: 2, rowNumber: 4, createdAt: "2024-02-01T00:00:00Z", modifiedAt: "2024-02-29T23:59:10Z", cells: [] };
-    LET $read = $call($old, NONE, { rows: [$row, $before] });
+    LET $earlier = { id: 2, rowNumber: 4, createdAt: "2024-02-01T00:00:00Z", modifiedAt: "2024-02-29T23:59:10Z", cells: [] };
+    LET $read = $call($old, NONE, { rows: [$row, $earlier] });
     RETURN $ask({ sheet_id: 45 }, NONE) == { method: "GET", path: ["sheets", "45"], query: { pageSize: "1", page: "1" }, auth: "default" }
         AND ($ask($old, { page: 2 })).query == { rowsModifiedSince: "2024-02-29T23:58:59Z", pageSize: "100", page: "2" }
         AND ($call({ sheet_id: 45 }, NONE, { modifiedAt: "2026-12-01T10:00:00Z", rows: [$row] })).data == { output: { items: [], cursor: "2026-12-01T10:00:00Z" } }

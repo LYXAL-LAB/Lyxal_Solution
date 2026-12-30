@@ -48,11 +48,11 @@ DEFINE FUNCTION OVERWRITE fn::connect_op_samsara_v0_organization_whoami_response
 -- n'a pas d'identifiant : la clé est l'empreinte de la tournée, de l'heure, de la sorte et des arrêts.
 
 DEFINE FUNCTION OVERWRITE fn::connect_op_samsara_v0_route_changes_request($p: object) -> object {
-    LET $after = $p.page.after ?? $p.input.cursor;
+    LET $cursor = $p.page.after ?? $p.input.cursor;
     RETURN {
         method: "GET",
         path: ["fleet", "routes", "audit-logs", "feed"],
-        query: IF $after IS NONE { { expand: "route" } } ELSE { { expand: "route", after: $after } },
+        query: IF $cursor IS NONE { { expand: "route" } } ELSE { { expand: "route", after: $cursor } },
         auth: "default"
     };
 } COMMENT "Samsara GET /fleet/routes/audit-logs/feed : construit la requête ({ input : cursor (endCursor gardé ; absent : premier passage) ; page : { after } })" PERMISSIONS FULL;
