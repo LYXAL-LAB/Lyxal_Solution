@@ -25,9 +25,14 @@ pub use object::{
 };
 pub(crate) use object::{FoundObject, FoundObjects, ObjectDeleteParams, ObjectPutParams};
 pub(crate) use schedule::{
-    ClaimedMessage, Colleague, InboxGetParams, InboxMessage, MessageClaimParams, MessageFailParams,
-    MessageFailed, OutgoingMessage, ScheduleApplied, ScheduleApplyParams, ScheduleContext,
-    ScheduleContextParams, ScheduleOpenParams, SchedulePeopleParams, ScheduleTarget, ScheduleWrite,
+    BusyAvailability, BusyAvailabilityParams, BusyPeople, BusyPeopleParams, BusyTexts,
+    BusyTextsParams, ClaimedMessage, Colleague, FailedMeeting, FailedMessage, InboxGetParams,
+    InboxHoursDraft, InboxMessage, InboxSettings, InboxSettingsParams, InboxSettingsSetParams,
+    InboxSettingsWritten, MessageClaimParams, MessageFailParams, MessageFailed, MessageOutcome,
+    MessageOutcomeParams, MessageSent, MessageSentParams, OutgoingMessage, ScheduleApplied,
+    ScheduleApplyParams, ScheduleContext, ScheduleContextParams, ScheduleOpenParams,
+    SchedulePeopleParams, ScheduleTarget, ScheduleWrite, StatusApplied, StatusApplyParams,
+    StatusOpenParams,
 };
 pub use schedule::{InboxDeleteParams, InboxDeleted, InboxEntry, InboxListParams, InboxPage};
 pub use settings::{

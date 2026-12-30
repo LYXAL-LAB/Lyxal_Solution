@@ -1,8 +1,10 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
-//! Temps occupé d'un agenda (`free-busy-query`, RFC 4791 §7.10) : des périodes, jamais un titre.
+//! Temps occupé d'un agenda (`free-busy-query`, RFC 4791 §7.10) ou d'une personne (RFC 6638 §5) :
+//! des périodes, jamais un titre.
 //! Écrit pour Lyxal.
 
+use super::availability::{Hours, Line};
 use crate::{
     ical::{
         parse_calendar, write_calendar, Component, ComponentDraft, ComponentKind, DateTime, Entry,
@@ -11,7 +13,7 @@ use crate::{
     recur::{expand, Window},
     text::Param,
     tz::{Zone, ZoneResolver},
-    Budget, DavFormatError, Diagnostic, DiagnosticKind, Limits,
+    Address, Budget, DavFormatError, Diagnostic, DiagnosticKind, Limits,
 };
 use jiff::{tz::Offset, Timestamp};
 
@@ -28,6 +30,17 @@ pub(in crate::webdav) struct BusyTimes {
     tentative: Vec<(Timestamp, Timestamp)>,
     /// Événements sans date lisible.
     undated: usize,
+    /// Adresses de la personne : sa réponse à une invitation compte.
+    person: Vec<Address>,
+    /// Hors des heures de travail.
+    away: Line,
+}
+
+/// Réponse à une question posée à la boîte de départ.
+pub(in crate::webdav) struct BusyAnswer<'a> {
+    pub(in crate::webdav) uid: &'a str,
+    pub(in crate::webdav) organizer: &'a str,
+    pub(in crate::webdav) guest: &'a str,
 }
 
 /// Ce qui empêche une réponse entière.
@@ -53,7 +66,29 @@ impl BusyTimes {
             sure: Vec::new(),
             tentative: Vec::new(),
             undated: 0,
+            person: Vec::new(),
+            away: Line::new((start, end)),
         }
+    }
+
+    /// Reprend ce qui reste d'un budget.
+    pub(in crate::webdav) fn with_budget(self, budget: Budget) -> Self {
+        Self { budget, ..self }
+    }
+
+    /// Temps de la personne qui a ces adresses : une invitation refusée ne l'occupe pas, une
+    /// invitation sans réponse l'occupe peut-être.
+    pub(in crate::webdav) fn of(self, person: Vec<Address>) -> Self {
+        Self { person, ..self }
+    }
+
+    /// Fuseau des heures flottantes des objets suivants.
+    pub(in crate::webdav) fn place(&mut self, zone: Zone) {
+        self.zone = zone;
+    }
+
+    pub(in crate::webdav) fn budget(&self) -> &Budget {
+        &self.budget
     }
 
     /// Ajoute ce qu'un objet occupe. Un résultat incomplet est refusé : il ferait croire libre un
@@ -73,7 +108,7 @@ impl BusyTimes {
             let start = one.start.timestamp.max(self.start);
             let end = one.end.timestamp.min(self.window.end);
             let component = calendar.component(one.component);
-            let times = match component.and_then(certain) {
+            let times = match component.and_then(|one| certain(one, &self.person)) {
                 Some(true) => &mut self.sure,
                 Some(false) => &mut self.tentative,
                 None => continue,
@@ -88,13 +123,36 @@ impl BusyTimes {
         Ok(())
     }
 
+    /// Ajoute les heures de travail de la personne : le reste du temps, elle n'est pas disponible.
+    /// Un événement l'emporte sur elles.
+    pub(in crate::webdav) fn hours(&mut self, text: &str) -> Result<(), BusyError> {
+        let hours = Hours::read(text).ok_or(BusyError::Unreadable)?;
+        let away = hours.away((self.start, self.window.end), &mut self.budget);
+        self.away = away.ok_or(BusyError::TooMuch)?;
+        Ok(())
+    }
+
     /// Réponse : un `VFREEBUSY` (`COMMENT` compte les événements qu'aucune date ne place), périodes triées, celles d'une même sorte qui se touchent réunies.
-    pub(in crate::webdav) fn finish(self, now: Timestamp) -> Result<String, DavFormatError> {
-        let mut all: Vec<_> = merged(self.sure).map(|one| (one, true)).collect();
-        all.extend(merged(self.tentative).map(|one| (one, false)));
+    pub(in crate::webdav) fn finish(
+        self,
+        now: Timestamp,
+        answer: Option<BusyAnswer<'_>>,
+    ) -> Result<String, DavFormatError> {
+        let mut away = self.away;
+        let mut all = Vec::new();
+        for (times, kind) in [(self.sure, "BUSY"), (self.tentative, "BUSY-TENTATIVE")] {
+            for one in merged(times) {
+                away.paint(one, None);
+                all.push((one, kind));
+            }
+        }
+        all.extend(away.periods());
         all.sort_unstable();
         let date = |name, at| Entry::new(name, Value::DateTime(utc(at)));
-        let uid = format!("{}-{}", self.start.as_second(), now.as_nanosecond());
+        let uid = match &answer {
+            Some(answer) => answer.uid.to_string(),
+            None => format!("{}-{}", self.start.as_second(), now.as_nanosecond()),
+        };
         let mut busy = ComponentDraft::new(ComponentKind::VFreeBusy);
         busy.entries = vec![
             Entry::new(Property::Uid, Value::Text(uid)),
@@ -102,6 +160,18 @@ impl BusyTimes {
             date(Property::Dtstart, self.start),
             date(Property::Dtend, self.window.end),
         ];
+        let mut calendar = ComponentDraft::calendar(PRODID);
+        if let Some(answer) = answer {
+            let reply = Value::Text("REPLY".to_string());
+            calendar.entries.push(Entry::new(Property::Method, reply));
+            for (name, address) in [
+                (Property::Organizer, answer.organizer),
+                (Property::Attendee, answer.guest),
+            ] {
+                let address = Value::Uri(address.to_string());
+                busy.entries.push(Entry::new(name, address));
+            }
+        }
         if self.undated > 0 {
             let note = format!(
                 "Événements sans date lisible, non comptés : {}",
@@ -111,13 +181,11 @@ impl BusyTimes {
                 .push(Entry::new(Property::Comment, Value::Text(note)));
         }
         busy.entries
-            .extend(all.into_iter().map(|((start, end), sure)| {
-                let kind = if sure { "BUSY" } else { "BUSY-TENTATIVE" };
+            .extend(all.into_iter().map(|((start, end), kind)| {
                 let period = Period::Range(utc(start), utc(end));
                 Entry::new(Property::Freebusy, Value::Period(Box::new(period)))
                     .with_param(Param::new("FBTYPE", kind))
             }));
-        let mut calendar = ComponentDraft::calendar(PRODID);
         calendar.children.push(busy);
         write_calendar(&calendar, &Limits::default())
     }
@@ -125,7 +193,7 @@ impl BusyTimes {
 
 /// Occupe sûrement (`true`) ou peut-être ; `None` : n'occupe pas. L'exception d'une série parle
 /// pour elle-même.
-fn certain(component: &Component) -> Option<bool> {
+fn certain(component: &Component, person: &[Address]) -> Option<bool> {
     let is = |name: &Property, value: &str| {
         let text = component.text(name);
         text.is_some_and(|text| text.trim().eq_ignore_ascii_case(value))
@@ -133,11 +201,34 @@ fn certain(component: &Component) -> Option<bool> {
     if *component.kind() != ComponentKind::VEvent || is(&Property::Transp, "TRANSPARENT") {
         return None;
     }
+    // Celui qui invite est occupé, quoi que dise sa propre ligne
+    let mine = |entry: &&Entry| {
+        let address = entry.address();
+        address.is_some_and(|address| person.contains(&address))
+    };
+    let organizer = component.entry(&Property::Organizer);
+    let mut guests = component.entries_named(&Property::Attendee);
+    let guest = match organizer {
+        Some(organizer) if !mine(&organizer) => guests.find(mine),
+        _ => None,
+    };
+    let answer = |guest: &Entry| {
+        guest
+            .param("PARTSTAT")
+            .unwrap_or("NEEDS-ACTION")
+            .to_string()
+    };
+    let answer = guest.map(answer).unwrap_or_default();
+    let answered = |value: &str| answer.eq_ignore_ascii_case(value);
+    if answered("DECLINED") || answered("DELEGATED") {
+        return None;
+    }
+    let unsure = answered("TENTATIVE") || answered("NEEDS-ACTION");
     let status = component.text(&Property::Status);
     match status.and_then(|text| Status::parse(text.trim())) {
         Some(Status::Cancelled) => None,
         Some(Status::Tentative) => Some(false),
-        _ => Some(true),
+        _ => Some(!unsure),
     }
 }
 

@@ -3,7 +3,8 @@
 # imap_sequence_set, imap_search et imap_utf7 (lot 8), extract_pdf, extract_rtf, extract_zip,
 # extract_ooxml, extract_odf et extract_epub (sous-lot 9c), pop3_request (sous-lot 9e), sieve_compile
 # et sieve_run (sous-lot 10a), managesieve_request (sous-lot 10d), spam_analyze et spam_expr
-# (sous-lot 11a) ; lancées
+# (sous-lot 11a), jmap_request, jmap_reference, jmap_patch, jmap_filter et jmap_message
+# (sous-lot 12b, dictionnaire jmap.dict) ; lancées
 # brièvement à leur création, longuement au lot 21 :
 #   cargo +nightly-2026-10-20 fuzz run <cible>      (depuis crates/lyxal_mail_proto)
 # Paquet hors du workspace (son propre `[workspace]`) : ni la CI ni `cargo build --workspace` ne
@@ -23,6 +24,8 @@ libfuzzer-sys = "=0.4.13"
 lyxal_mail_proto = { path = ".." }
 mail-parser = { version = "=1.0.1", default-features = false, features = ["full_encoding"] }
 bumpalo = "3.20"
+serde_json = "1.0"
+time = { version = "0.3", default-features = false, features = ["std"] }
 
 [[bin]]
 name = "mime_parse"
@@ -174,6 +177,41 @@ bench = false
 [[bin]]
 name = "spam_expr"
 path = "fuzz_targets/spam_expr.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "jmap_request"
+path = "fuzz_targets/jmap_request.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "jmap_reference"
+path = "fuzz_targets/jmap_reference.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "jmap_patch"
+path = "fuzz_targets/jmap_patch.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "jmap_filter"
+path = "fuzz_targets/jmap_filter.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "jmap_message"
+path = "fuzz_targets/jmap_message.rs"
 test = false
 doc = false
 bench = false

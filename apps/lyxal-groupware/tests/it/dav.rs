@@ -22,6 +22,7 @@ use lyxal_groupware::net::https::HttpsSockets;
 use lyxal_groupware::runtime::Started;
 use lyxal_host::database::Database;
 use surrealdb::engine::any::Any;
+use surrealdb::types::RecordId;
 use surrealdb::Surreal;
 use tokio::io::{AsyncReadExt, AsyncWriteExt};
 use tokio::net::TcpStream;
@@ -33,8 +34,8 @@ use crate::submission::{people, run, value, Passwords, Stream, APPLICATION_KEY_V
 use crate::support::{capture_logs_at, database, eventually, toml, try_config, TestCertificates};
 use crate::two_hosts::remote;
 
-const HOST: &str = "dav.example.test";
-const DAV: &str = "[dav]\nenabled = true\nbind = [\"127.0.0.1:0\"]\nredirect_bind = [\"127.0.0.2:0\"]\nhost = \"dav.example.test\"\n";
+pub(crate) const HOST: &str = "dav.example.test";
+pub(crate) const DAV: &str = "[dav]\nenabled = true\nbind = [\"127.0.0.1:0\"]\nredirect_bind = [\"127.0.0.2:0\"]\nhost = \"dav.example.test\"\n";
 const PROPFIND: &str = "<propfind xmlns=\"DAV:\"><prop><current-user-principal/><resourcetype/><inconnue/></prop></propfind>";
 
 fn configured(name: &str, extra: &str) -> GroupwareConfig {
@@ -154,7 +155,7 @@ impl Host {
     }
 }
 
-fn basic(username: &str, password: &str) -> String {
+pub(crate) fn basic(username: &str, password: &str) -> String {
     let encoded =
         base64::engine::general_purpose::STANDARD.encode(format!("{username}:{password}"));
     format!("Authorization: Basic {encoded}\r\n")
@@ -181,15 +182,15 @@ async fn tls(address: SocketAddr, sni: &str, alpn: &[&[u8]]) -> impl Stream + 's
     stream
 }
 
-struct Reply {
-    status: u16,
+pub(crate) struct Reply {
+    pub(crate) status: u16,
     /// En-têtes en minuscules, sans `date`.
     head: String,
-    body: String,
+    pub(crate) body: String,
 }
 
 impl Reply {
-    fn header(&self, name: &str) -> Option<&str> {
+    pub(crate) fn header(&self, name: &str) -> Option<&str> {
         self.head
             .lines()
             .find_map(|line| line.strip_prefix(name)?.strip_prefix(": "))
@@ -197,14 +198,14 @@ impl Reply {
 }
 
 /// Connexion HTTP/1.1.
-struct Connection(Box<dyn Stream>);
+pub(crate) struct Connection(Box<dyn Stream>);
 
 impl Connection {
-    async fn open(address: SocketAddr, sni: &str) -> Self {
+    pub(crate) async fn open(address: SocketAddr, sni: &str) -> Self {
         Self(Box::new(tls(address, sni, &[]).await))
     }
 
-    async fn send(&mut self, method: &str, path: &str, headers: &str, body: &str) {
+    pub(crate) async fn send(&mut self, method: &str, path: &str, headers: &str, body: &str) {
         let request = format!(
             "{method} {path} HTTP/1.1\r\nHost: {HOST}\r\nContent-Length: {}\r\n{headers}\r\n{body}",
             body.len()
@@ -214,7 +215,7 @@ impl Connection {
     }
 
     /// Réponse entière ; un corps par morceaux est réuni.
-    async fn reply(&mut self) -> Reply {
+    pub(crate) async fn reply(&mut self) -> Reply {
         let mut head = Vec::new();
         while !head.ends_with(b"\r\n\r\n") {
             head.push(self.0.read_u8().await.expect("réponse"));
@@ -941,10 +942,10 @@ async fn h2(
     replies
 }
 
-const EVENT: &str = "BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//Essai//FR\r\nBEGIN:VEVENT\r\nUID:rdv\r\nDTSTAMP:20270101T000000Z\r\nDTSTART:20270110T090000Z\r\nEND:VEVENT\r\nEND:VCALENDAR\r\n";
+pub(crate) const EVENT: &str = "BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//Essai//FR\r\nBEGIN:VEVENT\r\nUID:rdv\r\nDTSTAMP:20270101T000000Z\r\nDTSTART:20270110T090000Z\r\nEND:VEVENT\r\nEND:VCALENDAR\r\n";
 
 /// Hôte et ses agendas, tels que livrés, sur une base neuve.
-async fn delivered(
+pub(crate) async fn delivered(
     certificates: &TestCertificates,
     name: &str,
     dav: &str,
@@ -1016,10 +1017,8 @@ async fn the_hosted_calendars_and_contacts_are_served() {
     let agenda = format!("{home}agenda/");
     assert!(listed.body.contains(&agenda), "{}", listed.body);
     // Ce qu'un logiciel lit pour inviter
-    assert!(listed
-        .header("dav")
-        .unwrap()
-        .contains("calendar-auto-schedule"));
+    let offered = listed.header("dav").unwrap();
+    assert!(offered.contains("calendar-auto-schedule, calendar-availability"));
     let find = r#"<D:propfind xmlns:D="DAV:" xmlns:C="urn:ietf:params:xml:ns:caldav"><D:prop><C:calendar-user-address-set/><C:schedule-inbox-URL/><C:schedule-outbox-URL/></D:prop></D:propfind>"#;
     let found = ask("PROPFIND", &own, xml, find).await;
     let boxes = [format!("{home}inbox/"), format!("{home}outbox/")];
@@ -1034,6 +1033,50 @@ async fn the_hosted_calendars_and_contacts_are_served() {
     assert_eq!((made.status, made.header("etag").is_some()), (201, true));
     let read = ask("GET", &object, "", "").await;
     assert_eq!((read.status, read.body.as_str()), (200, EVENT));
+
+    // Réunion : son `Schedule-Tag` revient en condition
+    let address = JEAN_LOGIN;
+    let verified = client
+        .query("DELETE auth_address WHERE identity = $jean; CREATE auth_address CONTENT { identity: $jean, channel: 'email', value: $address, usage: 'verification', verified_at: time::now() };")
+        .bind(("jean", RecordId::new("auth_identity", identity.as_str())))
+        .bind(("address", address))
+        .await;
+    verified.unwrap().check().unwrap();
+    let meeting = EVENT.replace("UID:rdv", "UID:reunion").replace(
+        "END:VEVENT",
+        &format!(
+            "ORGANIZER:mailto:{address}\r\nATTENDEE:mailto:{address}\r\n\
+             ATTENDEE:mailto:client@ailleurs.test\r\nEND:VEVENT"
+        ),
+    );
+    let gathered = format!("{agenda}reunion.ics");
+    let made = ask("PUT", &gathered, kind, &meeting).await;
+    assert_eq!(made.status, 201, "{}", made.body);
+    let tag = made
+        .header("schedule-tag")
+        .expect("Schedule-Tag")
+        .to_string();
+    for (tag, status) in [("\"x\"", 412), (tag.as_str(), 204)] {
+        let condition = format!("If-Schedule-Tag-Match: {tag}\r\n");
+        let gone = ask("DELETE", &gathered, &condition, "").await;
+        assert_eq!(gone.status, status, "{}", gone.body);
+    }
+
+    // Heures de travail, puis temps occupé demandé à la boîte de départ
+    let hours = "BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//Essai//FR\r\nBEGIN:VAVAILABILITY\r\n\
+                 UID:v\r\nDTSTAMP:20260101T000000Z\r\nEND:VAVAILABILITY\r\nEND:VCALENDAR\r\n";
+    let set = format!("<D:propertyupdate xmlns:D=\"DAV:\" xmlns:C=\"urn:ietf:params:xml:ns:caldav\"><D:set><D:prop><C:calendar-availability>{hours}</C:calendar-availability></D:prop></D:set></D:propertyupdate>");
+    let set = ask("PROPPATCH", &boxes[0], xml, &set).await;
+    assert!(set.body.contains("200 OK"), "{}", set.body);
+    let question = format!(
+        "BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//Essai//FR\r\nMETHOD:REQUEST\r\n\
+         BEGIN:VFREEBUSY\r\nUID:q\r\nDTSTAMP:20270101T000000Z\r\nDTSTART:20270110T000000Z\r\n\
+         DTEND:20270111T000000Z\r\nORGANIZER:mailto:{address}\r\nATTENDEE:mailto:{address}\r\n\
+         END:VFREEBUSY\r\nEND:VCALENDAR\r\n"
+    );
+    let busy = ask("POST", &boxes[1], kind, &question).await;
+    assert_eq!(busy.status, 200, "{}", busy.body);
+    assert!(busy.body.contains("BUSY-UNAVAILABLE"), "{}", busy.body);
 
     // Agenda entier : un fichier à enregistrer, jamais interprété ni gardé
     let file = ask("GET", &agenda, "", "").await;

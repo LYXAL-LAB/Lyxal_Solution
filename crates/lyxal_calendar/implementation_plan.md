@@ -2,14 +2,15 @@
 
 **Validé par le CTO le 2026-12-29 (délégation).** Règles d'ensemble :
 [`PLAN_AGENDAS_CONTACTS.md`](../../docs/14-roadmap/PLAN_AGENDAS_CONTACTS.md) §12. Ce plan détaille les
-sous-lots 18a et 18b1 ; les suivants y seront détaillés, fonctions SurrealQL nommées, avant leur écriture.
+sous-lots 18a, 18b1 à 18b3 et 18c ; les suivants y seront détaillés, fonctions SurrealQL nommées, avant leur écriture.
 
 | Sous-lot | Contenu | État |
 | :-: | :--- | :-: |
 | 18a | Moteur des invitations dans `lyxal_dav`, sans base ni réseau | fusionné |
-| 18b1 | Invitations entre collègues, boîtes d'arrivée et de départ, adresses d'une personne | réalisé |
-| 18b2 | `Schedule-Tag`, disponibilités par `POST`, heures de travail, agenda par défaut choisi | à détailler |
-| 18c | Invitations envoyées par courrier | à détailler |
+| 18b1 | Invitations entre collègues, boîtes d'arrivée et de départ, adresses d'une personne | fusionné |
+| 18b2 | Disponibilités des collègues par `POST` | réalisé |
+| 18b3 | `Schedule-Tag`, heures de travail, agenda par défaut choisi | réalisé |
+| 18c | Invitations envoyées par courrier | réalisé, validé par le CTO le 2026-12-30 (délégation) |
 | 18d | Invitations et réponses reçues par courrier | à détailler |
 | 18e | Conformité RFC 6638, contre-propositions, logiciels simulés | à détailler |
 
@@ -173,3 +174,287 @@ Core : `fn::validation_*` et `fn::sanitize_lowercase`, rien à ajouter. Textes s
 SurrealQL : `tests/invitations.test.surql` (transaction, bornes, forgerie refusée, bail, organisation
 voisine, boîte d'autrui). Rust : invitation, réponse, changement, annulation entre deux personnes ;
 agenda délégué ; message rejoué ; personne sans agenda ; mesure à 200 invités.
+
+## 18b2 — Disponibilités des collègues
+
+**Validé par le CTO le 2026-12-29 (délégation)**, visibilité par défaut comprise.
+
+### Déroulement
+
+1. Le logiciel envoie à la boîte de départ un `VFREEBUSY` `METHOD:REQUEST` : un organisateur, 1 à 200
+   personnes, une période de 366 jours au plus (RFC 6638 §5).
+2. `lyxal_dav` contrôle la question et demande au magasin qui se laisse interroger, et par quels
+   agendas ; il lit leurs textes par pages, hors de la boucle asynchrone, et n'en rend que des périodes.
+3. Réponse `schedule-response` : pour chaque personne `2.0` et ses périodes, `3.7` si elle est inconnue
+   ou ne se laisse pas interroger (même réponse), `5.1` si tout n'a pas pu être lu.
+
+### Règles
+
+* L'organisateur est la personne connectée (`valid-organizer` sinon).
+* Comptent : les agendas d'événements de la personne, sauf ceux qu'elle a rendus transparents. Pas ceux
+  qu'on lui partage.
+* Sa réponse à une invitation : refusée ou déléguée, libre ; peut-être ou sans réponse,
+  `BUSY-TENTATIVE`. Celui qui invite est occupé.
+* **Visibilité (décision)** : dans une organisation, chacun voit quand ses collègues sont occupés, comme
+  chez Google et Microsoft. Le réglage `freebusy_open` (installation, organisation) le referme : il faut
+  alors un partage, au niveau `freebusy` au moins. Une autre organisation ne voit rien.
+* Bornes par question : 32 Mio de textes, 4 Mio de réponse, un budget de calcul. Au-delà, `5.1` pour
+  ceux qui restent.
+
+### Contrat
+
+| Élément | Rôle |
+| :--- | :--- |
+| `DavMethod::Post`, `DavCall::Post` | Méthode, offerte sur la boîte de départ seule |
+| `DavStore::busy_people`, `DavStore::busy_texts` | Qui répond et par quels agendas ; page de textes (`BusyPerson`, `BusyCalendar`, `BusyPage`) |
+| `DavCondition::ValidSchedulingMessage`, `ValidOrganizer` | Refus de la RFC 6638 §5.2 |
+| `fn::calendar_busy_people` | Collègues interrogeables parmi des adresses, leurs adresses et leurs agendas ; session système |
+| `fn::calendar_busy_calendars` (interne) | Agendas d'un collègue qui répondent à une personne |
+| `fn::calendar_busy_texts` | Page de textes chiffrés d'un agenda sur une période ; session système |
+| `calendar_settings.freebusy_open` | Réglage de visibilité, lu par `fn::calendar_settings_effective`, écrit par `fn::calendar_settings_set` |
+
+Aucun code d'erreur nouveau. Core : `fn::validation_*`, rien à ajouter. Cryptographie : aucune
+primitive ; textes ouverts par `SealedTexts`.
+
+### Possibilités SurrealDB évaluées
+
+| Possibilité | Décision |
+| :--- | :--- |
+| Index | `calendar_object_ends` : les années passées ne sont pas relues |
+| Relations | `calendar_access` lue quand l'organisation ferme les disponibilités |
+| Permissions, accès | textes entiers rendus à la seule session système, contrôlé dans la fonction |
+| Vues, champs calculés | non : les périodes viennent de textes chiffrés que la base ne lit pas |
+| `LIVE`, `CHANGEFEED`, événements, plein texte, séquences, transactions, champs souples | sans objet : une lecture seule, sur demande |
+
+### Preuves
+
+`lyxal_dav/tests/busy_people.rs` (réponse par personne, réponses aux invitations, texte illisible et
+budget épuisé, refus), cible de fuzzing `webdav_engine` étendue, `tests/disponibilites.test.surql`,
+`a_colleague_says_when_they_are_busy`. Mesure : 20 collègues de 100 événements, une semaine : 0,57 s.
+
+## 18b3 — `Schedule-Tag`, heures de travail, agenda par défaut
+
+**Validé par le CTO le 2026-12-29 (délégation)**, écarts avec les RFC compris.
+
+### Déroulement
+
+1. **`Schedule-Tag`** (RFC 6638 §3.2.10) : second numéro de version d'une réunion, qui ne bouge pas quand
+   une réponse d'invité est appliquée. Un logiciel modifie la réunion avec `If-Schedule-Tag-Match` : les
+   réponses arrivées depuis sa lecture ne le bloquent pas, et ne sont pas perdues.
+2. **Heures de travail** (RFC 7953) : le logiciel écrit `calendar-availability` sur sa boîte d'arrivée.
+   Une question posée à la boîte de départ rend le reste du temps `BUSY-UNAVAILABLE`.
+3. **Agenda par défaut** : le logiciel écrit `schedule-default-calendar-URL` sur sa boîte d'arrivée ; les
+   nouvelles invitations y arrivent.
+
+### Règles
+
+* `Schedule-Tag` :
+  * seuls les objets que le propriétaire de l'agenda organise, ou où il est invité, en ont un. En-tête de
+    `GET`, `HEAD`, `PUT`, `COPY`, `MOVE`, et propriété hors `allprop` ;
+  * inchangé quand un message n'apporte que des réponses : celle d'un invité chez l'organisateur, celles
+    des autres chez un invité. Nouveau dans tous les autres cas ;
+  * `If-Schedule-Tag-Match` porte sur l'adresse de la requête ; tag différent ou ressource sans tag :
+    `412`. Recontrôlé dans la transaction de l'écriture ;
+  * `PUT` ainsi conditionné : la ligne de chaque invité autre que le titulaire reprend la réponse rangée,
+    occurrence par occurrence (§3.2.10.1). Si une réponse arrive entre la lecture et l'écriture, la
+    comparaison est refaite. Le texte rangé n'étant pas celui reçu, l'`ETag` est tu et le
+    `Schedule-Tag` rendu.
+* Heures de travail :
+  * un `VCALENDAR` d'un à 64 `VAVAILABILITY` et de leurs fuseaux, 64 Kio au plus ; illisible, sans fuseau
+    sur une date, ou trop long à calculer : `valid-calendar-data` et rien n'est écrit ;
+  * priorités de la RFC 7953 : la plus haute (1) recouvre les autres, une priorité absente est la plus
+    basse ; à égalité, `BUSY` l'emporte sur `BUSY-UNAVAILABLE`, puis `BUSY-TENTATIVE` ;
+  * un événement l'emporte sur les heures de travail ; un texte illisible ou trop de calcul donne `5.1`,
+    jamais « libre » ;
+  * rien dans `free-busy-query`, qui parle d'un agenda.
+* Agenda par défaut : à soi, actif, d'événements, sinon `403` `valid-schedule-default-calendar-URL`. Un
+  `href` vide ou la propriété retirée rendent le choix au serveur : le premier créé. Le choix est rejugé
+  à chaque lecture : agenda supprimé ou transféré, le premier le remplace.
+
+### Écarts avec les RFC (décisions)
+
+| Texte | Choix |
+| :--- | :--- |
+| RFC 6638 §4.3 : refuser la suppression de l'agenda par défaut (`default-calendar-needed`) | acceptée : l'agenda suivant prend la place, et un premier est créé au besoin. Le refus bloquerait qui veut ranger ses agendas |
+| RFC 7953 §7.2.4 : un seul `VAVAILABILITY` dans la propriété | jusqu'à 64 : sans cela, les priorités n'auraient pas d'objet. Une exception (congés) s'écrit à côté des heures habituelles |
+| RFC 7953 §7.2.4 : des `VAVAILABILITY` rangés dans les agendas | non lus : la propriété suffit |
+
+### Contrat
+
+| Élément | Rôle |
+| :--- | :--- |
+| `DavHeaders::if_schedule_tag_match`, `DavHeader::IfScheduleTagMatch` | Condition |
+| `Object`, `Stored`, `ResourceState` : `schedule_tag` | Tag rendu et recontrôlé |
+| `Received::Answers`, `Received::keeps_schedule_tag` | Message qui n'apporte que des réponses |
+| `Scheduling::keep_answers` | Reprend dans un texte reçu les réponses rangées |
+| `valid_availability`, `DavStore::busy_availability`, `BusyPerson::availability` | Contrôle du texte ; heures d'une personne, lues après réservation de mémoire |
+| `DavCondition::ValidScheduleDefaultCalendar` | Refus de la RFC 6638 §4.3.1.2 |
+| `calendar_object.schedule_seq` | Numéro du tag ; absent si l'objet n'est pas une réunion |
+| table `calendar_inbox` | Réglages de la boîte d'arrivée d'une personne dans une organisation : agenda choisi, heures chiffrées |
+| `fn::calendar_inbox_settings` | Réglages de la personne connectée, agenda effectif compris |
+| `fn::calendar_inbox_settings_set` | Les écrit ensemble, ou rien |
+| `fn::calendar_inbox_default` (interne) | Agenda qui reçoit les invitations d'une personne : le sien choisi, sinon le premier ; lu aussi par `fn::calendar_schedule_open` |
+| `fn::calendar_busy_availability` | Heures chiffrées d'une personne ; session système |
+
+Étendues : `fn::calendar_object_put`, `_store`, `_move`, `_refusal`, `fn::calendar_objects_project`,
+`fn::calendar_expected_holds`, `fn::calendar_schedule_open`, `_apply`, `fn::calendar_busy_people`,
+`fn::calendar_sealed_check`, `fn::calendar_key_reseal_list`, `fn::calendar_key_reseal`, `fn::calendar_purge`
+(réglages d'une personne partie, effacés avec ses agendas).
+
+`DavStore::busy_people`, `_texts` et `_availability` reçoivent l'adresse de la boîte de départ : l'hôte
+choisit par elle le magasin qui répond. Sans elle, `POST` échouait sur l'hôte (18b2), que seuls les essais
+du magasin couvraient. Capacité `calendar-availability` annoncée.
+
+Aucun code d'erreur nouveau. Core : `fn::validation_*`, rien à ajouter. Cryptographie : aucune
+primitive ; heures scellées par `SealedTexts`, liées à leur fiche, rescellées avec les autres textes.
+
+### Possibilités SurrealDB évaluées
+
+| Possibilité | Décision |
+| :--- | :--- |
+| Liens, relations | un lien `record<calendar_collection>` : un seul agenda choisi, rien à parcourir |
+| Index | unique sur personne et organisation ; clé de scellement pour le rescellement |
+| Événements | la garde de `calendar_object` refuse un `schedule_seq` que la personne forgerait |
+| Permissions, accès | sa fiche à la personne seule ; heures des collègues à la seule session système |
+| Transactions | tag, version comparée et écriture dans la même fonction |
+| Champs calculés, vues | non : l'agenda effectif dépend de la personne et change avec les agendas ; calculé à la lecture |
+| Séquences | non : le numéro est celui de l'agenda, déjà compté |
+| `LIVE`, `CHANGEFEED`, plein texte, champs souples | sans objet : réglages lus à la demande |
+
+### Preuves
+
+`lyxal_dav` : `tests/schedule_tag.rs`, `tests/availability.rs`, `tests/itip.rs`, cibles de fuzzing
+étendues ; `tests/planification.test.surql` ; essais entre deux personnes dans `tests/it/planning.rs`
+(réponse et écriture simultanées comprises) ; tag, heures et `POST` par l'hôte
+(`the_hosted_calendars_and_contacts_are_served`).
+
+## 18c — Invitations envoyées par courrier
+
+**Validé par le CTO le 2026-12-30 (délégation).**
+
+### Déroulement
+
+1. Comme au 18b1, une écriture compare deux versions. Un destinataire que l'organisation ne connaît pas
+   reçoit maintenant un message : il est rangé dans `calendar_message`, **dans la transaction de
+   l'événement**, sans `recipient` mais avec l'auteur, l'objet et une empreinte de l'invité.
+   `SCHEDULE-STATUS` vaut `1.1`.
+2. Le worker `lyxal_calendar:calendar.scheduling` compose le courrier (texte, iCalendar, pièce) et le
+   dépose par `MailIngest::queue_submission`, origine `module`, **au nom de l'organisateur** :
+   `lyxal_mail` contrôle son compte, son droit `mail.send` et son adresse. Le message passe à `sent`.
+3. `lyxal_mail` signe, envoie, réessaie. S'il échoue, `mail.submission.failed` ou `.bounced` nous parvient
+   par `lyxal_event` ; le message passe à `failed`.
+4. Le worker recopie l'échec sur la ligne de l'invité, sans changer le `Schedule-Tag`, puis le message
+   passe à `refused`.
+
+Une réponse (`REPLY`) à un organisateur extérieur suit le même chemin.
+
+### Règles
+
+* **Qui reçoit** : toute adresse qui n'est à personne ici, un courrier par destinataire, `To` = lui seul.
+  Une autre organisation de la même installation est servie de même.
+* **Rien ne part deux fois** : la clé d'idempotence du dépôt vient de l'identifiant du message. Arrêt entre
+  le dépôt et sa note : le message est repris, `lyxal_mail` rend l'envoi déjà en file.
+* **Quand écrire** : à chaque changement visible de l'invité. `significant` (18a) choisit l'objet du
+  courrier, « Nouvelle date » ou « Mise à jour », et non l'envoi : un changement de lieu doit se savoir.
+* **`SCHEDULE-STATUS`** (RFC 6638 §3.2.9) :
+
+  | Code | Quand |
+  | :-: | :--- |
+  | `1.1` | message rangé pour l'envoi. « Envoyé, remise inconnue » : la définition que la RFC donne pour iMIP |
+  | `3.7` | adresse refusée comme invalide |
+  | `3.8` | organisateur sans compte de courrier actif, sans `mail.send`, ou adresse qui n'est pas à lui |
+  | `5.1` | essais épuisés, ou message trop gros |
+  | `5.2` | refusé par le serveur du destinataire, ou retour de non-remise |
+
+  Jamais `1.2` (remis) : le serveur distant accepte sans dire que l'invité l'a reçu, et `1.2` pour une
+  adresse de l'installation dirait qui est hébergé ici. Pas de `1.0` non plus : il faudrait réécrire la
+  réunion une fois par invité pour dire que tout va bien, et chaque logiciel la relirait.
+* **Échec dépassé** : une nouvelle invitation au même invité détache la précédente ; son échec tardif ne
+  remplace pas l'état de la nouvelle.
+* **Objet supprimé** : rien à noter ; l'échec reste dans `calendar_message` et dans l'événement
+  `calendar.schedule.failed`.
+* **`Schedule-Reply: F`** (RFC 6638 §8.1) sur `DELETE` : l'invité supprime sans répondre. L'en-tête n'était
+  pas lu au 18b1 ; il l'est maintenant, vers un collègue comme vers l'extérieur. Il n'empêche pas les
+  annulations d'un organisateur. `SCHEDULE-AGENT=CLIENT` ou `NONE` : rien, comme au 18a.
+* **Bornes** : 200 messages par écriture et 1 000 par personne et par jour, collègues compris (18b1) ;
+  messages et destinataires du jour du compte de courrier de l'organisateur ; taille de `lyxal_mail`.
+  Une limite du jour atteinte est réessayée, puis abandonnée en `5.1`.
+
+### Le courrier
+
+`multipart/mixed` : une partie `multipart/alternative` (texte simple, puis `text/calendar;
+method=…; charset=UTF-8`), et pour `REQUEST` et `CANCEL` la pièce `invite.ics` (`application/ics`), que
+lisent les logiciels qui ne regardent pas l'alternative ; Stalwart fait de même. Ni HTML ni image.
+`Auto-Submitted: auto-generated` évite une réponse d'absence. `Message-ID` et `Date` sont mis par le
+worker d'envoi.
+
+* Titre, lieu, description et noms sont des textes d'utilisateur : dans un en-tête, caractères de contrôle
+  retirés et mots encodés (RFC 2047) ; ailleurs, dans un corps en Base64.
+* Une adresse d'invité ne paraît que dans `To` (la sienne) et dans l'iCalendar.
+* Textes par `lyxal_i18n`, espace `calendar`, français et anglais ; langue de l'organisateur, sinon de
+  l'organisation, sinon de l'installation. Celle de l'invité n'est pas connue.
+* Dates dans le fuseau de l'événement, écrit à côté ; date seule pour une journée entière ; dix dates au
+  plus.
+
+### Extension du contrat de `lyxal_mail`
+
+`fn::mail_submission_begin`, origine `module`, accepte `identity` et `tenant` ensemble : l'envoi part au
+nom de cette personne, sous les règles d'un dépôt qu'elle ferait elle-même (compte actif, `mail.send`,
+`fn::mail_sender_allowed`), et compte dans ses limites du jour, pas dans celle des modules. Réservé à la
+session système et au compte de service `mail.worker` : un relais `mail.relay` ne peut pas emprunter une
+adresse. `idempotency_key` devient permise, facultative, pour toute origine `module` ;
+elle est propre à l'organisation et au compte qui envoie. `lyxal_mail` ne sait
+rien des agendas.
+
+### Fonctions SurrealQL
+
+| Fonction | Module | Rôle |
+| :--- | :--- | :--- |
+| `fn::calendar_message_sent` | `lyxal_calendar` | Message déposé : `pending` → `sent`, sous bail |
+| `fn::calendar_message_outcome` | `lyxal_calendar` | Échec rapporté par `lyxal_mail` ; rejouable |
+| `fn::calendar_status_open` | `lyxal_calendar` | Réunions dont un échec est à noter, avec leur texte chiffré |
+| `fn::calendar_status_apply` | `lyxal_calendar` | Écrit la réunion et solde les messages, ensemble |
+| `fn::calendar_write_check` (interne) | `lyxal_calendar` | Contrôle d'un objet écrit par le worker, commun avec `fn::calendar_schedule_apply` |
+| `fn::calendar_status_check`, `fn::calendar_message_locale` (internes) | `lyxal_calendar` | Contrôle d'un `SCHEDULE-STATUS` ; langue d'un courrier |
+| `fn::calendar_message_settle` (interne) | `lyxal_calendar` | État d'un message abandonné : `failed` s'il reste une réunion où le noter, sinon `refused` |
+| `fn::auth_locale_candidates` | `lyxal_auth` | Langues voulues : celle de la personne, puis de l'organisation |
+| `fn::mail_module_person` (interne) | `lyxal_mail` | Compte et droit de la personne au nom de qui un module envoie |
+
+Étendues : `fn::calendar_message_check`, `_messages_refusal`, `_messages_insert`, `_message_claim`,
+`_message_fail`, `fn::calendar_object_put`, `_delete` ; `fn::mail_submission_begin`, `_origin`, `_refusal`,
+`fn::mail_send_counters`.
+
+`calendar_message` : `recipient` devient facultatif ; champs `author`, `object`, `guest`, `status` ; états
+`sent` et `failed`. Une seule table garde une seule file, un seul bail, une seule purge et un seul
+rescellement. Le texte chiffré d'un courrier commence par une ligne : sorte de message et adresse.
+
+Événement nouveau : `calendar.schedule.failed` (identifiants, méthode, code). Abonnements :
+`mail.submission.failed` et `.bounced`, hôte `lyxal_groupware`. Aucun code d'erreur nouveau.
+
+Dépendances nouvelles : manifeste, `lyxal_i18n` ; Cargo, `lyxal_mail`, `lyxal_i18n`, `lyxal_event` et
+`lyxal_crypto` (BLAKE3). `lyxal-groupware` installe `lyxal_i18n`.
+
+### Fonctions Core et cryptographie
+
+Core : `fn::validation_*`, rien à ajouter. Cryptographie : BLAKE3 existant de `lyxal_crypto` pour
+l'empreinte de l'invité (liée à l'objet) et la clé d'idempotence ; textes par `SealedTexts`. Aucune
+primitive nouvelle.
+
+### Possibilités SurrealDB évaluées
+
+| Possibilité | Décision |
+| :--- | :--- |
+| Transactions | événement et messages ensemble ; état de l'invité et message soldé ensemble |
+| Événements (`DEFINE EVENT`) | échec publié avec le changement d'état |
+| Index | la file (`state`, `due_at`) sert aussi aux échecs à noter ; (`object`, `guest`) pour détacher |
+| Relations, références | lien simple : un message a un objet au plus, et lui survit |
+| Permissions, accès | courrier lu et écrit par la session système seule |
+| `LIVE` | non : `lyxal_event` garde un échec même si l'hôte est arrêté, `LIVE` le perdrait |
+| `CHANGEFEED`, séquences, vues, champs calculés, plein texte, champs souples | sans objet |
+
+### Preuves
+
+`tests/courrier.test.surql` ; `lyxal_mail` : `tests/envoi.test.surql`, `tests/it/queue.rs` ;
+`lyxal_dav` : drapeau de première invitation, `Schedule-Reply` ; composition du courrier relue par
+`mail-parser` ; `lyxal-groupware`, d'une réunion enregistrée par CalDAV jusqu'au message reçu par un
+serveur SMTP d'essai, refus et échec compris (`tests/it/imip.rs`).

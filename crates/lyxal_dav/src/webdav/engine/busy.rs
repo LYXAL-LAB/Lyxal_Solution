@@ -63,7 +63,7 @@ impl DavEngine {
                 break;
             }
         }
-        let text = busy.finish(Timestamp::now());
+        let text = busy.finish(Timestamp::now(), None);
         let text = text.map_err(|_| DavFailure::Store)?;
         let reply = DavReply {
             body: super::DavBody::Content(text.into_bytes()),

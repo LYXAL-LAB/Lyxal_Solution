@@ -11,7 +11,8 @@ use crate::{
 };
 
 /// Méthodes servies, pour l'en-tête `Allow` d'une réponse à `OPTIONS`.
-pub const METHODS: &str = "OPTIONS, GET, HEAD, PUT, DELETE, PROPFIND, PROPPATCH, REPORT, MKCOL, \
+pub const METHODS: &str =
+    "OPTIONS, GET, HEAD, PUT, POST, DELETE, PROPFIND, PROPPATCH, REPORT, MKCOL, \
                            MKCALENDAR, COPY, MOVE";
 
 /// Méthode, connue avant de lire le corps.
@@ -29,6 +30,8 @@ pub enum DavMethod {
     Head,
     /// `PUT`.
     Put,
+    /// `POST`, sur la boîte de départ des invitations seule.
+    Post,
     /// `DELETE`.
     Delete,
     /// `MKCOL`.
@@ -60,6 +63,8 @@ pub enum DavCall {
     Head,
     /// `PUT`.
     Put(Vec<u8>),
+    /// `POST`.
+    Post(Vec<u8>),
     /// `DELETE`.
     Delete,
     /// `MKCOL`, et les propriétés demandées ; `None` sans corps.
@@ -86,6 +91,7 @@ impl DavMethod {
             "GET" => Self::Get,
             "HEAD" => Self::Head,
             "PUT" => Self::Put,
+            "POST" => Self::Post,
             "DELETE" => Self::Delete,
             "MKCOL" => Self::Mkcol,
             "MKCALENDAR" => Self::Mkcalendar,
@@ -98,7 +104,7 @@ impl DavMethod {
 
     /// Son corps se lit. Celui de toute autre méthode n'est pas lu.
     pub fn has_body(self) -> bool {
-        self.has_document() || self == Self::Put
+        self.has_document() || matches!(self, Self::Put | Self::Post)
     }
 
     /// Son corps est un document XML, dont la lecture demande de la mémoire en plus
@@ -124,6 +130,7 @@ impl DavMethod {
             Self::Get => DavCall::Get,
             Self::Head => DavCall::Head,
             Self::Put => DavCall::Put(body),
+            Self::Post => DavCall::Post(body),
             Self::Delete => DavCall::Delete,
             Self::Mkcol if body.is_empty() => DavCall::Mkcol(None),
             Self::Mkcol if !headers.content_type.as_deref().is_some_and(is_xml) => {

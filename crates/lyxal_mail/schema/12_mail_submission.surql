@@ -43,7 +43,7 @@ DEFINE FIELD OVERWRITE origin ON TABLE mail_submission
 DEFINE FIELD OVERWRITE account ON TABLE mail_submission
     TYPE option<record<mail_account>>
     READONLY
-    COMMENT "Compte expéditeur d'un dépôt authentifié, ou compte dont le script Sieve redirige ou répond (redirect, vacation) ; NONE pour les autres origines";
+    COMMENT "Compte expéditeur d'un dépôt authentifié, d'une personne au nom de qui un module envoie, ou compte dont le script Sieve redirige ou répond (redirect, vacation) ; NONE pour les autres origines";
 
 DEFINE FIELD OVERWRITE owner ON TABLE mail_submission
     TYPE option<record<auth_identity>>
@@ -139,7 +139,7 @@ DEFINE FIELD OVERWRITE idempotency_key ON TABLE mail_submission
     TYPE option<string>
     READONLY
     ASSERT $value IS NONE OR string::len($value) = 64
-    COMMENT "Envois du compte de service seulement (transfert, avis, redirection, réponse d'absence, rapport émis) : clé d'idempotence (empreinte BLAKE3 en hexadécimal ; rapport : de la sorte, du domaine, du jour et du rang de l'adresse) ; un nouvel essai retrouve l'envoi déjà mis en file (fn::mail_submission_begin)";
+    COMMENT "Envois du compte de service (transfert, avis, redirection, réponse d'absence, rapport émis) et des modules qui en donnent une : clé d'idempotence (empreinte BLAKE3 en hexadécimal ; rapport : de la sorte, du domaine, du jour et du rang de l'adresse) ; un nouvel essai retrouve l'envoi déjà mis en file (fn::mail_submission_begin)";
 
 DEFINE FIELD OVERWRITE pending_recipients ON TABLE mail_submission
     TYPE array<object>

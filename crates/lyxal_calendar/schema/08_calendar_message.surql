@@ -2,11 +2,12 @@
 -- ============================================================================
 -- TABLE  : calendar_message
 -- MODULE : lyxal_calendar
--- RÔLE   : Invitations, réponses et annulations entre collègues ; boîte d'arrivée
+-- RÔLE   : Invitations, réponses et annulations à remettre ; boîte d'arrivée
 -- ============================================================================
--- Écrit avec l'événement qui le cause, puis appliqué par le worker à l'agenda du destinataire (pending →
--- delivered). Visible dans sa boîte une fois appliqué, jusqu'à ce que son logiciel l'efface. L'hôte seul
--- écrit : une session de personne ne peut pas forger une invitation. Pas de relation : l'annulation doit
+-- Écrit avec l'événement qui le cause. Pour un collègue (recipient) : appliqué par le worker à son agenda
+-- (pending → delivered), puis visible dans sa boîte jusqu'à ce que son logiciel l'efface. Pour une personne
+-- d'ailleurs (author, guest) : courrier confié à lyxal_mail (pending → sent) ; un échec (failed) est noté
+-- dans l'événement, puis soldé (refused). L'hôte seul écrit : une session de personne ne peut pas forger une invitation. Pas de relation : l'annulation doit
 -- survivre à l'événement supprimé.
 
 DEFINE TABLE OVERWRITE calendar_message
@@ -15,7 +16,7 @@ DEFINE TABLE OVERWRITE calendar_message
     PERMISSIONS
         FOR select, delete WHERE (state = "delivered" AND fn::calendar_can({ action: "access", tenant: tenant, owner: recipient })) OR fn::calendar_can({ action: "worker" })
         FOR create, update WHERE fn::calendar_can({ action: "worker" })
-    COMMENT "Messages d'invitation entre collègues";
+    COMMENT "Messages d'invitation, entre collègues et par courrier";
 
 DEFINE FIELD OVERWRITE tenant ON TABLE calendar_message
     TYPE record<auth_organization>
@@ -24,10 +25,26 @@ DEFINE FIELD OVERWRITE tenant ON TABLE calendar_message
     COMMENT "Organisation";
 
 DEFINE FIELD OVERWRITE recipient ON TABLE calendar_message
-    TYPE record<auth_identity>
+    TYPE option<record<auth_identity>>
     REFERENCE ON DELETE CASCADE
     READONLY
-    COMMENT "Destinataire";
+    COMMENT "Collègue destinataire ; NONE pour un courrier";
+
+DEFINE FIELD OVERWRITE author ON TABLE calendar_message
+    TYPE option<record<auth_identity>>
+    REFERENCE ON DELETE CASCADE
+    READONLY
+    COMMENT "Courrier : propriétaire de l'agenda, au nom de qui il part";
+
+DEFINE FIELD OVERWRITE object ON TABLE calendar_message
+    TYPE option<record<calendar_object>>
+    COMMENT "Courrier : événement où noter un échec ; NONE s'il est supprimé, ou si un message plus récent est parti au même invité";
+
+DEFINE FIELD OVERWRITE guest ON TABLE calendar_message
+    TYPE option<string>
+    ASSERT $value IS NONE OR string::len($value) = 64
+    READONLY
+    COMMENT "Courrier : empreinte de l'invité dans cet événement (BLAKE3) ; son adresse n'est que dans le texte chiffré";
 
 DEFINE FIELD OVERWRITE method ON TABLE calendar_message
     TYPE string
@@ -66,8 +83,13 @@ DEFINE FIELD OVERWRITE key_id ON TABLE calendar_message
 DEFINE FIELD OVERWRITE state ON TABLE calendar_message
     TYPE string
     DEFAULT "pending"
-    ASSERT $value IN ["pending", "delivered", "refused"]
-    COMMENT "pending : à appliquer ; delivered : appliqué, dans la boîte d'arrivée ; refused : abandonné (reason)";
+    ASSERT $value IN ["pending", "delivered", "sent", "failed", "refused"]
+    COMMENT "pending : à remettre ; delivered : appliqué, dans la boîte d'arrivée ; sent : confié à lyxal_mail ; failed : échec à noter dans l'événement ; refused : abandonné (reason)";
+
+DEFINE FIELD OVERWRITE status ON TABLE calendar_message
+    TYPE option<string>
+    ASSERT $value IS NONE OR $value IN ["3.7", "3.8", "5.1", "5.2"]
+    COMMENT "Courrier en échec : SCHEDULE-STATUS à noter (RFC 6638 §3.2.9)";
 
 DEFINE FIELD OVERWRITE reason ON TABLE calendar_message
     TYPE option<string>
@@ -101,5 +123,6 @@ DEFINE FIELD OVERWRITE updated_at ON TABLE calendar_message
 
 DEFINE INDEX OVERWRITE calendar_message_due ON TABLE calendar_message FIELDS state, due_at;
 DEFINE INDEX OVERWRITE calendar_message_inbox ON TABLE calendar_message FIELDS recipient, state;
+DEFINE INDEX OVERWRITE calendar_message_guest ON TABLE calendar_message FIELDS object, guest;
 DEFINE INDEX OVERWRITE calendar_message_age ON TABLE calendar_message FIELDS created_at;
 DEFINE INDEX OVERWRITE calendar_message_key ON TABLE calendar_message FIELDS tenant, key_id;

@@ -594,7 +594,7 @@ RETURN !fn::mail_queue_worker_writer();
     LET $over = fn::mail_send_counter_take($counters);
     fn::mail_send_counter_release($counters);
     LET $counts = (SELECT VALUE count FROM $counters.id);
-    LET $module = fn::mail_send_counters(object::extend($row, { origin: "module" }), { module_messages_per_hour: 1 });
+    LET $module = fn::mail_send_counters(object::extend($row, { origin: "module", account: NONE }), { module_messages_per_hour: 1 });
     RETURN $counters.map(|$c| [$c.kind, $c.amount, $c.limit]) == [["account_messages", 1, 5], ["account_recipients", 3, 4]]
         AND <string> $counters[0].id == string::concat("mail_send_counter:account_messages_", <string> record::id($row.account), "_20250115")
         AND $counters[0].expires_at == d"2025-01-17T00:00:00Z" AND $module[0].kind == "module_messages" AND $module[0].expires_at == d"2025-01-16T11:00:00Z"

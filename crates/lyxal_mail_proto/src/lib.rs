@@ -6,8 +6,7 @@
 //! et rend des types Lyxal, rien d'autre. Il n'écoute aucun port, n'ouvre aucune session, ne
 //! touche pas à SurrealDB et ne décide d'aucune règle : tout cela appartient à `lyxal_mail`.
 //!
-//! **État : sous-lot 11a (moteur d'analyse anti-spam) du programme courrier ; lots 7, 9 et 10
-//! réalisés.** Treize modules :
+//! **État : sous-lot 12b (syntaxe JMAP) du programme courrier.** Quatorze modules :
 //!
 //! * [`mime`] (lot 4) : lecture d'un message par la bibliothèque `mail-parser` et projection en
 //!   types Lyxal (enveloppe, structure MIME avec positions, clés de fil, sujet de base), sous des
@@ -44,9 +43,11 @@
 //! * [`spam`] (sous-lot 11a) : moteur d'analyse anti-spam porté de Stalwart `spam-filter` sans
 //!   `unsafe` ni réseau (analyses, sous-ensemble du moteur d'expressions, règles et listes
 //!   embarquées de `stalwartlabs/spam-filter` v3.0.8, score et verdict) ; les requêtes DNS sont
-//!   des questions bornées remises à l'appelant.
-//!
-//! Les types JMAP arrivent au lot 12.
+//!   des questions bornées remises à l'appelant ;
+//! * [`jmap`] (sous-lot 12b) : syntaxe JMAP écrite pour Lyxal d'après les RFC 8620, 8621, 8887,
+//!   9425, 9661 et 9749 : cœur neutre (requêtes, références, erreurs, `PatchObject`,
+//!   notifications, trames WebSocket) et courrier (objets, filtres, découpage du corps,
+//!   construction d'un message).
 //!
 //! Le crate ne chiffre rien et ne lit aucune clé ; ses types ne supposent jamais que le contenu
 //! d'un message est lisible par le serveur au-delà de ce que l'appelant lui remet.
@@ -60,6 +61,7 @@
 pub mod dsn;
 pub mod extract;
 pub mod imap;
+pub mod jmap;
 pub mod managesieve;
 pub mod mime;
 pub mod pop3;

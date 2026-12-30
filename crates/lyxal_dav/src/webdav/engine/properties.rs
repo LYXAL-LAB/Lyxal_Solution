@@ -33,10 +33,12 @@ enum Computed {
     SyncToken,
     /// `getctag` de Calendar Server : le même jeton.
     CTag,
+    /// `Schedule-Tag` d'une réunion.
+    ScheduleTag,
 }
 
-/// Toutes, et leur nom dans `DAV:`. Les premières sont celles de la RFC 4918, rendues par `allprop`.
-const COMPUTED: [(Computed, &str); 14] = [
+/// Toutes, et leur nom. Les premières sont celles de la RFC 4918, rendues par `allprop`.
+const COMPUTED: [(Computed, &str); 15] = [
     (Computed::ResourceType, "resourcetype"),
     (Computed::ETag, "getetag"),
     (Computed::Modified, "getlastmodified"),
@@ -51,6 +53,7 @@ const COMPUTED: [(Computed, &str); 14] = [
     (Computed::Reports, "supported-report-set"),
     (Computed::SyncToken, "sync-token"),
     (Computed::CTag, "getctag"),
+    (Computed::ScheduleTag, "schedule-tag"),
 ];
 const IN_ALLPROP: usize = 6;
 
@@ -66,6 +69,7 @@ impl Computed {
     fn namespace(self) -> XmlNamespace {
         match self {
             Self::CTag => XmlNamespace::CalendarServer,
+            Self::ScheduleTag => XmlNamespace::CalDav,
             _ => XmlNamespace::Dav,
         }
     }
@@ -293,7 +297,8 @@ impl DavResource {
                 types.any(|one: &XmlName| one.is(&XmlNamespace::CalDav, name))
             };
             if boxed("schedule-inbox") {
-                privileges.push(Unbind);
+                // Ses heures de travail et l'agenda qui reçoit les invitations
+                privileges.extend([WriteProperties, Unbind]);
                 privileges.extend(DELIVER.map(Schedule));
             }
             if boxed("schedule-outbox") {
@@ -362,6 +367,7 @@ impl Computed {
             Self::Created => resource.created.is_some(),
             Self::Length | Self::ContentType => matches!(resource.kind, DavKind::Object(_)),
             Self::SyncToken | Self::CTag => resource.sync_token().is_some(),
+            Self::ScheduleTag => resource.schedule_tag().is_some(),
             Self::CurrentUser | Self::PrincipalUrl | Self::Principals | Self::Owner => {
                 self.addresses(resource, context).is_some()
             }
@@ -414,6 +420,7 @@ impl Computed {
                 None
             }
             Self::ETag => resource.etag.as_ref().map(ToString::to_string),
+            Self::ScheduleTag => resource.schedule_tag().map(ToString::to_string),
             Self::Modified => resource.modified.and_then(date::format),
             // RFC 3339, sans fraction de seconde.
             Self::Created => resource

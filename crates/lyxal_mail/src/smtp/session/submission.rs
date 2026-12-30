@@ -618,6 +618,7 @@ impl SmtpSession {
             prefix: None,
             forward: None,
             tenant: None,
+            identity: None,
             account: None,
             idempotency_key: None,
             require_tls: Some(transaction.require_tls),

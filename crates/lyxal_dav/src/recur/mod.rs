@@ -24,5 +24,5 @@ pub use bounds::{series_bounds, SeriesBounds};
 pub use expand::{expand, overlaps, Expansion, Occurrence, Overlap, Window};
 pub use moment::ZonedMoment;
 
-pub(crate) use expand::unaffected;
-pub(crate) use moment::{covered, placed};
+pub(crate) use expand::{expand_available, unaffected};
+pub(crate) use moment::{covered, lasting, placed};

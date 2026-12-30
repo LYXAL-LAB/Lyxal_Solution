@@ -46,9 +46,10 @@ DEFINE FUNCTION OVERWRITE fn::calendar_settings_effective($params: object) -> ob
         max_calendars: $limit("max_calendars", 100),
         quota_bytes: $limit("quota_bytes", 1073741824),
         tombstone_retention_days: $base.tombstone_retention_days ?? 90,
-        departed_retention_days: $base.departed_retention_days ?? 30
+        departed_retention_days: $base.departed_retention_days ?? 30,
+        freebusy_open: $own.freebusy_open ?? $base.freebusy_open ?? true
     };
-} COMMENT "Interne : limites effectives ({ tenant }) : celle de l'organisation, plafonnée par celle de l'installation (1 Mio par objet, 20 000 objets par agenda, 100 agendas et 1 Gio par personne sans réglage) ; conservation des suppressions (90 jours) et des agendas d'une personne partie (30 jours), de l'installation seulement";
+} COMMENT "Interne : limites effectives ({ tenant }) : celle de l'organisation, plafonnée par celle de l'installation (1 Mio par objet, 20 000 objets par agenda, 100 agendas et 1 Gio par personne sans réglage) ; conservation des suppressions (90 jours) et des agendas d'une personne partie (30 jours), de l'installation seulement ; freebusy_open : temps occupé visible des collègues (oui sans réglage)";
 
 DEFINE FUNCTION OVERWRITE fn::calendar_person_check($v: any) -> object {
     RETURN fn::validation_fields_execute($v, {
@@ -113,13 +114,13 @@ DEFINE FUNCTION OVERWRITE fn::calendar_expected_holds($person: object, $expected
         LET $home = $found.collection.id;
         LET $name = $state.name;
         LET $object = IF $found == NONE OR $name IS NONE { NONE } ELSE {
-            (SELECT seq, updated_at FROM ONLY calendar_object WHERE collection = $home AND name = $name LIMIT 1)
+            (SELECT seq, schedule_seq, updated_at FROM ONLY calendar_object WHERE collection = $home AND name = $name LIMIT 1)
         };
         LET $present = IF $state.name IS NONE { $found != NONE } ELSE { $object != NONE };
         IF !$present { RETURN $state.absent == true; };
         IF $state.absent == true { RETURN false; };
         LET $seq = $object.seq ?? $found.collection.seq;
         LET $modified = $object.updated_at ?? time::max([$found.view.updated_at, $found.collection.updated_at]);
-        RETURN ($state.seq IS NONE OR $state.seq = $seq) AND ($state.epoch IS NONE OR $state.epoch = $found.collection.epoch) AND ($state.modified_at IS NONE OR $state.modified_at = $modified);
+        RETURN ($state.seq IS NONE OR $state.seq = $seq) AND ($state.schedule_seq IS NONE OR $state.schedule_seq = $object.schedule_seq) AND ($state.epoch IS NONE OR $state.epoch = $found.collection.epoch) AND ($state.modified_at IS NONE OR $state.modified_at = $modified);
     });
-} COMMENT "Interne : vrai si chaque état lu par l'appelant vaut encore, dans la transaction de l'écriture ($expected : { calendar, name (absent : l'agenda lui-même), absent, seq, epoch, modified_at }, chacun facultatif). Une ressource invisible compte comme absente";
+} COMMENT "Interne : vrai si chaque état lu par l'appelant vaut encore, dans la transaction de l'écriture ($expected : { calendar, name (absent : l'agenda lui-même), absent, seq, schedule_seq (réunion), epoch, modified_at }, chacun facultatif). Une ressource invisible compte comme absente";

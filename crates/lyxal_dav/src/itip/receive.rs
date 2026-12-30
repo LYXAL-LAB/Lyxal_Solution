@@ -3,12 +3,13 @@
 //! Application d'un message reçu à l'objet rangé (RFC 5546 §3.2, RFC 6638 §4).
 
 use super::{
+    answers::only_answers,
     render::{self, Draft},
     view::{self, dated, Instance, Origin, Part, View, NEEDS_ACTION, REPLIED, REVOKED},
     Applied, ItipError, Received, Scheduling,
 };
 use crate::{
-    ical::{Calendar, ComponentKind, DateTime, Entry, Property, Value},
+    ical::{parse_calendar, Calendar, ComponentKind, DateTime, Entry, Property, Value},
     recur::{expand, Occurrence, Window},
     text::{ContentLine, Edit, LineId, Param},
     tz::ZoneResolver,
@@ -156,7 +157,11 @@ impl Scheduling<'_> {
         if text == source {
             return Ok(Applied::Unchanged);
         }
-        let change = Received::Update;
+        let read = parse_calendar(text.as_bytes(), self.limits)?.value;
+        let change = match only_answers(stored.calendar, &read)? {
+            true => Received::Answers,
+            false => Received::Update,
+        };
         Ok(Applied::Store { change, text })
     }
 
@@ -387,6 +392,27 @@ impl Scheduling<'_> {
         Ok(Applied::Store { change, text })
     }
 
+    /// Occurrence de `series` à cette date d'origine.
+    pub(super) fn occurrence(
+        &self,
+        view: &View<'_>,
+        series: &Part<'_>,
+        at: i64,
+        zones: &ZoneResolver<'_>,
+        budget: &mut Budget,
+    ) -> Option<Occurrence> {
+        let window = Window {
+            start: Some(Timestamp::from_second(at).ok()?),
+            end: Timestamp::from_second(at.saturating_add(1)).ok()?,
+        };
+        let found = expand(view.calendar, &window, zones, budget).occurrences;
+        let mut found = found.into_iter().filter(|one| one.component == series.id);
+        found.find(|one| {
+            let origin = one.recurrence_id.as_ref();
+            origin.is_some_and(|origin| origin.timestamp.as_second() == at)
+        })
+    }
+
     /// Décrit à part les occurrences dont la réponse n'est pas celle de la série.
     fn exceptions(
         &self,
@@ -400,19 +426,7 @@ impl Scheduling<'_> {
         let mut budget = Budget::default();
         let mut edits = Vec::new();
         for (&at, (status, stamp)) in answers {
-            let start = Timestamp::from_second(at).map_err(|_| ItipError::Unknown)?;
-            let end =
-                Timestamp::from_second(at.saturating_add(1)).map_err(|_| ItipError::Unknown)?;
-            let window = Window {
-                start: Some(start),
-                end,
-            };
-            let found = expand(calendar, &window, &zones, &mut budget).occurrences;
-            let mut found = found.into_iter().filter(|one| one.component == series.id);
-            let found = found.find(|one| {
-                let origin = one.recurrence_id.as_ref();
-                origin.is_some_and(|origin| origin.timestamp.as_second() == at)
-            });
+            let found = self.occurrence(stored, series, at, &zones, &mut budget);
             let lines = exception(stored, series, &found.ok_or(ItipError::Unknown)?, |entry| {
                 let address = entry.address();
                 let answers = address.is_some_and(|address| sender.contains(&address));
@@ -441,7 +455,7 @@ fn personal(entry: &Entry) -> bool {
 }
 
 /// Composant d'une seule occurrence, copié de sa série ; `answer` rend la ligne changée d'un invité.
-fn exception(
+pub(super) fn exception(
     stored: &View<'_>,
     series: &Part<'_>,
     occurrence: &Occurrence,

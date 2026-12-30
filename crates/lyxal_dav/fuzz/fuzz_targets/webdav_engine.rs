@@ -3,7 +3,7 @@
 //! Suite de requêtes quelconques sur le magasin d'essai : aucun arrêt, réponse toujours lisible,
 //! rien de ce qui est caché n'est montré. Chaque requête tient sur une ligne : un octet choisit la
 //! méthode, un l'adresse, un la destination, un la profondeur ; le reste, jusqu'à l'octet nul, va
-//! dans l'en-tête `If` ou `If-Match` ; après lui, le corps.
+//! dans l'en-tête `If`, `If-Match` ou `If-Schedule-Tag-Match` ; après lui, le corps.
 #![no_main]
 
 #[allow(dead_code)]
@@ -23,7 +23,7 @@ use support::{
     memory_store::{MemoryStore, Node, NodeKind},
 };
 
-const METHODS: [&str; 14] = [
+const METHODS: [&str; 15] = [
     "PROPFIND",
     "PROPPATCH",
     "REPORT",
@@ -38,8 +38,9 @@ const METHODS: [&str; 14] = [
     "LOCK",
     "OPTIONS",
     "MKCALENDAR",
+    "POST",
 ];
-const PATHS: [&str; 9] = [
+const PATHS: [&str; 10] = [
     "/",
     "/dav/",
     ME,
@@ -49,6 +50,7 @@ const PATHS: [&str; 9] = [
     "/dav/alpha/cal2/",
     "/dav/alpha/cache/",
     "/dav/alpha/cache/tresor.ics",
+    "/dav/alpha/outbox/",
 ];
 
 const EVENT: &str = "BEGIN:VCALENDAR\r\nBEGIN:VEVENT\r\nUID:u\r\nDTSTART:20270105T090000Z\r\n\
@@ -64,6 +66,10 @@ fuzz_target!(|data: &[u8]| {
     hidden.hidden = true;
     store.add("/dav/alpha/cache/", hidden);
     store.add_object("/dav/alpha/cache/tresor.ics", "SECRET\n");
+    store.add("/dav/alpha/outbox/", Node::new(NodeKind::Outbox));
+    store.add_person(&["a@b.c"], &["/dav/alpha/cal/", "/dav/alpha/cal2/"]);
+    // Des heures de travail illisibles, ou celles de l'essai
+    store.set_hours(&String::from_utf8_lossy(data));
     let store = Arc::new(store);
     // Une requête peut avoir écrit le mot elle-même
     let written = data.windows(6).any(|word| word == b"SECRET");
@@ -79,6 +85,8 @@ fuzz_target!(|data: &[u8]| {
         let body = String::from_utf8_lossy(parts.next().unwrap_or_default());
         let named = if condition.starts_with(['(', '<']) {
             "If"
+        } else if condition.starts_with("\"s") {
+            "If-Schedule-Tag-Match"
         } else {
             "If-Match"
         };
@@ -86,12 +94,16 @@ fuzz_target!(|data: &[u8]| {
             ("Depth", pick(&["0", "1", "infinity"], *depth)),
             ("Overwrite", pick(&["T", "F"], *depth / 3)),
             ("Destination", pick(&PATHS, *destination)),
-            ("Content-Type", "text/xml"),
         ];
         if !condition.is_empty() {
             headers.push((named, &condition));
         }
         let method = pick(&METHODS, *method);
+        let kind = match method {
+            "POST" => "text/calendar",
+            _ => "text/xml",
+        };
+        headers.push(("Content-Type", kind));
         let budget = &mut Budget::unlimited();
         let path = pick(&PATHS, *path);
         if method == "PUT" {

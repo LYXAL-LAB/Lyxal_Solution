@@ -11,6 +11,9 @@ DEFINE FUNCTION OVERWRITE fn::calendar_object_refusal($previous: any, $next: any
     IF $collection == NONE OR $collection.state != "active" OR $collection.tenant != $next.tenant { RETURN "CALENDAR_WRITE_FORBIDDEN"; };
     IF $previous != NONE AND $previous.tenant != $next.tenant { RETURN "CALENDAR_WRITE_FORBIDDEN"; };
     IF $next.seq != $collection.seq + 1 { RETURN "CALENDAR_CHANGED"; };
+    -- Seule une réponse d'invité appliquée par l'hôte laisse le Schedule-Tag en l'état
+    LET $tag = $next.schedule_seq;
+    IF $tag IS NOT NONE AND $tag != $next.seq AND ($tag != $previous.schedule_seq OR $next.collection != $previous.collection OR !fn::calendar_can({ action: "worker" })) { RETURN "CALENDAR_WRITE_FORBIDDEN"; };
     IF $next.component NOT IN $collection.components { RETURN "CALENDAR_COMPONENT_NOT_SUPPORTED"; };
     LET $limits = fn::calendar_settings_effective({ tenant: $next.tenant });
     IF $next.size > $limits.max_object_bytes AND $next.size > ($previous.size ?? 0) { RETURN "CALENDAR_OBJECT_TOO_LARGE"; };
@@ -22,7 +25,7 @@ DEFINE FUNCTION OVERWRITE fn::calendar_object_refusal($previous: any, $next: any
     IF $added > 0 AND $collection.owner IS NOT NONE
         AND math::sum(SELECT VALUE total_size FROM calendar_collection WHERE owner = $collection.owner AND state = "active" AND tenant = $collection.tenant) + $added > $limits.quota_bytes { RETURN "CALENDAR_QUOTA_EXCEEDED"; };
     RETURN NONE;
-} COMMENT "Interne : code du refus d'une écriture d'objet ($previous, $next), ou NONE : agenda actif de la même organisation, numéro suivant de l'agenda, composant accepté, taille, nombre d'objets et volume de la personne. Un objet déjà trop gros peut encore rapetisser, et une écriture qui n'ajoute rien passe toujours";
+} COMMENT "Interne : code du refus d'une écriture d'objet ($previous, $next), ou NONE : agenda actif de la même organisation, numéro suivant de l'agenda, Schedule-Tag suivant ou gardé par l'hôte seul, composant accepté, taille, nombre d'objets et volume de la personne. Un objet déjà trop gros peut encore rapetisser, et une écriture qui n'ajoute rien passe toujours";
 
 DEFINE FUNCTION OVERWRITE fn::calendar_object_apply($previous: any, $next: any) -> none {
     -- L'objet quitte son agenda : supprimé, déplacé ou renommé

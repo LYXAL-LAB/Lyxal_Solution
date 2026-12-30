@@ -29,7 +29,8 @@ const MKCOL_RESPONSE: &str = "mkcol-response";
 /// Écriture à faire.
 enum Write<'w> {
     Put(&'w [u8], Option<&'w str>),
-    Delete,
+    /// Faux : sans prévenir l'organisateur.
+    Delete(bool),
     Relocate(Relocation),
     /// Et l'élément qui dit un refus.
     Create(NewCollection, XmlName),
@@ -56,7 +57,8 @@ impl DavEngine {
         path: &ResourcePath,
         headers: &DavHeaders,
     ) -> Result<DavReply, DavFailure> {
-        self.write(path, headers, Write::Delete).await
+        let write = Write::Delete(headers.schedule_reply);
+        self.write(path, headers, write).await
     }
 
     pub(super) async fn relocate(
@@ -235,12 +237,13 @@ impl DavEngine {
             done.map(|()| Stored {
                 created,
                 etag: None,
+                schedule_tag: None,
             })
         };
         Ok(match write {
             Write::Put(content, kind) => store.put(path, content, *kind, expected).await?,
             Write::Relocate(relocation) => store.relocate(relocation, expected).await?,
-            Write::Delete => created(store.delete(path, expected).await?, false),
+            Write::Delete(reply) => created(store.delete(path, expected, *reply).await?, false),
             Write::Create(collection, _) => {
                 created(store.create_collection(collection, expected).await?, true)
             }
@@ -314,11 +317,13 @@ fn done(
         return updated(path, headers, changes, Vec::new());
     }
     // `204` et non `200` : Evolution refuse le second.
-    let reply = DavReply::status(if stored.created { 201 } else { 204 });
-    Ok(match stored.etag {
-        Some(tag) => reply.with("etag", tag),
-        None => reply,
-    })
+    let mut reply = DavReply::status(if stored.created { 201 } else { 204 });
+    for (name, tag) in [("etag", stored.etag), ("schedule-tag", stored.schedule_tag)] {
+        if let Some(tag) = tag {
+            reply = reply.with(name, tag);
+        }
+    }
+    Ok(reply)
 }
 
 /// Réponse à un `PROPPATCH` : tout, ou rien (RFC 4918 §9.2.1).

@@ -88,6 +88,7 @@ pub(crate) async fn notify(
         prefix: None,
         forward: None,
         tenant: Some(notice.tenant.to_sql()),
+        identity: None,
         account: None,
         idempotency_key: Some(lyxal_crypto::blake3_hex(
             format!("{}|sieve-reject", notice.delivery_key).as_bytes(),

@@ -22,7 +22,7 @@ pub mod search;
 mod sort;
 mod subject;
 
-pub(crate) use build::to_offset_date_time;
+pub(crate) use build::{identifiers, parse_addresses, to_offset_date_time};
 pub use sort::{SortKeys, MAX_SORT_KEY_BYTES};
 use time::OffsetDateTime;
 

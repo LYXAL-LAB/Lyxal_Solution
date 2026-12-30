@@ -9,6 +9,7 @@
 //! elle n'écrit pas, les événements privés sont masqués avant tout usage, recherche comprise.
 
 mod inbox;
+mod outbox;
 mod properties;
 
 use crate::{
@@ -19,17 +20,20 @@ use crate::{
     CalendarError, CalendarStore,
 };
 use async_trait::async_trait;
+use jiff::Timestamp;
 use lyxal_dav::{
     ical::Calendar as Parsed,
+    itip::Method,
     tz::Zone,
     webdav::{
-        CalendarScope, Collection, Content, ContentRead, DavCondition, DavFailure, DavKind,
-        DavProperty, DavResource, DavStatus, DavStore, ETag, ExpectedState, MemberPage,
-        NewCollection, Object, PrincipalSearch, Privilege, PropertyChange, PropertyQuery,
-        PropertyRefusal, Relocation, RelocationMode, ResourcePath, Rights, StoreToken, Stored,
-        SyncChange, SyncPage, WriteRefusal,
+        BusyPage, BusyPerson, CalendarScope, Collection, Content, ContentRead, DavCondition,
+        DavFailure, DavKind, DavProperty, DavResource, DavStatus, DavStore, ETag, ExpectedState,
+        MemberPage, NewCollection, Object, PrincipalSearch, Privilege, PropertyChange,
+        PropertyQuery, PropertyRefusal, Relocation, RelocationMode, ResourcePath, Rights,
+        StoreToken, Stored, SyncChange, SyncPage, WriteRefusal,
     },
     xml::{XmlName, XmlNamespace},
+    Address,
 };
 use lyxal_secrets::SealedTexts;
 use lyxal_surreal::{LyxalCallError, LyxalSurrealError, ToSql};
@@ -248,6 +252,9 @@ impl CalendarDav {
             kind: DavKind::Object(Object {
                 content_type: format!("{CONTENT_TYPE}; charset=utf-8; component={component}"),
                 length: u64::try_from(object.size).unwrap_or(0),
+                schedule_tag: object
+                    .schedule_seq
+                    .and_then(|seq| ETag::strong(format!("{}-{seq}", seen_epoch(seen)))),
             }),
             rights: rights(seen.1),
             owner: self.owner(seen.1),
@@ -400,6 +407,11 @@ impl CalendarDav {
                         entry.epoch = Some(base_epoch(token.epoch));
                         entry.seq = Some(token.seq);
                     }
+                    if let Some(tag) = &state.schedule_tag {
+                        let token = StoreToken::parse(tag.to_string().trim_matches('"'))?;
+                        entry.epoch = Some(base_epoch(token.epoch));
+                        entry.schedule_seq = Some(token.seq);
+                    }
                     entry.modified_at = match state.modified {
                         Some(at) => Some(datetime(at)?),
                         None => None,
@@ -486,20 +498,18 @@ impl CalendarDav {
     async fn plan(
         &self,
         calendar: &str,
-        writes: bool,
+        object: &CalendarRecordId,
         old: Option<Vec<u8>>,
         new: Option<Parsed>,
+        keep: bool,
     ) -> Result<Result<Planned, DavCondition>, DavFailure> {
-        if !writes {
-            return Ok(Ok(Planned::default()));
-        }
         let invitations = Invitations {
             host: self.host.clone(),
             texts: self.bodies.clone(),
             organization: self.person.organization.clone(),
             person: self.reader(),
         };
-        let planned = invitations.plan(calendar, old, new).await;
+        let planned = invitations.plan(calendar, object, old, new, keep).await;
         // Agenda disparu entre-temps : l'écriture le dira
         match planned {
             Err(error) if error.refusal() == Some("CALENDAR_NOT_FOUND") => {
@@ -522,9 +532,10 @@ impl CalendarDav {
                 DavCondition::ValidCalendarObject,
             )));
         }
-        let own = expected
+        let own = pinned(&expected, calendar, name);
+        let keep = expected
             .iter()
-            .any(|one| one.calendar == calendar && one.name.as_deref() == Some(name));
+            .any(|one| names(one, calendar, name) && one.schedule_seq.is_some());
         let mut round = 0;
         loop {
             round += 1;
@@ -533,9 +544,16 @@ impl CalendarDav {
             let there = self.replaced(calendar, name).await?;
             let writes = there.is_some();
             let (previous, old) = there.flatten().unzip();
-            let planned = self
-                .plan(calendar, writes, old, Some(text.calendar.clone()))
-                .await?;
+            let object = previous
+                .as_ref()
+                .map_or_else(new_object, |previous| previous.object.clone());
+            let planned = match writes {
+                true => {
+                    let new = Some(text.calendar.clone());
+                    self.plan(calendar, &object, old, new, keep).await?
+                }
+                false => Ok(Planned::default()),
+            };
             let planned = match planned {
                 Ok(planned) => planned,
                 Err(condition) => return Ok(Err(WriteRefusal::Condition(condition))),
@@ -551,9 +569,6 @@ impl CalendarDav {
                 }
             };
             let kept = edited.as_ref().unwrap_or(&text);
-            let object = previous
-                .as_ref()
-                .map_or_else(new_object, |previous| previous.object.clone());
             let organization = &self.person.organization;
             let sealed = self.bodies.seal(organization, &object, &kept.text).await;
             let sealed = sealed.map_err(failure)?;
@@ -609,17 +624,19 @@ impl CalendarDav {
         path: &ResourcePath,
         (calendar, name): (&str, &str),
         expected: Vec<ExpectedEntry>,
+        reply: bool,
     ) -> Written<()> {
-        let own = expected
-            .iter()
-            .any(|one| one.calendar == calendar && one.name.as_deref() == Some(name));
+        let own = pinned(&expected, calendar, name);
         let mut round = 0;
         loop {
             round += 1;
             let there = self.replaced(calendar, name).await?;
-            let writes = there.is_some();
             let (previous, old) = there.flatten().unzip();
-            let planned = match self.plan(calendar, writes, old, None).await? {
+            let planned = match &previous {
+                Some(there) => self.plan(calendar, &there.object, old, None, false).await?,
+                None => Ok(Planned::default()),
+            };
+            let mut planned = match planned {
                 Ok(planned) => planned,
                 // Une suppression n'est jamais refusée pour ce qu'elle devait annoncer
                 Err(_) => {
@@ -627,6 +644,10 @@ impl CalendarDav {
                     Planned::default()
                 }
             };
+            if !reply {
+                let answer = Method::Reply.as_str();
+                planned.messages.retain(|one| one.method != answer);
+            }
             let mut expected = expected.clone();
             let (sends, judged) = (!planned.messages.is_empty(), planned.judged);
             if judged {
@@ -698,7 +719,21 @@ fn stored(written: ObjectWritten, unchanged: bool) -> Stored {
     Stored {
         created: written.created,
         etag: etag.filter(|_| unchanged),
+        schedule_tag: written
+            .schedule_seq
+            .and_then(|seq| ETag::strong(format!("{}-{seq}", written.epoch))),
     }
+}
+
+fn names(entry: &ExpectedEntry, calendar: &str, name: &str) -> bool {
+    entry.calendar == calendar && entry.name.as_deref() == Some(name)
+}
+
+/// Le logiciel n'écrit que sur la version qu'il a lue. Un `Schedule-Tag` seul n'y suffit pas : une
+/// réponse arrivée depuis fait recommencer la comparaison.
+fn pinned(expected: &[ExpectedEntry], calendar: &str, name: &str) -> bool {
+    let mut named = expected.iter().filter(|one| names(one, calendar, name));
+    named.any(|one| one.seq.is_some() || one.absent == Some(true) || one.modified_at.is_some())
 }
 
 /// L'objet tel qu'il a été comparé : les messages ne valent que pour lui.
@@ -759,7 +794,7 @@ impl DavStore for CalendarDav {
                 let one = calendar.map(|calendar| self.describe(&calendar, query));
                 return Ok(vec![one.transpose()?]);
             }
-            Place::Inbox => return Ok(vec![Some(self.describe_box(INBOX)?)]),
+            Place::Inbox => return Ok(vec![Some(self.describe_inbox(query).await?)]),
             Place::Outbox => return Ok(vec![Some(self.describe_box(OUTBOX)?)]),
             Place::Message(_) => return self.messages(paths, max_bytes).await,
             Place::Object(calendar, _) => calendar,
@@ -872,6 +907,34 @@ impl DavStore for CalendarDav {
         self.list(calendar, after, params, max_bytes).await
     }
 
+    async fn busy_people(
+        &self,
+        _outbox: &ResourcePath,
+        organizer: &Address,
+        guests: &[Address],
+    ) -> Result<Option<Vec<Option<BusyPerson>>>, DavFailure> {
+        self.colleagues(organizer, guests).await
+    }
+
+    async fn busy_availability(
+        &self,
+        _outbox: &ResourcePath,
+        availability: &str,
+    ) -> Result<Option<String>, DavFailure> {
+        self.working_hours(availability).await
+    }
+
+    async fn busy_texts(
+        &self,
+        _outbox: &ResourcePath,
+        calendar: &str,
+        period: (Timestamp, Timestamp),
+        after: Option<&str>,
+        max_bytes: usize,
+    ) -> Result<BusyPage, DavFailure> {
+        self.occupied(calendar, period, after, max_bytes).await
+    }
+
     async fn compute(&self, work: Box<dyn FnOnce() + Send>) -> Result<(), DavFailure> {
         let done = tokio::task::spawn_blocking(work).await;
         done.map_err(|_| DavFailure::Store)
@@ -889,9 +952,8 @@ impl DavStore for CalendarDav {
                 let calendars = self.user.home_open(CalendarHomeParams::default()).await;
                 let calendars = calendars.map_err(failure)?.into_iter();
                 let mut all = Vec::new();
-                for name in [INBOX, OUTBOX] {
-                    all.push((name.to_string(), self.describe_box(name)?));
-                }
+                all.push((INBOX.to_string(), self.describe_inbox(query).await?));
+                all.push((OUTBOX.to_string(), self.describe_box(OUTBOX)?));
                 for calendar in calendars {
                     let member = self.describe(&calendar, query)?;
                     all.push((calendar.calendar, member));
@@ -1047,7 +1109,12 @@ impl DavStore for CalendarDav {
         }
     }
 
-    async fn delete(&self, path: &ResourcePath, expected: &[ExpectedState]) -> Written<()> {
+    async fn delete(
+        &self,
+        path: &ResourcePath,
+        expected: &[ExpectedState],
+        reply: bool,
+    ) -> Written<()> {
         let Some(expected) = self.expected(expected) else {
             return Ok(Err(WriteRefusal::Changed));
         };
@@ -1056,7 +1123,9 @@ impl DavStore for CalendarDav {
             Place::Home | Place::Inbox | Place::Outbox => return denied(path, Privilege::Unbind),
             Place::Message(name) => return self.dismiss(path, name).await,
             Place::Object(calendar, name) => {
-                return self.delete_object(path, (calendar, name), expected).await
+                return self
+                    .delete_object(path, (calendar, name), expected, reply)
+                    .await
             }
             Place::Calendar(calendar) => calendar.to_string(),
         };
@@ -1150,6 +1219,9 @@ impl DavStore for CalendarDav {
             let holds = |entry: &ExpectedEntry| {
                 entry.absent != Some(true)
                     && entry.seq.is_none_or(|seq| Some(seq) == read.seq)
+                    && entry
+                        .schedule_seq
+                        .is_none_or(|seq| Some(seq) == object.schedule_seq)
                     && (entry.epoch.is_none() || entry.epoch == read.epoch)
                     && entry.modified_at.is_none_or(|at| at == object.modified_at)
             };
@@ -1217,7 +1289,8 @@ impl DavStore for CalendarDav {
         let calendar = match self.place(path) {
             Place::Calendar(calendar) => self.calendar(calendar).await?,
             Place::Nothing => None,
-            Place::Home | Place::Inbox | Place::Message(_) | Place::Outbox => {
+            Place::Inbox => return self.settle(changes).await,
+            Place::Home | Place::Message(_) | Place::Outbox => {
                 return denied(path, Privilege::WriteProperties)
             }
             Place::Object(calendar, name) => {
