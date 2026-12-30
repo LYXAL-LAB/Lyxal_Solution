@@ -764,3 +764,53 @@ async fn simultaneous_writes_are_all_done() {
     assert!(done(&first) != done(&second), "{first} {second}");
     jmap.assert_no_memory();
 }
+
+/// Un dossier de plus de 500 messages est vidé par lots, puis supprimé, dans un seul appel.
+#[tokio::test]
+async fn a_large_folder_is_destroyed_in_batches() {
+    let bench = bench().await;
+    let person = jean(&bench).await;
+    let jmap = Jmap::open(&bench, &person).await;
+    let made = jmap
+        .call(
+            "Mailbox/set",
+            json!({ "create": { "k": { "name": "Plein" } } }),
+        )
+        .await;
+    let folder = made["created"]["k"]["id"].as_str().unwrap().to_owned();
+    let blob = jmap.upload("message/rfc822", MESSAGE).await.unwrap();
+    let emails = json!({ "i": { "blobId": blob["blobId"], "mailboxIds": { &folder: true } } });
+    jmap.call("Email/import", json!({ "emails": emails })).await;
+    let mut held = 1;
+    while held <= 1_000 {
+        let messages: Vec<String> = bench
+            .values("SELECT VALUE <string> id FROM mail_message LIMIT 256")
+            .await;
+        held += messages.len();
+        person
+            .store
+            .message_copy(lyxal_mail::models::TransferParams {
+                selection: lyxal_mail::models::MessageTarget::Messages { messages },
+                target: format!("mail_mailbox:{folder}"),
+            })
+            .await
+            .expect("copie");
+    }
+    let refused = jmap
+        .call("Mailbox/set", json!({ "destroy": [folder] }))
+        .await;
+    assert_eq!(refused["notDestroyed"][&folder]["type"], "mailboxHasEmail");
+    let gone = jmap
+        .call(
+            "Mailbox/set",
+            json!({ "destroy": [folder], "onDestroyRemoveEmails": true }),
+        )
+        .await;
+    assert_eq!(gone["destroyed"], json!([folder]), "{gone}");
+    assert_eq!(gone["oldState"], refused["newState"]);
+    assert_eq!(gone["newState"], jmap.state("Mailbox").await);
+    let left: i64 = bench
+        .value("RETURN (SELECT VALUE id FROM mail_message).len()")
+        .await;
+    assert_eq!(left, 0);
+}

@@ -231,22 +231,19 @@ impl JmapSite {
         if parts.method != route.method() {
             return refuse(JmapError::Method(route.method()), record);
         }
-        let (session, guard) = match self.door.admit(&parts.headers, link).await {
+        let (session, mut guard) = match self.door.admit(&parts.headers, link).await {
             Ok(admitted) => admitted,
             Err(refused) => return refuse(refused.into(), record),
         };
         // Un téléversement prend une place à part, et rend celle des requêtes
-        let guard = if matches!(route, Route::Upload { .. }) {
-            match self.uploads.acquire(guard.account()) {
-                Some(place) => place,
-                None => {
-                    self.metrics.count("limited.concurrent", 1);
-                    return refuse(JmapError::ConcurrentUpload(RETRY_UPLOAD), record);
-                }
-            }
-        } else {
-            guard
-        };
+        if matches!(route, Route::Upload { .. }) {
+            let Some(place) = self.uploads.acquire(guard.account()) else {
+                self.metrics.count("limited.concurrent", 1);
+                return refuse(JmapError::ConcurrentUpload(RETRY_UPLOAD), record);
+            };
+            // L'affectation libère la place des requêtes
+            guard = place;
+        }
         let request = Request::from_parts(parts.clone(), body);
         let answered = self.answer(&route, request, session, link, &mut record);
         match answered.await {
