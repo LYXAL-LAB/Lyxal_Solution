@@ -23,6 +23,7 @@ use async_trait::async_trait;
 use jiff::Timestamp;
 use lyxal_dav::{
     ical::Calendar as Parsed,
+    itip::Method,
     tz::Zone,
     webdav::{
         BusyPage, BusyPerson, CalendarScope, Collection, Content, ContentRead, DavCondition,
@@ -622,6 +623,7 @@ impl CalendarDav {
         path: &ResourcePath,
         (calendar, name): (&str, &str),
         expected: Vec<ExpectedEntry>,
+        reply: bool,
     ) -> Written<()> {
         let own = pinned(&expected, calendar, name);
         let mut round = 0;
@@ -630,7 +632,7 @@ impl CalendarDav {
             let there = self.replaced(calendar, name).await?;
             let writes = there.is_some();
             let (previous, old) = there.flatten().unzip();
-            let planned = match self.plan(calendar, writes, old, None, false).await? {
+            let mut planned = match self.plan(calendar, writes, old, None, false).await? {
                 Ok(planned) => planned,
                 // Une suppression n'est jamais refusée pour ce qu'elle devait annoncer
                 Err(_) => {
@@ -638,6 +640,10 @@ impl CalendarDav {
                     Planned::default()
                 }
             };
+            if !reply {
+                let answer = Method::Reply.as_str();
+                planned.messages.retain(|one| one.method != answer);
+            }
             let mut expected = expected.clone();
             let (sends, judged) = (!planned.messages.is_empty(), planned.judged);
             if judged {
@@ -1099,7 +1105,12 @@ impl DavStore for CalendarDav {
         }
     }
 
-    async fn delete(&self, path: &ResourcePath, expected: &[ExpectedState]) -> Written<()> {
+    async fn delete(
+        &self,
+        path: &ResourcePath,
+        expected: &[ExpectedState],
+        reply: bool,
+    ) -> Written<()> {
         let Some(expected) = self.expected(expected) else {
             return Ok(Err(WriteRefusal::Changed));
         };
@@ -1108,7 +1119,9 @@ impl DavStore for CalendarDav {
             Place::Home | Place::Inbox | Place::Outbox => return denied(path, Privilege::Unbind),
             Place::Message(name) => return self.dismiss(path, name).await,
             Place::Object(calendar, name) => {
-                return self.delete_object(path, (calendar, name), expected).await
+                return self
+                    .delete_object(path, (calendar, name), expected, reply)
+                    .await
             }
             Place::Calendar(calendar) => calendar.to_string(),
         };

@@ -76,7 +76,7 @@ DEFINE FUNCTION OVERWRITE fn::calendar_object_put($params: object) {
     IF $refused IS NOT NONE { RETURN fn::error_result($refused, $p.language, {}); };
     LET $stored = fn::calendar_object_store($collection, $previous, $p);
     IF $stored.code IS NOT NONE { RETURN fn::error_result($stored.code, $p.language, $stored.details); };
-    fn::calendar_messages_insert($person, $p.messages);
+    fn::calendar_messages_insert($person, $p.messages, $p.object, $collection.owner);
     RETURN fn::result_ok({ created: $previous == NONE, epoch: $collection.epoch, seq: $stored.seq, schedule_seq: $stored.schedule_seq });
 } COMMENT "Écrit un objet ({ calendar, name, object (identifiant lié à la clé du texte : celui de la fiche, ou un nouveau), uid, component, size (avant chiffrement), starts_at, ends_at, recurring, content (texte chiffré), sealed_key, expected, scheduling (réunion : son UID ne sert qu'une fois chez son propriétaire), messages (invitations écrites avec lui, fn::calendar_message_check ; session système), person (session système) }) : { created, epoch, seq (ETag), schedule_seq (Schedule-Tag, d'une réunion) }. CALENDAR_CHANGED si un état attendu ne vaut plus ; CALENDAR_UID_CONFLICT ({ name } : l'objet qui porte l'UID, ou l'objet remplacé s'il en porte un autre, RFC 4791 §5.3.2.1) ; CALENDAR_SCHEDULE_CONFLICT ({ calendar, name }) ; CALENDAR_MESSAGE_LIMIT ; CALENDAR_COMPONENT_NOT_SUPPORTED, CALENDAR_OBJECT_TOO_LARGE, CALENDAR_OBJECT_LIMIT, CALENDAR_QUOTA_EXCEEDED. Droit : écrire dans l'agenda";
 
@@ -105,7 +105,7 @@ DEFINE FUNCTION OVERWRITE fn::calendar_object_delete($params: object) {
     IF $refused IS NOT NONE { RETURN fn::error_result($refused, $p.language, {}); };
     LET $removed = (DELETE ONLY $object RETURN BEFORE);
     IF $removed == NONE { RETURN fn::error_result("CALENDAR_WRITE_FORBIDDEN", $p.language, { table: "calendar_object" }); };
-    fn::calendar_messages_insert($person, $p.messages);
+    fn::calendar_messages_insert($person, $p.messages, $object, $found.collection.owner);
     RETURN fn::result_ok({ object: $object });
 } COMMENT "Supprime un objet et son texte ({ calendar, name, expected, messages (comme fn::calendar_object_put), person (session système) }) ; une pierre tombale en garde le nom pour la synchronisation. Droit : écrire dans l'agenda";
 

@@ -29,7 +29,8 @@ const MKCOL_RESPONSE: &str = "mkcol-response";
 /// Écriture à faire.
 enum Write<'w> {
     Put(&'w [u8], Option<&'w str>),
-    Delete,
+    /// Faux : sans prévenir l'organisateur.
+    Delete(bool),
     Relocate(Relocation),
     /// Et l'élément qui dit un refus.
     Create(NewCollection, XmlName),
@@ -56,7 +57,8 @@ impl DavEngine {
         path: &ResourcePath,
         headers: &DavHeaders,
     ) -> Result<DavReply, DavFailure> {
-        self.write(path, headers, Write::Delete).await
+        let write = Write::Delete(headers.schedule_reply);
+        self.write(path, headers, write).await
     }
 
     pub(super) async fn relocate(
@@ -241,7 +243,9 @@ impl DavEngine {
         Ok(match write {
             Write::Put(content, kind) => store.put(path, content, *kind, expected).await?,
             Write::Relocate(relocation) => store.relocate(relocation, expected).await?,
-            Write::Delete => created(store.delete(path, expected).await?, false),
+            Write::Delete(reply) => {
+                created(store.delete(path, expected, *reply).await?, false)
+            }
             Write::Create(collection, _) => {
                 created(store.create_collection(collection, expected).await?, true)
             }

@@ -62,7 +62,7 @@ DEFINE FUNCTION OVERWRITE fn::mail_submission_refusal($previous: any, $next: any
         LET $prepared = $next.prepared_at IS NOT NONE OR $next.return_token IS NOT NONE OR $next.prefix IS NOT NONE OR $next.envelope_from IS NOT NONE;
         IF $prepared AND ($next.origin IN ["submission", "module", "report"] OR !fn::mail_can({ action: "worker" })) { RETURN "MAIL_WRITE_FORBIDDEN"; };
         IF ($next.forward IS NOT NONE) != ($next.origin IN ["forward", "redirect"]) OR ($next.client_reference IS NOT NONE AND $next.origin != "module")
-            OR ($next.idempotency_key IS NOT NONE) != ($next.origin IN ["forward", "dsn", "redirect", "vacation", "report"]) { RETURN "MAIL_WRITE_FORBIDDEN"; };
+            OR ($next.origin != "module" AND ($next.idempotency_key IS NOT NONE) != ($next.origin IN ["forward", "dsn", "redirect", "vacation", "report"])) { RETURN "MAIL_WRITE_FORBIDDEN"; };
         IF $next.origin = "submission" {
             -- Hors compte de service : l'envoi est celui du compte de la session, jamais d'un autre
             IF !fn::mail_can({ action: "worker" }) AND ($next.account IS NONE OR $next.account != fn::mail_session_account(NONE)) { RETURN "MAIL_WRITE_FORBIDDEN"; };
@@ -78,6 +78,13 @@ DEFINE FUNCTION OVERWRITE fn::mail_submission_refusal($previous: any, $next: any
             IF $account == NONE OR $account.tenant != $next.tenant OR $account.state != "active" OR $next.owner IS NOT NONE OR ($next.origin = "vacation") != ($next.sender IS NONE) { RETURN "MAIL_WRITE_FORBIDDEN"; };
             IF $next.origin = "redirect" AND !fn::mail_settings_effective({ tenant: $next.tenant }).sieve_redirect_external AND fn::mail_redirect_external($next.pending_recipients.domain) { RETURN "MAIL_SIEVE_REDIRECT_FORBIDDEN"; };
             RETURN IF array::all(fn::mail_sender_allowed($next.tenant, $next.account, IF $next.origin = "redirect" { [$next.sender] } ELSE { $next.header_from }), |$ok| $ok) { NONE } ELSE { "MAIL_SENDER_FORBIDDEN" };
+        };
+        -- Module au nom d'une personne : son compte, sous une de ses adresses
+        IF $next.origin = "module" AND $next.owner IS NOT NONE {
+            LET $person = fn::mail_module_person($next.tenant, $next.owner);
+            IF $person.error IS NOT NONE { RETURN $person.error; };
+            IF $next.sender IS NONE OR $next.account != $person.id { RETURN "MAIL_WRITE_FORBIDDEN"; };
+            RETURN IF array::all(fn::mail_sender_allowed($next.tenant, $next.account, array::concat([$next.sender], $next.header_from)), |$ok| $ok) { NONE } ELSE { "MAIL_SENDER_FORBIDDEN" };
         };
         IF $next.account IS NOT NONE OR $next.owner IS NOT NONE { RETURN "MAIL_WRITE_FORBIDDEN"; };
         IF $next.origin = "module" {
@@ -101,7 +108,7 @@ DEFINE FUNCTION OVERWRITE fn::mail_submission_refusal($previous: any, $next: any
     IF $previous.prepared_at IS NOT NONE AND $next.prepared_at != $previous.prepared_at { RETURN "MAIL_WRITE_FORBIDDEN"; };
     IF $previous.content.object IS NOT NONE AND $next.content.object != $previous.content.object { RETURN "MAIL_WRITE_FORBIDDEN"; };
     RETURN IF $next.content.key != $previous.content.key OR $next.content.size != $previous.content.size OR $next.open_count < 0 { "MAIL_WRITE_FORBIDDEN" } ELSE { NONE };
-} COMMENT "Interne : garde d'une écriture d'un envoi ($previous, $next) : à la création, état pending sans compteur ni fichier, clé du fichier queue/<clé de l'envoi>.eml, un destinataire annoncé par destinataire compté ; préparation (jeton, préfixe, adresse de retour) réservée au compte de service pour un transfert, un avis, une redirection ou une réponse d'absence ; clé d'idempotence exigée de ces envois et d'un rapport émis, refusée ailleurs ; rapport émis (sous-lot 7c) : compte de service, un destinataire, expéditeur et champs d'en-tête parmi les expéditeurs des modules de l'organisation (MAIL_REPORT_SENDER_INVALID), préparé par le worker ; redirection et réponse d'absence d'un script Sieve : compte actif de l'organisation, sans titulaire, expéditeur (redirection) ou champs d'en-tête (réponse d'absence, expéditeur vide) permis pour ce compte, redirection vers l'extérieur selon sieve_redirect_external (MAIL_SIEVE_REDIRECT_FORBIDDEN) ; dépôt authentifié : compte actif de l'organisation, titulaire recopié, toutes les adresses permises (fn::mail_sender_allowed, MAIL_SENDER_FORBIDDEN) ; module : expéditeur et champs d'en-tête parmi les expéditeurs des modules de l'organisation ; avis : expéditeur vide. Ensuite : états pending → queued (fichier lié, destinataires en file) → done (aucun destinataire ouvert) ; abandon une fois et avant la clôture ; préparation, fichier, clé et taille jamais changés";
+} COMMENT "Interne : garde d'une écriture d'un envoi ($previous, $next) : à la création, état pending sans compteur ni fichier, clé du fichier queue/<clé de l'envoi>.eml, un destinataire annoncé par destinataire compté ; préparation (jeton, préfixe, adresse de retour) réservée au compte de service pour un transfert, un avis, une redirection ou une réponse d'absence ; clé d'idempotence exigée de ces envois et d'un rapport émis, facultative pour un module, refusée d'un dépôt authentifié ; rapport émis (sous-lot 7c) : compte de service, un destinataire, expéditeur et champs d'en-tête parmi les expéditeurs des modules de l'organisation (MAIL_REPORT_SENDER_INVALID), préparé par le worker ; redirection et réponse d'absence d'un script Sieve : compte actif de l'organisation, sans titulaire, expéditeur (redirection) ou champs d'en-tête (réponse d'absence, expéditeur vide) permis pour ce compte, redirection vers l'extérieur selon sieve_redirect_external (MAIL_SIEVE_REDIRECT_FORBIDDEN) ; dépôt authentifié : compte actif de l'organisation, titulaire recopié, toutes les adresses permises (fn::mail_sender_allowed, MAIL_SENDER_FORBIDDEN) ; module : expéditeur et champs d'en-tête parmi les expéditeurs des modules de l'organisation, ou adresses d'une personne au nom de qui il envoie (fn::mail_module_person, titulaire et compte recopiés) ; avis : expéditeur vide. Ensuite : états pending → queued (fichier lié, destinataires en file) → done (aucun destinataire ouvert) ; abandon une fois et avant la clôture ; préparation, fichier, clé et taille jamais changés";
 
 -- ----------------------------------------------------------------------------
 -- fn::mail_submission_apply (interne)

@@ -847,6 +847,7 @@ impl DavStore for MemoryStore {
         &self,
         path: &ResourcePath,
         expected: &[ExpectedState],
+        _reply: bool,
     ) -> Result<Result<(), WriteRefusal>, DavFailure> {
         let mut state = self.lock();
         let mut write = || {

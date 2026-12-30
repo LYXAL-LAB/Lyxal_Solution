@@ -182,11 +182,13 @@ pub trait DavStore: Send + Sync {
         expected: &[ExpectedState],
     ) -> Result<Result<Stored, WriteRefusal>, DavFailure>;
 
-    /// Supprime une ressource et ce qu'elle contient.
+    /// Supprime une ressource et ce qu'elle contient. `reply` : faux si l'invité ne veut pas que
+    /// l'organisateur soit prévenu (`Schedule-Reply: F`).
     async fn delete(
         &self,
         path: &ResourcePath,
         expected: &[ExpectedState],
+        reply: bool,
     ) -> Result<Result<(), WriteRefusal>, DavFailure>;
 
     /// Copie ou déplace une ressource.

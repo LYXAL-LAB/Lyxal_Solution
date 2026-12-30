@@ -68,6 +68,7 @@ impl Scheduling<'_> {
             method: Method::Reply,
             sender,
             recipients: vec![organizer],
+            first: false,
             significant: true,
             text,
         });

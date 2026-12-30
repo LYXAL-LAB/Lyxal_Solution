@@ -341,6 +341,51 @@ RETURN fn::mail_submission_get({ submission: fn::essai_id("module") }).error.cod
 RETURN fn::essai_module([{ address: "a@ailleurs.test" }, { address: "b@beta.test" }]) != NONE
     AND (SELECT VALUE local FROM mail_queue_recipient WHERE origin = "module" AND address = "b@beta.test") == [true];
 
+-- préparation: marie a mail.send par un rôle, paul non
+{
+    CREATE auth_role:courrier CONTENT { tenant: auth_organization:alpha, scope: "organization", key: "courrier", name: "Courrier" };
+    RELATE auth_role:courrier->auth_role_grants->auth_permission:⟨mail.send⟩;
+    LET $member = (SELECT VALUE id FROM ONLY auth_member_of WHERE in = auth_identity:marie LIMIT 1);
+    RELATE $member->auth_has_role->auth_role:courrier;
+};
+
+-- test: module au nom d'une personne : adresse de la personne, ses limites, sa clé d'idempotence ; compte et titulaire recopiés
+{
+    LET $message = { origin: "module", tenant: "auth_organization:alpha", identity: "auth_identity:marie", from: "marie@alpha.test", header_from: ["Marie@alpha.test"], recipients: [{ address: "client@ailleurs.test" }], size: 50, client_reference: "personne_1", idempotency_key: "bf1349b9f5f9a1a6a0404dea36dcc9499bcb25c9adc112b7cc9a93cae41f3262" };
+    LET $kinds = |$scope: string| (SELECT VALUE count FROM ONLY type::record("mail_send_counter", $scope)) ?? 0;
+    LET $modules = string::concat("module_messages_alpha_", time::format(time::now(), "%Y%m%d%H"));
+    LET $own = string::concat("account_messages_", string::split(fn::essai_id("marie"), ":")[1], "_", time::format(time::now(), "%Y%m%d"));
+    LET $before = [$kinds($modules), $kinds($own)];
+    LET $begun = fn::mail_submission_begin($message);
+    LET $closed = fn::essai_clore(<string> $begun.data.submission);
+    LET $again = fn::mail_submission_begin($message);
+    LET $row = (SELECT account, owner, origin FROM ONLY $begun.data.submission);
+    RETURN $begun.ok AND $closed.ok AND $again.data.queued.submission == $begun.data.submission
+        AND $row.owner == auth_identity:marie AND <string> $row.account == fn::essai_id("marie")
+        AND [$kinds($modules), $kinds($own)] == [$before[0], $before[1] + 1];
+};
+
+-- test: module au nom d'une personne : refusé sous l'adresse d'un autre, sans mail.send, sans compte, d'une autre organisation ; identity et tenant ensemble, pour un module seulement
+{
+    LET $message = { origin: "module", tenant: "auth_organization:alpha", identity: "auth_identity:marie", from: "marie@alpha.test", header_from: ["marie@alpha.test"], recipients: [{ address: "client@ailleurs.test" }], size: 50 };
+    LET $refusal = |$change: object| fn::mail_submission_begin(object::extend($message, $change)).error.code;
+    RETURN $refusal({ from: "jean@alpha.test" }) == "MAIL_SENDER_FORBIDDEN"
+        AND $refusal({ header_from: ["noreply@alpha.test"] }) == "MAIL_SENDER_FORBIDDEN"
+        AND $refusal({ identity: "auth_identity:paul", from: "paul@alpha.test", header_from: ["paul@alpha.test"] }) == "MAIL_PERMISSION_DENIED"
+        AND $refusal({ identity: "auth_identity:admin" }) == "MAIL_ACCOUNT_NOT_FOUND"
+        AND $refusal({ tenant: "auth_organization:beta" }) == "MAIL_ACCOUNT_NOT_FOUND"
+        AND $refusal({ tenant: NONE }) == "MAIL_INVALID_PARAMETERS"
+        AND $refusal({ identity: NONE }) == "MAIL_INVALID_PARAMETERS"
+        AND $refusal({ origin: "submission" }) == "MAIL_INVALID_PARAMETERS";
+};
+
+-- test: module au nom d'une personne : jamais par le relais des modules, ni par écriture directe
+-- en tant que: relais
+{
+    LET $refused = fn::mail_submission_begin({ origin: "module", tenant: "auth_organization:alpha", identity: "auth_identity:marie", from: "marie@alpha.test", header_from: ["marie@alpha.test"], recipients: [{ address: "client@ailleurs.test" }], size: 50 });
+    RETURN $refused.error.code == "MAIL_PERMISSION_DENIED";
+};
+
 -- test: rapport émis (sous-lot 7c) : dépôt du compte de service sous un expéditeur des modules, un destinataire, clé d'idempotence exigée, préparé par le worker, compteur de l'installation par jour
 -- en tant que: worker
 {

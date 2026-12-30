@@ -414,7 +414,8 @@ rien des agendas.
 | `fn::calendar_status_open` | `lyxal_calendar` | Réunions dont un échec est à noter, avec leur texte chiffré |
 | `fn::calendar_status_apply` | `lyxal_calendar` | Écrit la réunion et solde les messages, ensemble |
 | `fn::calendar_write_check` (interne) | `lyxal_calendar` | Contrôle d'un objet écrit par le worker, commun avec `fn::calendar_schedule_apply` |
-| `fn::calendar_message_settled` (interne) | `lyxal_calendar` | État d'un message abandonné : `failed` s'il reste une réunion où le noter, sinon `refused` |
+| `fn::calendar_status_check`, `fn::calendar_message_locale` (internes) | `lyxal_calendar` | Contrôle d'un `SCHEDULE-STATUS` ; langue d'un courrier |
+| `fn::calendar_message_settle` (interne) | `lyxal_calendar` | État d'un message abandonné : `failed` s'il reste une réunion où le noter, sinon `refused` |
 | `fn::mail_module_person` (interne) | `lyxal_mail` | Compte et droit de la personne au nom de qui un module envoie |
 
 Étendues : `fn::calendar_message_check`, `_messages_refusal`, `_messages_insert`, `_message_claim`,

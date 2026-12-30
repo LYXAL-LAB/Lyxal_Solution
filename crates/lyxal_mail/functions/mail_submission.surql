@@ -72,7 +72,8 @@ DEFINE FUNCTION OVERWRITE fn::mail_send_counters($submission: object, $settings:
         id: type::record("mail_send_counter", string::concat($kind, "_", $scope, "_", $window)), kind: $kind, amount: $amount, limit: $limit, expires_at: $expires,
         tenant: $submission.tenant, account: IF $kind IN ["account_messages", "account_recipients"] { $submission.account } ELSE { NONE }
     };
-    RETURN IF $submission.origin = "submission" {
+    -- Module au nom d'une personne : ses limites, pas celle des modules
+    RETURN IF $submission.origin = "submission" OR ($submission.origin = "module" AND $account IS NOT NONE) {
         [
             $counter("account_messages", $account, $day, 1, $settings.send_messages_per_day, $day_end),
             $counter("account_recipients", $account, $day, $submission.recipient_count, $settings.send_recipients_per_day, $day_end)
@@ -86,7 +87,7 @@ DEFINE FUNCTION OVERWRITE fn::mail_send_counters($submission: object, $settings:
     } ELSE IF $submission.origin = "report" {
         [$counter("report_messages", $tenant, $day, 1, $settings.report_messages_per_day, $day_end)]
     } ELSE { [] };
-} COMMENT "Interne : compteurs d'envoi que prend un envoi ($submission : origin, account, tenant, recipient_count, pending_recipients, created_at ; $settings : réglages effectifs de l'organisation) : [{ id, kind, amount, limit, expires_at }] ; dépôt authentifié : messages et destinataires du compte par jour UTC ; module : messages des modules de l'organisation par heure UTC ; transfert, et redirection d'un script Sieve vers l'extérieur de l'installation : transferts de l'organisation par jour UTC ; réponse d'absence d'un script : messages du compte par jour UTC ; rapport émis (sous-lot 7c) : messages de rapport par jour UTC, limite report_messages_per_day de l'installation, compteur tenu sous l'organisation du domaine expéditeur ([reports] from, un seul pour l'installation) ; avis, redirection entre comptes de l'installation : aucun. Fenêtre gardée un jour de plus, puis purgée";
+} COMMENT "Interne : compteurs d'envoi que prend un envoi ($submission : origin, account, tenant, recipient_count, pending_recipients, created_at ; $settings : réglages effectifs de l'organisation) : [{ id, kind, amount, limit, expires_at }] ; dépôt authentifié, ou module au nom d'une personne : messages et destinataires du compte par jour UTC ; module en son nom : messages des modules de l'organisation par heure UTC ; transfert, et redirection d'un script Sieve vers l'extérieur de l'installation : transferts de l'organisation par jour UTC ; réponse d'absence d'un script : messages du compte par jour UTC ; rapport émis (sous-lot 7c) : messages de rapport par jour UTC, limite report_messages_per_day de l'installation, compteur tenu sous l'organisation du domaine expéditeur ([reports] from, un seul pour l'installation) ; avis, redirection entre comptes de l'installation : aucun. Fenêtre gardée un jour de plus, puis purgée";
 
 DEFINE FUNCTION OVERWRITE fn::mail_redirect_external($domains: array) -> bool {
     LET $wanted = array::distinct($domains);
@@ -172,6 +173,7 @@ DEFINE FUNCTION OVERWRITE fn::mail_submission_begin($params: object) {
         }, "reject")] },
         tenant: { checks: [|$v: any| fn::validation_record($v, "auth_organization")] },
         account: { checks: [|$v: any| fn::validation_record($v, "mail_account")] },
+        identity: { checks: [|$v: any| fn::validation_record($v, "auth_identity")] },
         idempotency_key: { checks: [|$v: any| fn::validation_regex($v, "^[0-9a-f]{64}$")] },
         require_tls: { checks: [|$v: any| fn::validation_boolean($v)], default: false },
         tls_required_no: { checks: [|$v: any| fn::validation_boolean($v)], default: false },
@@ -191,10 +193,11 @@ DEFINE FUNCTION OVERWRITE fn::mail_submission_begin($params: object) {
     IF !$worker_origin AND $p.prefix IS NOT NONE { RETURN $invalid("prefix", "worker_only"); };
     -- Rapport émis (sous-lot 7c) : clé d'idempotence exigée, préparé par le worker (signature DKIM)
     LET $keyed = $worker_origin OR $p.origin = "report";
-    IF ($p.idempotency_key IS NOT NONE) != $keyed { RETURN $invalid("idempotency_key", IF $keyed { "required" } ELSE { "worker_only" }); };
+    IF $p.origin != "module" AND ($p.idempotency_key IS NOT NONE) != $keyed { RETURN $invalid("idempotency_key", IF $keyed { "required" } ELSE { "worker_only" }); };
     IF $p.client_reference IS NOT NONE AND $p.origin != "module" { RETURN $invalid("client_reference", "module_only"); };
     IF ($p.forward IS NOT NONE) != ($p.origin IN ["forward", "redirect"]) { RETURN $invalid("forward", "forward_or_redirect_only"); };
-    IF ($p.tenant IS NOT NONE) != ($p.origin = "dsn") { RETURN $invalid("tenant", "dsn_only"); };
+    IF $p.identity IS NOT NONE AND $p.origin != "module" { RETURN $invalid("identity", "module_only"); };
+    IF ($p.tenant IS NOT NONE) != ($p.origin = "dsn" OR $p.identity IS NOT NONE) { RETURN $invalid("tenant", "dsn_or_identity_only"); };
     IF ($p.account IS NOT NONE) != ($p.origin IN ["redirect", "vacation"]) { RETURN $invalid("account", IF $p.origin IN ["redirect", "vacation"] { "required" } ELSE { "redirect_or_vacation_only" }); };
     IF ($p.from = "") != ($p.origin IN ["dsn", "vacation"]) AND $p.origin != "submission" { RETURN $invalid("from", IF $p.origin IN ["dsn", "vacation"] { "empty_required" } ELSE { "required" }); };
     IF ($p.origin IN ["forward", "redirect"]) != ($p.return_token IS NOT NONE) AND $worker_origin { RETURN $invalid("return_token", "forward_or_redirect_only"); };
@@ -208,7 +211,7 @@ DEFINE FUNCTION OVERWRITE fn::mail_submission_begin($params: object) {
     LET $sender = IF $p.from = "" { NONE } ELSE { fn::sanitize_lowercase(fn::sanitize_trim($p.from)) };
     LET $header_from = array::distinct(array::map($p.header_from, |$a| fn::sanitize_lowercase(fn::sanitize_trim($a))));
     -- Appelant, organisation et compte selon l'origine, puis droit d'expéditeur
-    LET $origin = fn::mail_submission_origin($p.origin, $sender, $header_from, $p.tenant, $p.account);
+    LET $origin = fn::mail_submission_origin($p.origin, $sender, $header_from, $p.tenant, $p.account, $p.identity);
     IF $origin.error IS NOT NONE { RETURN fn::error_result($origin.error, $p.language, $origin.details); };
     LET $settings = fn::mail_settings_effective({ tenant: $origin.tenant });
     LET $max_recipients = IF $p.origin = "submission" { $settings.send_recipients_per_message } ELSE IF $p.origin = "forward" { 10 } ELSE IF $p.origin IN ["redirect", "vacation", "report"] { 1 } ELSE { 100 };
@@ -268,9 +271,19 @@ DEFINE FUNCTION OVERWRITE fn::mail_submission_begin($params: object) {
         submission: $created.id, tenant: $created.tenant, bucket_name: "lyxal-mail", key: $created.content.key,
         max_size: $settings.max_message_bytes, return_address: $created.envelope_from, expires_at: $created.pending_expires_at
     });
-} COMMENT "Ouvre un dépôt dans la file d'envoi ({ origin (submission par défaut ; module ; forward, dsn, redirect, vacation des scripts Sieve et report des rapports émis, sous-lot 7c : compte de service ; un rapport est préparé et signé par le worker comme un dépôt, un destinataire, expéditeur parmi les expéditeurs des modules d'un domaine actif, sinon MAIL_REPORT_SENDER_INVALID, compteur report_messages), from (adresse d'enveloppe annoncée, \"\" : expéditeur vide, exigé d'un avis et d'une réponse d'absence), header_from (1 à 10 adresses des champs From, Sender, Resent-*), recipients (1 à 1 000 × { address, notify, orcpt }), size, smtputf8, eight_bit, dsn ({ ret : hdrs ou full, envid }), client_reference (module : identifiant opaque de 1 à 128 caractères), return_token (exigé d'un transfert et d'une redirection) et prefix (envois du compte de service seulement : le worker prépare les autres envois), forward (transfert, redirection : réception d'origine { envelope_from, spf, envelope_dkim }), tenant (avis : organisation), account (redirection, réponse d'absence : compte dont le script agit), idempotency_key (envois du compte de service, exigée : 64 chiffres hexadécimaux), require_tls (REQUIRETLS, RFC 8689, sous-lot 7f : faux par défaut ; refusé pour un rapport émis), tls_required_no (en-tête TLS-Required: No : dépôt authentifié seulement, jamais avec require_tls ; sinon MAIL_INVALID_PARAMETERS) }) : droit de l'appelant et d'expéditeur (dépôt authentifié : adresses du compte de la session, §8.3 ; module : expéditeurs des modules d'un domaine, §12.3 ; MAIL_SENDER_FORBIDDEN, rangs refusés), nombre de destinataires (MAIL_SUBMISSION_TOO_MANY_RECIPIENTS : limite de l'organisation, 100 pour un module, 10 pour un transfert, 1 pour une redirection ou une réponse d'absence), redirection vers un domaine hors de l'installation sans sieve_redirect_external (MAIL_SIEVE_REDIRECT_FORBIDDEN), taille (MAIL_MESSAGE_TOO_LARGE), limites d'envoi (MAIL_SEND_LIMIT_EXCEEDED ; compteurs pris dans la transaction, rendus par fn::mail_submission_abort) ; transfert ou avis déjà déposé sous la même clé : envoi en file rendu tel quel (queued : { submission, recipients, queued_at }), sans second envoi ni compteur, dépôt resté pending abandonné puis refait ; envoi pending, à clore dans l'heure ; { submission, tenant, bucket_name (lyxal-mail : bucket chiffré de l'organisation, créé par l'hôte s'il manque), key (queue/<clé de l'envoi>.eml), max_size, return_address (transfert seulement ; ailleurs posée par le worker à la préparation), expires_at }. Droit : mail.send (dépôt authentifié), mail.relay ou session système (module), mail.worker (transfert, avis, redirection, réponse d'absence, rapport émis)";
+} COMMENT "Ouvre un dépôt dans la file d'envoi ({ origin (submission par défaut ; module ; forward, dsn, redirect, vacation des scripts Sieve et report des rapports émis, sous-lot 7c : compte de service ; un rapport est préparé et signé par le worker comme un dépôt, un destinataire, expéditeur parmi les expéditeurs des modules d'un domaine actif, sinon MAIL_REPORT_SENDER_INVALID, compteur report_messages), from (adresse d'enveloppe annoncée, \"\" : expéditeur vide, exigé d'un avis et d'une réponse d'absence), header_from (1 à 10 adresses des champs From, Sender, Resent-*), recipients (1 à 1 000 × { address, notify, orcpt }), size, smtputf8, eight_bit, dsn ({ ret : hdrs ou full, envid }), client_reference (module : identifiant opaque de 1 à 128 caractères), return_token (exigé d'un transfert et d'une redirection) et prefix (envois du compte de service seulement : le worker prépare les autres envois), forward (transfert, redirection : réception d'origine { envelope_from, spf, envelope_dkim }), tenant (avis : organisation ; module : avec identity), identity (module au nom d'une personne : fn::mail_module_person, compte actif et mail.send de cette personne, ses adresses et ses limites du jour ; mail.worker ou session système), account (redirection, réponse d'absence : compte dont le script agit), idempotency_key (64 chiffres hexadécimaux : exigée des envois du compte de service, facultative pour un module), require_tls (REQUIRETLS, RFC 8689, sous-lot 7f : faux par défaut ; refusé pour un rapport émis), tls_required_no (en-tête TLS-Required: No : dépôt authentifié seulement, jamais avec require_tls ; sinon MAIL_INVALID_PARAMETERS) }) : droit de l'appelant et d'expéditeur (dépôt authentifié : adresses du compte de la session, §8.3 ; module : expéditeurs des modules d'un domaine, §12.3 ; MAIL_SENDER_FORBIDDEN, rangs refusés), nombre de destinataires (MAIL_SUBMISSION_TOO_MANY_RECIPIENTS : limite de l'organisation, 100 pour un module, 10 pour un transfert, 1 pour une redirection ou une réponse d'absence), redirection vers un domaine hors de l'installation sans sieve_redirect_external (MAIL_SIEVE_REDIRECT_FORBIDDEN), taille (MAIL_MESSAGE_TOO_LARGE), limites d'envoi (MAIL_SEND_LIMIT_EXCEEDED ; compteurs pris dans la transaction, rendus par fn::mail_submission_abort) ; dépôt déjà fait sous la même clé : envoi en file rendu tel quel (queued : { submission, recipients, queued_at }), sans second envoi ni compteur, dépôt resté pending abandonné puis refait ; envoi pending, à clore dans l'heure ; { submission, tenant, bucket_name (lyxal-mail : bucket chiffré de l'organisation, créé par l'hôte s'il manque), key (queue/<clé de l'envoi>.eml), max_size, return_address (transfert seulement ; ailleurs posée par le worker à la préparation), expires_at }. Droit : mail.send (dépôt authentifié), mail.relay ou session système (module), mail.worker (module au nom d'une personne, transfert, avis, redirection, réponse d'absence, rapport émis)";
 
-DEFINE FUNCTION OVERWRITE fn::mail_submission_origin($origin: string, $sender: option<string>, $header_from: array, $tenant: option<record<auth_organization>>, $account: option<record<mail_account>>) -> object {
+DEFINE FUNCTION OVERWRITE fn::mail_module_person($tenant: record<auth_organization>, $identity: record<auth_identity>) -> object {
+    IF !fn::mail_can({ action: "worker" }) { RETURN { error: "MAIL_PERMISSION_DENIED", details: {} }; };
+    LET $row = (SELECT id, tenant, identity, state FROM ONLY mail_account WHERE tenant = $tenant AND identity = $identity LIMIT 1);
+    IF $row == NONE { RETURN { error: "MAIL_ACCOUNT_NOT_FOUND", details: {} }; };
+    IF $row.state != "active" { RETURN { error: IF $row.state = "deleting" { "MAIL_ACCOUNT_DELETING" } ELSE { "MAIL_ACCOUNT_DISABLED" }, details: {} }; };
+    LET $able = fn::auth_members_permitted({ organization: <string> $tenant, permission: "mail.send", identities: [<string> $identity] });
+    IF !$able.ok { RETURN { error: $able.error.code, details: {} }; };
+    RETURN IF $able.data CONTAINS $identity { $row } ELSE { { error: "MAIL_PERMISSION_DENIED", details: {} } };
+} COMMENT "Interne : compte de la personne $identity de l'organisation $tenant, au nom de qui un module envoie ({ id, tenant, identity, state }), ou { error, details } : session sans mail.worker ou personne sans mail.send (MAIL_PERMISSION_DENIED : un relais mail.relay n'emprunte pas une adresse), compte absent, désactivé ou en suppression";
+
+DEFINE FUNCTION OVERWRITE fn::mail_submission_origin($origin: string, $sender: option<string>, $header_from: array, $tenant: option<record<auth_organization>>, $account: option<record<mail_account>>, $identity: option<record<auth_identity>>) -> object {
     LET $denied = { error: "MAIL_PERMISSION_DENIED", details: {} };
     LET $refused = |$allowed: array| {
         error: "MAIL_SENDER_FORBIDDEN",
@@ -282,6 +295,13 @@ DEFINE FUNCTION OVERWRITE fn::mail_submission_origin($origin: string, $sender: o
         IF $row == NONE OR !fn::mail_can({ action: "send", tenant: $row.tenant }) { RETURN $denied; };
         IF $row.state != "active" { RETURN { error: IF $row.state = "deleting" { "MAIL_ACCOUNT_DELETING" } ELSE { "MAIL_ACCOUNT_DISABLED" }, details: {} }; };
         LET $allowed = fn::mail_sender_allowed($row.tenant, $row.id, array::concat([$sender ?? ""], $header_from));
+        IF !array::all($allowed, |$ok| $ok) { RETURN $refused($allowed); };
+        RETURN { tenant: $row.tenant, account: $row.id, owner: $row.identity };
+    };
+    IF $identity IS NOT NONE {
+        LET $row = fn::mail_module_person($tenant, $identity);
+        IF $row.error IS NOT NONE { RETURN $row; };
+        LET $allowed = fn::mail_sender_allowed($row.tenant, $row.id, array::concat([$sender], $header_from));
         IF !array::all($allowed, |$ok| $ok) { RETURN $refused($allowed); };
         RETURN { tenant: $row.tenant, account: $row.id, owner: $row.identity };
     };
@@ -318,7 +338,7 @@ DEFINE FUNCTION OVERWRITE fn::mail_submission_origin($origin: string, $sender: o
     LET $alias = (SELECT tenant, state, domain.state AS domain_state FROM ONLY mail_address WHERE address = $sender LIMIT 1);
     IF $alias == NONE OR $alias.state != "active" OR $alias.domain_state != "active" { RETURN $refused([false]); };
     RETURN { tenant: $alias.tenant, account: NONE, owner: NONE };
-} COMMENT "Interne : appelant, organisation et compte d'un dépôt selon son origine ($origin ; $sender : adresse d'enveloppe ou NONE ; $header_from ; $tenant : organisation d'un avis) : submission → compte actif de la session avec mail.send, toutes les adresses permises (fn::mail_sender_allowed) ; module → mail.relay ou session système, expéditeur et champs d'en-tête parmi les expéditeurs des modules d'un même domaine ; forward → compte de service, expéditeur égal à une adresse inscrite active ; dsn → compte de service ; redirect, vacation ($account : compte du script) → compte de service, compte actif, expéditeur d'enveloppe (redirect) ou champs d'en-tête (vacation) permis pour ce compte ; report (sous-lot 7c) → compte de service, expéditeur et champs d'en-tête parmi les expéditeurs des modules d'un même domaine actif (sinon MAIL_REPORT_SENDER_INVALID). { tenant, account, owner }, ou { error, details } (MAIL_PERMISSION_DENIED, MAIL_ACCOUNT_NOT_FOUND, MAIL_ACCOUNT_DISABLED, MAIL_ACCOUNT_DELETING, MAIL_SENDER_FORBIDDEN avec les rangs refusés : 0 pour l'expéditeur, puis les champs d'en-tête)";
+} COMMENT "Interne : appelant, organisation et compte d'un dépôt selon son origine ($origin ; $sender : adresse d'enveloppe ou NONE ; $header_from ; $tenant : organisation d'un avis, ou de la personne $identity au nom de qui un module envoie) : submission → compte actif de la session avec mail.send, toutes les adresses permises (fn::mail_sender_allowed) ; module → mail.relay ou session système, expéditeur et champs d'en-tête parmi les expéditeurs des modules d'un même domaine, ou au nom de $identity (fn::mail_module_person) sous ses adresses ; forward → compte de service, expéditeur égal à une adresse inscrite active ; dsn → compte de service ; redirect, vacation ($account : compte du script) → compte de service, compte actif, expéditeur d'enveloppe (redirect) ou champs d'en-tête (vacation) permis pour ce compte ; report (sous-lot 7c) → compte de service, expéditeur et champs d'en-tête parmi les expéditeurs des modules d'un même domaine actif (sinon MAIL_REPORT_SENDER_INVALID). { tenant, account, owner }, ou { error, details } (MAIL_PERMISSION_DENIED, MAIL_ACCOUNT_NOT_FOUND, MAIL_ACCOUNT_DISABLED, MAIL_ACCOUNT_DELETING, MAIL_SENDER_FORBIDDEN avec les rangs refusés : 0 pour l'expéditeur, puis les champs d'en-tête)";
 
 -- ----------------------------------------------------------------------------
 -- fn::mail_submission_commit

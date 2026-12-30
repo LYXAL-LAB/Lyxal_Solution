@@ -329,6 +329,19 @@ fn removing_a_date_asks_nobody_again() {
     }
 }
 
+/// Un nouvel invité reçoit sa première invitation, les autres une mise à jour.
+#[test]
+fn a_first_invitation_is_told_from_an_update() {
+    let old = meeting(SINGLE);
+    let more = "\nATTENDEE:mailto:david@example.org\nLOCATION:Salle 2";
+    let new = meeting(&format!("{SINGLE}{more}"));
+    assert!(changes(ANNE, None, Some(&old)).messages[0].first);
+    let found = changes(ANNE, Some(&old), Some(&new));
+    let of = |message: &Message| (message.first, message.recipients.len());
+    let found: Vec<_> = found.messages.iter().map(of).collect();
+    assert_eq!(found, [(false, 2), (true, 1)]);
+}
+
 /// Le 2 juin : Claire n'y est pas, David seulement là.
 fn with_exception() -> Calendar {
     let exception = "ORGANIZER:mailto:anne@example.org\n\
