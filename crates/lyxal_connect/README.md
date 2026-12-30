@@ -2637,7 +2637,7 @@ aucune API appelée avec des identifiants : essais réels à l'étape finale.
 | `personio` | OpenAPI des pages de l'éditeur (API v2) réunie, non recopiée (adresse et empreinte) | identifiant et secret d'API (`oauth2_client_credentials`) | 69, dont 45 lectures ; 6 exclues |
 | `hibob` | OpenAPI des pages de l'éditeur réunie, non recopiée (adresse et empreinte) | identifiant et jeton d'un utilisateur de service, en `Basic` | 202, dont 108 lectures ; 1 écrite à la main ; 32 exclues |
 | `recruitee` | Page de référence de l'éditeur convertie en OpenAPI, non recopiée (adresse et empreinte) | jeton personnel en `Bearer` ; entreprise saisie | 227, dont 70 lectures ; 48 exclues |
-| `workable` | OpenAPI des pages de l'éditeur réunie, non recopiée (adresse et empreinte) | jeton d'accès en `Bearer` ; sous-domaine saisi | 102, dont 60 lectures ; 1 écrite à la main ; 5 exclues |
+| `workable` | OpenAPI des pages de l'éditeur réunie, non recopiée (adresse et empreinte) | jeton d'accès en `Bearer` ; sous-domaine saisi | 101, dont 60 lectures ; 1 écrite à la main ; 6 exclues |
 
 **À savoir avant de proposer un connecteur à un client.**
 
@@ -2659,9 +2659,10 @@ dates : ni nom, ni adresse, ni motif d'absence. Le détail se lit ensuite par un
 vidéo, adresses d'agenda personnel, adresses électroniques qui ouvrent une candidature. Jamais offertes : créer ou modifier un
 webhook de Personio (la demande porte un jeton), lire son secret de signature, abonnements de Workable.
 
-**Écritures sensibles.** Suppressions ; contrats, salaires et comptes bancaires (Personio, Hibob) ; décisions sur une offre, une
-absence ou un recrutement (Workable, Recruitee, Teamtailor) ; courriel à un candidat et publication d'une offre (Welcome to
-the Jungle) ; réglages de confidentialité (Teamtailor). La liste est dans le `coverage.md` de chaque connecteur.
+**Écritures sensibles.** Suppressions ; fiches, contrats, salaires, comptes bancaires et titres de séjour (Personio, Hibob) ;
+décisions sur une offre, une absence ou un recrutement (Workable, Recruitee, Teamtailor) ; courriel à un candidat, entretien
+fixé ou annulé, publication ou retrait d'une offre ; modèles de messages et réglages de confidentialité (Teamtailor). La liste
+est dans le `coverage.md` de chaque connecteur. Signer une évaluation de Workable à la place d'une personne n'est pas offert.
 
 **Aucun de ces services ne documente de clé d'idempotence.** Une écriture d'issue inconnue n'est jamais rejouée : relire avant
 de recommencer.
@@ -2701,14 +2702,14 @@ Jungle n'est dans aucun d'eux.
 
 **Essais.** Cas rejoués (`recorded_cases_lot_p8`), un fichier SurrealQL par connecteur.
 
-## Décisions prises au lot P8, absentes du plan (à valider par le CTO)
+## Décisions prises au lot P8, validées par le CTO le 2026-12-30 (délégation)
 
 | Sujet | Décision |
 | :--- | :--- |
 | Teamtailor, Recruitee, Welcome to the Jungle | Description écrite par conversion de la documentation publique ; non recopiée dans le dépôt |
 | Personio | API v2 seule ; l'API v1, plus ancienne, n'est pas reprise |
 | Personio, webhooks | Créés hors du connecteur : la demande porte un jeton et la réponse un secret |
-| Hibob, webhooks | Non offerts (HMAC-SHA512) ; interrogation des congés |
+| Hibob, webhooks | Non offerts ; interrogation des congés. HMAC-SHA512 : à décider par le CTO |
 | Workable, webhooks | Non offerts : aucune signature documentée |
 | Recruitee, périmètre | Recrutement seul ; réglages de l'application web, droits d'accès et exports laissés de côté |
 | Welcome to the Jungle, interrogation | Une offre par abonnement : l'API ne liste les candidats que d'une offre |

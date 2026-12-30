@@ -71,4 +71,4 @@ Version `0.1.1` (spécification `1`) : ajouts ou modifications compatibles.
 - [x] `pagination` : 12 listes sans maximum connu de taille de page, terminées sur une page vide : candidate_list, department_list, document_list, email_list, image_list, job_list, move_list, office_list, profession_list, sector_list, tool_list, video_list
 - [x] `rate_limit` : débit déclaré : {"level": "connection", "per_second": 2} (documentation du service) et limites des réponses (4 Mio)
 - [x] `secrets` : champs secrets retirés des réponses (output.redact) : avatar_url (5), file_url (3), portfolio_url (4), resume_url (4)
-- [x] `sensitive` : écritures sensibles (portées distinctes, désactivables, idempotence) : email_create, job_status_update
+- [x] `sensitive` : écritures sensibles (portées distinctes, désactivables, idempotence) : email_create, job_create, job_status_update, job_update

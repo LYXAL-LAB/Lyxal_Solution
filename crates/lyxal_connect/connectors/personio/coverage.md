@@ -114,4 +114,4 @@ Version `0.2.0` (spécification `2.0.0`) : rupture (opération retirée ou entr�
 - [x] `output` : 1 succès dont la description ne dit pas le contenu, rendus tels quels sauf une page HTML (output.format any) : application_create
 - [x] `rate_limit` : débit déclaré : {"level": "connection", "per_second": 5} (documentation du service) et limites des réponses (4 Mio)
 - [x] `secrets` : champs secrets retirés des réponses (output.redact) : custom_headers (2), token (2), url (2)
-- [x] `sensitive` : écritures sensibles (portées distinctes, désactivables, idempotence) : absence_period_delete, attendance_period_delete, compensation_create, document_delete, employment_update, person_delete, project_delete, project_member_remove, webhook_delete
+- [x] `sensitive` : écritures sensibles (portées distinctes, désactivables, idempotence) : absence_period_delete, attendance_period_delete, compensation_create, document_delete, employment_update, person_create, person_delete, person_update, project_delete, project_member_remove, webhook_delete, webhook_redeliver

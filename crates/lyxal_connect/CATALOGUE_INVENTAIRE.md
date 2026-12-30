@@ -662,7 +662,7 @@ Cosmos DB (API propres à chaque produit, autres hôtes et autres autorisations)
 | 333 | Wistia | Messagerie, chat, visio | clé/jeton | — | décl. AP 2, PD 4 | 5 : AP MK NG PD ZP | 688 | fort | C15 |
 | 334 | Mollie | Paiement, encaissement | OAuth2 / clé/jeton | — | sans signature (relire l'objet) | 5 : AP MK NG PD ZP | 693 | fort | lot P3 livré (mollie : 155 opérations) |
 | 335 | Mautic | Marketing, e-mailing, SMS | OAuth2 / clé/jeton / personnalisée | — | décl. N8, AP 4, PD 3 | 5 : AP MK N8 PD ZP | 886 | fort | C16 |
-| 336 | Workable | Paie, RH, temps, recrutement | OAuth2 / clé/jeton | — | décl. N8, AP 2 | 5 : AP MK N8 NG ZP | 837 | fort | lot P8 livré (workable : 102 opérations) |
+| 336 | Workable | Paie, RH, temps, recrutement | OAuth2 / clé/jeton | — | décl. N8, AP 2 | 5 : AP MK N8 NG ZP | 837 | fort | lot P8 livré (workable : 101 opérations) |
 | 337 | Canny | Support client | clé/jeton | — | décl. AP 4, PD 3 | 5 : AP MK NG PD ZP | 1001 | fort | C16 |
 | 338 | Tapfiliate | Commerce en ligne, caisse, places de marché | clé/jeton | — | décl. PD 3 | 5 : AP MK N8 PD ZP | 1082 | fort | C16 |
 | 339 | Readwise | Bureautique, notes, tableurs, bases | clé/jeton | — | décl. AP 1, PD 2 | 5 : AP MK NG PD ZP | 1076 | fort | C16 |

@@ -1665,7 +1665,7 @@ Sans compte, par la documentation et des appels anonymes en lecture. Le constat 
 | [`personio`](connectors/personio/) | 10 services (généré ; non recopiée) | `oauth2_client_credentials` | 69 ; 6 exclues | API v2 ; déclencheur `events` |
 | [`hibob`](connectors/hibob/) | 9 services (généré ; non recopiée) | Utilisateur de service en `Basic` | 202 : 201 générées et 1 écrite à la main ; 32 exclues | Déclencheur `time_off_requests_polled` |
 | [`recruitee`](connectors/recruitee/) | 7 services (généré ; non recopiée) | Jeton personnel en `Bearer` ; étiquette `company` | 227 ; 48 exclues | Déclencheur `events` |
-| [`workable`](connectors/workable/) | 8 services (généré ; non recopiée) | Jeton en `Bearer` ; étiquette `subdomain` | 102 : 101 générées et 1 écrite à la main ; 5 exclues | Une requête par seconde ; déclencheur `candidates_polled` |
+| [`workable`](connectors/workable/) | 8 services (généré ; non recopiée) | Jeton en `Bearer` ; étiquette `subdomain` | 101 : 100 générées et 1 écrite à la main ; 6 exclues | Une requête par seconde ; déclencheur `candidates_polled` |
 | [`webhook`](connectors/webhook/) | aucun | aucune (réception seule) | aucune | Webhook entrant générique : déclencheurs `received` (HMAC-SHA256 horodaté) et `received_token` (jeton partagé) ; point d'arrivée de l'organisation, sans connexion |
 
 Déclencheurs de webhooks (§14) : `slack` → `events` (webhook d'application, signature `v0`,

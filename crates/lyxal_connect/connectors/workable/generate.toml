@@ -95,7 +95,7 @@ employee = { type = "object", required = true, properties = {} }
 
 # Décisions, départs et accès
 [writes]
-sensitive = ["candidate_disqualify", "department_merge", "employee_create", "employee_update", "member_invite", "member_update", "offer_approve", "offer_reject", "requisition_approve", "requisition_reject", "review_cycle_task_share", "review_cycle_task_sign", "timeoff_approval_decide"]
+sensitive = ["candidate_disqualify", "candidate_move", "department_merge", "employee_create", "employee_update", "member_invite", "member_update", "offer_approve", "offer_reject", "requisition_approve", "requisition_reject", "review_cycle_task_share", "timeoff_approval_decide", "timeoff_request_create"]
 
 [cases]
 config = { subdomain = "exemple" }
@@ -210,6 +210,7 @@ fr = "Évaluations et enquêtes"
 en = "Reviews and surveys"
 
 [exclude]
+"PUT /review-cycles/{reviewCycleId}/tasks/{id}/sign" = "signe une évaluation à la place de la personne évaluée ou de son responsable : jamais par un connecteur"
 "POST /subscriptions" = "abonnement à une adresse de rappel non signée"
 "GET /subscriptions" = "rend les adresses de rappel, qui peuvent porter des identifiants"
 "POST /subscriptions/{id}/refresh" = "abonnement à une adresse de rappel non signée"
@@ -293,7 +294,6 @@ review_cycle_task_form_get = "Lire le formulaire d'évaluation d'un collaborateu
 review_cycle_task_form_update = "Modifier le formulaire d'évaluation d'un collaborateur"
 review_cycle_task_list = "Lister ses tâches d'évaluation"
 review_cycle_task_share = "Partager une évaluation avec le collaborateur"
-review_cycle_task_sign = "Signer une évaluation partagée"
 review_cycle_task_update = "Marquer une préparation d'évaluation comme prête"
 review_cycle_template_create = "Créer un modèle d'évaluation"
 review_cycle_template_get = "Lire un modèle d'évaluation"
@@ -396,7 +396,6 @@ review_cycle_task_form_get = "Get an employee's review form"
 review_cycle_task_form_update = "Update an employee's review form"
 review_cycle_task_list = "List one's review tasks"
 review_cycle_task_share = "Share a review with the employee"
-review_cycle_task_sign = "Sign a shared review"
 review_cycle_task_update = "Mark a review preparation as ready"
 review_cycle_template_create = "Create a review template"
 review_cycle_template_get = "Get a review template"
@@ -524,4 +523,3 @@ work_schedule_list = "List work schedules"
 "PUT /review-cycles/{reviewCycleId}/tasks/{id}" = "review_cycle_task_update"
 "PUT /review-cycles/{reviewCycleId}/tasks/{id}/forms/{reviewType}" = "review_cycle_task_form_update"
 "PUT /review-cycles/{reviewCycleId}/tasks/{id}/share" = "review_cycle_task_share"
-"PUT /review-cycles/{reviewCycleId}/tasks/{id}/sign" = "review_cycle_task_sign"

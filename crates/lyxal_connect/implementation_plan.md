@@ -5800,28 +5800,28 @@ toujours ; annonce et tâche écrites dans la même transaction, pour ne jamais 
 
 **Validation CTO.** Points 1 à 7 et conditions a à g : obtenue le 2026-12-30 (délégation).
 
-### 17.53. Lot P8 : Welcome to the Jungle, Teamtailor, Personio, Hibob, Recruitee et Workable (fait) — décisions hors plan à valider par le CTO
+### 17.53. Lot P8 : Welcome to the Jungle, Teamtailor, Personio, Hibob, Recruitee et Workable (fait) — décisions hors plan validées par le CTO le 2026-12-30 (délégation), sauf HMAC-SHA512
 
 Ce qui existe est décrit par le `README.md` (« Connecteurs du lot P8 », « Décisions prises au lot P8 »),
 `CONNECTORS.md` (§13, §14) et `ROADMAP.md` (« Compléments du lot P8 »). Aucune table, aucun code d'erreur, aucun
 moyen d'authentification, aucune dépendance nouveaux ; ni le format de paquet, ni le générateur, ni le Rust d'exécution, ni
 `lyxal_core`, ni `lyxal_crypto` ne changent ; aucun compte créé, aucune API appelée avec des identifiants.
 
-**Pour reprendre.** Fait : les six connecteurs, leurs essais et les documents. Reste : la validation des décisions et les
+**Pour reprendre.** Fait : les six connecteurs, leurs essais et les documents. Reste : la décision sur HMAC-SHA512 et les
 essais réels. La suite est le lot P9 (hôtellerie et location saisonnière).
 
 Bilan : `welcome_to_the_jungle` (33 opérations), `teamtailor` (197), `personio` (69), `hibob` (202), `recruitee` (227) et
-`workable` (102), soit 830, un cas enregistré par opération au moins. Catalogue : 177 connecteurs dont 8 d'essai, 27 134
+`workable` (101), soit 829, un cas enregistré par opération au moins. Catalogue : 177 connecteurs dont 8 d'essai, 27 133
 opérations déclarées.
 
-Décisions hors plan, **à valider par le CTO** :
+Décisions hors plan, validées par le CTO le 2026-12-30 (délégation) :
 
 1. **Descriptions converties** : Teamtailor (collection publique), Recruitee (une page) et Welcome to the Jungle (pages en texte)
    n'ont pas d'OpenAPI. La description vient de leur documentation, sans ajout ; elle n'est pas recopiée dans le dépôt.
 2. **Personio** : API v2 seule. L'abonnement aux webhooks se crée hors du connecteur, car il reçoit un jeton et rend un
    secret ; il est à confirmer aux essais réels.
-3. **Hibob** : webhooks signés en HMAC-SHA512, non offerts. Interrogation des demandes de congé à la place.
-   **À décider** : admettre HMAC-SHA512 en vérification dans `lyxal_crypto`.
+3. **Hibob** : webhooks signés en HMAC-SHA512, non offerts. Interrogation des demandes de congé à la place, validée.
+   **À décider par le CTO** : admettre HMAC-SHA512 en vérification dans `lyxal_crypto`. Aucun code d'ici là.
 4. **Workable** : webhooks non signés selon la documentation, non offerts. Interrogation des candidats.
 5. **Recruitee** : groupes du recrutement seuls ; 48 opérations laissées de côté, chacune avec sa raison.
 6. **Welcome to the Jungle** : un abonnement suit une offre, l'API ne listant les candidats que par offre.
@@ -5863,8 +5863,7 @@ date sans fuseau chez Hibob est lue en UTC, et la relecture d'un jour couvre l'�
 **Checklist.** Architecture : tout reste dans `lyxal_connect`. SurrealQL : fonctions pures à `COMMENT`, sous la
 liste blanche. Rust : constantes des paquets et listes d'essais. Erreurs : codes existants, aucun message du
 fournisseur recopié. Événements, cryptographie : inchangés. Zéro dette : versions neuves en `0.1.0`. Validation CTO :
-**à obtenir**.
-
+obtenue le 2026-12-30 (délégation), sauf HMAC-SHA512, à décider.
 
 ### 17.54. Corrections après les lots P7 et P8 (fait) — validé par le CTO le 2026-12-30 (délégation)
 
@@ -5896,6 +5895,19 @@ déclarée, envois aux apprenants, comptes, webhooks vers une adresse libre.
 **4. Cas de `jira`** : 146 réponses étaient un texte JSON, l'éditeur écrivant ainsi ses exemples. Le générateur les décode
 quand le schéma décrit un objet ou une liste. Seul `jira` est touché. Les corps **envoyés** étaient bons : leurs exemples sont
 des objets, et les trois opérations dont l'exemple est un texte (plans, `json-patch`) ne sont pas offertes.
+
+**5. Relecture du lot P8.**
+
+* `workable` : la signature d'une évaluation est retirée (`review_cycle_task_sign`) ; elle signe à la place d'une personne.
+* Écritures sensibles ajoutées : `hibob` 11, `personio` 3, `workable` 2, `welcome_to_the_jungle` 2, `teamtailor` 10,
+  `recruitee` 7. Vérifié à la source : l'exemple de Workable rend une demande de congé déjà `approved` ; un déplacement peut y
+  pourvoir une demande de recrutement avec un salaire ; créer ou modifier une offre peut la publier (Welcome to the Jungle,
+  Teamtailor) ; créer un candidat ou une candidature peut lui envoyer un courriel (Teamtailor).
+* Laissée hors liste : `application_create` de Personio. L'API ne dit pas si le candidat est prévenu ; l'aide de l'éditeur ne
+  cite que le formulaire et le courriel. À confirmer aux essais réels.
+* « token » : chez Personio, le jeton que nos alertes devraient présenter. Chez Recruitee, une valeur portée par un entretien,
+  une grille ou une lettre d'offre ; la page ne dit pas son usage, et ce n'est pas une suite de page. Tous deux sont retirés des
+  réponses et jamais demandés en entrée.
 
 **Possibilités SurrealDB évaluées.**
 

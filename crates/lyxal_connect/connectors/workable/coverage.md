@@ -8,7 +8,7 @@ les cases des points à relire (`[x]` une fois le point relu ; la CI refuse un p
 * Source : https://workable.readme.io/llms.txt
 * Licence de la spécification : aucune : non recopiée dans le dépôt (empreinte dans coverage.md, pages lues le 2026-12-30), lue pour les noms, chemins et schémas
 * Version du connecteur : `0.1.0`
-* Opérations : 101 générées, 5 exclues
+* Opérations : 100 générées, 6 exclues
 
 ## Opérations couvertes
 
@@ -93,7 +93,6 @@ les cases des points à relire (`[x]` une fois le point relu ; la CI refuse un p
 | `reviews` | `review_cycle_task_form_update` | `PUT /review-cycles/{reviewCycleId}/tasks/{id}/forms/{reviewType}` | write | — | json_pointer |
 | `reviews` | `review_cycle_task_list` | `GET /review-cycles/{reviewCycleId}/tasks` | read | — | json_pointer |
 | `reviews` | `review_cycle_task_share` | `PUT /review-cycles/{reviewCycleId}/tasks/{id}/share` | write | — | json_pointer |
-| `reviews` | `review_cycle_task_sign` | `PUT /review-cycles/{reviewCycleId}/tasks/{id}/sign` | write | — | json_pointer |
 | `reviews` | `review_cycle_task_update` | `PUT /review-cycles/{reviewCycleId}/tasks/{id}` | write | — | json_pointer |
 | `reviews` | `review_cycle_template_create` | `POST /review-cycles/templates` | write | — | json_pointer |
 | `reviews` | `review_cycle_template_get` | `GET /review-cycles/templates/{id}` | read | — | json_pointer |
@@ -127,11 +126,12 @@ les cases des points à relire (`[x]` une fois le point relu ; la CI refuse un p
 | `POST /employees/{id}/documents` | documents donnés par une adresse de téléchargement, qui peut être signée | réglages |
 | `POST /subscriptions` | abonnement à une adresse de rappel non signée | réglages |
 | `POST /subscriptions/{id}/refresh` | abonnement à une adresse de rappel non signée | réglages |
+| `PUT /review-cycles/{reviewCycleId}/tasks/{id}/sign` | signe une évaluation à la place de la personne évaluée ou de son responsable : jamais par un connecteur | réglages |
 
 ## Écarts depuis la génération précédente
 
-Version `0.1.1` (spécification `3.16.2`) : ajouts ou modifications compatibles.
-* Modifiées : `activity_get`, `candidate_activity_list`, `candidate_comment_create`, `candidate_copy`, `candidate_custom_attribute_update`, `candidate_disqualify`, `candidate_file_list`, `candidate_get`, `candidate_list`, `candidate_move`, `candidate_offer_get`, `candidate_rating_create`, `candidate_rating_update`, `candidate_relocate`, `candidate_revert`, `candidate_tags_replace`, `candidate_update`, `collaboration_permission_list`, `custom_attribute_list`, `department_create`, `department_delete`, `department_list`, `department_merge`, `department_update`, `disqualification_reason_list`, `employee_create`, `employee_document_list`, `employee_field_list`, `employee_get`, `employee_list`, `employee_orgchart_get`, `employee_update`, `event_get`, `event_list`, `job_activity_list`, `job_application_form_get`, `job_candidate_create`, `job_custom_attribute_list`, `job_get`, `job_interview_kit_list`, `job_list`, `job_member_list`, `job_question_list`, `job_recruiter_list`, `job_stage_list`, `legal_entity_list`, `member_delete`, `member_enable`, `member_invite`, `member_list`, `member_update`, `offer_approve`, `offer_get`, `offer_reject`, `permission_set_list`, `recruiter_list`, `requisition_approve`, `requisition_create`, `requisition_custom_attribute_choice_list`, `requisition_custom_attribute_list`, `requisition_get`, `requisition_list`, `requisition_reject`, `requisition_update`, `review_cycle_answer_list`, `review_cycle_employee_get`, `review_cycle_get`, `review_cycle_list`, `review_cycle_review_get`, `review_cycle_review_update`, `review_cycle_task_form_get`, `review_cycle_task_form_update`, `review_cycle_task_list`, `review_cycle_task_share`, `review_cycle_task_sign`, `review_cycle_task_update`, `review_cycle_template_create`, `review_cycle_template_get`, `review_cycle_template_list`, `stage_list`, `survey_answer_list`, `survey_get`, `survey_list`, `survey_outcome_list`, `survey_template_create`, `survey_template_get`, `survey_template_list`, `talent_pool_candidate_create`, `time_entry_archive`, `time_entry_bulk_create`, `time_entry_create`, `time_entry_list`, `time_entry_update`, `timeoff_approval_decide`, `timeoff_balance_list`, `timeoff_category_list`, `timeoff_request_create`, `timeoff_request_list`, `work_schedule_list`
+Version `0.2.0` (spécification `3.16.2`) : rupture (opération retirée ou entrée obligatoire ajoutée).
+* Retirées : `review_cycle_task_sign`
 
 ## Points à relire
 
@@ -146,4 +146,4 @@ Version `0.1.1` (spécification `3.16.2`) : ajouts ou modifications compatibles.
 - [x] `polling` : déclencheurs polling proposés (opération de liste à réponse propre { items, cursor }, CONNECTORS.md §15) : candidate_list (created_after, updated_after); candidate_activity_list (updated_after); job_list (created_after, updated_after); requisition_list (created_after, updated_after)
 - [x] `rate_limit` : débit déclaré : {"level": "connection", "per_second": 1} (documentation du service) et limites des réponses (4 Mio)
 - [x] `secrets` : champs secrets retirés des réponses (output.redact) : avatar (4), avatar_url (1), filepath (1), image_url (3), preview_url (5), resume_url (5)
-- [x] `sensitive` : écritures sensibles (portées distinctes, désactivables, idempotence) : candidate_disqualify, department_delete, department_merge, employee_create, employee_update, member_delete, member_invite, member_update, offer_approve, offer_reject, requisition_approve, requisition_reject, review_cycle_task_share, review_cycle_task_sign, time_entry_archive, timeoff_approval_decide
+- [x] `sensitive` : écritures sensibles (portées distinctes, désactivables, idempotence) : candidate_disqualify, candidate_move, department_delete, department_merge, employee_create, employee_update, member_delete, member_invite, member_update, offer_approve, offer_reject, requisition_approve, requisition_reject, review_cycle_task_share, time_entry_archive, timeoff_approval_decide, timeoff_request_create
