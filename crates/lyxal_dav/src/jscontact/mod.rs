@@ -202,12 +202,7 @@ impl<'a> CardView<'a> {
         if drop_broken {
             dropped.extend(&self.reading.broken_extensions);
         }
-        let planner = Planner {
-            card: &self.card,
-            reading: &self.reading,
-            options: &self.options,
-            wanted: &target,
-        };
+        let planner = Planner::new(&self.card, &self.reading, &self.options, &target);
         let mut plan = planner.plan()?;
         plan.remove(dropped);
         let (edits, read) = self.reread(&plan, wanted)?;

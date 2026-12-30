@@ -793,6 +793,8 @@ impl Reader<'_> {
         }
         let mut drafts = std::mem::take(&mut self.drafts);
         let mut dropped = Vec::new();
+        // Rang du dernier élément de chaque clé calculée.
+        let mut ranks: HashMap<ElementId, usize> = HashMap::new();
         for (index, draft) in drafts.iter_mut().enumerate() {
             let Some(key) = keys.get_mut(index) else {
                 continue;
@@ -806,12 +808,16 @@ impl Reader<'_> {
             }
             let collection = draft.spec.collection;
             let base = derived_id(draft.spec.collection, &draft.identity);
-            let mut own = base.clone();
-            let mut rank = 1usize;
+            let rank = ranks.entry((collection, base.clone())).or_insert(1);
+            let mut own = match *rank {
+                1 => base.clone(),
+                rank => format!("{base}-{rank}"),
+            };
             while !taken.insert((collection, own.clone())) {
-                rank += 1;
+                *rank += 1;
                 own = format!("{base}-{rank}");
             }
+            let rank = *rank;
             let count = counts.get(&(collection, draft.identity.clone()));
             draft.lines.ranked = rank > 1 || count.is_some_and(|count| *count > 1);
             *key = Some(own);

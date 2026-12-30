@@ -91,11 +91,12 @@ impl Params {
 
     /// Textes de `SORT-AS`, séparés par des virgules même entre guillemets (RFC 6350 §5.9).
     fn take_sort_as(&mut self, max: usize) -> Vec<String> {
-        let Some(place) = self.0.iter().position(|param| param.is("SORT-AS")) else {
-            return Vec::new();
-        };
-        let values = self.0.get(place).map(|param| param.values().join(","));
-        let values = values.unwrap_or_default();
+        // Répété, il vaut une seule liste, telle qu'il sera réécrit.
+        let sorted = self.0.iter().filter(|param| param.is("SORT-AS"));
+        let values: Vec<&str> = sorted
+            .flat_map(|param| param.values().iter().map(String::as_str))
+            .collect();
+        let values = values.join(",");
         let parts: Vec<String> = values.split(',').map(str::to_string).collect();
         if parts.len() > max || parts.last().is_none_or(String::is_empty) {
             return Vec::new();

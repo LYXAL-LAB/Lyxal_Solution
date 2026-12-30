@@ -38,11 +38,28 @@ pub(super) struct Plan {
 }
 
 pub(super) struct Planner<'p> {
-    pub card: &'p Vcard,
-    pub reading: &'p Reading,
-    pub options: &'p ReadOptions<'p>,
+    card: &'p Vcard,
+    reading: &'p Reading,
+    options: &'p ReadOptions<'p>,
     /// Objet voulu, `JSPROP` gardés mis à part.
-    pub wanted: &'p Object,
+    wanted: &'p Object,
+    /// Première naissance et premier décès du texte voulu : un lieu se rattache à eux.
+    first_dates: HashSet<String>,
+}
+
+/// `ALTID` déjà pris, et le plus petit nombre qui pourrait être libre.
+struct Altids {
+    taken: HashSet<String>,
+    next: usize,
+}
+
+impl Altids {
+    fn free(&mut self) -> String {
+        while self.taken.contains(&self.next.to_string()) {
+            self.next += 1;
+        }
+        self.next.to_string()
+    }
 }
 
 type Elements<'o> = BTreeMap<ElementId, &'o Object>;
@@ -132,7 +149,31 @@ struct Wanted<'o> {
     changed: bool,
 }
 
-impl Planner<'_> {
+impl<'p> Planner<'p> {
+    pub fn new(
+        card: &'p Vcard,
+        reading: &'p Reading,
+        options: &'p ReadOptions<'p>,
+        wanted: &'p Object,
+    ) -> Self {
+        let mut firsts: HashMap<&Json, (usize, &String)> = HashMap::new();
+        let dates = wanted.get("anniversaries").and_then(Json::as_object);
+        for (key, date) in dates.into_iter().flatten() {
+            let lines = reading.elements.get(&("anniversaries", key.clone()));
+            let own = (lines.and_then(main_place).unwrap_or(usize::MAX), key);
+            let first = firsts.entry(date.get("kind").unwrap_or(&Json::Null));
+            let first = first.or_insert(own);
+            *first = own.min(*first);
+        }
+        Self {
+            card,
+            reading,
+            options,
+            wanted,
+            first_dates: firsts.into_values().map(|(_, key)| key.clone()).collect(),
+        }
+    }
+
     pub fn plan(&self) -> Result<Plan, ConvertError> {
         let mut plan = Plan {
             actions: self.reading.entries.iter().map(|_| Action::Keep).collect(),
@@ -159,20 +200,6 @@ impl Planner<'_> {
 
     fn version(&self) -> VcardVersion {
         self.card.version().unwrap_or(VcardVersion::V4)
-    }
-
-    /// Première naissance ou premier décès du texte voulu : le lieu se rattache à celui-là.
-    fn is_first_date(&self, id: &ElementId, element: &Object) -> bool {
-        let dates = self.wanted.get(id.0).and_then(Json::as_object);
-        let dates = dates.into_iter().flatten();
-        let same_kind = dates.filter(|(_, date)| date.get("kind") == element.get("kind"));
-        let place = |key: &String| {
-            let lines = self.reading.elements.get(&(id.0, key.clone()));
-            let place = lines.and_then(main_place).unwrap_or(usize::MAX);
-            (place, key.clone())
-        };
-        let first = same_kind.map(|(key, _)| place(key)).min();
-        first.is_none_or(|(_, first)| first == id.1)
     }
 
     fn scalars(&self, plan: &mut Plan) {
@@ -308,13 +335,16 @@ impl Planner<'_> {
         Ok(())
     }
 
-    fn altids(&self) -> HashSet<String> {
+    fn altids(&self) -> Altids {
         let altids = self
             .reading
             .entries
             .iter()
             .filter_map(|entry| entry.param("ALTID"));
-        altids.map(str::to_string).collect()
+        Altids {
+            taken: altids.map(str::to_string).collect(),
+            next: 1,
+        }
     }
 
     fn rendered(
@@ -323,33 +353,26 @@ impl Planner<'_> {
         object: &Object,
         patches: &Translations,
         lines: Option<&Lines>,
-        altids: &mut HashSet<String>,
+        altids: &mut Altids,
     ) -> Result<Rendered, ConvertError> {
         let known = lines
             .and_then(|lines| self.entry(*lines.roles.get(&Role::Main)?)?.param("ALTID"))
             .map(str::to_string);
-        let mut fresh = None;
-        let altid = known.unwrap_or_else(|| {
-            let mut number = 1usize;
-            while altids.contains(&number.to_string()) {
-                number += 1;
-            }
-            fresh = Some(number.to_string());
-            number.to_string()
-        });
+        let is_fresh = known.is_none();
+        let altid = known.unwrap_or_else(|| altids.free());
         let context = Context {
             blobs: self.options.blobs,
             version: self.version(),
-            has_place: self.is_first_date(id, object),
+            has_place: self.first_dates.contains(&id.1),
             limits: self.options.limits,
             lines,
             altid: &altid,
         };
         let rendered = render(id, object, patches, &context)?;
-        let used = rendered
-            .values()
-            .any(|entry| entry.param("ALTID") == Some(altid.as_str()));
-        altids.extend(fresh.filter(|_| used));
+        let mut written = rendered.values();
+        if is_fresh && written.any(|entry| entry.param("ALTID") == Some(altid.as_str())) {
+            altids.taken.insert(altid);
+        }
         Ok(rendered)
     }
 
@@ -488,6 +511,7 @@ impl Planner<'_> {
             .filter(|role| **role != Role::DisplayName)
             .collect();
         let mut changed = false;
+        let mut appended = None;
         for role in roles {
             let place = lines.roles.get(role).copied();
             let entry = new.get(role);
@@ -496,7 +520,12 @@ impl Planner<'_> {
                 (Some(_), _) if same => continue,
                 (None, None) => continue,
                 (Some(place), Some(entry)) => plan.set(place, Action::Replace(entry.clone())),
-                (None, Some(entry)) => plan.append(entry.clone(), property),
+                (None, Some(entry)) => {
+                    if *role == Role::Main {
+                        appended = Some(plan.appended.len());
+                    }
+                    plan.append(entry.clone(), property);
+                }
                 (Some(place), None) => {
                     let blank = self.entry(place).filter(|_| is_name && *role == Role::Main);
                     plan.set(
@@ -516,11 +545,10 @@ impl Planner<'_> {
             }
         }
         if !is_name && *collection != "relatedTo" {
-            let id = Param::new("PROP-ID", key.as_str());
             let kept = main_place(lines).filter(|place| !plan.is_removed(*place));
             match kept {
                 Some(place) => plan.identify(place, key),
-                None => plan.identify_appended(property, &new, &id),
+                None => plan.identify_appended(appended, key),
             }
         }
     }
@@ -799,13 +827,9 @@ impl Plan {
     }
 
     /// Donne son `PROP-ID` à la ligne principale qui vient d'être ajoutée.
-    fn identify_appended(&mut self, property: &str, rendered: &Rendered, id: &Param) {
-        let Some(main) = rendered.get(&Role::Main) else {
-            return;
-        };
-        let mut appended = self.appended.iter_mut().rev();
-        if let Some((entry, _)) = appended.find(|(entry, own)| own == property && entry == main) {
-            *entry = entry.clone().with_param(id.clone());
+    fn identify_appended(&mut self, place: Option<usize>, key: &str) {
+        if let Some((entry, _)) = place.and_then(|place| self.appended.get_mut(place)) {
+            *entry = entry.clone().with_param(Param::new("PROP-ID", key));
         }
     }
 

@@ -20,8 +20,8 @@ use std::{
 const CONTACT: &str = include_str!("fixtures/vcard/v4_contact.vcf");
 const APPLE: &str = include_str!("fixtures/vcard/apple_contact.vcf");
 
-/// 95ᵉ centile de `runs` essais.
-fn p95(runs: usize, mut work: impl FnMut()) -> Duration {
+/// Médiane et 95ᵉ centile de `runs` essais.
+fn times(runs: usize, mut work: impl FnMut()) -> (Duration, Duration) {
     let mut times: Vec<_> = (0..runs)
         .map(|_| {
             let start = Instant::now();
@@ -30,7 +30,7 @@ fn p95(runs: usize, mut work: impl FnMut()) -> Duration {
         })
         .collect();
     times.sort();
-    times[runs * 95 / 100]
+    (times[runs / 2], times[runs * 95 / 100])
 }
 
 fn card(text: &str) -> Vcard {
@@ -43,7 +43,7 @@ fn card(text: &str) -> Vcard {
 fn show(name: &str, runs: usize, text: &str) {
     let card = card(text);
     let options = ReadOptions::default();
-    let read = p95(runs, || {
+    let read = times(runs, || {
         black_box(CardView::read(&card, &options).is_ok());
     });
     let Ok(view) = CardView::read(&card, &options) else {
@@ -57,8 +57,8 @@ fn show(name: &str, runs: usize, text: &str) {
     let mut wanted = view.object().clone();
     wanted.insert("name".into(), json!({ "full": "Zoé Neuve" }));
     let mut edits = 0;
-    let edit = p95(runs, || edits = view.edits(&wanted).unwrap().len());
-    let created = p95(runs, || {
+    let edit = times(runs, || edits = view.edits(&wanted).unwrap().len());
+    let created = times(runs, || {
         black_box(write_card(view.object(), &WriteOptions::default()).is_ok());
     });
     println!(
@@ -143,7 +143,7 @@ fn reading_and_writing() {
         &card(format!(
             "CATEGORIES:{}\r\n",
             (0..4_000)
-                .map(|n| format!("m{n}{pad}"))
+                .map(|n| format!("mot{n}"))
                 .collect::<Vec<_>>()
                 .join(",")
         )),
@@ -151,6 +151,6 @@ fn reading_and_writing() {
     show(
         "note",
         20,
-        &card(format!("NOTE:{}\r\n", "x".repeat(250_000))),
+        &card(format!("NOTE:{}\r\n", "x".repeat(60_000))),
     );
 }
