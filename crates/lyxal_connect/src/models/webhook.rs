@@ -802,6 +802,9 @@ pub struct PurgeResult {
     pub usage: i64,
     /// Lots de compteurs inscrits depuis plus de 7 jours purgés (`connect_usage_batch`).
     pub usage_batches: i64,
+    /// Éléments déjà vus par l'interrogation purgés (`connect_poll_seen` : plus rendus pendant
+    /// 7 jours de passes réussies, ou abonnement supprimé).
+    pub poll_seen: i64,
     /// Secrets de connexions supprimées détruits (nettoyage resté en échec chez l'hôte).
     pub secrets_destroyed: i64,
     /// Connexions supprimées dont le jeton est gardé pour des reprises de suppression chez le

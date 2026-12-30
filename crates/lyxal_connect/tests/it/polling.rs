@@ -150,17 +150,22 @@ async fn the_first_pass_is_silent_then_new_items_are_reported_once() {
     world
         .provider
         .reply(CHANGES, changes(&["ancien"], Some("c1"), None));
+    // Seconde lecture depuis ce curseur : l'existant rendu encore n'est pas signalé non plus
+    world
+        .provider
+        .reply(CHANGES, changes(&["ancien", "borne"], Some("c1"), None));
     let first = handler(&world, "nœud-a")
         .poll(None, &stop)
         .await
         .expect("passe");
     assert_eq!((first.claimed, first.done, first.emitted), (1, 1, 0));
     let seen = world.provider.received(CHANGES);
-    assert_eq!(seen.len(), 1);
+    assert_eq!(seen.len(), 2);
     assert_eq!(
         seen[0].query,
         vec![("current".to_string(), "true".to_string())]
     );
+    assert_eq!(seen[1].query, vec![("since".to_string(), "c1".to_string())]);
     assert_eq!(seen[0].header("authorization"), Some("Bearer jeton-echo"));
     assert!(inbox_keys(&world, &poll).await.is_empty());
 
@@ -170,20 +175,21 @@ async fn the_first_pass_is_silent_then_new_items_are_reported_once() {
         .await
         .expect("passe");
     assert_eq!(idle.claimed, 0);
-    assert_eq!(world.provider.received(CHANGES).len(), 1);
+    assert_eq!(world.provider.received(CHANGES).len(), 2);
 
     // Passe suivante : depuis le curseur gardé ; nouveautés rangées une fois, lot signalé
     due(&world).await;
-    world
-        .provider
-        .reply(CHANGES, changes(&["ancien", "b", "c"], Some("c2"), None));
+    world.provider.reply(
+        CHANGES,
+        changes(&["ancien", "borne", "b", "c"], Some("c2"), None),
+    );
     let second = handler(&world, "nœud-a")
         .poll(None, &stop)
         .await
         .expect("passe");
     assert_eq!(second.emitted, 2);
     let seen = world.provider.received(CHANGES);
-    assert_eq!(seen[1].query, vec![("since".to_string(), "c1".to_string())]);
+    assert_eq!(seen[2].query, vec![("since".to_string(), "c1".to_string())]);
     assert_eq!(inbox_keys(&world, &poll).await, vec!["b", "c"]);
     assert_eq!(events(&world, "connect.trigger.items").await, 1);
     let payload: Vec<Value> = values(
@@ -244,6 +250,7 @@ async fn a_removed_secret_reaches_neither_the_inbox_nor_the_database() {
         Reply::json(200, body)
     };
     world.provider.reply(CHANGES, page(&["ancien"], "c1", None));
+    world.provider.reply(CHANGES, page(&["ancien"], "c1", None));
     handler(&world, "nœud-a")
         .poll(None, &stop)
         .await
@@ -297,6 +304,9 @@ async fn pages_are_followed_and_the_cursor_kept_at_the_end_of_the_pass() {
     world
         .provider
         .reply(CHANGES, changes(&[], Some("c1"), None));
+    world
+        .provider
+        .reply(CHANGES, changes(&[], Some("c1"), None));
     handler(&world, "nœud-a")
         .poll(None, &stop)
         .await
@@ -315,8 +325,8 @@ async fn pages_are_followed_and_the_cursor_kept_at_the_end_of_the_pass() {
         .expect("passe");
     assert_eq!((pass.done, pass.emitted), (1, 2));
     let seen = world.provider.received(CHANGES);
-    assert_eq!(seen.len(), 3);
-    let mut query = seen[2].query.clone();
+    assert_eq!(seen.len(), 4);
+    let mut query = seen[3].query.clone();
     query.sort();
     assert_eq!(
         query,
@@ -358,6 +368,9 @@ async fn a_cursor_refused_by_the_provider_is_taken_fresh_without_reporting() {
     world
         .provider
         .reply(CHANGES, changes(&[], Some("c1"), None));
+    world
+        .provider
+        .reply(CHANGES, changes(&[], Some("c1"), None));
     handler(&world, "nœud-a")
         .poll(None, &stop)
         .await
@@ -370,15 +383,18 @@ async fn a_cursor_refused_by_the_provider_is_taken_fresh_without_reporting() {
     world
         .provider
         .reply(CHANGES, changes(&["a", "b"], Some("neuf"), None));
+    world
+        .provider
+        .reply(CHANGES, changes(&["a", "b"], Some("neuf"), None));
     let pass = handler(&world, "nœud-a")
         .poll(None, &stop)
         .await
         .expect("passe");
     assert_eq!((pass.resets, pass.done, pass.emitted), (1, 1, 0));
     let seen = world.provider.received(CHANGES);
-    assert_eq!(seen[1].query, vec![("since".to_string(), "c1".to_string())]);
+    assert_eq!(seen[2].query, vec![("since".to_string(), "c1".to_string())]);
     assert_eq!(
-        seen[2].query,
+        seen[3].query,
         vec![("current".to_string(), "true".to_string())]
     );
     assert!(inbox_keys(&world, &poll).await.is_empty());
@@ -463,6 +479,9 @@ async fn concurrent_passes_reserve_a_subscription_once() {
         CHANGES,
         changes(&[], Some("c1"), None).after(Duration::from_millis(300)),
     );
+    world
+        .provider
+        .reply(CHANGES, changes(&[], Some("c1"), None));
     let stop = CancellationToken::new();
     let (a, b) = (handler(&world, "nœud-a"), handler(&world, "nœud-b"));
     let (first, second) = tokio::join!(a.poll(None, &stop), b.poll(None, &stop));
@@ -471,7 +490,7 @@ async fn concurrent_passes_reserve_a_subscription_once() {
     let claimed = first.as_ref().map(|c| c.claimed).unwrap_or(0)
         + second.as_ref().map(|c| c.claimed).unwrap_or(0);
     assert_eq!(claimed, 1, "{first:?} {second:?}");
-    assert_eq!(world.provider.received(CHANGES).len(), 1);
+    assert_eq!(world.provider.received(CHANGES).len(), 2);
     // Passe lancée tout de suite pendant qu'une autre tourne : rien
     let busy = Arc::new(handler(&world, "nœud-c"));
     let poll: String = value(
@@ -571,6 +590,10 @@ async fn gmail_history_is_polled_from_the_profile_history_id() {
             json!({ "emailAddress": "marie@dupont.test", "historyId": "1000" }),
         ),
     );
+    world.provider.reply(
+        "/gmail/v1/users/me/history",
+        Reply::json(200, json!({ "historyId": "1000" })),
+    );
     let first = handler(&world, "nœud-a")
         .poll(None, &stop)
         .await
@@ -600,7 +623,7 @@ async fn gmail_history_is_polled_from_the_profile_history_id() {
         .await
         .expect("passe");
     assert_eq!(second.emitted, 2);
-    let request = &world.provider.received("/gmail/v1/users/me/history")[0];
+    let request = &world.provider.received("/gmail/v1/users/me/history")[1];
     let mut query = request.query.clone();
     query.sort();
     assert_eq!(
@@ -625,6 +648,10 @@ async fn gmail_history_is_polled_from_the_profile_history_id() {
     );
     world.provider.reply(
         "/gmail/v1/users/me/profile",
+        Reply::json(200, json!({ "historyId": "5000" })),
+    );
+    world.provider.reply(
+        "/gmail/v1/users/me/history",
         Reply::json(200, json!({ "historyId": "5000" })),
     );
     let third = handler(&world, "nœud-a")
@@ -857,6 +884,10 @@ async fn timestamp_pages_sorted_newest_first_keep_older_unseen_items() {
         CHANGES,
         stamped(&[("ancien", "2026-12-01T10:00:00Z")], Some("c1"), None),
     );
+    world.provider.reply(
+        CHANGES,
+        stamped(&[("ancien", "2026-12-01T10:00:00Z")], Some("c1"), None),
+    );
     handler(&world, "nœud-a")
         .poll(None, &stop)
         .await
@@ -901,7 +932,7 @@ async fn timestamp_pages_sorted_newest_first_keep_older_unseen_items() {
     assert_eq!((first.claimed, first.done, first.emitted), (1, 1, 2));
     assert_eq!(
         world.provider.received(CHANGES).len(),
-        1 + lyxal_connect::PAGES_PER_PASS as usize
+        2 + lyxal_connect::PAGES_PER_PASS as usize
     );
     assert_eq!(
         marks(&world, &poll).await,
@@ -950,6 +981,12 @@ async fn subscriptions_are_reserved_one_at_a_time_just_before_their_pass() {
         "/v1/lists/factures/changes",
         changes(&[], Some("f1"), None).after(Duration::from_millis(300)),
     );
+    world
+        .provider
+        .reply(CHANGES, changes(&[], Some("c1"), None));
+    world
+        .provider
+        .reply("/v1/lists/factures/changes", changes(&[], Some("f1"), None));
     let counts = handler(&world, "nœud-a")
         .poll(None, &stop)
         .await
@@ -1035,13 +1072,20 @@ async fn graph_mail_changes_follow_the_delta_link_and_restart_when_it_expires() 
             json!({ "value": [{ "id": "m2", "changeKey": "k2" }], "@odata.deltaLink": format!("{GRAPH}/me/mailFolders/inbox/messages/delta?$deltatoken=d1") }),
         ),
     );
+    world.provider.reply(
+        MAIL_DELTA,
+        Reply::json(
+            200,
+            json!({ "value": [], "@odata.deltaLink": format!("{GRAPH}/me/mailFolders/inbox/messages/delta?$deltatoken=d1") }),
+        ),
+    );
     let first = handler(&world, "nœud-a")
         .poll(None, &stop)
         .await
         .expect("premier passage");
     assert_eq!((first.done, first.emitted), (1, 0));
     let requests = world.provider.received(MAIL_DELTA);
-    assert_eq!(requests.len(), 2);
+    assert_eq!(requests.len(), 3);
     assert_eq!(
         requests[0].header("authorization"),
         Some("Bearer jeton-graph")
@@ -1076,7 +1120,7 @@ async fn graph_mail_changes_follow_the_delta_link_and_restart_when_it_expires() 
     assert_eq!(second.emitted, 2);
     let requests = world.provider.received(MAIL_DELTA);
     assert_eq!(
-        query_of(&requests[2]),
+        query_of(&requests[3]),
         vec![("$deltatoken".to_string(), "d1".to_string())]
     );
     assert_eq!(inbox_keys(&world, &poll).await.len(), 2);
@@ -1092,6 +1136,13 @@ async fn graph_mail_changes_follow_the_delta_link_and_restart_when_it_expires() 
         Reply::json(
             200,
             json!({ "value": [{ "id": "m9", "changeKey": "k9" }], "@odata.deltaLink": format!("{GRAPH}/me/mailFolders/inbox/messages/delta?$deltatoken=d3") }),
+        ),
+    );
+    world.provider.reply(
+        MAIL_DELTA,
+        Reply::json(
+            200,
+            json!({ "value": [], "@odata.deltaLink": format!("{GRAPH}/me/mailFolders/inbox/messages/delta?$deltatoken=d3") }),
         ),
     );
     let third = handler(&world, "nœud-a")
@@ -1116,6 +1167,13 @@ async fn onedrive_changes_start_from_the_latest_token() {
     let poll = subscribe(&user, &connection, "drive_changes", json!({})).await;
     let stop = CancellationToken::new();
     let path = "/v1.0/me/drive/root/delta";
+    world.provider.reply(
+        path,
+        Reply::json(
+            200,
+            json!({ "value": [], "@odata.deltaLink": format!("{GRAPH}/me/drive/root/delta?token=t1") }),
+        ),
+    );
     world.provider.reply(
         path,
         Reply::json(
@@ -1148,7 +1206,7 @@ async fn onedrive_changes_start_from_the_latest_token() {
         .expect("passe");
     assert_eq!(second.emitted, 2);
     assert_eq!(
-        query_of(&world.provider.received(path)[1]),
+        query_of(&world.provider.received(path)[2]),
         vec![("token".to_string(), "t1".to_string())]
     );
     assert_eq!(
@@ -1191,13 +1249,20 @@ async fn stripe_events_are_polled_from_the_newest_created_seen() {
             json!({ "data": [stripe_event("evt_2", 200), stripe_event("evt_1", 100)], "has_more": true }),
         ),
     );
+    world.provider.reply(
+        "/v1/events",
+        Reply::json(
+            200,
+            json!({ "data": [stripe_event("evt_2", 200)], "has_more": false }),
+        ),
+    );
     let first = handler(&world, "nœud-a")
         .poll(None, &stop)
         .await
         .expect("premier passage");
     assert_eq!((first.done, first.emitted), (1, 0));
     assert_eq!(cursor_of(&world, &poll).await.as_deref(), Some("200"));
-    assert_eq!(world.provider.received("/v1/events").len(), 1);
+    assert_eq!(world.provider.received("/v1/events").len(), 2);
 
     // Passe suivante : depuis le curseur, deux pages des plus récents aux plus anciens ;
     // l'événement de la même seconde déjà vu est écarté par sa clé
@@ -1225,18 +1290,18 @@ async fn stripe_events_are_polled_from_the_newest_created_seen() {
     assert_eq!(cursor_of(&world, &poll).await.as_deref(), Some("400"));
     let requests = world.provider.received("/v1/events");
     assert_eq!(
-        query_of(&requests[1]),
+        query_of(&requests[2]),
         vec![
             ("created[gte]".to_string(), "200".to_string()),
             ("limit".to_string(), "100".to_string()),
             ("types[]".to_string(), "invoice.paid".to_string()),
         ]
     );
-    assert!(requests[2]
+    assert!(requests[3]
         .query
         .contains(&("starting_after".to_string(), "evt_3".to_string())));
     assert_eq!(
-        requests[2].header("authorization"),
+        requests[3].header("authorization"),
         Some("Bearer cle-essai")
     );
 }
@@ -1258,6 +1323,10 @@ async fn drive_changes_are_polled_from_the_start_page_token() {
     world.provider.reply(
         "/drive/v3/changes/startPageToken",
         Reply::json(200, json!({ "startPageToken": "100" })),
+    );
+    world.provider.reply(
+        "/drive/v3/changes",
+        Reply::json(200, json!({ "changes": [], "newStartPageToken": "100" })),
     );
     handler(&world, "nœud-a")
         .poll(None, &stop)
@@ -1297,7 +1366,7 @@ async fn drive_changes_are_polled_from_the_start_page_token() {
                 .map(|(_, token)| token.clone())
         })
         .collect();
-    assert_eq!(tokens, vec!["100", "101"]);
+    assert_eq!(tokens, vec!["100", "100", "101"]);
 
     // Jeton refusé (404) : jeton de départ repris, rien de signalé
     due(&world).await;
@@ -1308,6 +1377,10 @@ async fn drive_changes_are_polled_from_the_start_page_token() {
     world.provider.reply(
         "/drive/v3/changes/startPageToken",
         Reply::json(200, json!({ "startPageToken": "500" })),
+    );
+    world.provider.reply(
+        "/drive/v3/changes",
+        Reply::json(200, json!({ "changes": [], "newStartPageToken": "500" })),
     );
     let third = handler(&world, "nœud-a")
         .poll(None, &stop)
@@ -1341,6 +1414,9 @@ async fn the_interval_of_a_subscription_can_be_changed() {
         .expect_err("intervalle hors bornes");
     assert_eq!(refused.code(), "CONNECT_INVALID_PARAMETERS");
     // Une passe réussie suit le nouvel intervalle
+    world
+        .provider
+        .reply(CHANGES, changes(&[], Some("c1"), None));
     world
         .provider
         .reply(CHANGES, changes(&[], Some("c1"), None));
@@ -1393,6 +1469,13 @@ async fn graph_calendar_changes_follow_a_date_window_that_slides() {
             json!({ "value": [{ "id": "e1", "changeKey": "k1" }], "@odata.deltaLink": format!("{GRAPH}/me/calendarView/delta?$deltatoken=d1") }),
         ),
     );
+    world.provider.reply(
+        path,
+        Reply::json(
+            200,
+            json!({ "value": [], "@odata.deltaLink": format!("{GRAPH}/me/calendarView/delta?$deltatoken=d1") }),
+        ),
+    );
     let first = handler(&world, "nœud-a")
         .poll(None, &stop)
         .await
@@ -1429,7 +1512,7 @@ async fn graph_calendar_changes_follow_a_date_window_that_slides() {
         .expect("passe");
     assert_eq!(second.emitted, 1);
     assert_eq!(
-        query_of(&world.provider.received(path)[1]),
+        query_of(&world.provider.received(path)[2]),
         vec![("$deltatoken".to_string(), "d1".to_string())]
     );
 
@@ -1478,6 +1561,13 @@ async fn graph_calendar_changes_follow_a_date_window_that_slides() {
             json!({ "value": [{ "id": "e1", "changeKey": "k1" }, { "id": "e4", "changeKey": "k4" }], "@odata.deltaLink": format!("{GRAPH}/me/calendarView/delta?$deltatoken=d5") }),
         ),
     );
+    world.provider.reply(
+        path,
+        Reply::json(
+            200,
+            json!({ "value": [], "@odata.deltaLink": format!("{GRAPH}/me/calendarView/delta?$deltatoken=d5") }),
+        ),
+    );
     let slid = handler(&world, "nœud-a")
         .poll(None, &stop)
         .await
@@ -1485,11 +1575,11 @@ async fn graph_calendar_changes_follow_a_date_window_that_slides() {
     assert_eq!((slid.resets, slid.emitted), (1, 0));
     let requests = world.provider.received(path);
     assert_eq!(
-        query_of(&requests[3]),
+        query_of(&requests[4]),
         vec![("$deltatoken".to_string(), "d3".to_string())]
     );
     assert_eq!(
-        query_of(&requests[4]),
+        query_of(&requests[5]),
         vec![
             ("endDateTime".to_string(), day(-90)),
             ("startDateTime".to_string(), day(7)),
@@ -1547,6 +1637,8 @@ async fn yuman_passes_resume_past_ten_pages_without_losing_a_modified_workorder(
     let poll = subscribe(&user, &connection, "workorders_polled", json!({})).await;
     let stop = CancellationToken::new();
     // Premier passage : l'intervention la plus récente donne le repère, rien signalé
+    // (lue une seconde fois depuis ce repère : toujours rien)
+    world.provider.reply(FILTER, yuman_page(&[(1, 0)], 1));
     world.provider.reply(FILTER, yuman_page(&[(1, 0)], 1));
     let first = handler(&world, "nœud-a")
         .poll(None, &stop)
@@ -1603,4 +1695,50 @@ async fn yuman_passes_resume_past_ten_pages_without_losing_a_modified_workorder(
     )
     .await;
     assert_eq!(distinct, 1150, "aucune intervention perdue");
+}
+
+/// Curseur inclusif et plus d'éléments à la même date qu'un enregistrement n'en accepte : aucun
+/// n'est pris pour une nouveauté aux passes suivantes.
+#[tokio::test]
+async fn every_item_of_the_boundary_is_remembered() {
+    let world = world(&[TEST_ECHO]).await;
+    let user = paul(&world).await;
+    let connection = echo_connection(&world, &user).await;
+    let poll = subscribe(
+        &user,
+        &connection,
+        "changes",
+        json!({ "list": "commandes" }),
+    )
+    .await;
+    let stop = CancellationToken::new();
+    let names: Vec<String> = (0..1200).map(|n| format!("saisie-{n}")).collect();
+    let mut items: Vec<&str> = names.iter().map(String::as_str).collect();
+    // Premier passage (deux lectures), puis une passe : les 1 200 éléments rendus chaque fois
+    for _ in 0..3 {
+        world
+            .provider
+            .reply(CHANGES, changes(&items, Some("c1"), None));
+    }
+    for _ in 0..2 {
+        due(&world).await;
+        let pass = handler(&world, "nœud-a")
+            .poll(None, &stop)
+            .await
+            .expect("passe");
+        assert_eq!((pass.done, pass.emitted), (1, 0));
+    }
+    assert_eq!(world.provider.received(CHANGES).len(), 3);
+    // Un vrai nouvel élément
+    items.push("nouvelle");
+    due(&world).await;
+    world
+        .provider
+        .reply(CHANGES, changes(&items, Some("c1"), None));
+    let pass = handler(&world, "nœud-a")
+        .poll(None, &stop)
+        .await
+        .expect("passe");
+    assert_eq!((pass.done, pass.emitted), (1, 1));
+    assert_eq!(inbox_keys(&world, &poll).await, vec!["nouvelle"]);
 }
