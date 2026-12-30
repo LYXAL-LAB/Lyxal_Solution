@@ -189,7 +189,7 @@ DEFINE FUNCTION OVERWRITE fn::mail_content_expire($params: object) {
 DEFINE FUNCTION OVERWRITE fn::mail_tombstone_purge($params: object) {
     LET $report = fn::validation_object_execute($params, {
         fields: {
-            limit: { pipeline: [{ rule: "integer", options: { min_value: 1, max_value: 10000 } }], default: 1000 },
+            limit: { pipeline: [{ rule: "integer", options: { min_value: 1, max_value: 10000 } }], default: 100 },
             language: { pipeline: [{ rule: "language_code", options: { allow_alpha3: false } }], default: "fr" }
         },
         unknown_keys: "reject"
@@ -217,7 +217,7 @@ DEFINE FUNCTION OVERWRITE fn::mail_tombstone_purge($params: object) {
         IF array::len($threads) > 0 { DELETE $threads WHERE array::len(boxes) = 0 AND modseq <= $floor; };
     };
     RETURN fn::result_ok({ purged: array::len($rows) });
-} COMMENT "Maintenance ({ limit : 1 000 }) : pierres tombales plus anciennes que la conservation de leur organisation (tombstone_retention_days, 30 jours par défaut) retirées ; le plancher des comptes (changes_floor) avance au plus haut numéro purgé : une synchronisation plus ancienne rend MAIL_CHANGES_TOO_OLD ; avec le dernier effacement d'un fil resté vide part la fiche de ce fil (mail_thread) ; { purged }. Droit : session système, compte de service";
+} COMMENT "Maintenance ({ limit : 100 }) : pierres tombales plus anciennes que la conservation de leur organisation (tombstone_retention_days, 30 jours par défaut) retirées ; le plancher des comptes (changes_floor) avance au plus haut numéro purgé : une synchronisation plus ancienne rend MAIL_CHANGES_TOO_OLD ; avec le dernier effacement d'un fil resté vide part la fiche de ce fil (mail_thread) ; { purged }. Droit : session système, compte de service";
 
 -- ----------------------------------------------------------------------------
 -- fn::mail_account_purge_step
@@ -226,7 +226,7 @@ DEFINE FUNCTION OVERWRITE fn::mail_tombstone_purge($params: object) {
 DEFINE FUNCTION OVERWRITE fn::mail_account_purge_step($params: object) {
     LET $report = fn::validation_object_execute($params, {
         fields: {
-            limit: { pipeline: [{ rule: "integer", options: { min_value: 1, max_value: 5000 } }], default: 500 },
+            limit: { pipeline: [{ rule: "integer", options: { min_value: 1, max_value: 5000 } }], default: 100 },
             language: { pipeline: [{ rule: "language_code", options: { allow_alpha3: false } }], default: "fr" }
         },
         unknown_keys: "reject"
@@ -276,4 +276,4 @@ DEFINE FUNCTION OVERWRITE fn::mail_account_purge_step($params: object) {
     LET $deleted = (DELETE ONLY $account.id RETURN BEFORE);
     IF $deleted == NONE { RETURN fn::error_result("MAIL_WRITE_FORBIDDEN", $p.language, { table: "mail_account" }); };
     RETURN fn::result_ok({ accounts: 1, messages: 0, done: array::len(SELECT VALUE id FROM mail_account WHERE state = "deleting" LIMIT 1) = 0 });
-} COMMENT "Maintenance ({ limit : 500 }) : purge par étapes d'un compte en suppression (deleting) : ses messages par lots, puis ses données anti-spam par lots (quarantaine, échantillons, réputation, listes d'expéditeurs), puis ses fils par lots, puis ses contenus et ses téléversements JMAP avec leurs fichiers (même transaction), puis les identifiants déjà vus de ses scripts Sieve par lots, puis ses scripts et le compte, ses dossiers et ses pierres tombales ; publie mail.account.deleted ; { accounts (comptes purgés), messages (messages retirés), done (plus aucun compte à purger) }, à rappeler jusqu'à done. Droit : session système, ou compte de service qui gère aussi les fichiers (storage.worker)";
+} COMMENT "Maintenance ({ limit : 100 }) : purge par étapes d'un compte en suppression (deleting) : ses messages par lots, puis ses données anti-spam par lots (quarantaine, échantillons, réputation, listes d'expéditeurs), puis ses fils par lots, puis ses contenus et ses téléversements JMAP avec leurs fichiers (même transaction), puis les identifiants déjà vus de ses scripts Sieve par lots, puis ses scripts et le compte, ses dossiers et ses pierres tombales ; publie mail.account.deleted ; { accounts (comptes purgés), messages (messages retirés), done (plus aucun compte à purger) }, à rappeler jusqu'à done. Droit : session système, ou compte de service qui gère aussi les fichiers (storage.worker)";

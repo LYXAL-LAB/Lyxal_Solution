@@ -716,6 +716,120 @@ async fn the_quota_and_the_message_size_hold() {
     jmap.assert_no_memory();
 }
 
+/// Un message qui tient dans la limite est accepté, quelle que soit cette limite : la mémoire de sa
+/// préparation est bornée par elle, non par une estimation de l'encodage.
+#[tokio::test]
+async fn a_message_that_fits_is_never_too_large() {
+    let bench = bench().await;
+    let person = jean(&bench).await;
+    let inbox = key(&person.inbox);
+    let attachment = {
+        let jmap = Jmap::open(&bench, &person).await;
+        jmap.upload("image/png", &[0xff; 45_000]).await.unwrap()["blobId"].take()
+    };
+    let draft = |text: String, blob: Option<&Value>| {
+        let attachments: Vec<Value> = blob
+            .map(|blob| json!({ "blobId": blob, "type": "image/png" }))
+            .into_iter()
+            .collect();
+        json!({ "create": { "k": {
+            "mailboxIds": { &inbox: true },
+            "bodyValues": { "t": { "value": text } },
+            "textBody": [{ "partId": "t", "type": "text/plain" }],
+            "attachments": attachments,
+        } } })
+    };
+    // Lignes courtes : 6 octets donnés, 7 écrits
+    let lines = |bytes: usize| "ligne\n".repeat(bytes / 6);
+    let blob = Some(&attachment);
+    for (max, fits, too_large) in [
+        (1_024, draft(lines(300), None), draft(lines(1_000), None)),
+        (
+            65_536,
+            draft(lines(50_000), None),
+            draft(lines(60_000), None),
+        ),
+        (65_536, draft(lines(100), blob), draft(lines(4_000), blob)),
+        (52_428_800, draft(lines(6_000_000), None), Value::Null),
+    ] {
+        bench
+            .run(&format!(
+                "fn::mail_settings_set({{ max_message_bytes: {max} }})"
+            ))
+            .await;
+        let jmap = Jmap::open(&bench, &person).await;
+        let reply = jmap.call("Email/set", fits).await;
+        assert!(
+            reply["created"]["k"].is_object(),
+            "{max} : {}",
+            reply["notCreated"]
+        );
+        assert!(reply["created"]["k"]["size"].as_u64() <= Some(max));
+        if !too_large.is_null() {
+            let reply = jmap.call("Email/set", too_large).await;
+            let expected = json!({ "type": "tooLarge", "maxSize": max });
+            assert_eq!(reply["notCreated"]["k"], expected, "{reply}");
+        }
+        jmap.assert_no_memory();
+    }
+}
+
+/// Deux téléversements simultanés pour la dernière place : un seul passe. Autant qu'une personne
+/// peut en lancer à la fois : tous passent s'il y a la place.
+#[tokio::test(flavor = "multi_thread", worker_threads = 4)]
+async fn simultaneous_uploads_keep_the_limits() {
+    let bench = bench().await;
+    let person = jean(&bench).await;
+    let jmap = Arc::new(Jmap::open(&bench, &person).await);
+    let together = |count: u64| {
+        let uploads: Vec<_> = (0..count)
+            .map(|_| {
+                let jmap = jmap.clone();
+                tokio::spawn(async move {
+                    let content =
+                        futures::stream::iter([Ok::<_, String>(Bytes::from_static(b"piece"))]);
+                    let (user, account) = (jmap.user.clone(), &jmap.account);
+                    jmap.mail
+                        .upload(user, account, None, Some(5), content)
+                        .await
+                })
+            })
+            .collect();
+        async move {
+            let mut done = Vec::new();
+            for upload in uploads {
+                done.push(upload.await.expect("téléversement"));
+            }
+            done
+        }
+    };
+    let several = CoreLimits::default().max_concurrent_upload;
+    for result in together(several).await {
+        assert!(result.is_ok(), "{result:?}");
+    }
+    for limit in ["999 fiches", "volume"] {
+        let (count, size) = if limit == "volume" {
+            (1, 1_073_741_824 - 9)
+        } else {
+            (999, 1)
+        };
+        bench
+            .run(&format!(
+                "{{ DELETE mail_upload; FOR $i IN 0..{count} {{ CREATE mail_upload CONTENT {{ tenant: auth_organization:alpha, account: {}, key: string::concat('plein/', <string> $i), size: {size}, media_type: 'a/b', kept_until: time::now() + 1h, expires_at: time::now() + 1h }}; }}; RETURN true; }}",
+                person.account
+            ))
+            .await;
+        let done = together(2).await;
+        let made = done.iter().filter(|result| result.is_ok()).count();
+        assert_eq!(made, 1, "{limit} : {done:?}");
+        let rows: i64 = bench
+            .value("RETURN (SELECT VALUE id FROM mail_upload).len()")
+            .await;
+        assert_eq!(rows, count + 1, "{limit}");
+    }
+    jmap.assert_no_memory();
+}
+
 /// Écritures du même compte en même temps : toutes faites, chacune avec ses propres états.
 #[tokio::test(flavor = "multi_thread", worker_threads = 4)]
 async fn simultaneous_writes_are_all_done() {

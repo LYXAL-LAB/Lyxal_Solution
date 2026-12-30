@@ -24,7 +24,7 @@
 -- domaine ni adresse. Seule une inscription d'origine delivery publie mail.message.received.
 
 -- Lecture contrôlée fiche par fiche par une règle allégée (décision P1), même texte sur
--- mail_message, mail_message_date et mail_tombstone (vérifié par le banc plages) : session active et
+-- mail_message et mail_tombstone (vérifié par le banc plages) : session active et
 -- non expirée, sujet actif, session postérieure à son not_before, version des droits du jeton à
 -- jour, puis titulaire de la boîte (owner, recopié du compte) dans son organisation active avec
 -- mail.mailbox.access, ou compte de service (mail.worker) ; même portée que
@@ -112,7 +112,6 @@ DEFINE FIELD OVERWRITE uid ON TABLE mail_message
 
 DEFINE FIELD OVERWRITE email_id ON TABLE mail_message
     TYPE string
-    DEFAULT <string> rand::uuid::v7()
     READONLY
     ASSERT string::len($value) >= 1 AND string::len($value) <= 64
     COMMENT "Identifiant du message pour JMAP (Email.id, UUID v7) : nouveau à l'inscription et à la copie, gardé par un déplacement ; un seul message par identifiant dans le compte (index unique : un Email a un seul dossier, décision J1), y compris pour une remise dans plusieurs dossiers";
@@ -149,7 +148,21 @@ DEFINE FIELD OVERWRITE received_at ON TABLE mail_message
     TYPE datetime
     READONLY
     ASSERT $value >= d"1970-01-01T00:00:00Z"
-    COMMENT "Date interne (INTERNALDATE IMAP, receivedAt JMAP), postérieure à 1970 (clé de la vue par date, mail_message_date)";
+    COMMENT "Date interne (INTERNALDATE IMAP, receivedAt JMAP), postérieure à 1970 (clé des lectures par date : mailbox_order, account_order)";
+
+-- Lectures par date : deux clés calculées, chacune sous un index d'un seul champ (bornes haute et
+-- basse suivies), dans l'ordre croissant du plus récent au plus ancien. Portées par le message :
+-- une table à part coûtait un DELETE de plus par vue et par message (20 à 30 ms sur RocksDB).
+-- Aucune ne change avec un drapeau, sauf \Deleted pour account_order.
+DEFINE FIELD OVERWRITE mailbox_order ON TABLE mail_message
+    TYPE string
+    VALUE fn::mail_message_date_key_text(mailbox, received_at, uid)
+    COMMENT "Rang du message dans son dossier par date interne décroissante, puis UID décroissant (fn::mail_message_date_key_text), calculé";
+
+DEFINE FIELD OVERWRITE account_order ON TABLE mail_message
+    TYPE option<string>
+    VALUE IF deleted { NONE } ELSE { fn::mail_account_date_key_text(account, received_at, email_id) }
+    COMMENT "Rang du message visible par JMAP dans tout son compte, par date interne décroissante, puis email_id (fn::mail_account_date_key_text), calculé ; NONE pour un message \\Deleted";
 
 DEFINE FIELD OVERWRITE sent_at ON TABLE mail_message
     TYPE option<datetime>
@@ -312,4 +325,6 @@ DEFINE INDEX OVERWRITE mail_message_account_modseq ON TABLE mail_message FIELDS 
 DEFINE INDEX OVERWRITE mail_message_email ON TABLE mail_message FIELDS account, email_id UNIQUE;
 DEFINE INDEX OVERWRITE mail_message_thread ON TABLE mail_message FIELDS account, thread;
 DEFINE INDEX OVERWRITE mail_message_message_id ON TABLE mail_message FIELDS account, message_id;
+DEFINE INDEX OVERWRITE mail_message_mailbox_order ON TABLE mail_message FIELDS mailbox_order;
+DEFINE INDEX OVERWRITE mail_message_account_order ON TABLE mail_message FIELDS account_order;
 DEFINE INDEX OVERWRITE mail_message_content ON TABLE mail_message FIELDS content;

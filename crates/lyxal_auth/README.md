@@ -70,7 +70,7 @@ l'organisation), un index unique ignorant les valeurs absentes.
   valide : `fn::auth_session_valid` et `fn::auth_session_check` ne relisent ni la clé ni le mot
   de passe.
 * **Règles reprises par `lyxal_mail` (décision P6).** La règle de lecture par fiche de
-  `lyxal_mail` (`mail_message`, `mail_message_date`, `mail_tombstone`) recopie, pour son coût,
+  `lyxal_mail` (`mail_message`, `mail_tombstone`) recopie, pour son coût,
   les règles de validité d'une session au lieu d'appeler `fn::auth_session_valid` : état de la
   session et expirations (absolue et d'inactivité), sujet actif (identité ou application),
   session postérieure au `not_before` du sujet, version des droits du jeton (`pv`) à jour,

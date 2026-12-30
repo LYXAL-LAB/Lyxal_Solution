@@ -72,8 +72,11 @@ use surrealdb::types::{Object, SurrealValue};
 /// Hôte qui exécute, sur la base partagée, le nettoyage du stockage et la maintenance du
 /// coffre-fort (octets des messages effacés, rescellement des clés des fichiers).
 pub const SERVER_HOST_ID: &str = "lyxal_server";
-/// Éléments traités par paquet par la maintenance du courrier.
+/// Éléments traités par paquet par la maintenance des agendas, des contacts et des clés DKIM.
 const MAINTENANCE_BATCH: u32 = 200;
+/// Éléments traités par paquet par la maintenance du courrier : chaque suppression coûte de 4 à
+/// 30 ms sur disque, un paquet reste une transaction courte.
+const MAIL_MAINTENANCE_BATCH: u32 = 100;
 
 /// Tâche de fond de l'hôte : maintenance de `lyxal_mail`.
 pub const MAIL_MAINTENANCE_TASK: &str = "mail.maintenance";
@@ -602,7 +605,7 @@ pub fn register_services(
         imap,
         pop3,
         managesieve,
-        maintenance: MailMaintenance::new(system.clone(), MAINTENANCE_BATCH)
+        maintenance: MailMaintenance::new(system.clone(), MAIL_MAINTENANCE_BATCH)
             .with_file_keys(file_keys.clone()),
         system: system.clone(),
         smtp,
