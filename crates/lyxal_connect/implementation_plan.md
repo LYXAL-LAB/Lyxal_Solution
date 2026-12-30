@@ -5263,8 +5263,10 @@ Décisions hors plan, validées par le CTO le 2026-12-30 (délégation) :
    PayPal, PayPlug et Stancer sont interrogés à la place.
 4. **PayPal, transactions** : seules des fenêtres closes depuis trois heures sont lues, car PayPal annonce ce délai
    avant qu'une transaction soit listée. Première passe sans rien signaler ; ni nom ni adresse du payeur.
-5. **PayPlug, paiements** : la liste n'a pas de filtre par date de paiement ; les paiements créés depuis 15 jours
-   sont relus et ceux qui viennent d'être payés sont signalés, avec 10 minutes de recouvrement.
+5. **PayPlug, paiements** : la liste n'a pas de filtre par date de paiement ; les paiements créés jusqu'à
+   15 jours avant le curseur sont relus et ceux payés depuis le curseur sont signalés, avec 10 minutes de
+   recouvrement. La limite part du curseur, jamais de l'heure de la passe (corrigé au lot P4 : après plus de
+   15 jours d'interruption, des paiements étaient perdus).
 6. **Compte extérieur** : PayPal, PayPlug et Stancer n'ont pas d'adresse sûre qui nomme le compte ; l'essai fait
    une lecture sans effet et le nom reste vide, plutôt que déduit.
 7. **Square** : sans jeton à usage unique ni numéro de carte cadeau ; version d'API fixée.

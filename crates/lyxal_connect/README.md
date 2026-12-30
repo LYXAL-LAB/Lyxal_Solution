@@ -2519,7 +2519,7 @@ lecture sans effet (`service_check`, ou `webhook_list` pour PayPal) et n'affiche
 | :--- | :--- | :--- |
 | `gocardless`, `mollie`, `square` | `events` | alerte signée (HMAC-SHA256), vérifiée ; le secret se copie de l'espace du service |
 | `paypal` | `transactions_polled` | interrogation toutes les 15 minutes, par fenêtres d'un jour closes trois heures plus tôt (délai annoncé par PayPal) ; demande « Transaction search » dans l'application |
-| `payplug` | `payments_polled` | interrogation toutes les 5 minutes ; paiements réussis, créés depuis moins de 15 jours |
+| `payplug` | `payments_polled` | interrogation toutes les 5 minutes ; paiements réussis depuis le curseur ; la liste est relue jusqu'à 15 jours avant ce curseur, donc sans perte après une interruption |
 | `stancer` | `payments_polled` | interrogation toutes les 5 minutes ; paiements nouveaux |
 
 `transactions_polled` ne rend ni nom, ni adresse, ni courriel du payeur ; un changement d'état ultérieur

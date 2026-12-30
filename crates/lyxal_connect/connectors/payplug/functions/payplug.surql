@@ -34,9 +34,11 @@ DEFINE FUNCTION OVERWRITE fn::connect_op_payplug_v0_error($p: object) -> object 
 -- ----------------------------------------------------------------------------
 -- La liste n'a ni filtre ni tri : elle rend d'abord les paiements créés en dernier. Curseur : date
 -- d'encaissement (paid_at, secondes Unix) la plus récente déjà vue. Chaque passe relit les paiements
--- créés depuis 15 jours (lien valable 7 jours, puis capture possible pendant 7 jours) et garde ceux
--- encaissés depuis le curseur, à dix minutes près ; la clé écarte ceux déjà signalés. Date la plus
--- récente portée de page en page (top). Premier passage : une page, curseur = maintenant.
+-- créés jusqu'à 15 jours avant le curseur (lien valable 7 jours, puis capture possible pendant
+-- 7 jours) et garde ceux encaissés depuis le curseur, à dix minutes près ; la clé écarte ceux déjà
+-- signalés. La limite part du curseur, jamais de l'heure de la passe : après une interruption, aucun
+-- paiement n'est sauté. Date la plus récente portée de page en page (top). Premier passage : une
+-- page, curseur = maintenant.
 
 DEFINE FUNCTION OVERWRITE fn::connect_op_payplug_v0_payment_changes_request($p: object) -> object {
     RETURN {
@@ -64,9 +66,9 @@ DEFINE FUNCTION OVERWRITE fn::connect_op_payplug_v0_payment_changes_response($p:
         data: { id: $x.id, paid_at: $x.paid_at, created_at: $x.created_at, amount: $x.amount, currency: $x.currency, is_live: $x.is_live, installment_plan_id: $x.installment_plan_id, description: $x.description }
     });
     LET $top = math::max(array::concat([$p.page.top ?? $since], array::map($paid, |$x| $x.paid_at)));
-    LET $oldest = time::unix(time::now() - 15d);
+    LET $oldest = $since - 600 - duration::secs(15d);
     IF $p.response.body.has_more = true AND array::len($payments) > 0 AND !array::all($payments, |$x| $x.created_at < $oldest) {
         RETURN fn::result_ok({ output: { items: $items }, next: { page: ($p.page.page ?? 0) + 1, top: $top } });
     };
     RETURN fn::result_ok({ output: { items: $items, cursor: <string> $top } });
-} COMMENT "PayPlug GET /v1/payments : lit la réponse (paiements encaissés depuis le curseur : clé = identifiant, résumé sans payeur ni carte ; curseur = date d'encaissement la plus récente de la passe, sur la dernière page ; page suivante = { page, top }, tant qu'une page contient un paiement créé depuis 15 jours ; premier passage : curseur seul)" PERMISSIONS FULL;
+} COMMENT "PayPlug GET /v1/payments : lit la réponse (paiements encaissés depuis le curseur : clé = identifiant, résumé sans payeur ni carte ; curseur = date d'encaissement la plus récente de la passe, sur la dernière page ; page suivante = { page, top }, tant qu'une page contient un paiement créé moins de 15 jours (et dix minutes) avant le curseur ; premier passage : curseur seul)" PERMISSIONS FULL;
