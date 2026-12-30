@@ -49,6 +49,17 @@ fn repository_cards() {
     assert!(cards >= 5, "{cards}");
 }
 
+/// Une carte moderne s'édite dans son propre texte, sans conversion.
+#[test]
+fn a_modern_card_keeps_its_text() {
+    for text in [
+        include_str!("../fixtures/vcard/v4_contact.vcf"),
+        include_str!("../fixtures/vcard/apple_contact.vcf"),
+    ] {
+        assert_eq!(super::view(&card(text)).card().source().as_str(), text);
+    }
+}
+
 /// Entrées que le fuzz a gardées sur cette machine ; aucune en CI.
 #[test]
 fn fuzzing_corpus() {

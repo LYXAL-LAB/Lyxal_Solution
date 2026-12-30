@@ -108,7 +108,9 @@ impl Vcard {
     /// Un nom ou un paramètre contient un caractère de contrôle : sans lui, il peut prendre un sens
     /// (`ENC<NUL>ODING`) qui change la lecture des lignes suivantes.
     pub(crate) fn has_hidden_names(&self) -> bool {
-        let hidden = |text: &str| text.contains(|c: char| c.is_ascii_control() && c != '\t');
+        // `^n` d'un paramètre a déjà été lu comme un saut de ligne.
+        let is_hidden = |c: char| c.is_ascii_control() && !matches!(c, '\t' | '\n');
+        let hidden = |text: &str| text.contains(is_hidden);
         self.entries.iter().any(|entry| {
             let mut params = entry.params.iter();
             hidden(entry.name.as_str())
