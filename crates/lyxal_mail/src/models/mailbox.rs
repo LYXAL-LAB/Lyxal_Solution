@@ -33,6 +33,18 @@ pub struct Mailbox {
     pub modseq: i64,
     /// `HIGHESTMODSEQ`.
     pub highest_modseq: i64,
+    /// Numéro de modification de la création du dossier.
+    pub create_modseq: i64,
+    /// Numéro de modification du dernier changement des quatre compteurs de JMAP ci-dessous.
+    pub counters_modseq: i64,
+    /// Messages sans `\Deleted` (`totalEmails` de JMAP).
+    pub visible_total: i64,
+    /// Messages non lus, sans brouillon ni `\Deleted` (`unreadEmails` de JMAP).
+    pub unread: i64,
+    /// Fils qui ont au moins un message sans `\Deleted` ici (`totalThreads` de JMAP).
+    pub total_threads: i64,
+    /// Fils montrés non lus ici (`unreadThreads` de JMAP, RFC 8621 §2).
+    pub unread_threads: i64,
     /// Messages.
     pub total: i64,
     /// Messages non lus.

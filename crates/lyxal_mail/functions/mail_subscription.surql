@@ -76,8 +76,13 @@ DEFINE FUNCTION OVERWRITE fn::mail_subscription_set($params: object) {
         LET $deleted = (DELETE ONLY $key RETURN BEFORE);
         IF $deleted == NONE { RETURN fn::error_result("MAIL_WRITE_FORBIDDEN", $p.language, { table: "mail_subscription" }); };
     };
+    -- JMAP (isSubscribed, RFC 8621 §2) : le dossier du chemin, s'il existe, a changé
+    LET $box = (SELECT VALUE id FROM ONLY mail_mailbox WHERE account = $account.id AND path = $parsed.path LIMIT 1);
+    IF $box IS NOT NONE AND (UPDATE ONLY $box SET modseq = fn::mail_modseq_next($account.id) RETURN VALUE id) IS NONE {
+        RETURN fn::error_result("MAIL_WRITE_FORBIDDEN", $p.language, { table: "mail_mailbox" });
+    };
     RETURN fn::result_ok({ path: $parsed.path, subscribed: $p.subscribed });
-} COMMENT "Abonne ou désabonne un chemin ({ path, subscribed, account (absent : celui de la session) }) : chemin mis en forme comme un nom de dossier (fn::mail_mailbox_path_parse : segments nettoyés, INBOX quelle que soit sa casse), qu'il existe ou non (RFC 9051 §6.3.7) ; idempotente ; 2 000 abonnements au plus par compte (MAIL_SUBSCRIPTION_LIMIT) ; { path (forme rangée), subscribed }. Droit : titulaire du compte";
+} COMMENT "Abonne ou désabonne un chemin ({ path, subscribed, account (absent : celui de la session) }) : chemin mis en forme comme un nom de dossier (fn::mail_mailbox_path_parse : segments nettoyés, INBOX quelle que soit sa casse), qu'il existe ou non (RFC 9051 §6.3.7) ; idempotente ; 2 000 abonnements au plus par compte (MAIL_SUBSCRIPTION_LIMIT) ; le dossier du chemin, s'il existe, prend un numéro de modification (isSubscribed de JMAP) ; { path (forme rangée), subscribed }. Droit : titulaire du compte";
 
 -- ----------------------------------------------------------------------------
 -- fn::mail_subscription_key (interne)

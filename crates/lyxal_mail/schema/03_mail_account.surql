@@ -112,6 +112,13 @@ DEFINE FIELD OVERWRITE address_count ON TABLE mail_account
     PERMISSIONS FOR update WHERE fn::mail_can({ action: "worker" })
     COMMENT "Nombre d'adresses du compte (hors alias), tenu par les événements";
 
+-- États JMAP (sous-lot 12a) : type d'objet littéral, écrit dans la même mise à jour que modseq
+DEFINE FIELD OVERWRITE states ON TABLE mail_account
+    TYPE { mailbox: int, email: int, thread: int, delivery: int }
+    DEFAULT { mailbox: 0, email: 0, thread: 0, delivery: 0 }
+    PERMISSIONS FOR update WHERE fn::mail_can({ action: "worker" })
+    COMMENT "États JMAP du compte (RFC 8620 §5.1, sous-lot 12a) : dernier numéro de modification (modseq) qui a changé chaque type, tenus par les événements dans l'écriture qui avance modseq : mailbox (dossiers et leurs compteurs), email (messages), thread (fils : apparition ou disparition d'un message ; un déplacement l'avance sans changer aucun fil), delivery (message remis, RFC 8621 §1.5)";
+
 -- Index plein texte (lot 9) : clé de recherche du compte. Aucun compteur des documents de l'index
 -- sur le compte : les réservations de contenus (remise en parallèle) et les écritures des jetons
 -- se heurteraient aux remises sur cette fiche (banc du sous-lot 9a) ; l'état se compte à la

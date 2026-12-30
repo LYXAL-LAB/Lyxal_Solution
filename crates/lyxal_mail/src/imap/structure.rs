@@ -240,6 +240,7 @@ fn part_at(value: &Value, depth: usize) -> Option<BodyPart> {
     } else {
         PartBody::Single
     };
+    let size = number(object, "size").unwrap_or(0);
     Some(BodyPart {
         media_type,
         media_subtype: text(object, "subtype").unwrap_or_default(),
@@ -253,7 +254,8 @@ fn part_at(value: &Value, depth: usize) -> Option<BodyPart> {
         location: text(object, "location"),
         transfer_encoding: text(object, "transfer_encoding"),
         position,
-        size: number(object, "size").unwrap_or(0),
+        size,
+        decoded_size: number(object, "decoded_size").unwrap_or(size),
         lines: number(object, "lines"),
         is_attachment: flag(object, "attachment"),
         malformed: flag(object, "malformed"),

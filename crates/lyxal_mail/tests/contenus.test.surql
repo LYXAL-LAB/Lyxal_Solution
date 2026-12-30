@@ -262,7 +262,7 @@ RETURN fn::essai_coherent(fn::essai_id("jean"));
 RETURN fn::mail_content_begin({ account: fn::essai_id("marie"), size: 10 }).error.code == "MAIL_ACCOUNT_DELETING"
     AND fn::mail_recipient_resolve({ address: "marie@alpha.test" }).error.code == "MAIL_RECIPIENT_UNKNOWN";
 
--- test: purge par étapes : messages, puis contenus et fichiers, puis le compte ; mail.account.deleted
+-- test: purge par étapes : messages, puis fils, puis contenus et fichiers, puis le compte ; mail.account.deleted
 {
     LET $marie = type::record(fn::essai_id("marie"));
     LET $tombs_before = array::len(SELECT * FROM mail_tombstone WHERE account = $marie);
@@ -271,11 +271,12 @@ RETURN fn::mail_content_begin({ account: fn::essai_id("marie"), size: 10 }).erro
     LET $s3 = fn::mail_account_purge_step({}).data;
     LET $s4 = fn::mail_account_purge_step({}).data;
     LET $s5 = fn::mail_account_purge_step({}).data;
+    LET $s6 = fn::mail_account_purge_step({}).data;
     RETURN $s1 == { accounts: 0, messages: 1, done: false } AND $s2 == { accounts: 0, messages: 1, done: false }
-        AND $s3 == { accounts: 0, messages: 0, done: false } AND $s4 == { accounts: 1, messages: 0, done: true }
-        AND $s5 == { accounts: 0, messages: 0, done: true }
+        AND $s3 == { accounts: 0, messages: 0, done: false } AND $s4 == { accounts: 0, messages: 0, done: false }
+        AND $s5 == { accounts: 1, messages: 0, done: true } AND $s6 == { accounts: 0, messages: 0, done: true }
         AND $tombs_before == 0 AND !record::exists($marie)
-        AND [mail_mailbox, mail_message, mail_content, mail_tombstone, mail_address].all(|$t| array::len(SELECT * FROM $t WHERE account = $marie) == 0)
+        AND [mail_mailbox, mail_message, mail_message_date, mail_thread, mail_content, mail_tombstone, mail_address].all(|$t| array::len(SELECT * FROM $t WHERE account = $marie) == 0)
         AND (SELECT VALUE marie_objects FROM ONLY passe:ids).all(|$o| (SELECT VALUE state FROM ONLY type::record($o)) == "deleted")
         AND (SELECT VALUE payload FROM event_outbox WHERE event_type = "mail.account.deleted") == [{ account_id: <string> $marie, tenant: "auth_organization:alpha" }];
 };

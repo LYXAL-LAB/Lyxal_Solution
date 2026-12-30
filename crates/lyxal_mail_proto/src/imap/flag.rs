@@ -5,7 +5,7 @@
  */
 // Modifié pour Lyxal OS (lot 8) : porté de Stalwart `imap-proto` (`src/protocol/mod.rs`,
 // `Flag`, et `src/parser/mod.rs`, `Flag::parse_imap`, commit 3adead9) ; le type `Keyword` du
-// crate interne `types` de Stalwart est remplacé par [`Keyword`], atome IMAP de 128 octets au
+// crate interne `types` de Stalwart est remplacé par [`Keyword`], atome IMAP de 255 octets au
 // plus (même règle que `fn::mail_keywords_rule` de `lyxal_mail`) ; les mots-clés JMAP connus
 // de Stalwart (`$Junk`, `$Forwarded`…) restent des mots-clés ordinaires.
 
@@ -14,7 +14,7 @@ use std::fmt;
 use super::error::{syntax, ImapParseError};
 
 /// Longueur maximale d'un mot-clé, en octets (règle `fn::mail_keywords_rule`).
-pub const MAX_KEYWORD_BYTES: usize = 128;
+pub const MAX_KEYWORD_BYTES: usize = 255;
 
 /// Mot-clé IMAP (`flag-keyword`) : atome ASCII de 1 à [`MAX_KEYWORD_BYTES`] octets, sans
 /// `( ) { % * " \ ]`, espace ni caractère de commande. Casse gardée telle que reçue ; la base

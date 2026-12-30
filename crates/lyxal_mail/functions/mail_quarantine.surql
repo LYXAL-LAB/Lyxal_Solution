@@ -108,7 +108,7 @@ DEFINE FUNCTION OVERWRITE fn::mail_quarantine_release($params: object) {
     LET $item = object::extend($row.entry, { received_at: $row.received_at });
     LET $thread = fn::mail_thread_assign({ account: $row.account, message_id: $item.message_id, in_reply_to: $item.in_reply_to, references: $item.references, base_subject: $item.base_subject, is_report: $item.is_report });
     LET $made = fn::mail_delivery_inscribe($row.account, $loaded.owner, $content, $item,
-        { mailbox: $inbox.id, seen: false, answered: false, flagged: false, deleted: false, draft: false, keywords: [] }, $thread, <string> rand::uuid::v7());
+        { mailbox: $inbox.id, seen: false, answered: false, flagged: false, deleted: false, draft: false, keywords: [] }, $thread);
     LET $closed = (UPDATE ONLY $row.id SET released_at = time::now(), entry = NONE RETURN VALUE id);
     IF $closed IS NONE { THROW "MAIL_WRITE_FORBIDDEN"; };
     IF $p.learn {

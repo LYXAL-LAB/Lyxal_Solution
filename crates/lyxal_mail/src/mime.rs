@@ -203,6 +203,10 @@ pub(crate) fn structure(part: &BodyPart) -> Value {
         object.insert("position", Value::Object(offsets));
     }
     object.insert("size", count(part.size));
+    // Taille décodée (JMAP), rangée seulement quand un encodage la change
+    if part.decoded_size != part.size {
+        object.insert("decoded_size", count(part.decoded_size));
+    }
     if let Some(lines) = part.lines {
         object.insert("lines", count(lines));
     }
