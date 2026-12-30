@@ -1343,3 +1343,161 @@ Résultats (`jmap_submission_measures`, 30 décembre 2026, serveur SurrealDB 3.3
 4. `Bcc` : absent du message remis, gardé dans la copie « Envoyés » de la personne.
 5. Permission `mail.send` retirée en cours de session : `forbiddenToSend`.
 6. Essais de veille IMAP : ordre et arrivée dans la suite, durées dans un banc à part.
+
+---
+
+# Sous-lot 12g — réponse d'absence et scripts Sieve par JMAP
+
+> **État : à valider.** Rien n'est codé.
+
+## G1. Objet
+
+`VacationResponse/get` et `/set` (RFC 8621 §8) ; `SieveScript/get`, `/set`, `/query` et `/validate` (RFC 9661). Les deux RFC ne définissent ni `/changes` ni `/queryChanges` pour ces types : ces noms répondent `unknownMethod`.
+
+Une personne règle son absence sans toucher à ses filtres, et gère les mêmes scripts que ceux de ManageSieve.
+
+## G2. L'absence et les filtres de la personne
+
+L'absence a sa propre fiche (décision J11). **Aucune de ses écritures ne lit ni ne modifie `mail_sieve_script`**, et aucune écriture d'un script ne modifie l'absence. Activer l'une laisse l'autre comme elle est. L'absence n'apparaît donc pas dans `SieveScript` ; RFC 9661 §4 ne l'exige que si elle est rangée parmi les scripts.
+
+À la réception, pour un compte :
+
+1. le script actif de la personne s'exécute, comme aujourd'hui ;
+2. l'absence s'exécute ensuite, dans une exécution à part, si elle est active et si le message est gardé ;
+3. la réponse est mise en file, puis le message est inscrit.
+
+L'absence ne range, n'efface et ne redirige rien. Son échec (texte illisible, borne) est compté, et le message est remis normalement. Seule une base injoignable refuse la remise pour un temps, comme pour les filtres.
+
+**Quand l'absence se tait** :
+
+| Cas | Raison |
+| :--- | :--- |
+| Le script actif a déjà traité une réponse `vacation` pour ce message, envoyée ou non (déjà répondu à cette personne) | jamais deux réponses : le script de la personne, plus précis, l'emporte |
+| Le script refuse, écarte ou redirige sans garder de copie | RFC 8621 §8 : la réponse suit une remise dans la boîte |
+| Message rangé seulement dans « Junk » ou « Corbeille », jugé indésirable ou retenu en quarantaine | ne pas confirmer l'adresse à un expéditeur indésirable |
+| Règles déjà appliquées par le moteur du lot 10 : expéditeur vide ou automatique, liste, `Auto-Submitted`, adresse de la personne absente de `To` et `Cc`, boucle | RFC 3834 et 5230, une seule implantation |
+
+La période entre deux réponses à une même personne est de 7 jours (valeur de la RFC 5230), relevée au minimum de l'organisation (`sieve_vacation_min_seconds`). L'identifiant « déjà répondu » porte le numéro de l'absence, qui avance quand on la remet en service. Corriger une faute dans le texte ne renvoie donc pas de réponse à tout le monde ; partir une seconde fois, si.
+
+## G3. Texte envoyé
+
+Rust engendre à la remise un script d'une seule action (`vacation :days 7 :handle … :mime`), à partir de la fiche, et le compile avec le moteur du lot 10. Le texte de la personne y entre comme une chaîne échappée, jamais comme du code. Le script n'est rangé nulle part : la fiche est la seule source. Il est gardé compilé par nœud, par (compte, version).
+
+* `subject` nul : « Auto: » suivi du sujet reçu, comme aujourd'hui pour un script sans `:subject`.
+* `textBody` seul : réponse en texte. `htmlBody` seul : HTML et texte tiré du HTML. Les deux : `multipart/alternative`.
+* Aucun des deux : « Je suis absent pour le moment et répondrai à mon retour. / I am currently away and will reply when I return. »
+* Expéditeur : adresse principale du compte ; enveloppe vide ; pas de copie dans « Envoyés ».
+
+Le compilateur de l'absence a ses propres bornes, car celles des scripts limitent une chaîne à 4 096 octets.
+
+## G4. SurrealQL
+
+### Tables
+
+* **`mail_vacation`** (nouvelle), une fiche par compte, à la clé du compte : `account`, `tenant`, `owner`, `enabled`, `from_date`, `to_date`, `subject`, `text_body`, `html_body`, `episode` (numéro de l'absence), `version`, `updated_at`. Lue par le titulaire et le service de remise, **jamais par l'administrateur**. Écrite par le titulaire, compte actif. Effacée avec le compte. Une garde tient `episode` et `version`.
+* **`mail_submission_state`** devient **`mail_object_state`** : elle porte déjà les numéros des identités et des envois ; elle reçoit `vacation` et `sieve`. Renommage répercuté dans tout le module, aucun autre module ne la lit.
+* **`mail_sieve_script`** : un événement avance le numéro `sieve` quand un nom, un texte ou le script actif change, **quel que soit l'auteur** : une écriture par ManageSieve change donc l'état JMAP. Un script noté cassé par la remise ne le change pas.
+
+### Fonctions
+
+| Fonction | Contrat |
+| :--- | :--- |
+| `fn::mail_vacation_get` (nouvelle) | `{ account }` → `{ vacation (valeurs par défaut sans fiche), state }` |
+| `fn::mail_vacation_set` (nouvelle) | `{ account, if_state, enabled, from_date, to_date, subject, text_body, html_body }` : fiche entière, une transaction → `{ old_state, new_state }` |
+| `fn::mail_vacation_prepare` (nouvelle) | `{ account, version }` → fiche à exécuter ; compte de service et session système |
+| `fn::mail_jmap_sieve_list` (nouvelle) | `{ account, scripts (absent : tous) }` → `{ scripts: [{ id, name, version, active, size }], missing, state }`, sans le texte |
+| `fn::mail_jmap_sieve_create`, `_update`, `_delete` (nouvelles) | `{ account, if_state, … }` → `{ script, version, old_state, new_state }` ; `_update` change le nom, le texte, ou les deux ensemble |
+| `fn::mail_jmap_sieve_activate` (nouvelle) | `{ account, if_state, deactivate, script }` → `{ active, previous, old_state, new_state }`, une transaction ; désactivation d'abord |
+| `fn::mail_recipient_resolve` | rend `vacation: { version }` à côté de `sieve`, si l'absence est active et si l'heure est dans ses dates |
+| `fn::mail_sieve_script_put`, `_rename` | l'erreur `MAIL_SIEVE_SCRIPT_EXISTS` rend l'identifiant du script existant, exigé par `existingId` |
+| `fn::mail_sieve_name_check` | refuse aussi U+2028 et U+2029 (RFC 9661 §2.1 et RFC 5804) ; n'interdit plus le nom `vacation` (G-5) |
+| `fn::mail_jmap_states` | `vacation` et `sieve` |
+
+Les fonctions `fn::mail_jmap_sieve_*` ouvrent l'écriture par `fn::mail_jmap_write_open`, puis appellent les fonctions de ManageSieve : mêmes limites, même garde, une seule implantation.
+
+Internes : `fn::mail_vacation_view`, `fn::mail_vacation_refusal` (garde).
+
+**`lyxal_core`** : `fn::validation_fields_execute`, `_record`, `_boolean`, `_integer`, `_datetime`, `_max_length`, `_regex`, `_array_length`, `_array_unique`, `_language_code`. Aucun manque connu. **Cryptographie** : aucun besoin.
+
+## G5. Rust
+
+* `lyxal_mail::jmap::vacation` et `lyxal_mail::jmap::sieve` : méthodes, sur les types déjà écrits au 12b.
+* `lyxal_mail::sieve::absence` : script engendré, cache, règle « l'absence se tait ».
+* `lyxal_mail::delivery::filters` : un compte est filtré s'il a un script **ou** une absence. La clé d'idempotence de la réponse a son propre nom, distinct du rang des actions du script.
+* `lyxal_mail_proto` : `blobId` d'un script, `S<version>_<script>`. La version en fait un contenu immuable : un ancien `blobId` répond comme un inconnu. Le texte se télécharge et se redonne à `/set` ou `/validate`.
+* Capacités `vacationresponse` et `sieve`, annoncées seulement si le nœud exécute les filtres (`[sieve] enabled`) : ne jamais accepter une absence que personne n'enverrait. La `sieveExtensions` annoncée est celle du compilateur du lot 10.
+
+`SieveScript/set` : chaque objet a sa transaction, `ifInState` contrôlé d'abord. Si **tous** ont réussi, l'activation suit ; le script arrêté et le script activé figurent dans la réponse (`isActive`). Un script reste actif quand son texte est remplacé. Compilation hors de la boucle asynchrone, comme dans ManageSieve ; le refus `invalidSieve` donne la ligne.
+
+## G6. Droits, bornes, erreurs
+
+**Droits** : ceux des scripts, `mail.mailbox.access` et titulaire du compte, par `AccountGrant`. Chaque lecture et chaque écriture compare le compte. Script d'autrui et script inconnu : même réponse, `blobId` compris. Aucun texte, sujet ni nom de script dans le journal, les mesures ou les événements.
+
+| Borne | Valeur |
+| :--- | :--- |
+| Sujet | 255 caractères, une ligne |
+| `textBody`, `htmlBody` | 32 Kio et 64 Kio ; au-delà, `tooLarge` |
+| Dates | début avant la fin |
+| Scripts | limites de l'organisation, inchangées |
+| Texte d'un script lu depuis un `blobId` | taille contrôlée avant la lecture, mémoire réservée sur `Meter` |
+| Exécution de l'absence | bornes de `[sieve]` ; mémoire de l'arène réservée une fois pour les deux exécutions |
+| Réponses envoyées | limites d'envoi du compte, comme les réponses d'un script |
+
+**Erreurs** : aucun code nouveau.
+
+| Code | Réponse JMAP |
+| :--- | :--- |
+| `MAIL_SIEVE_NAME_INVALID` | `invalidProperties` (`name`) |
+| `MAIL_SIEVE_SCRIPT_EXISTS` | `alreadyExists` et `existingId` |
+| `MAIL_SIEVE_SCRIPT_TOO_LARGE` | `tooLarge` |
+| `MAIL_SIEVE_SCRIPT_LIMIT`, `MAIL_SIEVE_SPACE_EXCEEDED` | `overQuota` |
+| `MAIL_SIEVE_SCRIPT_ACTIVE` | `sieveIsActive` |
+| `MAIL_SIEVE_SCRIPT_INVALID` (activation d'un script cassé) | `notUpdated`, `invalidSieve` : jamais ignoré en silence |
+| `MAIL_STATE_MISMATCH` | `stateMismatch` |
+| Création ou destruction de l'absence | `singleton` |
+
+Un `onSuccessActivateScript` inconnu est ignoré, comme l'exige la RFC ; la réponse ne montre alors aucun script activé.
+
+## G7. Possibilités SurrealDB évaluées
+
+À confirmer sur le binaire 3.3.4 pendant le sous-lot ; les écarts seront notés ici.
+
+| Possibilité | Choix |
+| :--- | :--- |
+| Fiche à la clé du compte | **utilisée** : lue par clé à chaque résolution de destinataire, sans index |
+| Champs de l'absence dans `mail_account` | **non retenus** : chaque écriture avancerait la fiche lue par la requête `LIVE` d'IMAP, et l'administrateur lit cette fiche |
+| Événements (`DEFINE EVENT`) | **utilisés** : garde de l'absence, numéro d'état des scripts quel que soit l'auteur |
+| Transaction et `THROW` | **utilisés** : état comparé et écriture ensemble ; script arrêté et script activé ensemble |
+| Champ `COMPUTED` « absence en cours » | **non retenu** : il dépend de l'heure ; la condition est écrite une fois, dans la résolution |
+| Index sur les dates, tâche qui allume et éteint l'absence | **non retenus** : rien à parcourir, l'heure est comparée à la remise |
+| Permissions par champ | **non retenues** pour l'absence : toute la fiche a les mêmes lecteurs |
+| `REFERENCE ON DELETE CASCADE` | **utilisé** : `account`, `tenant` |
+| Tables de relation, séquences | **non retenues** : un seul objet par compte ; numéro tiré dans la transaction, comme au 12f |
+| `CHANGEFEED` | **non retenu** : aucun `/changes` pour ces types |
+| `LIVE SELECT` | au 12h, sur `mail_object_state` |
+| Plein texte, `HNSW`, vues, index `COUNT`, `DEFINE ACCESS`, `FLEXIBLE` | sans objet |
+
+## G8. Décisions à prendre
+
+| N° | Question | Recommandation |
+| :--- | :--- | :--- |
+| **G-1** | Le script de la personne répond aussi (`vacation`) | **une seule réponse, celle du script** ; l'absence répond aux messages dont le script ne s'occupe pas |
+| **G-2** | L'absence répond-elle à un message que le script n'a pas gardé, ou rangé seulement dans « Junk » ou « Corbeille » ? | **non** |
+| **G-3** | Nouvelle réponse à une même personne quand le texte change | **non** ; **oui** quand l'absence est remise en service |
+| **G-4** | Nœud sans filtres (`[sieve] enabled = false`) | **ne pas annoncer** les deux capacités |
+| **G-5** | Nom de script `vacation`, réservé au lot 10 pour ce lot | **le libérer** : l'absence n'est pas un script, le nom est courant et rien ne l'interdit dans RFC 5804 |
+| **G-6** | Texte par défaut | **français puis anglais**, une phrase chacun ; `lyxal_mail` ne dépend pas de `lyxal_i18n` |
+| **G-7** | `mail_submission_state` renommée `mail_object_state` | **oui** : une seule table de numéros |
+| **G-8** | Montrer l'absence à l'administrateur | **non** ; un administrateur qui doit la régler pour un absent est un besoin à part, à écrire dans `ROADMAP.md` |
+
+## G9. Essais et mesures
+
+* **SurrealQL** : chaque fonction ; isolement (autre compte, autre organisation, administrateur) ; écriture refusée par les permissions ; dates ; numéro d'état avancé par ManageSieve comme par JMAP.
+* **Absence et filtres** : un script actif reste actif et son texte est identique avant et après activation, modification et arrêt de l'absence ; l'inverse aussi. Essai aléatoire : suites d'écritures par JMAP et ManageSieve, un seul script actif au plus, absence jamais changée par un script.
+* **Réception** : une réponse par personne et par absence ; remise rejouée et remises simultanées sans double réponse ; script qui répond, refuse, écarte, redirige ; « Junk », quarantaine ; liste ; expéditeur vide ; script cassé, absence quand même envoyée ; texte hostile (guillemets, `.` seul sur une ligne, fausse fin de MIME, `\r\n` dans le sujet).
+* **RFC 9661** : exemples de la RFC rejoués ; activation et désactivation dans le même appel ; activation annulée quand un objet échoue ; `existingId` ; `blobId` périmé ou d'autrui.
+* **Serveur** : JMAP sur HTTPS, absence réglée puis réponse reçue par un faux MX.
+* **Mesures** : résolution d'un destinataire et remise, avec et sans absence (objectif : pas plus de 1 ms de plus sans absence, 20 ms avec réponse déjà faite).
+* **Fuzzing** : fiche d'absence quelconque → script toujours compilé, une seule action, réponse relue par le lecteur MIME.
+
+Taille : environ 2 000 lignes, essais compris.
