@@ -349,6 +349,34 @@ fn a_nested_card_survives_an_edit() {
     assert!(lines.contains("Adjoint"), "{lines}");
 }
 
+/// Deux lignes liées dont une seule a un paramètre propre restent deux éléments, dans tout ordre.
+#[test]
+fn a_parameter_of_its_own_prevents_a_translation() {
+    let (first, second) = (
+        "EXPERTISE;PROP-ID=a;ALTID=1;LANGUAGE=de:x",
+        "EXPERTISE;PROP-ID=b;ALTID=1;LANGUAGE=fr;X-P=1:y",
+    );
+    for lines in [format!("{first}\n{second}"), format!("{second}\n{first}")] {
+        let card = v4(&format!("FN:x\nUID:u\n{lines}"));
+        let view = view(&card);
+        assert_eq!(view.object()["personalInfo"].as_object().unwrap().len(), 2);
+        assert!(!view.object().contains_key("localizations"));
+        check(&card);
+    }
+    // De même avec un groupe, que la ligne sans groupe précède.
+    check(&v4(
+        "FN:x\nUID:u\na_b.TEL;ALTID=1;LANGUAGE=fr:1\nitem1.TEL;ALTID=1;LANGUAGE=de:2",
+    ));
+}
+
+/// Un mot clé blanc ne se dirait pas une fois retiré.
+#[test]
+fn a_blank_keyword_is_not_one() {
+    let blank = v4("FN:x\nUID:u\nCATEGORIES: ");
+    assert!(!view(&blank).object().contains_key("keywords"));
+    check(&blank);
+}
+
 /// Trouvé par le fuzz : sans son caractère de contrôle, `ENCODING` ferait avaler la ligne suivante.
 #[test]
 fn a_control_character_in_a_parameter_does_not_block_an_edit() {

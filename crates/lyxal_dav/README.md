@@ -206,7 +206,7 @@ le code :
 | Mesures | `cargo test -p lyxal_dav --release --test ical_measures --test recur_measures --test vcard_measures --test jscontact_measures --test xml_measures --test webdav_measures -- --ignored --nocapture` |
 | Fuzzing : `ical_parse`, `ical_roundtrip`, `ical_edit`, `ical_merge`, `itip`, `recur_expand`, `tz_custom`, `vcard_parse`, `vcard_convert`, `jscontact_read`, `jscontact_write`, `xml_read`, `webdav_request`, `webdav_engine`, `import_file` | `cargo +nightly-2026-10-20 fuzz run <cible>` depuis ce dossier ; avec `-- -dict=fuzz/ical.dict` pour les cibles d'agenda ; graines dans `tests/fixtures/` |
 
-### Relevés des 25 et 26 décembre 2026
+### Relevés de décembre 2026
 
 **Normes et propriétés**
 
@@ -216,6 +216,11 @@ le code :
   dans les bornes, deux moitiés font le tout.
 * Chaque fuseau de la base IANA écrit en `VTIMEZONE`, relu et comparé de 1995 à 2050.
 * 512 cartes tirées au sort par essai : un aller et retour entre versions ne perd rien.
+
+* Cartes en JSContact, 30 décembre 2026 : exemples de la RFC 9555, corpus du dépôt, du fuzzing et de
+  CalDAVTester, 25 000 cartes et objets tirés au sort par essai : sans modification, le texte ne change pas ;
+  une carte neuve dit le même objet, sauf si une ligne n'a pas d'équivalent JSON (`UnconvertedProperty`) ;
+  changer le seul nom réussit toujours et ne touche que ses lignes.
 
 **Comparaison avec d'autres logiciels**
 
@@ -270,7 +275,7 @@ passage, aucune entrée de plus d'une seconde. L'heure complète par cible reste
 | `ical_edit` | 3 millions | `vcard_convert` | 0,7 million |
 | `recur_expand` | 0,6 million | `xml_read` | 8,9 millions |
 | `webdav_request` | 11,7 millions | `webdav_engine` | 2,8 millions |
-| `ical_merge` (six minutes) | 1,2 million | | |
+| `ical_merge` (six minutes) | 1,2 million | `jscontact_read`, `jscontact_write` (machine chargée) | 45 000 et 132 000 |
 
 Le hasard ne forme pas les nombres au bout de ce que lit le crate : un premier passage de 2,1 millions
 d'essais n'avait pas vu l'arrêt provoqué par `BYSETPOS=-9223372036854775808`, trouvé à la relecture.
@@ -294,6 +299,9 @@ de trois passages)
 | Carte de 1 Kio lue ; lue et convertie | 26 µs ; 53 µs | 50 µs pour la lecture |
 | Carte avec photo de 500 Kio lue ; lue et convertie | 2,8 ms ; 4 ms | 5 ms |
 | Import de 10 000 cartes (9,2 Mio) | 0,29 s | — |
+| Carte de 1 Kio lue en JSContact (médiane 0,11 ms) | 0,15 ms | 0,1 ms, **non tenu** |
+| Même carte renommée ; créée depuis son objet | 0,37 ms ; 0,48 ms | — |
+| Pire carte trouvée (1 Mio au plus) lue ; renommée ou créée | 87 ms ; 0,37 s | 0,25 s, **non tenu** pour l'écriture |
 | `REPORT` de 5 000 adresses (376 Kio) lu | 2 ms | 20 ms |
 | Réponse de 5 000 ressources écrite | 3 ms | — |
 | Pires documents XML : lus ; gardés en arbre | 13 ms ; 23 ms | — |

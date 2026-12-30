@@ -128,6 +128,7 @@ pub(super) fn read(
         others: BTreeSet::new(),
         localizations: Vec::new(),
         labels: Vec::new(),
+        separating: HashSet::new(),
     };
     reader.split_lists(&upgraded.origins)?;
     let mut extensions = Vec::new();
@@ -196,6 +197,8 @@ struct Reader<'c> {
     /// Langue, chemin complet, valeur.
     localizations: Vec<(String, String, Json)>,
     labels: Vec<usize>,
+    /// Groupes, en minuscules, qui empêchent une ligne d'être la traduction d'une autre.
+    separating: HashSet<String>,
 }
 
 impl Reader<'_> {
@@ -284,7 +287,7 @@ impl Reader<'_> {
         };
         let (name, keys) = match entry.value() {
             Value::List(items) if *entry.name() == Property::Categories => {
-                let items = items.iter().filter(|item| !item.is_empty());
+                let items = items.iter().filter(|item| !item.trim().is_empty());
                 ("keywords", items.cloned().collect())
             }
             Value::Text(uid) | Value::Uri(uid)
@@ -402,7 +405,9 @@ impl Reader<'_> {
         let entry = self.entry(place)?;
         // Un groupe au nom contraire à la norme n'est pas dit.
         let group = entry.group().filter(|group| is_token(group));
-        if group.is_some_and(|group| Some(group) != draft.group.as_deref()) {
+        if let Some(group) = group.filter(|group| Some(*group) != draft.group.as_deref()) {
+            let group = group.to_ascii_lowercase();
+            self.separating.insert(group);
             return None;
         }
         let mut built = element::read(draft.spec, entry, self.options.blobs)?;
@@ -411,8 +416,9 @@ impl Reader<'_> {
         let mut main = draft.built.object.clone();
         element::forget(&mut main, "altid");
         element::forget(&mut main, "language");
-        let params = built.object.remove("vCardParams");
-        if params.is_some() && params != main.remove("vCardParams") {
+        // Les paramètres ne se traduisent pas ; la même règle dans les deux sens, car la ligne
+        // principale peut changer quand l'ordre change.
+        if built.object.remove("vCardParams") != main.remove("vCardParams") {
             return None;
         }
         let patches = element::differences(&main, &built.object);
@@ -906,7 +912,7 @@ impl Reader<'_> {
                 self.others.insert(place);
             }
         }
-        let mut shared: HashSet<String> = HashSet::new();
+        let mut shared = std::mem::take(&mut self.separating);
         for place in &self.others {
             let group = self.entry(*place).and_then(Entry::group);
             shared.extend(group.map(str::to_ascii_lowercase));

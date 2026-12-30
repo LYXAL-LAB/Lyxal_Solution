@@ -26,7 +26,10 @@ fn files(folder: &Path, extension: Option<&str>) -> Vec<PathBuf> {
 fn check_files(paths: &[PathBuf]) -> usize {
     let mut cards = 0;
     for path in paths {
-        let bytes = std::fs::read(path).unwrap();
+        // Un fuzz en cours remplace ses entrées.
+        let Ok(bytes) = std::fs::read(path) else {
+            continue;
+        };
         let Ok(parsed) = parse_vcards(&bytes, &Limits::default()) else {
             continue;
         };

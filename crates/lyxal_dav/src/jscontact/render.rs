@@ -250,16 +250,12 @@ fn translated(
     let entry = entry.ok()??;
     let (mut main, mut other) = (read(main)?.object, read(&entry)?.object);
     // Comme à la lecture, les paramètres ne se traduisent pas.
+    for name in ["altid", "language"] {
+        element::forget(&mut main, name);
+        element::forget(&mut other, name);
+    }
     let (kept, params) = (main.remove("vCardParams"), other.remove("vCardParams"));
-    let kept = kept
-        .and_then(|kept| kept.as_object().cloned())
-        .unwrap_or_default();
-    let params = params
-        .and_then(|params| params.as_object().cloned())
-        .unwrap_or_default();
-    let plain = params
-        .iter()
-        .all(|(name, value)| kept.get(name) == Some(value));
+    let plain = params == kept || (spec.is_none() && params.is_none());
     let found: Object = element::differences(&main, &other).into_iter().collect();
     (plain && same(&found.into(), &patch.clone().into())).then_some(entry)
 }

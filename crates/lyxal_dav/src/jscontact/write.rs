@@ -275,6 +275,9 @@ impl<'p> Planner<'p> {
             });
         }
         self.groups(&mut wanted, &old, &new);
+        // De deux lignes liées par un `ALTID`, celle qui a un groupe serait prise pour l'original de
+        // l'autre si elle venait la première.
+        wanted.sort_by_key(|element| element.group.is_some());
         let mut touched: HashSet<&'static str> = HashSet::new();
         for element in &wanted {
             if !element.changed && element.group == element.old_group {
