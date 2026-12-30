@@ -208,7 +208,9 @@ fn repetitions_are_spaced_and_counted() {
         since = next;
     }
     assert_eq!(rings, 0);
-    assert!(since <= at("2027-01-10T08:05:00Z"));
+    // Un million de répétitions : calcul borné, l'objet n'est plus relu qu'une fois par jour
+    let late = examined(&text, "2027-01-10T08:06:00Z", "2027-01-10T08:06:00Z");
+    assert_eq!(next(&late), "2027-01-11T08:06:30Z");
 }
 
 #[test]
