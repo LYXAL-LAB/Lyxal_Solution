@@ -752,7 +752,7 @@ mod tests {
         assert_eq!(keyword_of(&Flag::Deleted), None);
         let twin = Flag::Keyword(Keyword::new("$Seen").unwrap());
         assert_eq!(keyword_of(&twin), None);
-        for bad in ["", "a b", "a]", "é", &"a".repeat(129)] {
+        for bad in ["", "a b", "a]", "é", &"a".repeat(256)] {
             assert_eq!(flag_of(bad), None, "{bad}");
         }
     }

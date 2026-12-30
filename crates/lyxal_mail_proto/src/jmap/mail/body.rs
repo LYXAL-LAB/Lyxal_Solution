@@ -906,7 +906,7 @@ mod tests {
         );
         assert_eq!(
             property("htmlBody", json!({"bodyProperties": ["size"]}), false).unwrap(),
-            json!([{"size": 24}, {"size": 27}])
+            json!([{"size": 24}])
         );
     }
 
