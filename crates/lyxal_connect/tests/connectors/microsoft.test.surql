@@ -361,9 +361,9 @@ RETURN fn::connect_op_microsoft_v0_delta_request({ input: {}, page: NONE }, ["a"
 -- en tant que: runner
 {
     LET $op = array::find(fn::test_connector_microsoft().operations, |$o| $o.id = "contact_extension_create");
-    LET $input = { contact_id: "c1", extension_name: "com.exemple.suivi", data: { client: "C-204", tags: ["a", "b"] } };
+    LET $given = { contact_id: "c1", extension_name: "com.exemple.suivi", data: { client: "C-204", tags: ["a", "b"] } };
     RETURN $op.input.fields.extension_name.required = true AND $op.input.fields.data.required = true AND $op.input.fields.body IS NONE
-        AND fn::connect_op_microsoft_v0_contact_extension_create_request({ input: $input, config: {}, account: {}, language: "fr" })
+        AND fn::connect_op_microsoft_v0_contact_extension_create_request({ input: $given, config: {}, account: {}, language: "fr" })
             == { method: "POST", path: ["me", "contacts", "c1", "extensions"], query: {}, auth: "default",
                 body: { json: { "@odata.type": "microsoft.graph.openTypeExtension", extensionName: "com.exemple.suivi", client: "C-204", tags: ["a", "b"] } } }
         AND fn::connect_op_microsoft_v0_contact_extension_update_request({ input: { contact_id: "c1", extension_id: "x1", data: { client: NULL } }, config: {}, account: {}, language: "fr" })
