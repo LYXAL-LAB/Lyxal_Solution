@@ -465,6 +465,8 @@ pub const PAYPAL: EmbeddedPackage = embedded!("paypal");
 pub const PAYPLUG: EmbeddedPackage = embedded!("payplug");
 /// Webhook entrant générique (réception seule).
 pub const WEBHOOK: EmbeddedPackage = embedded!("webhook");
+/// Connecteur Chift (API unifiée des logiciels de comptabilité, de facturation, de caisse et de dépenses, lot P4).
+pub const CHIFT: EmbeddedPackage = embedded!("chift");
 
 /// Paquets enregistrés par la release. Les connecteurs d'essai [`TEST_ECHO`], [`TEST_SHOP`],
 /// [`TEST_REGION`], [`TEST_AUTH`], [`TEST_OPENAPI`], [`TEST_GRAPHQL`], [`TEST_DISCOVERY`] et [`TEST_STONE`] n'en
@@ -610,6 +612,7 @@ pub const RELEASE_CONNECTORS: &[EmbeddedPackage] = &[
     SQUARE,
     PAYPAL,
     PAYPLUG,
+    CHIFT,
 ];
 
 /// Module `lyxal_connect`.

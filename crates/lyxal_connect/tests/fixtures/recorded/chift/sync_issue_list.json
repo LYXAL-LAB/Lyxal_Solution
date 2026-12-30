@@ -1,0 +1,156 @@
+{
+  "connection": "static",
+  "auth_mode": "session",
+  "credentials": {
+    "parts": {
+      "account_id": "account-id-essai",
+      "client_id": "client-id-essai",
+      "client_secret": "client-secret-essai"
+    }
+  },
+  "login": {
+    "request": {
+      "method": "POST",
+      "path": "/token",
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body_json": {
+        "accountId": "account-id-essai",
+        "clientId": "client-id-essai",
+        "clientSecret": "client-secret-essai"
+      }
+    },
+    "response": {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "access_token": "jeton-session-essai",
+        "expires_in": 1800
+      }
+    }
+  },
+  "input": {
+    "consumer_id": "0190a2b4-7c1e-7d3a-9f00-1234567890ab",
+    "syncid": "0190a2b4-7c1e-7d3a-9f00-1234567890ab",
+    "error_code": "ERROR_SYNC_MISSING_MAPPING_VALUE",
+    "size": 1
+  },
+  "request": {
+    "method": "GET",
+    "path": "/consumers/0190a2b4-7c1e-7d3a-9f00-1234567890ab/syncs/0190a2b4-7c1e-7d3a-9f00-1234567890ab/issues",
+    "query": {
+      "error_code": "ERROR_SYNC_MISSING_MAPPING_VALUE",
+      "size": "1"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-session-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "items": [
+        {
+          "id": "0190a2b4-7c1e-7d3a-9f00-1234567890ab",
+          "status": "open",
+          "kind": "configuration",
+          "owner": "consumer",
+          "level": "error",
+          "connection_id": "0190a2b4-7c1e-7d3a-9f00-1234567890ab",
+          "integration_name": "Spendesk",
+          "code": "ERROR_SYNC_MISSING_MAPPING_VALUE",
+          "title": "exemple",
+          "description": "exemple",
+          "message": "exemple",
+          "cause": {},
+          "scope": {},
+          "capability_title": "Daily sales",
+          "occurrences": 1,
+          "first_seen_at": "2026-01-15T10:00:00Z",
+          "last_seen_at": "2026-01-15T10:00:00Z",
+          "resolved_at": "2026-01-15T10:00:00Z",
+          "closed_by": {},
+          "objects_count": 1,
+          "actions": [
+            {
+              "key": "retry",
+              "title": "Retry now",
+              "description": "exemple",
+              "runs_here": false,
+              "params": {},
+              "confirm": false,
+              "available": false,
+              "unavailable_reason": "exemple"
+            }
+          ],
+          "objects": [
+            {
+              "kind": "exemple",
+              "source_id": "exemple",
+              "scope": {},
+              "period": "2026-01-15"
+            }
+          ]
+        }
+      ],
+      "total": 1000,
+      "page": 1,
+      "size": 1
+    }
+  },
+  "output": {
+    "issues": [
+      {
+        "id": "0190a2b4-7c1e-7d3a-9f00-1234567890ab",
+        "status": "open",
+        "kind": "configuration",
+        "owner": "consumer",
+        "level": "error",
+        "connection_id": "0190a2b4-7c1e-7d3a-9f00-1234567890ab",
+        "integration_name": "Spendesk",
+        "code": "ERROR_SYNC_MISSING_MAPPING_VALUE",
+        "title": "exemple",
+        "description": "exemple",
+        "message": "exemple",
+        "cause": {},
+        "scope": {},
+        "capability_title": "Daily sales",
+        "occurrences": 1,
+        "first_seen_at": "2026-01-15T10:00:00Z",
+        "last_seen_at": "2026-01-15T10:00:00Z",
+        "resolved_at": "2026-01-15T10:00:00Z",
+        "closed_by": {},
+        "objects_count": 1,
+        "actions": [
+          {
+            "key": "retry",
+            "title": "Retry now",
+            "description": "exemple",
+            "runs_here": false,
+            "params": {},
+            "confirm": false,
+            "available": false,
+            "unavailable_reason": "exemple"
+          }
+        ],
+        "objects": [
+          {
+            "kind": "exemple",
+            "source_id": "exemple",
+            "scope": {},
+            "period": "2026-01-15"
+          }
+        ]
+      }
+    ]
+  },
+  "next": {
+    "page": 2
+  }
+}

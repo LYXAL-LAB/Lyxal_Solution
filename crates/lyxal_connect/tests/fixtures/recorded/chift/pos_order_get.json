@@ -1,0 +1,193 @@
+{
+  "connection": "static",
+  "auth_mode": "session",
+  "credentials": {
+    "parts": {
+      "account_id": "account-id-essai",
+      "client_id": "client-id-essai",
+      "client_secret": "client-secret-essai"
+    }
+  },
+  "login": {
+    "request": {
+      "method": "POST",
+      "path": "/token",
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body_json": {
+        "accountId": "account-id-essai",
+        "clientId": "client-id-essai",
+        "clientSecret": "client-secret-essai"
+      }
+    },
+    "response": {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "access_token": "jeton-session-essai",
+        "expires_in": 1800
+      }
+    }
+  },
+  "input": {
+    "consumer_id": "0190a2b4-7c1e-7d3a-9f00-1234567890ab",
+    "order_id": "exemple"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/consumers/0190a2b4-7c1e-7d3a-9f00-1234567890ab/pos/orders/exemple",
+    "query": {},
+    "headers": {
+      "authorization": "Bearer jeton-session-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "id": "<this-order-id>",
+      "order_number": "1",
+      "creation_date": "2025-01-01T00:00:00Z",
+      "closing_date": "2025-01-01T00:00:00Z",
+      "service_date": "2025-01-01T00:00:00Z",
+      "device_id": "<pos-device-id>",
+      "total": 11,
+      "tax_amount": 1,
+      "total_discount": 10,
+      "total_refund": 5,
+      "total_tip": 1,
+      "delivery_fee": 1,
+      "mode": "eat_in",
+      "source": "web",
+      "currency": "EUR",
+      "country": "FR",
+      "loyalty": 100,
+      "customer_id": "<pos-customer-id>",
+      "location_id": "<pos-location-id>",
+      "taxes": [
+        {
+          "tax_id": "<pos-tax-id>",
+          "tax_rate": "10",
+          "tax_amount": "1",
+          "total": "11"
+        }
+      ],
+      "guests": 1,
+      "payments": [
+        {
+          "id": "<this-payment-id>",
+          "payment_method_id": "<pos-payment-method-id>",
+          "payment_method_name": "Cash",
+          "total": 11,
+          "tip": 1,
+          "status": "Completed",
+          "currency": "EUR",
+          "date": "2025-01-01T00:00:00Z",
+          "invoice_ref": "<pos-invoice-id>",
+          "order_id": "<pos-order-id>"
+        }
+      ],
+      "items": [
+        {
+          "id": "<this-order-line-id>",
+          "type": "product",
+          "menu_id": "<pos-menu-id>",
+          "quantity": 1,
+          "unit_price": 10,
+          "total": 11,
+          "tax_amount": 1,
+          "tax_rate": 10,
+          "tax_id": "<pos-tax-id>",
+          "description": "Pizza",
+          "discounts": [],
+          "product_id": "<pos-product-id>",
+          "accounting_category_id": "<pos-accounting-category-id>",
+          "modifiers": [
+            {
+              "name": "Ketchup"
+            }
+          ],
+          "prepayment_method_id": "giftVoucher",
+          "employee_id": "<pos-employee-id>",
+          "employee_name": "Camille"
+        }
+      ],
+      "invoice_id": "<pos-invoice-id>"
+    }
+  },
+  "output": {
+    "id": "<this-order-id>",
+    "order_number": "1",
+    "creation_date": "2025-01-01T00:00:00Z",
+    "closing_date": "2025-01-01T00:00:00Z",
+    "service_date": "2025-01-01T00:00:00Z",
+    "device_id": "<pos-device-id>",
+    "total": 11,
+    "tax_amount": 1,
+    "total_discount": 10,
+    "total_refund": 5,
+    "total_tip": 1,
+    "delivery_fee": 1,
+    "mode": "eat_in",
+    "source": "web",
+    "currency": "EUR",
+    "country": "FR",
+    "loyalty": 100,
+    "customer_id": "<pos-customer-id>",
+    "location_id": "<pos-location-id>",
+    "taxes": [
+      {
+        "tax_id": "<pos-tax-id>",
+        "tax_rate": "10",
+        "tax_amount": "1",
+        "total": "11"
+      }
+    ],
+    "guests": 1,
+    "payments": [
+      {
+        "id": "<this-payment-id>",
+        "payment_method_id": "<pos-payment-method-id>",
+        "payment_method_name": "Cash",
+        "total": 11,
+        "tip": 1,
+        "status": "Completed",
+        "currency": "EUR",
+        "date": "2025-01-01T00:00:00Z",
+        "invoice_ref": "<pos-invoice-id>",
+        "order_id": "<pos-order-id>"
+      }
+    ],
+    "items": [
+      {
+        "id": "<this-order-line-id>",
+        "type": "product",
+        "menu_id": "<pos-menu-id>",
+        "quantity": 1,
+        "unit_price": 10,
+        "total": 11,
+        "tax_amount": 1,
+        "tax_rate": 10,
+        "tax_id": "<pos-tax-id>",
+        "description": "Pizza",
+        "discounts": [],
+        "product_id": "<pos-product-id>",
+        "accounting_category_id": "<pos-accounting-category-id>",
+        "modifiers": [
+          {
+            "name": "Ketchup"
+          }
+        ],
+        "prepayment_method_id": "giftVoucher",
+        "employee_id": "<pos-employee-id>",
+        "employee_name": "Camille"
+      }
+    ],
+    "invoice_id": "<pos-invoice-id>"
+  }
+}

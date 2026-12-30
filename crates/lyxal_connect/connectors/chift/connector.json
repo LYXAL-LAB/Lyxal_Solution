@@ -1,0 +1,187 @@
+{
+  "id": "chift",
+  "version": "0.1.0",
+  "labels": {
+    "name": "connect.chift.name",
+    "description": "connect.chift.description"
+  },
+  "categories": [
+    "accounting"
+  ],
+  "stability": "beta",
+  "documentation": "https://docs.chift.eu/api-reference/overview",
+  "hosts": {
+    "exact": [
+      "api.chift.eu"
+    ],
+    "suffixes": []
+  },
+  "base_url": "https://api.chift.eu",
+  "auth": [
+    {
+      "kind": "session",
+      "apply": "bearer",
+      "parts": [
+        "account_id",
+        "client_id",
+        "client_secret"
+      ],
+      "login": {
+        "url": "https://api.chift.eu/token",
+        "body": {
+          "json": {
+            "accountId": "secret.account_id",
+            "clientId": "secret.client_id",
+            "clientSecret": "secret.client_secret"
+          }
+        },
+        "token": "/access_token",
+        "expires_in": "/expires_in",
+        "ttl_seconds": 1800
+      }
+    }
+  ],
+  "rate_limit": {
+    "per_second": 5,
+    "level": "connection"
+  },
+  "test": {
+    "operation": "webhook_type_list"
+  },
+  "services": [
+    {
+      "id": "accounting",
+      "labels": {
+        "fr": "Comptabilité",
+        "en": "Accounting"
+      }
+    },
+    {
+      "id": "banking",
+      "labels": {
+        "fr": "Banque",
+        "en": "Banking"
+      }
+    },
+    {
+      "id": "connections",
+      "labels": {
+        "fr": "Connexions des clients",
+        "en": "Client connections"
+      }
+    },
+    {
+      "id": "consumers",
+      "labels": {
+        "fr": "Clients de la plateforme",
+        "en": "Consumers"
+      }
+    },
+    {
+      "id": "datalayer",
+      "labels": {
+        "fr": "Copie des données d'une connexion",
+        "en": "Datalayer"
+      }
+    },
+    {
+      "id": "datastores",
+      "labels": {
+        "fr": "Magasins de données",
+        "en": "Datastores"
+      }
+    },
+    {
+      "id": "e_commerce",
+      "labels": {
+        "fr": "Commerce en ligne",
+        "en": "eCommerce"
+      }
+    },
+    {
+      "id": "insights",
+      "labels": {
+        "fr": "Analyses",
+        "en": "Insights"
+      }
+    },
+    {
+      "id": "integrations",
+      "labels": {
+        "fr": "Logiciels offerts",
+        "en": "Integrations"
+      }
+    },
+    {
+      "id": "invoicing",
+      "labels": {
+        "fr": "Facturation",
+        "en": "Invoicing"
+      }
+    },
+    {
+      "id": "issues",
+      "labels": {
+        "fr": "Incidents",
+        "en": "Issues"
+      }
+    },
+    {
+      "id": "payment",
+      "labels": {
+        "fr": "Paiements",
+        "en": "Payment"
+      }
+    },
+    {
+      "id": "point_of_sale",
+      "labels": {
+        "fr": "Caisse",
+        "en": "Point of sale"
+      }
+    },
+    {
+      "id": "property_management_system",
+      "labels": {
+        "fr": "Hôtellerie",
+        "en": "Property management system"
+      }
+    },
+    {
+      "id": "spend_management",
+      "labels": {
+        "fr": "Dépenses",
+        "en": "Spend management"
+      }
+    },
+    {
+      "id": "syncs",
+      "labels": {
+        "fr": "Synchronisations",
+        "en": "Syncs"
+      }
+    },
+    {
+      "id": "webhooks",
+      "labels": {
+        "fr": "Alertes",
+        "en": "Webhooks"
+      }
+    }
+  ],
+  "triggers": [
+    {
+      "id": "events",
+      "kind": "webhook_manual",
+      "verification": "hmac",
+      "signature": {
+        "header": "x-chift-signature"
+      },
+      "secret": "supplied",
+      "event_type": "/event",
+      "labels": {
+        "name": "connect.chift.events"
+      }
+    }
+  ]
+}

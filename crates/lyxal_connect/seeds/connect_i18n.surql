@@ -3842,3 +3842,33 @@ IF !record::exists(i18n_translation:["connect.payplug.payments_polled", "fr", "i
 IF !record::exists(i18n_translation:["connect.payplug.payments_polled", "en", "installation"]) THEN (
     CREATE i18n_translation:["connect.payplug.payments_polled", "en", "installation"] CONTENT { key: i18n_key:⟨connect.payplug.payments_polled⟩, locale: i18n_locale:⟨en⟩, text: "PayPlug payment received", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Paiement encaissé avec PayPlug"), created_at: time::now(), updated_at: time::now() }
 ) END;
+
+IF !record::exists(i18n_key:⟨connect.chift.name⟩) THEN (
+    CREATE i18n_key:⟨connect.chift.name⟩ CONTENT { namespace: i18n_namespace:connect, name: "chift.name", full_key: "connect.chift.name", description: "Nom du connecteur chift", params: [], created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.chift.name", "fr", "installation"]) THEN (
+    CREATE i18n_translation:["connect.chift.name", "fr", "installation"] CONTENT { key: i18n_key:⟨connect.chift.name⟩, locale: i18n_locale:⟨fr⟩, text: "Chift", syntax: "plain", scope_key: "installation", is_source: true, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Chift"), created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.chift.name", "en", "installation"]) THEN (
+    CREATE i18n_translation:["connect.chift.name", "en", "installation"] CONTENT { key: i18n_key:⟨connect.chift.name⟩, locale: i18n_locale:⟨en⟩, text: "Chift", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Chift"), created_at: time::now(), updated_at: time::now() }
+) END;
+
+IF !record::exists(i18n_key:⟨connect.chift.description⟩) THEN (
+    CREATE i18n_key:⟨connect.chift.description⟩ CONTENT { namespace: i18n_namespace:connect, name: "chift.description", full_key: "connect.chift.description", description: "Description du connecteur chift", params: [], created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.chift.description", "fr", "installation"]) THEN (
+    CREATE i18n_translation:["connect.chift.description", "fr", "installation"] CONTENT { key: i18n_key:⟨connect.chift.description⟩, locale: i18n_locale:⟨fr⟩, text: "API unifiée de Chift : comptabilité, facturation, caisse, commerce, banque, paiements, hôtellerie et dépenses des logiciels de vos clients", syntax: "plain", scope_key: "installation", is_source: true, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("API unifiée de Chift : comptabilité, facturation, caisse, commerce, banque, paiements, hôtellerie et dépenses des logiciels de vos clients"), created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.chift.description", "en", "installation"]) THEN (
+    CREATE i18n_translation:["connect.chift.description", "en", "installation"] CONTENT { key: i18n_key:⟨connect.chift.description⟩, locale: i18n_locale:⟨en⟩, text: "Chift unified API: accounting, invoicing, point of sale, commerce, banking, payments, hospitality and spend of your clients' software", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("API unifiée de Chift : comptabilité, facturation, caisse, commerce, banque, paiements, hôtellerie et dépenses des logiciels de vos clients"), created_at: time::now(), updated_at: time::now() }
+) END;
+
+IF !record::exists(i18n_key:⟨connect.chift.events⟩) THEN (
+    CREATE i18n_key:⟨connect.chift.events⟩ CONTENT { namespace: i18n_namespace:connect, name: "chift.events", full_key: "connect.chift.events", description: "Déclencheur d'un connecteur", params: [], created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.chift.events", "fr", "installation"]) THEN (
+    CREATE i18n_translation:["connect.chift.events", "fr", "installation"] CONTENT { key: i18n_key:⟨connect.chift.events⟩, locale: i18n_locale:⟨fr⟩, text: "Événement Chift (alerte signée)", syntax: "plain", scope_key: "installation", is_source: true, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Événement Chift (alerte signée)"), created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.chift.events", "en", "installation"]) THEN (
+    CREATE i18n_translation:["connect.chift.events", "en", "installation"] CONTENT { key: i18n_key:⟨connect.chift.events⟩, locale: i18n_locale:⟨en⟩, text: "Chift event (signed webhook)", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Événement Chift (alerte signée)"), created_at: time::now(), updated_at: time::now() }
+) END;

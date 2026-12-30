@@ -1,0 +1,171 @@
+{
+  "connection": "static",
+  "auth_mode": "session",
+  "credentials": {
+    "parts": {
+      "account_id": "account-id-essai",
+      "client_id": "client-id-essai",
+      "client_secret": "client-secret-essai"
+    }
+  },
+  "login": {
+    "request": {
+      "method": "POST",
+      "path": "/token",
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body_json": {
+        "accountId": "account-id-essai",
+        "clientId": "client-id-essai",
+        "clientSecret": "client-secret-essai"
+      }
+    },
+    "response": {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "access_token": "jeton-session-essai",
+        "expires_in": 1800
+      }
+    }
+  },
+  "input": {
+    "consumer_id": "0190a2b4-7c1e-7d3a-9f00-1234567890ab",
+    "payable_id": "exemple"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/consumers/0190a2b4-7c1e-7d3a-9f00-1234567890ab/spend_management/payables/exemple",
+    "query": {},
+    "headers": {
+      "authorization": "Bearer jeton-session-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "id": "exemple",
+      "payable_type": "supplier_invoice",
+      "original_payable_type": "exemple",
+      "reversed": false,
+      "invoice_number": "exemple",
+      "description": "exemple",
+      "supplier_id": "exemple",
+      "supplier_name": "exemple",
+      "employee_id": "exemple",
+      "currency": "EUR",
+      "exchange_rate": 2,
+      "untaxed_amount": 2,
+      "tax_amount": 2,
+      "total": 2,
+      "payable_date": "2026-01-15",
+      "accounting_date": "2026-01-15",
+      "due_date": "2026-01-15",
+      "start_date": "2026-01-01",
+      "end_date": "2026-01-31",
+      "last_updated_on": "2026-01-15T10:00:00Z",
+      "lines": [
+        {
+          "description": "exemple",
+          "quantity": 2,
+          "unit_price": 2,
+          "untaxed_amount": 2,
+          "tax_rate": 21.0,
+          "tax_amount": 2,
+          "total": 2,
+          "account_number": "exemple",
+          "account_id": "exemple",
+          "tax_id": "exemple",
+          "expense_category_id": "exemple",
+          "analytic_distribution": [
+            {
+              "analytic_plan": "<accounting-analytic-plan-id>",
+              "analytic_accounts": []
+            }
+          ]
+        }
+      ],
+      "attachments": [
+        {
+          "content_type": "application/pdf",
+          "content": "exemple",
+          "attached_at": "2026-01-15"
+        }
+      ],
+      "export_status": "unknown",
+      "allocations": [
+        {
+          "id": "exemple",
+          "amount": 2,
+          "currency": "EUR",
+          "type": "financial_movement"
+        }
+      ]
+    }
+  },
+  "output": {
+    "id": "exemple",
+    "payable_type": "supplier_invoice",
+    "original_payable_type": "exemple",
+    "reversed": false,
+    "invoice_number": "exemple",
+    "description": "exemple",
+    "supplier_id": "exemple",
+    "supplier_name": "exemple",
+    "employee_id": "exemple",
+    "currency": "EUR",
+    "exchange_rate": 2,
+    "untaxed_amount": 2,
+    "tax_amount": 2,
+    "total": 2,
+    "payable_date": "2026-01-15",
+    "accounting_date": "2026-01-15",
+    "due_date": "2026-01-15",
+    "start_date": "2026-01-01",
+    "end_date": "2026-01-31",
+    "last_updated_on": "2026-01-15T10:00:00Z",
+    "lines": [
+      {
+        "description": "exemple",
+        "quantity": 2,
+        "unit_price": 2,
+        "untaxed_amount": 2,
+        "tax_rate": 21.0,
+        "tax_amount": 2,
+        "total": 2,
+        "account_number": "exemple",
+        "account_id": "exemple",
+        "tax_id": "exemple",
+        "expense_category_id": "exemple",
+        "analytic_distribution": [
+          {
+            "analytic_plan": "<accounting-analytic-plan-id>",
+            "analytic_accounts": []
+          }
+        ]
+      }
+    ],
+    "attachments": [
+      {
+        "content_type": "application/pdf",
+        "content": "exemple",
+        "attached_at": "2026-01-15"
+      }
+    ],
+    "export_status": "unknown",
+    "allocations": [
+      {
+        "id": "exemple",
+        "amount": 2,
+        "currency": "EUR",
+        "type": "financial_movement"
+      }
+    ]
+  }
+}

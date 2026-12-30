@@ -768,6 +768,7 @@ async fn connectors_are_hosted_and_served_through_http() {
             "cal_com",
             "calendly",
             "chargebee",
+            "chift",
             "chorus_pro",
             "clickup",
             "close",

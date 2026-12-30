@@ -1,0 +1,133 @@
+{
+  "connection": "static",
+  "auth_mode": "session",
+  "credentials": {
+    "parts": {
+      "account_id": "account-id-essai",
+      "client_id": "client-id-essai",
+      "client_secret": "client-secret-essai"
+    }
+  },
+  "login": {
+    "request": {
+      "method": "POST",
+      "path": "/token",
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body_json": {
+        "accountId": "account-id-essai",
+        "clientId": "client-id-essai",
+        "clientSecret": "client-secret-essai"
+      }
+    },
+    "response": {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "access_token": "jeton-session-essai",
+        "expires_in": 1800
+      }
+    }
+  },
+  "input": {
+    "consumer_id": "0190a2b4-7c1e-7d3a-9f00-1234567890ab",
+    "date_from": "2026-01-15",
+    "date_to": "2026-01-15",
+    "size": 1
+  },
+  "request": {
+    "method": "GET",
+    "path": "/consumers/0190a2b4-7c1e-7d3a-9f00-1234567890ab/pms/accounting-transactions",
+    "query": {
+      "size": "1",
+      "date_from": "2026-01-15",
+      "date_to": "2026-01-15"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-session-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "items": [
+        {
+          "id": "<this-id>",
+          "source_ref": {
+            "id": "<target-software-id>",
+            "model": "invoice"
+          },
+          "group_id": "<this-transaction-group-id>",
+          "date": "2026-01-15T10:30:00Z",
+          "amount": 121.0,
+          "is_tax_line": false,
+          "sub_group_id": "<this-transaction-sub-group-id>",
+          "tax_code": "<pms-tax-code>",
+          "description": "Room charge",
+          "currency_exchange_rate": 2,
+          "currency": "EUR",
+          "transaction_type": "pos",
+          "accounting_category_id": "<pms-accounting-category-id>",
+          "ledger_account_code": "<pms-ledger-account-code>",
+          "status": "posted",
+          "origin": {
+            "id": "<pms-origin-id>",
+            "type": "payment"
+          },
+          "partner_id": {
+            "id": "<this-id>",
+            "source_ref": {}
+          },
+          "reference": "REF-0001",
+          "location_id": "<pms-location-id>"
+        }
+      ],
+      "total": 1000,
+      "page": 1,
+      "size": 1
+    }
+  },
+  "output": {
+    "accounting_transactions": [
+      {
+        "id": "<this-id>",
+        "source_ref": {
+          "id": "<target-software-id>",
+          "model": "invoice"
+        },
+        "group_id": "<this-transaction-group-id>",
+        "date": "2026-01-15T10:30:00Z",
+        "amount": 121.0,
+        "is_tax_line": false,
+        "sub_group_id": "<this-transaction-sub-group-id>",
+        "tax_code": "<pms-tax-code>",
+        "description": "Room charge",
+        "currency_exchange_rate": 2,
+        "currency": "EUR",
+        "transaction_type": "pos",
+        "accounting_category_id": "<pms-accounting-category-id>",
+        "ledger_account_code": "<pms-ledger-account-code>",
+        "status": "posted",
+        "origin": {
+          "id": "<pms-origin-id>",
+          "type": "payment"
+        },
+        "partner_id": {
+          "id": "<this-id>",
+          "source_ref": {}
+        },
+        "reference": "REF-0001",
+        "location_id": "<pms-location-id>"
+      }
+    ]
+  },
+  "next": {
+    "page": 2
+  }
+}

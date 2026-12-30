@@ -1,0 +1,155 @@
+{
+  "connection": "static",
+  "auth_mode": "session",
+  "credentials": {
+    "parts": {
+      "account_id": "account-id-essai",
+      "client_id": "client-id-essai",
+      "client_secret": "client-secret-essai"
+    }
+  },
+  "login": {
+    "request": {
+      "method": "POST",
+      "path": "/token",
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body_json": {
+        "accountId": "account-id-essai",
+        "clientId": "client-id-essai",
+        "clientSecret": "client-secret-essai"
+      }
+    },
+    "response": {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "access_token": "jeton-session-essai",
+        "expires_in": 1800
+      }
+    }
+  },
+  "input": {
+    "consumer_id": "0190a2b4-7c1e-7d3a-9f00-1234567890ab",
+    "journal_entry_id": "exemple"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/consumers/0190a2b4-7c1e-7d3a-9f00-1234567890ab/accounting/journal/entries/exemple",
+    "query": {},
+    "headers": {
+      "authorization": "Bearer jeton-session-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "reference": "JE-REF-0001",
+      "due_date": "2026-02-14",
+      "journal_id": "<accounting-journal-id>",
+      "name": "JE-2026-0001",
+      "journal_name": "Bank journal",
+      "date": "2026-01-15",
+      "posted": false,
+      "id": "<this-journal-entry-id>",
+      "due_dates": [
+        {
+          "due_date": "2026-02-14",
+          "payment_method": "bank_transfer",
+          "payment_method_id": "<accounting-payment-method-id>",
+          "debit": 242.0,
+          "credit": 0.0
+        }
+      ],
+      "attachments_info": {
+        "status": "unknown",
+        "attachments": [
+          {
+            "filename": "invoice-example.pdf",
+            "url": "https://example.com/attachments/invoice-example.pdf"
+          }
+        ]
+      },
+      "items": [
+        {
+          "account_number": "<accounting-account-number>",
+          "partner_id": "<accounting-client-id>",
+          "description": "Consulting services",
+          "debit": 242.0,
+          "credit": 0.0,
+          "currency": "EUR",
+          "currency_exchange_rate": 2,
+          "id": "<this-journal-item-id>",
+          "partner_name": "Example Company S.A.",
+          "account_name": "Consulting services",
+          "matching_numbers": [
+            "<accounting-matching-number>"
+          ],
+          "analytic_distribution": [
+            {
+              "analytic_plan": "<accounting-analytic-plan-id>",
+              "analytic_accounts": []
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "output": {
+    "reference": "JE-REF-0001",
+    "due_date": "2026-02-14",
+    "journal_id": "<accounting-journal-id>",
+    "name": "JE-2026-0001",
+    "journal_name": "Bank journal",
+    "date": "2026-01-15",
+    "posted": false,
+    "id": "<this-journal-entry-id>",
+    "due_dates": [
+      {
+        "due_date": "2026-02-14",
+        "payment_method": "bank_transfer",
+        "payment_method_id": "<accounting-payment-method-id>",
+        "debit": 242.0,
+        "credit": 0.0
+      }
+    ],
+    "attachments_info": {
+      "status": "unknown",
+      "attachments": [
+        {
+          "filename": "invoice-example.pdf",
+          "url": "https://example.com/attachments/invoice-example.pdf"
+        }
+      ]
+    },
+    "items": [
+      {
+        "account_number": "<accounting-account-number>",
+        "partner_id": "<accounting-client-id>",
+        "description": "Consulting services",
+        "debit": 242.0,
+        "credit": 0.0,
+        "currency": "EUR",
+        "currency_exchange_rate": 2,
+        "id": "<this-journal-item-id>",
+        "partner_name": "Example Company S.A.",
+        "account_name": "Consulting services",
+        "matching_numbers": [
+          "<accounting-matching-number>"
+        ],
+        "analytic_distribution": [
+          {
+            "analytic_plan": "<accounting-analytic-plan-id>",
+            "analytic_accounts": []
+          }
+        ]
+      }
+    ]
+  }
+}

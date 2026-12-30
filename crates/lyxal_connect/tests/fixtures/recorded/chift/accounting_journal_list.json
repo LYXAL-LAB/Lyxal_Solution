@@ -1,0 +1,111 @@
+{
+  "connection": "static",
+  "auth_mode": "session",
+  "credentials": {
+    "parts": {
+      "account_id": "account-id-essai",
+      "client_id": "client-id-essai",
+      "client_secret": "client-secret-essai"
+    }
+  },
+  "login": {
+    "request": {
+      "method": "POST",
+      "path": "/token",
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body_json": {
+        "accountId": "account-id-essai",
+        "clientId": "client-id-essai",
+        "clientSecret": "client-secret-essai"
+      }
+    },
+    "response": {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "access_token": "jeton-session-essai",
+        "expires_in": 1800
+      }
+    }
+  },
+  "input": {
+    "consumer_id": "0190a2b4-7c1e-7d3a-9f00-1234567890ab",
+    "size": 1
+  },
+  "request": {
+    "method": "GET",
+    "path": "/consumers/0190a2b4-7c1e-7d3a-9f00-1234567890ab/accounting/journals",
+    "query": {
+      "size": "1"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-session-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "items": [
+        {
+          "id": "<this-journal-id>",
+          "code": "BNK",
+          "name": "Bank journal",
+          "journal_type": "customer_invoice",
+          "counterpart_account": "<accounting-account-number>",
+          "unallocated_account": "<accounting-account-number>",
+          "next_document_numbers": [
+            {}
+          ],
+          "iban": "BE00000000000000",
+          "currency": "EUR",
+          "other_currencies_allowed": false,
+          "blocked": false,
+          "regulatory_transmissions": [
+            {
+              "type": "e_invoicing",
+              "status": "unknown"
+            }
+          ]
+        }
+      ],
+      "total": 1000,
+      "page": 1,
+      "size": 1
+    }
+  },
+  "output": {
+    "journals": [
+      {
+        "id": "<this-journal-id>",
+        "code": "BNK",
+        "name": "Bank journal",
+        "journal_type": "customer_invoice",
+        "counterpart_account": "<accounting-account-number>",
+        "unallocated_account": "<accounting-account-number>",
+        "next_document_numbers": [
+          {}
+        ],
+        "iban": "BE00000000000000",
+        "currency": "EUR",
+        "other_currencies_allowed": false,
+        "blocked": false,
+        "regulatory_transmissions": [
+          {
+            "type": "e_invoicing",
+            "status": "unknown"
+          }
+        ]
+      }
+    ]
+  },
+  "next": {
+    "page": 2
+  }
+}

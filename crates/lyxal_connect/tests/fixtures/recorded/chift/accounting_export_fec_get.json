@@ -1,0 +1,99 @@
+{
+  "connection": "static",
+  "auth_mode": "session",
+  "credentials": {
+    "parts": {
+      "account_id": "account-id-essai",
+      "client_id": "client-id-essai",
+      "client_secret": "client-secret-essai"
+    }
+  },
+  "login": {
+    "request": {
+      "method": "POST",
+      "path": "/token",
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body_json": {
+        "accountId": "account-id-essai",
+        "clientId": "client-id-essai",
+        "clientSecret": "client-secret-essai"
+      }
+    },
+    "response": {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "access_token": "jeton-session-essai",
+        "expires_in": 1800
+      }
+    }
+  },
+  "input": {
+    "consumer_id": "0190a2b4-7c1e-7d3a-9f00-1234567890ab",
+    "date_from": "2026-01-15",
+    "date_to": "2026-01-15"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/consumers/0190a2b4-7c1e-7d3a-9f00-1234567890ab/accounting/export-fec",
+    "query": {
+      "date_from": "2026-01-15",
+      "date_to": "2026-01-15"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-session-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": [
+      {
+        "JournalCode": "exemple",
+        "JournalLib": "exemple",
+        "EcritureNum": "exemple",
+        "EcritureDate": "2026-01-15",
+        "CompteNum": "exemple",
+        "CompteLib": "exemple",
+        "CompAuxNum": "exemple",
+        "CompAuxLib": "exemple",
+        "PieceRef": "exemple",
+        "PieceDate": "2026-01-15",
+        "Debit": 2,
+        "Credit": 2,
+        "EcritureLet": "exemple",
+        "DateLet": "2026-01-15",
+        "ValidDate": "2026-01-15",
+        "Montantdevise": 2,
+        "Idevise": "exemple"
+      }
+    ]
+  },
+  "output": [
+    {
+      "JournalCode": "exemple",
+      "JournalLib": "exemple",
+      "EcritureNum": "exemple",
+      "EcritureDate": "2026-01-15",
+      "CompteNum": "exemple",
+      "CompteLib": "exemple",
+      "CompAuxNum": "exemple",
+      "CompAuxLib": "exemple",
+      "PieceRef": "exemple",
+      "PieceDate": "2026-01-15",
+      "Debit": 2,
+      "Credit": 2,
+      "EcritureLet": "exemple",
+      "DateLet": "2026-01-15",
+      "ValidDate": "2026-01-15",
+      "Montantdevise": 2,
+      "Idevise": "exemple"
+    }
+  ]
+}
