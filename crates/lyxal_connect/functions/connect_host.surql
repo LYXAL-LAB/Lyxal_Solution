@@ -100,7 +100,15 @@ DEFINE FUNCTION OVERWRITE fn::connect_health($params: object) {
     LET $p = $report.value;
     IF !fn::connect_can({ action: "worker" }) { RETURN fn::error_result("CONNECT_PERMISSION_DENIED", $p.language, {}); };
     LET $now = time::now();
+    LET $announced = (SELECT reduced, announced_at FROM ONLY connect_catalog:current);
+    LET $progress = fn::connect_catalog_progress();
     RETURN fn::result_ok({
+        catalog: IF $progress IS NONE { NONE } ELSE {
+            object::extend($progress, {
+                reduced: $announced.reduced,
+                overdue: $progress.state = "registering" AND $announced.announced_at < $now - 30m
+            })
+        },
         connections_active: count(SELECT id FROM connect_connection WHERE state = "active"),
         refresh_exhausted: count(SELECT id FROM connect_connection WHERE refresh_exhausted = true AND state != "deleted"),
         reauth_required: count(SELECT id FROM connect_connection WHERE state = "reauth_required"),
@@ -129,4 +137,4 @@ DEFINE FUNCTION OVERWRITE fn::connect_health($params: object) {
             AND deadline > $now AND (claim_until IS NONE OR claim_until <= $now)
             AND connection.secret_destroyed_at IS NONE AND connection.state IN ["active", "error", "deleted"])
     });
-} COMMENT "Session système ou connect.worker : résumé de la sonde de santé ({}) : connexions actives, connexions abandonnées (refresh_exhausted), à réautoriser, en erreur, dont le renouvellement échoue depuis plus d'une heure après l'échéance du jeton, versions en service publiées à chaud (pas dans le binaire), messages reçus non pris en compte depuis plus d'une heure, abonnements de webhooks en retard de renouvellement (échéance à moins d'une heure, ou demande du fournisseur de plus d'une heure), abonnements d'interrogation d'une connexion active (polls_active), en retard (dus depuis plus de 15 minutes, sans réservation en cours : polls_overdue) ou en échec répété (5 passes de suite au moins : polls_failing), suppressions chez le fournisseur à reprendre (remote_cleanups_pending) et en retard (dues depuis plus de 2 heures, jeton encore là, sans réservation en cours : remote_cleanups_overdue). Des nombres seulement, jamais d'organisation, de compte ni de secret";
+} COMMENT "Session système ou connect.worker : résumé de la sonde de santé ({}) : catalogue de la release (catalog : avancement, reduced : réduit par connect.packages, overdue : enregistrement en cours depuis plus de 30 minutes), connexions actives, connexions abandonnées (refresh_exhausted), à réautoriser, en erreur, dont le renouvellement échoue depuis plus d'une heure après l'échéance du jeton, versions en service publiées à chaud (pas dans le binaire), messages reçus non pris en compte depuis plus d'une heure, abonnements de webhooks en retard de renouvellement (échéance à moins d'une heure, ou demande du fournisseur de plus d'une heure), abonnements d'interrogation d'une connexion active (polls_active), en retard (dus depuis plus de 15 minutes, sans réservation en cours : polls_overdue) ou en échec répété (5 passes de suite au moins : polls_failing), suppressions chez le fournisseur à reprendre (remote_cleanups_pending) et en retard (dues depuis plus de 2 heures, jeton encore là, sans réservation en cours : remote_cleanups_overdue). Des nombres seulement, jamais d'organisation, de compte ni de secret";

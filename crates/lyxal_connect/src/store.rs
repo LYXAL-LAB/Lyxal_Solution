@@ -15,27 +15,29 @@ use surrealdb::Surreal;
 use crate::models::{
     AppCreateParams, AppDeleted, AppDiscarded, AppListParams, AppListResult, AppRefParams,
     AppResolveParams, AppResolved, AppSecretDestroyed, AppUpdateParams, AppView, AuditListParams,
-    AuditListResult, AuditVerifyParams, AuditVerifyResult, ConnectionActivateParams,
-    ConnectionCreateParams, ConnectionListParams, ConnectionListResult, ConnectionRefParams,
-    ConnectionTestParams, ConnectionUpdateParams, ConnectionView, DefinitionGetParams,
-    DefinitionListParams, DefinitionListResult, DefinitionResult, DefinitionToggleParams,
-    DefinitionToggleResult, DefinitionVersionsParams, DefinitionVersionsResult, InboxAckParams,
-    InboxGetParams, InboxListParams, InboxListResult, InboxRecordParams, InboxRecorded, InboxView,
-    OauthAddressCheckParams, OauthAddressChecked, OauthBeginParams, OauthBegun,
-    OauthCompleteParams, OauthCompleted, OauthConsumeParams, OauthConsumed, OauthFailParams,
-    OauthFailed, OperationGetParams, OperationPrepareParams, OperationPrepared, OperationResult,
-    OperationSearchParams, OperationSearchResult, PackageGetParams, PackageListParams,
-    PackageListResult, PackageRegisterParams, PackageRegistered, PackageView, PublishBeginParams,
-    PublishBegun, PublishFailParams, PublishFailed, PurgeParams, PurgeResult, RefreshClaim,
-    RefreshClaimParams, RefreshCompleteParams, RefreshCompleted, RefreshDueList, RefreshDueParams,
-    RefreshExtendParams, RefreshExtended, RefreshFailParams, RefreshFailed, RefreshReleaseParams,
-    RefreshReleased, RemoteCleanupClaimParams, RemoteCleanupClaimed, RemoteCleanupDue,
-    RemoteCleanupDueParams, RemoteCleanupRecordParams, RemoteCleanupRecorded, RenewDueList,
-    RenewDueParams, RenewedParams, SettingsGetParams, SettingsResult, SettingsSetParams,
-    SourceGetParams, SourceResult, TriggerUpdateParams, UsableListParams, UsableListResult,
-    UsageFlushParams, UsageFlushed, UsageListParams, UsageListResult, UsageTouchParams,
-    UsageTouched, WebhookCallPrepared, WebhookCreateParams, WebhookCreated, WebhookLifecycleParams,
-    WebhookListParams, WebhookListResult, WebhookRefParams, WebhookResolveParams, WebhookResolved,
+    AuditListResult, AuditVerifyParams, AuditVerifyResult, CatalogAnnounceParams, CatalogProgress,
+    CatalogRefuseParams, CatalogRefused, CatalogStatus, CatalogStatusParams,
+    ConnectionActivateParams, ConnectionCreateParams, ConnectionListParams, ConnectionListResult,
+    ConnectionRefParams, ConnectionTestParams, ConnectionUpdateParams, ConnectionView,
+    DefinitionGetParams, DefinitionListParams, DefinitionListResult, DefinitionResult,
+    DefinitionToggleParams, DefinitionToggleResult, DefinitionVersionsParams,
+    DefinitionVersionsResult, InboxAckParams, InboxGetParams, InboxListParams, InboxListResult,
+    InboxRecordParams, InboxRecorded, InboxView, OauthAddressCheckParams, OauthAddressChecked,
+    OauthBeginParams, OauthBegun, OauthCompleteParams, OauthCompleted, OauthConsumeParams,
+    OauthConsumed, OauthFailParams, OauthFailed, OperationGetParams, OperationPrepareParams,
+    OperationPrepared, OperationResult, OperationSearchParams, OperationSearchResult,
+    PackageGetParams, PackageListParams, PackageListResult, PackageRegisterParams,
+    PackageRegistered, PackageView, PublishBeginParams, PublishBegun, PublishFailParams,
+    PublishFailed, PurgeParams, PurgeResult, RefreshClaim, RefreshClaimParams,
+    RefreshCompleteParams, RefreshCompleted, RefreshDueList, RefreshDueParams, RefreshExtendParams,
+    RefreshExtended, RefreshFailParams, RefreshFailed, RefreshReleaseParams, RefreshReleased,
+    RemoteCleanupClaimParams, RemoteCleanupClaimed, RemoteCleanupDue, RemoteCleanupDueParams,
+    RemoteCleanupRecordParams, RemoteCleanupRecorded, RenewDueList, RenewDueParams, RenewedParams,
+    SettingsGetParams, SettingsResult, SettingsSetParams, SourceGetParams, SourceResult,
+    TriggerUpdateParams, UsableListParams, UsableListResult, UsageFlushParams, UsageFlushed,
+    UsageListParams, UsageListResult, UsageTouchParams, UsageTouched, WebhookCallPrepared,
+    WebhookCreateParams, WebhookCreated, WebhookLifecycleParams, WebhookListParams,
+    WebhookListResult, WebhookRefParams, WebhookResolveParams, WebhookResolved,
     WebhookSystemParams, WebhookView,
 };
 use crate::models::{
@@ -123,6 +125,22 @@ impl ConnectStore {
         params: OperationGetParams,
     ) -> Call<OperationResult> {
         self.call("connect_definition_operation_get", params).await
+    }
+
+    /// `fn::connect_catalog_announce` (session système) : paquets de la release annoncés, tâche
+    /// d'enregistrement lancée.
+    pub async fn catalog_announce(&self, params: CatalogAnnounceParams) -> Call<CatalogProgress> {
+        self.call("connect_catalog_announce", params).await
+    }
+
+    /// `fn::connect_catalog_status` : avancement, paquets en attente et refusés.
+    pub async fn catalog_status(&self, params: CatalogStatusParams) -> Call<CatalogStatus> {
+        self.call("connect_catalog_status", params).await
+    }
+
+    /// `fn::connect_catalog_refuse` (session système) : paquet annoncé refusé.
+    pub async fn catalog_refuse(&self, params: CatalogRefuseParams) -> Call<CatalogRefused> {
+        self.call("connect_catalog_refuse", params).await
     }
 
     /// `fn::connect_package_register` (session système) : paquet enregistré au catalogue.

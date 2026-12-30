@@ -60,6 +60,9 @@ pub struct AppConfig {
 ///   d'arrivée sont `<public_base_url>/api/v1/connect/webhooks/<clé>` : sans `public_base_url`,
 ///   aucun point d'arrivée n'est créé (`SERVER_CONFIGURATION_INVALID`), ceux qui existent
 ///   restent servis.
+/// * `packages` (`LYXAL__CONNECT__PACKAGES`, identifiants séparés par des virgules) : **réservé
+///   aux essais** ; catalogue réduit à ces connecteurs de la release. Absent : tous. Un
+///   identifiant inconnu est refusé au démarrage ; la sonde du module dit « catalogue réduit ».
 #[derive(Clone, Debug, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct ConnectConfig {
@@ -71,6 +74,19 @@ pub struct ConnectConfig {
     pub webhook_rate_per_ip: u32,
     #[serde(default = "default_webhook_rate_per_address")]
     pub webhook_rate_per_address: u32,
+    #[serde(default)]
+    pub packages: Option<Vec<String>>,
+}
+
+impl ConnectConfig {
+    /// Connecteurs de la release portés par cet hôte (`packages`, ou tous).
+    pub fn release_packages(&self) -> Result<Vec<lyxal_connect::EmbeddedPackage>, ServerError> {
+        lyxal_connect::release_packages(self.packages.as_deref()).map_err(|unknown| {
+            ServerError::Configuration {
+                message: format!("connect.packages : connecteur inconnu ({unknown})"),
+            }
+        })
+    }
 }
 
 fn default_webhook_rate_per_ip() -> u32 {
@@ -88,6 +104,7 @@ impl Default for ConnectConfig {
             runner_key: None,
             webhook_rate_per_ip: default_webhook_rate_per_ip(),
             webhook_rate_per_address: default_webhook_rate_per_address(),
+            packages: None,
         }
     }
 }
@@ -261,6 +278,7 @@ impl AppConfig {
                 "cors.allowed_methods",
                 "cors.allowed_headers",
                 "infra.dns_servers",
+                "connect.packages",
             ],
             variables,
         )?;
@@ -312,6 +330,7 @@ impl AppConfig {
         if let Some(url) = &self.connect.public_base_url {
             validate_public_base_url(url)?;
         }
+        self.connect.release_packages()?;
         if self.server.max_concurrency == 0 {
             return Err(ServerError::Configuration {
                 message: "server.max_concurrency doit être supérieur à zéro".into(),

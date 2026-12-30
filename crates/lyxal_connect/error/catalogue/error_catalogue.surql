@@ -218,3 +218,30 @@ IF !record::exists(error_definition:CONNECT_TRIGGER_NOT_FOUND) THEN (
         }
     }
 ) END;
+
+IF !record::exists(error_definition:CONNECT_CATALOG_REGISTERING) THEN (
+    CREATE error_definition:CONNECT_CATALOG_REGISTERING CONTENT {
+        code: "CONNECT_CATALOG_REGISTERING",
+        module: "connect",
+        domain: "catalogue",
+        category: "dependency",
+        severity: "warning",
+        message: "Connector catalogue registration in progress",
+        default_language: "fr",
+        http_status: 503,
+        retryable: true,
+        enabled: true,
+        translations: {
+            fr: {
+                label: "Catalogue en cours d'enregistrement",
+                description: "Le connecteur fait partie de cette version de Lyxal, mais son paquet n'est pas encore enregistré dans cette base.",
+                resolution: "Réessayez dans quelques minutes : l'enregistrement du catalogue se poursuit en arrière-plan."
+            },
+            en: {
+                label: "Catalogue registration in progress",
+                description: "The connector is part of this Lyxal release, but its package is not registered in this database yet.",
+                resolution: "Try again in a few minutes: the catalogue registration continues in the background."
+            }
+        }
+    }
+) END;

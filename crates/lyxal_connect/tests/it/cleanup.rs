@@ -18,7 +18,7 @@ use crate::provider::Reply;
 use crate::support::{run, value};
 use crate::webhook::{hooks, wanda, Hooks};
 
-fn context() -> RunContext {
+pub fn context() -> RunContext {
     RunContext {
         run: ConnectRecordId::new("scheduler_run", "essai"),
         tenant: None,
