@@ -232,6 +232,9 @@ le code :
   CalDAVTester, 100 000 cartes et objets tirés au sort par essai : sans modification, le texte ne change pas ;
   une carte neuve dit le même objet, sauf si une ligne n'a pas d'équivalent JSON (`UnconvertedProperty`) ;
   changer le seul nom réussit toujours et ne touche que ses lignes.
+* Agendas en JSCalendar, 30 décembre 2026 : exemples du brouillon -33, corpus du dépôt, du fuzzing et de
+  CalDAVTester, 1,5 million d'agendas tirés au sort par essai : hors dates figées, l'objet réécrit en
+  iCalendar neuf a les mêmes occurrences, débuts et fins, que le texte lu.
 
 **Comparaison avec d'autres logiciels**
 
@@ -287,6 +290,7 @@ passage, aucune entrée de plus d'une seconde. L'heure complète par cible reste
 | `recur_expand` | 0,6 million | `xml_read` | 8,9 millions |
 | `webdav_request` | 11,7 millions | `webdav_engine` | 2,8 millions |
 | `ical_merge` (six minutes) | 1,2 million | `jscontact_read`, `jscontact_write` (machine chargée) | 45 000 et 132 000 |
+| `jscalendar_read` (dix minutes) | 0,6 million | | |
 
 Le hasard ne forme pas les nombres au bout de ce que lit le crate : un premier passage de 2,1 millions
 d'essais n'avait pas vu l'arrêt provoqué par `BYSETPOS=-9223372036854775808`, trouvé à la relecture.
