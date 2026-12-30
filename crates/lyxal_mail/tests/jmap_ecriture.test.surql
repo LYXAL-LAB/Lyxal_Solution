@@ -279,12 +279,12 @@ RETURN fn::essai_dossier("Fils") != NONE AND fn::essai_dossier("Chantiers") != N
     RETURN fn::mail_jmap_mailbox_destroy({ account: $jean, mailbox: <string> $box }).data.destroyed AND fn::essai_coherent($jean);
 };
 
--- test: plus de 500 messages : vidé par étapes, puis supprimé
+-- test: plus de 100 messages : vidé par étapes, puis supprimé
 {
     LET $jean = fn::essai_id("jean");
     LET $box = <string> fn::essai_creer({ name: "Gros" }).data.mailbox;
     LET $first = fn::essai_message($jean, $box, { message_id: "gros@x.test", size: 1 }).data.id;
-    FOR $i IN 0..9 { fn::mail_message_copy({ messages: (SELECT VALUE <string> id FROM mail_message WHERE mailbox = type::record($box)), target: $box }); };
+    FOR $i IN 0..7 { fn::mail_message_copy({ messages: (SELECT VALUE <string> id FROM mail_message WHERE mailbox = type::record($box)), target: $box }); };
     LET $steps = array::map([1, 2], |$i| fn::mail_jmap_mailbox_destroy({ account: $jean, mailbox: $box, remove_messages: true }).data.destroyed);
     RETURN $steps == [false, true] AND fn::essai_dossier("Gros") == NONE AND fn::essai_coherent($jean);
 };

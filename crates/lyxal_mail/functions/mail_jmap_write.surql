@@ -245,12 +245,14 @@ DEFINE FUNCTION OVERWRITE fn::mail_jmap_mailbox_destroy($params: object) {
     IF array::len(SELECT VALUE id FROM mail_mailbox WHERE account = $p.account AND parent = $mailbox.id LIMIT 1) > 0 { RETURN fn::error_result("MAIL_MAILBOX_HAS_CHILDREN", $p.language, {}); };
     -- Des messages \Deleted seuls n'existent pas pour JMAP : le dossier y est vide
     LET $remove = $p.remove_messages OR $mailbox.visible_total = 0;
-    LET $batch = $remove AND $mailbox.total > 500;
+    -- 100 à la fois : chaque message effacé coûte trois suppressions, et la méthode a 20 s
+    LET $batch = $remove AND $mailbox.total > 100;
+    LET $box = $mailbox.id;
     LET $written = IF $batch {
-        fn::mail_message_expunge({ mailbox: <string> $mailbox.id, all: true })
+        fn::mail_message_expunge({ mailbox: <string> $box, messages: (SELECT VALUE <string> id FROM mail_message WHERE mailbox = $box LIMIT 100) })
     } ELSE {
         fn::mail_mailbox_delete({ mailbox: <string> $mailbox.id, remove_messages: $remove })
     };
     IF !$written.ok { RETURN $written; };
     RETURN fn::result_ok({ destroyed: !$batch, old_state: $opened.state, new_state: (SELECT VALUE states.mailbox FROM ONLY $p.account) });
-} COMMENT "Mailbox/set destroy ({ account, if_state (ifInState), mailbox, remove_messages : faux (onDestroyRemoveEmails) }) : dossier sans rôle ni sous-dossier supprimé, avec ses messages si remove_messages (ou si tous sont \\Deleted) ; plus de 500 messages : 500 sont effacés et destroyed est faux, à rappeler ; { destroyed, old_state, new_state (états Mailbox) } ; MAIL_STATE_MISMATCH, MAIL_MAILBOX_NOT_FOUND, MAIL_MAILBOX_PROTECTED, MAIL_MAILBOX_HAS_CHILDREN, MAIL_MAILBOX_NOT_EMPTY. Droit : titulaire du compte, compte de service";
+} COMMENT "Mailbox/set destroy ({ account, if_state (ifInState), mailbox, remove_messages : faux (onDestroyRemoveEmails) }) : dossier sans rôle ni sous-dossier supprimé, avec ses messages si remove_messages (ou si tous sont \\Deleted) ; plus de 100 messages : 100 sont effacés et destroyed est faux, à rappeler ; { destroyed, old_state, new_state (états Mailbox) } ; MAIL_STATE_MISMATCH, MAIL_MAILBOX_NOT_FOUND, MAIL_MAILBOX_PROTECTED, MAIL_MAILBOX_HAS_CHILDREN, MAIL_MAILBOX_NOT_EMPTY. Droit : titulaire du compte, compte de service";

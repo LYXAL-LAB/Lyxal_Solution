@@ -534,7 +534,7 @@ Repères connus : lire un message de 10 Kio ou poser un drapeau prend 52 ms p95 
 | **J5** | Portée de `queryChanges` | tri par date, sans filtre ou `inMailbox` ; élargir au 12j selon les clients |
 | **J6** | Vue de compte et fils | **ligne de compte dans `mail_message_date`** et **table `mail_thread`**, sous réserve de la mesure du 12a |
 | **J7** | Aperçu | **calculé et gardé en mémoire** ; scellé en base seulement si l'objectif est manqué ; jamais en clair |
-| **J8** | Téléversements | 24 h, 50 Mo par fichier, 1 Gio et 1 000 fichiers par compte, hors quota de la boîte |
+| **J8** | Téléversements | 24 h, 50 Mo par fichier (et au plus `max_message_bytes` : un fichier plus grand ne partirait jamais), 1 Gio et 1 000 fichiers par compte, hors quota de la boîte |
 | **J9** | Adresses de push | **liste d'hôtes connus**, élargie par l'exploitant ; `keys` **obligatoire**. Conséquence : un service push auto-hébergé doit être ajouté. L'obligation de `keys` est plus stricte que la norme |
 | **J10** | Jeton VAPID | le **composer une seule fois** : déplacer la composition dans `lyxal_outbound` (authentification sans état, comme ses autres jetons), appelée aussi par `lyxal_notification` ; aucune primitive nouvelle |
 | **J11** | Absence et script actif | **emplacement séparé** : l'absence ne coupe pas les filtres |
@@ -920,13 +920,13 @@ Téléversement (`POST /jmap/upload/{accountId}/`), `Mailbox/set`, `Email/set`, 
 
 ## E2. SurrealQL
 
-**Table `mail_upload`** (`schema/36_mail_upload.surql`) : `tenant`, `account` (cascade), `key` (unique), `object`, `state` (`pending`, `stored`), `size`, `media_type`, `kept_until`, `expires_at`, `created_at`. Clé : UUID v7, écrite `U<clé>` par JMAP. Lue et écrite par la session système seule. Index : `key`, `(account, state)`, `expires_at`.
+**Table `mail_upload`** (`schema/36_mail_upload.surql`) : `tenant`, `account` (cascade), `key` (unique), `object`, `state` (`pending`, `stored`), `size`, `media_type`, `kept_until`, `expires_at`, `created_at`. Clé : UUID v7, écrite `U<clé>` par JMAP. Lue et écrite par la session système seule. Index : `key` (unique), `account`, `expires_at`.
 
 **Téléversements** (`functions/mail_upload.surql`), sous la session système, après `AccountGrant` :
 
 | Fonction | Contrat |
 | :--- | :--- |
-| `fn::mail_upload_begin` | `{ account, size (absente : inconnue), media_type }` → `{ upload, key, bucket_name, max_size, tenant }`. Compte actif, 50 Mo par fichier, 1 Gio et 1 000 fichiers par compte (les plus anciens non protégés partent d'abord, avec leur fichier), et quota de la boîte : ce qui n'y tiendrait pas est refusé tout de suite |
+| `fn::mail_upload_begin` | `{ account, size (absente : inconnue), media_type }` → `{ upload, key, bucket_name, max_size, tenant }`. Compte actif, 50 Mo par fichier (et au plus `max_message_bytes` : un fichier plus grand ne partirait jamais), 1 Gio et 1 000 fichiers par compte (les plus anciens non protégés partent d'abord, avec leur fichier), et quota de la boîte : ce qui n'y tiendrait pas est refusé tout de suite |
 | `fn::mail_upload_commit` | `{ account, upload, object }` → `{ id, size, media_type }`. Fichier disponible, à sa clé, dans le bucket chiffré `lyxal-mail` de l'organisation ; taille réelle relue et bornes revérifiées |
 | `fn::mail_upload_release` | `{ account, upload }` : écriture abandonnée, fiche et fichier retirés ensemble |
 | `fn::mail_upload_open` | `{ account, uploads (500 au plus) }` → `{ uploads: [{ id, size, media_type, file }], missing }` : ceux du compte seulement ; protégés une heure de plus |
@@ -941,9 +941,9 @@ Téléversement (`POST /jmap/upload/{accountId}/`), `Mailbox/set`, `Email/set`, 
 | `fn::mail_email_destroy` | `{ account, if_state, emails (50 au plus) }` → `{ destroyed, missing, … }`, par `fn::mail_message_expunge` |
 | `fn::mail_jmap_mailbox_create` | `{ account, if_state, name, parent, role, sort_order, subscribed }` → `{ mailbox, … }` |
 | `fn::mail_jmap_mailbox_update` | `{ account, if_state, updates: [{ mailbox, name, parent, role, sort_order, clear, subscribed }] }` → `{ mailboxes, … }` : tout ou rien ; à plusieurs, noms et rôles sont libérés d'abord (deux dossiers échangent leurs noms) |
-| `fn::mail_jmap_mailbox_destroy` | `{ account, if_state, mailbox, remove_messages }` → `{ destroyed, expunged, … }` : au-delà de 500 messages, en efface 500 et rend `destroyed: false`, à rappeler |
+| `fn::mail_jmap_mailbox_destroy` | `{ account, if_state, mailbox, remove_messages }` → `{ destroyed, … }` : au-delà de 100 messages, en efface 100 et rend `destroyed: false`, à rappeler |
 
-Interne : `fn::mail_jmap_write_open($account, $if_state, $type)` (compte actif, état comparé), `fn::mail_jmap_result($result)` (données d'une fonction, ou `THROW` de son code), `fn::mail_upload_room`.
+Interne : `fn::mail_jmap_write_open($account, $if_state, $type)` (compte actif, état comparé), `fn::mail_jmap_result($result)` (données d'une fonction, ou `THROW` de son code), `fn::mail_jmap_messages($account, $emails)` (fiches des messages visibles du compte), `fn::mail_upload_room`.
 
 Core réutilisé : `fn::validation_fields_execute`, `fn::validation_record`, `_integer`, `_boolean`, `_enum`, `_required_string`, `_mime_type`, `_array_length`, `_array_of_strings`, `_array_unique`, `_language_code`. Les règles d'un dossier et d'un message restent dans leurs fonctions. Aucun besoin de Core ni de cryptographie.
 
@@ -957,7 +957,7 @@ Core réutilisé : `fn::validation_fields_execute`, `fn::validation_record`, `_i
 | `lyxal_mail::jmap::email_set` | `Email/set` |
 | `lyxal_mail::jmap::compose` | message écrit ou lu puis rangé : création, `Email/import`, `Email/copy` |
 | `lyxal_mail::jmap::upload` | téléversement, `Blob/copy`, lecture d'un téléversement |
-| `lyxal_mail::ingest` | `MailIngest::store_email` : contenu, fichier chiffré, `fn::mail_email_create`, index ; le chemin d'`APPEND`, sous la preuve `AccountGrant` |
+| `lyxal_mail::ingest` | `MailIngest::store_content`, `index`, `store_upload` : contenu, fichier chiffré et index, communs à `APPEND` et à JMAP |
 | hôte | route de téléversement en flux, limiteur `maxConcurrentUpload`, réponses d'erreur |
 
 Types SurrealQL : `EmailCreateParams` / `EmailCreatedRow`, `EmailUpdateParams` / `EmailUpdated`, `EmailDestroyParams` / `EmailDestroyed`, `JmapMailboxCreateParams`, `JmapMailboxUpdateParams`, `JmapMailboxDestroyParams` et leurs résultats, `UploadBeginParams` / `UploadReservation`, `UploadCommitParams` / `UploadStored`, `UploadReleaseParams`, `UploadOpenParams` / `UploadRows`.
@@ -977,7 +977,7 @@ Types SurrealQL : `EmailCreateParams` / `EmailCreatedRow`, `EmailUpdateParams` /
 | Objets par `/set` | 500 (12b) | `requestTooLarge` |
 | Durée | 20 s : plus aucun objet commencé, les restants sont refusés en `rateLimit` ; 30 s : méthode arrêtée | `serverPartialFail` |
 | Message écrit | `max_message_bytes` ; mémoire réservée d'abord, au plus quatre fois cette taille par appel, dans la classe des dépôts | `tooLarge`, `serverUnavailable` |
-| Dossier supprimé avec ses messages | vidé par 500 jusqu'à l'échéance | `rateLimit`, à rappeler |
+| Dossier supprimé avec ses messages | vidé par 100 jusqu'à l'échéance | `rateLimit`, à rappeler |
 
 Codes nouveaux, thème `error/jmap/` : `MAIL_STATE_MISMATCH` → `stateMismatch` ; thème `error/contenus/` : `MAIL_UPLOAD_NOT_FOUND` → `blobNotFound`, `MAIL_UPLOAD_STATE_INVALID` → `serverFail`, `MAIL_UPLOAD_QUOTA_EXCEEDED` → `507` ou `overQuota`.
 
@@ -992,7 +992,7 @@ Une écriture dont l'issue est inconnue, ou une panne après une écriture, rép
 | `REFERENCE ON DELETE CASCADE` | **utilisé** : `account` et `tenant` de `mail_upload` ; le fichier reste retiré par `fn::storage_object_delete`, jamais par cascade |
 | Permissions de table | **utilisées** : `mail_upload` fermée à toute session d'utilisateur |
 | Index `expires_at` | **utilisé** : purge sans parcourir la table |
-| Compteurs tenus par événement pour le volume en attente | non retenus : 1 000 fiches au plus par compte, sommées par l'index `(account, state)` |
+| Compteurs tenus par événement pour le volume en attente | non retenus : 1 000 fiches au plus par compte, sommées par l'index `account` |
 | Séquences | non retenues : les numéros de modification viennent du compteur du compte, dans la transaction |
 | Vues, `COMPUTED`, `CHANGEFEED`, relations, plein texte, `HNSW`, `FLEXIBLE`, `DEFINE ACCESS` | sans objet |
 | `LIVE SELECT` | au 12h |
@@ -1010,6 +1010,9 @@ Une écriture dont l'issue est inconnue, ou une panne après une écriture, rép
 | **E-7** | Un dossier à rôle garde son nom et son parent, et ne se supprime pas ; son rôle, son rang et son abonnement se changent, sauf le rôle de la boîte de réception |
 | **E-8** | Le type annoncé d'un téléversement est gardé et rendu, jamais donné au stockage : la liste des types refusés de `lyxal_storage` vise les documents, pas le courrier |
 | **E-9** | Un message écrit sans `Message-ID` ou sans `Date` les reçoit ; la partie droite du `Message-ID` est le domaine de l'adresse du compte |
+| **E-10** | `$deleted` est refusé en écriture (`invalidProperties`) : un message `\Deleted` n'existe pas pour JMAP (12a) ; le poser serait une suppression déguisée |
+| **E-11** | Plusieurs dossiers dans `mailboxIds` : `tooManyMailboxes` (RFC 8621 §4.6), jamais un choix silencieux |
+| **E-12** | Un dossier plein est vidé par lots de 100 : une suppression coûte de 20 à 40 ms sur SurrealDB 3.3.4 dès que la base a beaucoup de tables (voir E7) |
 
 ## E7. Essais et mesures
 

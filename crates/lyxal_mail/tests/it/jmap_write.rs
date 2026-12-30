@@ -765,7 +765,7 @@ async fn simultaneous_writes_are_all_done() {
     jmap.assert_no_memory();
 }
 
-/// Un dossier de plus de 500 messages est vidé par lots, puis supprimé, dans un seul appel.
+/// Un dossier de plus de 100 messages est vidé par lots, puis supprimé, dans un seul appel.
 #[tokio::test]
 async fn a_large_folder_is_destroyed_in_batches() {
     let bench = bench().await;
@@ -782,9 +782,9 @@ async fn a_large_folder_is_destroyed_in_batches() {
     let emails = json!({ "i": { "blobId": blob["blobId"], "mailboxIds": { &folder: true } } });
     jmap.call("Email/import", json!({ "emails": emails })).await;
     let mut held = 1;
-    while held <= 1_000 {
+    while held <= 200 {
         let messages: Vec<String> = bench
-            .values("SELECT VALUE <string> id FROM mail_message LIMIT 256")
+            .values("SELECT VALUE <string> id FROM mail_message LIMIT 100")
             .await;
         held += messages.len();
         person
