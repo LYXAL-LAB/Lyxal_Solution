@@ -203,17 +203,21 @@ DEFINE FUNCTION OVERWRITE fn::mail_tombstone_purge($params: object) {
     LET $tenants = array::distinct(SELECT VALUE tenant FROM mail_account);
     LET $rows = array::slice(array::flatten(array::map($tenants, |$tenant| {
         LET $cutoff = time::now() - duration::from_days(fn::mail_settings_effective({ tenant: $tenant }).tombstone_retention_days);
-        RETURN (SELECT id, account, modseq, created_at FROM mail_tombstone WHERE tenant = $tenant AND created_at < $cutoff ORDER BY created_at LIMIT $p.limit);
+        RETURN (SELECT id, account, thread, modseq, created_at FROM mail_tombstone WHERE tenant = $tenant AND created_at < $cutoff ORDER BY created_at LIMIT $p.limit);
     })), 0, $p.limit);
     IF array::len($rows) = 0 { RETURN fn::result_ok({ purged: 0 }); };
     DELETE $rows.id;
     -- Plancher du compte : plus haut numéro de modification purgé
     FOR $account IN array::distinct($rows.account) {
-        LET $floor = math::max(array::map(array::filter($rows, |$row| $row.account = $account), |$row| $row.modseq));
+        LET $mine = array::filter($rows, |$row| $row.account = $account);
+        LET $floor = math::max($mine.modseq);
         UPDATE $account SET changes_floor = math::max([changes_floor, $floor]);
+        -- Fils restés vides (JMAP) : leur fiche, pierre tombale du fil, part avec le dernier effacement
+        LET $threads = array::map(array::distinct(array::filter($mine.thread, |$thread| $thread IS NOT NONE)), |$thread| fn::mail_thread_key($account, $thread));
+        IF array::len($threads) > 0 { DELETE $threads WHERE array::len(boxes) = 0 AND modseq <= $floor; };
     };
     RETURN fn::result_ok({ purged: array::len($rows) });
-} COMMENT "Maintenance ({ limit : 1 000 }) : pierres tombales plus anciennes que la conservation de leur organisation (tombstone_retention_days, 30 jours par défaut) retirées ; le plancher des comptes (changes_floor) avance au plus haut numéro purgé : une synchronisation plus ancienne rend MAIL_CHANGES_TOO_OLD ; { purged }. Droit : session système, compte de service";
+} COMMENT "Maintenance ({ limit : 1 000 }) : pierres tombales plus anciennes que la conservation de leur organisation (tombstone_retention_days, 30 jours par défaut) retirées ; le plancher des comptes (changes_floor) avance au plus haut numéro purgé : une synchronisation plus ancienne rend MAIL_CHANGES_TOO_OLD ; avec le dernier effacement d'un fil resté vide part la fiche de ce fil (mail_thread) ; { purged }. Droit : session système, compte de service";
 
 -- ----------------------------------------------------------------------------
 -- fn::mail_account_purge_step
@@ -244,6 +248,12 @@ DEFINE FUNCTION OVERWRITE fn::mail_account_purge_step($params: object) {
     };
     -- Anti-spam (lot 11) : quarantaine, échantillons, réputation et listes du compte, par lots
     IF fn::mail_spam_account_purge($account.id, $p.limit) > 0 { RETURN fn::result_ok({ accounts: 0, messages: 0, done: false }); };
+    -- Fils du compte (JMAP, sous-lot 12a), par lots
+    LET $threads = (SELECT VALUE id FROM mail_thread WHERE account = $account.id LIMIT $p.limit);
+    IF array::len($threads) > 0 {
+        IF array::len(DELETE $threads RETURN BEFORE) = 0 { RETURN fn::error_result("MAIL_WRITE_FORBIDDEN", $p.language, { table: "mail_thread" }); };
+        RETURN fn::result_ok({ accounts: 0, messages: 0, done: false });
+    };
     LET $contents = (SELECT id, tenant, key, object FROM mail_content WHERE account = $account.id LIMIT $p.limit);
     IF array::len($contents) > 0 {
         FOR $content IN $contents { fn::mail_content_remove($content); };
@@ -260,4 +270,4 @@ DEFINE FUNCTION OVERWRITE fn::mail_account_purge_step($params: object) {
     LET $deleted = (DELETE ONLY $account.id RETURN BEFORE);
     IF $deleted == NONE { RETURN fn::error_result("MAIL_WRITE_FORBIDDEN", $p.language, { table: "mail_account" }); };
     RETURN fn::result_ok({ accounts: 1, messages: 0, done: array::len(SELECT VALUE id FROM mail_account WHERE state = "deleting" LIMIT 1) = 0 });
-} COMMENT "Maintenance ({ limit : 500 }) : purge par étapes d'un compte en suppression (deleting) : ses messages par lots, puis ses données anti-spam par lots (quarantaine, échantillons, réputation, listes d'expéditeurs), puis ses contenus avec leurs fichiers (même transaction), puis les identifiants déjà vus de ses scripts Sieve par lots, puis ses scripts et le compte, ses dossiers et ses pierres tombales ; publie mail.account.deleted ; { accounts (comptes purgés), messages (messages retirés), done (plus aucun compte à purger) }, à rappeler jusqu'à done. Droit : session système, ou compte de service qui gère aussi les fichiers (storage.worker)";
+} COMMENT "Maintenance ({ limit : 500 }) : purge par étapes d'un compte en suppression (deleting) : ses messages par lots, puis ses données anti-spam par lots (quarantaine, échantillons, réputation, listes d'expéditeurs), puis ses fils par lots, puis ses contenus avec leurs fichiers (même transaction), puis les identifiants déjà vus de ses scripts Sieve par lots, puis ses scripts et le compte, ses dossiers et ses pierres tombales ; publie mail.account.deleted ; { accounts (comptes purgés), messages (messages retirés), done (plus aucun compte à purger) }, à rappeler jusqu'à done. Droit : session système, ou compte de service qui gère aussi les fichiers (storage.worker)";

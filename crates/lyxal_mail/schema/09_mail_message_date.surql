@@ -2,9 +2,14 @@
 -- ============================================================================
 -- TABLE  : mail_message_date
 -- MODULE : lyxal_mail
--- RÔLE   : Vue ordonnée des messages d'un dossier par date interne (pages par date)
+-- RÔLE   : Vues ordonnées des messages par date interne : d'un dossier, et de tout un compte
 -- ============================================================================
--- Une fiche par message, d'identifiant ordonné
+-- Vue de compte (sous-lot 12a) : une fiche par message visible par JMAP (ni effacé, ni \Deleted),
+-- d'identifiant mail_message_date:⟨<clé du compte>_<5·10^17 − date interne en µs>_<email_id>⟩ :
+-- le plus récent d'abord, dans l'ordre croissant des identifiants, seul ordre où LIMIT arrête le
+-- parcours d'une plage (un tri décroissant avec LIMIT rend de mauvaises fiches, SurrealDB 3.3.4) ;
+-- lue par fn::mail_account_date_page ; sans dossier ni UID.
+-- Vue de dossier : une fiche par message, d'identifiant ordonné
 -- mail_message_date:⟨<clé du dossier>_<10^16 + date interne en µs>_<10^10 + UID>⟩ (décision P1) :
 -- une page par date se lit par des plages d'identifiants bornées (fn::mail_message_date_page),
 -- qui ne parcourent que les fiches de la fenêtre lue, permissions comprises. Écrite par les
@@ -30,7 +35,7 @@ DEFINE TABLE OVERWRITE mail_message_date
             AND (($auth.identity ?? $auth.application).not_before IS NONE OR $auth.created_at >= ($auth.identity ?? $auth.application).not_before)
             AND type::is_int($token.pv) AND $token.pv >= ($auth.identity ?? $auth.application).permissions_version
         FOR create, update, delete NONE
-    COMMENT "Vue des messages d'un dossier ordonnée par date interne, tenue par les événements des messages";
+    COMMENT "Vues des messages d'un dossier, et des messages visibles d'un compte, ordonnées par date interne, tenues par les événements des messages";
 
 DEFINE FIELD OVERWRITE tenant ON TABLE mail_message_date
     TYPE record<auth_organization>
@@ -50,10 +55,10 @@ DEFINE FIELD OVERWRITE owner ON TABLE mail_message_date
     COMMENT "Titulaire du compte (identité) à l'inscription, recopié de mail_account.identity (garde) : clé du contrôle de lecture par fiche (décision P1) ; jamais changé (le titulaire d'un compte ne change pas ; identité supprimée : compte en suppression)";
 
 DEFINE FIELD OVERWRITE mailbox ON TABLE mail_message_date
-    TYPE record<mail_mailbox>
+    TYPE option<record<mail_mailbox>>
     REFERENCE ON DELETE CASCADE
     READONLY
-    COMMENT "Dossier";
+    COMMENT "Dossier (NONE : fiche de la vue de compte)";
 
 DEFINE FIELD OVERWRITE message ON TABLE mail_message_date
     TYPE record<mail_message>
@@ -66,6 +71,6 @@ DEFINE FIELD OVERWRITE received_at ON TABLE mail_message_date
     COMMENT "Date interne du message";
 
 DEFINE FIELD OVERWRITE uid ON TABLE mail_message_date
-    TYPE int
+    TYPE option<int>
     READONLY
-    COMMENT "UID du message dans le dossier";
+    COMMENT "UID du message dans le dossier (NONE : fiche de la vue de compte)";

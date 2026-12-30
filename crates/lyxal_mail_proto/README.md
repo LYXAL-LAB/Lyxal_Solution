@@ -392,7 +392,7 @@ session.
 | `response::fetch::write_*_prefix`, `write_literal_header` | En-tête d'un littéral (`BODY[…] {n}`, `BINARY[…] ~{n}`, `RFC822 {n}`) : l'appelant envoie ensuite les octets en flux, aucune réponse entière en mémoire (décision I30) |
 | `utf7` | Noms de dossiers : UTF-7 modifié strict (forme non canonique refusée) pour une session rev1, UTF-8 sinon (décision I21) ; `INBOX` sans égard à la casse |
 | `date` | `date-time` et `date` lus et écrits par `time` |
-| `Flag`, `Keyword` | Drapeaux système et mots-clés (atomes de 128 octets au plus, règle `fn::mail_keywords_rule`) |
+| `Flag`, `Keyword` | Drapeaux système et mots-clés (atomes de 255 octets au plus, règle `fn::mail_keywords_rule`) |
 | `Sequence`, `parse_sequence_set` | Ensembles de séquences (`*`, `$`, plages inversées ; numéros `nz-number` : ni `0` ni zéro en tête), `resolve` en intervalles croissants |
 | `ImapLimits` | `max_line_bytes`, `max_command_bytes`, `max_append_bytes` (section `[imap]` de l'hôte, plan §15) |
 | `response::sort`, `parser::sort` (sous-lot 9d) | `SORT [RETURN (…)] (critères) charset recherche` et `UID SORT` : critères `ARRIVAL`, `CC`, `DATE`, `FROM`, `SIZE`, `SUBJECT`, `TO`, `DISPLAYFROM`, `DISPLAYTO` (RFC 5957), chacun précédé ou non de `REVERSE`, 18 au plus ; `CHARSET` exigé (`UTF-8`, `US-ASCII`, jeux de `mail-parser` ; inconnu : `NO [BADCHARSET]`) ; options de `RETURN` et critères lus par l'analyseur de `SEARCH`, avec ses bornes ; réponse `* SORT …` (`(MODSEQ n)` avec un critère `MODSEQ`) ou `* ESEARCH` (`ESORT`, RFC 5267 : `ALL` dans l'ordre du tri, plages croissantes seules réunies) |
@@ -814,8 +814,8 @@ Règles à connaître pour s'en servir :
   `tooManyMailboxes` ;
 * un `blobId` porte sa source : `M<message>`, `U<téléversement>`, `P<1-2>_M<message>` pour une partie ;
 * `BodyStructure::property` rend `ContentNeeded` quand il lui faut des octets que la structure
-  rangée n'a pas : taille décodée d'une partie en base64 ou quoted-printable, champs d'en-tête d'une
-  partie. L'appelant lit alors le fichier ;
+  rangée n'a pas : champs d'en-tête ou texte d'une partie. La taille décodée est lue avec le message
+  (`BodyPart::decoded_size`). L'appelant lit alors le fichier ;
 * le découpage `textBody` / `htmlBody` / `attachments` suit l'algorithme de la RFC 8621 §4.1.4 sans
   récursion. Les parties que ce code laisserait de côté vont dans `attachments` : aucune ne se perd ;
 * `SearchProgram` a la forme du programme de `fn::mail_message_search` de `lyxal_mail` (nœuds postfixes,

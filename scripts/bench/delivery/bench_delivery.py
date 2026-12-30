@@ -150,7 +150,7 @@ def item(begin: str, opened: str, key: str, tag: str, to: list[tuple[str, str]],
         to: {people(to)},
         cc: {people(cc)} }},
     structure: {{ }}, has_attachment: false,
-    reception: {{ spf: 'pass', dkim: 'pass', dmarc: 'pass', iprev: 'pass', antivirus: 'not_scanned', spam: 'none', tls: true }} }}"""
+    reception: {{ spf: 'pass', dkim: 'pass', dmarc: 'pass', iprev: 'pass', antivirus: 'not_scanned', spam: {{ verdict: 'ham', score: 0.0, percent: 0 }}, tls: true }} }}"""
 
 
 def delivery(organisation: dict, account: str, tag: str) -> str:
