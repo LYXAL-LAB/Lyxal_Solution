@@ -232,6 +232,20 @@ DEFINE FUNCTION OVERWRITE fn::auth_identity_get($params: object) {
     }));
 } COMMENT "Lit une identité visible par l'appelant ({ identity }) avec identifiants, adresses et, pour elle-même ou un administrateur, ses adhésions ; admin_metadata réservé à auth.identity.read";
 
+DEFINE FUNCTION OVERWRITE fn::auth_locale_candidates($params: object) {
+    LET $report = fn::validation_fields_execute($params, {
+        identity: { checks: [|$v: any| fn::validation_record($v, "auth_identity")], required: true },
+        organization: { checks: [|$v: any| fn::validation_record($v, "auth_organization")], required: true },
+        language: { checks: [|$v: any| fn::validation_language_code($v, false, NONE)], default: "fr" }
+    }, "reject");
+    IF !$report.valid {
+        RETURN fn::error_result("AUTH_INVALID_PARAMETERS", IF type::is_string($params.language) { $params.language } ELSE { NONE }, { fields: $report.by_field });
+    };
+    LET $p = $report.value;
+    LET $wanted = [(SELECT VALUE traits.locale FROM ONLY $p.identity), (SELECT VALUE locale FROM ONLY $p.organization)];
+    RETURN fn::result_ok($wanted.filter(|$one| type::is_string($one)));
+} COMMENT "Langues voulues pour écrire au nom d'une personne ({ identity, organization }) : [langue de la personne, langue de l'organisation], sans celles qui manquent ou que l'appelant ne peut pas lire ; à passer à fn::i18n_locale_resolve";
+
 -- ----------------------------------------------------------------------------
 -- fn::auth_identity_list
 -- ----------------------------------------------------------------------------

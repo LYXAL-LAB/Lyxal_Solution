@@ -7,8 +7,9 @@
 -- confie à lyxal_mail. Ici : langue du texte, sort de l'envoi, échec noté dans l'événement.
 
 DEFINE FUNCTION OVERWRITE fn::calendar_message_locale($author: record<auth_identity>, $tenant: record<auth_organization>) -> string {
-    LET $wanted = [(SELECT VALUE traits.locale FROM ONLY $author), (SELECT VALUE locale FROM ONLY $tenant)];
-    LET $chosen = fn::i18n_locale_resolve({ candidates: $wanted.filter(|$one| type::is_string($one)) });
+    LET $wanted = fn::auth_locale_candidates({ identity: <string> $author, organization: <string> $tenant });
+    IF !$wanted.ok { THROW $wanted.error.code; };
+    LET $chosen = fn::i18n_locale_resolve({ candidates: $wanted.data });
     IF !$chosen.ok { THROW $chosen.error.code; };
     RETURN $chosen.data.locale;
 } COMMENT "Interne : langue d'un courrier : celle de son auteur, sinon de l'organisation, sinon de l'installation";
