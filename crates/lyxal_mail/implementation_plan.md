@@ -979,7 +979,7 @@ Types SurrealQL : `EmailCreateParams` / `EmailCreatedRow`, `EmailUpdateParams` /
 | Message écrit | `max_message_bytes` ; mémoire réservée d'abord, au plus quatre fois cette taille par appel, dans la classe des dépôts | `tooLarge`, `serverUnavailable` |
 | Dossier supprimé avec ses messages | vidé par 500 jusqu'à l'échéance | `rateLimit`, à rappeler |
 
-Codes nouveaux, thème `error/jmap/` : `MAIL_STATE_MISMATCH` → `stateMismatch` ; `MAIL_EMAIL_NOT_FOUND` → `notFound` ; thème `error/contenus/` : `MAIL_UPLOAD_NOT_FOUND` → `blobNotFound`, `MAIL_UPLOAD_STATE_INVALID` → `serverFail`, `MAIL_UPLOAD_QUOTA_EXCEEDED` → `507` ou `overQuota`.
+Codes nouveaux, thème `error/jmap/` : `MAIL_STATE_MISMATCH` → `stateMismatch` ; thème `error/contenus/` : `MAIL_UPLOAD_NOT_FOUND` → `blobNotFound`, `MAIL_UPLOAD_STATE_INVALID` → `serverFail`, `MAIL_UPLOAD_QUOTA_EXCEEDED` → `507` ou `overQuota`.
 
 Une écriture dont l'issue est inconnue, ou une panne après une écriture, répond `serverPartialFail` : le client relit. Jamais un succès partiel annoncé comme entier.
 
