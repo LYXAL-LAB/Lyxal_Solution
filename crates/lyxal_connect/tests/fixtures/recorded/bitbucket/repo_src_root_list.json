@@ -1,0 +1,60 @@
+{
+  "connection": "oauth",
+  "scopes": [
+    "repository"
+  ],
+  "input": {
+    "workspace": "atelier-exemple",
+    "repo_slug": "site",
+    "commit": "main",
+    "pagelen": 10
+  },
+  "request": {
+    "method": "GET",
+    "path": "/2.0/repositories/atelier-exemple/site/src/main/",
+    "query": {
+      "pagelen": "10"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "values": [
+        {
+          "path": "docs",
+          "type": "commit_directory"
+        },
+        {
+          "path": "LISEZMOI.md",
+          "type": "commit_file",
+          "size": 120
+        }
+      ],
+      "pagelen": 10,
+      "page": 1,
+      "next": "https://api.bitbucket.org/2.0/repositories/atelier-exemple/site/src/0123456789abcdef/?page=suite"
+    }
+  },
+  "output": {
+    "src": [
+      {
+        "path": "docs",
+        "type": "commit_directory"
+      },
+      {
+        "path": "LISEZMOI.md",
+        "type": "commit_file",
+        "size": 120
+      }
+    ]
+  },
+  "next": {
+    "url": "https://api.bitbucket.org/2.0/repositories/atelier-exemple/site/src/0123456789abcdef/?page=suite"
+  }
+}

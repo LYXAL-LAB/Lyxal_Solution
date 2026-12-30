@@ -1,0 +1,135 @@
+{
+  "id": "bitbucket",
+  "version": "0.1.0",
+  "labels": {
+    "name": "connect.bitbucket.name",
+    "description": "connect.bitbucket.description"
+  },
+  "categories": [
+    "developer"
+  ],
+  "stability": "beta",
+  "documentation": "https://developer.atlassian.com/cloud/bitbucket/rest/intro/",
+  "hosts": {
+    "exact": [
+      "api.bitbucket.org",
+      "bitbucket.org"
+    ],
+    "suffixes": []
+  },
+  "base_url": "https://api.bitbucket.org/2.0",
+  "auth": [
+    {
+      "kind": "basic",
+      "apply": "basic"
+    },
+    {
+      "kind": "oauth2_code",
+      "apply": "bearer",
+      "authorize_url": "https://bitbucket.org/site/oauth2/authorize",
+      "token_url": "https://bitbucket.org/site/oauth2/access_token",
+      "pkce": "none",
+      "client_auth": "client_secret_basic",
+      "default_scopes": [
+        "account",
+        "repository",
+        "pullrequest"
+      ]
+    }
+  ],
+  "rate_limit": {
+    "level": "connection",
+    "per_second": 5
+  },
+  "test": {
+    "operation": "user_whoami"
+  },
+  "whoami": {
+    "operation": "user_whoami"
+  },
+  "services": [
+    {
+      "id": "repositories",
+      "labels": {
+        "fr": "Dépôts",
+        "en": "Repositories"
+      }
+    },
+    {
+      "id": "source",
+      "labels": {
+        "fr": "Fichiers",
+        "en": "Files"
+      }
+    },
+    {
+      "id": "commits",
+      "labels": {
+        "fr": "Commits et analyses",
+        "en": "Commits and reports"
+      }
+    },
+    {
+      "id": "branches",
+      "labels": {
+        "fr": "Branches et étiquettes de version",
+        "en": "Branches and tags"
+      }
+    },
+    {
+      "id": "pull_requests",
+      "labels": {
+        "fr": "Demandes de fusion",
+        "en": "Pull requests"
+      }
+    },
+    {
+      "id": "pipelines",
+      "labels": {
+        "fr": "Pipelines et déploiements",
+        "en": "Pipelines and deployments"
+      }
+    },
+    {
+      "id": "projects",
+      "labels": {
+        "fr": "Projets",
+        "en": "Projects"
+      }
+    },
+    {
+      "id": "snippets",
+      "labels": {
+        "fr": "Extraits",
+        "en": "Snippets"
+      }
+    },
+    {
+      "id": "workspaces",
+      "labels": {
+        "fr": "Espaces de travail et personnes",
+        "en": "Workspaces and users"
+      }
+    }
+  ],
+  "triggers": [
+    {
+      "id": "events",
+      "kind": "webhook_manual",
+      "labels": {
+        "name": "connect.bitbucket.events"
+      },
+      "verification": "hmac",
+      "signature": {
+        "header": "x-hub-signature",
+        "prefix": "sha256=",
+        "encoding": "hex"
+      },
+      "secret": "supplied",
+      "event_id_headers": [
+        "x-request-uuid"
+      ],
+      "event_type_header": "x-event-key"
+    }
+  ]
+}

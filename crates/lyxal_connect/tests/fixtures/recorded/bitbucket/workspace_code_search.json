@@ -1,0 +1,69 @@
+{
+  "connection": "oauth",
+  "scopes": [
+    "repository"
+  ],
+  "input": {
+    "workspace": "atelier-exemple",
+    "search_term": "devis",
+    "filters": {
+      "attribute": "language",
+      "eq": "python"
+    },
+    "max_results": 10
+  },
+  "request": {
+    "method": "POST",
+    "path": "/2.0/workspaces/atelier-exemple/codesearch",
+    "query": {},
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    },
+    "json": {
+      "query": {
+        "search_term": "devis",
+        "filters": {
+          "attribute": "language",
+          "eq": "python"
+        }
+      },
+      "config": {
+        "max_results": 10
+      }
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "id": "recherche-1",
+      "matched_files": [
+        {
+          "path": "src/devis.py",
+          "name": "devis.py",
+          "language": "python"
+        }
+      ],
+      "repositories": [],
+      "pagination": {
+        "has_more": false
+      }
+    }
+  },
+  "output": {
+    "id": "recherche-1",
+    "matched_files": [
+      {
+        "path": "src/devis.py",
+        "name": "devis.py",
+        "language": "python"
+      }
+    ],
+    "repositories": [],
+    "pagination": {
+      "has_more": false
+    }
+  }
+}

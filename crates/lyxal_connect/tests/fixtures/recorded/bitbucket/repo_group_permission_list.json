@@ -1,0 +1,95 @@
+{
+  "connection": "oauth",
+  "scopes": [
+    "repository:admin"
+  ],
+  "input": {
+    "repo_slug": "exemple",
+    "workspace": "exemple"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/2.0/repositories/exemple/exemple/permissions-config/groups",
+    "query": {},
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "pagelen": 10,
+      "values": [
+        {
+          "type": "repository_group_permission",
+          "group": {
+            "type": "group",
+            "name": "Administrators",
+            "slug": "administrators"
+          },
+          "permission": "admin",
+          "links": {
+            "self": {
+              "href": "https://api.bitbucket.org/2.0/repositories/atlassian_tutorial/geordi/permissions-config/groups/administrators"
+            }
+          }
+        },
+        {
+          "type": "repository_group_permission",
+          "group": {
+            "type": "group",
+            "name": "Developers",
+            "slug": "developers"
+          },
+          "permission": "read",
+          "links": {
+            "self": {
+              "href": "https://api.bitbucket.org/2.0/repositories/atlassian_tutorial/geordi/permissions-config/groups/developers"
+            }
+          }
+        }
+      ],
+      "page": 1,
+      "size": 2,
+      "next": "https://api.bitbucket.org/2.0/page-2"
+    }
+  },
+  "output": {
+    "groups": [
+      {
+        "type": "repository_group_permission",
+        "group": {
+          "type": "group",
+          "name": "Administrators",
+          "slug": "administrators"
+        },
+        "permission": "admin",
+        "links": {
+          "self": {
+            "href": "https://api.bitbucket.org/2.0/repositories/atlassian_tutorial/geordi/permissions-config/groups/administrators"
+          }
+        }
+      },
+      {
+        "type": "repository_group_permission",
+        "group": {
+          "type": "group",
+          "name": "Developers",
+          "slug": "developers"
+        },
+        "permission": "read",
+        "links": {
+          "self": {
+            "href": "https://api.bitbucket.org/2.0/repositories/atlassian_tutorial/geordi/permissions-config/groups/developers"
+          }
+        }
+      }
+    ]
+  },
+  "next": {
+    "url": "https://api.bitbucket.org/2.0/page-2"
+  }
+}
