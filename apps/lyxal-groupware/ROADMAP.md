@@ -6,7 +6,7 @@ décrit par `implementation_plan.md` à la racine du dépôt.
 
 | Étape | Thème | Plan ou lot |
 | :--- | :--- | :--- |
-| 5 | JMAP et découverte `/.well-known/…` sur le port HTTP | lot 12 |
+| 5 | JMAP : recherche, écriture, téléversement, notifications (lecture faite, sous-lot 12c) | lot 12 |
 | 6 | Certificats de `lyxal_secrets`, ACME, échéances, OCSP ; signal de rechargement immédiat si le besoin apparaît | lot 13 |
 | 7 | DAV : découverte (15d), puis agendas (16) et contacts (19) | lots 15 à 19 |
 | 8 | Durcissement, charge, essais réels (dont ceux de la réception SMTP : `crates/lyxal_mail/ROADMAP.md`) | lots 21, 22 |
@@ -59,7 +59,7 @@ décrit par `implementation_plan.md` à la racine du dépôt.
   (registre non relu au lot 3) ; aucun ALPN n'est annoncé sur ces écoutes. À revoir si un nom
   est enregistré.
 * **Proxys de confiance du port HTTP** (`X-Forwarded-For`, `lyxal_host::net::client_ip`) : sans
-  objet tant que les routes du port HTTP n'utilisent pas l'adresse du client (JMAP, lot 12). DAV a sa
+  objet tant que les routes du port HTTP n'utilisent pas l'adresse du client. DAV et JMAP ont leur
   propre écoute, en mode TCP derrière un répartiteur.
 * **Limites partagées entre nœuds** : compteurs par réseau en mémoire et par nœud ; depuis le
   lot 5, seuls les bannissements sont partagés (liste de blocage de l'installation, décision

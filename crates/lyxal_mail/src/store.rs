@@ -25,10 +25,11 @@ use crate::models::{
     MessageCreateParams, MessageListParams, MessagePage, MessageRefParams, MessageSizePage,
     MessageSortPage, MessageThreadPage, MoveResult, NetworkBlock, Quota, RecipientResolveParams,
     ResolvedRecipient, SettingsGetParams, SettingsSetParams, SettingsView, StoredSettings,
-    ThreadGetParams, ThreadMessages, TombstonesPurged, TransferParams,
+    ThreadGetParams, Threads, TombstonesPurged, TransferParams,
 };
 use crate::models::{
-    AccountScope, AccountScopeParams, JmapChanges, JmapChangesParams, JmapStates, MailboxChanges,
+    AccountScope, AccountScopeParams, EmailGetParams, EmailRows, JmapChanges, JmapChangesParams,
+    JmapMailboxes, JmapStates, MailboxChanges,
 };
 use crate::models::{
     DkimKey, DkimKeyActivateParams, DkimKeyCreateParams, DkimKeyListParams, DkimKeyPage,
@@ -453,6 +454,16 @@ impl MailStore {
         self.call_fn("mail_jmap_states", params).await
     }
 
+    /// `fn::mail_jmap_mailboxes` : dossiers d'un compte et leur état JMAP.
+    pub async fn jmap_mailboxes(&self, params: AccountScopeParams) -> Call<JmapMailboxes> {
+        self.call_fn("mail_jmap_mailboxes", params).await
+    }
+
+    /// `fn::mail_email_get` : messages d'un compte par identifiant JMAP.
+    pub async fn email_get(&self, params: EmailGetParams) -> Call<EmailRows> {
+        self.call_fn("mail_email_get", params).await
+    }
+
     /// `fn::mail_email_changes` : messages changés depuis un état JMAP.
     pub async fn email_changes(&self, params: JmapChangesParams) -> Call<JmapChanges> {
         self.call_fn("mail_email_changes", params).await
@@ -506,8 +517,8 @@ impl MailStore {
         self.call_fn("mail_subscription_set", params).await
     }
 
-    /// `fn::mail_thread_get` : messages d'un fil.
-    pub async fn thread_get(&self, params: ThreadGetParams) -> Call<ThreadMessages> {
+    /// `fn::mail_thread_get` : messages visibles de fils, par date.
+    pub async fn thread_get(&self, params: ThreadGetParams) -> Call<Threads> {
         self.call_fn("mail_thread_get", params).await
     }
 

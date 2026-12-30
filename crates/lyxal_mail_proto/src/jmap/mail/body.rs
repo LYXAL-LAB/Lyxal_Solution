@@ -9,6 +9,7 @@
 
 use std::borrow::Cow;
 use std::collections::BTreeSet;
+use std::ops::Range;
 
 use mail_parser::Charset;
 use serde::Serialize;
@@ -236,6 +237,56 @@ impl<'a> BodyStructure<'a> {
         }))
     }
 
+    /// Plages du message brut à lire pour rendre `properties` : en-têtes et corps, dans l'ordre
+    /// des parties, avec des recouvrements possibles.
+    pub fn ranges(
+        &self,
+        properties: &[EmailProperty],
+        arguments: &BodyArguments,
+    ) -> Vec<Range<u64>> {
+        let in_headers = arguments
+            .properties
+            .iter()
+            .any(|property| matches!(property, BodyProperty::Headers | BodyProperty::Header(_)));
+        let mut headers = BTreeSet::new();
+        let mut ranges = Vec::new();
+        for property in properties {
+            match property {
+                EmailProperty::Headers | EmailProperty::Header(_) => {
+                    headers.insert(0);
+                }
+                EmailProperty::TextBody if in_headers => headers.extend(&self.text),
+                EmailProperty::HtmlBody if in_headers => headers.extend(&self.html),
+                EmailProperty::Attachments if in_headers => headers.extend(&self.attachments),
+                EmailProperty::BodyStructure if in_headers => headers.extend(0..self.nodes.len()),
+                EmailProperty::BodyValues => ranges.extend(
+                    self.value_nodes(arguments)
+                        .filter_map(|node| node.part.position)
+                        .map(|position| position.body_offset..position.end_offset),
+                ),
+                _ => {}
+            }
+        }
+        ranges.extend(
+            headers
+                .into_iter()
+                .filter_map(|index: usize| self.nodes.get(index)?.part.position)
+                .map(|position| position.header_offset..position.body_offset),
+        );
+        ranges
+    }
+
+    /// Partie dont le début sert d'aperçu : le premier texte non vide de `textBody`, sinon de
+    /// `htmlBody`.
+    pub fn preview_part(&self) -> Option<&'a BodyPart> {
+        self.text
+            .iter()
+            .chain(&self.html)
+            .filter_map(|index| self.nodes.get(*index))
+            .map(|node| node.part)
+            .find(|part| part.media_type == "text" && part.decoded_size > 0)
+    }
+
     /// Arbre des parties. Une partie est rangée avant ses descendantes : parcourues à l'envers,
     /// les filles sont prêtes avant leur mère.
     fn tree_json<'r>(
@@ -402,6 +453,13 @@ fn charset(part: &BodyPart) -> Option<Cow<'_, str>> {
     }
 }
 
+/// Partie que désigne un `blobId` de partie, messages joints traversés ; `None` si le message n'a
+/// pas cette partie, ou si c'est un `multipart`. Sans position, elle est dans un message joint
+/// encodé : [`part_content`] la lit dans le message entier.
+pub fn blob_part<'p>(structure: &'p BodyPart, path: &PartPath) -> Option<&'p BodyPart> {
+    find(structure, path.numbers()).filter(|part| part.media_type != "multipart")
+}
+
 /// Contenu décodé de la partie `path` d'un message : ce que désigne un `blobId` de partie. `None`
 /// si le message n'a pas cette partie, ou si c'est un `multipart`.
 ///
@@ -413,7 +471,7 @@ pub fn part_content<'m>(
     path: &PartPath,
     limits: &MimeLimits,
 ) -> Option<Cow<'m, [u8]>> {
-    let part = find(structure, path.numbers()).filter(|part| part.media_type != "multipart")?;
+    let part = blob_part(structure, path)?;
     if part.position.is_some() {
         return Some(part.encoding().0.decode(RawPart::of(message, part).body?));
     }
@@ -489,21 +547,7 @@ impl std::fmt::Debug for BodyValue {
 pub fn body_value(part: &BodyPart, body: &[u8], max: Option<u64>) -> BodyValue {
     let (encoding, known) = part.encoding();
     let (bytes, malformed) = encoding.decode_checked(body);
-    let declared = charset(part).unwrap_or(Cow::Borrowed("us-ascii"));
-    let is_ascii = declared.trim().eq_ignore_ascii_case("us-ascii");
-    let charset = Charset::from_label(declared.trim().as_bytes());
-    let is_unknown = charset.is_none();
-    let (text, misread) = match charset {
-        // Texte dit ASCII qui ne l'est pas : presque toujours de l'UTF-8
-        Some(charset) if !is_ascii || bytes.is_ascii() => charset.decode_checked(&bytes),
-        _ => match std::str::from_utf8(&bytes) {
-            Ok(text) => (Cow::Borrowed(text), is_unknown || !bytes.is_ascii()),
-            Err(_) => match Charset::from_label(b"windows-1252") {
-                Some(latin) => (latin.decode(&bytes), true),
-                None => (String::from_utf8_lossy(&bytes), true),
-            },
-        },
-    };
+    let (text, misread) = decode_text(part, &bytes);
     let mut value = if text.contains("\r\n") {
         text.replace("\r\n", "\n")
     } else {
@@ -521,8 +565,40 @@ pub fn body_value(part: &BodyPart, body: &[u8], max: Option<u64>) -> BodyValue {
     }
 }
 
+/// Vrai si le texte de `part` peut être lu comme de l'UTF-8 ([`decode_text`]) : UTF-8 ou ASCII
+/// déclaré, charset absent ou inconnu.
+pub(super) fn maybe_utf8(part: &BodyPart) -> bool {
+    charset(part).is_none_or(|label| {
+        let label = label.trim();
+        let ascii_or_utf8 = ["us-ascii", "utf-8", "utf8"];
+        ascii_or_utf8
+            .iter()
+            .any(|name| label.eq_ignore_ascii_case(name))
+            || Charset::from_label(label.as_bytes()).is_none()
+    })
+}
+
+/// Texte des octets décodés d'une partie `text/*`, et vrai si son charset est inconnu ou faux.
+pub(super) fn decode_text<'b>(part: &BodyPart, bytes: &'b [u8]) -> (Cow<'b, str>, bool) {
+    let declared = charset(part).unwrap_or(Cow::Borrowed("us-ascii"));
+    let is_ascii = declared.trim().eq_ignore_ascii_case("us-ascii");
+    let charset = Charset::from_label(declared.trim().as_bytes());
+    let is_unknown = charset.is_none();
+    match charset {
+        // Texte dit ASCII qui ne l'est pas : presque toujours de l'UTF-8
+        Some(charset) if !is_ascii || bytes.is_ascii() => charset.decode_checked(bytes),
+        _ => match std::str::from_utf8(bytes) {
+            Ok(text) => (Cow::Borrowed(text), is_unknown || !bytes.is_ascii()),
+            Err(_) => match Charset::from_label(b"windows-1252") {
+                Some(latin) => (latin.decode(bytes), true),
+                None => (String::from_utf8_lossy(bytes), true),
+            },
+        },
+    }
+}
+
 /// Coupe sur un caractère entier et, en HTML, avant une balise entamée.
-fn truncate(value: &mut String, max: usize, is_html: bool) {
+pub(super) fn truncate(value: &mut String, max: usize, is_html: bool) {
     let mut end = max;
     while !value.is_char_boundary(end) {
         end -= 1;

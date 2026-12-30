@@ -8,7 +8,7 @@
 //!
 //! [`AppLogins`] vérifie un mot de passe et rend une [`UserSession`]. Le courrier (dépôt, IMAP,
 //! POP3, ManageSieve) le reçoit par le contrat `lyxal_mail::login`, dont l'authentificateur
-//! n'est qu'une enveloppe ; DAV l'appelle directement, sans rien connaître du courrier.
+//! n'est qu'une enveloppe ; DAV et JMAP l'appellent directement (`crate::web`).
 //!
 //! Une session ouvre un client SurrealDB **au nom de l'utilisateur** : clone de la connexion fixe
 //! de la session système, authentifié par le jeton d'accès rendu (accès
@@ -56,7 +56,7 @@ pub struct AppLogins {
 }
 
 /// Vérification du nœud si une écoute `submission`, `imap`, `pop3` ou `managesieve` est déclarée
-/// ou si `[dav]` est actif ; démarrage refusé sans la clé applicative
+/// ou si `[dav]` ou `[jmap]` est actif ; démarrage refusé sans la clé applicative
 /// (`GROUPWARE_APPLICATION_KEY_MISSING`, décisions E30 et I6).
 pub fn app_logins(
     config: &GroupwareConfig,
@@ -67,6 +67,7 @@ pub fn app_logins(
         && !config.has_pop3_listener()
         && !config.has_managesieve_listener()
         && !config.dav.enabled
+        && !config.jmap.enabled
     {
         return Ok(None);
     }
@@ -81,7 +82,7 @@ pub fn app_logins(
         config.database.database.clone(),
     ));
     tracing::info!(
-        "mots de passe d'application vérifiés par lyxal_auth (dépôt, IMAP, POP3, ManageSieve, DAV)"
+        "mots de passe d'application vérifiés par lyxal_auth (dépôt, IMAP, POP3, ManageSieve, DAV, JMAP)"
     );
     Ok(Some(AppLogins {
         service,

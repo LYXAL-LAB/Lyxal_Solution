@@ -365,6 +365,21 @@ fn::mail_domain_update({ domain: fn::essai_id("alpha"), mta_sts: { mode: "testin
         AND fn::mail__dns_config(object::extend(fn::essai_config(), { mta_sts: { host: "sts.lyxal.test", certificates: ["a b"] } })).valid == false;
 };
 
+-- test: découverte de JMAP : SRV vers le nom public de l'hôte, sans TXT ; retiré quand l'hôte ne le sert plus
+-- en tant que: courrier
+{
+    LET $config = object::extend(fn::essai_config(), { jmap: { host: "JMAP.Lyxal.test" } });
+    LET $declared = fn::mail_dns_declare({ domain: fn::essai_id("alpha"), config: $config });
+    LET $found = fn::essai_records("alpha").filter(|$r| $r.state != "released" AND string::contains($r.fqdn, "_jmap."));
+    LET $none = fn::mail_dns_declare({ domain: fn::essai_id("alpha"), config: fn::essai_config() });
+    LET $left = fn::essai_records("alpha").filter(|$r| $r.state NOT IN ["releasing", "released"] AND string::contains($r.fqdn, "_jmap."));
+    RETURN $declared.data.declared AND $none.data.declared AND $left == []
+        AND $found.map(|$r| [$r.fqdn, $r.type, $r.values, $r.mode]) == [["_jmap._tcp.alpha.test", "SRV", ["0 1 443 jmap.lyxal.test"], "exclusive"]]
+        AND fn::mail__dns_jmap_records({ name: "x.test" }, fn::mail__dns_config($config).value).fqdn == ["_jmap._tcp.x.test"]
+        AND !fn::mail__dns_config(object::extend(fn::essai_config(), { jmap: { host: "x" } })).valid
+        AND !fn::mail__dns_config(object::extend(fn::essai_config(), { jmap: {} })).valid;
+};
+
 -- test: découverte des agendas et des contacts : SRV et TXT des seuls services servis par l'hôte ; service retiré : ses enregistrements sont retirés de lyxal_infra
 -- en tant que: courrier
 {

@@ -130,12 +130,58 @@ RETURN (SELECT VALUE etats0 FROM ONLY passe:ids) == { mailbox: (SELECT VALUE mod
         AND fn::mail_email_changes({ since: $p.etats1.email }).data == { created: [], updated: [], destroyed: [], state: $p.etats1.email, base: $p.etats1.email, more: false };
 };
 
--- test: contrôle du titulaire : compte et organisation rendus, compte absent : celui de la session
+-- test: contrôle du titulaire : compte, organisation, adresse principale et taille d'un message rendus, compte absent : celui de la session
 -- en tant que: jean
-RETURN fn::mail_account_scope({}).data == { account: type::record(fn::essai_id("jean")), tenant: auth_organization:alpha }
+RETURN fn::mail_account_scope({}).data == { account: type::record(fn::essai_id("jean")), tenant: auth_organization:alpha, name: "jean@alpha.test", max_message_bytes: 52428800 }
     AND fn::mail_account_scope({ account: fn::essai_id("jean") }).ok
     AND fn::mail_account_scope({ account: "auth_identity:jean" }).error.code == "MAIL_INVALID_PARAMETERS"
     AND fn::mail_jmap_states({ compte: 1 }).error.code == "MAIL_INVALID_PARAMETERS";
+
+-- test: dossiers lus : compteurs de JMAP, abonnement, état du compte
+-- en tant que: jean
+{
+    LET $p = (SELECT * FROM ONLY passe:ids);
+    LET $read = fn::mail_jmap_mailboxes({}).data;
+    LET $inbox = array::find($read.mailboxes, |$b| $b.id = type::record($p.jean_inbox));
+    RETURN $read.state == $p.etats1.mailbox AND array::len($read.mailboxes) == 6
+        AND $inbox == { id: type::record($p.jean_inbox), name: "INBOX", path: "INBOX", parent: NONE, role: "inbox", sort_order: 0, visible_total: 3, unread: 2, total_threads: 2, unread_threads: 1, subscribed: true }
+        AND fn::mail_jmap_mailboxes({ account: "auth_identity:jean" }).error.code == "MAIL_INVALID_PARAMETERS";
+};
+
+-- test: messages lus par email_id : ordre demandé, inconnus nommés, propriétés longues à la demande
+-- en tant que: jean
+{
+    LET $p = (SELECT * FROM ONLY passe:ids);
+    LET $short = fn::mail_email_get({ ids: [$p.e4, "inconnu", $p.e1] }).data;
+    LET $full = fn::mail_email_get({ account: $p.jean, ids: [$p.e3], parts: ["envelope", "structure", "content"] }).data.emails[0];
+    LET $all = fn::mail_email_get({}).data;
+    RETURN $short.emails.email_id == [$p.e4, $p.e1] AND $short.missing == ["inconnu"] AND $short.state == $p.etats1.email AND !$short.more
+        AND $short.emails[0].draft AND $short.emails[0].mailbox == type::record($p.jean_inbox) AND $short.emails[0].thread == $p.fil4
+        AND $short.emails[0].envelope == NONE AND $short.emails[0].structure == NONE AND $short.emails[0].file == NONE
+        AND $full.seen AND $full.envelope.subject == "Essai" AND $full.structure.type == "text/plain"
+        AND $full.file.size == 100 AND type::is_record($full.file.object, "storage_object")
+        AND array::sort::asc($all.emails.email_id) == array::sort::asc([$p.e1, $p.e2, $p.e3, $p.e4])
+        AND fn::mail_email_get({ ids: [] }).data.emails == []
+        AND fn::mail_email_get({ ids: ["a", "a"] }).error.code == "MAIL_INVALID_PARAMETERS"
+        AND fn::mail_email_get({ ids: [1] }).error.code == "MAIL_INVALID_PARAMETERS"
+        AND fn::mail_email_get({ ids: array::range(0..501).map(|$i| <string> $i) }).error.code == "MAIL_INVALID_PARAMETERS"
+        AND fn::mail_email_get({ parts: ["body"] }).error.code == "MAIL_INVALID_PARAMETERS"
+        AND fn::mail_emails_read(type::record($p.jean), [$p.e2], []).email_id == [$p.e2];
+};
+
+-- test: fils lus : messages par date de réception, tous dossiers ; inconnus nommés
+-- en tant que: jean
+{
+    LET $p = (SELECT * FROM ONLY passe:ids);
+    LET $read = fn::mail_thread_get({ threads: [$p.fil4, "inconnu", $p.fil] }).data;
+    RETURN $read == { threads: [{ id: $p.fil4, emails: [$p.e4] }, { id: $p.fil, emails: [$p.e1, $p.e2, $p.e3] }], missing: ["inconnu"], more: false, total: 4, state: $p.etats1.thread }
+        AND fn::mail_thread_get({ threads: [$p.fil4, $p.fil], max_emails: 4 }).data.total == 4
+        AND array::len(fn::mail_thread_get({ threads: [$p.fil4, $p.fil], max_emails: 4 }).data.threads) == 2
+        AND fn::mail_thread_get({ threads: [$p.fil4, "inconnu", $p.fil], max_emails: 3 }).data == { threads: [], missing: [], more: true, total: 4, state: $p.etats1.thread }
+        AND fn::mail_thread_get({ max_emails: 0 }).error.code == "MAIL_INVALID_PARAMETERS"
+        AND array::sort::asc(fn::mail_thread_get({ account: $p.jean }).data.threads.id) == array::sort::asc([$p.fil, $p.fil4])
+        AND fn::mail_thread_get({ threads: "x" }).error.code == "MAIL_INVALID_PARAMETERS";
+};
 
 -- test: vue par date de tout le compte : du plus récent au plus ancien, tous dossiers, pages par curseur ; à date égale, par email_id
 {
@@ -186,6 +232,9 @@ RETURN fn::mail_account_scope({}).data == { account: type::record(fn::essai_id("
     LET $threads = fn::mail_thread_changes({ since: $p.etats1.thread }).data;
     RETURN $emails.{ created, updated, destroyed, more } == { created: [], updated: [$p.e1, $p.e2], destroyed: [$p.e3, $p.e4], more: false }
         AND $threads.{ created, updated, destroyed, more } == { created: [], updated: [$p.fil], destroyed: [$p.fil4], more: false }
+        AND fn::mail_email_get({ ids: [$p.e3, $p.e4, $p.e1] }).data.{ missing, found: emails.email_id } == { missing: [$p.e3, $p.e4], found: [$p.e1] }
+        AND fn::mail_thread_get({}).data.threads == [{ id: $p.fil, emails: [$p.e1, $p.e2] }]
+        AND fn::mail_thread_get({ threads: [$p.fil4] }).data.missing == [$p.fil4]
         AND fn::mail_thread_changes({ since: $p.etats1.thread, limit: 1 }).data.{ updated, destroyed, more, base } == { updated: [$p.fil], destroyed: [], more: true, base: $p.etats1.thread };
 };
 
@@ -353,10 +402,15 @@ RETURN [{}, { since: -1 }, { since: 1, base: 2 }, { since: 1, limit: 0 }, { sinc
 {
     LET $target = { account: fn::essai_id("jean") };
     LET $asked = object::extend($target, { since: 0 });
-    RETURN fn::mail_account_scope($target).error.code == "MAIL_ACCOUNT_NOT_FOUND" AND fn::mail_jmap_states($target).error.code == "MAIL_ACCOUNT_NOT_FOUND"
+    LET $reads = [fn::mail_jmap_mailboxes($target), fn::mail_email_get($target), fn::mail_thread_get($target)];
+    RETURN array::all($reads, |$r| $r.error.code == "MAIL_ACCOUNT_NOT_FOUND")
+        AND fn::mail_account_scope($target).error.code == "MAIL_ACCOUNT_NOT_FOUND" AND fn::mail_jmap_states($target).error.code == "MAIL_ACCOUNT_NOT_FOUND"
         AND fn::mail_email_changes($asked).error.code == "MAIL_ACCOUNT_NOT_FOUND" AND fn::mail_thread_changes($asked).error.code == "MAIL_ACCOUNT_NOT_FOUND"
         AND fn::mail_mailbox_changes($asked).error.code == "MAIL_ACCOUNT_NOT_FOUND"
         AND fn::mail_email_changes({ since: 0 }).data.created == [] AND fn::mail_thread_changes({ since: 0 }).data.created == []
+        AND fn::mail_email_get({ ids: [fn::essai_id("e1")] }).data.missing == [fn::essai_id("e1")]
+        AND fn::mail_thread_get({ threads: [fn::essai_id("fil")] }).data.missing == [fn::essai_id("fil")]
+        AND fn::mail_email_get({ account: fn::essai_id("marie"), ids: [fn::essai_id("e1")] }).data.emails == []
         AND array::len(SELECT * FROM mail_thread) == 0 AND array::len(SELECT * FROM mail_message_date) == 0
         AND fn::mail_account_date_page(type::record(fn::essai_id("jean")), NONE, 10) == [];
 };
@@ -366,7 +420,9 @@ RETURN [{}, { since: -1 }, { since: 1, base: 2 }, { since: 1, limit: 0 }, { sinc
 {
     LET $target = { account: fn::essai_id("jean") };
     LET $asked = object::extend($target, { since: 0 });
-    RETURN fn::mail_account_scope($target).error.code == "MAIL_ACCOUNT_NOT_FOUND" AND fn::mail_jmap_states($target).error.code == "MAIL_ACCOUNT_NOT_FOUND"
+    LET $reads = [fn::mail_jmap_mailboxes($target), fn::mail_email_get($target), fn::mail_thread_get($target)];
+    RETURN array::all($reads, |$r| $r.error.code == "MAIL_ACCOUNT_NOT_FOUND")
+        AND fn::mail_account_scope($target).error.code == "MAIL_ACCOUNT_NOT_FOUND" AND fn::mail_jmap_states($target).error.code == "MAIL_ACCOUNT_NOT_FOUND"
         AND fn::mail_email_changes($asked).error.code == "MAIL_ACCOUNT_NOT_FOUND" AND fn::mail_thread_changes($asked).error.code == "MAIL_ACCOUNT_NOT_FOUND"
         AND fn::mail_mailbox_changes($asked).error.code == "MAIL_ACCOUNT_NOT_FOUND"
         AND array::len(SELECT * FROM mail_thread) == 0 AND fn::mail_account_date_page(type::record(fn::essai_id("jean")), NONE, 10) == [];
@@ -377,7 +433,9 @@ RETURN [{}, { since: -1 }, { since: 1, base: 2 }, { since: 1, limit: 0 }, { sinc
 {
     LET $target = { account: fn::essai_id("jean") };
     LET $asked = object::extend($target, { since: 0 });
-    RETURN fn::mail_account_scope($target).error.code == "MAIL_PERMISSION_DENIED" AND fn::mail_jmap_states($target).error.code == "MAIL_PERMISSION_DENIED"
+    LET $reads = [fn::mail_jmap_mailboxes($target), fn::mail_email_get($target), fn::mail_thread_get($target)];
+    RETURN array::all($reads, |$r| $r.error.code == "MAIL_PERMISSION_DENIED")
+        AND fn::mail_account_scope($target).error.code == "MAIL_PERMISSION_DENIED" AND fn::mail_jmap_states($target).error.code == "MAIL_PERMISSION_DENIED"
         AND fn::mail_email_changes($asked).error.code == "MAIL_PERMISSION_DENIED" AND fn::mail_thread_changes($asked).error.code == "MAIL_PERMISSION_DENIED"
         AND fn::mail_mailbox_changes($asked).error.code == "MAIL_PERMISSION_DENIED"
         AND array::len(SELECT * FROM mail_thread) == 0 AND fn::mail_account_date_page(type::record(fn::essai_id("jean")), NONE, 10) == [];
