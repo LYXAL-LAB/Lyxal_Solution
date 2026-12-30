@@ -11,25 +11,28 @@
   "stability": "beta",
   "documentation": "https://developers.samsara.com/docs/rest-api-overview",
   "hosts": {
-    "exact": [],
+    "exact": [
+      "api.ca.samsara.com",
+      "api.eu.samsara.com",
+      "api.samsara.com"
+    ],
     "suffixes": []
   },
-  "base_url": "https://api.{region}.samsara.com",
+  "base_url": "https://{region.api}",
   "address_labels": {
     "region": {
       "source": "config",
-      "pipeline": [
-        {
-          "rule": "enum",
-          "options": {
-            "allowed": [
-              "eu",
-              "ca"
-            ],
-            "case_sensitive": true
-          }
+      "hosts": {
+        "us": {
+          "api": "api.samsara.com"
+        },
+        "eu": {
+          "api": "api.eu.samsara.com"
+        },
+        "ca": {
+          "api": "api.ca.samsara.com"
         }
-      ]
+      }
     }
   },
   "auth": [
@@ -39,8 +42,8 @@
     },
     {
       "kind": "oauth2_code",
-      "authorize_url": "https://api.{region}.samsara.com/oauth2/authorize",
-      "token_url": "https://api.{region}.samsara.com/oauth2/token",
+      "authorize_url": "https://{region.api}/oauth2/authorize",
+      "token_url": "https://{region.api}/oauth2/token",
       "client_auth": "client_secret_basic",
       "pkce": "none",
       "default_scopes": [

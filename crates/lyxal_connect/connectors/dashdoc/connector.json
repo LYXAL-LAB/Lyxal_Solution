@@ -11,25 +11,25 @@
   "stability": "beta",
   "documentation": "https://developer.dashdoc.com/docs/get-started/core-api-concepts",
   "hosts": {
-    "exact": [],
+    "exact": [
+      "api.dashdoc.eu",
+      "sandbox.dashdoc.eu"
+    ],
     "suffixes": []
   },
-  "base_url": "https://{environment}.dashdoc.eu/api/v4",
+  "base_url": "https://{environment.api}/api/v4",
   "address_labels": {
     "environment": {
       "source": "config",
-      "pipeline": [
-        {
-          "rule": "enum",
-          "options": {
-            "allowed": [
-              "api",
-              "sandbox"
-            ],
-            "case_sensitive": true
-          }
+      "default": "production",
+      "hosts": {
+        "production": {
+          "api": "api.dashdoc.eu"
+        },
+        "sandbox": {
+          "api": "sandbox.dashdoc.eu"
         }
-      ]
+      }
     }
   },
   "auth": [
@@ -116,7 +116,8 @@
       "event_type": "/type",
       "labels": {
         "name": "connect.dashdoc.events"
-      }
+      },
+      "secret": "supplied"
     }
   ]
 }

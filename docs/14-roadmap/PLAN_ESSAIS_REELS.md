@@ -958,12 +958,12 @@ relancer une seule fois après 7 jours ; ne signer aucun contrat et n'accepter a
 1. Écrire par la page de la ligne, avec le modèle, et ajouter : « Nous n'avons pas besoin de boîtier : des données de
    démonstration suffisent. » Ne signer aucun contrat.
 2. À l'ouverture, se connecter sur `https://cloud.eu.samsara.com`. Si l'adresse est `cloud.samsara.com`, sans `eu`, le compte
-   est américain et ne convient pas : demander un compte européen.
+   est américain : noter et choisir la région `us` au lieu de `eu`.
 3. **Settings** → **API Tokens** → créer `lyxal-essais`. Cocher la lecture et l'écriture des véhicules, des chauffeurs, des
    itinéraires (« Routes »), des formulaires (« Form Submissions ») et la lecture de l'organisation (« Org Information »).
 4. **Settings** → **OAuth 2.0** (ou « Apps ») → créer une application `Lyxal essais`, adresse de retour du §4, droits de
    lecture et d'écriture. Copier l'identifiant et le secret. **Ne pas** la publier.
-5. Créer une adresse et 2 itinéraires fictifs. Vérifier : la région `eu` est notée.
+5. Créer une adresse et 2 itinéraires fictifs. Vérifier : la région (`eu` ou `us`) est notée.
 
 **Modèle de demande ✉️** — à copier ; ce qui est entre crochets se remplace. Sans document joint ; une
 seule relance après 7 jours sans réponse.

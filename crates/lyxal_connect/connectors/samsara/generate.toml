@@ -5,8 +5,8 @@
 # Description publiée par l'éditeur sans licence : non recopiée dans le dépôt ; régénérer :
 #   python3 -I scripts/connect/generate.py crates/lyxal_connect/connectors/samsara --spec <fichier>
 #
-# Région du compte (étiquette d'adresse region : eu pour l'Europe et le Royaume-Uni, ca pour le
-# Canada). Celle des États-Unis (api.samsara.com) n'a pas d'étiquette et n'est pas offerte.
+# Région du compte (choix fermé d'hôtes region : eu pour l'Europe et le Royaume-Uni, ca pour le
+# Canada, us pour les États-Unis et le Mexique) : jamais devinée, à choisir.
 #
 # Webhooks : signés sur « v1:<horodatage>:<corps> », contenu que lyxal_connect n'offre pas
 # (CONNECTORS.md §14) ; déclencheurs par interrogation à la place.
@@ -22,7 +22,7 @@ version = "0.1.0"
 stability = "beta"
 categories = ["logistics"]
 documentation = "https://developers.samsara.com/docs/rest-api-overview"
-base_url = "https://api.{region}.samsara.com"
+base_url = "https://{region.api}"
 max_pages = 100
 
 [source]
@@ -35,7 +35,7 @@ license = "aucune : non recopiée dans le dépôt (empreinte dans coverage.md, r
 [auth]
 entries = [
     { kind = "bearer", apply = "bearer" },
-    { kind = "oauth2_code", authorize_url = "https://api.{region}.samsara.com/oauth2/authorize", token_url = "https://api.{region}.samsara.com/oauth2/token", client_auth = "client_secret_basic", pkce = "none", default_scopes = ["admin:read"], offered_scopes = ["admin:write"], apply = "bearer" },
+    { kind = "oauth2_code", authorize_url = "https://{region.api}/oauth2/authorize", token_url = "https://{region.api}/oauth2/token", client_auth = "client_secret_basic", pkce = "none", default_scopes = ["admin:read"], offered_scopes = ["admin:write"], apply = "bearer" },
 ]
 
 [test]
@@ -172,6 +172,10 @@ sensitive = ["industrial_asset_data_output_write", "driver_duty_status_set", "se
 
 [inputs]
 comma_lists = true
+# Numéros écrits librement (« 111-222-3344 » dans la documentation)
+plain = ["phone"]
+# Valeur d'une mesure : texte, nombre ou objet selon la mesure (reading_ingest)
+untyped_values = true
 
 # Adresses signées des pièces (photos, signatures, documents), liens publics de suivi, code de la
 # carte d'un chauffeur, clé de signature d'un webhook et adresse de rappel
@@ -287,6 +291,25 @@ industrial_data_input_data_point_history = { style = "cursor_param", param = "af
 reading_definition_list = { style = "cursor_param", param = "after", next = "/pagination/endCursor", has_more = "/pagination/hasNextPage" }
 reading_history = { style = "cursor_param", param = "after", next = "/pagination/endCursor", has_more = "/pagination/hasNextPage" }
 reading_latest_list = { style = "cursor_param", param = "after", next = "/pagination/endCursor", has_more = "/pagination/hasNextPage" }
+
+[cases]
+config = { region = "eu" }
+
+# Exemples de la description contraires à son propre schéma, remplacés
+[cases.input.gateway_delete]
+id = "ABCD-123-EFG"
+
+[cases.input.industrial_asset_data_output_write]
+values = { sortie-exemple = 1 }
+
+[cases.input.industrial_asset_update]
+parent_id = "actif-exemple"
+
+[cases.input.maintenance_work_order_create]
+priority = "High"
+
+[cases.input.maintenance_work_order_update]
+priority = "High"
 
 [cases.replace]
 "jane.jones@yahoo.com" = "camille.martin@exemple.test"

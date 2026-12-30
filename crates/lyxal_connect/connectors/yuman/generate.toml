@@ -48,8 +48,9 @@ style = "http_status"
 [inputs]
 # embed : une valeur déclarée, plusieurs admises à virgules (« embed=client,site »)
 open_values = ["embed"]
-# Numéros écrits librement (« 0462/23.51.64 » dans la documentation)
-plain = ["phone", "mobile"]
+# Numéros écrits librement (« 0462/23.51.64 » dans la documentation) ; `siret` reçoit aussi le
+# numéro d'une entreprise étrangère (« BE123.4567 »)
+plain = ["phone", "mobile", "phone_1", "phone_2", "siret"]
 
 [pagination]
 size_max = 100
@@ -132,6 +133,46 @@ workorder_demand = "workorders"
 [[services.pattern]]
 pattern = "GET /meters"
 service = "equipment"
+
+# Exemples de la description contraires à son propre schéma, remplacés
+[cases.input.client_create]
+payment_delay = 30
+end_of_month = true
+active = true
+prospect = true
+
+[cases.input.client_update]
+payment_delay = 30
+end_of_month = true
+active = true
+
+[cases.input.invoice_create]
+credit_note = false
+end_of_month = true
+
+[cases.input.invoice_update]
+end_of_month = true
+
+[cases.input.payment_create]
+amount_cents = "12000"
+
+[cases.input.site_create]
+default_technician_id = "1234"
+
+[cases.input.site_update]
+default_technician_id = "1234"
+
+[cases.input.supplier_create]
+active = true
+
+[cases.input.supplier_update]
+active = true
+
+[cases.input.supplier_product_create]
+reference = "REF-1234"
+
+[cases.input.supplier_product_update]
+reference = "REF-1234"
 
 # Exemples de la description remplacés par des valeurs fictives
 [cases.replace]

@@ -12,7 +12,7 @@
     LET $op = |$id: string| array::find($pkg.operations, |$o| $o.id = $id);
     LET $driver = $op("driver_update");
     LET $route = $op("route_get");
-    RETURN $pkg.header.base_url = "https://api.{region}.samsara.com" AND $pkg.header.auth.kind == ["bearer", "oauth2_code"]
+    RETURN $pkg.header.base_url = "https://{region.api}" AND $pkg.header.auth.kind == ["bearer", "oauth2_code"]
         AND $pkg.header.triggers.id == ["routes_polled", "form_submissions_polled"]
         AND $driver.input.fields.password IS NONE AND "liveSharingUrl" IN $route.output.redact;
 };

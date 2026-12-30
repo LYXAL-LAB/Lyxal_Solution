@@ -2619,9 +2619,9 @@ API appelée avec des identifiants : essais réels à l'étape finale.
 | `kizeo_forms` | Description écrite par Lyxal d'après la documentation publique (`specs/kizeo_forms/`) | jeton d'API, posé tel quel dans `Authorization` | 50, dont 25 lectures ; 2 écrites à la main ; 1 exclue |
 | `yuman` | Description de l'éditeur, non recopiée (adresse et empreinte) | clé d'API en `Bearer` | 152, dont 92 lectures ; 1 écrite à la main ; aucune exclue |
 | `synchroteam` | Description écrite par Lyxal d'après la documentation publique (`specs/synchroteam/`) | domaine du compte et clé d'API (`basic`) | 107, dont 48 lectures ; 1 écrite à la main ; aucune exclue |
-| `dashdoc` | OpenAPI de l'éditeur, non recopiée (adresse et empreinte) | jeton d'API (`Token …`) ; environnement `api` ou `sandbox` | 169, dont 52 lectures ; 7 exclues |
+| `dashdoc` | OpenAPI de l'éditeur, non recopiée (adresse et empreinte) | jeton d'API (`Token …`) ; environnement `production` (défaut) ou `sandbox` | 169, dont 52 lectures ; 7 exclues |
 | `mapotempo` | Swagger 2.0 de l'éditeur, non recopiée (adresse et empreinte) | clé personnelle, posée telle quelle dans `Authorization` | 182, dont 74 lectures ; 29 exclues |
-| `samsara` | OpenAPI de l'éditeur, non recopiée (adresse et empreinte) | jeton d'API en `Bearer`, ou OAuth 2.0 par code ; région `eu` ou `ca` | 268, dont 157 lectures ; 3 écrites à la main ; 184 exclues |
+| `samsara` | OpenAPI de l'éditeur, non recopiée (adresse et empreinte) | jeton d'API en `Bearer`, ou OAuth 2.0 par code ; région `eu`, `ca` ou `us` | 268, dont 157 lectures ; 3 écrites à la main ; 184 exclues |
 
 **À savoir avant de proposer un connecteur à un client.**
 
@@ -2634,7 +2634,7 @@ API appelée avec des identifiants : essais réels à l'étape finale.
 * `dashdoc` : l'API est un module payant. Le client choisit la clé en lecture seule ou en lecture et écriture.
 * `mapotempo` : la clé est celle d'une personne ; ce qu'elle voit, la connexion le voit. Un identifiant se remplace
   par `ref:<référence du client>`.
-* `samsara` : les comptes européens et canadiens seulement. Les comptes américains ont une autre adresse, non offerte.
+* `samsara` : région du compte à choisir (`eu`, `ca` ou `us`), jamais devinée.
 
 **Aucun de ces services n'offre de clé d'idempotence.** Une écriture d'issue inconnue n'est jamais rejouée : relire
 avant de recommencer. Synchroteam (`my_id`) et Mapotempo (`ref`) gardent une référence du client, utile pour retrouver
@@ -2669,7 +2669,8 @@ passage.
 
 **Comparaison avec des projets ouverts.** Kizeo Forms : Activepieces crée des alertes par l'API v4, sans aucune vérification de
 l'expéditeur ; Pipedream lit les saisies non lues. Ici la date de modification sert de repère, sans rien changer chez le
-client. Samsara : Nango a les mêmes adresses OAuth, pour les comptes américains. Yuman, Synchroteam, Dashdoc et
+client. Samsara : Nango a les mêmes chemins OAuth et la même identification de
+l'application, avec une adresse choisie selon la région. Yuman, Synchroteam, Dashdoc et
 Mapotempo n'y sont pas : seule la documentation de l'éditeur fait foi.
 
 **Non confirmé sans compte réel** :
@@ -2694,7 +2695,7 @@ après l'accord (`tests/it/environments.rs`).
 | Kizeo Forms | API v3, la seule documentée en entier ; réponses du formulaire absentes de l'événement |
 | Yuman, Mapotempo | Description lue telle que l'éditeur la publie ; le générateur corrige sa forme (`CONNECTORS.md` §11) |
 | Mapotempo | Opérations de l'administrateur de plateforme écartées |
-| Samsara | Versions stables seulement ; régions Europe et Canada |
+| Samsara | Versions stables seulement ; région choisie par la personne (Europe, Canada, États-Unis) |
 | Samsara, alertes | Interrogation : la forme de signature (`v1:horodatage:corps`, clé en Base64) n'est pas admise |
 | Dashdoc, alertes | Jeton comparé, seul contrôle offert |
 

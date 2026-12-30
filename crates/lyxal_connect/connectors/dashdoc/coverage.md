@@ -199,12 +199,12 @@ les cases des points à relire (`[x]` une fois le point relu ; la CI refuse un p
 ## Écarts depuis la génération précédente
 
 Version `0.1.1` (spécification `4.0`) : ajouts ou modifications compatibles.
-* Modifiées : `contact_delete`, `contact_get`, `contact_update`, `delivery_cmr_list`, `delivery_get`, `delivery_update`, `invoice_item_delete`, `invoice_item_update`, `segment_break`, `segment_update`, `site_get`, `site_mark_done`, `site_update`, `support_type_delete`, `support_type_get`, `supports_exchange_get`, `supports_exchange_update`, `track_dechet_delete`, `track_dechet_get`, `transport_cmr_list`, `transport_delete`, `transport_get`, `transport_loads_constraints_add`, `transport_mark_invoiced`, `transport_update`
+* En-tête modifié (`connector.json`).
 
 ## Points à relire
 
 - [x] `auth` : moyens bearer : adresses, portées par opération, PKCE, authentification du client, durée et rotation des jetons ; essai transport_list ; « qui suis-je » absent
-- [x] `cases` : textes d'exemple remplacés par des textes fictifs ([cases.replace]) : 11 ; tracking_file_list : exemple du paramètre status__in contraire à son schéma, écarté
+- [x] `cases` : delivery_update : entrées du cas fixées par les réglages (destination, origin) ; segment_charter : entrées du cas fixées par les réglages (carrier) ; site_update : entrées du cas fixées par les réglages (action) ; textes d'exemple remplacés par des textes fictifs ([cases.replace]) : 11 ; tracking_file_list : exemple du paramètre status__in contraire à son schéma, écarté ; transport_charter : entrées du cas fixées par les réglages (carrier) ; transport_create : entrées du cas fixées par les réglages (deliveries, remote_id, segments) ; transport_message_create : entrées du cas fixées par les réglages (readable_by_company_ids) ; transport_message_update : entrées du cas fixées par les réglages (readable_by_company_ids) ; transport_update : entrées du cas fixées par les réglages (deliveries, remote_id, segments)
 - [x] `core` : règle manquante du Core (signalée au CTO, non ajoutée) : uuid en texte (la règle uuid du Core n'accepte qu'un UUID natif) : remplacé par regex
 - [x] `excluded` : exclusions automatiques à confirmer (ou opérations à écrire à la main) : GET /managers/me/, PATCH /managers/me/, POST /telematics/vehicles/, POST /transports/mark-invoiced/
 - [x] `i18n` : clés lyxal_i18n connect.dashdoc.name, connect.dashdoc.description et des catégories dans seeds/connect_i18n.surql (connecteur publié)

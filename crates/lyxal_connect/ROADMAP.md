@@ -240,8 +240,7 @@ Compléments du lot P5 :
 
 Compléments du lot P6 :
 
-* **Samsara** : alertes (signature sur `v1:horodatage:corps`, clé en Base64 : contenu signé à admettre dans le format) ;
-  comptes américains (`api.samsara.com`, sans région dans l'adresse) ; versions d'essai, quand Samsara les fixera.
+* **Samsara** : alertes (signature sur `v1:horodatage:corps`, clé en Base64 : contenu signé à admettre dans le format) ; versions d'essai, quand Samsara les fixera.
 * **Kizeo Forms** : API v4 et alertes, quand leur documentation sera complète.
 * **Yuman** : alertes, annoncées par le site mais non documentées.
 * **Dashdoc** : envoi d'un document en plusieurs parties ; comptes américains (autre adresse).

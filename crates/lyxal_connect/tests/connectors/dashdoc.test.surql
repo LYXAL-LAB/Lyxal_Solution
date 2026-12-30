@@ -10,8 +10,8 @@
 {
     LET $pkg = fn::test_connector_dashdoc();
     LET $trigger = $pkg.header.triggers[0];
-    RETURN $pkg.header.base_url = "https://{environment}.dashdoc.eu/api/v4" AND $pkg.header.auth[0].token_template = "Token {token}"
-        AND $pkg.header.address_labels.environment.pipeline[0].options.allowed == ["api", "sandbox"]
+    RETURN $pkg.header.base_url = "https://{environment.api}/api/v4" AND $pkg.header.auth[0].token_template = "Token {token}"
+        AND $pkg.header.address_labels.environment.default = "production" AND $pkg.header.address_labels.environment.hosts.sandbox.api = "sandbox.dashdoc.eu"
         AND $trigger.kind = "webhook_manual" AND $trigger.verification = "shared_token" AND $trigger.signature.header = "authorization"
         AND array::len($pkg.operations) = 169;
 };

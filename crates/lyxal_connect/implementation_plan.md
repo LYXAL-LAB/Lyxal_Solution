@@ -5513,8 +5513,8 @@ Décisions hors plan, **à valider par le CTO** :
 4. **Dashdoc, alertes** : jeton comparé dans `Authorization`, seul contrôle offert ; le corps n'est pas signé.
 5. **Mapotempo** : 25 opérations réservées à l'administrateur de la plateforme, l'import FTP, l'import par adresse
    signée et un effacement multiple à la forme non reprise sont écartés ; aucun déclencheur.
-6. **Samsara, périmètre** : 268 opérations stables ; 167 opérations d'essai, d'aperçu ou anciennes écartées. Régions Europe et
-   Canada : l'adresse américaine n'a pas de région et demanderait une autre forme d'étiquette.
+6. **Samsara, périmètre** : 268 opérations stables ; 167 opérations d'essai, d'aperçu ou anciennes écartées. Région choisie par la
+   personne : Europe, Canada ou États-Unis (choix fermé d'hôtes).
 7. **Samsara, déclencheurs** : interrogation des itinéraires et des formulaires, à la place d'alertes dont la signature n'est
    pas admise par le format.
 8. **Générateur**, trois ajouts sans effet sur les paquets existants : champs de formulaire lus comme un corps JSON
@@ -5537,8 +5537,7 @@ Décisions hors plan, **à valider par le CTO** :
 
 **Signalé, rien d'écrit** :
 
-* **format** : contenu signé `v1:horodatage:corps` avec une clé en Base64 (alertes de Samsara) ; adresse sans étiquette
-  pour une région par défaut (Samsara, États-Unis) ;
+* **format** : contenu signé `v1:horodatage:corps` avec une clé en Base64 (alertes de Samsara) ;
 * **`lyxal_core`** : règle pour un UUID reçu en texte (déjà signalée) ;
 * **`lyxal_crypto`** : aucun besoin.
 

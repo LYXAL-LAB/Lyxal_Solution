@@ -13,7 +13,7 @@ version = "0.1.0"
 stability = "beta"
 categories = ["logistics"]
 documentation = "https://developer.dashdoc.com/docs/get-started/core-api-concepts"
-base_url = "https://{environment}.dashdoc.eu/api/v4"
+base_url = "https://{environment.api}/api/v4"
 max_pages = 100
 
 [source]
@@ -122,7 +122,37 @@ redact = ["invite_code", "invitation_link"]
 "GET /delivery-documents/{uid}/" = "redirection vers le fichier, jamais suivie"
 
 [cases]
-config = { environment = "api" }
+config = { environment = "production" }
+
+# Exemples de la description contraires à son propre schéma, remplacés
+[cases.input.delivery_update]
+origin = { uid = "687cddac-dbd2-11ea-9024-0242ac130006", signature_process = "sign_on_glass" }
+destination = { uid = "687cddac-dbd2-11ea-9024-0242ac130006", signature_process = "sign_on_glass" }
+
+[cases.input.transport_create]
+remote_id = "ERP-5678"
+deliveries = [{ origin = { uid = "687cddac-dbd2-11ea-9024-0242ac130006", signature_process = "sign_on_glass" }, destination = { uid = "687cddac-dbd2-11ea-9024-0242ac130006", signature_process = "sign_on_glass" }, shipper_address = { pk = 23498, name = "Transports Exemple", address = "3 rue des champs", city = "Nantes", postcode = "44000", country = "FR", latitude = -52.5561625, longitude = 92.896504, company = {  } } }]
+segments = [{ origin = { uid = "687cddac-dbd2-11ea-9024-0242ac130006", signature_process = "sign_on_glass" }, destination = { uid = "687cddac-dbd2-11ea-9024-0242ac130006", signature_process = "sign_on_glass" } }]
+
+[cases.input.transport_update]
+remote_id = "ERP-5678"
+deliveries = [{ origin = { uid = "687cddac-dbd2-11ea-9024-0242ac130006", signature_process = "sign_on_glass" }, destination = { uid = "687cddac-dbd2-11ea-9024-0242ac130006", signature_process = "sign_on_glass" }, shipper_address = { pk = 23498, name = "Transports Exemple", address = "3 rue des champs", city = "Nantes", postcode = "44000", country = "FR", latitude = -52.5561625, longitude = 92.896504, company = {  } } }]
+segments = [{ origin = { uid = "687cddac-dbd2-11ea-9024-0242ac130006", signature_process = "sign_on_glass" }, destination = { uid = "687cddac-dbd2-11ea-9024-0242ac130006", signature_process = "sign_on_glass" } }]
+
+[cases.input.segment_charter]
+carrier = { pk = 23498, carrier_contacts = ["contact-exemple"] }
+
+[cases.input.transport_charter]
+carrier = { pk = 23498, carrier_contacts = ["contact-exemple"] }
+
+[cases.input.site_update]
+action = "loading"
+
+[cases.input.transport_message_create]
+readable_by_company_ids = [1, 2]
+
+[cases.input.transport_message_update]
+readable_by_company_ids = [1, 2]
 
 # Exemples de la description remplacés par des valeurs fictives
 [cases.replace]
