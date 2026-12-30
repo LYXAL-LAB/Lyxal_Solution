@@ -78,6 +78,7 @@ CASCADE`) : une organisation supprimée emporte tout son courrier. Seule la list
 | `mail_tombstone` | Effacements (message effacé ou déplacé hors d'un dossier, dossier supprimé) avec leur numéro de modification, l'`email_id` et le fil du message, pour `QRESYNC` et `Email/changes` |
 | `mail_message_date` | Vue des messages d'un dossier par date interne, d'identifiant ordonné `⟨<clé du dossier>_<10^16 + µs>_<10^10 + UID>⟩`, tenue par les événements des messages, fermée à l'écriture directe (pages par date) ; et vue des messages visibles de tout le compte (sous-lot 12a) |
 | `mail_thread` | Fils d'un compte vus par JMAP (sous-lot 12a) : voir « État actuel : synchronisation JMAP » |
+| `mail_upload` | Fichiers téléversés par JMAP et pas encore utilisés (sous-lot 12e) : voir « État actuel : JMAP en écriture » |
 | `mail_submission`, `mail_queue_recipient`, `mail_queue_due`, `mail_queue_destination`, `mail_dkim_key`, `mail_send_counter` | Envoi (lot 6) : voir « État actuel : envoi » |
 | `mail_domain_dns` | Publication DNS d'un domaine par `lyxal_infra` : voir « État actuel : publication DNS » |
 | `mail_search_doc` | Index plein texte (lot 9) : voir « État actuel : index plein texte » |
@@ -157,7 +158,7 @@ compte actif de son organisation. Le domaine de `lyxal_auth` est lu par son cont
 | Dossiers | `mail_mailbox_create` (par nom et parent, ou par chemin complet : parents manquants créés dans la transaction, 16 niveaux, rôle sur le dernier ; `CREATE` d'IMAP), `_get`, `_list` (`deleted_count`, `keywords`, `keywords_full`), `_update` (renommage, déplacement, par chemin complet avec parents créés ; sous-dossiers réécrits et abonnements déplacés ; `INBOX` jamais renommée), `_delete` (abonnement gardé) |
 | Abonnements | `mail_subscription_list` (`{ items: [{ path, exists }], next }`, page par chemin : `after`, `limit` de 1 000, 2 000 au plus ; les abonnements des dossiers créés dépassent la limite des abonnements demandés, rien n'est tronqué), `mail_subscription_set` (idempotente, nom existant ou non) |
 | Messages | `mail_message_create`, `_get`, `_list` (curseur de date, plage d'UID ou liste d'UID épars ; projections `uid` (50 000 par page), `flags` (5 000), `summary`, `full`), `_keys` (lecture propre des clés, sous-lot 9f : projections `size` (UID et taille, photographie de POP3, 50 000 par appel), `sort` et `thread` (clés de `SORT` et de `THREAD`, 5 000 par appel) ; plage d'UID avec `limit`, ou liste de 5 000 UID ; une lecture bornée par appel ; session système de l'hôte seulement, après le contrôle du titulaire par `mail_mailbox_scope` ; § « Lot 9 : décisions du CTO et bilan »), `_changes` (depuis un numéro de modification, effacements compris), `_flags_set` (`CONDSTORE` ; état après l'appel rendu), `_move` (nouvelle fiche dans le dossier cible, ancienne retirée, même `email_id` ; un message déjà dans le dossier cible reste inchangé), `_copy` (`_move` et `_copy` : `uid_validity` de la cible pour `COPYUID`), `_expunge` (messages nommés, UID `\Deleted`, ou tous les messages du dossier par lots de 500) ; messages désignés par identifiants (`messages`) ou par UID d'un dossier (`mailbox` et `uids`, décision I32, UID absents ignorés) ; `mail_thread_get` |
-| JMAP | `mail_account_scope`, `mail_jmap_mailboxes`, `mail_email_get`, `mail_thread_get`, `mail_jmap_states`, `mail_email_changes`, `mail_thread_changes`, `mail_mailbox_changes`, `mail_email_query`, `mail_email_query_changes`, `mail_search_account_resolve` (§ « État actuel : synchronisation JMAP », « JMAP en lecture », « recherche JMAP ») |
+| JMAP | `mail_account_scope`, `mail_jmap_mailboxes`, `mail_email_get`, `mail_thread_get`, `mail_jmap_states`, `mail_email_changes`, `mail_thread_changes`, `mail_mailbox_changes`, `mail_email_query`, `mail_email_query_changes`, `mail_search_account_resolve` ; écriture, session système : `mail_email_create`, `_update`, `_destroy`, `mail_jmap_mailbox_create`, `_update`, `_destroy`, `mail_upload_begin`, `_commit`, `_release`, `_open`, `_purge` (§ « État actuel : synchronisation JMAP », « JMAP en lecture », « recherche JMAP », « JMAP en écriture ») |
 | Recherche | `mail_message_search` : critères de `SEARCH` sur les métadonnées (drapeaux, mots-clés, tailles, dates, `MODSEQ`, `EMAILID`, `THREADID`, enveloppe) et feuille `text` de l'index plein texte (lot 9, § « État actuel : index plein texte »), programme en notation postfixe évalué par une pile (SurrealDB 3.3.4 refuse une fonction récursive au-delà d'une dizaine de niveaux), une fenêtre de 1 000 à 50 000 messages par appel (`next_uid`), aucun fichier lu ; `{ uids, scanned, next_uid, unindexed }` ; `MAIL_SEARCH_LIMIT` au-delà de 5 000 000 évaluations par appel |
 | Anti-spam | `mail_spam_feedback`, `mail_spam_sender_list`, `_sender_add`, `_sender_remove`, `mail_spam_model_status`, `_model_reset` ; compte de service : `mail_spam_prepare`, `_key_set`, `_sample_claim`, `_sample_record`, `_model_claim`, `_model_commit`, `_model_open`, `_sample_page`, `_retrain_due`, `_training_backlog`, `_sent_record` ; quarantaine : `mail_quarantine_list`, `_release`, `_delete` (titulaire), `_summary` (administrateur) (§ « État actuel : anti-spam, socle SurrealQL ») |
 | Index plein texte | `mail_search_key_get`, `_key_set`, `_index_write`, `_pending`, `_failed`, `_reindex`, `_status` (§ « État actuel : index plein texte ») |
@@ -1942,14 +1943,13 @@ limites : [`lyxal-groupware`](../../apps/lyxal-groupware/README.md), §4 terdeci
 | Méthodes | Particularités |
 | :--- | :--- |
 | `Core/echo` | |
-| `Mailbox/get`, `/changes` | `updatedProperties` quand seuls les compteurs ont changé ; `myRights` : `mayReadItems` seul |
+| `Mailbox/get`, `/changes` | `updatedProperties` quand seuls les compteurs ont changé ; `myRights` : tout, sauf renommer et supprimer un dossier à rôle, et envoyer (12f) |
 | `Thread/get`, `/changes` | messages visibles, du plus ancien au plus récent |
 | `Email/get`, `/changes` | toutes les propriétés, dont `header:…`, corps et aperçu |
 | `Email/parse` | message joint, encodé ou non, ou message entier |
 | `Quota/get`, `/changes`, `/query`, `/queryChanges` | un quota, `storage`, si le compte en a un ; `queryChanges` répond toujours `cannotCalculateChanges` |
 
-Recherche : section suivante. Aucune écriture : le compte est annoncé `isReadOnly` et toute autre
-méthode répond `unknownMethod`.
+Recherche et écriture : sections suivantes. Une autre méthode répond `unknownMethod`.
 
 * **Isolation.** Un seul contrôle au nom de la personne par requête HTTP
   (`fn::mail_account_scope` → `AccountGrant`), puis des lectures système toujours filtrées par ce
@@ -2051,6 +2051,72 @@ froid manque son objectif ; une boîte de 100 000 messages n'a pas été mesuré
 | `Email/queryChanges` de 100 drapeaux | 29 ms | 32 ms | |
 | `Mailbox/query` de 96 dossiers en arbre | 26 ms | 28 ms | |
 | `SearchSnippet/get` de 50 | 461 ms | 497 ms | |
+
+## État actuel : JMAP en écriture (sous-lot 12e du lot 12)
+
+Un logiciel téléverse, écrit un brouillon, range, étiquette et supprime. Pas encore d'envoi.
+
+| Méthodes | Particularités |
+| :--- | :--- |
+| `Mailbox/set` | dans n'importe quel ordre : enfant avant son parent, noms ou places échangés, parent et enfant supprimés ensemble ; nom nettoyé, rendu s'il change ; un dossier à rôle garde son nom et sa place |
+| `Email/set` | création d'après des propriétés, texte et contenus téléversés ; modification des mots-clés et du dossier ; destruction définitive |
+| `Email/import`, `Email/copy`, `Blob/copy` | `receivedAt` absent : date du dernier serveur traversé ; `onSuccessDestroyOriginal` ajoute la réponse d'un `Email/set` |
+| Téléversement | `MailJmap::upload` ; adresse et limites : [`lyxal-groupware`](../../apps/lyxal-groupware/README.md), §4 terdecies |
+
+* **Un message a un seul dossier** : plusieurs dans `mailboxIds` donnent `tooManyMailboxes`, aucun
+  `invalidProperties`. `$deleted` est refusé : un message `\Deleted` n'existe pas pour JMAP.
+* **Tout ou rien par objet.** Chaque objet est écrit dans sa transaction, dossier et mots-clés
+  ensemble ; les mêmes changements sont réunis par 50 messages. Un conflit est rejoué ; une issue
+  inconnue ne l'est jamais et répond `serverPartialFail`, comme une panne après une première
+  écriture : le client relit.
+* **États.** `ifInState` est comparé dans la transaction de la première écriture. `oldState` est
+  l'état juste avant ; il vaut `null` si un autre logiciel a écrit entre deux objets de l'appel.
+* **Création rejouée après une coupure** : refusée avec `ifInState` (`stateMismatch`) ; sans lui, un
+  double est possible, comme avec `APPEND` d'IMAP.
+* **Durée.** Après 20 s, aucun objet n'est commencé : les restants répondent `rateLimit`. Un dossier
+  supprimé avec ses messages est vidé par 100 ; s'il est trop plein pour un appel, le même appel
+  reprend où le premier s'est arrêté.
+* **Isolation.** Comme la lecture, et chaque fonction rattache elle-même messages, dossiers et
+  contenus au compte contrôlé ; un objet d'autrui répond comme un inconnu. `Email/copy` et
+  `Blob/copy` contrôlent aussi le compte d'origine (`fromAccountNotFound`).
+* **Contenus téléversés** (`U<clé>`) : chiffrés comme le courrier, lisibles par leur seul compte,
+  50 Mo au plus et jamais plus que la taille d'un message. 1 Gio et 1 000 fichiers en attente par
+  compte : les plus anciens partent d'abord, sauf ceux de moins d'une heure ; retirés après un jour
+  par `mail.maintenance`. Une place réservée et jamais remplie est rendue après une heure.
+* **Mémoire** prise avant chaque lecture et chaque calcul, dans la classe des dépôts : quatre fois
+  la taille d'un message au plus par appel, 16 Mio par téléversement.
+
+| Fonction | Contrat |
+| :--- | :--- |
+| `fn::mail_email_create` | `{ account, if_state?, message }` → `{ email_id, thread, size, old_state, new_state }` |
+| `fn::mail_email_update` | `{ account, if_state?, emails (50 au plus), mailbox?, add?, remove?, replace? }` → `{ updated, missing, … }` |
+| `fn::mail_email_destroy` | `{ account, if_state?, emails (50 au plus) }` → `{ destroyed, missing, … }` |
+| `fn::mail_jmap_mailbox_create`, `_update`, `_destroy` | un dossier créé ou supprimé ; plusieurs modifiés ensemble, tout ou rien |
+| `fn::mail_upload_begin`, `_commit`, `_release` | place réservée, fichier rattaché, écriture abandonnée |
+| `fn::mail_upload_open`, `_purge` | fichiers du compte, protégés une heure de plus ; retrait des échus |
+
+**Rust.** `lyxal_mail::jmap::{set, email_set, mailbox_set, compose, upload}` ;
+`MailIngest::{store_content, store_upload}`, communs avec IMAP.
+
+**Essais.** `tests/jmap_ecriture.test.surql`, `tests/televersements.test.surql` ;
+`tests/it/jmap_write.rs` (dont la copie entre les deux comptes d'une personne membre de deux
+organisations, et des écritures simultanées) ; `tests/it/jmap_sync.rs` : deux écritures sur cinq
+passent par `Email/set` et `Mailbox/set`, `oldState`, `newState` et chaque réponse comparés à une
+lecture complète ; `jmap_write.rs` et `jmap.rs` de l'hôte, en HTTPS.
+
+**Mesures** (`jmap_write_measures` de l'hôte, 30 décembre 2026 : mêmes conditions que la lecture,
+mais SurrealDB sur disque et boîte de 2 000 messages, une seule passe, machine chargée) :
+
+| Écriture | Médiane | 95ᵉ centile |
+| :--- | ---: | ---: |
+| Brouillon de 2 Kio créé | 207 ms | 281 ms |
+| 100 messages rangés dans un autre dossier | 9,4 s | 18,2 s |
+| Message de 2 Kio importé | 260 ms | 329 ms |
+| 25 Mio téléversés (3 essais) | 3,0 s | 3,1 s |
+| 100 messages supprimés (1 essai) | 13,3 s | |
+
+Ranger et supprimer sont lents pour tous les protocoles : voir « Suppressions lentes de SurrealDB »
+dans la [`ROADMAP.md`](ROADMAP.md).
 
 ## Mesures (`scripts/bench/mailbox/bench_mail_module.py`)
 
@@ -2335,7 +2401,7 @@ sessions ouvertes et lentes (mémoire), résolveur DNS réel, antivirus réel.
 | `MailIngest::receive`, `ReceivedDelivery`, `DeliveryOutcome`, `delivery_key` | Remise d'un message reçu par SMTP à un compte, sous la session système, en quatre allers-retours au lieu de six : `fn::mail_delivery_begin` (un message déjà remis s'arrête là : `DeliveryOutcome::Duplicate`), écriture chiffrée du fichier, `fn::mail_delivery_commit` à son tour dans l'ordre du compte ; `delivery_key` : empreinte d'idempotence BLAKE3 (`lyxal_crypto`) de l'adresse inscrite, de l'expéditeur de l'enveloppe et des octets reçus (S8) ; l'élément refusé d'un lot (`MailError::Refused`) laisse son fichier supprimé |
 | `AccountQueue`, `QueueStats`, `MAX_BATCH` | Ordre des inscriptions par compte dans le nœud (S11) : 1 024 compartiments, un tour d'écriture chacun ; les inscriptions d'un compte qui attendent déjà sont inscrites ensemble, 32 au plus par appel, sans délai ajouté ; lot refusé en entier (hors conflit rejoué) : repris élément par élément ; relevé des lots, conflits rejoués et lots repris |
 | `MailContent`, `OpenedContent` | Lecture d'un message, entière ou par plage d'octets du message brut (une partie MIME par ses positions) : `fn::mail_content_open` contrôle les droits de l'appelant, `lyxal_storage` ne déchiffre que les segments de la plage ; un segment altéré met fin au flux par une erreur, jamais par une fin normale |
-| `MailMaintenance`, `MaintenanceReport` | Un passage, interrompu entre deux appels à l'arrêt du serveur : `fn::mail_content_expire`, `fn::mail_tombstone_purge`, `fn::mail_delivery_purge`, `fn::mail_account_purge_step` par paquets ; exécutée par `lyxal_scheduler` (tâche `mail.maintenance` de l'hôte, toutes les 10 minutes) ; `with_file_keys` : après une rotation de la clé « fichiers », clés de recherche et clé de l'anti-spam rescellées (`keys_resealed`), puis ancienne clé libérée (`keys_released`) une heure au moins après son retrait |
+| `MailMaintenance`, `MaintenanceReport` | Un passage, interrompu entre deux appels à l'arrêt du serveur : `fn::mail_content_expire`, `fn::mail_tombstone_purge`, `fn::mail_delivery_purge`, `fn::mail_upload_purge`, `fn::mail_account_purge_step` par paquets ; exécutée par `lyxal_scheduler` (tâche `mail.maintenance` de l'hôte, toutes les 10 minutes) ; `with_file_keys` : après une rotation de la clé « fichiers », clés de recherche et clé de l'anti-spam rescellées (`keys_resealed`), puis ancienne clé libérée (`keys_released`) une heure au moins après son retrait |
 | `DeliveryPipeline`, `ReceivedMessage`, `RecipientTarget`, `Screening`, `Screened`, `PipelineResult`, `AccountOutcome` | Chaîne de remise d'un message reçu (S9, S10), ordre fixé par le type (champs nommés `antivirus`, `spam`, `filters`, `index`, `encryption`) ; `deliver` = `screen` (étapes 1 à 4, une analyse) puis `deposit` (dépôt sans seconde analyse) : une analyse antivirus par message sur le clair avant tout dépôt (`ContentScanner` de `lyxal_storage` ; infecté : refus définitif, aucune quarantaine ; injoignable : refus temporaire ; sans antivirus : `not_scanned`), anti-spam vide jusqu'au sous-lot 11c (`not_scanned`), filtres (dossier « Junk » si la quarantaine DMARC est appliquée), index (termes calculés une fois, jetons de chaque compte écrits après son inscription, sous-lot 9b), puis dépôt chiffré par compte (`MailIngest::receive`), en parallèle ; un compte désigné par plusieurs destinataires (adresse et alias) n'est servi qu'une fois, sous la plus petite de ces adresses (empreinte d'idempotence indépendante de l'ordre des `RCPT TO`) ; réponse unique : tout inscrit (ou déjà inscrit) → accepté, un échec → refus temporaire (S8) |
 | `SpamEngine`, `SpamSettings`, `SpamServices`, `SpamEvidence`, `SpamMetrics` | Étape anti-spam de la chaîne de remise (sous-lot 11c ; `DeliveryPipeline::with_spam`, sonde `MailHealthCheck::with_spam`), décrite au § « État actuel : anti-spam, étape de la remise » |
 | `SpamLearning`, `SpamTrainer`, `SpamTrainWorker`, `TrainReport`, `RetrainReport` | Classifieur et apprentissage (sous-lot 11d) : ce que l'hôte remet au moteur, entraîneur du nœud (`SpamEngine::trainer`), son worker et ses bilans |

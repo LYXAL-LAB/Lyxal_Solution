@@ -912,7 +912,7 @@ Essais sur le binaire 3.3.4 (RocksDB, 50 000 messages, 20 000 fils), machine par
 
 # Sous-lot 12e — écriture JMAP (`lyxal_mail::jmap`)
 
-> **À valider par le CTO.** Rédigé avant le code ; les écarts constatés pendant la réalisation sont notés en E6.
+> **À valider par le CTO.** Rédigé avant le code, mis à jour avec lui ; décisions hors plan en E6.
 
 ## E1. Objet
 
@@ -1017,3 +1017,5 @@ Une écriture dont l'issue est inconnue, ou une panne après une écriture, rép
 ## E7. Essais et mesures
 
 `tests/jmap_ecriture.test.surql` et `tests/televersements.test.surql` (chaque fonction, bornes, isolement, annulation) ; modèle aléatoire étendu aux écritures JMAP (`tests/it/jmap_sync.rs`), `oldState` et `newState` compris ; `apps/lyxal-groupware/tests/it/jmap_write.rs` en HTTPS réel, sous autre personne, administrateur et autre organisation, coupure pendant un téléversement comprise. Mesures : brouillon créé, 100 messages rangés, message importé, 25 Mio téléversés, messages supprimés.
+
+**Résultat** (30 décembre 2026, tableau dans le `README.md`) : créer, importer et téléverser sont rapides ; ranger ou supprimer 100 messages prend de 9 à 18 s dans la base complète de l'hôte. La cause n'est pas l'écriture JMAP : `DELETE` d'une seule fiche coûte de 20 à 40 ms sur SurrealDB 3.3.4 quand la base a 145 tables, en IMAP aussi (`ROADMAP.md`, « Suppressions lentes de SurrealDB »).
