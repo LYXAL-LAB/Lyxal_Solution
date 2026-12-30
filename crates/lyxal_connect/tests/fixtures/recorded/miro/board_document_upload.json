@@ -1,0 +1,44 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "board_id": "tableau-1",
+    "filename": "devis.txt",
+    "content_type": "text/plain",
+    "content_base64": "Qm9uam91ciAhCg=="
+  },
+  "request": {
+    "method": "POST",
+    "path": "/v2/boards/tableau-1/documents",
+    "query": {},
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    },
+    "body_contains": [
+      "Content-Disposition: form-data; name=\"resource\"; filename=\"devis.txt\"",
+      "Content-Type: text/plain\r\n\r\nBonjour !\n\r\n--lyxal_"
+    ]
+  },
+  "response": {
+    "status": 201,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "id": "3458764517517819000",
+      "type": "document",
+      "data": {
+        "title": "devis.txt"
+      },
+      "createdAt": "2026-12-02T09:00:00Z"
+    }
+  },
+  "output": {
+    "id": "3458764517517819000",
+    "type": "document",
+    "data": {
+      "title": "devis.txt"
+    },
+    "createdAt": "2026-12-02T09:00:00Z"
+  }
+}

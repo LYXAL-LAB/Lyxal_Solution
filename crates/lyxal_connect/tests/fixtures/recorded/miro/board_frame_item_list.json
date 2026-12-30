@@ -1,0 +1,55 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "board_id": "tableau-1",
+    "frame_id": "3458764517517818000",
+    "limit": 10
+  },
+  "request": {
+    "method": "GET",
+    "path": "/v2/boards/tableau-1/items",
+    "query": {
+      "parent_item_id": "3458764517517818000",
+      "limit": "10"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": [
+        {
+          "id": "3458764517517819001",
+          "type": "sticky_note",
+          "data": {
+            "content": "À poser"
+          }
+        }
+      ],
+      "total": 11,
+      "size": 1,
+      "limit": 10,
+      "cursor": "repere-suivant"
+    }
+  },
+  "output": {
+    "items": [
+      {
+        "id": "3458764517517819001",
+        "type": "sticky_note",
+        "data": {
+          "content": "À poser"
+        }
+      }
+    ]
+  },
+  "next": {
+    "cursor": "repere-suivant"
+  }
+}

@@ -1,0 +1,87 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "team_id": "3074457345618265001",
+    "cursor": "2026-12-01T10:00:00Z"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/v2/boards",
+    "query": {
+      "team_id": "3074457345618265001",
+      "sort": "last_modified",
+      "limit": "50",
+      "offset": "0"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": [
+        {
+          "id": "tableau-1",
+          "type": "board",
+          "name": "Plan du chantier",
+          "createdAt": "2026-11-02T08:00:00Z",
+          "modifiedAt": "2026-12-02T09:30:00Z",
+          "viewLink": "https://miro.com/app/board/tableau-1"
+        },
+        {
+          "id": "tableau-2",
+          "type": "board",
+          "name": "Atelier",
+          "createdAt": "2026-12-02T09:00:00Z",
+          "modifiedAt": "2026-12-02T09:00:00Z",
+          "viewLink": "https://miro.com/app/board/tableau-2"
+        },
+        {
+          "id": "tableau-3",
+          "type": "board",
+          "name": "Archives",
+          "createdAt": "2026-01-05T08:00:00Z",
+          "modifiedAt": "2026-02-01T08:00:00Z",
+          "viewLink": "https://miro.com/app/board/tableau-3"
+        }
+      ],
+      "total": 3,
+      "size": 3,
+      "offset": 0,
+      "limit": 50,
+      "type": "list"
+    }
+  },
+  "output": {
+    "items": [
+      {
+        "key": "tableau-1|2026-12-02T09:30:00Z",
+        "at": "2026-12-02T09:30:00Z",
+        "type": "board.updated",
+        "data": {
+          "id": "tableau-1",
+          "name": "Plan du chantier",
+          "created_at": "2026-11-02T08:00:00Z",
+          "modified_at": "2026-12-02T09:30:00Z"
+        }
+      },
+      {
+        "key": "tableau-2|2026-12-02T09:00:00Z",
+        "at": "2026-12-02T09:00:00Z",
+        "type": "board.created",
+        "data": {
+          "id": "tableau-2",
+          "name": "Atelier",
+          "created_at": "2026-12-02T09:00:00Z",
+          "modified_at": "2026-12-02T09:00:00Z"
+        }
+      }
+    ],
+    "cursor": "2026-12-02T09:30:00Z"
+  }
+}
