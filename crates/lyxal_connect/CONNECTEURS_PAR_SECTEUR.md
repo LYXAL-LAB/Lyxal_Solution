@@ -105,7 +105,7 @@ Ce que toute entreprise utilise. Il est déjà bien couvert : c'est la suite des
 | Parcelles agricoles déclarées (RPG), cadastre, appellations | `api_carto` (module RPG confirmé), `geoplateforme` | — |
 | Empreinte environnementale des aliments (AGRIBALYSE) | `data_ademe` (jeu lu par son identifiant) | — |
 | Rappels de produits | `data_economie` | — |
-| Vente directe, encaissement, expédition | `shopify`, `woocommerce`, `sumup`, `stripe`, `sendcloud`, `boxtal`, `ankorstore` | PayPlug, Mapotempo |
+| Vente directe, encaissement, expédition | `shopify`, `woocommerce`, `sumup`, `stripe`, `sendcloud`, `boxtal`, `ankorstore`, `payplug`, `square` | Mapotempo |
 | Compta, factures, associations et coopératives | `pennylane`, `inqom`, `evoliz`, `helloasso`, `dolibarr`, `odoo` | MyUnisoft |
 | Paie, saisonniers | `payfit`, `factorial` | voir lots RH |
 | Météo officielle | — | Météo-France (compte gratuit déjà en liste) |
@@ -263,8 +263,8 @@ Sans documentation publique trouvée : Javelot, Aptimiz, Samsys, Hygo, xFarm, Cr
 
 **Métiers** : boutique de quartier, boulangerie, fleuriste, opticien (§23), pharmacie (§23), grande distribution, grossiste, vente en ligne.
 
-- **Livrés** : woocommerce, prestashop, magento, shopify, ankorstore, stripe, sumup, alma, sendcloud, boxtal, klaviyo, brevo, algolia.
-- **Planifiés** : Square (P3), Lightspeed (P10), Lengow, eBay, Back Market (P11), avis clients (P13), Akeneo, Amazon, Etsy, Wix (P23).
+- **Livrés** : woocommerce, prestashop, magento, shopify, ankorstore, stripe, sumup, square, mollie, paypal, payplug, stancer, alma, sendcloud, boxtal, klaviyo, brevo, algolia.
+- **Planifiés** : Lightspeed (P10), Lengow, eBay, Back Market (P11), avis clients (P13), Akeneo, Amazon, Etsy, Wix (P23).
 - **Déjà dans les accès à demander** : Hiboutik, Cashpad, Mirakl, Cdiscount, leboncoin, ManoMano.
 
 **Caisse, stock, fidélité**
@@ -303,7 +303,7 @@ Sans documentation publique trouvée : Javelot, Aptimiz, Samsys, Hygo, xFarm, Cr
 | Interflora, Florajet | Commandes des fleuristes | [V] sites ouverts, aucune API publique vue |
 
 - **Données publiques** : RappelConso (rappels de produits) et prix des carburants sont **déjà accessibles** avec notre connecteur `data_economie` [V, 19 554 rappels]. À montrer aux clients, sans rien écrire.
-- **Boulangerie et fleuriste** : aucun logiciel propre au métier avec une API publique. La réponse est : caisse (Loyverse, SumUp, Square, Lightspeed), livraison (§13) et socle.
+- **Boulangerie et fleuriste** : aucun logiciel propre au métier avec une API publique. La réponse est : caisse (Loyverse, `sumup`, `square`, Lightspeed), livraison (§13) et socle.
 - **Ordre** : P3 et P10 (caisses) → BeezUP → Octopia → Loyverse → fidélité.
 
 ## 10. G — Commerce et réparation automobiles
@@ -325,7 +325,7 @@ Sans documentation publique trouvée : Javelot, Aptimiz, Samsys, Hygo, xFarm, Cr
 | Besoin | Livré | Prévu |
 |---|---|---|
 | Clients, devis, factures, comptabilité | `axonaut`, `sellsy`, `abby`, `evoliz`, `pennylane`, `inqom`, `chorus_pro`, `dolibarr`, `odoo` | Sage, VosFactures |
-| Paiement en plusieurs fois, encaissement | `alma`, `sumup`, `stripe`, `qonto`, `fintecture` | PayPlug, Stancer, GoCardless |
+| Paiement en plusieurs fois, encaissement | `alma`, `sumup`, `stripe`, `qonto`, `fintecture`, `payplug`, `stancer`, `gocardless`, `mollie`, `paypal` | — |
 | Rendez-vous, rappels, téléphone | `google`, `microsoft`, `calendly`, `ringover`, `aircall`, `whatsapp`, `brevo` | smsmode |
 | Signature du bon de commande ou du contrat de location | `yousign` | Universign, Docusign, Goodflag |
 | Prix des carburants, rappels de produits, centres de contrôle technique et leurs prix | `data_economie` (jeux lus par leur identifiant) | — |
@@ -551,7 +551,7 @@ C'est le secteur **le mieux couvert**. Livrés : github, linear, notion, scalewa
 | Identité, dirigeants, procédures collectives du client professionnel | `recherche_entreprises`, `insee_sirene`, `inpi_rne`, `bodacc` | Pappers (accès à demander) |
 | Signature du devoir de conseil et du contrat | `yousign` | Universign, Docusign, Goodflag |
 | Prospection, relance, téléphone | `hubspot`, `brevo`, `lemlist`, `ringover`, `aircall`, `salesforce`, `nocrm`, `folk`, `close`, `whatsapp`, `calendly` | smsmode |
-| Prélèvement des primes, rapprochement | `stripe`, `qonto`, `bridge`, `fintecture` | GoCardless |
+| Prélèvement des primes, rapprochement | `stripe`, `qonto`, `bridge`, `fintecture`, `gocardless` | — |
 | Description du bâtiment à assurer | `rnb`, `bdnb`, `geoplateforme`, `data_ademe` (DPE) | — |
 | Droit | `legifrance`, `judilibre` | — |
 | Lecture des pièces | — | Mindee |

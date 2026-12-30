@@ -1591,6 +1591,12 @@ Sans compte, par la documentation et des appels anonymes en lecture. Le constat 
 | [`nocrm`](connectors/nocrm/) | 8 services (généré depuis une description écrite par Lyxal) | Clé d'API (`x-api-key`) ; étiquette d'adresse `subdomain` | 72 : générées | 2 000 requêtes par jour ; aucun déclencheur |
 | [`folk`](connectors/folk/) | 9 services (généré ; non recopiée) | Clé d'API en `Bearer` | 90 : générées ; 18 exclues (lots, dépréciées, création de webhook) | `Idempotency-Key` sur les écritures ; déclencheur `events` |
 | [`close`](connectors/close/) | 21 services (généré ; non recopiée) | Clé d'API en `Basic`, ou OAuth 2.0 par code | 259 : 248 générées, 11 écrites à la main ; 49 exclues (corps non décrits, exports, fichiers, webhook) | `_skip` et `_limit` ; champs personnalisés contrôlés un par un ; aucun déclencheur |
+| [`gocardless`](connectors/gocardless/) | 8 services (généré ; non recopiée) | Jeton en `Bearer`, ou OAuth 2.0 par code ; `environment` | 119 : 118 générées et `creditor_whoami` ; 21 exclues (virements sortants signés, adresses signées, dépréciées) | `GoCardless-Version` ; `Idempotency-Key` ; montants en entier ; déclencheur `events` |
+| [`mollie`](connectors/mollie/) | 7 services (généré ; non recopiée) | Clé ou jeton en `Bearer`, ou OAuth 2.0 par code sans PKCE | 155 : 153 générées et deux « qui suis-je » ; 16 exclues (requêtes signées, adresses signées, codes, secrets) | Montants en texte ; suite `/_links/next/href` ; `testmode` ; déclencheur `events` |
+| [`paypal`](connectors/paypal/) | 14 services (généré depuis 12 descriptions OpenAPI 3.2 ; non recopiées) | `client_credentials` ; `environment` | 137 : 136 générées et `transaction_changes` ; 3 exclues | `PayPal-Request-Id` là où il est déclaré ; montants en texte ; carte par `vault_id` seulement ; déclencheur `transactions_polled` |
+| [`payplug`](connectors/payplug/) | `payments`, `installment_plans` (généré depuis une description écrite par Lyxal) | Clé d'API en `Bearer` | 16 : 11 générées, 5 écrites à la main ; 2 exclues (relevés) | `PayPlug-Version` ; pages depuis 0, `has_more` ; aucune clé d'idempotence ; déclencheur `payments_polled` |
+| [`stancer`](connectors/stancer/) | `payments`, `customers`, `account`, `api` (généré ; non recopiée) | Clé d'API en `Basic` | 66 : 65 générées et `payment_changes` ; 13 exclues (carte, secret d'alerte, dépréciées) | `Idempotency-Key` ; listes `start` et `limit` ; déclencheur `payments_polled` |
+| [`square`](connectors/square/) | 15 services (généré ; non recopiée) | Jeton en `Bearer`, ou OAuth 2.0 par code ; `environment` | 294 : 293 générées et `merchant_whoami` ; 39 exclues | `Square-Version` ; `idempotency_key` dans le corps ; source de paiement enregistrée ou notée à la main ; déclencheur `events` |
 | [`webhook`](connectors/webhook/) | aucun | aucune (réception seule) | aucune | Webhook entrant générique : déclencheurs `received` (HMAC-SHA256 horodaté) et `received_token` (jeton partagé) ; point d'arrivée de l'organisation, sans connexion |
 
 Déclencheurs de webhooks (§14) : `slack` → `events` (webhook d'application, signature `v0`,
@@ -1638,7 +1644,10 @@ Svix : `webhook-id`, `webhook-timestamp`, `webhook-signature`, secret `whsec_…
 `attio` → `events` (webhook saisi, `Attio-Signature`, HMAC-SHA256 du corps en hexadécimal, identifiant
 `Idempotency-Key`, type `/events/0/event_type`) ; `folk` → `events` (webhook saisi, « Standard
 Webhooks » : `webhook-id`, `webhook-timestamp`, `webhook-signature`) ; `aircall` → `events` (webhook
-saisi, jeton `/token` du corps, `shared_token`). Déclencheurs par interrogation (§15) : `google` → `gmail_messages` (historique Gmail,
+saisi, jeton `/token` du corps, `shared_token`) ; `gocardless` → `events` (webhook saisi, lot d'événements,
+`Webhook-Signature`, HMAC-SHA256 du corps en hexadécimal) ; `mollie` → `events` (webhook saisi de nouvelle
+génération, `X-Mollie-Signature`, préfixe `sha256=`) ; `square` → `events` (webhook saisi,
+`x-square-hmacsha256-signature`, HMAC-SHA256 de l'adresse suivie du corps, en Base64). Déclencheurs par interrogation (§15) : `google` → `gmail_messages` (historique Gmail,
 curseur `historyId`), `calendar_changes` (Agenda, curseur `syncToken`) et `drive_changes` (Drive,
 curseur `pageToken` de `changes.getStartPageToken` puis `newStartPageToken`) ; `microsoft` →
 `mail_changes`, `calendar_changes` et `drive_changes` (requêtes delta, curseur `@odata.deltaLink` ;
@@ -1653,7 +1662,10 @@ d'objet filtrée sur la date de dernière modification, curseur = plus grand `up
 `brevo` → `email_events` (événements des courriels transactionnels, fenêtre au jour, curseur =
 plus grand horodatage à la seconde) ; `qonto` → `transactions` (transactions d'un compte,
 curseur = plus grand `updated_at`) ; `pennylane` → `changes` (journal des changements d'une
-ressource, curseur = plus grand `processed_at`, 4 semaines conservées).
+ressource, curseur = plus grand `processed_at`, 4 semaines conservées) ; `paypal` →
+`transactions_polled` (fenêtres closes d'un jour au plus, finies trois heures plus tôt, curseur = fin de la
+fenêtre) ; `payplug` → `payments_polled` (paiements réussis, relus sur les 15 derniers jours, curseur = plus
+grand `paid_at`) ; `stancer` → `payments_polled` (paiements créés, curseur = plus grand `created`).
 
 La complétion de ces connecteurs (services complets) et les nouveaux connecteurs viennent des
 lots suivants (`ROADMAP.md`).
