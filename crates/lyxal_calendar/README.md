@@ -87,7 +87,8 @@ l'organisation ; le meilleur niveau reçu l'emporte.
   qui n'écrit pas (`src/privacy.rs`) ; la recherche, l'export et la copie portent sur ce texte. Seule
   la taille annoncée dans une liste reste celle du texte complet.
 - Un lecteur seul reçoit d'autres `ETag` et jetons : si son niveau change, son logiciel relit tout et
-  une copie masquée ne peut pas écraser l'événement.
+  une copie masquée ne peut pas écraser l'événement ; une date que le propriétaire a refusée y est
+  écrite libre (`TRANSP:TRANSPARENT`), puisque sa réponse n'est plus montrée.
 - Les objets écrits par un autre comptent dans la limite du propriétaire.
 
 ## Invitations entre collègues

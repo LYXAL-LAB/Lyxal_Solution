@@ -46,7 +46,7 @@ async fn shared(marie: &Person) -> Option<String> {
 
 async fn team() -> (Bench, Person, Person) {
     let bench = bench().await;
-    let jean = bench.person("jean").await;
+    let jean = bench.colleague("jean").await;
     let marie = bench.person("marie").await;
     jean.send("PROPFIND", "", &[("depth", "1")], "").await;
     for (name, text) in [
@@ -149,6 +149,51 @@ async fn a_reader_sees_private_events_as_busy_only() {
         .send("GET", &format!("{agenda}prive.ics"), &same, "")
         .await;
     assert_eq!(again.status, 304);
+}
+
+#[tokio::test]
+async fn a_date_the_owner_declined_is_free_for_a_reader() {
+    let (_bench, jean, marie) = team().await;
+    let guest = |lines: &str, answer: &str| {
+        format!(
+            "SUMMARY:x\r\nCLASS:PRIVATE\r\nORGANIZER:mailto:client@ailleurs.test\r\n\
+             ATTENDEE;PARTSTAT={answer}:mailto:jean@lyxal.test\r\n{lines}"
+        )
+    };
+    let series = event("r", "x").replace(
+        "SUMMARY:x\r\n",
+        &guest("RRULE:FREQ=DAILY;COUNT=2\r\n", "ACCEPTED"),
+    );
+    let date = event("r", "x")
+        .replace(
+            "SUMMARY:x\r\n",
+            &guest("RECURRENCE-ID:20270111T090000Z\r\n", "DECLINED"),
+        )
+        .replace("DTSTART:20270110", "DTSTART:20270111")
+        .replace("DTEND:20270110", "DTEND:20270111");
+    let (_, date) = date.split_once("BEGIN:VEVENT").unwrap();
+    let (head, end) = series.rsplit_once("END:VCALENDAR").unwrap();
+    let (date, _) = date.rsplit_once("END:VCALENDAR").unwrap();
+    let text = format!("{head}BEGIN:VEVENT{date}END:VCALENDAR{end}");
+    let made = jean.put("agenda/r.ics", &text).await;
+    assert_eq!(made.status, 201, "{} {text}", made.body);
+    share(&jean, AccessLevel::Read).await;
+    let agenda = shared(&marie).await.unwrap();
+
+    let seen = marie.send("GET", &format!("{agenda}r.ics"), &[], "").await;
+    assert_eq!(seen.status, 200);
+    assert_eq!(
+        seen.body.matches("TRANSP:TRANSPARENT").count(),
+        1,
+        "{}",
+        seen.body
+    );
+    assert!(!seen.body.contains("PARTSTAT") && !seen.body.contains("jean@"));
+    let range = "<C:free-busy-query xmlns:C=\"urn:ietf:params:xml:ns:caldav\"><C:time-range start=\"20270111T000000Z\" end=\"20270112T000000Z\"/></C:free-busy-query>";
+    let xml = [("content-type", "application/xml")];
+    let busy = marie.send("REPORT", &agenda, &xml, range).await;
+    assert_eq!(busy.status, 200, "{}", busy.body);
+    assert!(!busy.body.contains("20270111T09"), "{}", busy.body);
 }
 
 #[tokio::test]

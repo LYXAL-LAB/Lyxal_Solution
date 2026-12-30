@@ -96,6 +96,17 @@
     RETURN $read.level == "read" AND $read.items[0].content == <bytes> "chiffre" AND $list.level == "read" AND $list.items.name == ["a.ics"] AND $changes.level == "read" AND $changes.changes.name == ["a.ics"];
 };
 
+-- test: avec le contenu, l'hôte reçoit les adresses de Jean pour le masquer ; pas pour Jean lui-même
+{
+    CREATE auth_address CONTENT { identity: auth_identity:jean, channel: "email", value: "jean.chantier@lyxal.test", usage: "verification", verified_at: time::now() };
+    LET $key = (SELECT VALUE key FROM ONLY calendar_view WHERE identity = auth_identity:marie AND key != "agenda" LIMIT 1);
+    LET $marie = { identity: "auth_identity:marie", tenant: "auth_organization:alpha" };
+    LET $read = |$p: object| fn::calendar_object_get_many(object::extend({ names: ["a.ics"] }, $p)).data.addresses;
+    RETURN $read({ calendar: $key, content: true, person: $marie }) CONTAINS "jean.chantier@lyxal.test"
+        AND $read({ calendar: $key, person: $marie }) == []
+        AND $read({ calendar: "agenda", content: true, person: object::extend($marie, { identity: "auth_identity:jean" }) }) == [];
+};
+
 -- test: nom et couleur propres à Marie
 -- en tant que: marie
 {

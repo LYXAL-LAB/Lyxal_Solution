@@ -445,6 +445,7 @@ queryChanges, set, copy`, `ParticipantIdentity/get, changes, set`, `CalendarEven
 | réponse à une invitation | REPLY par le même chemin ; Stalwart a corrigé un oubli ici (CHANGELOG l. 74) : cas d'essai |
 | supprimer un agenda | aucun message aux invités, comme le brouillon l'exige ; refus `calendarHasEvent` si non vide sans `onDestroyRemoveEvents` |
 | `privacy: "secret"` | invisible aux autres : aujourd'hui toute classe autre que `PUBLIC`, `CONFIDENTIAL` comprise, donne « Occupé » (`cal/src/privacy.rs:73`) ; faire de même en JMAP serait un écart : à trancher au 20h |
+| événement masqué (`Occupé`) | même règle que `privacy::show_free` (CalDAV, adresses `.ics`) : une date que le propriétaire a refusée est rendue `freeBusyStatus: "free"`, puisque sa réponse n'est plus montrée |
 | niveau `freebusy` | agenda absent de JMAP en V1 ; `getAvailability` au 20j |
 | `hideAttendees` | refusé en écriture en V1 (`invalidProperties`) ; le filtrage touche les requêtes, les avis et les invitations |
 | alertes `email` | le serveur DOIT écrire à la personne : allumer les rappels de l'agenda lors de l'écriture JMAP d'une telle alerte, ou la refuser (§10, D11) |
