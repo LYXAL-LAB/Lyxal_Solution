@@ -190,6 +190,11 @@ impl Fields {
         self.invalid.push(name.into());
     }
 
+    /// Vrai si un nom a été noté comme faux.
+    pub fn has_invalid(&self) -> bool {
+        !self.invalid.is_empty()
+    }
+
     /// Retire et rend les membres pas encore lus.
     pub fn take_rest(&mut self) -> Map<String, Value> {
         std::mem::take(&mut self.values)

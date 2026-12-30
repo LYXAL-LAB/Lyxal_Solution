@@ -563,10 +563,13 @@ pub fn read_sort<K>(
             {
                 return Err(unsupported());
             }
-            let key = key(&comparator.property, &mut comparator.other).ok_or_else(unsupported)?;
-            comparator
+            let key = key(&comparator.property, &mut comparator.other);
+            if key.is_none() && !comparator.other.has_invalid() {
+                return Err(unsupported());
+            }
+            let key = comparator
                 .other
-                .arguments(Some(()))
+                .arguments(key)
                 .map_err(|_| MethodError::invalid_arguments(["sort"]))?;
             Ok(Sort {
                 key,

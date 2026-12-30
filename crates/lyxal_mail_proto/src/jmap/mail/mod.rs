@@ -14,7 +14,7 @@ pub mod identity;
 pub mod mailbox;
 pub mod method;
 pub mod quota;
-//TODO pub mod search;
+pub mod search;
 pub mod sieve;
 pub mod snippet;
 pub mod submission;
