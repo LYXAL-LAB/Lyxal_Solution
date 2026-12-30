@@ -780,7 +780,7 @@ Table de `lyxal_mail::jmap::error` : `MAIL_CHANGES_UNAVAILABLE`, `MAIL_CHANGES_T
 | Événements, permissions, `DEFINE ACCESS` | inchangés |
 | `FLEXIBLE` | sans objet |
 
-## C7. Décisions hors plan
+## C7. Décisions hors plan (validées par le CTO le 2026-12-30, délégation)
 
 | N° | Décision |
 | :--- | :--- |
@@ -800,4 +800,4 @@ Table de `lyxal_mail::jmap::error` : `MAIL_CHANGES_UNAVAILABLE`, `MAIL_CHANGES_T
 
 **Résultat** (30 décembre 2026, tableau dans le `README.md`, « JMAP en lecture ») : deux objectifs sur six tenus (métadonnées, aperçu en cache), quatre manqués (session, aperçu à froid, `Email/changes`, `Mailbox/get`), sur 5 000 messages et non 100 000.
 
-**À décider** : une connexion sans compte dans `lyxal_host` pour ouvrir les sessions des personnes. Le SDK rejoue la connexion du compte système à chaque session clonée, environ 24 ms par requête JMAP ou DAV.
+**Décidé** : une connexion sans compte dans `lyxal_host` pour ouvrir les sessions des personnes, à faire en premier au 12d. Une connexion de personne qui échoue reste alors sans droits, au lieu de garder ceux du système. Le SDK rejoue la connexion du compte système à chaque session clonée, environ 24 ms par requête JMAP ou DAV.
