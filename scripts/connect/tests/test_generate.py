@@ -250,6 +250,51 @@ class Reading(unittest.TestCase):
         # Sans « security » en tête, aucune opération n'est réputée sans authentification.
         self.assertNotIn("security", converted)
 
+    def test_swagger_form_fields_become_a_json_body(self):
+        """[source] form_json (lot P6, Mapotempo) : noms à crochets en objets et listes."""
+        fields = [("ref", "string", True), ("ids[]", "array", False), ("planning[date]", "string", True),
+                  ("quantities[][quantity]", "array", False), ("quantities[][unit_id]", "integer", False), ("image", "file", False)]
+        form = [{"name": n, "in": "formData", "type": k, "required": r, **({"items": {"type": "integer"}} if k == "array" else {})} for n, k, r in fields]
+        swagger = {"swagger": "2.0", "info": {"title": "Grape", "version": "1"}, "host": "api.grape.lyxal.test", "consumes": ["application/json"],
+                   "paths": {"/items": {"post": {"parameters": form, "responses": {"201": {"description": "ok"}}},
+                                        "get": {"parameters": [form[0], {"name": "ids[]", "in": "query", "type": "array", "items": {"type": "integer"}}],
+                                                "responses": {"200": {"description": "ok"}}}}}}
+        path = generate.swagger_to_openapi(swagger, form_json=True)["paths"]["/items"]
+        schema = path["post"]["requestBody"]["content"]["application/json"]["schema"]
+        self.assertEqual(sorted(schema["properties"]), ["ids", "planning", "quantities", "ref"])
+        self.assertEqual(schema["required"], ["ref"])
+        self.assertEqual(schema["properties"]["ids"], {"type": "array", "items": {"type": "integer"}})
+        self.assertEqual(schema["properties"]["planning"], {"type": "object", "properties": {"date": {"type": "string"}}, "required": ["date"]})
+        self.assertEqual(schema["properties"]["quantities"]["items"]["properties"], {"quantity": {"type": "integer"}, "unit_id": {"type": "integer"}})
+        # Un GET n'a pas de corps : paramètres de requête ; un nom qui finit par « [] » est répété
+        self.assertNotIn("requestBody", path["get"])
+        self.assertEqual([(p["name"], p["in"], p.get("explode")) for p in path["get"]["parameters"]], [("ref", "query", None), ("ids[]", "query", True)])
+        with self.assertRaises(generate.GenerateError):
+            generate.swagger_to_openapi({**swagger, "consumes": ["multipart/form-data"]}, form_json=True)
+
+    def test_openapi_with_the_shape_of_swagger_is_repaired(self):
+        """Description qui s'annonce OpenAPI 3.0 à la forme de Swagger 2.0 (lot P6, Yuman)."""
+        document = {
+            "openapi": "3.0.0", "info": {"title": "Mêlée", "version": "1"}, "host": "api.melee.lyxal.test", "basePath": "/v1", "schemes": ["https"],
+            "components": {"schemas": {"Item": {"type": "object", "properties": {"prix": {"type": "float"}, "tags": {"type": "array", "items": [{"type": "string"}]}}}}},
+            "paths": {"/items/{id}": {
+                "get": {"parameters": [{"name": "ID", "in": "path", "required": True, "type": "object", "example": 12}, {"name": "body", "in": "body", "schema": {"type": "object"}}],
+                        "responses": {"200": {"description": "ok", "schema": {"$ref": "#/components/schemas/Item"}}}},
+                "delete": {"responses": {"204": {"description": "ok"}}}}},
+        }
+        with tempfile.TemporaryDirectory() as temp:
+            path = Path(temp) / "spec.json"
+            path.write_text(json.dumps(document), encoding="utf-8")
+            converted, form = generate.read_spec(path)
+        self.assertIn("à la forme de Swagger 2.0", form)
+        self.assertEqual(converted["servers"], [{"url": "https://api.melee.lyxal.test/v1"}])
+        item = converted["paths"]["/items/{id}"]
+        for method in ("get", "delete"):
+            self.assertEqual([(p["name"], p["in"], p["schema"]["type"]) for p in item[method]["parameters"]], [("id", "path", "integer")])
+        self.assertNotIn("requestBody", item["get"])
+        properties = converted["components"]["schemas"]["Item"]["properties"]
+        self.assertEqual((properties["prix"]["type"], properties["tags"]["items"]), ("number", {"type": "string"}))
+
     def test_yaml_description(self):
         try:
             import yaml  # noqa: F401
@@ -1728,7 +1773,8 @@ class LotC2Complements(unittest.TestCase):
     def test_input_patterns_replace_the_source_patterns(self):
         spec = copy.deepcopy(MINIMAL)
         spec["paths"]["/v1/widgets"]["get"]["parameters"] += [
-            {"name": "code_insee", "in": "query", "schema": {"type": "string", "pattern": "\\d{5}"}},
+            # Le motif des réglages l'emporte aussi sur le format (lot P6 : identifiant UUID ou libre)
+            {"name": "code_insee", "in": "query", "schema": {"type": "string", "format": "uuid", "pattern": "\\d{5}"}},
             {"name": "code_dep", "in": "query", "schema": {"type": ["string", "null"], "pattern": "\\d{2,3}"}},
         ]
         spec["paths"]["/v1/widgets/{widget_id}"]["get"]["parameters"][0]["schema"]["pattern"] = "\\d{5}"
@@ -1742,6 +1788,7 @@ class LotC2Complements(unittest.TestCase):
             operations = workspace.operations()
             fields = operations["widget_list"]["input"]["fields"]
             self.assertEqual(fields["code_insee"]["pipeline"][-1], {"rule": "regex", "options": {"pattern": "^(?:\\d{5}|2[AB]\\d{3})$"}})
+            self.assertNotIn("uuid", json.dumps(fields["code_insee"]))
             self.assertEqual(fields["code_dep"]["pipeline"][-1], {"rule": "regex", "options": {"pattern": "^(?:\\d{2}|2[AB])$"}})
             self.assertTrue(fields["code_dep"]["nullable"])
             path_field = operations["widget_get"]["input"]["fields"]["code_insee"]
