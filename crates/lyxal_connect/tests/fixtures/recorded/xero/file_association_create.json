@@ -1,0 +1,49 @@
+{
+  "connection": "oauth",
+  "scopes": [
+    "files"
+  ],
+  "input": {
+    "xero_tenant_id": "YOUR_XERO_TENANT_ID",
+    "file_id": "4ff1e5cc-9835-40d5-bb18-09fdb118db9c",
+    "object_id": "1270bf7c-5d18-473a-9231-1e36c4bd33ed",
+    "object_group": "Contact",
+    "object_type": "Business"
+  },
+  "request": {
+    "method": "POST",
+    "path": "/files.xro/1.0/Files/4ff1e5cc-9835-40d5-bb18-09fdb118db9c/Associations",
+    "query": {},
+    "body_json": {
+      "ObjectId": "1270bf7c-5d18-473a-9231-1e36c4bd33ed",
+      "ObjectGroup": "Contact",
+      "ObjectType": "Business"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "xero-tenant-id": "YOUR_XERO_TENANT_ID",
+      "content-type": "application/json"
+    },
+    "headers_present": [
+      "idempotency-key"
+    ]
+  },
+  "response": {
+    "status": 201,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "FileId": "6beccb4a-0d7d-4518-93f3-e0cd1dccb254",
+      "ObjectId": "1270bf7c-5d18-473a-9231-1e36c4bd33ed",
+      "ObjectType": "Business",
+      "ObjectGroup": "Contact"
+    }
+  },
+  "output": {
+    "FileId": "6beccb4a-0d7d-4518-93f3-e0cd1dccb254",
+    "ObjectId": "1270bf7c-5d18-473a-9231-1e36c4bd33ed",
+    "ObjectType": "Business",
+    "ObjectGroup": "Contact"
+  }
+}

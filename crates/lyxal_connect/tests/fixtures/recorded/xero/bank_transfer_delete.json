@@ -1,0 +1,79 @@
+{
+  "connection": "oauth",
+  "scopes": [
+    "accounting.banktransactions"
+  ],
+  "input": {
+    "xero_tenant_id": "YOUR_XERO_TENANT_ID",
+    "bank_transfer_id": "00000000-0000-0000-0000-000000000000",
+    "status": "DELETED"
+  },
+  "request": {
+    "method": "POST",
+    "path": "/api.xro/2.0/BankTransfers/00000000-0000-0000-0000-000000000000",
+    "query": {},
+    "body_json": {
+      "Status": "DELETED"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "xero-tenant-id": "YOUR_XERO_TENANT_ID",
+      "content-type": "application/json"
+    },
+    "headers_present": [
+      "idempotency-key"
+    ]
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "Id": "1a5fa46d-5ece-4ef2-89b1-77c293b5d833",
+      "Status": "OK",
+      "ProviderName": "Xero API Partner",
+      "DateTimeUTC": "/Date(1551311320368)/",
+      "BankTransfers": [
+        {
+          "BankTransferID": "6221458a-ef7a-4d5f-9b1c-1b96ce03833c",
+          "Status": "DELETED",
+          "FromBankAccount": {
+            "AccountID": "6f7594f2-f059-4d56-9e67-47ac9733bfe9",
+            "Code": "088",
+            "Name": "Business Wells Fargo"
+          },
+          "ToBankAccount": {
+            "AccountID": "7e5e243b-9fcd-4aef-8e3a-c70be1e39bfa",
+            "Code": "090",
+            "Name": "My Savings"
+          },
+          "Amount": 20.0,
+          "Reference": "Sub 098801",
+          "ValidationErrors": []
+        }
+      ]
+    }
+  },
+  "output": {
+    "bank_transfers": [
+      {
+        "BankTransferID": "6221458a-ef7a-4d5f-9b1c-1b96ce03833c",
+        "Status": "DELETED",
+        "FromBankAccount": {
+          "AccountID": "6f7594f2-f059-4d56-9e67-47ac9733bfe9",
+          "Code": "088",
+          "Name": "Business Wells Fargo"
+        },
+        "ToBankAccount": {
+          "AccountID": "7e5e243b-9fcd-4aef-8e3a-c70be1e39bfa",
+          "Code": "090",
+          "Name": "My Savings"
+        },
+        "Amount": 20.0,
+        "Reference": "Sub 098801",
+        "ValidationErrors": []
+      }
+    ]
+  }
+}

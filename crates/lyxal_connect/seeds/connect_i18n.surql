@@ -3872,3 +3872,163 @@ IF !record::exists(i18n_translation:["connect.chift.events", "fr", "installation
 IF !record::exists(i18n_translation:["connect.chift.events", "en", "installation"]) THEN (
     CREATE i18n_translation:["connect.chift.events", "en", "installation"] CONTENT { key: i18n_key:⟨connect.chift.events⟩, locale: i18n_locale:⟨en⟩, text: "Chift event (signed webhook)", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Événement Chift (alerte signée)"), created_at: time::now(), updated_at: time::now() }
 ) END;
+
+IF !record::exists(i18n_key:⟨connect.xero.name⟩) THEN (
+    CREATE i18n_key:⟨connect.xero.name⟩ CONTENT { namespace: i18n_namespace:connect, name: "xero.name", full_key: "connect.xero.name", description: "Nom du connecteur xero", params: [], created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.xero.name", "fr", "installation"]) THEN (
+    CREATE i18n_translation:["connect.xero.name", "fr", "installation"] CONTENT { key: i18n_key:⟨connect.xero.name⟩, locale: i18n_locale:⟨fr⟩, text: "Xero", syntax: "plain", scope_key: "installation", is_source: true, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Xero"), created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.xero.name", "en", "installation"]) THEN (
+    CREATE i18n_translation:["connect.xero.name", "en", "installation"] CONTENT { key: i18n_key:⟨connect.xero.name⟩, locale: i18n_locale:⟨en⟩, text: "Xero", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Xero"), created_at: time::now(), updated_at: time::now() }
+) END;
+
+IF !record::exists(i18n_key:⟨connect.xero.description⟩) THEN (
+    CREATE i18n_key:⟨connect.xero.description⟩ CONTENT { namespace: i18n_namespace:connect, name: "xero.description", full_key: "connect.xero.description", description: "Description du connecteur xero", params: [], created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.xero.description", "fr", "installation"]) THEN (
+    CREATE i18n_translation:["connect.xero.description", "fr", "installation"] CONTENT { key: i18n_key:⟨connect.xero.description⟩, locale: i18n_locale:⟨fr⟩, text: "Comptabilité en ligne Xero : factures, avoirs, contacts, paiements, banque, écritures, rapports, fichiers, immobilisations et projets", syntax: "plain", scope_key: "installation", is_source: true, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Comptabilité en ligne Xero : factures, avoirs, contacts, paiements, banque, écritures, rapports, fichiers, immobilisations et projets"), created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.xero.description", "en", "installation"]) THEN (
+    CREATE i18n_translation:["connect.xero.description", "en", "installation"] CONTENT { key: i18n_key:⟨connect.xero.description⟩, locale: i18n_locale:⟨en⟩, text: "Xero online accounting: invoices, credit notes, contacts, payments, banking, journals, reports, files, fixed assets and projects", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Comptabilité en ligne Xero : factures, avoirs, contacts, paiements, banque, écritures, rapports, fichiers, immobilisations et projets"), created_at: time::now(), updated_at: time::now() }
+) END;
+
+IF !record::exists(i18n_key:⟨connect.xero.events⟩) THEN (
+    CREATE i18n_key:⟨connect.xero.events⟩ CONTENT { namespace: i18n_namespace:connect, name: "xero.events", full_key: "connect.xero.events", description: "Déclencheur d'un connecteur", params: [], created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.xero.events", "fr", "installation"]) THEN (
+    CREATE i18n_translation:["connect.xero.events", "fr", "installation"] CONTENT { key: i18n_key:⟨connect.xero.events⟩, locale: i18n_locale:⟨fr⟩, text: "Événement Xero (alerte signée)", syntax: "plain", scope_key: "installation", is_source: true, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Événement Xero (alerte signée)"), created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.xero.events", "en", "installation"]) THEN (
+    CREATE i18n_translation:["connect.xero.events", "en", "installation"] CONTENT { key: i18n_key:⟨connect.xero.events⟩, locale: i18n_locale:⟨en⟩, text: "Xero event (signed webhook)", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Événement Xero (alerte signée)"), created_at: time::now(), updated_at: time::now() }
+) END;
+
+IF !record::exists(i18n_key:⟨connect.sage_accounting.name⟩) THEN (
+    CREATE i18n_key:⟨connect.sage_accounting.name⟩ CONTENT { namespace: i18n_namespace:connect, name: "sage_accounting.name", full_key: "connect.sage_accounting.name", description: "Nom du connecteur sage_accounting", params: [], created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.sage_accounting.name", "fr", "installation"]) THEN (
+    CREATE i18n_translation:["connect.sage_accounting.name", "fr", "installation"] CONTENT { key: i18n_key:⟨connect.sage_accounting.name⟩, locale: i18n_locale:⟨fr⟩, text: "Sage Accounting", syntax: "plain", scope_key: "installation", is_source: true, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Sage Accounting"), created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.sage_accounting.name", "en", "installation"]) THEN (
+    CREATE i18n_translation:["connect.sage_accounting.name", "en", "installation"] CONTENT { key: i18n_key:⟨connect.sage_accounting.name⟩, locale: i18n_locale:⟨en⟩, text: "Sage Accounting", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Sage Accounting"), created_at: time::now(), updated_at: time::now() }
+) END;
+
+IF !record::exists(i18n_key:⟨connect.sage_accounting.description⟩) THEN (
+    CREATE i18n_key:⟨connect.sage_accounting.description⟩ CONTENT { namespace: i18n_namespace:connect, name: "sage_accounting.description", full_key: "connect.sage_accounting.description", description: "Description du connecteur sage_accounting", params: [], created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.sage_accounting.description", "fr", "installation"]) THEN (
+    CREATE i18n_translation:["connect.sage_accounting.description", "fr", "installation"] CONTENT { key: i18n_key:⟨connect.sage_accounting.description⟩, locale: i18n_locale:⟨fr⟩, text: "Comptabilité en ligne Sage Accounting (Canada, Royaume-Uni et Irlande) : ventes, achats, paiements, banque, contacts, articles, plan de comptes, écritures et taxes", syntax: "plain", scope_key: "installation", is_source: true, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Comptabilité en ligne Sage Accounting (Canada, Royaume-Uni et Irlande) : ventes, achats, paiements, banque, contacts, articles, plan de comptes, écritures et taxes"), created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.sage_accounting.description", "en", "installation"]) THEN (
+    CREATE i18n_translation:["connect.sage_accounting.description", "en", "installation"] CONTENT { key: i18n_key:⟨connect.sage_accounting.description⟩, locale: i18n_locale:⟨en⟩, text: "Sage Accounting online accounting (Canada, United Kingdom and Ireland): sales, purchases, payments, banking, contacts, items, chart of accounts, journals and taxes", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Comptabilité en ligne Sage Accounting (Canada, Royaume-Uni et Irlande) : ventes, achats, paiements, banque, contacts, articles, plan de comptes, écritures et taxes"), created_at: time::now(), updated_at: time::now() }
+) END;
+
+IF !record::exists(i18n_key:⟨connect.sage_accounting.documents_polled⟩) THEN (
+    CREATE i18n_key:⟨connect.sage_accounting.documents_polled⟩ CONTENT { namespace: i18n_namespace:connect, name: "sage_accounting.documents_polled", full_key: "connect.sage_accounting.documents_polled", description: "Déclencheur d'un connecteur", params: [], created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.sage_accounting.documents_polled", "fr", "installation"]) THEN (
+    CREATE i18n_translation:["connect.sage_accounting.documents_polled", "fr", "installation"] CONTENT { key: i18n_key:⟨connect.sage_accounting.documents_polled⟩, locale: i18n_locale:⟨fr⟩, text: "Document nouveau ou modifié dans Sage Accounting", syntax: "plain", scope_key: "installation", is_source: true, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Document nouveau ou modifié dans Sage Accounting"), created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.sage_accounting.documents_polled", "en", "installation"]) THEN (
+    CREATE i18n_translation:["connect.sage_accounting.documents_polled", "en", "installation"] CONTENT { key: i18n_key:⟨connect.sage_accounting.documents_polled⟩, locale: i18n_locale:⟨en⟩, text: "New or updated document in Sage Accounting", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Document nouveau ou modifié dans Sage Accounting"), created_at: time::now(), updated_at: time::now() }
+) END;
+
+IF !record::exists(i18n_key:⟨connect.vosfactures.name⟩) THEN (
+    CREATE i18n_key:⟨connect.vosfactures.name⟩ CONTENT { namespace: i18n_namespace:connect, name: "vosfactures.name", full_key: "connect.vosfactures.name", description: "Nom du connecteur vosfactures", params: [], created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.vosfactures.name", "fr", "installation"]) THEN (
+    CREATE i18n_translation:["connect.vosfactures.name", "fr", "installation"] CONTENT { key: i18n_key:⟨connect.vosfactures.name⟩, locale: i18n_locale:⟨fr⟩, text: "VosFactures", syntax: "plain", scope_key: "installation", is_source: true, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("VosFactures"), created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.vosfactures.name", "en", "installation"]) THEN (
+    CREATE i18n_translation:["connect.vosfactures.name", "en", "installation"] CONTENT { key: i18n_key:⟨connect.vosfactures.name⟩, locale: i18n_locale:⟨en⟩, text: "VosFactures", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("VosFactures"), created_at: time::now(), updated_at: time::now() }
+) END;
+
+IF !record::exists(i18n_key:⟨connect.vosfactures.description⟩) THEN (
+    CREATE i18n_key:⟨connect.vosfactures.description⟩ CONTENT { namespace: i18n_namespace:connect, name: "vosfactures.description", full_key: "connect.vosfactures.description", description: "Description du connecteur vosfactures", params: [], created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.vosfactures.description", "fr", "installation"]) THEN (
+    CREATE i18n_translation:["connect.vosfactures.description", "fr", "installation"] CONTENT { key: i18n_key:⟨connect.vosfactures.description⟩, locale: i18n_locale:⟨fr⟩, text: "Facturation en ligne VosFactures : factures, devis, avoirs, récurrences, contacts, produits, stock et paiements", syntax: "plain", scope_key: "installation", is_source: true, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Facturation en ligne VosFactures : factures, devis, avoirs, récurrences, contacts, produits, stock et paiements"), created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.vosfactures.description", "en", "installation"]) THEN (
+    CREATE i18n_translation:["connect.vosfactures.description", "en", "installation"] CONTENT { key: i18n_key:⟨connect.vosfactures.description⟩, locale: i18n_locale:⟨en⟩, text: "VosFactures online invoicing: invoices, quotes, credit notes, recurring documents, contacts, products, stock and payments", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Facturation en ligne VosFactures : factures, devis, avoirs, récurrences, contacts, produits, stock et paiements"), created_at: time::now(), updated_at: time::now() }
+) END;
+
+IF !record::exists(i18n_key:⟨connect.vosfactures.documents_polled⟩) THEN (
+    CREATE i18n_key:⟨connect.vosfactures.documents_polled⟩ CONTENT { namespace: i18n_namespace:connect, name: "vosfactures.documents_polled", full_key: "connect.vosfactures.documents_polled", description: "Déclencheur d'un connecteur", params: [], created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.vosfactures.documents_polled", "fr", "installation"]) THEN (
+    CREATE i18n_translation:["connect.vosfactures.documents_polled", "fr", "installation"] CONTENT { key: i18n_key:⟨connect.vosfactures.documents_polled⟩, locale: i18n_locale:⟨fr⟩, text: "Document nouveau ou modifié dans VosFactures", syntax: "plain", scope_key: "installation", is_source: true, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Document nouveau ou modifié dans VosFactures"), created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.vosfactures.documents_polled", "en", "installation"]) THEN (
+    CREATE i18n_translation:["connect.vosfactures.documents_polled", "en", "installation"] CONTENT { key: i18n_key:⟨connect.vosfactures.documents_polled⟩, locale: i18n_locale:⟨en⟩, text: "New or updated document in VosFactures", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Document nouveau ou modifié dans VosFactures"), created_at: time::now(), updated_at: time::now() }
+) END;
+
+IF !record::exists(i18n_key:⟨connect.myunisoft.name⟩) THEN (
+    CREATE i18n_key:⟨connect.myunisoft.name⟩ CONTENT { namespace: i18n_namespace:connect, name: "myunisoft.name", full_key: "connect.myunisoft.name", description: "Nom du connecteur myunisoft", params: [], created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.myunisoft.name", "fr", "installation"]) THEN (
+    CREATE i18n_translation:["connect.myunisoft.name", "fr", "installation"] CONTENT { key: i18n_key:⟨connect.myunisoft.name⟩, locale: i18n_locale:⟨fr⟩, text: "MyUnisoft", syntax: "plain", scope_key: "installation", is_source: true, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("MyUnisoft"), created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.myunisoft.name", "en", "installation"]) THEN (
+    CREATE i18n_translation:["connect.myunisoft.name", "en", "installation"] CONTENT { key: i18n_key:⟨connect.myunisoft.name⟩, locale: i18n_locale:⟨en⟩, text: "MyUnisoft", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("MyUnisoft"), created_at: time::now(), updated_at: time::now() }
+) END;
+
+IF !record::exists(i18n_key:⟨connect.myunisoft.description⟩) THEN (
+    CREATE i18n_key:⟨connect.myunisoft.description⟩ CONTENT { namespace: i18n_namespace:connect, name: "myunisoft.description", full_key: "connect.myunisoft.description", description: "Description du connecteur myunisoft", params: [], created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.myunisoft.description", "fr", "installation"]) THEN (
+    CREATE i18n_translation:["connect.myunisoft.description", "fr", "installation"] CONTENT { key: i18n_key:⟨connect.myunisoft.description⟩, locale: i18n_locale:⟨fr⟩, text: "Production comptable MyUnisoft : écritures, plan comptable, balance, analytique, dossiers, révision, documents et exports", syntax: "plain", scope_key: "installation", is_source: true, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Production comptable MyUnisoft : écritures, plan comptable, balance, analytique, dossiers, révision, documents et exports"), created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.myunisoft.description", "en", "installation"]) THEN (
+    CREATE i18n_translation:["connect.myunisoft.description", "en", "installation"] CONTENT { key: i18n_key:⟨connect.myunisoft.description⟩, locale: i18n_locale:⟨en⟩, text: "MyUnisoft accounting production: entries, chart of accounts, balance, analytics, folders, review, documents and exports", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Production comptable MyUnisoft : écritures, plan comptable, balance, analytique, dossiers, révision, documents et exports"), created_at: time::now(), updated_at: time::now() }
+) END;
+
+IF !record::exists(i18n_key:⟨connect.myunisoft.events⟩) THEN (
+    CREATE i18n_key:⟨connect.myunisoft.events⟩ CONTENT { namespace: i18n_namespace:connect, name: "myunisoft.events", full_key: "connect.myunisoft.events", description: "Déclencheur d'un connecteur", params: [], created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.myunisoft.events", "fr", "installation"]) THEN (
+    CREATE i18n_translation:["connect.myunisoft.events", "fr", "installation"] CONTENT { key: i18n_key:⟨connect.myunisoft.events⟩, locale: i18n_locale:⟨fr⟩, text: "Événement MyUnisoft (alerte signée)", syntax: "plain", scope_key: "installation", is_source: true, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Événement MyUnisoft (alerte signée)"), created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.myunisoft.events", "en", "installation"]) THEN (
+    CREATE i18n_translation:["connect.myunisoft.events", "en", "installation"] CONTENT { key: i18n_key:⟨connect.myunisoft.events⟩, locale: i18n_locale:⟨en⟩, text: "MyUnisoft event (signed webhook)", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Événement MyUnisoft (alerte signée)"), created_at: time::now(), updated_at: time::now() }
+) END;
+
+IF !record::exists(i18n_key:⟨connect.myunisoft.entries_polled⟩) THEN (
+    CREATE i18n_key:⟨connect.myunisoft.entries_polled⟩ CONTENT { namespace: i18n_namespace:connect, name: "myunisoft.entries_polled", full_key: "connect.myunisoft.entries_polled", description: "Déclencheur d'un connecteur", params: [], created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.myunisoft.entries_polled", "fr", "installation"]) THEN (
+    CREATE i18n_translation:["connect.myunisoft.entries_polled", "fr", "installation"] CONTENT { key: i18n_key:⟨connect.myunisoft.entries_polled⟩, locale: i18n_locale:⟨fr⟩, text: "Écriture enregistrée dans MyUnisoft", syntax: "plain", scope_key: "installation", is_source: true, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Écriture enregistrée dans MyUnisoft"), created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.myunisoft.entries_polled", "en", "installation"]) THEN (
+    CREATE i18n_translation:["connect.myunisoft.entries_polled", "en", "installation"] CONTENT { key: i18n_key:⟨connect.myunisoft.entries_polled⟩, locale: i18n_locale:⟨en⟩, text: "Entry recorded in MyUnisoft", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Écriture enregistrée dans MyUnisoft"), created_at: time::now(), updated_at: time::now() }
+) END;
+
+IF !record::exists(i18n_key:⟨connect.sage_active.name⟩) THEN (
+    CREATE i18n_key:⟨connect.sage_active.name⟩ CONTENT { namespace: i18n_namespace:connect, name: "sage_active.name", full_key: "connect.sage_active.name", description: "Nom du connecteur sage_active", params: [], created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.sage_active.name", "fr", "installation"]) THEN (
+    CREATE i18n_translation:["connect.sage_active.name", "fr", "installation"] CONTENT { key: i18n_key:⟨connect.sage_active.name⟩, locale: i18n_locale:⟨fr⟩, text: "Sage Active", syntax: "plain", scope_key: "installation", is_source: true, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Sage Active"), created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.sage_active.name", "en", "installation"]) THEN (
+    CREATE i18n_translation:["connect.sage_active.name", "en", "installation"] CONTENT { key: i18n_key:⟨connect.sage_active.name⟩, locale: i18n_locale:⟨en⟩, text: "Sage Active", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Sage Active"), created_at: time::now(), updated_at: time::now() }
+) END;
+
+IF !record::exists(i18n_key:⟨connect.sage_active.description⟩) THEN (
+    CREATE i18n_key:⟨connect.sage_active.description⟩ CONTENT { namespace: i18n_namespace:connect, name: "sage_active.description", full_key: "connect.sage_active.description", description: "Description du connecteur sage_active", params: [], created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.sage_active.description", "fr", "installation"]) THEN (
+    CREATE i18n_translation:["connect.sage_active.description", "fr", "installation"] CONTENT { key: i18n_key:⟨connect.sage_active.description⟩, locale: i18n_locale:⟨fr⟩, text: "Gestion en ligne Sage Active : comptabilité, clients et fournisseurs, articles, ventes, achats, banque et remises SEPA", syntax: "plain", scope_key: "installation", is_source: true, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Gestion en ligne Sage Active : comptabilité, clients et fournisseurs, articles, ventes, achats, banque et remises SEPA"), created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.sage_active.description", "en", "installation"]) THEN (
+    CREATE i18n_translation:["connect.sage_active.description", "en", "installation"] CONTENT { key: i18n_key:⟨connect.sage_active.description⟩, locale: i18n_locale:⟨en⟩, text: "Sage Active online management: accounting, customers and suppliers, products, sales, purchases, banking and SEPA batches", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Gestion en ligne Sage Active : comptabilité, clients et fournisseurs, articles, ventes, achats, banque et remises SEPA"), created_at: time::now(), updated_at: time::now() }
+) END;
+
+IF !record::exists(i18n_key:⟨connect.sage_active.records_polled⟩) THEN (
+    CREATE i18n_key:⟨connect.sage_active.records_polled⟩ CONTENT { namespace: i18n_namespace:connect, name: "sage_active.records_polled", full_key: "connect.sage_active.records_polled", description: "Déclencheur d'un connecteur", params: [], created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.sage_active.records_polled", "fr", "installation"]) THEN (
+    CREATE i18n_translation:["connect.sage_active.records_polled", "fr", "installation"] CONTENT { key: i18n_key:⟨connect.sage_active.records_polled⟩, locale: i18n_locale:⟨fr⟩, text: "Fiche ou document créé ou modifié dans Sage Active", syntax: "plain", scope_key: "installation", is_source: true, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Fiche ou document créé ou modifié dans Sage Active"), created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.sage_active.records_polled", "en", "installation"]) THEN (
+    CREATE i18n_translation:["connect.sage_active.records_polled", "en", "installation"] CONTENT { key: i18n_key:⟨connect.sage_active.records_polled⟩, locale: i18n_locale:⟨en⟩, text: "Record created or updated in Sage Active", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Fiche ou document créé ou modifié dans Sage Active"), created_at: time::now(), updated_at: time::now() }
+) END;

@@ -1,0 +1,112 @@
+{
+  "connection": "oauth",
+  "scopes": [
+    "accounting.payments"
+  ],
+  "input": {
+    "xero_tenant_id": "YOUR_XERO_TENANT_ID",
+    "overpayment_id": "00000000-0000-0000-0000-000000000000",
+    "summarize_errors": true,
+    "allocations": [
+      {
+        "Invoice": {
+          "InvoiceID": "00000000-0000-0000-0000-000000000000",
+          "LineItems": [],
+          "Contact": {},
+          "Type": "ACCPAY"
+        },
+        "Amount": 10.0,
+        "Date": "2019-03-12"
+      }
+    ]
+  },
+  "request": {
+    "method": "PUT",
+    "path": "/api.xro/2.0/Overpayments/00000000-0000-0000-0000-000000000000/Allocations",
+    "query": {
+      "summarizeErrors": "true"
+    },
+    "body_json": {
+      "Allocations": [
+        {
+          "Invoice": {
+            "InvoiceID": "00000000-0000-0000-0000-000000000000",
+            "LineItems": [],
+            "Contact": {},
+            "Type": "ACCPAY"
+          },
+          "Amount": 10.0,
+          "Date": "2019-03-12"
+        }
+      ]
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "xero-tenant-id": "YOUR_XERO_TENANT_ID",
+      "content-type": "application/json"
+    },
+    "headers_present": [
+      "idempotency-key"
+    ]
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "Id": "3b7f7be2-384a-4703-bcfb-c56e9116c914",
+      "Status": "OK",
+      "ProviderName": "Provider Name Example",
+      "DateTimeUTC": "/Date(1552428952968)/",
+      "Allocations": [
+        {
+          "Amount": 1.0,
+          "Date": "/Date(1552348800000+0000)/",
+          "Invoice": {
+            "InvoiceID": "c45720a1-ade3-4a38-a064-d15489be6841",
+            "Payments": [],
+            "CreditNotes": [],
+            "Prepayments": [],
+            "Overpayments": [],
+            "HasErrors": false,
+            "IsDiscounted": false,
+            "LineItems": [],
+            "ValidationErrors": []
+          },
+          "Overpayment": {
+            "OverpaymentID": "ed7f6041-c915-4667-bd1d-54c48e92161e",
+            "ID": "ed7f6041-c915-4667-bd1d-54c48e92161e",
+            "LineItems": []
+          },
+          "ValidationErrors": []
+        }
+      ]
+    }
+  },
+  "output": {
+    "allocations": [
+      {
+        "Amount": 1.0,
+        "Date": "/Date(1552348800000+0000)/",
+        "Invoice": {
+          "InvoiceID": "c45720a1-ade3-4a38-a064-d15489be6841",
+          "Payments": [],
+          "CreditNotes": [],
+          "Prepayments": [],
+          "Overpayments": [],
+          "HasErrors": false,
+          "IsDiscounted": false,
+          "LineItems": [],
+          "ValidationErrors": []
+        },
+        "Overpayment": {
+          "OverpaymentID": "ed7f6041-c915-4667-bd1d-54c48e92161e",
+          "ID": "ed7f6041-c915-4667-bd1d-54c48e92161e",
+          "LineItems": []
+        },
+        "ValidationErrors": []
+      }
+    ]
+  }
+}

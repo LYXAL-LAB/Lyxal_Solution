@@ -1,0 +1,44 @@
+{
+  "connection": "oauth",
+  "scopes": [
+    "files"
+  ],
+  "input": {
+    "xero_tenant_id": "YOUR_XERO_TENANT_ID",
+    "name": "My Docs"
+  },
+  "request": {
+    "method": "POST",
+    "path": "/files.xro/1.0/Folders",
+    "query": {},
+    "body_json": {
+      "Name": "My Docs"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "xero-tenant-id": "YOUR_XERO_TENANT_ID",
+      "content-type": "application/json"
+    },
+    "headers_present": [
+      "idempotency-key"
+    ]
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "Name": "My Docs",
+      "FileCount": 0,
+      "IsInbox": false,
+      "Id": "913970ad-8c8e-4666-8294-35b9cac23206"
+    }
+  },
+  "output": {
+    "Name": "My Docs",
+    "FileCount": 0,
+    "IsInbox": false,
+    "Id": "913970ad-8c8e-4666-8294-35b9cac23206"
+  }
+}

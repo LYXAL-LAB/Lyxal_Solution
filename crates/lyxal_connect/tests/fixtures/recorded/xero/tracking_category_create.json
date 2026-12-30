@@ -1,0 +1,56 @@
+{
+  "connection": "oauth",
+  "scopes": [
+    "accounting.settings"
+  ],
+  "input": {
+    "xero_tenant_id": "YOUR_XERO_TENANT_ID",
+    "name": "FooBar"
+  },
+  "request": {
+    "method": "PUT",
+    "path": "/api.xro/2.0/TrackingCategories",
+    "query": {},
+    "body_json": {
+      "Name": "FooBar"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "xero-tenant-id": "YOUR_XERO_TENANT_ID",
+      "content-type": "application/json"
+    },
+    "headers_present": [
+      "idempotency-key"
+    ]
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "Id": "1a9f8e03-9916-4a42-93a9-e8fa4902d49c",
+      "Status": "OK",
+      "ProviderName": "Provider Name Example",
+      "DateTimeUTC": "/Date(1555085855988)/",
+      "TrackingCategories": [
+        {
+          "Name": "FooBar",
+          "Status": "ACTIVE",
+          "TrackingCategoryID": "b1df776b-b093-4730-b6ea-590cca40e723",
+          "Options": []
+        }
+      ]
+    }
+  },
+  "output": {
+    "tracking_categories": [
+      {
+        "Name": "FooBar",
+        "Status": "ACTIVE",
+        "TrackingCategoryID": "b1df776b-b093-4730-b6ea-590cca40e723",
+        "Options": []
+      }
+    ]
+  }
+}

@@ -1,0 +1,54 @@
+{
+  "connection": "oauth",
+  "scopes": [
+    "files.read"
+  ],
+  "input": {
+    "xero_tenant_id": "YOUR_XERO_TENANT_ID"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/files.xro/1.0/Folders",
+    "query": {},
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "xero-tenant-id": "YOUR_XERO_TENANT_ID"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": [
+      {
+        "Name": "Inbox",
+        "FileCount": 14,
+        "Email": "client@exemple.test",
+        "IsInbox": true,
+        "Id": "bf924975-7097-46f2-a143-1ecfbab3c8c3"
+      },
+      {
+        "Name": "Contracts",
+        "FileCount": 7,
+        "IsInbox": false,
+        "Id": "554ff1ad-4b94-4266-9b45-e29bcb75e6bf"
+      }
+    ]
+  },
+  "output": [
+    {
+      "Name": "Inbox",
+      "FileCount": 14,
+      "Email": "client@exemple.test",
+      "IsInbox": true,
+      "Id": "bf924975-7097-46f2-a143-1ecfbab3c8c3"
+    },
+    {
+      "Name": "Contracts",
+      "FileCount": 7,
+      "IsInbox": false,
+      "Id": "554ff1ad-4b94-4266-9b45-e29bcb75e6bf"
+    }
+  ]
+}

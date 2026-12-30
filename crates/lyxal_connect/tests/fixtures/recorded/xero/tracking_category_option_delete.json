@@ -1,0 +1,59 @@
+{
+  "connection": "oauth",
+  "scopes": [
+    "accounting.settings"
+  ],
+  "input": {
+    "xero_tenant_id": "YOUR_XERO_TENANT_ID",
+    "tracking_category_id": "00000000-0000-0000-0000-000000000000",
+    "tracking_option_id": "00000000-0000-0000-0000-000000000000"
+  },
+  "request": {
+    "method": "DELETE",
+    "path": "/api.xro/2.0/TrackingCategories/00000000-0000-0000-0000-000000000000/Options/00000000-0000-0000-0000-000000000000",
+    "query": {},
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "xero-tenant-id": "YOUR_XERO_TENANT_ID"
+    },
+    "headers_present": [
+      "idempotency-key"
+    ]
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "Id": "d985866e-0831-418f-a07c-4d843ff66d25",
+      "Status": "OK",
+      "ProviderName": "Provider Name Example",
+      "DateTimeUTC": "/Date(1555085857338)/",
+      "Options": [
+        {
+          "TrackingOptionID": "34669548-b989-487a-979f-0787d04568a2",
+          "Name": "Bar40423",
+          "Status": "DELETED",
+          "HasValidationErrors": false,
+          "IsDeleted": true,
+          "IsArchived": false,
+          "IsActive": false
+        }
+      ]
+    }
+  },
+  "output": {
+    "options": [
+      {
+        "TrackingOptionID": "34669548-b989-487a-979f-0787d04568a2",
+        "Name": "Bar40423",
+        "Status": "DELETED",
+        "HasValidationErrors": false,
+        "IsDeleted": true,
+        "IsArchived": false,
+        "IsActive": false
+      }
+    ]
+  }
+}

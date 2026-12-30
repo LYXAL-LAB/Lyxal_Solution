@@ -1,0 +1,33 @@
+{
+  "connection": "oauth",
+  "scopes": [
+    "accounting.contacts.read"
+  ],
+  "input": {
+    "xero_tenant_id": "YOUR_XERO_TENANT_ID",
+    "where": "Status==\"ACTIVE\"",
+    "order": "Name ASC"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/api.xro/2.0/ContactGroups",
+    "query": {
+      "where": "Status==\"ACTIVE\"",
+      "order": "Name ASC"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "xero-tenant-id": "YOUR_XERO_TENANT_ID"
+    }
+  },
+  "response": {
+    "status": 404,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "Type": "not_found"
+    }
+  },
+  "error": "CONNECT_REMOTE_REJECTED"
+}

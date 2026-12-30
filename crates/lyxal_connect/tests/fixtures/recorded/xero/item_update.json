@@ -1,0 +1,84 @@
+{
+  "connection": "oauth",
+  "scopes": [
+    "accounting.settings"
+  ],
+  "input": {
+    "xero_tenant_id": "YOUR_XERO_TENANT_ID",
+    "item_id": "00000000-0000-0000-0000-000000000000",
+    "unitdp": 4,
+    "items": [
+      {
+        "Code": "ItemCode123",
+        "Description": "Description 123"
+      }
+    ]
+  },
+  "request": {
+    "method": "POST",
+    "path": "/api.xro/2.0/Items/00000000-0000-0000-0000-000000000000",
+    "query": {
+      "unitdp": "4"
+    },
+    "body_json": {
+      "Items": [
+        {
+          "Code": "ItemCode123",
+          "Description": "Description 123"
+        }
+      ]
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "xero-tenant-id": "YOUR_XERO_TENANT_ID",
+      "content-type": "application/json"
+    },
+    "headers_present": [
+      "idempotency-key"
+    ]
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "Id": "24feb629-6b14-499e-9aa1-fc2c596c0280",
+      "Status": "OK",
+      "ProviderName": "Provider Name Example",
+      "DateTimeUTC": "/Date(1552332558975)/",
+      "Items": [
+        {
+          "ItemID": "a7e87086-e0ae-4df2-83d7-e26e9a6b7786",
+          "Code": "abc38306",
+          "Description": "Hello Xero",
+          "UpdatedDateUTC": "/Date(1552332558924)/",
+          "PurchaseDetails": {},
+          "SalesDetails": {},
+          "Name": "Hello8746",
+          "IsTrackedAsInventory": false,
+          "IsSold": true,
+          "IsPurchased": true,
+          "ValidationErrors": []
+        }
+      ]
+    }
+  },
+  "output": {
+    "items": [
+      {
+        "ItemID": "a7e87086-e0ae-4df2-83d7-e26e9a6b7786",
+        "Code": "abc38306",
+        "Description": "Hello Xero",
+        "UpdatedDateUTC": "/Date(1552332558924)/",
+        "PurchaseDetails": {},
+        "SalesDetails": {},
+        "Name": "Hello8746",
+        "IsTrackedAsInventory": false,
+        "IsSold": true,
+        "IsPurchased": true,
+        "ValidationErrors": []
+      }
+    ]
+  }
+}

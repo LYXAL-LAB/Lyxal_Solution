@@ -1,0 +1,201 @@
+{
+  "connection": "oauth",
+  "scopes": [
+    "accounting.classicexpenses"
+  ],
+  "input": {
+    "xero_tenant_id": "YOUR_XERO_TENANT_ID",
+    "expense_claim_id": "00000000-0000-0000-0000-000000000000",
+    "expense_claims": [
+      {
+        "Status": "SUBMITTED",
+        "User": {
+          "UserID": "d1164823-0ac1-41ad-987b-b4e30fe0b273"
+        },
+        "Receipts": [
+          {
+            "LineItems": [],
+            "ReceiptID": "dc1c7f6d-0a4c-402f-acac-551d62ce5816"
+          }
+        ]
+      }
+    ]
+  },
+  "request": {
+    "method": "POST",
+    "path": "/api.xro/2.0/ExpenseClaims/00000000-0000-0000-0000-000000000000",
+    "query": {},
+    "body_json": {
+      "ExpenseClaims": [
+        {
+          "Status": "SUBMITTED",
+          "User": {
+            "UserID": "d1164823-0ac1-41ad-987b-b4e30fe0b273"
+          },
+          "Receipts": [
+            {
+              "LineItems": [],
+              "ReceiptID": "dc1c7f6d-0a4c-402f-acac-551d62ce5816"
+            }
+          ]
+        }
+      ]
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "xero-tenant-id": "YOUR_XERO_TENANT_ID",
+      "content-type": "application/json"
+    },
+    "headers_present": [
+      "idempotency-key"
+    ]
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "Id": "8ee87f9c-058b-4f1b-b5b2-29569bf055d7",
+      "Status": "OK",
+      "ProviderName": "Provider Name Example",
+      "DateTimeUTC": "/Date(1552325851907)/",
+      "ExpenseClaims": [
+        {
+          "ExpenseClaimID": "646b15ab-b874-4e13-82ae-f4385b2ac4b6",
+          "Status": "AUTHORISED",
+          "UpdatedDateUTC": "/Date(1552325851767+0000)/",
+          "User": {
+            "UserID": "d1164823-0ac1-41ad-987b-b4e30fe0b273",
+            "EmailAddress": "client@exemple.test",
+            "FirstName": "Camille",
+            "LastName": "Exemple",
+            "UpdatedDateUTC": "/Date(1511957179217+0000)/",
+            "IsSubscriber": true,
+            "OrganisationRole": "FINANCIALADVISER"
+          },
+          "Receipts": [
+            {
+              "ReceiptID": "dc1c7f6d-0a4c-402f-acac-551d62ce5816",
+              "ReceiptNumber": 1,
+              "Status": "AUTHORISED",
+              "User": {
+                "UserID": "d1164823-0ac1-41ad-987b-b4e30fe0b273",
+                "EmailAddress": "client@exemple.test",
+                "FirstName": "Camille",
+                "LastName": "Exemple",
+                "UpdatedDateUTC": "/Date(1511957179217+0000)/",
+                "IsSubscriber": true,
+                "OrganisationRole": "FINANCIALADVISER"
+              },
+              "Contact": {
+                "ContactID": "430fa14a-f945-44d3-9f97-5df5e28441b8",
+                "Name": "Liam Gallagher",
+                "Addresses": [],
+                "Phones": [],
+                "ContactGroups": [],
+                "ContactPersons": [],
+                "HasValidationErrors": false
+              },
+              "Date": "/Date(1552348800000+0000)/",
+              "UpdatedDateUTC": "/Date(1552325848457+0000)/",
+              "Reference": "",
+              "LineAmountTypes": "NoTax",
+              "LineItems": [
+                {
+                  "Description": "Foobar",
+                  "UnitAmount": 20.0,
+                  "TaxType": "NONE",
+                  "TaxAmount": 0.0,
+                  "LineAmount": 40.0,
+                  "AccountCode": "400",
+                  "Tracking": [],
+                  "Quantity": 2.0
+                }
+              ],
+              "SubTotal": 40.0,
+              "TotalTax": 0.0,
+              "Total": 40.0,
+              "ID": "dc1c7f6d-0a4c-402f-acac-551d62ce5816",
+              "HasAttachments": false
+            }
+          ],
+          "Payments": [],
+          "Total": 40.0,
+          "AmountDue": 40.0,
+          "AmountPaid": 0.0,
+          "ReportingDate": "/Date(1552262400000+0000)/"
+        }
+      ]
+    }
+  },
+  "output": {
+    "expense_claims": [
+      {
+        "ExpenseClaimID": "646b15ab-b874-4e13-82ae-f4385b2ac4b6",
+        "Status": "AUTHORISED",
+        "UpdatedDateUTC": "/Date(1552325851767+0000)/",
+        "User": {
+          "UserID": "d1164823-0ac1-41ad-987b-b4e30fe0b273",
+          "EmailAddress": "client@exemple.test",
+          "FirstName": "Camille",
+          "LastName": "Exemple",
+          "UpdatedDateUTC": "/Date(1511957179217+0000)/",
+          "IsSubscriber": true,
+          "OrganisationRole": "FINANCIALADVISER"
+        },
+        "Receipts": [
+          {
+            "ReceiptID": "dc1c7f6d-0a4c-402f-acac-551d62ce5816",
+            "ReceiptNumber": 1,
+            "Status": "AUTHORISED",
+            "User": {
+              "UserID": "d1164823-0ac1-41ad-987b-b4e30fe0b273",
+              "EmailAddress": "client@exemple.test",
+              "FirstName": "Camille",
+              "LastName": "Exemple",
+              "UpdatedDateUTC": "/Date(1511957179217+0000)/",
+              "IsSubscriber": true,
+              "OrganisationRole": "FINANCIALADVISER"
+            },
+            "Contact": {
+              "ContactID": "430fa14a-f945-44d3-9f97-5df5e28441b8",
+              "Name": "Liam Gallagher",
+              "Addresses": [],
+              "Phones": [],
+              "ContactGroups": [],
+              "ContactPersons": [],
+              "HasValidationErrors": false
+            },
+            "Date": "/Date(1552348800000+0000)/",
+            "UpdatedDateUTC": "/Date(1552325848457+0000)/",
+            "Reference": "",
+            "LineAmountTypes": "NoTax",
+            "LineItems": [
+              {
+                "Description": "Foobar",
+                "UnitAmount": 20.0,
+                "TaxType": "NONE",
+                "TaxAmount": 0.0,
+                "LineAmount": 40.0,
+                "AccountCode": "400",
+                "Tracking": [],
+                "Quantity": 2.0
+              }
+            ],
+            "SubTotal": 40.0,
+            "TotalTax": 0.0,
+            "Total": 40.0,
+            "ID": "dc1c7f6d-0a4c-402f-acac-551d62ce5816",
+            "HasAttachments": false
+          }
+        ],
+        "Payments": [],
+        "Total": 40.0,
+        "AmountDue": 40.0,
+        "AmountPaid": 0.0,
+        "ReportingDate": "/Date(1552262400000+0000)/"
+      }
+    ]
+  }
+}

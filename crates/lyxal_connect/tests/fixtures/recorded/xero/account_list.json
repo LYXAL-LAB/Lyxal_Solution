@@ -1,0 +1,79 @@
+{
+  "connection": "oauth",
+  "scopes": [
+    "accounting.settings.read"
+  ],
+  "input": {
+    "xero_tenant_id": "YOUR_XERO_TENANT_ID",
+    "if_modified_since": "2020-02-06T12:17:43.202-08:00",
+    "where": "Status==&quot;ACTIVE&quot; AND Type==&quot;BANK&quot;",
+    "order": "Name ASC"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/api.xro/2.0/Accounts",
+    "query": {
+      "where": "Status==&quot;ACTIVE&quot; AND Type==&quot;BANK&quot;",
+      "order": "Name ASC"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "xero-tenant-id": "YOUR_XERO_TENANT_ID",
+      "if-modified-since": "2020-02-06T12:17:43.202-08:00"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "Accounts": [
+        {
+          "AccountID": "ebd06280-af70-4bed-97c6-7451a454ad85",
+          "Code": "091",
+          "Name": "Business Savings Account",
+          "Type": "BANK",
+          "TaxType": "NONE",
+          "EnablePaymentsToAccount": false,
+          "BankAccountNumber": "0209087654321050",
+          "BankAccountType": "BANK",
+          "CurrencyCode": "NZD"
+        },
+        {
+          "AccountID": "7d05a53d-613d-4eb2-a2fc-dcb6adb80b80",
+          "Code": "200",
+          "Name": "Sales",
+          "Type": "REVENUE",
+          "TaxType": "OUTPUT2",
+          "Description": "Income from any normal business activity",
+          "EnablePaymentsToAccount": false
+        }
+      ]
+    }
+  },
+  "output": {
+    "accounts": [
+      {
+        "AccountID": "ebd06280-af70-4bed-97c6-7451a454ad85",
+        "Code": "091",
+        "Name": "Business Savings Account",
+        "Type": "BANK",
+        "TaxType": "NONE",
+        "EnablePaymentsToAccount": false,
+        "BankAccountNumber": "0209087654321050",
+        "BankAccountType": "BANK",
+        "CurrencyCode": "NZD"
+      },
+      {
+        "AccountID": "7d05a53d-613d-4eb2-a2fc-dcb6adb80b80",
+        "Code": "200",
+        "Name": "Sales",
+        "Type": "REVENUE",
+        "TaxType": "OUTPUT2",
+        "Description": "Income from any normal business activity",
+        "EnablePaymentsToAccount": false
+      }
+    ]
+  }
+}

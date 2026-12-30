@@ -1,0 +1,34 @@
+{
+  "connection": "oauth",
+  "scopes": [
+    "accounting.attachments.read"
+  ],
+  "input": {
+    "xero_tenant_id": "YOUR_XERO_TENANT_ID",
+    "bank_transaction_id": "00000000-0000-0000-0000-000000000000",
+    "file_name": "xero-dev.jpg",
+    "content_type": "image/jpg"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/api.xro/2.0/BankTransactions/00000000-0000-0000-0000-000000000000/Attachments/xero-dev.jpg",
+    "query": {},
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "xero-tenant-id": "YOUR_XERO_TENANT_ID",
+      "contenttype": "image/jpg"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/octet-stream"
+    },
+    "body": "Bonjour !"
+  },
+  "output": {
+    "size": 11,
+    "content_type": "application/octet-stream",
+    "content_base64": "IkJvbmpvdXIgISI="
+  }
+}

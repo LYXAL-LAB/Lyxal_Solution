@@ -1,0 +1,123 @@
+{
+  "connection": "oauth",
+  "scopes": [
+    "accounting.manualjournals"
+  ],
+  "input": {
+    "xero_tenant_id": "YOUR_XERO_TENANT_ID",
+    "manual_journal_id": "00000000-0000-0000-0000-000000000000",
+    "manual_journals": [
+      {
+        "Narration": "Hello Xero",
+        "ManualJournalID": "00000000-0000-0000-0000-000000000000",
+        "JournalLines": []
+      }
+    ]
+  },
+  "request": {
+    "method": "POST",
+    "path": "/api.xro/2.0/ManualJournals/00000000-0000-0000-0000-000000000000",
+    "query": {},
+    "body_json": {
+      "ManualJournals": [
+        {
+          "Narration": "Hello Xero",
+          "ManualJournalID": "00000000-0000-0000-0000-000000000000",
+          "JournalLines": []
+        }
+      ]
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "xero-tenant-id": "YOUR_XERO_TENANT_ID",
+      "content-type": "application/json"
+    },
+    "headers_present": [
+      "idempotency-key"
+    ]
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "Id": "b694559c-686c-4047-b657-661ba6c0dd1f",
+      "Status": "OK",
+      "ProviderName": "Provider Name Example",
+      "DateTimeUTC": "/Date(1552357736850)/",
+      "ManualJournals": [
+        {
+          "Date": "/Date(1552262400000+0000)/",
+          "Status": "DRAFT",
+          "LineAmountTypes": "NoTax",
+          "UpdatedDateUTC": "/Date(1552357736820+0000)/",
+          "ManualJournalID": "07eac261-78ef-47a0-a0eb-a57b74137877",
+          "Narration": "Hello Xero",
+          "JournalLines": [
+            {
+              "Description": "Hello there",
+              "TaxType": "NONE",
+              "TaxAmount": 0.0,
+              "LineAmount": 100.0,
+              "AccountCode": "400",
+              "Tracking": [],
+              "AccountID": "c4f29c22-28c2-4a13-9eab-ecbbd641ffdf",
+              "IsBlank": false
+            },
+            {
+              "Description": "Goodbye",
+              "TaxType": "NONE",
+              "TaxAmount": 0.0,
+              "LineAmount": -100.0,
+              "AccountCode": "400",
+              "Tracking": [],
+              "AccountID": "c4f29c22-28c2-4a13-9eab-ecbbd641ffdf",
+              "IsBlank": false
+            }
+          ],
+          "ShowOnCashBasisReports": true,
+          "HasAttachments": false,
+          "Attachments": []
+        }
+      ]
+    }
+  },
+  "output": {
+    "manual_journals": [
+      {
+        "Date": "/Date(1552262400000+0000)/",
+        "Status": "DRAFT",
+        "LineAmountTypes": "NoTax",
+        "UpdatedDateUTC": "/Date(1552357736820+0000)/",
+        "ManualJournalID": "07eac261-78ef-47a0-a0eb-a57b74137877",
+        "Narration": "Hello Xero",
+        "JournalLines": [
+          {
+            "Description": "Hello there",
+            "TaxType": "NONE",
+            "TaxAmount": 0.0,
+            "LineAmount": 100.0,
+            "AccountCode": "400",
+            "Tracking": [],
+            "AccountID": "c4f29c22-28c2-4a13-9eab-ecbbd641ffdf",
+            "IsBlank": false
+          },
+          {
+            "Description": "Goodbye",
+            "TaxType": "NONE",
+            "TaxAmount": 0.0,
+            "LineAmount": -100.0,
+            "AccountCode": "400",
+            "Tracking": [],
+            "AccountID": "c4f29c22-28c2-4a13-9eab-ecbbd641ffdf",
+            "IsBlank": false
+          }
+        ],
+        "ShowOnCashBasisReports": true,
+        "HasAttachments": false,
+        "Attachments": []
+      }
+    ]
+  }
+}

@@ -1,0 +1,63 @@
+{
+  "connection": "oauth",
+  "scopes": [
+    "projects"
+  ],
+  "input": {
+    "xero_tenant_id": "exemple",
+    "project_id": "0190a2b4-7c1e-7d3a-9f00-1234567890ab",
+    "user_id": "00000000-0000-0000-0000-000000000000",
+    "task_id": "00000000-0000-0000-0000-000000000000",
+    "date_utc": "2020-02-26T15:00:00Z",
+    "duration": 30,
+    "description": "My description"
+  },
+  "request": {
+    "method": "POST",
+    "path": "/projects.xro/2.0/Projects/0190a2b4-7c1e-7d3a-9f00-1234567890ab/Time",
+    "query": {},
+    "body_json": {
+      "userId": "00000000-0000-0000-0000-000000000000",
+      "taskId": "00000000-0000-0000-0000-000000000000",
+      "dateUtc": "2020-02-26T15:00:00Z",
+      "duration": 30,
+      "description": "My description"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "xero-tenant-id": "exemple",
+      "content-type": "application/json"
+    },
+    "headers_present": [
+      "idempotency-key"
+    ]
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "timeEntryId": "c6539534-f1d2-43a6-80df-3bd1f8aca24d",
+      "userId": "c6539534-f1d2-43a6-80df-3bd1f8aca24d",
+      "projectId": "b021e7cb-1903-4292-b48b-5b27b4271e3e",
+      "taskId": "7be77337-feec-4458-bb1b-dbaa5a4aafce",
+      "dateUtc": "2020-02-26T15:00:00Z",
+      "dateEnteredUtc": "2020-02-28T20:37:42.8652832Z",
+      "duration": 30,
+      "description": "My description",
+      "status": "ACTIVE"
+    }
+  },
+  "output": {
+    "timeEntryId": "c6539534-f1d2-43a6-80df-3bd1f8aca24d",
+    "userId": "c6539534-f1d2-43a6-80df-3bd1f8aca24d",
+    "projectId": "b021e7cb-1903-4292-b48b-5b27b4271e3e",
+    "taskId": "7be77337-feec-4458-bb1b-dbaa5a4aafce",
+    "dateUtc": "2020-02-26T15:00:00Z",
+    "dateEnteredUtc": "2020-02-28T20:37:42.8652832Z",
+    "duration": 30,
+    "description": "My description",
+    "status": "ACTIVE"
+  }
+}

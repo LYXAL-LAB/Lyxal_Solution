@@ -467,6 +467,16 @@ pub const PAYPLUG: EmbeddedPackage = embedded!("payplug");
 pub const WEBHOOK: EmbeddedPackage = embedded!("webhook");
 /// Connecteur Chift (API unifiée des logiciels de comptabilité, de facturation, de caisse et de dépenses, lot P4).
 pub const CHIFT: EmbeddedPackage = embedded!("chift");
+/// Connecteur Xero (comptabilité, facturation, fichiers, immobilisations et projets, lot P4).
+pub const XERO: EmbeddedPackage = embedded!("xero");
+/// Connecteur Sage Accounting (ventes, achats, paiements, banque et écritures ; Canada, Royaume-Uni, Irlande, lot P4).
+pub const SAGE_ACCOUNTING: EmbeddedPackage = embedded!("sage_accounting");
+/// Connecteur VosFactures (factures, devis, contacts, produits, stock et paiements, lot P4).
+pub const VOSFACTURES: EmbeddedPackage = embedded!("vosfactures");
+/// Connecteur MyUnisoft (production comptable : écritures, plan comptable, dossiers et exports, lot P4).
+pub const MYUNISOFT: EmbeddedPackage = embedded!("myunisoft");
+/// Connecteur Sage Active (comptabilité, ventes, achats et banque ; France, Espagne et Allemagne, lot P4).
+pub const SAGE_ACTIVE: EmbeddedPackage = embedded!("sage_active");
 
 /// Paquets enregistrés par la release. Les connecteurs d'essai [`TEST_ECHO`], [`TEST_SHOP`],
 /// [`TEST_REGION`], [`TEST_AUTH`], [`TEST_OPENAPI`], [`TEST_GRAPHQL`], [`TEST_DISCOVERY`] et [`TEST_STONE`] n'en
@@ -613,6 +623,11 @@ pub const RELEASE_CONNECTORS: &[EmbeddedPackage] = &[
     PAYPAL,
     PAYPLUG,
     CHIFT,
+    XERO,
+    SAGE_ACCOUNTING,
+    VOSFACTURES,
+    MYUNISOFT,
+    SAGE_ACTIVE,
 ];
 
 /// Module `lyxal_connect`.

@@ -1,0 +1,31 @@
+{
+  "connection": "oauth",
+  "scopes": [
+    "accounting.invoices.read"
+  ],
+  "input": {
+    "xero_tenant_id": "YOUR_XERO_TENANT_ID",
+    "quote_id": "00000000-0000-0000-0000-000000000000"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/api.xro/2.0/Quotes/00000000-0000-0000-0000-000000000000/pdf",
+    "query": {},
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "xero-tenant-id": "YOUR_XERO_TENANT_ID"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/octet-stream"
+    },
+    "body": "Bonjour !"
+  },
+  "output": {
+    "size": 11,
+    "content_type": "application/octet-stream",
+    "content_base64": "IkJvbmpvdXIgISI="
+  }
+}

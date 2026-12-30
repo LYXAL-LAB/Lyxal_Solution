@@ -1,0 +1,84 @@
+{
+  "connection": "oauth",
+  "scopes": [
+    "assets"
+  ],
+  "input": {
+    "xero_tenant_id": "YOUR_XERO_TENANT_ID",
+    "asset_type_name": "Machinery11004",
+    "fixed_asset_account_id": "3d8d063a-c148-4bb8-8b3c-a5e2ad3b1e82",
+    "depreciation_expense_account_id": "d1602f69-f900-4616-8d34-90af393fa368",
+    "accumulated_depreciation_account_id": "9195cadd-8645-41e6-9f67-7bcd421defe8",
+    "book_depreciation_setting": {
+      "depreciationMethod": "DiminishingValue100",
+      "averagingMethod": "ActualDays",
+      "depreciationRate": 0.05,
+      "depreciationCalculationMethod": "None"
+    }
+  },
+  "request": {
+    "method": "POST",
+    "path": "/assets.xro/1.0/AssetTypes",
+    "query": {},
+    "body_json": {
+      "assetTypeName": "Machinery11004",
+      "fixedAssetAccountId": "3d8d063a-c148-4bb8-8b3c-a5e2ad3b1e82",
+      "depreciationExpenseAccountId": "d1602f69-f900-4616-8d34-90af393fa368",
+      "accumulatedDepreciationAccountId": "9195cadd-8645-41e6-9f67-7bcd421defe8",
+      "bookDepreciationSetting": {
+        "depreciationMethod": "DiminishingValue100",
+        "averagingMethod": "ActualDays",
+        "depreciationRate": 0.05,
+        "depreciationCalculationMethod": "None"
+      }
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "xero-tenant-id": "YOUR_XERO_TENANT_ID",
+      "content-type": "application/json"
+    },
+    "headers_present": [
+      "idempotency-key"
+    ]
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "assetTypeId": "85509b5d-308e-420d-9532-b85105058916",
+      "assetTypeName": "Machinery11004",
+      "fixedAssetAccountId": "3d8d063a-c148-4bb8-8b3c-a5e2ad3b1e82",
+      "depreciationExpenseAccountId": "d1602f69-f900-4616-8d34-90af393fa368",
+      "accumulatedDepreciationAccountId": "9195cadd-8645-41e6-9f67-7bcd421defe8",
+      "bookDepreciationSetting": {
+        "depreciableObjectId": "00000000-0000-0000-0000-000000000000",
+        "depreciableObjectType": "None",
+        "depreciationMethod": "DiminishingValue100",
+        "averagingMethod": "ActualDays",
+        "depreciationRate": 0.05,
+        "depreciationCalculationMethod": "None"
+      },
+      "locks": 0,
+      "lockPrivateUseAccount": false
+    }
+  },
+  "output": {
+    "assetTypeId": "85509b5d-308e-420d-9532-b85105058916",
+    "assetTypeName": "Machinery11004",
+    "fixedAssetAccountId": "3d8d063a-c148-4bb8-8b3c-a5e2ad3b1e82",
+    "depreciationExpenseAccountId": "d1602f69-f900-4616-8d34-90af393fa368",
+    "accumulatedDepreciationAccountId": "9195cadd-8645-41e6-9f67-7bcd421defe8",
+    "bookDepreciationSetting": {
+      "depreciableObjectId": "00000000-0000-0000-0000-000000000000",
+      "depreciableObjectType": "None",
+      "depreciationMethod": "DiminishingValue100",
+      "averagingMethod": "ActualDays",
+      "depreciationRate": 0.05,
+      "depreciationCalculationMethod": "None"
+    },
+    "locks": 0,
+    "lockPrivateUseAccount": false
+  }
+}

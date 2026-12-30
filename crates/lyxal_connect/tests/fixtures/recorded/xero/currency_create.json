@@ -1,0 +1,50 @@
+{
+  "connection": "oauth",
+  "scopes": [
+    "accounting.settings"
+  ],
+  "input": {
+    "xero_tenant_id": "YOUR_XERO_TENANT_ID",
+    "code": "USD",
+    "description": "United States Dollar"
+  },
+  "request": {
+    "method": "PUT",
+    "path": "/api.xro/2.0/Currencies",
+    "query": {},
+    "body_json": {
+      "Code": "USD",
+      "Description": "United States Dollar"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "xero-tenant-id": "YOUR_XERO_TENANT_ID",
+      "content-type": "application/json"
+    },
+    "headers_present": [
+      "idempotency-key"
+    ]
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "Currencies": [
+        {
+          "Code": "USD",
+          "Description": "United States Dollar"
+        }
+      ]
+    }
+  },
+  "output": {
+    "currencies": [
+      {
+        "Code": "USD",
+        "Description": "United States Dollar"
+      }
+    ]
+  }
+}
