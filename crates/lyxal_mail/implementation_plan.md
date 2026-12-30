@@ -684,6 +684,9 @@ Avant et après intercalés au hasard sur le même serveur ; intervalle à 95 % 
 | `$seen` par lot de 100 (40) | 2,65 ms | 2,99 ms | +12,6 % |
 | Autre drapeau par lot de 100 (40) | 2,53 ms | 2,67 ms | +5,7 % |
 | Déplacement par lot de 100 (40) | 13,4 ms | 17,1 ms | +27 % |
+| `\Deleted` posé, lot de 32 (24) | 2,62 ms | 5,69 ms | +117 % |
+| Effacement d'un message déjà `\Deleted`, lot de 32 (24) | 7,71 ms | 8,09 ms | +5 % |
+| Suppression d'un dossier de 512 messages d'un même fil (3) | 8,4 ms | 12,2 ms | +46 % |
 
 L'objectif (moins de 5 % sur la remise) est tenu sur la remise entière ; il ne l'est pas sur la seule transaction d'inscription des lots de 32, dont la médiane dépasse 5 %. Retirer la vue par date ne gagne rien de mesurable (−0,2 %) ; retirer la table des fils gagnait 2 à 3 % de l'inscription avant son allègement. **Les deux sont gardées** : les replis de §4.6 (fusion de tous les dossiers) et de §4.7 (calcul à la lecture) reportent le travail sur chaque ouverture de boîte, en proportion du nombre de dossiers ou de fils (non mesuré).
 
@@ -698,7 +701,7 @@ Lectures, compte de 5 000 messages et 100 dossiers, p95 côté base : `Email/cha
 | **A-3** | `states` limité aux quatre types du 12a ; les autres viennent avec leurs objets |
 | **A-4** | Changement de rôle `trash` : `unread_threads` recalculé pour les fils partagés avec ce dossier, dans la même transaction |
 | **A-5** | Un abonnement est une propriété du dossier (`isSubscribed`) : il fait avancer son `modseq` |
-| **A-6** | Vue par date et table des fils gardées (A7), coût du déplacement accepté |
+| **A-6** | Vue par date et table des fils gardées (A7), coût du déplacement et de l'effacement accepté : à réduire avec les effacements par lot de la feuille de route |
 
 ## A9. Essais
 

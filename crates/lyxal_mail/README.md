@@ -1922,6 +1922,9 @@ complète (messages, fils, dossiers, compteurs). `LYXAL_JMAP_SEED` et `LYXAL_JMA
 | Inscription seule, lot de 32 | 16,3 ms | 17,2 ms | +5,7 % [+3,6 ; +8,3] |
 | `$seen`, lot de 100 | 2,65 ms | 2,99 ms | +12,6 % |
 | Déplacement, lot de 100 | 13,4 ms | 17,1 ms | +27 % |
+| `\Deleted` posé, lot de 32 (24) | 2,62 ms | 5,69 ms | +117 % |
+| Effacement d'un message déjà `\Deleted`, lot de 32 (24) | 7,71 ms | 8,09 ms | +5 % |
+| Suppression d'un dossier de 512 messages d'un même fil (3) | 8,4 ms | 12,2 ms | +46 % |
 
 Lectures d'un compte de 5 000 messages et 100 dossiers, p95 côté base : `Email/changes` de 100
 changements 13 ms, de 500 créations 101 ms, `Thread/changes` 5 ms, `Mailbox/changes` 7 ms, liste des

@@ -244,9 +244,10 @@ Mesures : [`README.md`](README.md), section « Mesures ».
   la vue par date de tout le compte et `Email/changes` sont faites (sous-lot 12a, `README.md`,
   « État actuel : synchronisation JMAP »). Restent au lot 12 : `Email/query` et ses filtres, puis les
   méthodes et routes JMAP.
-* **Coût d'un déplacement (lot 12).** Le socle JMAP ajoute 27 % à un déplacement par lot de 100
-  (13,4 à 17,1 ms par message) : la fiche est retirée puis recréée, ses effets faits deux fois. Même
-  remède que l'effacement ci-dessous : effets par lot plutôt que par fiche.
+* **Coût d'un déplacement et d'un effacement (lot 12).** Le socle JMAP ajoute 27 % à un déplacement
+  par lot de 100 (13,4 à 17,1 ms par message) et environ un tiers à un effacement, `\Deleted` posé
+  compris (10,3 à 13,8 ms) : fil, vue par date et compteurs y sont tenus fiche par fiche. Même
+  remède que ci-dessous : effets par lot plutôt que par fiche.
 * **Effacement des messages `\Deleted` d'un grand dossier (lot 8).** Environ 6 ms par message,
   aussi sous la session système (gardes et compteurs de chaque fiche) : 10 000 messages d'un
   dossier de 100 000 en 67 s au banc de la base, 102 s de bout en bout (`imap_load.rs`), contre
