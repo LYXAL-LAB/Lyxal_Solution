@@ -365,6 +365,25 @@ RETURN fn::essai_module([{ address: "a@ailleurs.test" }, { address: "b@beta.test
         AND [$kinds($modules), $kinds($own)] == [$counted[0], $counted[1] + 1];
 };
 
+-- test: module : une clé d'idempotence ne vaut que pour l'organisation et le compte qui envoient
+{
+    LET $key = string::repeat("5", 64);
+    LET $send = |$who: object| fn::mail_submission_begin(object::extend({ origin: "module", recipients: [{ address: "client@ailleurs.test" }], size: 50, idempotency_key: $key }, $who));
+    LET $beta = (SELECT VALUE id FROM ONLY mail_domain WHERE name = "beta.test" LIMIT 1);
+    LET $was = (SELECT VALUE module_senders FROM ONLY $beta);
+    UPDATE $beta SET module_senders = ["noreply"];
+    LET $alpha = { from: "noreply@alpha.test", header_from: ["noreply@alpha.test"] };
+    LET $first = $send($alpha);
+    LET $closed = fn::essai_clore(<string> $first.data.submission);
+    LET $other = $send({ from: "noreply@beta.test", header_from: ["noreply@beta.test"] });
+    LET $person = $send({ tenant: "auth_organization:alpha", identity: "auth_identity:marie", from: "marie@alpha.test", header_from: ["marie@alpha.test"] });
+    LET $again = $send($alpha);
+    UPDATE $beta SET module_senders = $was;
+    RETURN $closed.ok AND $other.ok AND $other.data.queued IS NONE AND $other.data.tenant == auth_organization:beta
+        AND $person.ok AND $person.data.queued IS NONE AND $again.data.queued.submission == $first.data.submission
+        AND (SELECT VALUE aborted_at FROM [$other.data.submission, $person.data.submission]) == [NONE, NONE];
+};
+
 -- test: module au nom d'une personne : refusé sous l'adresse d'un autre, sans mail.send, sans compte, d'une autre organisation ; identity et tenant ensemble, pour un module seulement
 {
     LET $message = { origin: "module", tenant: "auth_organization:alpha", identity: "auth_identity:marie", from: "marie@alpha.test", header_from: ["marie@alpha.test"], recipients: [{ address: "client@ailleurs.test" }], size: 50 };

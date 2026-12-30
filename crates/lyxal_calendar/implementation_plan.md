@@ -402,7 +402,8 @@ worker d'envoi.
 nom de cette personne, sous les règles d'un dépôt qu'elle ferait elle-même (compte actif, `mail.send`,
 `fn::mail_sender_allowed`), et compte dans ses limites du jour, pas dans celle des modules. Réservé à la
 session système et au compte de service `mail.worker` : un relais `mail.relay` ne peut pas emprunter une
-adresse. `idempotency_key` devient permise, facultative, pour toute origine `module`. `lyxal_mail` ne sait
+adresse. `idempotency_key` devient permise, facultative, pour toute origine `module` ;
+elle est propre à l'organisation et au compte qui envoie. `lyxal_mail` ne sait
 rien des agendas.
 
 ### Fonctions SurrealQL
@@ -416,6 +417,7 @@ rien des agendas.
 | `fn::calendar_write_check` (interne) | `lyxal_calendar` | Contrôle d'un objet écrit par le worker, commun avec `fn::calendar_schedule_apply` |
 | `fn::calendar_status_check`, `fn::calendar_message_locale` (internes) | `lyxal_calendar` | Contrôle d'un `SCHEDULE-STATUS` ; langue d'un courrier |
 | `fn::calendar_message_settle` (interne) | `lyxal_calendar` | État d'un message abandonné : `failed` s'il reste une réunion où le noter, sinon `refused` |
+| `fn::auth_locale_candidates` | `lyxal_auth` | Langues voulues : celle de la personne, puis de l'organisation |
 | `fn::mail_module_person` (interne) | `lyxal_mail` | Compte et droit de la personne au nom de qui un module envoie |
 
 Étendues : `fn::calendar_message_check`, `_messages_refusal`, `_messages_insert`, `_message_claim`,
