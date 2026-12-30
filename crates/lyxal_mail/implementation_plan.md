@@ -912,7 +912,7 @@ Essais sur le binaire 3.3.4 (RocksDB, 50 000 messages, 20 000 fils), machine par
 
 # Sous-lot 12e — écriture JMAP (`lyxal_mail::jmap`)
 
-> **À valider par le CTO.** Rédigé avant le code, mis à jour avec lui ; décisions hors plan en E6.
+> Rédigé avant le code, mis à jour avec lui ; décisions hors plan en E6.
 
 ## E1. Objet
 
@@ -997,7 +997,7 @@ Une écriture dont l'issue est inconnue, ou une panne après une écriture, rép
 | Vues, `COMPUTED`, `CHANGEFEED`, relations, plein texte, `HNSW`, `FLEXIBLE`, `DEFINE ACCESS` | sans objet |
 | `LIVE SELECT` | au 12h |
 
-## E6. Décisions hors plan (à valider par le CTO)
+## E6. Décisions hors plan (validées par le CTO le 2026-12-30, délégation)
 
 | N° | Décision |
 | :--- | :--- |
@@ -1012,10 +1012,10 @@ Une écriture dont l'issue est inconnue, ou une panne après une écriture, rép
 | **E-9** | Un message écrit sans `Message-ID` ou sans `Date` les reçoit ; la partie droite du `Message-ID` est le domaine de l'adresse du compte |
 | **E-10** | `$deleted` est refusé en écriture (`invalidProperties`) : un message `\Deleted` n'existe pas pour JMAP (12a) ; le poser serait une suppression déguisée |
 | **E-11** | Plusieurs dossiers dans `mailboxIds` : `tooManyMailboxes` (RFC 8621 §4.6), jamais un choix silencieux |
-| **E-12** | Un dossier plein est vidé par lots de 100 : une suppression coûte de 20 à 40 ms sur SurrealDB 3.3.4 dès que la base a beaucoup de tables (voir E7) |
+| **E-12** | Un dossier plein est vidé par lots de 100 : sur RocksDB, une suppression coûte plus de 20 ms dès que la base a beaucoup de tables (voir E7) |
 
 ## E7. Essais et mesures
 
 `tests/jmap_ecriture.test.surql` et `tests/televersements.test.surql` (chaque fonction, bornes, isolement, annulation) ; modèle aléatoire étendu aux écritures JMAP (`tests/it/jmap_sync.rs`), `oldState` et `newState` compris ; `apps/lyxal-groupware/tests/it/jmap_write.rs` en HTTPS réel, sous autre personne, administrateur et autre organisation, coupure pendant un téléversement comprise. Mesures : brouillon créé, 100 messages rangés, message importé, 25 Mio téléversés, messages supprimés.
 
-**Résultat** (30 décembre 2026, tableau dans le `README.md`) : créer, importer et téléverser sont rapides ; ranger ou supprimer 100 messages prend de 9 à 18 s dans la base complète de l'hôte. La cause n'est pas l'écriture JMAP : `DELETE` d'une seule fiche coûte de 20 à 40 ms sur SurrealDB 3.3.4 quand la base a 145 tables, en IMAP aussi (`ROADMAP.md`, « Suppressions lentes de SurrealDB »).
+**Résultat** (30 décembre 2026, tableau dans le `README.md`) : créer, importer et téléverser sont rapides ; ranger ou supprimer 100 messages prend de 9 à 18 s dans la base complète de l'hôte. La cause n'est pas l'écriture JMAP : le coût de chaque `DELETE` dépend du nombre de tables et du moteur de disque, en IMAP aussi. Base de 166 tables : 20 à 28 ms sur RocksDB, en 3.3.4 comme en 3.3.5 ; environ 3 ms sur SurrealKV et en mémoire (`ROADMAP.md`, « Suppressions lentes de SurrealDB »).

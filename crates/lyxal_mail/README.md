@@ -2105,7 +2105,7 @@ passent par `Email/set` et `Mailbox/set`, `oldState`, `newState` et chaque répo
 lecture complète ; `jmap_write.rs` et `jmap.rs` de l'hôte, en HTTPS.
 
 **Mesures** (`jmap_write_measures` de l'hôte, 30 décembre 2026 : mêmes conditions que la lecture,
-mais SurrealDB sur disque et boîte de 2 000 messages, une seule passe, machine chargée) :
+mais SurrealDB sur disque (RocksDB) et boîte de 2 000 messages, une seule passe, machine chargée) :
 
 | Écriture | Médiane | 95ᵉ centile |
 | :--- | ---: | ---: |
