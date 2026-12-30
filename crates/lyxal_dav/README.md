@@ -218,7 +218,7 @@ le code :
 * 512 cartes tirées au sort par essai : un aller et retour entre versions ne perd rien.
 
 * Cartes en JSContact, 30 décembre 2026 : exemples de la RFC 9555, corpus du dépôt, du fuzzing et de
-  CalDAVTester, 25 000 cartes et objets tirés au sort par essai : sans modification, le texte ne change pas ;
+  CalDAVTester, 100 000 cartes et objets tirés au sort par essai : sans modification, le texte ne change pas ;
   une carte neuve dit le même objet, sauf si une ligne n'a pas d'équivalent JSON (`UnconvertedProperty`) ;
   changer le seul nom réussit toujours et ne touche que ses lignes.
 

@@ -1196,8 +1196,12 @@ pub(super) fn read_utc(text: &str) -> Option<String> {
 
 fn read_scalar(entry: &Entry) -> Option<String> {
     let text = entry.value().as_str()?;
-    let is_blank = *entry.name() == Property::Uid && text.trim().is_empty();
-    if text.is_empty() || is_blank {
+    // Des espaces autour d'un identifiant n'en font pas partie : partout ailleurs, il est lu ainsi.
+    let text = match entry.name() {
+        Property::Uid => text.trim(),
+        _ => text,
+    };
+    if text.is_empty() {
         return None;
     }
     let is_text = matches!(entry.value(), Value::Text(_));

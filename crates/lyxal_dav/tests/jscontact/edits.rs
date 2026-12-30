@@ -395,6 +395,27 @@ fn an_encoded_line_that_gets_a_key_keeps_its_text() {
     assert_eq!(title["name"], "é".repeat(12));
 }
 
+/// Un lien retiré emporte la ligne qui le redisait avec d'autres paramètres.
+#[test]
+fn a_removed_link_takes_its_other_lines() {
+    let card = v4("FN:x\nUID:u\nRELATED:urn:a\nRELATED;X-P=1:urn:a\nRELATED:urn:b");
+    let view = view(&card);
+    let mut wanted = view.object().clone();
+    wanted["relatedTo"].as_object_mut().unwrap().remove("urn:a");
+    let edits = view.edits(&wanted).unwrap();
+    let again = view.card().apply(edits, &Limits::default()).unwrap();
+    let text = again.value.source().as_str();
+    assert!(!text.contains("urn:a") && text.contains("urn:b"), "{text}");
+}
+
+/// Des espaces autour d'un `UID` n'en font pas partie.
+#[test]
+fn spaces_around_a_uid_do_not_block_an_edit() {
+    let spaced = v4("FN:x\nUID: A: ");
+    assert_eq!(view(&spaced).object()["uid"], "A:");
+    check(&spaced);
+}
+
 /// Un mot clé blanc ne se dirait pas une fois retiré.
 #[test]
 fn a_blank_keyword_is_not_one() {

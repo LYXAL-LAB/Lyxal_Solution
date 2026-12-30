@@ -150,7 +150,7 @@ impl<'a> CardView<'a> {
         }
     }
 
-    /// Une propriété simple ou un anniversaire de mariage retiré emporte les lignes qui le
+    /// Une propriété simple, un lien ou un anniversaire de mariage retiré emporte les lignes qui le
     /// répètent, si l'une d'elles prenait sa place. Vrai si une ligne est ainsi retirée.
     fn remove_repeated(&self, wanted: &mut Object) -> bool {
         let mut names: Vec<&str> = Vec::new();
@@ -174,6 +174,13 @@ impl<'a> CardView<'a> {
         if has_wedding(self.object()) && !has_wedding(wanted) {
             names.extend(["ANNIVERSARY", "X-ANNIVERSARY", "X-ABDATE"]);
         }
+        let related = |object: &Object| -> HashSet<String> {
+            let keys = object.get("relatedTo").and_then(Value::as_object);
+            keys.into_iter().flat_map(Object::keys).cloned().collect()
+        };
+        let kept = related(wanted);
+        let mut unlinked = related(self.object());
+        unlinked.retain(|uid| !kept.contains(uid));
         let Some(Value::Array(lines)) = wanted.get_mut("vCardProps") else {
             return false;
         };
@@ -190,7 +197,9 @@ impl<'a> CardView<'a> {
         lines.retain(|line| {
             let name = name(line).unwrap_or_default();
             let in_group = || group(line).is_some_and(|group| labeled.contains(&group));
-            let is_repeated = names.contains(&name.as_str());
+            let uid = || line.get(3).and_then(Value::as_str);
+            let is_unlinked = name == "RELATED" && uid().is_some_and(|uid| unlinked.contains(uid));
+            let is_repeated = names.contains(&name.as_str()) || is_unlinked;
             !is_repeated || (name == "X-ABDATE" && !in_group())
         });
         lines.len() < count
