@@ -1,0 +1,69 @@
+{
+  "connection": "oauth",
+  "scopes": [],
+  "input": {
+    "items_per_page": 1
+  },
+  "request": {
+    "method": "GET",
+    "path": "/v3.1/business_types",
+    "query": {
+      "items_per_page": "1"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "$total": 1000,
+      "$page": 1,
+      "$next": null,
+      "$back": null,
+      "$itemsPerPage": 20,
+      "$items": [
+        {
+          "id": "SOLE",
+          "displayed_as": "Sole Trader or Small Business - I work for myself",
+          "$path": "/business_types/SOLE"
+        },
+        {
+          "id": "PARTNER",
+          "displayed_as": "Partnership - it's me and my business partner(s)",
+          "$path": "/business_types/PARTNER"
+        },
+        {
+          "id": "LIMITED",
+          "displayed_as": "Limited Company/LLP - we're registered at Companies House",
+          "$path": "/business_types/LIMITED"
+        }
+      ]
+    }
+  },
+  "output": {
+    "items": [
+      {
+        "id": "SOLE",
+        "displayed_as": "Sole Trader or Small Business - I work for myself",
+        "$path": "/business_types/SOLE"
+      },
+      {
+        "id": "PARTNER",
+        "displayed_as": "Partnership - it's me and my business partner(s)",
+        "$path": "/business_types/PARTNER"
+      },
+      {
+        "id": "LIMITED",
+        "displayed_as": "Limited Company/LLP - we're registered at Companies House",
+        "$path": "/business_types/LIMITED"
+      }
+    ]
+  },
+  "next": {
+    "page": 2
+  }
+}

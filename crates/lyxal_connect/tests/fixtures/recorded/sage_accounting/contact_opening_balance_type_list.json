@@ -1,0 +1,59 @@
+{
+  "connection": "oauth",
+  "scopes": [],
+  "input": {
+    "items_per_page": 1
+  },
+  "request": {
+    "method": "GET",
+    "path": "/v3.1/contact_opening_balance_types",
+    "query": {
+      "items_per_page": "1"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "$total": 1000,
+      "$page": 1,
+      "$next": null,
+      "$back": null,
+      "$itemsPerPage": 20,
+      "$items": [
+        {
+          "id": "INVOICE",
+          "displayed_as": "Invoice",
+          "$path": "/contact_opening_balance_types/INVOICE"
+        },
+        {
+          "id": "CREDIT_NOTE",
+          "displayed_as": "Cr Note",
+          "$path": "/contact_opening_balance_types/CREDIT_NOTE"
+        }
+      ]
+    }
+  },
+  "output": {
+    "items": [
+      {
+        "id": "INVOICE",
+        "displayed_as": "Invoice",
+        "$path": "/contact_opening_balance_types/INVOICE"
+      },
+      {
+        "id": "CREDIT_NOTE",
+        "displayed_as": "Cr Note",
+        "$path": "/contact_opening_balance_types/CREDIT_NOTE"
+      }
+    ]
+  },
+  "next": {
+    "page": 2
+  }
+}

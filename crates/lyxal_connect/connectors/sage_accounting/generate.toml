@@ -1,0 +1,962 @@
+# Réglages du générateur (scripts/connect/generate.py) du connecteur sage_accounting (lot P4 ; plan
+# §17.48). API de Sage Business Cloud Accounting, version 3.1 : ventes, achats, paiements, banque,
+# contacts, articles, plan de comptes, écritures et taxes.
+#
+# Pays : l'autorisation de Sage n'accepte plus que le Canada, le Royaume-Uni et l'Irlande
+# (paramètre country du guide « Authentication » : ca, gb, ie). Une entreprise française ne peut
+# pas s'en servir.
+#
+# Description : la documentation publique de Sage donne, page par page, un fragment OpenAPI 3.0 par
+# opération. Ils ont été réunis en une seule description, qui n'est pas recopiée ici (aucune
+# licence) : adresse et empreinte notées. Quatre ajouts viennent des guides de la même
+# documentation :
+#   * en-tête X-Business, qui choisit l'entreprise (« Authentication », « Multi Business ») ;
+#   * enveloppe des listes { $total, $page, $next, $items } (« Pagination ») ;
+#   * idempotency_id des créations (« Idempotency ») : 32 caractères hexadécimaux, à garder par
+#     l'appelant pour rejouer sans doublon pendant 7 jours ;
+#   * noms et adresses des exemples remplacés par des textes fictifs.
+
+# Opérations écrites à la main (functions/sage_accounting.surql) : essai et « qui suis-je »
+# (GET /user), documents nouveaux ou modifiés (interrogation), téléchargement d'une
+# pièce jointe (en-tête Accept imposé par Sage)
+keep = ["user_whoami", "document_changes", "attachment_file_get"]
+
+[connector]
+id = "sage_accounting"
+version = "0.1.0"
+stability = "beta"
+categories = ["accounting"]
+documentation = "https://developer.sage.com/accounting/apis/sagebusinesscloudaccounting/3.1.0/accounting"
+base_url = "https://api.accounting.sage.com/v3.1"
+max_pages = 50
+
+[source]
+path = "../../specs/sage_accounting/openapi.json"
+url = "https://developer.sage.com/accounting/apis/sagebusinesscloudaccounting/3.1.0/accounting (fragments OpenAPI des 288 pages d'opération, version 3.1, lus en décembre 2026 puis réunis ; non recopiés)"
+license = "aucune licence déclarée : description non recopiée, empreinte et adresse notées"
+
+# OAuth 2.0 par code avec PKCE : jeton de 5 minutes, renouvellement de 31 jours remplacé à chaque
+# usage. filter=apiv3.1 : seuls les pays servis par cette version sont proposés.
+[auth]
+entries = [
+    { kind = "oauth2_code", apply = "bearer", authorize_url = "https://www.sageone.com/oauth2/auth/central", token_url = "https://oauth.accounting.sage.com/token", revoke_url = "https://oauth.accounting.sage.com/revoke", pkce = "S256", client_auth = "client_secret_post", default_scopes = ["full_access"], offered_scopes = ["readonly"], authorize_params = { filter = "apiv3.1" } },
+]
+
+[test]
+operation = "user_whoami"
+
+[whoami]
+operation = "user_whoami"
+
+# « Best practices » : 1 296 000 appels par jour et 150 à la fois pour toute l'application ; la
+# connexion n'en prend qu'une part
+[rate_limit]
+level = "connection"
+per_second = 5
+
+# [ { $severity, $dataCode, $message, $source } ] ; le texte n'est jamais recopié
+[errors]
+style = "json_pointer"
+code = "/0/$dataCode"
+
+# Une page au-delà de la dernière rend la dernière : le nombre total finit la liste
+[pagination]
+default = { style = "page_number", param = "page", size = "input.items_per_page", total = "/$total" }
+
+[inputs]
+base64_content = ["file"]
+plain = ["telephone", "mobile", "fax", "phone"]
+
+# Réponse { $total, $page, $next, $back, $itemsPerPage, $items }
+[output.operations]
+attachment_context_type_list = { pointer = "/$items", key = "items" }
+attachment_list = { pointer = "/$items", key = "items" }
+bank_account_type_list = { pointer = "/$items", key = "items" }
+bank_account_list = { pointer = "/$items", key = "items" }
+bank_deposit_list = { pointer = "/$items", key = "items" }
+bank_reconciliation_list = { pointer = "/$items", key = "items" }
+bank_transfer_list = { pointer = "/$items", key = "items" }
+coa_account_list = { pointer = "/$items", key = "items" }
+coa_template_list = { pointer = "/$items", key = "items" }
+ledger_account_classification_list = { pointer = "/$items", key = "items" }
+ledger_account_type_list = { pointer = "/$items", key = "items" }
+ledger_account_list = { pointer = "/$items", key = "items" }
+address_region_list = { pointer = "/$items", key = "items" }
+address_type_list = { pointer = "/$items", key = "items" }
+address_list = { pointer = "/$items", key = "items" }
+contact_person_list = { pointer = "/$items", key = "items" }
+contact_person_type_list = { pointer = "/$items", key = "items" }
+contact_type_list = { pointer = "/$items", key = "items" }
+contact_list = { pointer = "/$items", key = "items" }
+country_list = { pointer = "/$items", key = "items" }
+country_group_list = { pointer = "/$items", key = "items" }
+business_exchange_rate_list = { pointer = "/$items", key = "items" }
+currency_list = { pointer = "/$items", key = "items" }
+exchange_rate_list = { pointer = "/$items", key = "items" }
+live_exchange_rate_list = { pointer = "/$items", key = "items" }
+bank_opening_balance_list = { pointer = "/$items", key = "items" }
+contact_opening_balance_type_list = { pointer = "/$items", key = "items" }
+contact_opening_balance_list = { pointer = "/$items", key = "items" }
+ledger_account_opening_balance_list = { pointer = "/$items", key = "items" }
+opening_balance_journal_list = { pointer = "/$items", key = "items" }
+contact_allocation_list = { pointer = "/$items", key = "items" }
+contact_payment_list = { pointer = "/$items", key = "items" }
+other_payment_list = { pointer = "/$items", key = "items" }
+payment_method_list = { pointer = "/$items", key = "items" }
+unallocated_artefact_list = { pointer = "/$items", key = "items" }
+catalog_item_type_list = { pointer = "/$items", key = "items" }
+product_sales_price_type_list = { pointer = "/$items", key = "items" }
+product_list = { pointer = "/$items", key = "items" }
+service_rate_type_list = { pointer = "/$items", key = "items" }
+service_list = { pointer = "/$items", key = "items" }
+stock_item_list = { pointer = "/$items", key = "items" }
+stock_movement_type_list = { pointer = "/$items", key = "items" }
+stock_movement_list = { pointer = "/$items", key = "items" }
+purchase_credit_note_list = { pointer = "/$items", key = "items" }
+purchase_invoice_list = { pointer = "/$items", key = "items" }
+purchase_quick_entry_list = { pointer = "/$items", key = "items" }
+eu_sales_description_list = { pointer = "/$items", key = "items" }
+sales_credit_note_list = { pointer = "/$items", key = "items" }
+sales_estimate_list = { pointer = "/$items", key = "items" }
+sales_invoice_list = { pointer = "/$items", key = "items" }
+sales_quick_entry_list = { pointer = "/$items", key = "items" }
+sales_quote_list = { pointer = "/$items", key = "items" }
+analysis_type_category_list = { pointer = "/$items", key = "items" }
+analysis_type_list = { pointer = "/$items", key = "items" }
+business_activity_type_list = { pointer = "/$items", key = "items" }
+business_type_list = { pointer = "/$items", key = "items" }
+country_of_registration_list = { pointer = "/$items", key = "items" }
+hosted_artefact_payment_setting_list = { pointer = "/$items", key = "items" }
+legal_form_type_list = { pointer = "/$items", key = "items" }
+artefact_status_list = { pointer = "/$items", key = "items" }
+eu_goods_services_type_list = { pointer = "/$items", key = "items" }
+quick_entry_type_list = { pointer = "/$items", key = "items" }
+draft_tax_return_list = { pointer = "/$items", key = "items" }
+tax_determination_list = { pointer = "/$items", key = "items" }
+tax_office_list = { pointer = "/$items", key = "items" }
+tax_profile_list = { pointer = "/$items", key = "items" }
+tax_rate_list = { pointer = "/$items", key = "items" }
+tax_return_frequency_list = { pointer = "/$items", key = "items" }
+tax_return_list = { pointer = "/$items", key = "items" }
+tax_scheme_list = { pointer = "/$items", key = "items" }
+tax_type_list = { pointer = "/$items", key = "items" }
+journal_code_type_list = { pointer = "/$items", key = "items" }
+journal_code_list = { pointer = "/$items", key = "items" }
+journal_list = { pointer = "/$items", key = "items" }
+ledger_entry_list = { pointer = "/$items", key = "items" }
+transaction_type_list = { pointer = "/$items", key = "items" }
+transaction_list = { pointer = "/$items", key = "items" }
+business_list = { pointer = "/$items", key = "items" }
+
+[writes]
+# Comptabilité engagée, annulation, suppression ou déclaration
+sensitive = [
+    "address_delete",
+    "analysis_type_category_delete",
+    "attachment_delete",
+    "bank_account_delete",
+    "bank_deposit_create",
+    "bank_deposit_delete",
+    "bank_opening_balance_create",
+    "bank_opening_balance_delete",
+    "bank_opening_balance_update",
+    "bank_transfer_create",
+    "bank_transfer_delete",
+    "bank_transfer_update",
+    "business_exchange_rate_delete",
+    "contact_allocation_create",
+    "contact_allocation_delete",
+    "contact_allocation_update",
+    "contact_delete",
+    "contact_opening_balance_create",
+    "contact_opening_balance_delete",
+    "contact_opening_balance_update",
+    "contact_payment_create",
+    "contact_payment_delete",
+    "contact_payment_update",
+    "contact_person_delete",
+    "draft_tax_return_create",
+    "draft_tax_return_delete",
+    "hosted_artefact_payment_setting_delete",
+    "journal_code_delete",
+    "journal_create",
+    "journal_delete",
+    "journal_reissue",
+    "ledger_account_opening_balance_create",
+    "ledger_account_opening_balance_delete",
+    "ledger_account_opening_balance_update",
+    "opening_balance_journal_create",
+    "opening_balance_journal_delete",
+    "other_payment_create",
+    "other_payment_delete",
+    "other_payment_update",
+    "product_delete",
+    "product_sales_price_type_delete",
+    "purchase_credit_note_create",
+    "purchase_credit_note_delete",
+    "purchase_credit_note_release",
+    "purchase_credit_note_update",
+    "purchase_invoice_create",
+    "purchase_invoice_delete",
+    "purchase_invoice_release",
+    "purchase_invoice_update",
+    "purchase_quick_entry_create",
+    "purchase_quick_entry_delete",
+    "purchase_quick_entry_update",
+    "sales_credit_note_create",
+    "sales_credit_note_delete",
+    "sales_credit_note_release",
+    "sales_credit_note_update",
+    "sales_estimate_delete",
+    "sales_invoice_create",
+    "sales_invoice_delete",
+    "sales_invoice_release",
+    "sales_invoice_update",
+    "sales_quick_entry_create",
+    "sales_quick_entry_delete",
+    "sales_quick_entry_update",
+    "sales_quote_delete",
+    "service_delete",
+    "service_rate_type_delete",
+    "stock_item_delete",
+    "stock_movement_delete",
+    "tax_rate_delete",
+    "tax_return_obligation_period_create",
+]
+
+[services.map]
+"attachments" = "attachments"
+"banking" = "banking"
+"chart-of-accounts" = "ledger_accounts"
+"contacts" = "contacts"
+"currencies" = "currencies"
+"opening-balances" = "opening_balances"
+"payments-and-receipts" = "payments_and_receipts"
+"products-and-services" = "products_and_services"
+"purchase-transactions" = "purchase_transactions"
+"reporting" = "reporting"
+"sales-transactions" = "sales_transactions"
+"settings" = "settings"
+"status-codes--types" = "statuses"
+"taxes" = "taxes"
+"transactions" = "transactions"
+"user-accounts" = "settings"
+
+# Taille connue à chaque appel : le nombre total dit alors quand la liste est finie
+[inputs.defaults]
+attachment_context_type_list = { items_per_page = 100 }
+attachment_list = { items_per_page = 100 }
+bank_account_type_list = { items_per_page = 100 }
+bank_account_list = { items_per_page = 100 }
+bank_deposit_list = { items_per_page = 100 }
+bank_reconciliation_list = { items_per_page = 100 }
+bank_transfer_list = { items_per_page = 100 }
+coa_account_list = { items_per_page = 100 }
+coa_template_list = { items_per_page = 100 }
+ledger_account_classification_list = { items_per_page = 100 }
+ledger_account_type_list = { items_per_page = 100 }
+ledger_account_list = { items_per_page = 100 }
+address_region_list = { items_per_page = 100 }
+address_type_list = { items_per_page = 100 }
+address_list = { items_per_page = 100 }
+contact_person_list = { items_per_page = 100 }
+contact_person_type_list = { items_per_page = 100 }
+contact_type_list = { items_per_page = 100 }
+contact_list = { items_per_page = 100 }
+country_list = { items_per_page = 100 }
+country_group_list = { items_per_page = 100 }
+business_exchange_rate_list = { items_per_page = 100 }
+currency_list = { items_per_page = 100 }
+exchange_rate_list = { items_per_page = 100 }
+live_exchange_rate_list = { items_per_page = 100 }
+bank_opening_balance_list = { items_per_page = 100 }
+contact_opening_balance_type_list = { items_per_page = 100 }
+contact_opening_balance_list = { items_per_page = 100 }
+ledger_account_opening_balance_list = { items_per_page = 100 }
+opening_balance_journal_list = { items_per_page = 100 }
+contact_allocation_list = { items_per_page = 100 }
+contact_payment_list = { items_per_page = 100 }
+other_payment_list = { items_per_page = 100 }
+payment_method_list = { items_per_page = 100 }
+unallocated_artefact_list = { items_per_page = 100 }
+catalog_item_type_list = { items_per_page = 100 }
+product_sales_price_type_list = { items_per_page = 100 }
+product_list = { items_per_page = 100 }
+service_rate_type_list = { items_per_page = 100 }
+service_list = { items_per_page = 100 }
+stock_item_list = { items_per_page = 100 }
+stock_movement_type_list = { items_per_page = 100 }
+stock_movement_list = { items_per_page = 100 }
+purchase_credit_note_list = { items_per_page = 100 }
+purchase_invoice_list = { items_per_page = 100 }
+purchase_quick_entry_list = { items_per_page = 100 }
+eu_sales_description_list = { items_per_page = 100 }
+sales_credit_note_list = { items_per_page = 100 }
+sales_estimate_list = { items_per_page = 100 }
+sales_invoice_list = { items_per_page = 100 }
+sales_quick_entry_list = { items_per_page = 100 }
+sales_quote_list = { items_per_page = 100 }
+analysis_type_category_list = { items_per_page = 100 }
+analysis_type_list = { items_per_page = 100 }
+business_activity_type_list = { items_per_page = 100 }
+business_type_list = { items_per_page = 100 }
+country_of_registration_list = { items_per_page = 100 }
+hosted_artefact_payment_setting_list = { items_per_page = 100 }
+legal_form_type_list = { items_per_page = 100 }
+artefact_status_list = { items_per_page = 100 }
+eu_goods_services_type_list = { items_per_page = 100 }
+quick_entry_type_list = { items_per_page = 100 }
+draft_tax_return_list = { items_per_page = 100 }
+tax_determination_list = { items_per_page = 100 }
+tax_office_list = { items_per_page = 100 }
+tax_profile_list = { items_per_page = 100 }
+tax_rate_list = { items_per_page = 100 }
+tax_return_frequency_list = { items_per_page = 100 }
+tax_return_list = { items_per_page = 100 }
+tax_scheme_list = { items_per_page = 100 }
+tax_type_list = { items_per_page = 100 }
+journal_code_type_list = { items_per_page = 100 }
+journal_code_list = { items_per_page = 100 }
+journal_list = { items_per_page = 100 }
+ledger_entry_list = { items_per_page = 100 }
+transaction_type_list = { items_per_page = 100 }
+transaction_list = { items_per_page = 100 }
+business_list = { items_per_page = 100 }
+
+[cases.input]
+business_list = { items_per_page = 25 }
+
+[exclude]
+"GET /attachments/{key}/file" = "déclarée à la main (en-tête Accept: application/octet-stream) : attachment_file_get"
+
+
+[services.labels.attachments]
+fr = "Pièces jointes"
+en = "Attachments"
+
+[services.labels.banking]
+fr = "Banque"
+en = "Banking"
+
+[services.labels.contacts]
+fr = "Contacts"
+en = "Contacts"
+
+[services.labels.currencies]
+fr = "Devises"
+en = "Currencies"
+
+[services.labels.ledger_accounts]
+fr = "Plan de comptes"
+en = "Chart of accounts"
+
+[services.labels.opening_balances]
+fr = "Soldes d'ouverture"
+en = "Opening balances"
+
+[services.labels.payments_and_receipts]
+fr = "Paiements et encaissements"
+en = "Payments and receipts"
+
+[services.labels.products_and_services]
+fr = "Produits, services et stock"
+en = "Products, services and stock"
+
+[services.labels.purchase_transactions]
+fr = "Achats"
+en = "Purchases"
+
+[services.labels.reporting]
+fr = "Rapports"
+en = "Reporting"
+
+[services.labels.sales_transactions]
+fr = "Ventes"
+en = "Sales"
+
+[services.labels.settings]
+fr = "Réglages"
+en = "Settings"
+
+[services.labels.statuses]
+fr = "États et types"
+en = "Statuses and types"
+
+[services.labels.taxes]
+fr = "Taxes"
+en = "Taxes"
+
+[services.labels.transactions]
+fr = "Écritures et transactions"
+en = "Journals and transactions"
+
+[labels_fr]
+address_create = "Créer une adresse"
+address_delete = "Supprimer une adresse"
+address_get = "Lire une adresse"
+address_list = "Lister les adresses"
+address_region_get = "Lire une région"
+address_region_list = "Lister les régions des adresses"
+address_type_get = "Lire un type d'adresse"
+address_type_list = "Lister les types d'adresse"
+address_update = "Modifier une adresse"
+analysis_type_category_create = "Créer une catégorie d'analyse"
+analysis_type_category_delete = "Supprimer une catégorie d'analyse"
+analysis_type_category_get = "Lire une catégorie d'analyse"
+analysis_type_category_list = "Lister les catégories d'analyse"
+analysis_type_category_update = "Modifier une catégorie d'analyse"
+analysis_type_get = "Lire un type d'analyse"
+analysis_type_list = "Lister les types d'analyse"
+analysis_type_update = "Modifier un type d'analyse"
+artefact_status_get = "Lire un état de document"
+artefact_status_list = "Lister les états de document"
+attachment_context_type_get = "Lire un type d'objet joignable"
+attachment_context_type_list = "Lister les types d'objet joignable"
+attachment_create = "Créer une pièce jointe"
+attachment_delete = "Supprimer une pièce jointe"
+attachment_get = "Lire une pièce jointe"
+attachment_list = "Lister les pièces jointes"
+attachment_update = "Modifier une pièce jointe"
+bank_account_bank_feed_get = "Lire le flux bancaire d'un compte"
+bank_account_create = "Créer un compte bancaire"
+bank_account_delete = "Supprimer un compte bancaire"
+bank_account_get = "Lire un compte bancaire"
+bank_account_list = "Lister les comptes bancaires"
+bank_account_type_get = "Lire un type de compte bancaire"
+bank_account_type_list = "Lister les types de compte bancaire"
+bank_account_update = "Modifier un compte bancaire"
+bank_deposit_create = "Créer un dépôt en banque"
+bank_deposit_delete = "Supprimer un dépôt en banque"
+bank_deposit_get = "Lire un dépôt en banque"
+bank_deposit_list = "Lister les dépôts en banque"
+bank_opening_balance_create = "Créer un solde bancaire d'ouverture"
+bank_opening_balance_delete = "Supprimer un solde bancaire d'ouverture"
+bank_opening_balance_get = "Lire un solde bancaire d'ouverture"
+bank_opening_balance_list = "Lister les soldes bancaires d'ouverture"
+bank_opening_balance_update = "Modifier un solde bancaire d'ouverture"
+bank_reconciliation_create = "Créer un rapprochement bancaire"
+bank_reconciliation_get = "Lire un rapprochement bancaire"
+bank_reconciliation_list = "Lister les rapprochements bancaires"
+bank_reconciliation_update = "Modifier un rapprochement bancaire"
+bank_transfer_create = "Créer un virement interne"
+bank_transfer_delete = "Supprimer un virement interne"
+bank_transfer_get = "Lire un virement interne"
+bank_transfer_list = "Lister les virements internes"
+bank_transfer_update = "Modifier un virement interne"
+business_activity_type_get = "Lire un type d'activité"
+business_activity_type_list = "Lister les types d'activité"
+business_exchange_rate_create = "Créer un taux de change de l'entreprise"
+business_exchange_rate_delete = "Supprimer un taux de change de l'entreprise"
+business_exchange_rate_get = "Lire un taux de change de l'entreprise"
+business_exchange_rate_list = "Lister les taux de change de l'entreprise"
+business_exchange_rate_update = "Modifier un taux de change de l'entreprise"
+business_get = "Lire une entreprise"
+business_list = "Lister les entreprises accessibles"
+business_setting_list = "Lire les réglages de l'entreprise"
+business_setting_update = "Modifier les réglages de l'entreprise"
+business_type_get = "Lire un type d'entreprise"
+business_type_list = "Lister les types d'entreprise"
+business_update = "Modifier une entreprise"
+catalog_item_type_get = "Lire un type d'article"
+catalog_item_type_list = "Lister les types d'article"
+cis_setting_list = "Lire les réglages CIS (retenue du bâtiment, Royaume-Uni)"
+cis_setting_update = "Modifier les réglages CIS (retenue du bâtiment, Royaume-Uni)"
+coa_account_get = "Lire un compte de plan comptable modèle"
+coa_account_list = "Lister les comptes des plans comptables modèles"
+coa_template_get = "Lire un plan comptable modèle"
+coa_template_list = "Lister les plans comptables modèles"
+contact_allocation_create = "Créer une affectation de contact"
+contact_allocation_delete = "Supprimer une affectation de contact"
+contact_allocation_get = "Lire une affectation de contact"
+contact_allocation_list = "Lister les affectations de contact"
+contact_allocation_update = "Modifier une affectation de contact"
+contact_create = "Créer un contact"
+contact_delete = "Supprimer un contact"
+contact_get = "Lire un contact"
+contact_list = "Lister les contacts"
+contact_opening_balance_create = "Créer un solde d'ouverture de contact"
+contact_opening_balance_delete = "Supprimer un solde d'ouverture de contact"
+contact_opening_balance_get = "Lire un solde d'ouverture de contact"
+contact_opening_balance_list = "Lister les soldes d'ouverture de contact"
+contact_opening_balance_type_get = "Lire un type de solde d'ouverture de contact"
+contact_opening_balance_type_list = "Lister les types de solde d'ouverture de contact"
+contact_opening_balance_update = "Modifier un solde d'ouverture de contact"
+contact_payment_create = "Créer un paiement de contact"
+contact_payment_delete = "Supprimer un paiement de contact"
+contact_payment_get = "Lire un paiement de contact"
+contact_payment_list = "Lister les paiements de contact"
+contact_payment_update = "Modifier un paiement de contact"
+contact_person_create = "Créer une personne d'un contact"
+contact_person_delete = "Supprimer une personne d'un contact"
+contact_person_get = "Lire une personne d'un contact"
+contact_person_list = "Lister les personnes des contacts"
+contact_person_type_get = "Lire un type de personne de contact"
+contact_person_type_list = "Lister les types de personne de contact"
+contact_person_update = "Modifier une personne d'un contact"
+contact_type_get = "Lire un type de contact"
+contact_type_list = "Lister les types de contact"
+contact_update = "Modifier un contact"
+country_get = "Lire un pays"
+country_group_get = "Lire un groupe de pays"
+country_group_list = "Lister les groupes de pays"
+country_list = "Lister les pays"
+country_of_registration_get = "Lire un pays d'immatriculation"
+country_of_registration_list = "Lister les pays d'immatriculation"
+currency_get = "Lire une devise"
+currency_list = "Lister les devises"
+draft_tax_return_create = "Créer un brouillon de déclaration de taxe"
+draft_tax_return_delete = "Supprimer un brouillon de déclaration de taxe"
+draft_tax_return_get = "Lire un brouillon de déclaration de taxe"
+draft_tax_return_list = "Lister les brouillons de déclaration de taxe"
+email_setting_list = "Lire les réglages des courriels"
+email_setting_update = "Modifier les réglages des courriels"
+eu_goods_services_type_get = "Lire un type de biens ou de services de l'UE"
+eu_goods_services_type_list = "Lister les types de biens et de services de l'UE"
+eu_sales_description_get = "Lire une nature de vente dans l'UE"
+eu_sales_description_list = "Lister les natures de vente dans l'UE"
+exchange_rate_get = "Lire un taux de change"
+exchange_rate_list = "Lister les taux de change"
+financial_setting_list = "Lire les réglages financiers"
+financial_setting_update = "Modifier les réglages financiers"
+hosted_artefact_payment_setting_create = "Créer un réglage de paiement en ligne"
+hosted_artefact_payment_setting_delete = "Supprimer un réglage de paiement en ligne"
+hosted_artefact_payment_setting_get = "Lire un réglage de paiement en ligne"
+hosted_artefact_payment_setting_list = "Lister les réglages de paiement en ligne"
+income_tax_setting_list = "Lire les réglages d'impôt sur le revenu"
+invoice_setting_list = "Lire les réglages de facturation"
+invoice_setting_update = "Modifier les réglages de facturation"
+journal_code_create = "Créer un code journal"
+journal_code_delete = "Supprimer un code journal"
+journal_code_get = "Lire un code journal"
+journal_code_list = "Lister les codes journaux"
+journal_code_type_get = "Lire un type de code journal"
+journal_code_type_list = "Lister les types de code journal"
+journal_code_update = "Modifier un code journal"
+journal_create = "Créer une écriture"
+journal_delete = "Supprimer une écriture"
+journal_get = "Lire une écriture"
+journal_list = "Lister les écritures"
+journal_reissue = "Réémettre une écriture (l'ancienne est annulée)"
+ledger_account_classification_get = "Lire une classe de comptes"
+ledger_account_classification_list = "Lister les classes de comptes"
+ledger_account_create = "Créer un compte général"
+ledger_account_get = "Lire un compte général"
+ledger_account_list = "Lister les comptes généraux"
+ledger_account_opening_balance_create = "Créer un solde d'ouverture de compte général"
+ledger_account_opening_balance_delete = "Supprimer un solde d'ouverture de compte général"
+ledger_account_opening_balance_get = "Lire un solde d'ouverture de compte général"
+ledger_account_opening_balance_list = "Lister les soldes d'ouverture des comptes généraux"
+ledger_account_opening_balance_update = "Modifier un solde d'ouverture de compte général"
+ledger_account_type_get = "Lire un type de compte général"
+ledger_account_type_list = "Lister les types de compte général"
+ledger_account_update = "Modifier un compte général"
+ledger_entry_get = "Lire une ligne du grand livre"
+ledger_entry_list = "Lister les lignes du grand livre"
+legal_form_type_get = "Lire une forme juridique"
+legal_form_type_list = "Lister les formes juridiques"
+live_exchange_rate_get = "Lire un taux de change du jour"
+live_exchange_rate_list = "Lister les taux de change du jour"
+opening_balance_journal_create = "Créer une écriture d'ouverture"
+opening_balance_journal_delete = "Supprimer une écriture d'ouverture"
+opening_balance_journal_get = "Lire une écriture d'ouverture"
+opening_balance_journal_list = "Lister les écritures d'ouverture"
+other_payment_create = "Créer un autre paiement"
+other_payment_delete = "Supprimer un autre paiement"
+other_payment_get = "Lire un autre paiement"
+other_payment_list = "Lister les autres paiements"
+other_payment_update = "Modifier un autre paiement"
+payment_method_get = "Lire un moyen de paiement"
+payment_method_list = "Lister les moyens de paiement"
+product_create = "Créer un produit"
+product_delete = "Supprimer un produit"
+product_get = "Lire un produit"
+product_list = "Lister les produits"
+product_sales_price_type_create = "Créer un type de prix de vente"
+product_sales_price_type_delete = "Supprimer un type de prix de vente"
+product_sales_price_type_get = "Lire un type de prix de vente"
+product_sales_price_type_list = "Lister les types de prix de vente"
+product_sales_price_type_update = "Modifier un type de prix de vente"
+product_update = "Modifier un produit"
+purchase_credit_note_create = "Créer un avoir fournisseur"
+purchase_credit_note_delete = "Supprimer un avoir fournisseur"
+purchase_credit_note_get = "Lire un avoir fournisseur"
+purchase_credit_note_list = "Lister les avoirs fournisseurs"
+purchase_credit_note_release = "Valider un avoir fournisseur (brouillon rendu définitif)"
+purchase_credit_note_update = "Modifier un avoir fournisseur"
+purchase_invoice_create = "Créer une facture d'achat"
+purchase_invoice_delete = "Supprimer une facture d'achat"
+purchase_invoice_get = "Lire une facture d'achat"
+purchase_invoice_list = "Lister les factures d'achat"
+purchase_invoice_release = "Valider une facture d'achat (brouillon rendu définitif)"
+purchase_invoice_update = "Modifier une facture d'achat"
+purchase_quick_entry_create = "Créer une saisie rapide d'achat"
+purchase_quick_entry_delete = "Supprimer une saisie rapide d'achat"
+purchase_quick_entry_get = "Lire une saisie rapide d'achat"
+purchase_quick_entry_list = "Lister les saisies rapides d'achat"
+purchase_quick_entry_update = "Modifier une saisie rapide d'achat"
+quick_entry_type_get = "Lire un type de saisie rapide"
+quick_entry_type_list = "Lister les types de saisie rapide"
+sales_credit_note_create = "Créer un avoir client"
+sales_credit_note_delete = "Annuler un avoir client"
+sales_credit_note_get = "Lire un avoir client"
+sales_credit_note_list = "Lister les avoirs clients"
+sales_credit_note_release = "Valider un avoir client (brouillon rendu définitif)"
+sales_credit_note_update = "Modifier un avoir client"
+sales_estimate_create = "Créer une estimation"
+sales_estimate_delete = "Supprimer une estimation"
+sales_estimate_get = "Lire une estimation"
+sales_estimate_list = "Lister les estimations"
+sales_estimate_update = "Modifier une estimation"
+sales_invoice_create = "Créer une facture de vente"
+sales_invoice_delete = "Annuler une facture de vente"
+sales_invoice_get = "Lire une facture de vente"
+sales_invoice_list = "Lister les factures de vente"
+sales_invoice_release = "Valider une facture de vente (brouillon rendu définitif)"
+sales_invoice_update = "Modifier une facture de vente"
+sales_quick_entry_create = "Créer une saisie rapide de vente"
+sales_quick_entry_delete = "Supprimer une saisie rapide de vente"
+sales_quick_entry_get = "Lire une saisie rapide de vente"
+sales_quick_entry_list = "Lister les saisies rapides de vente"
+sales_quick_entry_update = "Modifier une saisie rapide de vente"
+sales_quote_create = "Créer un devis"
+sales_quote_delete = "Supprimer un devis"
+sales_quote_get = "Lire un devis"
+sales_quote_list = "Lister les devis"
+sales_quote_update = "Modifier un devis"
+service_create = "Créer un service"
+service_delete = "Supprimer un service"
+service_get = "Lire un service"
+service_list = "Lister les services"
+service_rate_type_create = "Créer un type de tarif de service"
+service_rate_type_delete = "Supprimer un type de tarif de service"
+service_rate_type_get = "Lire un type de tarif de service"
+service_rate_type_list = "Lister les types de tarif de service"
+service_rate_type_update = "Modifier un type de tarif de service"
+service_update = "Modifier un service"
+stock_item_create = "Créer un article en stock"
+stock_item_delete = "Supprimer un article en stock"
+stock_item_get = "Lire un article en stock"
+stock_item_list = "Lister les articles en stock"
+stock_item_update = "Modifier un article en stock"
+stock_movement_create = "Créer un mouvement de stock"
+stock_movement_delete = "Supprimer un mouvement de stock"
+stock_movement_get = "Lire un mouvement de stock"
+stock_movement_list = "Lister les mouvements de stock"
+stock_movement_type_get = "Lire un type de mouvement de stock"
+stock_movement_type_list = "Lister les types de mouvement de stock"
+stock_movement_update = "Modifier un mouvement de stock"
+tax_determination_list = "Déterminer les taxes applicables"
+tax_office_get = "Lire une administration fiscale"
+tax_office_list = "Lister les administrations fiscales"
+tax_profile_get = "Lire un profil de taxe"
+tax_profile_list = "Lister les profils de taxe"
+tax_profile_update = "Modifier un profil de taxe"
+tax_rate_create = "Créer un taux de taxe"
+tax_rate_delete = "Supprimer un taux de taxe"
+tax_rate_get = "Lire un taux de taxe"
+tax_rate_list = "Lister les taux de taxe"
+tax_rate_update = "Modifier un taux de taxe"
+tax_return_frequency_get = "Lire une périodicité de déclaration"
+tax_return_frequency_list = "Lister les périodicités de déclaration"
+tax_return_get = "Lire une déclaration de taxe"
+tax_return_list = "Lister les déclarations de taxe"
+tax_return_obligation_period_create = "Demander la déclaration de taxe d'une période due"
+tax_scheme_get = "Lire un régime de taxe"
+tax_scheme_list = "Lister les régimes de taxe"
+tax_type_get = "Lire un type de taxe"
+tax_type_list = "Lister les types de taxe"
+transaction_get = "Lire une transaction comptable"
+transaction_list = "Lister les transactions comptables"
+transaction_type_get = "Lire un type de transaction"
+transaction_type_list = "Lister les types de transaction"
+trial_balance_get = "Lire la balance générale"
+unallocated_artefact_get = "Lire un document non affecté"
+unallocated_artefact_list = "Lister les documents non affectés"
+user_get = "Lire l'utilisateur connecté"
+user_update = "Modifier l'utilisateur connecté"
+
+# --- Noms stables : table tenue par generate.py (dernière table du fichier) ---
+[names]
+"DELETE /addresses/{key}" = "address_delete"
+"DELETE /analysis_type_categories/{key}" = "analysis_type_category_delete"
+"DELETE /attachments/{key}" = "attachment_delete"
+"DELETE /bank_accounts/{key}" = "bank_account_delete"
+"DELETE /bank_deposits/{key}" = "bank_deposit_delete"
+"DELETE /bank_opening_balances/{key}" = "bank_opening_balance_delete"
+"DELETE /bank_transfers/{key}" = "bank_transfer_delete"
+"DELETE /business_exchange_rates/{key}" = "business_exchange_rate_delete"
+"DELETE /contact_allocations/{key}" = "contact_allocation_delete"
+"DELETE /contact_opening_balances/{key}" = "contact_opening_balance_delete"
+"DELETE /contact_payments/{key}" = "contact_payment_delete"
+"DELETE /contact_persons/{key}" = "contact_person_delete"
+"DELETE /contacts/{key}" = "contact_delete"
+"DELETE /draft_tax_returns/{key}" = "draft_tax_return_delete"
+"DELETE /hosted_artefact_payment_settings/{key}" = "hosted_artefact_payment_setting_delete"
+"DELETE /journal_codes/{key}" = "journal_code_delete"
+"DELETE /journals/{key}" = "journal_delete"
+"DELETE /ledger_account_opening_balances/{key}" = "ledger_account_opening_balance_delete"
+"DELETE /opening_balance_journals/{key}" = "opening_balance_journal_delete"
+"DELETE /other_payments/{key}" = "other_payment_delete"
+"DELETE /product_sales_price_types/{key}" = "product_sales_price_type_delete"
+"DELETE /products/{key}" = "product_delete"
+"DELETE /purchase_credit_notes/{key}" = "purchase_credit_note_delete"
+"DELETE /purchase_invoices/{key}" = "purchase_invoice_delete"
+"DELETE /purchase_quick_entries/{key}" = "purchase_quick_entry_delete"
+"DELETE /sales_credit_notes/{key}" = "sales_credit_note_delete"
+"DELETE /sales_estimates/{key}" = "sales_estimate_delete"
+"DELETE /sales_invoices/{key}" = "sales_invoice_delete"
+"DELETE /sales_quick_entries/{key}" = "sales_quick_entry_delete"
+"DELETE /sales_quotes/{key}" = "sales_quote_delete"
+"DELETE /service_rate_types/{key}" = "service_rate_type_delete"
+"DELETE /services/{key}" = "service_delete"
+"DELETE /stock_items/{key}" = "stock_item_delete"
+"DELETE /stock_movements/{key}" = "stock_movement_delete"
+"DELETE /tax_rates/{key}" = "tax_rate_delete"
+"GET /address_regions" = "address_region_list"
+"GET /address_regions/{key}" = "address_region_get"
+"GET /address_types" = "address_type_list"
+"GET /address_types/{key}" = "address_type_get"
+"GET /addresses" = "address_list"
+"GET /addresses/{key}" = "address_get"
+"GET /analysis_type_categories" = "analysis_type_category_list"
+"GET /analysis_type_categories/{key}" = "analysis_type_category_get"
+"GET /analysis_types" = "analysis_type_list"
+"GET /analysis_types/{key}" = "analysis_type_get"
+"GET /artefact_statuses" = "artefact_status_list"
+"GET /artefact_statuses/{key}" = "artefact_status_get"
+"GET /attachment_context_types" = "attachment_context_type_list"
+"GET /attachment_context_types/{key}" = "attachment_context_type_get"
+"GET /attachments" = "attachment_list"
+"GET /attachments/{key}" = "attachment_get"
+"GET /bank_account_types" = "bank_account_type_list"
+"GET /bank_account_types/{key}" = "bank_account_type_get"
+"GET /bank_accounts" = "bank_account_list"
+"GET /bank_accounts/{key}" = "bank_account_get"
+"GET /bank_accounts/{key}/bank_feed" = "bank_account_bank_feed_get"
+"GET /bank_deposits" = "bank_deposit_list"
+"GET /bank_deposits/{key}" = "bank_deposit_get"
+"GET /bank_opening_balances" = "bank_opening_balance_list"
+"GET /bank_opening_balances/{key}" = "bank_opening_balance_get"
+"GET /bank_reconciliations" = "bank_reconciliation_list"
+"GET /bank_reconciliations/{key}" = "bank_reconciliation_get"
+"GET /bank_transfers" = "bank_transfer_list"
+"GET /bank_transfers/{key}" = "bank_transfer_get"
+"GET /business_activity_types" = "business_activity_type_list"
+"GET /business_activity_types/{key}" = "business_activity_type_get"
+"GET /business_exchange_rates" = "business_exchange_rate_list"
+"GET /business_exchange_rates/{key}" = "business_exchange_rate_get"
+"GET /business_settings" = "business_setting_list"
+"GET /business_types" = "business_type_list"
+"GET /business_types/{key}" = "business_type_get"
+"GET /businesses" = "business_list"
+"GET /businesses/{key}" = "business_get"
+"GET /catalog_item_types" = "catalog_item_type_list"
+"GET /catalog_item_types/{key}" = "catalog_item_type_get"
+"GET /cis_settings" = "cis_setting_list"
+"GET /coa_accounts" = "coa_account_list"
+"GET /coa_accounts/{key}" = "coa_account_get"
+"GET /coa_templates" = "coa_template_list"
+"GET /coa_templates/{key}" = "coa_template_get"
+"GET /contact_allocations" = "contact_allocation_list"
+"GET /contact_allocations/{key}" = "contact_allocation_get"
+"GET /contact_opening_balance_types" = "contact_opening_balance_type_list"
+"GET /contact_opening_balance_types/{key}" = "contact_opening_balance_type_get"
+"GET /contact_opening_balances" = "contact_opening_balance_list"
+"GET /contact_opening_balances/{key}" = "contact_opening_balance_get"
+"GET /contact_payments" = "contact_payment_list"
+"GET /contact_payments/{key}" = "contact_payment_get"
+"GET /contact_person_types" = "contact_person_type_list"
+"GET /contact_person_types/{key}" = "contact_person_type_get"
+"GET /contact_persons" = "contact_person_list"
+"GET /contact_persons/{key}" = "contact_person_get"
+"GET /contact_types" = "contact_type_list"
+"GET /contact_types/{key}" = "contact_type_get"
+"GET /contacts" = "contact_list"
+"GET /contacts/{key}" = "contact_get"
+"GET /countries" = "country_list"
+"GET /countries/{key}" = "country_get"
+"GET /countries_of_registration" = "country_of_registration_list"
+"GET /countries_of_registration/{key}" = "country_of_registration_get"
+"GET /country_groups" = "country_group_list"
+"GET /country_groups/{key}" = "country_group_get"
+"GET /currencies" = "currency_list"
+"GET /currencies/{key}" = "currency_get"
+"GET /draft_tax_returns" = "draft_tax_return_list"
+"GET /draft_tax_returns/{key}" = "draft_tax_return_get"
+"GET /email_settings" = "email_setting_list"
+"GET /eu_goods_services_types" = "eu_goods_services_type_list"
+"GET /eu_goods_services_types/{key}" = "eu_goods_services_type_get"
+"GET /eu_sales_descriptions" = "eu_sales_description_list"
+"GET /eu_sales_descriptions/{key}" = "eu_sales_description_get"
+"GET /exchange_rates" = "exchange_rate_list"
+"GET /exchange_rates/{key}" = "exchange_rate_get"
+"GET /financial_settings" = "financial_setting_list"
+"GET /hosted_artefact_payment_settings" = "hosted_artefact_payment_setting_list"
+"GET /hosted_artefact_payment_settings/{key}" = "hosted_artefact_payment_setting_get"
+"GET /income_tax_settings" = "income_tax_setting_list"
+"GET /invoice_settings" = "invoice_setting_list"
+"GET /journal_code_types" = "journal_code_type_list"
+"GET /journal_code_types/{key}" = "journal_code_type_get"
+"GET /journal_codes" = "journal_code_list"
+"GET /journal_codes/{key}" = "journal_code_get"
+"GET /journals" = "journal_list"
+"GET /journals/{key}" = "journal_get"
+"GET /ledger_account_classifications" = "ledger_account_classification_list"
+"GET /ledger_account_classifications/{key}" = "ledger_account_classification_get"
+"GET /ledger_account_opening_balances" = "ledger_account_opening_balance_list"
+"GET /ledger_account_opening_balances/{key}" = "ledger_account_opening_balance_get"
+"GET /ledger_account_types" = "ledger_account_type_list"
+"GET /ledger_account_types/{key}" = "ledger_account_type_get"
+"GET /ledger_accounts" = "ledger_account_list"
+"GET /ledger_accounts/{key}" = "ledger_account_get"
+"GET /ledger_entries" = "ledger_entry_list"
+"GET /ledger_entries/{key}" = "ledger_entry_get"
+"GET /legal_form_types" = "legal_form_type_list"
+"GET /legal_form_types/{key}" = "legal_form_type_get"
+"GET /live_exchange_rates" = "live_exchange_rate_list"
+"GET /live_exchange_rates/{key}" = "live_exchange_rate_get"
+"GET /opening_balance_journals" = "opening_balance_journal_list"
+"GET /opening_balance_journals/{key}" = "opening_balance_journal_get"
+"GET /other_payments" = "other_payment_list"
+"GET /other_payments/{key}" = "other_payment_get"
+"GET /payment_methods" = "payment_method_list"
+"GET /payment_methods/{key}" = "payment_method_get"
+"GET /product_sales_price_types" = "product_sales_price_type_list"
+"GET /product_sales_price_types/{key}" = "product_sales_price_type_get"
+"GET /products" = "product_list"
+"GET /products/{key}" = "product_get"
+"GET /purchase_credit_notes" = "purchase_credit_note_list"
+"GET /purchase_credit_notes/{key}" = "purchase_credit_note_get"
+"GET /purchase_invoices" = "purchase_invoice_list"
+"GET /purchase_invoices/{key}" = "purchase_invoice_get"
+"GET /purchase_quick_entries" = "purchase_quick_entry_list"
+"GET /purchase_quick_entries/{key}" = "purchase_quick_entry_get"
+"GET /quick_entry_types" = "quick_entry_type_list"
+"GET /quick_entry_types/{key}" = "quick_entry_type_get"
+"GET /sales_credit_notes" = "sales_credit_note_list"
+"GET /sales_credit_notes/{key}" = "sales_credit_note_get"
+"GET /sales_estimates" = "sales_estimate_list"
+"GET /sales_estimates/{key}" = "sales_estimate_get"
+"GET /sales_invoices" = "sales_invoice_list"
+"GET /sales_invoices/{key}" = "sales_invoice_get"
+"GET /sales_quick_entries" = "sales_quick_entry_list"
+"GET /sales_quick_entries/{key}" = "sales_quick_entry_get"
+"GET /sales_quotes" = "sales_quote_list"
+"GET /sales_quotes/{key}" = "sales_quote_get"
+"GET /service_rate_types" = "service_rate_type_list"
+"GET /service_rate_types/{key}" = "service_rate_type_get"
+"GET /services" = "service_list"
+"GET /services/{key}" = "service_get"
+"GET /stock_items" = "stock_item_list"
+"GET /stock_items/{key}" = "stock_item_get"
+"GET /stock_movement_types" = "stock_movement_type_list"
+"GET /stock_movement_types/{key}" = "stock_movement_type_get"
+"GET /stock_movements" = "stock_movement_list"
+"GET /stock_movements/{key}" = "stock_movement_get"
+"GET /tax_determinations" = "tax_determination_list"
+"GET /tax_offices" = "tax_office_list"
+"GET /tax_offices/{key}" = "tax_office_get"
+"GET /tax_profiles" = "tax_profile_list"
+"GET /tax_profiles/{key}" = "tax_profile_get"
+"GET /tax_rates" = "tax_rate_list"
+"GET /tax_rates/{key}" = "tax_rate_get"
+"GET /tax_return_frequencies" = "tax_return_frequency_list"
+"GET /tax_return_frequencies/{key}" = "tax_return_frequency_get"
+"GET /tax_returns" = "tax_return_list"
+"GET /tax_returns/{key}" = "tax_return_get"
+"GET /tax_schemes" = "tax_scheme_list"
+"GET /tax_schemes/{key}" = "tax_scheme_get"
+"GET /tax_types" = "tax_type_list"
+"GET /tax_types/{key}" = "tax_type_get"
+"GET /transaction_types" = "transaction_type_list"
+"GET /transaction_types/{key}" = "transaction_type_get"
+"GET /transactions" = "transaction_list"
+"GET /transactions/{key}" = "transaction_get"
+"GET /trial_balance" = "trial_balance_get"
+"GET /unallocated_artefacts" = "unallocated_artefact_list"
+"GET /unallocated_artefacts/{key}" = "unallocated_artefact_get"
+"GET /user" = "user_get"
+"POST /addresses" = "address_create"
+"POST /analysis_type_categories" = "analysis_type_category_create"
+"POST /attachments" = "attachment_create"
+"POST /bank_accounts" = "bank_account_create"
+"POST /bank_deposits" = "bank_deposit_create"
+"POST /bank_opening_balances" = "bank_opening_balance_create"
+"POST /bank_reconciliations" = "bank_reconciliation_create"
+"POST /bank_transfers" = "bank_transfer_create"
+"POST /business_exchange_rates" = "business_exchange_rate_create"
+"POST /contact_allocations" = "contact_allocation_create"
+"POST /contact_opening_balances" = "contact_opening_balance_create"
+"POST /contact_payments" = "contact_payment_create"
+"POST /contact_persons" = "contact_person_create"
+"POST /contacts" = "contact_create"
+"POST /draft_tax_returns" = "draft_tax_return_create"
+"POST /hosted_artefact_payment_settings" = "hosted_artefact_payment_setting_create"
+"POST /journal_codes" = "journal_code_create"
+"POST /journals" = "journal_create"
+"POST /journals/{key}/reissue" = "journal_reissue"
+"POST /ledger_account_opening_balances" = "ledger_account_opening_balance_create"
+"POST /ledger_accounts" = "ledger_account_create"
+"POST /opening_balance_journals" = "opening_balance_journal_create"
+"POST /other_payments" = "other_payment_create"
+"POST /product_sales_price_types" = "product_sales_price_type_create"
+"POST /products" = "product_create"
+"POST /purchase_credit_notes" = "purchase_credit_note_create"
+"POST /purchase_credit_notes/{key}/release" = "purchase_credit_note_release"
+"POST /purchase_invoices" = "purchase_invoice_create"
+"POST /purchase_invoices/{key}/release" = "purchase_invoice_release"
+"POST /purchase_quick_entries" = "purchase_quick_entry_create"
+"POST /sales_credit_notes" = "sales_credit_note_create"
+"POST /sales_credit_notes/{key}/release" = "sales_credit_note_release"
+"POST /sales_estimates" = "sales_estimate_create"
+"POST /sales_invoices" = "sales_invoice_create"
+"POST /sales_invoices/{key}/release" = "sales_invoice_release"
+"POST /sales_quick_entries" = "sales_quick_entry_create"
+"POST /sales_quotes" = "sales_quote_create"
+"POST /service_rate_types" = "service_rate_type_create"
+"POST /services" = "service_create"
+"POST /stock_items" = "stock_item_create"
+"POST /stock_movements" = "stock_movement_create"
+"POST /tax_rates" = "tax_rate_create"
+"POST /tax_returns/obligation_periods" = "tax_return_obligation_period_create"
+"PUT /addresses/{key}" = "address_update"
+"PUT /analysis_type_categories/{key}" = "analysis_type_category_update"
+"PUT /analysis_types/{key}" = "analysis_type_update"
+"PUT /attachments/{key}" = "attachment_update"
+"PUT /bank_accounts/{key}" = "bank_account_update"
+"PUT /bank_opening_balances/{key}" = "bank_opening_balance_update"
+"PUT /bank_reconciliations/{key}" = "bank_reconciliation_update"
+"PUT /bank_transfers/{key}" = "bank_transfer_update"
+"PUT /business_exchange_rates/{key}" = "business_exchange_rate_update"
+"PUT /business_settings" = "business_setting_update"
+"PUT /businesses/{key}" = "business_update"
+"PUT /cis_settings" = "cis_setting_update"
+"PUT /contact_allocations/{key}" = "contact_allocation_update"
+"PUT /contact_opening_balances/{key}" = "contact_opening_balance_update"
+"PUT /contact_payments/{key}" = "contact_payment_update"
+"PUT /contact_persons/{key}" = "contact_person_update"
+"PUT /contacts/{key}" = "contact_update"
+"PUT /email_settings" = "email_setting_update"
+"PUT /financial_settings" = "financial_setting_update"
+"PUT /invoice_settings" = "invoice_setting_update"
+"PUT /journal_codes/{key}" = "journal_code_update"
+"PUT /ledger_account_opening_balances/{key}" = "ledger_account_opening_balance_update"
+"PUT /ledger_accounts/{key}" = "ledger_account_update"
+"PUT /other_payments/{key}" = "other_payment_update"
+"PUT /product_sales_price_types/{key}" = "product_sales_price_type_update"
+"PUT /products/{key}" = "product_update"
+"PUT /purchase_credit_notes/{key}" = "purchase_credit_note_update"
+"PUT /purchase_invoices/{key}" = "purchase_invoice_update"
+"PUT /purchase_quick_entries/{key}" = "purchase_quick_entry_update"
+"PUT /sales_credit_notes/{key}" = "sales_credit_note_update"
+"PUT /sales_estimates/{key}" = "sales_estimate_update"
+"PUT /sales_invoices/{key}" = "sales_invoice_update"
+"PUT /sales_quick_entries/{key}" = "sales_quick_entry_update"
+"PUT /sales_quotes/{key}" = "sales_quote_update"
+"PUT /service_rate_types/{key}" = "service_rate_type_update"
+"PUT /services/{key}" = "service_update"
+"PUT /stock_items/{key}" = "stock_item_update"
+"PUT /stock_movements/{key}" = "stock_movement_update"
+"PUT /tax_profiles/{key}" = "tax_profile_update"
+"PUT /tax_rates/{key}" = "tax_rate_update"
+"PUT /user" = "user_update"
