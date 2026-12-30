@@ -257,8 +257,8 @@ Mesures : [`README.md`](README.md), section « Mesures ».
   en 3.3.4 et 22 à 28 ms en 3.3.5, donc aucun gain à changer de version ; SurrealKV et mémoire,
   environ 3 ms. Avec 12 tables, RocksDB : environ 2 ms. Déplacer ou effacer un message retire trois
   fiches, soit environ 0,12 s par message dans l'hôte sur RocksDB, machine chargée, en IMAP comme en
-  JMAP. Remède : moins de suppressions par message (la fiche de la vue par date du compte est retirée
-  puis recréée à l'identique par un déplacement).
+  JMAP. Remède proposé, à valider : un seul retrait par message
+  (`implementation_plan.md`, « Lot court »).
 * **Coût d'un déplacement et d'un effacement (lot 12).** Le socle JMAP ajoute 27 % à un déplacement
   par lot de 100 (13,4 à 17,1 ms par message) et environ un tiers à un effacement, `\Deleted` posé
   compris (10,3 à 13,8 ms) : fil, vue par date et compteurs y sont tenus fiche par fiche. Même

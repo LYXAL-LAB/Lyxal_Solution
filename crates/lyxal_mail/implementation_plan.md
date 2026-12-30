@@ -1019,3 +1019,127 @@ Une écriture dont l'issue est inconnue, ou une panne après une écriture, rép
 `tests/jmap_ecriture.test.surql` et `tests/televersements.test.surql` (chaque fonction, bornes, isolement, annulation) ; modèle aléatoire étendu aux écritures JMAP (`tests/it/jmap_sync.rs`), `oldState` et `newState` compris ; `apps/lyxal-groupware/tests/it/jmap_write.rs` en HTTPS réel, sous autre personne, administrateur et autre organisation, coupure pendant un téléversement comprise. Mesures : brouillon créé, 100 messages rangés, message importé, 25 Mio téléversés, messages supprimés.
 
 **Résultat** (30 décembre 2026, tableau dans le `README.md`) : créer, importer et téléverser sont rapides ; ranger ou supprimer 100 messages prend de 9 à 18 s dans la base complète de l'hôte. La cause n'est pas l'écriture JMAP : le coût de chaque `DELETE` dépend du nombre de tables et du moteur de disque, en IMAP aussi. Base de 166 tables : 20 à 28 ms sur RocksDB, en 3.3.4 comme en 3.3.5 ; environ 3 ms sur SurrealKV et en mémoire (`ROADMAP.md`, « Suppressions lentes de SurrealDB »).
+
+---
+
+# Lot court — un seul retrait par message déplacé ou effacé
+
+> **À valider par le CTO.** Mesures et prototype jetable seulement ; aucun code du module n'est écrit.
+
+## M1. Constat
+
+Déplacer un message retire trois fiches : le message, sa fiche dans la vue par date du dossier, sa fiche dans la vue par date du compte. Chaque `DELETE` relit le catalogue de la base entière. Essais sur le binaire 3.3.4 : même coût en boucle, par liste, par plage ou un par un, avec ou sans cache agrandi (`SURREAL_TRANSACTION_CACHE_SIZE`) ; un `UPDATE` ou un `CREATE` ne le paie pas. **Il n'y a qu'un remède : retirer moins de fiches.**
+
+Mesure avant (`bench_mail_module.py --moves`, base complète de l'hôte `lyxal-groupware`, 145 tables, 2 000 messages, médiane de 3, machine chargée) :
+
+| 100 messages | RocksDB 3.3.4 | SurrealKV 3.3.4 |
+| :--- | ---: | ---: |
+| Déplacer | 8,1 s | 2,3 s |
+| Effacer (JMAP, sans `\Deleted`) | 9,7 s | 1,4 s |
+| Poser `\Deleted` (IMAP) | 1,1 s | 0,8 s |
+| Effacer les `\Deleted` (`EXPUNGE`) | 6,7 s | 1,3 s |
+| Un `DELETE` nu | 32 ms | 4 ms |
+
+Le module et ses dépendances comptent déjà 122 tables : même coût. Les bancs ne le montraient pas parce qu'ils tournent en mémoire.
+
+## M2. Proposition
+
+**La table `mail_message_date` disparaît.** Le message porte lui-même ses deux clés de vue, chacune sous un index d'un seul champ :
+
+| Champ de `mail_message` | Valeur | Index |
+| :--- | :--- | :--- |
+| `mailbox_order` (texte) | `<dossier>_<10^16 + date en µs>_<10^10 + UID>` : la clé actuelle de la vue du dossier | simple |
+| `account_order` (texte, absent si `\Deleted`) | `<compte>_<5·10^17 − date en µs>_<email_id>` : la clé actuelle de la vue du compte | simple |
+
+Les deux sont calculés par `VALUE` : aucun appelant ne les écrit, et ils ne peuvent pas différer du message. Une entrée d'index se retire sans relire le catalogue.
+
+* **Déplacement** : 1 fiche retirée au lieu de 3, 1 créée au lieu de 3.
+* **`\Deleted` posé ou retiré** : aucune fiche retirée ni créée.
+* **Effacement** : 1 fiche retirée au lieu de 3 (de 2 si le message était `\Deleted`).
+* **Lectures** : mêmes clés, mêmes curseurs, mêmes fenêtres ; `FROM mail_message_date:⟨a⟩..⟨b⟩` devient `FROM mail_message WHERE mailbox_order >= $a AND mailbox_order < $b`. La vue du compte prend aussi des fenêtres dimensionnées sur la densité (dates extrêmes et comptes lus dans ses dossiers), car `LIMIT` n'arrête pas un parcours d'index dans une fonction (vérifié).
+
+## M3. Mesure du prototype
+
+Même base, 20 000 messages répartis sur près de quatre ans, médiane de 3 (écritures) ou de 7 à 9 (lectures). Écritures :
+
+| 100 messages | RocksDB avant | après | SurrealKV avant | après |
+| :--- | ---: | ---: | ---: | ---: |
+| Déplacer | 9,4 s | **3,0 s** | 2,6 s | **1,9 s** |
+| Effacer | 7,7 s | **3,0 s** | 1,6 s | **0,9 s** |
+| Poser `\Deleted` | 3,5 s | **0,6 s** | 1,0 s | **0,5 s** |
+| Effacer les `\Deleted` | 4,9 s | **3,2 s** | 1,4 s | **0,8 s** |
+| Inscrire (messages par seconde) | 107 | 120 | 132 | 138 |
+
+Lectures (RocksDB, membre ; session système entre parenthèses) :
+
+| Lecture | Avant | Après |
+| :--- | ---: | ---: |
+| 50 messages d'un dossier, au début | 21 ms (59) | 10 ms (35) |
+| 50 messages d'un dossier, au milieu | 20 ms (64) | 10 ms (38) |
+| 50 messages du compte, au début | 412 ms (95) | 11 ms (38) |
+| 5 000 messages d'un dossier | 739 ms (243) | 248 ms (133) |
+| 5 000 messages du compte | 720 ms (144) | 256 ms (147) |
+| Compter 20 000 messages (rang de `queryChanges`) | 350 ms (79) | 828 ms (244) |
+
+Seul le comptage est plus lent. `fn::mail_query_ranks` ne compte que les messages plus récents que chaque ajout ; pour un message qui vient d'arriver, c'est presque rien. Le pire cas (vieux message rendu visible dans une grande boîte) est à mesurer.
+
+## M4. Rien n'est perdu
+
+| Garantie | Effet |
+| :--- | :--- |
+| UID, identifiant du message (P1) | inchangés : nouvelle fiche dans le dossier cible, nouvel UID |
+| MODSEQ, QRESYNC | inchangés : une pierre tombale par départ, même numéro que la nouvelle fiche |
+| États et changements JMAP | inchangés : `visible_modseq`, `email_id` et tombales comme aujourd'hui |
+| Compteurs, fils, quota | inchangés : mêmes écritures dans la même transaction |
+| Événements, anti-spam | inchangés : `mail.message.received` à la remise seulement, `fn::mail_spam_gesture` au déplacement |
+| Droits | même règle de lecture : elle est déjà écrite à l'identique sur les deux tables |
+
+## M5. Le reste, étudié et non retenu
+
+| Piste | Raison |
+| :--- | :--- |
+| Mettre à jour sur place la fiche de la vue du compte (ta proposition) | possible, mais laisse la fiche de la vue du dossier, dont la clé change : 2 retraits au lieu de 1, et une table de plus à tenir |
+| Vider les fiches des vues et les retirer plus tard | trous à écarter dans chaque page et chaque comptage ; le travail est seulement repoussé |
+| Garder la fiche du message au lieu de la retirer (0 retrait) | son identifiant contient dossier et UID ; une fiche « partie » serait à écarter de toutes les lectures, et un seul oubli ferait réapparaître un message effacé |
+| Fiche du message transformée en pierre tombale | même risque ; la tombale est lue par d'autres index et gardée 30 jours |
+| Pierre tombale en moins | c'est une création (moins de 1 ms) ; la retirer casserait QRESYNC et `Email/changes` |
+
+**Limite qui reste** : environ 30 ms par message sur RocksDB, dont 20 à 30 pour le dernier `DELETE`. Ranger 100 messages prend 3 s, pas moins, tant que le moteur est RocksDB.
+
+## M6. Purges de fond
+
+La maintenance retire jusqu'à 1 000 pierres tombales par transaction : 20 à 30 s sur RocksDB. Proposition : 100 par transaction, la tâche enchaînant les lots. Même contrôle pour `fn::mail_queue_purge` et `fn::mail_account_purge_step`. La réservation de la file d'envoi (`fn::mail_queue_claim`) retire jusqu'à 10 secondes vides, soit 0,3 s sur RocksDB, et non « environ 1 ms par `DELETE` » comme l'écrit son commentaire : ce retrait passe à la maintenance, qui le fait déjà.
+
+## M7. Fonctions et fichiers
+
+* Retirés : `09_mail_message_date.surql`, sa ligne du manifeste et de la migration, les écritures de la vue dans `fn::mail_message_apply`.
+* Modifiées : `fn::mail_message_apply`, `fn::mail_message_date_page`, `fn::mail_account_date_page`, `fn::mail_account_date_key` (rend un texte), `fn::mail_query_page`, `_rows`, `_ranks`, `fn::mail_tombstone_purge`, `fn::mail_queue_claim`. **Aucune fonction publique nouvelle, aucun contrat changé, aucun code d'erreur, aucun code Rust d'exécution** hormis la taille des lots de maintenance.
+* Core : aucune primitive nouvelle. Cryptographie : rien.
+* Banc : `bench_mail_module.py --moves` installe tous les modules lus dans `apps/lyxal-groupware/build.rs` et accepte `--engine surrealkv` (déjà ajouté, c'est l'outil de mesure).
+
+## M8. Possibilités SurrealDB évaluées
+
+| Possibilité | Choix |
+| :--- | :--- |
+| **Champ `VALUE` et index d'un seul champ** | **utilisés** : bornes haute et basse suivies par l'index, lecture dans les deux sens |
+| **Index composé (dossier, date)** | **non retenu**, mesuré : une seule des deux bornes est suivie, une page ancienne relit tout ce qui est plus récent |
+| **Champ `COMPUTED`** | **non retenu** : non rangé, donc pas d'index |
+| **Table de vue (`AS SELECT`)** | **non retenue** : une fiche de plus à retirer par message, ce que le lot supprime |
+| **Index `COUNT`** | **non retenu** : compte une condition fixe, pas une plage |
+| **Tables de relation** | **non retenues** : une arête retirée est aussi une fiche retirée |
+| **`REFERENCE`** | inchangé : c'est sa vérification qui coûte ; retirer toutes les références de la base ne supprime pas le parcours (base d'essai sans aucune référence : même coût) |
+| **`CHANGEFEED`** à la place des tombales | **non retenu** : fiches entières, sans filtre par compte ni par droit |
+| **`LIVE`, séquences, plein texte, `HNSW`, `FLEXIBLE`** | sans objet |
+| **Événements, transactions** | inchangés |
+
+## M9. Essais
+
+Les essais des vues par date, de la recherche JMAP et de la synchronisation gardent leurs résultats attendus ; ceux qui lisent `mail_message_date` lisent les deux champs. Ajouts : clé du compte absente sous `\Deleted` et rendue à son retrait ; pages et curseurs avec dates égales, dates très groupées et longs vides ; isolement entre comptes ; modèle aléatoire `jmap_sync.rs`. Mesures refaites sur les deux moteurs, avec le pire cas de `fn::mail_query_ranks`.
+
+## M10. Moteur du serveur de production
+
+**Pour SurrealKV** (mesures de ce lot, base complète de l'hôte) : retirer une fiche coûte 4 à 10 ms contre 20 à 33 ms ; déplacer et effacer vont de 3,5 à 7 fois plus vite aujourd'hui, de 1,6 à 4 fois après ce lot ; les lectures par fenêtre sont équivalentes.
+
+**Contre SurrealKV** (`RECHERCHE_SOURCES.md`, 1 000 000 de messages) : une lecture en ordre décroissant ralentit tant que les écritures récentes ne sont pas rangées dans ses fichiers : première page en 143 ms contre 1,6 ms sur RocksDB, retour à 1,3 ms après un redémarrage. Or une boîte se lit toujours du plus récent au plus ancien.
+
+**Avis** : ne pas choisir sur ce lot seul. Ce lot utile aux deux moteurs d'abord ; puis un essai sur la machine de production ou équivalente, avec les deux moteurs : première page pendant une remise continue, plusieurs écrivains, coupure brutale et reprise, sauvegarde, place sur disque après plusieurs jours.
