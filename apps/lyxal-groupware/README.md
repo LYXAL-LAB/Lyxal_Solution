@@ -316,10 +316,10 @@ destinataires, délais, limites de session). L'hôte lui remet :
   (`AUTH_APP_PASSWORD_NO_PERMISSION`) sont traduits en `LoginRefusal::Forbidden`, comme une
   permission absente : même réponse qu'un mauvais mot de passe pour le client, mesure
   `forbidden` à part, pour tous les protocoles ;
-* pour chaque connexion réussie, un client SurrealDB **au nom de l'utilisateur** : clone de la
-  connexion fixe, authentifié par le jeton d'accès (accès `lyxal_auth_<emplacement>` défini par
-  `lyxal-server`), renouvelé par `AppPasswordService::renew` une minute avant son expiration ;
-  le pool reste à la session système ;
+* pour chaque connexion réussie, un client SurrealDB **au nom de l'utilisateur** : session de la
+  connexion sans compte (`lyxal_host::persons`), rendue une fois le jeton d'accès accepté (accès
+  `lyxal_auth_<emplacement>` défini par `lyxal-server`) ; `AppPasswordService::renew` en ouvre
+  une neuve une minute avant l'expiration ; le pool reste à la session système ;
 * la session système (destinataires des domaines de l'installation, fichier et clôture du
   dépôt), le service du courrier (écriture chiffrée), l'antivirus de `[storage.antivirus]`, le
   budget mémoire et la liste de blocage du nœud (aucun bannissement écrit par le dépôt).

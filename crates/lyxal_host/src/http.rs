@@ -285,13 +285,17 @@ async fn live() -> StatusCode {
     StatusCode::NO_CONTENT
 }
 
-/// Prêt si les composants de l'hôte le sont et si une connexion au moins de la session système
-/// répond : une connexion muette parmi plusieurs est journalisée, elle ne retire pas le nœud.
+/// Prêt si les composants de l'hôte le sont, si une connexion au moins de la session système
+/// répond (une connexion muette parmi plusieurs est journalisée, elle ne retire pas le nœud) et
+/// si la connexion des sessions de personne répond, toujours sans droits.
 async fn ready(State(state): State<HostHealth>) -> StatusCode {
     if !state.registry.ready().await {
         return StatusCode::SERVICE_UNAVAILABLE;
     }
-    let probe = state.database.probe(state.probe_timeout).await;
+    let (probe, persons) = tokio::join!(
+        state.database.probe(state.probe_timeout),
+        state.database.persons().probe(state.probe_timeout),
+    );
     if !probe.complete() {
         tracing::warn!(
             responding = probe.responding,
@@ -300,7 +304,10 @@ async fn ready(State(state): State<HostHealth>) -> StatusCode {
             "connexions SurrealDB muettes"
         );
     }
-    if probe.reachable() {
+    if let Err(error) = &persons {
+        tracing::warn!(%error, "connexion SurrealDB des sessions de personne inutilisable");
+    }
+    if probe.reachable() && persons.is_ok() {
         StatusCode::NO_CONTENT
     } else {
         StatusCode::SERVICE_UNAVAILABLE

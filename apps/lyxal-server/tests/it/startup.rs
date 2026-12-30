@@ -92,8 +92,8 @@ async fn get(router: &axum::Router, uri: &str) -> (StatusCode, serde_json::Value
 }
 
 /// Serveur SurrealDB réel, session système en pool de trois connexions : le serveur s'installe
-/// et démarre, une route d'administration répond à une session d'utilisateur (clonée de la
-/// connexion fixe), les stores de la session système passent par le pool ; `/ready` suit la
+/// et démarre, une route d'administration répond à une session d'utilisateur (ouverte sur la
+/// connexion sans compte), les stores de la session système passent par le pool ; `/ready` suit la
 /// base : `204` tant qu'une connexion répond, `503` une fois la base arrêtée.
 #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
 async fn server_starts_on_a_pool_of_connections_and_ready_follows_the_database() {
@@ -121,7 +121,7 @@ async fn server_starts_on_a_pool_of_connections_and_ready_follows_the_database()
     let (status, reply) = get(&router, "/health").await;
     assert_eq!(status, StatusCode::OK, "{reply}");
 
-    // Session d'un compte de service, sur une copie de la connexion fixe ; plusieurs requêtes :
+    // Session d'un compte de service, sur la connexion des personnes ; plusieurs requêtes :
     // les appels de la session système (contrôle du jeton, langue) tournent sur le pool
     let admin = platform_admin(database.fixed(), &host).await;
     for _ in 0..6 {
