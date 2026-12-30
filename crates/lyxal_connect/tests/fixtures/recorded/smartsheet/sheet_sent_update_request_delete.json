@@ -1,0 +1,57 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "config": {
+    "region": "eu"
+  },
+  "input": {
+    "sheet_id": 2,
+    "sent_update_request_id": "exemple"
+  },
+  "request": {
+    "method": "DELETE",
+    "path": "/2.0/sheets/2/sentupdaterequests/exemple",
+    "query": {},
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "version": 2,
+      "failedItems": [
+        {
+          "rowId": 2,
+          "error": {
+            "refId": "exemple",
+            "errorCode": 2,
+            "message": "exemple"
+          },
+          "index": 2
+        }
+      ],
+      "message": "SUCCESS",
+      "resultCode": 0
+    }
+  },
+  "output": {
+    "version": 2,
+    "failedItems": [
+      {
+        "rowId": 2,
+        "error": {
+          "refId": "exemple",
+          "errorCode": 2,
+          "message": "exemple"
+        },
+        "index": 2
+      }
+    ],
+    "message": "SUCCESS",
+    "resultCode": 0
+  }
+}

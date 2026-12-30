@@ -1,0 +1,38 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "config": {
+    "region": "eu"
+  },
+  "input": {
+    "asset_type": "sheet",
+    "asset_id": "1234567890",
+    "max_items": 100,
+    "last_key": "abcDefGhIjKlMnOpQrStUvWxYz"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/2.0/shares",
+    "query": {
+      "assetType": "sheet",
+      "assetId": "1234567890",
+      "maxItems": "100",
+      "lastKey": "abcDefGhIjKlMnOpQrStUvWxYz"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "requests": 3,
+  "response": {
+    "status": 429,
+    "headers": {
+      "content-type": "application/json",
+      "retry-after": "0"
+    },
+    "body": {
+      "errorCode": "rate_limited"
+    }
+  },
+  "error": "CONNECT_REMOTE_RATE_LIMITED"
+}

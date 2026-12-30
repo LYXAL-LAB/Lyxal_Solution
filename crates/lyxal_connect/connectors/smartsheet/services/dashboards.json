@@ -1,0 +1,552 @@
+{
+  "operations": [
+    {
+      "id": "sight_list",
+      "effect": "read",
+      "scopes": [
+        "READ_SIGHTS"
+      ],
+      "labels": {
+        "fr": "Lister les tableaux de bord",
+        "en": "List dashboards"
+      },
+      "input": {
+        "fields": {
+          "numeric_dates": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "last_key": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "max_items": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 1000
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "sights"
+        ],
+        "query": {
+          "numericDates": "input.numeric_dates",
+          "lastKey": "input.last_key",
+          "maxItems": "input.max_items"
+        }
+      },
+      "pagination": {
+        "style": "cursor_param",
+        "param": "lastKey",
+        "next": "/lastKey"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/data",
+        "key": "sights"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errorCode"
+      }
+    },
+    {
+      "id": "sight_get",
+      "effect": "read",
+      "scopes": [
+        "READ_SIGHTS"
+      ],
+      "labels": {
+        "fr": "Lire un tableau de bord",
+        "en": "Get Dashboard"
+      },
+      "input": {
+        "fields": {
+          "sight_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "access_api_level": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ]
+          },
+          "include": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "level": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "numeric_dates": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "sights",
+          "input.sight_id"
+        ],
+        "query": {
+          "accessApiLevel": "input.access_api_level",
+          "include": "input.include",
+          "level": "input.level",
+          "numericDates": "input.numeric_dates"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errorCode"
+      }
+    },
+    {
+      "id": "sight_update",
+      "effect": "write",
+      "scopes": [
+        "ADMIN_SIGHTS"
+      ],
+      "labels": {
+        "fr": "Modifier un tableau de bord",
+        "en": "Update dashboard"
+      },
+      "input": {
+        "fields": {
+          "sight_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "numeric_dates": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PUT",
+        "path": [
+          "sights",
+          "input.sight_id"
+        ],
+        "query": {
+          "numericDates": "input.numeric_dates"
+        },
+        "body": {
+          "json": {
+            "name": "input.name"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errorCode"
+      }
+    },
+    {
+      "id": "sight_delete",
+      "effect": "write",
+      "scopes": [
+        "DELETE_SIGHTS"
+      ],
+      "labels": {
+        "fr": "Supprimer un tableau de bord",
+        "en": "Delete dashboard"
+      },
+      "input": {
+        "fields": {
+          "sight_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "sights",
+          "input.sight_id"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errorCode"
+      }
+    },
+    {
+      "id": "sight_copy",
+      "effect": "write",
+      "scopes": [
+        "CREATE_SIGHTS"
+      ],
+      "labels": {
+        "fr": "Copier un tableau de bord",
+        "en": "Copy dashboard"
+      },
+      "input": {
+        "fields": {
+          "sight_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "destination_id": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ],
+            "required": true
+          },
+          "destination_type": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "folder",
+                    "home",
+                    "workspace"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "new_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "sights",
+          "input.sight_id",
+          "copy"
+        ],
+        "body": {
+          "json": {
+            "destinationId": "input.destination_id",
+            "destinationType": "input.destination_type",
+            "newName": "input.new_name"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errorCode"
+      }
+    },
+    {
+      "id": "sight_move",
+      "effect": "write",
+      "scopes": [
+        "CREATE_SIGHTS"
+      ],
+      "labels": {
+        "fr": "Déplacer un tableau de bord",
+        "en": "Move dashboard"
+      },
+      "input": {
+        "fields": {
+          "sight_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "destination_id": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ],
+            "required": true
+          },
+          "destination_type": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "folder",
+                    "home",
+                    "workspace"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true,
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "sights",
+          "input.sight_id",
+          "move"
+        ],
+        "body": {
+          "json": {
+            "destinationId": "input.destination_id",
+            "destinationType": "input.destination_type"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errorCode"
+      }
+    },
+    {
+      "id": "sight_path_get",
+      "effect": "read",
+      "scopes": [
+        "READ_SIGHTS"
+      ],
+      "labels": {
+        "fr": "Lire l'emplacement d'un tableau de bord",
+        "en": "Get dashboard path"
+      },
+      "input": {
+        "fields": {
+          "sight_id": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "sights",
+          "input.sight_id",
+          "path"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errorCode"
+      }
+    },
+    {
+      "id": "sight_publish_get",
+      "effect": "read",
+      "scopes": [
+        "READ_SIGHTS"
+      ],
+      "labels": {
+        "fr": "Lire l'état de publication d'un tableau de bord",
+        "en": "Get dashboard publish status"
+      },
+      "input": {
+        "fields": {
+          "sight_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "sights",
+          "input.sight_id",
+          "publish"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errorCode"
+      }
+    },
+    {
+      "id": "sight_publish_update",
+      "effect": "write",
+      "scopes": [
+        "ADMIN_SIGHTS"
+      ],
+      "labels": {
+        "fr": "Publier un tableau de bord ou arrêter sa publication",
+        "en": "Set dashboard publish status"
+      },
+      "input": {
+        "fields": {
+          "sight_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "read_only_full_accessible_by": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "ALL",
+                    "ORG"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "read_only_full_enabled": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PUT",
+        "path": [
+          "sights",
+          "input.sight_id",
+          "publish"
+        ],
+        "body": {
+          "json": {
+            "readOnlyFullAccessibleBy": "input.read_only_full_accessible_by",
+            "readOnlyFullEnabled": "input.read_only_full_enabled"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errorCode"
+      }
+    }
+  ]
+}

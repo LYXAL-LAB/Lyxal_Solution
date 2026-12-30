@@ -1,0 +1,51 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "config": {
+    "region": "eu"
+  },
+  "input": {
+    "x_smar_sc_actor_id": "100012",
+    "page_size": 1
+  },
+  "request": {
+    "method": "GET",
+    "path": "/2.0/favorites",
+    "query": {
+      "pageSize": "1"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "x-smar-sc-actor-id": "100012"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "pageNumber": 1,
+      "pageSize": 50,
+      "totalPages": 25,
+      "totalCount": 1000,
+      "data": [
+        {
+          "objectId": 2,
+          "type": "folder"
+        }
+      ]
+    }
+  },
+  "output": {
+    "favorites": [
+      {
+        "objectId": 2,
+        "type": "folder"
+      }
+    ]
+  },
+  "next": {
+    "page": 2
+  }
+}

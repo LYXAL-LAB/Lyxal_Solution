@@ -1,0 +1,1050 @@
+{
+  "operations": [
+    {
+      "id": "folder_update",
+      "effect": "write",
+      "scopes": [
+        "ADMIN_WORKSPACES"
+      ],
+      "labels": {
+        "fr": "Modifier un dossier",
+        "en": "Update folder"
+      },
+      "input": {
+        "fields": {
+          "folder_id": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ],
+            "required": true
+          },
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 50
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PUT",
+        "path": [
+          "folders",
+          "input.folder_id"
+        ],
+        "body": {
+          "json": {
+            "name": "input.name"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errorCode"
+      }
+    },
+    {
+      "id": "folder_delete",
+      "effect": "write",
+      "scopes": [
+        "ADMIN_WORKSPACES"
+      ],
+      "labels": {
+        "fr": "Supprimer un dossier",
+        "en": "Delete folder"
+      },
+      "input": {
+        "fields": {
+          "folder_id": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "folders",
+          "input.folder_id"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errorCode"
+      }
+    },
+    {
+      "id": "folder_children_list",
+      "effect": "read",
+      "scopes": [
+        "READ_SHEETS"
+      ],
+      "labels": {
+        "fr": "Lister le contenu d'un dossier",
+        "en": "List folder children"
+      },
+      "input": {
+        "fields": {
+          "folder_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "children_resource_types": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "sheets",
+                    "reports",
+                    "sights",
+                    "folders",
+                    "templates"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "include": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "numeric_dates": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "access_api_level": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ]
+          },
+          "last_key": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "max_items": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 100,
+                  "max_value": 1000
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "folders",
+          "input.folder_id",
+          "children"
+        ],
+        "query": {
+          "childrenResourceTypes": "input.children_resource_types",
+          "include": "input.include",
+          "numericDates": "input.numeric_dates",
+          "accessApiLevel": "input.access_api_level",
+          "lastKey": "input.last_key",
+          "maxItems": "input.max_items"
+        }
+      },
+      "pagination": {
+        "style": "cursor_param",
+        "param": "lastKey",
+        "next": "/lastKey"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/data",
+        "key": "children"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errorCode"
+      }
+    },
+    {
+      "id": "folder_copy",
+      "effect": "write",
+      "scopes": [
+        "ADMIN_WORKSPACES"
+      ],
+      "labels": {
+        "fr": "Copier un dossier",
+        "en": "Copy folder"
+      },
+      "input": {
+        "fields": {
+          "folder_id": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ],
+            "required": true
+          },
+          "include": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "exclude": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "skip_remap": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "cellLinks",
+                    "reports",
+                    "sheetHyperlinks",
+                    "sights"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "new_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "folders",
+          "input.folder_id",
+          "copy"
+        ],
+        "query": {
+          "include": "input.include",
+          "exclude": "input.exclude",
+          "skipRemap": "input.skip_remap"
+        },
+        "body": {
+          "json": {
+            "newName": "input.new_name"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errorCode"
+      }
+    },
+    {
+      "id": "folder_subfolder_create",
+      "effect": "write",
+      "scopes": [
+        "ADMIN_WORKSPACES"
+      ],
+      "labels": {
+        "fr": "Créer un dossier dans un dossier",
+        "en": "Create folder"
+      },
+      "input": {
+        "fields": {
+          "folder_id": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ],
+            "required": true
+          },
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 50
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "folders",
+          "input.folder_id",
+          "folders"
+        ],
+        "body": {
+          "json": {
+            "name": "input.name"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errorCode"
+      }
+    },
+    {
+      "id": "folder_get",
+      "effect": "read",
+      "scopes": [
+        "READ_SHEETS"
+      ],
+      "labels": {
+        "fr": "Lire un dossier",
+        "en": "Get folder metadata"
+      },
+      "input": {
+        "fields": {
+          "folder_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "include": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "numeric_dates": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "folders",
+          "input.folder_id",
+          "metadata"
+        ],
+        "query": {
+          "include": "input.include",
+          "numericDates": "input.numeric_dates"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errorCode"
+      }
+    },
+    {
+      "id": "folder_move",
+      "effect": "write",
+      "scopes": [
+        "ADMIN_WORKSPACES"
+      ],
+      "labels": {
+        "fr": "Déplacer un dossier",
+        "en": "Move folder"
+      },
+      "input": {
+        "fields": {
+          "folder_id": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ],
+            "required": true
+          },
+          "destination_id": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ],
+            "required": true
+          },
+          "destination_type": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "folder",
+                    "home",
+                    "workspace"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true,
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "folders",
+          "input.folder_id",
+          "move"
+        ],
+        "body": {
+          "json": {
+            "destinationId": "input.destination_id",
+            "destinationType": "input.destination_type"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errorCode"
+      }
+    },
+    {
+      "id": "folder_path_get",
+      "effect": "read",
+      "scopes": [
+        "READ_SHEETS"
+      ],
+      "labels": {
+        "fr": "Lire l'emplacement d'un dossier",
+        "en": "Get folder path"
+      },
+      "input": {
+        "fields": {
+          "folder_id": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "folders",
+          "input.folder_id",
+          "path"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errorCode"
+      }
+    },
+    {
+      "id": "workspace_list",
+      "effect": "read",
+      "scopes": [
+        "READ_SHEETS"
+      ],
+      "labels": {
+        "fr": "Lister les espaces de travail",
+        "en": "List workspaces"
+      },
+      "input": {
+        "fields": {
+          "access_api_level": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ]
+          },
+          "max_items": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 100,
+                  "max_value": 1000
+                }
+              }
+            ]
+          },
+          "last_key": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "workspaces"
+        ],
+        "query": {
+          "accessApiLevel": "input.access_api_level",
+          "maxItems": "input.max_items",
+          "lastKey": "input.last_key"
+        }
+      },
+      "pagination": {
+        "style": "cursor_param",
+        "param": "lastKey",
+        "next": "/lastKey"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/data",
+        "key": "workspaces"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errorCode"
+      }
+    },
+    {
+      "id": "workspace_create",
+      "effect": "write",
+      "scopes": [
+        "ADMIN_WORKSPACES"
+      ],
+      "labels": {
+        "fr": "Créer un espace de travail",
+        "en": "Create workspace"
+      },
+      "input": {
+        "fields": {
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 50
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "workspaces"
+        ],
+        "body": {
+          "json": {
+            "name": "input.name"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errorCode"
+      }
+    },
+    {
+      "id": "workspace_update",
+      "effect": "write",
+      "scopes": [
+        "ADMIN_WORKSPACES"
+      ],
+      "labels": {
+        "fr": "Modifier un espace de travail",
+        "en": "Update workspace"
+      },
+      "input": {
+        "fields": {
+          "workspace_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 50
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PUT",
+        "path": [
+          "workspaces",
+          "input.workspace_id"
+        ],
+        "body": {
+          "json": {
+            "name": "input.name"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errorCode"
+      }
+    },
+    {
+      "id": "workspace_delete",
+      "effect": "write",
+      "scopes": [
+        "ADMIN_WORKSPACES"
+      ],
+      "labels": {
+        "fr": "Supprimer un espace de travail",
+        "en": "Delete workspace"
+      },
+      "input": {
+        "fields": {
+          "workspace_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "workspaces",
+          "input.workspace_id"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errorCode"
+      }
+    },
+    {
+      "id": "workspace_children_list",
+      "effect": "read",
+      "scopes": [
+        "READ_SHEETS"
+      ],
+      "labels": {
+        "fr": "Lister le contenu d'un espace de travail",
+        "en": "List workspace children"
+      },
+      "input": {
+        "fields": {
+          "workspace_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "children_resource_types": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "sheets",
+                    "reports",
+                    "sights",
+                    "folders",
+                    "templates"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "include": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "numeric_dates": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "access_api_level": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ]
+          },
+          "last_key": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "max_items": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 100,
+                  "max_value": 1000
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "workspaces",
+          "input.workspace_id",
+          "children"
+        ],
+        "query": {
+          "childrenResourceTypes": "input.children_resource_types",
+          "include": "input.include",
+          "numericDates": "input.numeric_dates",
+          "accessApiLevel": "input.access_api_level",
+          "lastKey": "input.last_key",
+          "maxItems": "input.max_items"
+        }
+      },
+      "pagination": {
+        "style": "cursor_param",
+        "param": "lastKey",
+        "next": "/lastKey"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/data",
+        "key": "children"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errorCode"
+      }
+    },
+    {
+      "id": "workspace_copy",
+      "effect": "write",
+      "scopes": [
+        "ADMIN_WORKSPACES"
+      ],
+      "labels": {
+        "fr": "Copier un espace de travail",
+        "en": "Copy workspace"
+      },
+      "input": {
+        "fields": {
+          "workspace_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "include": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "skip_remap": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "cellLinks",
+                    "reports",
+                    "sheetHyperlinks",
+                    "sights"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "new_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 50
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "workspaces",
+          "input.workspace_id",
+          "copy"
+        ],
+        "query": {
+          "include": "input.include",
+          "skipRemap": "input.skip_remap"
+        },
+        "body": {
+          "json": {
+            "newName": "input.new_name"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errorCode"
+      }
+    },
+    {
+      "id": "workspace_folder_create",
+      "effect": "write",
+      "scopes": [
+        "ADMIN_WORKSPACES"
+      ],
+      "labels": {
+        "fr": "Créer un dossier dans un espace de travail",
+        "en": "Create folder in workspace"
+      },
+      "input": {
+        "fields": {
+          "workspace_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 50
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "workspaces",
+          "input.workspace_id",
+          "folders"
+        ],
+        "body": {
+          "json": {
+            "name": "input.name"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errorCode"
+      }
+    },
+    {
+      "id": "workspace_get",
+      "effect": "read",
+      "scopes": [
+        "READ_SHEETS"
+      ],
+      "labels": {
+        "fr": "Lire un espace de travail",
+        "en": "Get workspace metadata"
+      },
+      "input": {
+        "fields": {
+          "workspace_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "include": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "numeric_dates": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "access_api_level": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "workspaces",
+          "input.workspace_id",
+          "metadata"
+        ],
+        "query": {
+          "include": "input.include",
+          "numericDates": "input.numeric_dates",
+          "accessApiLevel": "input.access_api_level"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errorCode"
+      }
+    }
+  ]
+}

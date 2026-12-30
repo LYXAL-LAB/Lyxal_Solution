@@ -1,0 +1,3212 @@
+{
+  "operations": [
+    {
+      "id": "folder_sheet_create",
+      "effect": "write",
+      "scopes": [
+        "CREATE_SHEETS"
+      ],
+      "labels": {
+        "fr": "Créer une feuille dans un dossier",
+        "en": "Create sheet in folder"
+      },
+      "input": {
+        "fields": {
+          "folder_id": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ],
+            "required": true
+          },
+          "include": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "body": {
+            "pipeline": [
+              {
+                "rule": "max_serialized_length",
+                "options": {
+                  "max_length": 1000000
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "folders",
+          "input.folder_id",
+          "sheets"
+        ],
+        "query": {
+          "include": "input.include"
+        },
+        "body": {
+          "json": "input.body"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errorCode"
+      }
+    },
+    {
+      "id": "data_classification_settings_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire les niveaux de classification des données",
+        "en": "Get classification settings"
+      },
+      "input": {
+        "fields": {
+          "plan_id": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1
+                }
+              }
+            ]
+          },
+          "asset_type": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "sheet",
+                    "report",
+                    "sight"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "asset_id": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "governance",
+          "data-classification",
+          "settings"
+        ],
+        "query": {
+          "planId": "input.plan_id",
+          "assetType": "input.asset_type",
+          "assetId": "input.asset_id"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errorCode"
+      }
+    },
+    {
+      "id": "sheet_list",
+      "effect": "read",
+      "scopes": [
+        "READ_SHEETS"
+      ],
+      "labels": {
+        "fr": "Lister les feuilles",
+        "en": "List sheets"
+      },
+      "input": {
+        "fields": {
+          "access_api_level": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ]
+          },
+          "include": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "modified_since": {
+            "pipeline": [
+              {
+                "rule": "allowed_types",
+                "options": {
+                  "allowed_types": [
+                    "decimal",
+                    "float",
+                    "int",
+                    "string"
+                  ]
+                }
+              }
+            ]
+          },
+          "numeric_dates": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "page": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ]
+          },
+          "page_size": {
+            "pipeline": [
+              {
+                "rule": "number",
+                "options": {
+                  "max_value": 100
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "sheets"
+        ],
+        "query": {
+          "accessApiLevel": "input.access_api_level",
+          "include": "input.include",
+          "modifiedSince": "input.modified_since",
+          "numericDates": "input.numeric_dates",
+          "page": "input.page",
+          "pageSize": "input.page_size"
+        }
+      },
+      "pagination": {
+        "style": "page_number",
+        "param": "page",
+        "size": "input.page_size",
+        "total": "/totalCount"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/data",
+        "key": "sheets"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errorCode"
+      }
+    },
+    {
+      "id": "sheet_get",
+      "effect": "read",
+      "scopes": [
+        "READ_SHEETS"
+      ],
+      "labels": {
+        "fr": "Lire une feuille",
+        "en": "Get sheet"
+      },
+      "input": {
+        "fields": {
+          "sheet_id": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ],
+            "required": true
+          },
+          "access_api_level": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ]
+          },
+          "include": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "exclude": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "column_ids": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "filter_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "if_version_after": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "level": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "page_size": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ]
+          },
+          "page": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ]
+          },
+          "paper_size": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "LETTER",
+                    "LEGAL",
+                    "WIDE",
+                    "ARCHD",
+                    "A4",
+                    "A3",
+                    "A2",
+                    "A1",
+                    "A0"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "row_ids": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "row_numbers": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "rows_modified_since": {
+            "pipeline": [
+              {
+                "rule": "allowed_types",
+                "options": {
+                  "allowed_types": [
+                    "decimal",
+                    "float",
+                    "int",
+                    "string"
+                  ]
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "sheets",
+          "input.sheet_id"
+        ],
+        "query": {
+          "accessApiLevel": "input.access_api_level",
+          "include": "input.include",
+          "exclude": "input.exclude",
+          "columnIds": "input.column_ids",
+          "filterId": "input.filter_id",
+          "ifVersionAfter": "input.if_version_after",
+          "level": "input.level",
+          "pageSize": "input.page_size",
+          "page": "input.page",
+          "paperSize": "input.paper_size",
+          "rowIds": "input.row_ids",
+          "rowNumbers": "input.row_numbers",
+          "rowsModifiedSince": "input.rows_modified_since"
+        }
+      },
+      "output": {
+        "redact": [
+          "/**/attachments/*/url"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errorCode"
+      }
+    },
+    {
+      "id": "sheet_update",
+      "effect": "write",
+      "scopes": [
+        "ADMIN_SHEETS"
+      ],
+      "labels": {
+        "fr": "Modifier une feuille",
+        "en": "Update sheet"
+      },
+      "input": {
+        "fields": {
+          "sheet_id": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ],
+            "required": true
+          },
+          "access_api_level": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ]
+          },
+          "dependencies_enabled": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "project_settings": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "lengthOfDay": {
+                        "pipeline": [
+                          {
+                            "rule": "number",
+                            "options": {
+                              "min_value": 1,
+                              "max_value": 24
+                            }
+                          }
+                        ]
+                      },
+                      "nonWorkingDays": {
+                        "pipeline": [
+                          {
+                            "rule": "array_of_strings",
+                            "options": {
+                              "allow_empty": true
+                            }
+                          },
+                          {
+                            "rule": "array_length",
+                            "options": {
+                              "max_length": 1000
+                            }
+                          },
+                          {
+                            "rule": "each",
+                            "options": {
+                              "pipeline": [
+                                {
+                                  "rule": "date_string"
+                                }
+                              ]
+                            }
+                          }
+                        ]
+                      },
+                      "workingDays": {
+                        "pipeline": [
+                          {
+                            "rule": "array_of_strings",
+                            "options": {
+                              "allow_empty": true
+                            }
+                          },
+                          {
+                            "rule": "array_length",
+                            "options": {
+                              "max_length": 1000
+                            }
+                          },
+                          {
+                            "rule": "each",
+                            "options": {
+                              "pipeline": [
+                                {
+                                  "rule": "enum",
+                                  "options": {
+                                    "allowed": [
+                                      "MONDAY",
+                                      "TUESDAY",
+                                      "WEDNESDAY",
+                                      "THURSDAY",
+                                      "FRIDAY",
+                                      "SATURDAY",
+                                      "SUNDAY"
+                                    ],
+                                    "case_sensitive": true
+                                  }
+                                }
+                              ]
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ]
+          },
+          "user_settings": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "criticalPathEnabled": {
+                        "pipeline": [
+                          {
+                            "rule": "boolean"
+                          }
+                        ]
+                      },
+                      "displaySummaryTasks": {
+                        "pipeline": [
+                          {
+                            "rule": "boolean"
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PUT",
+        "path": [
+          "sheets",
+          "input.sheet_id"
+        ],
+        "query": {
+          "accessApiLevel": "input.access_api_level"
+        },
+        "body": {
+          "json": {
+            "dependenciesEnabled": "input.dependencies_enabled",
+            "name": "input.name",
+            "projectSettings": "input.project_settings",
+            "userSettings": "input.user_settings"
+          }
+        }
+      },
+      "output": {
+        "redact": [
+          "/**/attachments/*/url"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errorCode"
+      }
+    },
+    {
+      "id": "sheet_delete",
+      "effect": "write",
+      "scopes": [
+        "DELETE_SHEETS"
+      ],
+      "labels": {
+        "fr": "Supprimer une feuille",
+        "en": "Delete sheet"
+      },
+      "input": {
+        "fields": {
+          "sheet_id": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "sheets",
+          "input.sheet_id"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errorCode"
+      }
+    },
+    {
+      "id": "sheet_automation_rule_list",
+      "effect": "read",
+      "scopes": [
+        "READ_SHEETS"
+      ],
+      "labels": {
+        "fr": "Lister les règles d'automatisation d'une feuille",
+        "en": "List all automation rules"
+      },
+      "input": {
+        "fields": {
+          "sheet_id": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ],
+            "required": true
+          },
+          "page": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ]
+          },
+          "page_size": {
+            "pipeline": [
+              {
+                "rule": "number",
+                "options": {
+                  "max_value": 100
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "sheets",
+          "input.sheet_id",
+          "automationrules"
+        ],
+        "query": {
+          "page": "input.page",
+          "pageSize": "input.page_size"
+        }
+      },
+      "pagination": {
+        "style": "page_number",
+        "param": "page",
+        "size": "input.page_size",
+        "total": "/totalCount"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/data",
+        "key": "automationrules"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errorCode"
+      }
+    },
+    {
+      "id": "sheet_automation_rule_get",
+      "effect": "read",
+      "scopes": [
+        "READ_SHEETS"
+      ],
+      "labels": {
+        "fr": "Lire une règle d'automatisation d'une feuille",
+        "en": "Get an automation rule"
+      },
+      "input": {
+        "fields": {
+          "sheet_id": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ],
+            "required": true
+          },
+          "automation_rule_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "sheets",
+          "input.sheet_id",
+          "automationrules",
+          "input.automation_rule_id"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errorCode"
+      }
+    },
+    {
+      "id": "sheet_automation_rule_update",
+      "effect": "write",
+      "scopes": [
+        "WRITE_SHEETS"
+      ],
+      "labels": {
+        "fr": "Modifier une règle d'automatisation d'une feuille",
+        "en": "Update an automation rule"
+      },
+      "input": {
+        "fields": {
+          "sheet_id": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ],
+            "required": true
+          },
+          "automation_rule_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "id": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ]
+          },
+          "action": {
+            "pipeline": [
+              {
+                "rule": "max_serialized_length",
+                "options": {
+                  "max_length": 65536
+                }
+              }
+            ]
+          },
+          "created_at": {
+            "pipeline": [
+              {
+                "rule": "allowed_types",
+                "options": {
+                  "allowed_types": [
+                    "decimal",
+                    "float",
+                    "int",
+                    "string"
+                  ]
+                }
+              }
+            ]
+          },
+          "created_by": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "email": {
+                        "pipeline": [
+                          {
+                            "rule": "email",
+                            "options": {
+                              "max_length": 254
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ]
+          },
+          "disabled_reason": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "APPROVAL_COLUMN_MISSING",
+                    "APPROVAL_COLUMN_WRONG_TYPE",
+                    "AUTOMATION_NOT_ENABLED_FOR_ORG",
+                    "COLUMN_MISSING",
+                    "COLUMN_TYPE_INCOMPATIBLE",
+                    "NO_POTENTIAL_RECIPIENTS",
+                    "NO_VALID_SELECTED_COLUMNS"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "disabled_reason_text": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "enabled": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "modified_at": {
+            "pipeline": [
+              {
+                "rule": "allowed_types",
+                "options": {
+                  "allowed_types": [
+                    "decimal",
+                    "float",
+                    "int",
+                    "string"
+                  ]
+                }
+              }
+            ]
+          },
+          "modified_by": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "email": {
+                        "pipeline": [
+                          {
+                            "rule": "email",
+                            "options": {
+                              "max_length": 254
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ]
+          },
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "user_can_modify": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PUT",
+        "path": [
+          "sheets",
+          "input.sheet_id",
+          "automationrules",
+          "input.automation_rule_id"
+        ],
+        "body": {
+          "json": {
+            "id": "input.id",
+            "action": "input.action",
+            "createdAt": "input.created_at",
+            "createdBy": "input.created_by",
+            "disabledReason": "input.disabled_reason",
+            "disabledReasonText": "input.disabled_reason_text",
+            "enabled": "input.enabled",
+            "modifiedAt": "input.modified_at",
+            "modifiedBy": "input.modified_by",
+            "name": "input.name",
+            "userCanModify": "input.user_can_modify"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errorCode"
+      }
+    },
+    {
+      "id": "sheet_automation_rule_delete",
+      "effect": "write",
+      "scopes": [
+        "WRITE_SHEETS"
+      ],
+      "labels": {
+        "fr": "Supprimer une règle d'automatisation d'une feuille",
+        "en": "Delete an automation rule"
+      },
+      "input": {
+        "fields": {
+          "sheet_id": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ],
+            "required": true
+          },
+          "automation_rule_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "sheets",
+          "input.sheet_id",
+          "automationrules",
+          "input.automation_rule_id"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errorCode"
+      }
+    },
+    {
+      "id": "sheet_column_list",
+      "effect": "read",
+      "scopes": [
+        "READ_SHEETS"
+      ],
+      "labels": {
+        "fr": "Lister les colonnes d'une feuille",
+        "en": "List columns"
+      },
+      "input": {
+        "fields": {
+          "sheet_id": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ],
+            "required": true
+          },
+          "level": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "page": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ]
+          },
+          "page_size": {
+            "pipeline": [
+              {
+                "rule": "number",
+                "options": {
+                  "max_value": 100
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "sheets",
+          "input.sheet_id",
+          "columns"
+        ],
+        "query": {
+          "level": "input.level",
+          "page": "input.page",
+          "pageSize": "input.page_size"
+        }
+      },
+      "pagination": {
+        "style": "page_number",
+        "param": "page",
+        "size": "input.page_size",
+        "total": "/totalCount"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/data",
+        "key": "columns"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errorCode"
+      }
+    },
+    {
+      "id": "sheet_column_create",
+      "effect": "write",
+      "scopes": [
+        "ADMIN_SHEETS"
+      ],
+      "labels": {
+        "fr": "Ajouter des colonnes à une feuille",
+        "en": "Add columns"
+      },
+      "input": {
+        "fields": {
+          "sheet_id": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ],
+            "required": true
+          },
+          "body": {
+            "pipeline": [
+              {
+                "rule": "max_serialized_length",
+                "options": {
+                  "max_length": 1000000
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "sheets",
+          "input.sheet_id",
+          "columns"
+        ],
+        "body": {
+          "json": "input.body"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errorCode"
+      }
+    },
+    {
+      "id": "sheet_column_get",
+      "effect": "read",
+      "scopes": [
+        "READ_SHEETS"
+      ],
+      "labels": {
+        "fr": "Lire une colonne d'une feuille",
+        "en": "Get column"
+      },
+      "input": {
+        "fields": {
+          "sheet_id": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ],
+            "required": true
+          },
+          "column_id": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ],
+            "required": true
+          },
+          "level": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "sheets",
+          "input.sheet_id",
+          "columns",
+          "input.column_id"
+        ],
+        "query": {
+          "level": "input.level"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errorCode"
+      }
+    },
+    {
+      "id": "sheet_column_update",
+      "effect": "write",
+      "scopes": [
+        "ADMIN_SHEETS"
+      ],
+      "labels": {
+        "fr": "Modifier une colonne d'une feuille",
+        "en": "Update column"
+      },
+      "input": {
+        "fields": {
+          "sheet_id": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ],
+            "required": true
+          },
+          "column_id": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ],
+            "required": true
+          },
+          "body": {
+            "pipeline": [
+              {
+                "rule": "max_serialized_length",
+                "options": {
+                  "max_length": 1000000
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PUT",
+        "path": [
+          "sheets",
+          "input.sheet_id",
+          "columns",
+          "input.column_id"
+        ],
+        "body": {
+          "json": "input.body"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errorCode"
+      }
+    },
+    {
+      "id": "sheet_column_delete",
+      "effect": "write",
+      "scopes": [
+        "ADMIN_SHEETS"
+      ],
+      "labels": {
+        "fr": "Supprimer une colonne d'une feuille",
+        "en": "Delete column"
+      },
+      "input": {
+        "fields": {
+          "sheet_id": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ],
+            "required": true
+          },
+          "column_id": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "sheets",
+          "input.sheet_id",
+          "columns",
+          "input.column_id"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errorCode"
+      }
+    },
+    {
+      "id": "sheet_copy",
+      "effect": "write",
+      "scopes": [
+        "CREATE_SHEETS"
+      ],
+      "labels": {
+        "fr": "Copier une feuille",
+        "en": "Copy sheet"
+      },
+      "input": {
+        "fields": {
+          "sheet_id": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ],
+            "required": true
+          },
+          "include": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "exclude": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "destination_id": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ],
+            "required": true
+          },
+          "destination_type": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "folder",
+                    "workspace"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "new_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "sheets",
+          "input.sheet_id",
+          "copy"
+        ],
+        "query": {
+          "include": "input.include",
+          "exclude": "input.exclude"
+        },
+        "body": {
+          "json": {
+            "destinationId": "input.destination_id",
+            "destinationType": "input.destination_type",
+            "newName": "input.new_name"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errorCode"
+      }
+    },
+    {
+      "id": "sheet_cross_reference_list",
+      "effect": "read",
+      "scopes": [
+        "READ_SHEETS"
+      ],
+      "labels": {
+        "fr": "Lister les références vers d'autres feuilles",
+        "en": "List cross-sheet references"
+      },
+      "input": {
+        "fields": {
+          "sheet_id": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ],
+            "required": true
+          },
+          "page": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ]
+          },
+          "page_size": {
+            "pipeline": [
+              {
+                "rule": "number",
+                "options": {
+                  "max_value": 100
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "sheets",
+          "input.sheet_id",
+          "crosssheetreferences"
+        ],
+        "query": {
+          "page": "input.page",
+          "pageSize": "input.page_size"
+        }
+      },
+      "pagination": {
+        "style": "page_number",
+        "param": "page",
+        "size": "input.page_size",
+        "total": "/totalCount"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/data",
+        "key": "crosssheetreferences"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errorCode"
+      }
+    },
+    {
+      "id": "sheet_cross_reference_create",
+      "effect": "write",
+      "scopes": [
+        "WRITE_SHEETS"
+      ],
+      "labels": {
+        "fr": "Créer une référence vers une autre feuille",
+        "en": "Create cross-sheet references"
+      },
+      "input": {
+        "fields": {
+          "sheet_id": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ],
+            "required": true
+          },
+          "body": {
+            "pipeline": [
+              {
+                "rule": "max_serialized_length",
+                "options": {
+                  "max_length": 1000000
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "sheets",
+          "input.sheet_id",
+          "crosssheetreferences"
+        ],
+        "body": {
+          "json": "input.body"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errorCode"
+      }
+    },
+    {
+      "id": "sheet_cross_reference_get",
+      "effect": "read",
+      "scopes": [
+        "READ_SHEETS"
+      ],
+      "labels": {
+        "fr": "Lire une référence vers une autre feuille",
+        "en": "Get cross-sheet reference"
+      },
+      "input": {
+        "fields": {
+          "sheet_id": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ],
+            "required": true
+          },
+          "cross_sheet_reference_id": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "sheets",
+          "input.sheet_id",
+          "crosssheetreferences",
+          "input.cross_sheet_reference_id"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errorCode"
+      }
+    },
+    {
+      "id": "sheet_data_classification_update",
+      "effect": "write",
+      "scopes": [
+        "ADMIN_SHEETS"
+      ],
+      "labels": {
+        "fr": "Classer les données d'une feuille",
+        "en": "Set sheet data classification"
+      },
+      "input": {
+        "fields": {
+          "sheet_id": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ],
+            "required": true
+          },
+          "data_classification": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "justification": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PUT",
+        "path": [
+          "sheets",
+          "input.sheet_id",
+          "dataclassification"
+        ],
+        "body": {
+          "json": {
+            "dataClassification": "input.data_classification",
+            "justification": "input.justification"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errorCode"
+      }
+    },
+    {
+      "id": "sheet_send",
+      "effect": "write",
+      "scopes": [
+        "SHARE_SHEETS"
+      ],
+      "labels": {
+        "fr": "Envoyer une feuille par courriel",
+        "en": "Send sheet via email"
+      },
+      "input": {
+        "fields": {
+          "sheet_id": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ],
+            "required": true
+          },
+          "format": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "format_details": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "paperSize": {
+                        "pipeline": [
+                          {
+                            "rule": "enum",
+                            "options": {
+                              "allowed": [
+                                "A0",
+                                "A1",
+                                "A2",
+                                "A3",
+                                "A4",
+                                "ARCHID",
+                                "LEGAL",
+                                "LETTER",
+                                "WIDE"
+                              ],
+                              "case_sensitive": true
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ]
+          },
+          "cc_me": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "message": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "send_to": {
+            "pipeline": [
+              {
+                "rule": "array"
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "max_serialized_length",
+                      "options": {
+                        "max_length": 65536
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "subject": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "sheets",
+          "input.sheet_id",
+          "emails"
+        ],
+        "body": {
+          "json": {
+            "format": "input.format",
+            "formatDetails": "input.format_details",
+            "ccMe": "input.cc_me",
+            "message": "input.message",
+            "sendTo": "input.send_to",
+            "subject": "input.subject"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errorCode"
+      }
+    },
+    {
+      "id": "sheet_move",
+      "effect": "write",
+      "scopes": [
+        "CREATE_SHEETS"
+      ],
+      "labels": {
+        "fr": "Déplacer une feuille",
+        "en": "Move sheet"
+      },
+      "input": {
+        "fields": {
+          "sheet_id": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ],
+            "required": true
+          },
+          "destination_id": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ],
+            "required": true
+          },
+          "destination_type": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "folder",
+                    "workspace"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true,
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "sheets",
+          "input.sheet_id",
+          "move"
+        ],
+        "body": {
+          "json": {
+            "destinationId": "input.destination_id",
+            "destinationType": "input.destination_type"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errorCode"
+      }
+    },
+    {
+      "id": "sheet_path_get",
+      "effect": "read",
+      "scopes": [
+        "READ_SHEETS"
+      ],
+      "labels": {
+        "fr": "Lire l'emplacement d'une feuille",
+        "en": "Get sheet path"
+      },
+      "input": {
+        "fields": {
+          "sheet_id": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "sheets",
+          "input.sheet_id",
+          "path"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errorCode"
+      }
+    },
+    {
+      "id": "sheet_publish_get",
+      "effect": "read",
+      "scopes": [
+        "READ_SHEETS"
+      ],
+      "labels": {
+        "fr": "Lire l'état de publication d'une feuille",
+        "en": "Get sheet publish status"
+      },
+      "input": {
+        "fields": {
+          "sheet_id": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "sheets",
+          "input.sheet_id",
+          "publish"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errorCode"
+      }
+    },
+    {
+      "id": "sheet_publish_update",
+      "effect": "write",
+      "scopes": [
+        "ADMIN_SHEETS"
+      ],
+      "labels": {
+        "fr": "Publier une feuille ou arrêter sa publication",
+        "en": "Set sheet publish status"
+      },
+      "input": {
+        "fields": {
+          "sheet_id": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ],
+            "required": true
+          },
+          "read_only_full_accessible_by": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "ALL",
+                    "ORG",
+                    "SHARED"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "read_only_full_default_view": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "CALENDAR",
+                    "CARD",
+                    "GRID"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "read_only_full_enabled": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "read_only_full_show_toolbar": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "read_only_lite_enabled": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "read_write_accessible_by": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "ALL",
+                    "ORG",
+                    "SHARED"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "read_write_default_view": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "CALENDAR",
+                    "CARD",
+                    "GRID"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "read_write_enabled": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "read_write_show_toolbar": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PUT",
+        "path": [
+          "sheets",
+          "input.sheet_id",
+          "publish"
+        ],
+        "body": {
+          "json": {
+            "readOnlyFullAccessibleBy": "input.read_only_full_accessible_by",
+            "readOnlyFullDefaultView": "input.read_only_full_default_view",
+            "readOnlyFullEnabled": "input.read_only_full_enabled",
+            "readOnlyFullShowToolbar": "input.read_only_full_show_toolbar",
+            "readOnlyLiteEnabled": "input.read_only_lite_enabled",
+            "readWriteAccessibleBy": "input.read_write_accessible_by",
+            "readWriteDefaultView": "input.read_write_default_view",
+            "readWriteEnabled": "input.read_write_enabled",
+            "readWriteShowToolbar": "input.read_write_show_toolbar"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errorCode"
+      }
+    },
+    {
+      "id": "sheet_summary_get",
+      "effect": "read",
+      "scopes": [
+        "READ_SHEETS"
+      ],
+      "labels": {
+        "fr": "Lire le résumé d'une feuille",
+        "en": "Get sheet summary"
+      },
+      "input": {
+        "fields": {
+          "sheet_id": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ],
+            "required": true
+          },
+          "include": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "exclude": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "sheets",
+          "input.sheet_id",
+          "summary"
+        ],
+        "query": {
+          "include": "input.include",
+          "exclude": "input.exclude"
+        }
+      },
+      "output": {
+        "pointer": "/fields",
+        "key": "summary"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errorCode"
+      }
+    },
+    {
+      "id": "sheet_summary_field_list",
+      "effect": "read",
+      "scopes": [
+        "READ_SHEETS"
+      ],
+      "labels": {
+        "fr": "Lister les champs du résumé d'une feuille",
+        "en": "Get summary fields"
+      },
+      "input": {
+        "fields": {
+          "sheet_id": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ],
+            "required": true
+          },
+          "page": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ]
+          },
+          "page_size": {
+            "pipeline": [
+              {
+                "rule": "number",
+                "options": {
+                  "max_value": 100
+                }
+              }
+            ]
+          },
+          "include": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "exclude": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "sheets",
+          "input.sheet_id",
+          "summary",
+          "fields"
+        ],
+        "query": {
+          "page": "input.page",
+          "pageSize": "input.page_size",
+          "include": "input.include",
+          "exclude": "input.exclude"
+        }
+      },
+      "pagination": {
+        "style": "page_number",
+        "param": "page",
+        "size": "input.page_size",
+        "total": "/totalCount"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/data",
+        "key": "fields"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errorCode"
+      }
+    },
+    {
+      "id": "sheet_summary_field_create",
+      "effect": "write",
+      "scopes": [
+        "ADMIN_SHEETS"
+      ],
+      "labels": {
+        "fr": "Ajouter des champs au résumé d'une feuille",
+        "en": "Add summary fields"
+      },
+      "input": {
+        "fields": {
+          "sheet_id": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ],
+            "required": true
+          },
+          "rename_if_conflict": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "body": {
+            "pipeline": [
+              {
+                "rule": "array_objects",
+                "options": {
+                  "allow_empty_objects": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "is_object"
+                    },
+                    {
+                      "rule": "object",
+                      "options": {
+                        "schema": {
+                          "fields": {
+                            "contactOptions": {
+                              "pipeline": [
+                                {
+                                  "rule": "array_objects",
+                                  "options": {
+                                    "allow_empty_objects": true
+                                  }
+                                },
+                                {
+                                  "rule": "array_length",
+                                  "options": {
+                                    "max_length": 1000
+                                  }
+                                },
+                                {
+                                  "rule": "each",
+                                  "options": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "is_object"
+                                      },
+                                      {
+                                        "rule": "object",
+                                        "options": {
+                                          "schema": {
+                                            "fields": {
+                                              "email": {
+                                                "pipeline": [
+                                                  {
+                                                    "rule": "required_string",
+                                                    "options": {
+                                                      "min_length": 1,
+                                                      "max_length": 4096
+                                                    }
+                                                  }
+                                                ]
+                                              },
+                                              "name": {
+                                                "pipeline": [
+                                                  {
+                                                    "rule": "required_string",
+                                                    "options": {
+                                                      "min_length": 1,
+                                                      "max_length": 4096
+                                                    }
+                                                  }
+                                                ]
+                                              }
+                                            },
+                                            "unknown_keys": "reject"
+                                          }
+                                        }
+                                      }
+                                    ]
+                                  }
+                                }
+                              ]
+                            },
+                            "format": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ]
+                            },
+                            "formula": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ]
+                            },
+                            "hyperlink": {
+                              "pipeline": [
+                                {
+                                  "rule": "is_object"
+                                },
+                                {
+                                  "rule": "object",
+                                  "options": {
+                                    "schema": {
+                                      "fields": {
+                                        "reportId": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "number"
+                                            }
+                                          ]
+                                        },
+                                        "sheetId": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "number"
+                                            }
+                                          ]
+                                        },
+                                        "sightId": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "number"
+                                            }
+                                          ]
+                                        },
+                                        "url": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "required_string",
+                                              "options": {
+                                                "min_length": 1,
+                                                "max_length": 4096
+                                              }
+                                            }
+                                          ]
+                                        }
+                                      },
+                                      "unknown_keys": "reject"
+                                    }
+                                  }
+                                }
+                              ]
+                            },
+                            "image": {
+                              "pipeline": [
+                                {
+                                  "rule": "is_object"
+                                },
+                                {
+                                  "rule": "object",
+                                  "options": {
+                                    "schema": {
+                                      "fields": {
+                                        "altText": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "required_string",
+                                              "options": {
+                                                "min_length": 1,
+                                                "max_length": 4096
+                                              }
+                                            }
+                                          ]
+                                        },
+                                        "height": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "number"
+                                            }
+                                          ]
+                                        },
+                                        "id": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "required_string",
+                                              "options": {
+                                                "min_length": 1,
+                                                "max_length": 4096
+                                              }
+                                            }
+                                          ]
+                                        },
+                                        "width": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "number"
+                                            }
+                                          ]
+                                        }
+                                      },
+                                      "unknown_keys": "reject"
+                                    }
+                                  }
+                                }
+                              ]
+                            },
+                            "index": {
+                              "pipeline": [
+                                {
+                                  "rule": "number"
+                                }
+                              ]
+                            },
+                            "locked": {
+                              "pipeline": [
+                                {
+                                  "rule": "boolean"
+                                }
+                              ]
+                            },
+                            "objectValue": {
+                              "pipeline": [
+                                {
+                                  "rule": "allowed_types",
+                                  "options": {
+                                    "allowed_types": [
+                                      "bool",
+                                      "decimal",
+                                      "float",
+                                      "int",
+                                      "object",
+                                      "string"
+                                    ]
+                                  }
+                                }
+                              ]
+                            },
+                            "options": {
+                              "pipeline": [
+                                {
+                                  "rule": "array_of_strings",
+                                  "options": {
+                                    "allow_empty": true
+                                  }
+                                },
+                                {
+                                  "rule": "array_length",
+                                  "options": {
+                                    "max_length": 1000
+                                  }
+                                }
+                              ]
+                            },
+                            "symbol": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ]
+                            },
+                            "title": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ]
+                            },
+                            "type": {
+                              "pipeline": [
+                                {
+                                  "rule": "enum",
+                                  "options": {
+                                    "allowed": [
+                                      "ABSTRACT_DATETIME",
+                                      "CHECKBOX",
+                                      "CONTACT_LIST",
+                                      "DATE",
+                                      "DATETIME",
+                                      "DURATION",
+                                      "MULTI_CONTACT_LIST",
+                                      "MULTI_PICKLIST",
+                                      "PICKLIST",
+                                      "PREDECESSOR",
+                                      "TEXT_NUMBER"
+                                    ],
+                                    "case_sensitive": true
+                                  }
+                                }
+                              ]
+                            },
+                            "validation": {
+                              "pipeline": [
+                                {
+                                  "rule": "boolean"
+                                }
+                              ]
+                            }
+                          },
+                          "unknown_keys": "reject"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "sheets",
+          "input.sheet_id",
+          "summary",
+          "fields"
+        ],
+        "query": {
+          "renameIfConflict": "input.rename_if_conflict"
+        },
+        "body": {
+          "json": "input.body"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errorCode"
+      }
+    },
+    {
+      "id": "sheet_summary_field_update",
+      "effect": "write",
+      "scopes": [
+        "ADMIN_SHEETS"
+      ],
+      "labels": {
+        "fr": "Modifier des champs du résumé d'une feuille",
+        "en": "Update summary fields"
+      },
+      "input": {
+        "fields": {
+          "sheet_id": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ],
+            "required": true
+          },
+          "rename_if_conflict": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "body": {
+            "pipeline": [
+              {
+                "rule": "array_objects",
+                "options": {
+                  "allow_empty_objects": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "is_object"
+                    },
+                    {
+                      "rule": "object",
+                      "options": {
+                        "schema": {
+                          "fields": {
+                            "contactOptions": {
+                              "pipeline": [
+                                {
+                                  "rule": "array_objects",
+                                  "options": {
+                                    "allow_empty_objects": true
+                                  }
+                                },
+                                {
+                                  "rule": "array_length",
+                                  "options": {
+                                    "max_length": 1000
+                                  }
+                                },
+                                {
+                                  "rule": "each",
+                                  "options": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "is_object"
+                                      },
+                                      {
+                                        "rule": "object",
+                                        "options": {
+                                          "schema": {
+                                            "fields": {
+                                              "email": {
+                                                "pipeline": [
+                                                  {
+                                                    "rule": "required_string",
+                                                    "options": {
+                                                      "min_length": 1,
+                                                      "max_length": 4096
+                                                    }
+                                                  }
+                                                ]
+                                              },
+                                              "name": {
+                                                "pipeline": [
+                                                  {
+                                                    "rule": "required_string",
+                                                    "options": {
+                                                      "min_length": 1,
+                                                      "max_length": 4096
+                                                    }
+                                                  }
+                                                ]
+                                              }
+                                            },
+                                            "unknown_keys": "reject"
+                                          }
+                                        }
+                                      }
+                                    ]
+                                  }
+                                }
+                              ]
+                            },
+                            "format": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ]
+                            },
+                            "formula": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ]
+                            },
+                            "hyperlink": {
+                              "pipeline": [
+                                {
+                                  "rule": "is_object"
+                                },
+                                {
+                                  "rule": "object",
+                                  "options": {
+                                    "schema": {
+                                      "fields": {
+                                        "reportId": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "number"
+                                            }
+                                          ]
+                                        },
+                                        "sheetId": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "number"
+                                            }
+                                          ]
+                                        },
+                                        "sightId": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "number"
+                                            }
+                                          ]
+                                        },
+                                        "url": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "required_string",
+                                              "options": {
+                                                "min_length": 1,
+                                                "max_length": 4096
+                                              }
+                                            }
+                                          ]
+                                        }
+                                      },
+                                      "unknown_keys": "reject"
+                                    }
+                                  }
+                                }
+                              ]
+                            },
+                            "image": {
+                              "pipeline": [
+                                {
+                                  "rule": "is_object"
+                                },
+                                {
+                                  "rule": "object",
+                                  "options": {
+                                    "schema": {
+                                      "fields": {
+                                        "altText": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "required_string",
+                                              "options": {
+                                                "min_length": 1,
+                                                "max_length": 4096
+                                              }
+                                            }
+                                          ]
+                                        },
+                                        "height": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "number"
+                                            }
+                                          ]
+                                        },
+                                        "id": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "required_string",
+                                              "options": {
+                                                "min_length": 1,
+                                                "max_length": 4096
+                                              }
+                                            }
+                                          ]
+                                        },
+                                        "width": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "number"
+                                            }
+                                          ]
+                                        }
+                                      },
+                                      "unknown_keys": "reject"
+                                    }
+                                  }
+                                }
+                              ]
+                            },
+                            "index": {
+                              "pipeline": [
+                                {
+                                  "rule": "number"
+                                }
+                              ]
+                            },
+                            "locked": {
+                              "pipeline": [
+                                {
+                                  "rule": "boolean"
+                                }
+                              ]
+                            },
+                            "objectValue": {
+                              "pipeline": [
+                                {
+                                  "rule": "allowed_types",
+                                  "options": {
+                                    "allowed_types": [
+                                      "bool",
+                                      "decimal",
+                                      "float",
+                                      "int",
+                                      "object",
+                                      "string"
+                                    ]
+                                  }
+                                }
+                              ]
+                            },
+                            "options": {
+                              "pipeline": [
+                                {
+                                  "rule": "array_of_strings",
+                                  "options": {
+                                    "allow_empty": true
+                                  }
+                                },
+                                {
+                                  "rule": "array_length",
+                                  "options": {
+                                    "max_length": 1000
+                                  }
+                                }
+                              ]
+                            },
+                            "symbol": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ]
+                            },
+                            "title": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ]
+                            },
+                            "type": {
+                              "pipeline": [
+                                {
+                                  "rule": "enum",
+                                  "options": {
+                                    "allowed": [
+                                      "ABSTRACT_DATETIME",
+                                      "CHECKBOX",
+                                      "CONTACT_LIST",
+                                      "DATE",
+                                      "DATETIME",
+                                      "DURATION",
+                                      "MULTI_CONTACT_LIST",
+                                      "MULTI_PICKLIST",
+                                      "PICKLIST",
+                                      "PREDECESSOR",
+                                      "TEXT_NUMBER"
+                                    ],
+                                    "case_sensitive": true
+                                  }
+                                }
+                              ]
+                            },
+                            "validation": {
+                              "pipeline": [
+                                {
+                                  "rule": "boolean"
+                                }
+                              ]
+                            }
+                          },
+                          "unknown_keys": "reject"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PUT",
+        "path": [
+          "sheets",
+          "input.sheet_id",
+          "summary",
+          "fields"
+        ],
+        "query": {
+          "renameIfConflict": "input.rename_if_conflict"
+        },
+        "body": {
+          "json": "input.body"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errorCode"
+      }
+    },
+    {
+      "id": "sheet_summary_field_delete",
+      "effect": "write",
+      "scopes": [
+        "ADMIN_SHEETS"
+      ],
+      "labels": {
+        "fr": "Supprimer des champs du résumé d'une feuille",
+        "en": "Delete summary fields"
+      },
+      "input": {
+        "fields": {
+          "sheet_id": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ],
+            "required": true
+          },
+          "ids": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "ignore_summary_fields_not_found": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "sheets",
+          "input.sheet_id",
+          "summary",
+          "fields"
+        ],
+        "query": {
+          "ids": "input.ids",
+          "ignoreSummaryFieldsNotFound": "input.ignore_summary_fields_not_found"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errorCode"
+      }
+    },
+    {
+      "id": "sheet_version_number_get",
+      "effect": "read",
+      "scopes": [
+        "READ_SHEETS"
+      ],
+      "labels": {
+        "fr": "Lire le numéro de version d'une feuille",
+        "en": "Get sheet version"
+      },
+      "input": {
+        "fields": {
+          "sheet_id": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "sheets",
+          "input.sheet_id",
+          "version"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errorCode"
+      }
+    },
+    {
+      "id": "organization_sheet_list",
+      "effect": "read",
+      "scopes": [
+        "ADMIN_USERS"
+      ],
+      "labels": {
+        "fr": "Lister toutes les feuilles de l'organisation",
+        "en": "List org sheets"
+      },
+      "input": {
+        "fields": {
+          "modified_since": {
+            "pipeline": [
+              {
+                "rule": "allowed_types",
+                "options": {
+                  "allowed_types": [
+                    "decimal",
+                    "float",
+                    "int",
+                    "string"
+                  ]
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "users",
+          "sheets"
+        ],
+        "query": {
+          "modifiedSince": "input.modified_since"
+        }
+      },
+      "output": {
+        "pointer": "/data",
+        "key": "sheets"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errorCode"
+      }
+    },
+    {
+      "id": "workspace_sheet_create",
+      "effect": "write",
+      "scopes": [
+        "CREATE_SHEETS"
+      ],
+      "labels": {
+        "fr": "Créer une feuille dans un espace de travail",
+        "en": "Create sheet in workspace"
+      },
+      "input": {
+        "fields": {
+          "workspace_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "access_api_level": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ]
+          },
+          "include": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "body": {
+            "pipeline": [
+              {
+                "rule": "max_serialized_length",
+                "options": {
+                  "max_length": 1000000
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "workspaces",
+          "input.workspace_id",
+          "sheets"
+        ],
+        "query": {
+          "accessApiLevel": "input.access_api_level",
+          "include": "input.include"
+        },
+        "body": {
+          "json": "input.body"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errorCode"
+      }
+    }
+  ]
+}

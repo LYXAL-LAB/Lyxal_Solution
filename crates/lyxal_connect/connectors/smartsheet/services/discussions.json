@@ -1,0 +1,690 @@
+{
+  "operations": [
+    {
+      "id": "sheet_comment_get",
+      "effect": "read",
+      "scopes": [
+        "READ_SHEETS"
+      ],
+      "labels": {
+        "fr": "Lire un commentaire",
+        "en": "Get a comment"
+      },
+      "input": {
+        "fields": {
+          "sheet_id": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ],
+            "required": true
+          },
+          "comment_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "sheets",
+          "input.sheet_id",
+          "comments",
+          "input.comment_id"
+        ]
+      },
+      "output": {
+        "redact": [
+          "/**/attachments/*/url"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errorCode"
+      }
+    },
+    {
+      "id": "sheet_comment_update",
+      "effect": "write",
+      "scopes": [
+        "WRITE_SHEETS"
+      ],
+      "labels": {
+        "fr": "Modifier un commentaire",
+        "en": "Edit a comment"
+      },
+      "input": {
+        "fields": {
+          "sheet_id": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ],
+            "required": true
+          },
+          "comment_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "text": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PUT",
+        "path": [
+          "sheets",
+          "input.sheet_id",
+          "comments",
+          "input.comment_id"
+        ],
+        "body": {
+          "json": {
+            "text": "input.text"
+          }
+        }
+      },
+      "output": {
+        "redact": [
+          "/**/attachments/*/url"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errorCode"
+      }
+    },
+    {
+      "id": "sheet_comment_delete",
+      "effect": "write",
+      "scopes": [
+        "WRITE_SHEETS"
+      ],
+      "labels": {
+        "fr": "Supprimer un commentaire",
+        "en": "Delete a comment"
+      },
+      "input": {
+        "fields": {
+          "sheet_id": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ],
+            "required": true
+          },
+          "comment_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "sheets",
+          "input.sheet_id",
+          "comments",
+          "input.comment_id"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errorCode"
+      }
+    },
+    {
+      "id": "sheet_discussion_list",
+      "effect": "read",
+      "scopes": [
+        "READ_SHEETS"
+      ],
+      "labels": {
+        "fr": "Lister les discussions d'une feuille",
+        "en": "List discussions"
+      },
+      "input": {
+        "fields": {
+          "sheet_id": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ],
+            "required": true
+          },
+          "include": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "page": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ]
+          },
+          "page_size": {
+            "pipeline": [
+              {
+                "rule": "number",
+                "options": {
+                  "max_value": 100
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "sheets",
+          "input.sheet_id",
+          "discussions"
+        ],
+        "query": {
+          "include": "input.include",
+          "page": "input.page",
+          "pageSize": "input.page_size"
+        }
+      },
+      "pagination": {
+        "style": "page_number",
+        "param": "page",
+        "size": "input.page_size",
+        "total": "/totalCount"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/data",
+        "key": "discussions",
+        "redact": [
+          "/**/attachments/*/url",
+          "url"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errorCode"
+      }
+    },
+    {
+      "id": "sheet_discussion_create",
+      "effect": "write",
+      "scopes": [
+        "WRITE_SHEETS"
+      ],
+      "labels": {
+        "fr": "Créer une discussion d'une feuille",
+        "en": "Create discussion"
+      },
+      "input": {
+        "fields": {
+          "sheet_id": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ],
+            "required": true
+          },
+          "comment": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "text": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "sheets",
+          "input.sheet_id",
+          "discussions"
+        ],
+        "body": {
+          "json": {
+            "comment": "input.comment"
+          }
+        }
+      },
+      "output": {
+        "redact": [
+          "/**/attachments/*/url",
+          "url"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errorCode"
+      }
+    },
+    {
+      "id": "sheet_discussion_get",
+      "effect": "read",
+      "scopes": [
+        "READ_SHEETS"
+      ],
+      "labels": {
+        "fr": "Lire une discussion d'une feuille",
+        "en": "Get discussion"
+      },
+      "input": {
+        "fields": {
+          "sheet_id": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ],
+            "required": true
+          },
+          "discussion_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "sheets",
+          "input.sheet_id",
+          "discussions",
+          "input.discussion_id"
+        ]
+      },
+      "output": {
+        "redact": [
+          "/**/attachments/*/url",
+          "url"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errorCode"
+      }
+    },
+    {
+      "id": "sheet_discussion_delete",
+      "effect": "write",
+      "scopes": [
+        "WRITE_SHEETS"
+      ],
+      "labels": {
+        "fr": "Supprimer une discussion d'une feuille",
+        "en": "Delete a discussion"
+      },
+      "input": {
+        "fields": {
+          "sheet_id": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ],
+            "required": true
+          },
+          "discussion_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "sheets",
+          "input.sheet_id",
+          "discussions",
+          "input.discussion_id"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errorCode"
+      }
+    },
+    {
+      "id": "sheet_discussion_comment_create",
+      "effect": "write",
+      "scopes": [
+        "WRITE_SHEETS"
+      ],
+      "labels": {
+        "fr": "Ajouter un commentaire à une discussion",
+        "en": "Create a comment"
+      },
+      "input": {
+        "fields": {
+          "sheet_id": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ],
+            "required": true
+          },
+          "discussion_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "text": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "sheets",
+          "input.sheet_id",
+          "discussions",
+          "input.discussion_id",
+          "comments"
+        ],
+        "body": {
+          "json": {
+            "text": "input.text"
+          }
+        }
+      },
+      "output": {
+        "redact": [
+          "/**/attachments/*/url"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errorCode"
+      }
+    },
+    {
+      "id": "sheet_row_discussion_list",
+      "effect": "read",
+      "scopes": [
+        "READ_SHEETS"
+      ],
+      "labels": {
+        "fr": "Lister les discussions d'une ligne",
+        "en": "List discussions with a row"
+      },
+      "input": {
+        "fields": {
+          "sheet_id": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ],
+            "required": true
+          },
+          "row_id": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ],
+            "required": true
+          },
+          "include": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "page": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ]
+          },
+          "page_size": {
+            "pipeline": [
+              {
+                "rule": "number",
+                "options": {
+                  "max_value": 100
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "sheets",
+          "input.sheet_id",
+          "rows",
+          "input.row_id",
+          "discussions"
+        ],
+        "query": {
+          "include": "input.include",
+          "page": "input.page",
+          "pageSize": "input.page_size"
+        }
+      },
+      "pagination": {
+        "style": "page_number",
+        "param": "page",
+        "size": "input.page_size",
+        "total": "/totalCount"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/data",
+        "key": "discussions",
+        "redact": [
+          "/**/attachments/*/url",
+          "url"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errorCode"
+      }
+    },
+    {
+      "id": "sheet_row_discussion_create",
+      "effect": "write",
+      "scopes": [
+        "WRITE_SHEETS"
+      ],
+      "labels": {
+        "fr": "Créer une discussion sur une ligne",
+        "en": "Create a discussion on a row"
+      },
+      "input": {
+        "fields": {
+          "sheet_id": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ],
+            "required": true
+          },
+          "row_id": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ],
+            "required": true
+          },
+          "comment": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "text": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "sheets",
+          "input.sheet_id",
+          "rows",
+          "input.row_id",
+          "discussions"
+        ],
+        "body": {
+          "json": {
+            "comment": "input.comment"
+          }
+        }
+      },
+      "output": {
+        "redact": [
+          "/**/attachments/*/url",
+          "url"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errorCode"
+      }
+    }
+  ]
+}

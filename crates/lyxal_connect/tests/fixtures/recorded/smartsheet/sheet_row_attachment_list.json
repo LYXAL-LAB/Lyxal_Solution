@@ -1,0 +1,76 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "config": {
+    "region": "eu"
+  },
+  "input": {
+    "sheet_id": 2,
+    "row_id": 2,
+    "page_size": 1
+  },
+  "request": {
+    "method": "GET",
+    "path": "/2.0/sheets/2/rows/2/attachments",
+    "query": {
+      "pageSize": "1"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "pageNumber": 1,
+      "pageSize": 50,
+      "totalPages": 25,
+      "totalCount": 1000,
+      "data": [
+        {
+          "id": 2,
+          "parentId": 2,
+          "attachmentType": "BOX_COM",
+          "attachmentSubType": "DOCUMENT",
+          "mimeType": "PNG",
+          "parentType": "COMMENT",
+          "createdAt": "exemple",
+          "createdBy": {
+            "email": "jane.doe@smartsheet.com",
+            "name": "Jane Doe"
+          },
+          "name": "exemple",
+          "sizeInKb": 2,
+          "url": "exemple",
+          "urlExpiresInMillis": 2
+        }
+      ]
+    }
+  },
+  "output": {
+    "attachments": [
+      {
+        "id": 2,
+        "parentId": 2,
+        "attachmentType": "BOX_COM",
+        "attachmentSubType": "DOCUMENT",
+        "mimeType": "PNG",
+        "parentType": "COMMENT",
+        "createdAt": "exemple",
+        "createdBy": {
+          "email": "jane.doe@smartsheet.com",
+          "name": "Jane Doe"
+        },
+        "name": "exemple",
+        "sizeInKb": 2,
+        "urlExpiresInMillis": 2
+      }
+    ]
+  },
+  "next": {
+    "page": 2
+  }
+}

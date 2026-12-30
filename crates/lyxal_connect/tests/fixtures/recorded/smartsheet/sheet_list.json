@@ -1,0 +1,67 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "config": {
+    "region": "eu"
+  },
+  "input": {
+    "page_size": 1
+  },
+  "request": {
+    "method": "GET",
+    "path": "/2.0/sheets",
+    "query": {
+      "pageSize": "1"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "pageNumber": 1,
+      "pageSize": 50,
+      "totalPages": 25,
+      "totalCount": 1000,
+      "data": [
+        {
+          "id": 2,
+          "accessLevel": "ADMIN",
+          "createdAt": "exemple",
+          "modifiedAt": "exemple",
+          "name": "exemple",
+          "permalink": "exemple",
+          "version": 2,
+          "source": {
+            "id": 2,
+            "type": "exemple"
+          }
+        }
+      ]
+    }
+  },
+  "output": {
+    "sheets": [
+      {
+        "id": 2,
+        "accessLevel": "ADMIN",
+        "createdAt": "exemple",
+        "modifiedAt": "exemple",
+        "name": "exemple",
+        "permalink": "exemple",
+        "version": 2,
+        "source": {
+          "id": 2,
+          "type": "exemple"
+        }
+      }
+    ]
+  },
+  "next": {
+    "page": 2
+  }
+}

@@ -1,0 +1,518 @@
+{
+  "operations": [
+    {
+      "id": "share_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les partages d'un objet",
+        "en": "List asset shares"
+      },
+      "input": {
+        "fields": {
+          "asset_type": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "sheet",
+                    "report",
+                    "sight",
+                    "workspace",
+                    "collection",
+                    "file"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          },
+          "asset_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "max_items": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 100
+                }
+              }
+            ]
+          },
+          "last_key": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "sharing_include": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "ITEM",
+                    "WORKSPACE"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "shares"
+        ],
+        "query": {
+          "assetType": "input.asset_type",
+          "assetId": "input.asset_id",
+          "maxItems": "input.max_items",
+          "lastKey": "input.last_key",
+          "sharingInclude": "input.sharing_include"
+        }
+      },
+      "pagination": {
+        "style": "cursor_param",
+        "param": "lastKey",
+        "next": "/lastKey"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/items",
+        "key": "shares"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errorCode"
+      }
+    },
+    {
+      "id": "share_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Partager un objet",
+        "en": "Share asset"
+      },
+      "input": {
+        "fields": {
+          "asset_type": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "sheet",
+                    "report",
+                    "sight",
+                    "workspace",
+                    "collection",
+                    "file"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          },
+          "asset_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "send_email": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "body": {
+            "pipeline": [
+              {
+                "rule": "array_objects",
+                "options": {
+                  "allow_empty_objects": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "is_object"
+                    },
+                    {
+                      "rule": "object",
+                      "options": {
+                        "schema": {
+                          "fields": {
+                            "email": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ]
+                            },
+                            "groupId": {
+                              "pipeline": [
+                                {
+                                  "rule": "number"
+                                }
+                              ]
+                            },
+                            "accessLevel": {
+                              "pipeline": [
+                                {
+                                  "rule": "enum",
+                                  "options": {
+                                    "allowed": [
+                                      "ADMIN",
+                                      "COMMENTER",
+                                      "EDITOR",
+                                      "EDITOR_SHARE",
+                                      "OWNER",
+                                      "VIEWER"
+                                    ],
+                                    "case_sensitive": true
+                                  }
+                                }
+                              ],
+                              "required": true
+                            },
+                            "subject": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ]
+                            },
+                            "message": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ]
+                            },
+                            "ccMe": {
+                              "pipeline": [
+                                {
+                                  "rule": "boolean"
+                                }
+                              ]
+                            }
+                          },
+                          "unknown_keys": "reject"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "shares"
+        ],
+        "query": {
+          "assetType": "input.asset_type",
+          "assetId": "input.asset_id",
+          "sendEmail": "input.send_email"
+        },
+        "body": {
+          "json": "input.body"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errorCode"
+      }
+    },
+    {
+      "id": "share_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire un partage",
+        "en": "Get asset share"
+      },
+      "input": {
+        "fields": {
+          "share_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "asset_type": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "sheet",
+                    "report",
+                    "sight",
+                    "workspace",
+                    "collection",
+                    "file"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          },
+          "asset_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "shares",
+          "input.share_id"
+        ],
+        "query": {
+          "assetType": "input.asset_type",
+          "assetId": "input.asset_id"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errorCode"
+      }
+    },
+    {
+      "id": "share_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier un partage",
+        "en": "Update asset share"
+      },
+      "input": {
+        "fields": {
+          "share_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "asset_type": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "sheet",
+                    "report",
+                    "sight",
+                    "workspace",
+                    "collection",
+                    "file"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          },
+          "asset_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "access_level": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "ADMIN",
+                    "COMMENTER",
+                    "EDITOR",
+                    "EDITOR_SHARE",
+                    "VIEWER"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PATCH",
+        "path": [
+          "shares",
+          "input.share_id"
+        ],
+        "query": {
+          "assetType": "input.asset_type",
+          "assetId": "input.asset_id"
+        },
+        "body": {
+          "json": {
+            "accessLevel": "input.access_level"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errorCode"
+      }
+    },
+    {
+      "id": "share_delete",
+      "effect": "write",
+      "labels": {
+        "fr": "Supprimer un partage",
+        "en": "Delete asset share"
+      },
+      "input": {
+        "fields": {
+          "share_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "asset_type": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "sheet",
+                    "report",
+                    "sight",
+                    "workspace",
+                    "collection",
+                    "file"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          },
+          "asset_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "shares",
+          "input.share_id"
+        ],
+        "query": {
+          "assetType": "input.asset_type",
+          "assetId": "input.asset_id"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errorCode"
+      }
+    }
+  ]
+}

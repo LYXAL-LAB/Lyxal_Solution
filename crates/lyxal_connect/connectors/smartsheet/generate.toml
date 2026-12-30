@@ -1,0 +1,658 @@
+# Réglages du générateur (scripts/connect/generate.py) du connecteur smartsheet (lot P5 ; plan
+# §17.49). API 2.0 de Smartsheet : feuilles, lignes, colonnes, discussions, rapports, tableaux de
+# bord, dossiers, espaces de travail, partages, personnes et journal des événements. Générée depuis
+# la description OpenAPI publiée par Smartsheet, puis relue (plan §6.3).
+#
+# Aucune licence déclarée : non recopiée dans le dépôt ; régénérer :
+#   python3 -I scripts/connect/generate.py crates/lyxal_connect/connectors/smartsheet --spec <fichier>
+
+# Lignes d'une feuille modifiées depuis un curseur (déclencheur row_changes, functions/smartsheet.surql)
+# et « qui suis-je » (personne et organisation du jeton)
+keep = ["user_whoami", "sheet_row_changes"]
+
+# Portées rangées ensemble par la description : l'une d'elles suffit, selon l'objet partagé
+# (feuille ou rapport, tableau de bord, espace de travail)
+scopes_any = true
+
+[connector]
+id = "smartsheet"
+version = "0.1.0"
+stability = "beta"
+categories = ["productivity"]
+documentation = "https://developers.smartsheet.com/api/smartsheet/introduction"
+base_url = "https://{region.api}/2.0"
+max_pages = 50
+
+[source]
+download = "https://developers.smartsheet.com/_bundle/api/smartsheet/openapi.json"
+license = "aucune licence déclarée par la description : non recopiée dans le dépôt (sha256 640673b30afb8aa47cb644051a6f62c57a9a302cd642ec9241a06edd748febb6, relevée en décembre 2026), lue pour les noms, chemins et schémas"
+
+# Jeton d'API d'une personne (« Personal Settings > API Access »), propre à sa région, ou OAuth 2.0
+# par code (guide « OAuth ») : client_id et client_secret dans le formulaire, portées séparées par
+# des espaces, jeton de 7 jours, nouveau jeton de renouvellement à chaque fois. PKCE non décrit.
+[auth]
+entries = [
+    { kind = "bearer", apply = "bearer" },
+    { kind = "oauth2_code", apply = "bearer", authorize_url = "https://{region.app}/b/authorize", token_url = "https://{region.api}/2.0/token", pkce = "none", client_auth = "client_secret_post", default_scopes = ["READ_SHEETS"] },
+]
+
+[test]
+operation = "user_whoami"
+
+[whoami]
+operation = "user_whoami"
+
+# 300 requêtes par minute et par jeton (« Scalability options ») ; un envoi de pièce jointe et une
+# lecture d'historique de cellule comptent pour dix
+[rate_limit]
+level = "connection"
+per_second = 5
+
+# { errorCode, message, refId } ; le texte n'est jamais recopié
+[errors]
+style = "json_pointer"
+code = "/errorCode"
+
+[scope]
+reason = "hors du périmètre"
+
+[[scope.rules]]
+tag = "tokens"
+keep = false
+reason = "demande et révocation de jeton : faites par le moteur"
+
+[[scope.rules]]
+tag = "webhooks"
+keep = false
+reason = "Smartsheet contrôle l'adresse d'une alerte par un défi à rendre dans la réponse (Smartsheet-Hook-Challenge), poignée de main que la réception n'offre pas ; les réponses portent aussi le secret de signature : interrogation à la place (sheet_row_changes)"
+
+[[scope.rules]]
+path = "/.*"
+
+[exclude]
+"POST /imageurls" = "ne rend que des adresses temporaires signées d'images"
+"GET /serverinfo" = "constantes de l'application, sans donnée du compte"
+
+[effects]
+"POST /filteredEvents" = "read"
+
+# Deux façons de suivre les pages (« Pagination ») : par numéro (page, pageSize ; une page au-delà
+# de la dernière rend encore la dernière : seul totalCount finit la liste ; 100 par page, seul
+# nombre documenté pour toutes) ou par jeton (maxItems, lastKey absent sur la dernière page).
+# Feuille et rapport : la réponse porte les colonnes à côté des lignes, et totalRowCount compte
+# aussi les lignes écartées par un filtre ; page demandée par l'appelant (page, page_size).
+[pagination]
+size_max = 100
+
+[pagination.operations]
+report_get = { style = "none" }
+sheet_get = { style = "none" }
+contact_list = { style = "page_number", param = "page", size = "input.page_size", total = "/totalCount" }
+favorite_list = { style = "page_number", param = "page", size = "input.page_size", total = "/totalCount" }
+group_list = { style = "page_number", param = "page", size = "input.page_size", total = "/totalCount" }
+user_list = { style = "page_number", param = "page", size = "input.page_size", total = "/totalCount" }
+sheet_list = { style = "page_number", param = "page", size = "input.page_size", total = "/totalCount" }
+sheet_attachment_list = { style = "page_number", param = "page", size = "input.page_size", total = "/totalCount" }
+sheet_attachment_version_list = { style = "page_number", param = "page", size = "input.page_size", total = "/totalCount" }
+sheet_discussion_attachment_list = { style = "page_number", param = "page", size = "input.page_size", total = "/totalCount" }
+sheet_row_attachment_list = { style = "page_number", param = "page", size = "input.page_size", total = "/totalCount" }
+sheet_automation_rule_list = { style = "page_number", param = "page", size = "input.page_size", total = "/totalCount" }
+sheet_row_column_history_list = { style = "page_number", param = "page", size = "input.page_size", total = "/totalCount" }
+sheet_column_list = { style = "page_number", param = "page", size = "input.page_size", total = "/totalCount" }
+sheet_cross_reference_list = { style = "page_number", param = "page", size = "input.page_size", total = "/totalCount" }
+sheet_discussion_list = { style = "page_number", param = "page", size = "input.page_size", total = "/totalCount" }
+sheet_row_discussion_list = { style = "page_number", param = "page", size = "input.page_size", total = "/totalCount" }
+sheet_proof_attachment_list = { style = "page_number", param = "page", size = "input.page_size", total = "/totalCount" }
+sheet_proof_discussion_list = { style = "page_number", param = "page", size = "input.page_size", total = "/totalCount" }
+sheet_proof_list = { style = "page_number", param = "page", size = "input.page_size", total = "/totalCount" }
+sheet_proof_action_list = { style = "page_number", param = "page", size = "input.page_size", total = "/totalCount" }
+sheet_proof_version_list = { style = "page_number", param = "page", size = "input.page_size", total = "/totalCount" }
+sheet_summary_field_list = { style = "page_number", param = "page", size = "input.page_size", total = "/totalCount" }
+sheet_sent_update_request_list = { style = "page_number", param = "page", size = "input.page_size", total = "/totalCount" }
+sheet_update_request_list = { style = "page_number", param = "page", size = "input.page_size", total = "/totalCount" }
+folder_children_list = { style = "cursor_param", param = "lastKey", next = "/lastKey" }
+workspace_children_list = { style = "cursor_param", param = "lastKey", next = "/lastKey" }
+report_column_list = { style = "cursor_param", param = "lastKey", next = "/lastKey" }
+report_scope_list = { style = "cursor_param", param = "lastKey", next = "/lastKey" }
+share_list = { style = "cursor_param", param = "lastKey", next = "/lastKey" }
+sight_list = { style = "cursor_param", param = "lastKey", next = "/lastKey" }
+user_plan_list = { style = "cursor_param", param = "lastKey", next = "/lastKey" }
+workspace_list = { style = "cursor_param", param = "lastKey", next = "/lastKey" }
+
+[writes]
+# Accès d'autres personnes, envoi de courriels, publication ou perte de données
+sensitive = [
+    "favorite_batch_delete",
+    "favorite_delete",
+    "folder_delete",
+    "folder_move",
+    "group_create",
+    "group_delete",
+    "group_member_add",
+    "group_member_remove",
+    "group_update",
+    "report_column_delete",
+    "report_delete",
+    "report_publish_update",
+    "report_scope_remove",
+    "report_send",
+    "share_create",
+    "share_delete",
+    "share_update",
+    "sheet_attachment_delete",
+    "sheet_attachment_version_delete",
+    "sheet_automation_rule_delete",
+    "sheet_column_delete",
+    "sheet_comment_delete",
+    "sheet_delete",
+    "sheet_discussion_delete",
+    "sheet_move",
+    "sheet_proof_delete",
+    "sheet_proof_request_delete",
+    "sheet_proof_version_delete",
+    "sheet_publish_update",
+    "sheet_row_delete",
+    "sheet_row_move",
+    "sheet_row_send",
+    "sheet_send",
+    "sheet_sent_update_request_delete",
+    "sheet_summary_field_delete",
+    "sheet_update_request_delete",
+    "sight_delete",
+    "sight_move",
+    "sight_publish_update",
+    "user_alternate_email_create",
+    "user_alternate_email_delete",
+    "user_alternate_email_promote",
+    "user_create",
+    "user_deactivate",
+    "user_delete",
+    "user_plan_downgrade",
+    "user_plan_remove",
+    "user_plan_upgrade",
+    "user_profile_image_set",
+    "user_reactivate",
+    "user_update",
+    "workspace_delete",
+]
+
+[inputs]
+# includeAll désactive les pages ; allowPartialSuccess rend un refus dans une réponse 200
+query_omitted = ["includeAll", "allowPartialSuccess"]
+headers_omitted = ["smartsheet-integration-source"]
+
+# include et exclude : plusieurs valeurs séparées par des virgules, alors que la description n'en
+# admet qu'une
+open_values = ["include", "exclude"]
+
+# Lignes ajoutées ou modifiées : jusqu'à 500 par appel (« Add rows », « Update rows »)
+[inputs.object_sizes]
+body = 1000000
+
+[output.operations]
+folder_children_list = { pointer = "/data", key = "children" }
+workspace_children_list = { pointer = "/data", key = "children" }
+report_column_list = { pointer = "/data", key = "columns" }
+report_scope_list = { pointer = "/data", key = "scopes" }
+share_list = { pointer = "/items", key = "shares" }
+sight_list = { pointer = "/data", key = "sights" }
+user_plan_list = { pointer = "/data", key = "plans" }
+workspace_list = { pointer = "/data", key = "workspaces" }
+
+# Adresse d'une pièce jointe : téléchargement signé de courte durée, jamais rendu. Un repère de
+# jeton (journal des événements) n'est pas rendu non plus.
+[secrets]
+redact = ["tokenDisplayValue"]
+
+[secrets.undeclared]
+"/**/attachments/*/url" = "attachments"
+
+[secrets.operations]
+sheet_attachment_get = ["url"]
+sheet_attachment_list = ["url"]
+sheet_attachment_version_list = ["url"]
+sheet_attachment_create = ["url"]
+sheet_comment_attachment_create = ["url"]
+sheet_discussion_attachment_list = ["url"]
+sheet_discussion_get = ["url"]
+sheet_discussion_list = ["url"]
+sheet_discussion_create = ["url"]
+sheet_proof_attachment_list = ["url"]
+sheet_proof_discussion_list = ["url"]
+sheet_proof_discussion_create = ["url"]
+sheet_proof_get = ["url"]
+sheet_proof_list = ["url"]
+sheet_proof_update = ["url"]
+sheet_proof_version_list = ["url"]
+sheet_proof_version_create = ["url"]
+sheet_row_attachment_list = ["url"]
+sheet_row_attachment_create = ["url"]
+sheet_row_discussion_list = ["url"]
+sheet_row_discussion_create = ["url"]
+
+[secrets.exceptions]
+"report_get:url" = "adresse d'un lien posé dans une cellule ; celle des pièces jointes est retirée (/**/attachments/*/url)"
+"sheet_get:url" = "adresse d'un lien posé dans une cellule ; celle des pièces jointes est retirée (/**/attachments/*/url)"
+"sheet_row_get:url" = "adresse d'un lien posé dans une cellule ; celle des pièces jointes est retirée (/**/attachments/*/url)"
+"sheet_sort:url" = "adresse d'un lien posé dans une cellule ; celle des pièces jointes est retirée (/**/attachments/*/url)"
+"sheet_update:url" = "adresse d'un lien posé dans une cellule ; celle des pièces jointes est retirée (/**/attachments/*/url)"
+
+[services.map]
+sheets = "sheets"
+columns = "sheets"
+sheetSummary = "sheets"
+crossSheetReferences = "sheets"
+automationRules = "sheets"
+governance = "sheets"
+rows = "rows"
+cells = "rows"
+discussions = "discussions"
+comments = "discussions"
+attachments = "attachments"
+proofs = "proofs"
+updateRequests = "update_requests"
+reports = "reports"
+dashboards = "dashboards"
+folders = "folders"
+workspaces = "folders"
+home = "folders"
+sharing = "sharing"
+users = "users"
+alternateEmailAddress = "users"
+groups = "users"
+groupMembers = "users"
+contacts = "users"
+search = "account"
+favorites = "account"
+events = "account"
+serverInfo = "account"
+
+[services.labels.sheets]
+fr = "Feuilles"
+en = "Sheets"
+
+[services.labels.rows]
+fr = "Lignes et cellules"
+en = "Rows and cells"
+
+[services.labels.discussions]
+fr = "Discussions et commentaires"
+en = "Discussions and comments"
+
+[services.labels.attachments]
+fr = "Pièces jointes"
+en = "Attachments"
+
+[services.labels.proofs]
+fr = "Épreuves à valider"
+en = "Proofs"
+
+[services.labels.update_requests]
+fr = "Demandes de mise à jour"
+en = "Update requests"
+
+[services.labels.reports]
+fr = "Rapports"
+en = "Reports"
+
+[services.labels.dashboards]
+fr = "Tableaux de bord"
+en = "Dashboards"
+
+[services.labels.folders]
+fr = "Dossiers et espaces de travail"
+en = "Folders and workspaces"
+
+[services.labels.sharing]
+fr = "Partages"
+en = "Sharing"
+
+[services.labels.users]
+fr = "Personnes et groupes"
+en = "Users and groups"
+
+[services.labels.account]
+fr = "Recherche, favoris et journal"
+en = "Search, favorites and events"
+
+[cases]
+config = { region = "eu" }
+
+[labels_fr]
+contact_get = "Lire un contact"
+contact_list = "Lister les contacts"
+data_classification_settings_get = "Lire les niveaux de classification des données"
+event_list = "Lister les événements du journal"
+favorite_batch_delete = "Retirer plusieurs favoris d'un même type"
+favorite_create = "Ajouter des favoris"
+favorite_delete = "Retirer un favori"
+favorite_get = "Dire si un objet est en favori"
+favorite_list = "Lister les favoris"
+filtered_event_list = "Lister les événements du journal selon un filtre"
+folder_children_list = "Lister le contenu d'un dossier"
+folder_copy = "Copier un dossier"
+folder_delete = "Supprimer un dossier"
+folder_get = "Lire un dossier"
+folder_move = "Déplacer un dossier"
+folder_path_get = "Lire l'emplacement d'un dossier"
+folder_sheet_create = "Créer une feuille dans un dossier"
+folder_subfolder_create = "Créer un dossier dans un dossier"
+folder_update = "Modifier un dossier"
+group_create = "Créer un groupe"
+group_delete = "Supprimer un groupe"
+group_get = "Lire un groupe"
+group_list = "Lister les groupes"
+group_member_add = "Ajouter des membres à un groupe"
+group_member_remove = "Retirer un membre d'un groupe"
+group_update = "Modifier un groupe"
+organization_sheet_list = "Lister toutes les feuilles de l'organisation"
+report_column_create = "Créer une colonne d'un rapport"
+report_column_delete = "Supprimer une colonne d'un rapport"
+report_column_get = "Lire une colonne d'un rapport"
+report_column_list = "Lister les colonnes d'un rapport"
+report_column_update = "Modifier une colonne d'un rapport"
+report_create = "Créer un rapport"
+report_definition_get = "Lire la définition d'un rapport"
+report_definition_update = "Modifier la définition d'un rapport"
+report_delete = "Supprimer un rapport"
+report_get = "Lire un rapport"
+report_list = "Lister les rapports"
+report_path_get = "Lire l'emplacement d'un rapport"
+report_publish_get = "Lire l'état de publication d'un rapport"
+report_publish_update = "Publier un rapport ou arrêter sa publication"
+report_scope_add = "Ajouter des feuilles sources à un rapport"
+report_scope_list = "Lister les feuilles sources d'un rapport"
+report_scope_remove = "Retirer des feuilles sources d'un rapport"
+report_send = "Envoyer un rapport par courriel"
+search_all = "Rechercher dans tout le compte"
+share_create = "Partager un objet"
+share_delete = "Supprimer un partage"
+share_get = "Lire un partage"
+share_list = "Lister les partages d'un objet"
+share_update = "Modifier un partage"
+sheet_attachment_create = "Joindre un lien à une feuille"
+sheet_attachment_delete = "Supprimer une pièce jointe d'une feuille"
+sheet_attachment_get = "Lire une pièce jointe d'une feuille"
+sheet_attachment_list = "Lister les pièces jointes d'une feuille"
+sheet_attachment_version_delete = "Supprimer toutes les versions d'une pièce jointe"
+sheet_attachment_version_list = "Lister les versions d'une pièce jointe"
+sheet_automation_rule_delete = "Supprimer une règle d'automatisation d'une feuille"
+sheet_automation_rule_get = "Lire une règle d'automatisation d'une feuille"
+sheet_automation_rule_list = "Lister les règles d'automatisation d'une feuille"
+sheet_automation_rule_update = "Modifier une règle d'automatisation d'une feuille"
+sheet_column_create = "Ajouter des colonnes à une feuille"
+sheet_column_delete = "Supprimer une colonne d'une feuille"
+sheet_column_get = "Lire une colonne d'une feuille"
+sheet_column_list = "Lister les colonnes d'une feuille"
+sheet_column_update = "Modifier une colonne d'une feuille"
+sheet_comment_attachment_create = "Joindre un lien à un commentaire"
+sheet_comment_delete = "Supprimer un commentaire"
+sheet_comment_get = "Lire un commentaire"
+sheet_comment_update = "Modifier un commentaire"
+sheet_copy = "Copier une feuille"
+sheet_cross_reference_create = "Créer une référence vers une autre feuille"
+sheet_cross_reference_get = "Lire une référence vers une autre feuille"
+sheet_cross_reference_list = "Lister les références vers d'autres feuilles"
+sheet_data_classification_update = "Classer les données d'une feuille"
+sheet_delete = "Supprimer une feuille"
+sheet_discussion_attachment_list = "Lister les pièces jointes d'une discussion"
+sheet_discussion_comment_create = "Ajouter un commentaire à une discussion"
+sheet_discussion_create = "Créer une discussion d'une feuille"
+sheet_discussion_delete = "Supprimer une discussion d'une feuille"
+sheet_discussion_get = "Lire une discussion d'une feuille"
+sheet_discussion_list = "Lister les discussions d'une feuille"
+sheet_get = "Lire une feuille"
+sheet_list = "Lister les feuilles"
+sheet_move = "Déplacer une feuille"
+sheet_path_get = "Lire l'emplacement d'une feuille"
+sheet_proof_action_list = "Lister les actions demandées sur une épreuve"
+sheet_proof_attachment_list = "Lister les pièces jointes d'une épreuve"
+sheet_proof_delete = "Supprimer une épreuve à valider"
+sheet_proof_discussion_create = "Créer une discussion sur une épreuve"
+sheet_proof_discussion_list = "Lister les discussions d'une épreuve"
+sheet_proof_get = "Lire une épreuve à valider"
+sheet_proof_list = "Lister les épreuves à valider d'une feuille"
+sheet_proof_request_create = "Demander la validation d'une épreuve"
+sheet_proof_request_delete = "Supprimer les demandes de validation d'une épreuve"
+sheet_proof_update = "Modifier une épreuve à valider"
+sheet_proof_version_create = "Ajouter une version à une épreuve"
+sheet_proof_version_delete = "Supprimer la dernière version d'une épreuve"
+sheet_proof_version_list = "Lister les versions d'une épreuve"
+sheet_publish_get = "Lire l'état de publication d'une feuille"
+sheet_publish_update = "Publier une feuille ou arrêter sa publication"
+sheet_row_attachment_create = "Joindre un lien à une ligne"
+sheet_row_attachment_list = "Lister les pièces jointes d'une ligne"
+sheet_row_column_history_list = "Lister l'historique d'une cellule"
+sheet_row_copy = "Copier des lignes vers une autre feuille"
+sheet_row_create = "Ajouter des lignes à une feuille"
+sheet_row_delete = "Supprimer des lignes d'une feuille"
+sheet_row_discussion_create = "Créer une discussion sur une ligne"
+sheet_row_discussion_list = "Lister les discussions d'une ligne"
+sheet_row_get = "Lire une ligne d'une feuille"
+sheet_row_move = "Déplacer des lignes vers une autre feuille"
+sheet_row_send = "Envoyer des lignes par courriel"
+sheet_row_update = "Modifier des lignes d'une feuille"
+sheet_search = "Rechercher dans une feuille"
+sheet_send = "Envoyer une feuille par courriel"
+sheet_sent_update_request_delete = "Supprimer une demande de mise à jour envoyée"
+sheet_sent_update_request_get = "Lire une demande de mise à jour envoyée"
+sheet_sent_update_request_list = "Lister les demandes de mise à jour envoyées"
+sheet_sort = "Trier les lignes d'une feuille"
+sheet_summary_field_create = "Ajouter des champs au résumé d'une feuille"
+sheet_summary_field_delete = "Supprimer des champs du résumé d'une feuille"
+sheet_summary_field_list = "Lister les champs du résumé d'une feuille"
+sheet_summary_field_update = "Modifier des champs du résumé d'une feuille"
+sheet_summary_get = "Lire le résumé d'une feuille"
+sheet_update = "Modifier une feuille"
+sheet_update_request_create = "Créer une demande de mise à jour"
+sheet_update_request_delete = "Supprimer une demande de mise à jour"
+sheet_update_request_get = "Lire une demande de mise à jour"
+sheet_update_request_list = "Lister les demandes de mise à jour d'une feuille"
+sheet_update_request_update = "Modifier une demande de mise à jour"
+sheet_version_number_get = "Lire le numéro de version d'une feuille"
+sight_copy = "Copier un tableau de bord"
+sight_delete = "Supprimer un tableau de bord"
+sight_get = "Lire un tableau de bord"
+sight_list = "Lister les tableaux de bord"
+sight_move = "Déplacer un tableau de bord"
+sight_path_get = "Lire l'emplacement d'un tableau de bord"
+sight_publish_get = "Lire l'état de publication d'un tableau de bord"
+sight_publish_update = "Publier un tableau de bord ou arrêter sa publication"
+sight_update = "Modifier un tableau de bord"
+user_alternate_email_create = "Créer une adresse électronique secondaire"
+user_alternate_email_delete = "Supprimer une adresse électronique secondaire"
+user_alternate_email_get = "Lire une adresse électronique secondaire"
+user_alternate_email_list = "Lister les adresses électroniques secondaires d'une personne"
+user_alternate_email_promote = "Faire d'une adresse secondaire l'adresse principale"
+user_create = "Ajouter une personne à l'organisation"
+user_deactivate = "Désactiver une personne"
+user_delete = "Retirer une personne de l'organisation"
+user_get = "Lire une personne"
+user_list = "Lister les personnes de l'organisation"
+user_me_get = "Lire son propre profil"
+user_plan_downgrade = "Passer une personne à un siège inférieur"
+user_plan_list = "Lister les offres d'une personne"
+user_plan_remove = "Retirer une personne d'une offre"
+user_plan_upgrade = "Passer une personne à un siège supérieur"
+user_profile_image_set = "Changer la photo d'une personne"
+user_reactivate = "Réactiver une personne"
+user_update = "Modifier une personne"
+workspace_children_list = "Lister le contenu d'un espace de travail"
+workspace_copy = "Copier un espace de travail"
+workspace_create = "Créer un espace de travail"
+workspace_delete = "Supprimer un espace de travail"
+workspace_folder_create = "Créer un dossier dans un espace de travail"
+workspace_get = "Lire un espace de travail"
+workspace_list = "Lister les espaces de travail"
+workspace_sheet_create = "Créer une feuille dans un espace de travail"
+workspace_update = "Modifier un espace de travail"
+
+# --- Noms stables : table tenue par generate.py (dernière table du fichier) ---
+[names]
+"DELETE /favorites/{favoriteType}" = "favorite_batch_delete"
+"DELETE /favorites/{favoriteType}/{favoriteId}" = "favorite_delete"
+"DELETE /folders/{folderId}" = "folder_delete"
+"DELETE /groups/{groupId}" = "group_delete"
+"DELETE /groups/{groupId}/members/{userId}" = "group_member_remove"
+"DELETE /reports/{reportId}" = "report_delete"
+"DELETE /reports/{reportId}/columns/{columnVirtualId}" = "report_column_delete"
+"DELETE /reports/{reportId}/scope" = "report_scope_remove"
+"DELETE /shares/{shareId}" = "share_delete"
+"DELETE /sheets/{sheetId}" = "sheet_delete"
+"DELETE /sheets/{sheetId}/attachments/{attachmentId}" = "sheet_attachment_delete"
+"DELETE /sheets/{sheetId}/attachments/{attachmentId}/versions" = "sheet_attachment_version_delete"
+"DELETE /sheets/{sheetId}/automationrules/{automationRuleId}" = "sheet_automation_rule_delete"
+"DELETE /sheets/{sheetId}/columns/{columnId}" = "sheet_column_delete"
+"DELETE /sheets/{sheetId}/comments/{commentId}" = "sheet_comment_delete"
+"DELETE /sheets/{sheetId}/discussions/{discussionId}" = "sheet_discussion_delete"
+"DELETE /sheets/{sheetId}/proofs/{proofId}" = "sheet_proof_delete"
+"DELETE /sheets/{sheetId}/proofs/{proofId}/requests" = "sheet_proof_request_delete"
+"DELETE /sheets/{sheetId}/proofs/{proofId}/versions" = "sheet_proof_version_delete"
+"DELETE /sheets/{sheetId}/rows" = "sheet_row_delete"
+"DELETE /sheets/{sheetId}/sentupdaterequests/{sentUpdateRequestId}" = "sheet_sent_update_request_delete"
+"DELETE /sheets/{sheetId}/summary/fields" = "sheet_summary_field_delete"
+"DELETE /sheets/{sheetId}/updaterequests/{updateRequestId}" = "sheet_update_request_delete"
+"DELETE /sights/{sightId}" = "sight_delete"
+"DELETE /users/{userId}" = "user_delete"
+"DELETE /users/{userId}/alternateemails/{alternateEmailId}" = "user_alternate_email_delete"
+"DELETE /users/{userId}/plans/{planId}" = "user_plan_remove"
+"DELETE /workspaces/{workspaceId}" = "workspace_delete"
+"GET /contacts" = "contact_list"
+"GET /contacts/{contactId}" = "contact_get"
+"GET /events" = "event_list"
+"GET /favorites" = "favorite_list"
+"GET /favorites/{favoriteType}/{favoriteId}" = "favorite_get"
+"GET /folders/{folderId}/children" = "folder_children_list"
+"GET /folders/{folderId}/metadata" = "folder_get"
+"GET /folders/{folderId}/path" = "folder_path_get"
+"GET /governance/data-classification/settings" = "data_classification_settings_get"
+"GET /groups" = "group_list"
+"GET /groups/{groupId}" = "group_get"
+"GET /reports" = "report_list"
+"GET /reports/{reportId}" = "report_get"
+"GET /reports/{reportId}/columns" = "report_column_list"
+"GET /reports/{reportId}/columns/{columnVirtualId}" = "report_column_get"
+"GET /reports/{reportId}/definition" = "report_definition_get"
+"GET /reports/{reportId}/path" = "report_path_get"
+"GET /reports/{reportId}/publish" = "report_publish_get"
+"GET /reports/{reportId}/scope" = "report_scope_list"
+"GET /search" = "search_all"
+"GET /search/sheets/{sheetId}" = "sheet_search"
+"GET /shares" = "share_list"
+"GET /shares/{shareId}" = "share_get"
+"GET /sheets" = "sheet_list"
+"GET /sheets/{sheetId}" = "sheet_get"
+"GET /sheets/{sheetId}/attachments" = "sheet_attachment_list"
+"GET /sheets/{sheetId}/attachments/{attachmentId}" = "sheet_attachment_get"
+"GET /sheets/{sheetId}/attachments/{attachmentId}/versions" = "sheet_attachment_version_list"
+"GET /sheets/{sheetId}/automationrules" = "sheet_automation_rule_list"
+"GET /sheets/{sheetId}/automationrules/{automationRuleId}" = "sheet_automation_rule_get"
+"GET /sheets/{sheetId}/columns" = "sheet_column_list"
+"GET /sheets/{sheetId}/columns/{columnId}" = "sheet_column_get"
+"GET /sheets/{sheetId}/comments/{commentId}" = "sheet_comment_get"
+"GET /sheets/{sheetId}/crosssheetreferences" = "sheet_cross_reference_list"
+"GET /sheets/{sheetId}/crosssheetreferences/{crossSheetReferenceId}" = "sheet_cross_reference_get"
+"GET /sheets/{sheetId}/discussions" = "sheet_discussion_list"
+"GET /sheets/{sheetId}/discussions/{discussionId}" = "sheet_discussion_get"
+"GET /sheets/{sheetId}/discussions/{discussionId}/attachments" = "sheet_discussion_attachment_list"
+"GET /sheets/{sheetId}/path" = "sheet_path_get"
+"GET /sheets/{sheetId}/proofs" = "sheet_proof_list"
+"GET /sheets/{sheetId}/proofs/{proofId}" = "sheet_proof_get"
+"GET /sheets/{sheetId}/proofs/{proofId}/attachments" = "sheet_proof_attachment_list"
+"GET /sheets/{sheetId}/proofs/{proofId}/discussions" = "sheet_proof_discussion_list"
+"GET /sheets/{sheetId}/proofs/{proofId}/requestactions" = "sheet_proof_action_list"
+"GET /sheets/{sheetId}/proofs/{proofId}/versions" = "sheet_proof_version_list"
+"GET /sheets/{sheetId}/publish" = "sheet_publish_get"
+"GET /sheets/{sheetId}/rows/{rowId}" = "sheet_row_get"
+"GET /sheets/{sheetId}/rows/{rowId}/attachments" = "sheet_row_attachment_list"
+"GET /sheets/{sheetId}/rows/{rowId}/columns/{columnId}/history" = "sheet_row_column_history_list"
+"GET /sheets/{sheetId}/rows/{rowId}/discussions" = "sheet_row_discussion_list"
+"GET /sheets/{sheetId}/sentupdaterequests" = "sheet_sent_update_request_list"
+"GET /sheets/{sheetId}/sentupdaterequests/{sentUpdateRequestId}" = "sheet_sent_update_request_get"
+"GET /sheets/{sheetId}/summary" = "sheet_summary_get"
+"GET /sheets/{sheetId}/summary/fields" = "sheet_summary_field_list"
+"GET /sheets/{sheetId}/updaterequests" = "sheet_update_request_list"
+"GET /sheets/{sheetId}/updaterequests/{updateRequestId}" = "sheet_update_request_get"
+"GET /sheets/{sheetId}/version" = "sheet_version_number_get"
+"GET /sights" = "sight_list"
+"GET /sights/{sightId}" = "sight_get"
+"GET /sights/{sightId}/path" = "sight_path_get"
+"GET /sights/{sightId}/publish" = "sight_publish_get"
+"GET /users" = "user_list"
+"GET /users/me" = "user_me_get"
+"GET /users/sheets" = "organization_sheet_list"
+"GET /users/{userId}" = "user_get"
+"GET /users/{userId}/alternateemails" = "user_alternate_email_list"
+"GET /users/{userId}/alternateemails/{alternateEmailId}" = "user_alternate_email_get"
+"GET /users/{userId}/plans" = "user_plan_list"
+"GET /workspaces" = "workspace_list"
+"GET /workspaces/{workspaceId}/children" = "workspace_children_list"
+"GET /workspaces/{workspaceId}/metadata" = "workspace_get"
+"PATCH /shares/{shareId}" = "share_update"
+"POST /favorites" = "favorite_create"
+"POST /filteredEvents" = "filtered_event_list"
+"POST /folders/{folderId}/copy" = "folder_copy"
+"POST /folders/{folderId}/folders" = "folder_subfolder_create"
+"POST /folders/{folderId}/move" = "folder_move"
+"POST /folders/{folderId}/sheets" = "folder_sheet_create"
+"POST /groups" = "group_create"
+"POST /groups/{groupId}/members" = "group_member_add"
+"POST /reports" = "report_create"
+"POST /reports/{reportId}/columns" = "report_column_create"
+"POST /reports/{reportId}/emails" = "report_send"
+"POST /reports/{reportId}/scope" = "report_scope_add"
+"POST /shares" = "share_create"
+"POST /sheets/{sheetId}/attachments" = "sheet_attachment_create"
+"POST /sheets/{sheetId}/columns" = "sheet_column_create"
+"POST /sheets/{sheetId}/comments/{commentId}/attachments" = "sheet_comment_attachment_create"
+"POST /sheets/{sheetId}/copy" = "sheet_copy"
+"POST /sheets/{sheetId}/crosssheetreferences" = "sheet_cross_reference_create"
+"POST /sheets/{sheetId}/discussions" = "sheet_discussion_create"
+"POST /sheets/{sheetId}/discussions/{discussionId}/comments" = "sheet_discussion_comment_create"
+"POST /sheets/{sheetId}/emails" = "sheet_send"
+"POST /sheets/{sheetId}/move" = "sheet_move"
+"POST /sheets/{sheetId}/proofs/{proofId}/discussions" = "sheet_proof_discussion_create"
+"POST /sheets/{sheetId}/proofs/{proofId}/requests" = "sheet_proof_request_create"
+"POST /sheets/{sheetId}/proofs/{proofId}/versions" = "sheet_proof_version_create"
+"POST /sheets/{sheetId}/rows" = "sheet_row_create"
+"POST /sheets/{sheetId}/rows/copy" = "sheet_row_copy"
+"POST /sheets/{sheetId}/rows/emails" = "sheet_row_send"
+"POST /sheets/{sheetId}/rows/move" = "sheet_row_move"
+"POST /sheets/{sheetId}/rows/{rowId}/attachments" = "sheet_row_attachment_create"
+"POST /sheets/{sheetId}/rows/{rowId}/discussions" = "sheet_row_discussion_create"
+"POST /sheets/{sheetId}/sort" = "sheet_sort"
+"POST /sheets/{sheetId}/summary/fields" = "sheet_summary_field_create"
+"POST /sheets/{sheetId}/updaterequests" = "sheet_update_request_create"
+"POST /sights/{sightId}/copy" = "sight_copy"
+"POST /sights/{sightId}/move" = "sight_move"
+"POST /users" = "user_create"
+"POST /users/{userId}/alternateemails" = "user_alternate_email_create"
+"POST /users/{userId}/alternateemails/{alternateEmailId}/makeprimary" = "user_alternate_email_promote"
+"POST /users/{userId}/deactivate" = "user_deactivate"
+"POST /users/{userId}/plans/{planId}/downgrade" = "user_plan_downgrade"
+"POST /users/{userId}/plans/{planId}/upgrade" = "user_plan_upgrade"
+"POST /users/{userId}/profileimage" = "user_profile_image_set"
+"POST /users/{userId}/reactivate" = "user_reactivate"
+"POST /workspaces" = "workspace_create"
+"POST /workspaces/{workspaceId}/copy" = "workspace_copy"
+"POST /workspaces/{workspaceId}/folders" = "workspace_folder_create"
+"POST /workspaces/{workspaceId}/sheets" = "workspace_sheet_create"
+"PUT /folders/{folderId}" = "folder_update"
+"PUT /groups/{groupId}" = "group_update"
+"PUT /reports/{reportId}/columns/{columnVirtualId}" = "report_column_update"
+"PUT /reports/{reportId}/definition" = "report_definition_update"
+"PUT /reports/{reportId}/publish" = "report_publish_update"
+"PUT /sheets/{sheetId}" = "sheet_update"
+"PUT /sheets/{sheetId}/automationrules/{automationRuleId}" = "sheet_automation_rule_update"
+"PUT /sheets/{sheetId}/columns/{columnId}" = "sheet_column_update"
+"PUT /sheets/{sheetId}/comments/{commentId}" = "sheet_comment_update"
+"PUT /sheets/{sheetId}/dataclassification" = "sheet_data_classification_update"
+"PUT /sheets/{sheetId}/proofs/{proofId}" = "sheet_proof_update"
+"PUT /sheets/{sheetId}/publish" = "sheet_publish_update"
+"PUT /sheets/{sheetId}/rows" = "sheet_row_update"
+"PUT /sheets/{sheetId}/summary/fields" = "sheet_summary_field_update"
+"PUT /sheets/{sheetId}/updaterequests/{updateRequestId}" = "sheet_update_request_update"
+"PUT /sights/{sightId}" = "sight_update"
+"PUT /sights/{sightId}/publish" = "sight_publish_update"
+"PUT /users/{userId}" = "user_update"
+"PUT /workspaces/{workspaceId}" = "workspace_update"

@@ -1,0 +1,802 @@
+{
+  "operations": [
+    {
+      "id": "event_list",
+      "effect": "read",
+      "scopes": [
+        "READ_EVENTS"
+      ],
+      "labels": {
+        "fr": "Lister les événements du journal",
+        "en": "List events"
+      },
+      "input": {
+        "fields": {
+          "accept_encoding": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "deflate",
+                    "gzip"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "since": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              }
+            ]
+          },
+          "to": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              }
+            ]
+          },
+          "stream_position": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "max_count": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 10000
+                }
+              }
+            ]
+          },
+          "numeric_dates": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "managed_plan_id": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "events"
+        ],
+        "query": {
+          "since": "input.since",
+          "to": "input.to",
+          "streamPosition": "input.stream_position",
+          "maxCount": "input.max_count",
+          "numericDates": "input.numeric_dates",
+          "managedPlanId": "input.managed_plan_id"
+        },
+        "headers": {
+          "accept-encoding": "input.accept_encoding"
+        }
+      },
+      "output": {
+        "redact": [
+          "tokenDisplayValue"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errorCode"
+      }
+    },
+    {
+      "id": "favorite_list",
+      "effect": "read",
+      "scopes": [
+        "READ_SHEETS"
+      ],
+      "labels": {
+        "fr": "Lister les favoris",
+        "en": "Get favorites"
+      },
+      "input": {
+        "fields": {
+          "x_smar_sc_actor_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "page": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ]
+          },
+          "page_size": {
+            "pipeline": [
+              {
+                "rule": "number",
+                "options": {
+                  "max_value": 100
+                }
+              }
+            ]
+          },
+          "include": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "favorites"
+        ],
+        "query": {
+          "page": "input.page",
+          "pageSize": "input.page_size",
+          "include": "input.include"
+        },
+        "headers": {
+          "x-smar-sc-actor-id": "input.x_smar_sc_actor_id"
+        }
+      },
+      "pagination": {
+        "style": "page_number",
+        "param": "page",
+        "size": "input.page_size",
+        "total": "/totalCount"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/data",
+        "key": "favorites"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errorCode"
+      }
+    },
+    {
+      "id": "favorite_create",
+      "effect": "write",
+      "scopes": [
+        "ADMIN_WORKSPACES"
+      ],
+      "labels": {
+        "fr": "Ajouter des favoris",
+        "en": "Add favorites"
+      },
+      "input": {
+        "fields": {
+          "x_smar_sc_actor_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "body": {
+            "pipeline": [
+              {
+                "rule": "max_serialized_length",
+                "options": {
+                  "max_length": 1000000
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "favorites"
+        ],
+        "headers": {
+          "x-smar-sc-actor-id": "input.x_smar_sc_actor_id"
+        },
+        "body": {
+          "json": "input.body"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errorCode"
+      }
+    },
+    {
+      "id": "favorite_batch_delete",
+      "effect": "write",
+      "scopes": [
+        "ADMIN_WORKSPACES"
+      ],
+      "labels": {
+        "fr": "Retirer plusieurs favoris d'un même type",
+        "en": "Delete multiple favorites"
+      },
+      "input": {
+        "fields": {
+          "favorite_type": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "folder",
+                    "report",
+                    "sheet",
+                    "sight",
+                    "template",
+                    "workspace"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          },
+          "x_smar_sc_actor_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "object_ids": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "favorites",
+          "input.favorite_type"
+        ],
+        "query": {
+          "objectIds": "input.object_ids"
+        },
+        "headers": {
+          "x-smar-sc-actor-id": "input.x_smar_sc_actor_id"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errorCode"
+      }
+    },
+    {
+      "id": "favorite_get",
+      "effect": "read",
+      "scopes": [
+        "READ_SHEETS"
+      ],
+      "labels": {
+        "fr": "Dire si un objet est en favori",
+        "en": "Is favorite"
+      },
+      "input": {
+        "fields": {
+          "favorite_type": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "folder",
+                    "report",
+                    "sheet",
+                    "sight",
+                    "template",
+                    "workspace"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          },
+          "favorite_id": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ],
+            "required": true
+          },
+          "x_smar_sc_actor_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "include": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "favorites",
+          "input.favorite_type",
+          "input.favorite_id"
+        ],
+        "query": {
+          "include": "input.include"
+        },
+        "headers": {
+          "x-smar-sc-actor-id": "input.x_smar_sc_actor_id"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errorCode"
+      }
+    },
+    {
+      "id": "favorite_delete",
+      "effect": "write",
+      "scopes": [
+        "ADMIN_WORKSPACES"
+      ],
+      "labels": {
+        "fr": "Retirer un favori",
+        "en": "Delete favorite"
+      },
+      "input": {
+        "fields": {
+          "favorite_type": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "folder",
+                    "report",
+                    "sheet",
+                    "sight",
+                    "template",
+                    "workspace"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          },
+          "favorite_id": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ],
+            "required": true
+          },
+          "x_smar_sc_actor_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "favorites",
+          "input.favorite_type",
+          "input.favorite_id"
+        ],
+        "headers": {
+          "x-smar-sc-actor-id": "input.x_smar_sc_actor_id"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errorCode"
+      }
+    },
+    {
+      "id": "filtered_event_list",
+      "effect": "read",
+      "scopes": [
+        "READ_EVENTS"
+      ],
+      "labels": {
+        "fr": "Lister les événements du journal selon un filtre",
+        "en": "List filtered events"
+      },
+      "input": {
+        "fields": {
+          "accept_encoding": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "deflate",
+                    "gzip"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "sheet_ids": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          },
+          "workspace_ids": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          },
+          "since": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              }
+            ]
+          },
+          "to": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              }
+            ]
+          },
+          "stream_position": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "max_count": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 10000
+                }
+              }
+            ]
+          },
+          "numeric_dates": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "managed_plan_id": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "filteredEvents"
+        ],
+        "headers": {
+          "accept-encoding": "input.accept_encoding"
+        },
+        "body": {
+          "json": {
+            "sheetIds": "input.sheet_ids",
+            "workspaceIds": "input.workspace_ids",
+            "since": "input.since",
+            "to": "input.to",
+            "streamPosition": "input.stream_position",
+            "maxCount": "input.max_count",
+            "numericDates": "input.numeric_dates",
+            "managedPlanId": "input.managed_plan_id"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errorCode"
+      }
+    },
+    {
+      "id": "search_all",
+      "effect": "read",
+      "scopes": [
+        "READ_SHEETS"
+      ],
+      "labels": {
+        "fr": "Rechercher dans tout le compte",
+        "en": "Search everything"
+      },
+      "input": {
+        "fields": {
+          "query": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "location": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "modified_since": {
+            "pipeline": [
+              {
+                "rule": "allowed_types",
+                "options": {
+                  "allowed_types": [
+                    "decimal",
+                    "float",
+                    "int",
+                    "string"
+                  ]
+                }
+              }
+            ]
+          },
+          "include": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "scopes": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "enum",
+                      "options": {
+                        "allowed": [
+                          "attachments",
+                          "cellData",
+                          "comments",
+                          "folderNames",
+                          "reportNames",
+                          "sheetNames",
+                          "sightNames",
+                          "summaryFields",
+                          "templateNames",
+                          "workspaceNames"
+                        ],
+                        "case_sensitive": true
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "search"
+        ],
+        "query": {
+          "query": "input.query",
+          "location": "input.location",
+          "modifiedSince": "input.modified_since",
+          "include": "input.include",
+          "scopes": "input.scopes"
+        }
+      },
+      "output": {
+        "pointer": "/results",
+        "key": "search"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errorCode"
+      }
+    },
+    {
+      "id": "sheet_search",
+      "effect": "read",
+      "scopes": [
+        "READ_SHEETS"
+      ],
+      "labels": {
+        "fr": "Rechercher dans une feuille",
+        "en": "Search sheet"
+      },
+      "input": {
+        "fields": {
+          "sheet_id": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ],
+            "required": true
+          },
+          "query": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "search",
+          "sheets",
+          "input.sheet_id"
+        ],
+        "query": {
+          "query": "input.query"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errorCode"
+      }
+    }
+  ]
+}

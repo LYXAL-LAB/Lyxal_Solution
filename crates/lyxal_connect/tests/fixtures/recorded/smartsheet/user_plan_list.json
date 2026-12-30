@@ -1,0 +1,59 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "config": {
+    "region": "eu"
+  },
+  "input": {
+    "user_id": 2,
+    "last_key": "abcDefGhIjKlMnOpQrStUvWxYz",
+    "max_items": 100,
+    "include": "planName"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/2.0/users/2/plans",
+    "query": {
+      "lastKey": "abcDefGhIjKlMnOpQrStUvWxYz",
+      "maxItems": "100",
+      "include": "planName"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "lastKey": "48569348493401200",
+      "data": [
+        {
+          "planId": 4843937635559300,
+          "seatType": "MEMBER",
+          "seatTypeLastChangedAt": "2025-06-14T09:55:30Z",
+          "isInternal": true,
+          "provisionalExpirationDate": "2025-06-14T09:55:30Z",
+          "planName": "Acme Corporation"
+        }
+      ]
+    }
+  },
+  "output": {
+    "plans": [
+      {
+        "planId": 4843937635559300,
+        "seatType": "MEMBER",
+        "seatTypeLastChangedAt": "2025-06-14T09:55:30Z",
+        "isInternal": true,
+        "provisionalExpirationDate": "2025-06-14T09:55:30Z",
+        "planName": "Acme Corporation"
+      }
+    ]
+  },
+  "next": {
+    "lastKey": "48569348493401200"
+  }
+}

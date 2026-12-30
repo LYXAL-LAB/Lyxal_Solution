@@ -1,0 +1,62 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "config": {
+    "region": "eu"
+  },
+  "input": {
+    "sheet_id": 2,
+    "page_size": 1
+  },
+  "request": {
+    "method": "GET",
+    "path": "/2.0/sheets/2/crosssheetreferences",
+    "query": {
+      "pageSize": "1"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "pageNumber": 1,
+      "pageSize": 50,
+      "totalPages": 25,
+      "totalCount": 1000,
+      "data": [
+        {
+          "endColumnId": 2,
+          "endRowId": 2,
+          "id": 2,
+          "name": "exemple",
+          "startColumnId": 2,
+          "startRowId": 2,
+          "status": "BLOCKED",
+          "sourceSheetId": 2
+        }
+      ]
+    }
+  },
+  "output": {
+    "crosssheetreferences": [
+      {
+        "endColumnId": 2,
+        "endRowId": 2,
+        "id": 2,
+        "name": "exemple",
+        "startColumnId": 2,
+        "startRowId": 2,
+        "status": "BLOCKED",
+        "sourceSheetId": 2
+      }
+    ]
+  },
+  "next": {
+    "page": 2
+  }
+}
