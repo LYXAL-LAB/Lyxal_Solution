@@ -18,7 +18,8 @@ use futures::stream::BoxStream;
 use futures::{Stream, StreamExt};
 use lyxal_mail::net::{AccountGuard, MemoryReservation};
 use std::pin::Pin;
-use std::sync::{Arc, Mutex, MutexGuard, PoisonError, Weak};
+use std::sync::atomic::{AtomicU64, Ordering};
+use std::sync::{Arc, Mutex, MutexGuard, OnceLock, PoisonError, Weak};
 use std::task::{Context, Poll};
 use std::time::Duration;
 use tokio::time::Instant;
@@ -99,6 +100,54 @@ async fn read_all(
         bytes.extend_from_slice(&chunk);
     }
     Ok(bytes)
+}
+
+/// Suivi d'un corps reçu au fur et à mesure, sans le garder en mémoire.
+#[derive(Default)]
+pub(crate) struct Reception {
+    received: AtomicU64,
+    failure: OnceLock<BodyError>,
+}
+
+impl Reception {
+    /// Octets reçus.
+    pub(crate) fn received(&self) -> u64 {
+        self.received.load(Ordering::Relaxed)
+    }
+
+    /// Ce qui a coupé le corps ; `None` s'il est entier, ou si son lecteur s'est arrêté.
+    pub(crate) fn failure(&self) -> Option<BodyError> {
+        self.failure.get().copied()
+    }
+
+    /// Morceaux du corps. Il est coupé après `idle` sans octet, et à `until`.
+    pub(crate) fn stream(
+        self: &Arc<Self>,
+        body: Body,
+        idle: Duration,
+        until: Instant,
+    ) -> impl Stream<Item = Result<Bytes, &'static str>> + Send {
+        let reception = self.clone();
+        futures::stream::unfold(Some(body.into_data_stream()), move |body| {
+            let reception = reception.clone();
+            async move {
+                let mut body = body?;
+                let limit = until.min(Instant::now() + idle);
+                let failure = match tokio::time::timeout_at(limit, body.next()).await {
+                    Ok(None) => return None,
+                    Ok(Some(Ok(chunk))) => {
+                        let length = chunk.len() as u64;
+                        reception.received.fetch_add(length, Ordering::Relaxed);
+                        return Some((Ok(chunk), Some(body)));
+                    }
+                    Ok(Some(Err(_))) => BodyError::Broken,
+                    Err(_) => BodyError::Timeout,
+                };
+                let _ = reception.failure.set(failure);
+                Some((Err("corps coupé"), None))
+            }
+        })
+    }
 }
 
 /// Réponse coupée avant sa fin.

@@ -114,6 +114,29 @@ impl MailError {
         }
     }
 
+    /// Champs en cause d'un `MAIL_INVALID_PARAMETERS` et leurs codes (`details.fields`).
+    pub(crate) fn invalid_fields(&self) -> Vec<(String, Vec<String>)> {
+        let Self::Surreal(error) = self else {
+            return Vec::new();
+        };
+        let LyxalSurrealError::Call(LyxalCallError::Business(business)) = error.as_ref() else {
+            return Vec::new();
+        };
+        let fields = business
+            .details
+            .get("fields")
+            .and_then(|fields| fields.as_object());
+        fields
+            .into_iter()
+            .flatten()
+            .map(|(name, codes)| {
+                let codes = codes.as_array().into_iter().flatten();
+                let codes = codes.filter_map(|code| Some(code.as_str()?.to_string()));
+                (name.clone(), codes.collect())
+            })
+            .collect()
+    }
+
     /// Code d'un autre module porté par le détail d'un refus (`details.code`, par exemple le
     /// code `INFRA_*` d'un `MAIL_DNS_REFUSED`) ; aucun pour une autre erreur.
     pub fn detail_code(&self) -> Option<String> {

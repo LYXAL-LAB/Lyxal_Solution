@@ -13,6 +13,7 @@ use crate::web::{retry_after, Refused, CHALLENGE, RETRY_UNAVAILABLE};
 use axum::http::{header, HeaderValue, Method, StatusCode};
 use axum::response::{IntoResponse, Response};
 use lyxal_mail::jmap::service::{MethodError, MethodErrorKind, RequestError};
+use lyxal_mail::jmap::UploadError;
 use serde_json::json;
 use std::time::Duration;
 
@@ -27,10 +28,16 @@ pub(super) enum JmapError {
     Unauthorized,
     /// Trop de requêtes en cours pour ce compte ; attente demandée.
     Concurrent(Duration),
+    /// Trop de téléversements en cours pour ce compte ; attente demandée.
+    ConcurrentUpload(Duration),
     /// Trop de requêtes en une minute ; attente demandée.
     RateLimited(Duration),
     /// La réponse ne tient pas dans sa borne.
     ResponseTooLarge,
+    /// Fichier téléversé au-delà de la taille permise.
+    UploadTooLarge,
+    /// Plus de place pour ce fichier dans le compte.
+    OverQuota,
     /// Corps non reçu dans le délai.
     Timeout,
     /// Adresse ou contenu inconnu, ou que la personne ne peut pas voir.
@@ -47,12 +54,16 @@ impl JmapError {
     /// Code Lyxal, pour les erreurs qui en ont un.
     pub(super) fn info(&self) -> Option<GroupwareErrorInfo> {
         match self {
-            Self::Request(RequestError::Limit(_)) | Self::ResponseTooLarge => Some(JMAP_TOO_LARGE),
+            Self::Request(RequestError::Limit(_))
+            | Self::ResponseTooLarge
+            | Self::UploadTooLarge => Some(JMAP_TOO_LARGE),
             Self::Request(_) | Self::Broken => Some(JMAP_BAD_REQUEST),
             Self::Unauthorized => Some(JMAP_UNAUTHORIZED),
-            Self::Concurrent(_) | Self::RateLimited(_) => Some(JMAP_RATE_LIMITED),
+            Self::Concurrent(_) | Self::ConcurrentUpload(_) | Self::RateLimited(_) => {
+                Some(JMAP_RATE_LIMITED)
+            }
             Self::Unavailable | Self::Failed => Some(JMAP_UNAVAILABLE),
-            Self::Timeout | Self::NotFound | Self::Method(_) => None,
+            Self::OverQuota | Self::Timeout | Self::NotFound | Self::Method(_) => None,
         }
     }
 
@@ -60,8 +71,11 @@ impl JmapError {
         match self {
             Self::Request(_) | Self::Broken => StatusCode::BAD_REQUEST,
             Self::Unauthorized => StatusCode::UNAUTHORIZED,
-            Self::Concurrent(_) | Self::RateLimited(_) => StatusCode::TOO_MANY_REQUESTS,
-            Self::ResponseTooLarge => StatusCode::PAYLOAD_TOO_LARGE,
+            Self::Concurrent(_) | Self::ConcurrentUpload(_) | Self::RateLimited(_) => {
+                StatusCode::TOO_MANY_REQUESTS
+            }
+            Self::OverQuota => StatusCode::INSUFFICIENT_STORAGE,
+            Self::ResponseTooLarge | Self::UploadTooLarge => StatusCode::PAYLOAD_TOO_LARGE,
             Self::Timeout => StatusCode::REQUEST_TIMEOUT,
             Self::NotFound => StatusCode::NOT_FOUND,
             Self::Method(_) => StatusCode::METHOD_NOT_ALLOWED,
@@ -85,6 +99,21 @@ impl From<MethodError> for JmapError {
             MethodErrorKind::ServerUnavailable => Self::Unavailable,
             MethodErrorKind::AccountNotFound => Self::NotFound,
             _ => Self::Failed,
+        }
+    }
+}
+
+impl From<UploadError> for JmapError {
+    fn from(error: UploadError) -> Self {
+        match error {
+            UploadError::NotFound => Self::NotFound,
+            UploadError::TooLarge => Self::UploadTooLarge,
+            UploadError::OverQuota => Self::OverQuota,
+            // Rien n'est rendu ici : seule la mémoire du nœud manque
+            UploadError::Method(error) if error.kind == MethodErrorKind::RequestTooLarge => {
+                Self::Unavailable
+            }
+            UploadError::Method(error) => error.into(),
         }
     }
 }
@@ -114,16 +143,19 @@ impl From<BodyError> for JmapError {
 impl IntoResponse for JmapError {
     fn into_response(self) -> Response {
         let status = self.status();
+        let limit = |name: &str| {
+            let details = json!({
+                "type": "urn:ietf:params:jmap:error:limit",
+                "status": status.as_u16(),
+                "limit": name,
+            });
+            problem(status, &details)
+        };
         let mut response = match &self {
             Self::Request(error) => problem(status, error),
-            Self::Concurrent(_) => problem(
-                status,
-                &json!({
-                    "type": "urn:ietf:params:jmap:error:limit",
-                    "status": status.as_u16(),
-                    "limit": "maxConcurrentRequests",
-                }),
-            ),
+            Self::Concurrent(_) => limit("maxConcurrentRequests"),
+            Self::ConcurrentUpload(_) => limit("maxConcurrentUpload"),
+            Self::UploadTooLarge => limit("maxSizeUpload"),
             _ => problem(
                 status,
                 &json!({
@@ -138,7 +170,7 @@ impl IntoResponse for JmapError {
             Self::Unauthorized => {
                 headers.insert(header::WWW_AUTHENTICATE, CHALLENGE);
             }
-            Self::Concurrent(delay) | Self::RateLimited(delay) => {
+            Self::Concurrent(delay) | Self::ConcurrentUpload(delay) | Self::RateLimited(delay) => {
                 headers.insert(header::RETRY_AFTER, retry_after(delay));
             }
             Self::Unavailable => {

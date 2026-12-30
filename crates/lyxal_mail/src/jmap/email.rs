@@ -6,7 +6,7 @@
 //! pour les en-têtes, le texte et l'aperçu, par plages. Les messages sont traités par lots : la
 //! mémoire d'un lot est rendue avant le suivant.
 
-use std::collections::{BTreeMap, HashMap};
+use std::collections::BTreeMap;
 use std::ops::Range;
 
 use futures::{StreamExt, TryStreamExt};
@@ -37,7 +37,7 @@ use crate::imap::structure;
 use crate::models::{EmailGetParams, EmailPart, EmailRow, EmailRows, SyncPoint};
 
 /// Messages lus et rendus ensemble.
-const BATCH: usize = 50;
+pub(super) const BATCH: usize = 50;
 /// Fichiers lus en parallèle.
 const PARALLEL_READS: usize = 8;
 
@@ -200,6 +200,34 @@ fn keywords(row: &EmailRow) -> Value {
     Value::Object(names.map(|name| (name, Value::Bool(true))).collect())
 }
 
+/// Métadonnée qui ne change jamais.
+fn fixed(row: &EmailRow, container: &BlobRef, property: &EmailProperty) -> Value {
+    match property {
+        EmailProperty::Id => row.email_id.clone().into(),
+        EmailProperty::BlobId => container.id().map(Id::into_string).into(),
+        EmailProperty::ThreadId => row.thread.clone().into(),
+        EmailProperty::Size => row.size.into(),
+        EmailProperty::ReceivedAt => {
+            OffsetDateTime::from_unix_timestamp(row.received_at.timestamp())
+                .ok()
+                .and_then(UtcDate::new)
+                .map(|date| date.to_string())
+                .into()
+        }
+        _ => Value::Null,
+    }
+}
+
+/// Vrai si ces métadonnées, renvoyées par un client avec une modification, sont celles du message.
+pub(super) fn is_unchanged(row: &EmailRow, sent: &[(EmailProperty, Value)]) -> bool {
+    let container = Id::new(row.email_id.clone()).map(|id| BlobRef::whole(BlobSource::Email(id)));
+    sent.iter().all(|(property, value)| {
+        container
+            .as_ref()
+            .is_some_and(|container| fixed(row, container, property) == *value)
+    })
+}
+
 /// Message rendu par `Email/get`, et aperçu calculé à garder.
 fn render(
     item: &Item,
@@ -240,22 +268,16 @@ fn render(
     let mut object = Map::with_capacity(properties.len());
     for property in properties {
         let value = match property {
-            EmailProperty::Id => email.as_str().into(),
-            EmailProperty::BlobId => container.id().map(Id::into_string).into(),
-            EmailProperty::ThreadId => row.thread.clone().into(),
+            EmailProperty::Id
+            | EmailProperty::BlobId
+            | EmailProperty::ThreadId
+            | EmailProperty::Size
+            | EmailProperty::ReceivedAt => fixed(row, &container, property),
             EmailProperty::MailboxIds => {
                 let mailbox = key(&row.mailbox).ok_or_else(|| unreadable("clé d'un dossier"))?;
                 Value::Object(Map::from_iter([(mailbox.into_string(), true.into())]))
             }
             EmailProperty::Keywords => keywords(row),
-            EmailProperty::Size => row.size.into(),
-            EmailProperty::ReceivedAt => {
-                OffsetDateTime::from_unix_timestamp(row.received_at.timestamp())
-                    .ok()
-                    .and_then(UtcDate::new)
-                    .map(|date| date.to_string())
-                    .into()
-            }
             _ => content.value(property, body)?,
         };
         object.insert(property.name().to_owned(), value);
@@ -410,20 +432,17 @@ impl MailScope {
                 .iter()
                 .map(|id| (id.clone(), BlobRef::parse(id)))
                 .collect();
-            let rows = self
-                .blob_rows(blobs.iter().filter_map(|(_, blob)| blob.as_ref()))
+            let stored = self
+                .stored(blobs.iter().filter_map(|(_, blob)| blob.as_ref()))
                 .await?;
             for (id, blob) in blobs {
-                let row = blob.as_ref().and_then(|blob| match &blob.source {
-                    BlobSource::Email(email) => rows.get(email.as_str()),
-                    BlobSource::Upload(_) => None,
-                });
-                let (Some(blob), Some(row)) = (blob, row) else {
+                let file = blob.as_ref().and_then(|blob| stored.get(&blob.source));
+                let (Some(blob), Some(file)) = (blob, file) else {
                     not_found.push(id);
                     continue;
                 };
                 let start = meter.used();
-                let Some(bytes) = self.mail.blob_bytes(row, &blob.part, meter).await? else {
+                let Some(bytes) = self.mail.blob_bytes(file, &blob.part, meter).await? else {
                     not_found.push(id);
                     continue;
                 };
@@ -447,31 +466,6 @@ impl MailScope {
             not_parsable: (!not_parsable.is_empty()).then_some(not_parsable),
             not_found: (!not_found.is_empty()).then_some(not_found),
         })
-    }
-
-    /// Messages du compte désignés par des contenus, par identifiant.
-    pub(super) async fn blob_rows(
-        &self,
-        blobs: impl Iterator<Item = &BlobRef>,
-    ) -> Result<HashMap<String, EmailRow>, MethodError> {
-        let mut emails: Vec<String> = blobs
-            .filter_map(|blob| match &blob.source {
-                BlobSource::Email(email) => Some(email.as_str().to_owned()),
-                BlobSource::Upload(_) => None,
-            })
-            .collect();
-        emails.sort_unstable();
-        emails.dedup();
-        if emails.is_empty() {
-            return Ok(HashMap::new());
-        }
-        let parts = [EmailPart::Structure, EmailPart::Content];
-        let read = self.email_rows(Some(emails), &parts).await?;
-        Ok(read
-            .emails
-            .into_iter()
-            .map(|row| (row.email_id.clone(), row))
-            .collect())
     }
 }
 
