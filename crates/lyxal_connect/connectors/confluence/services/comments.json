@@ -1,0 +1,1895 @@
+{
+  "operations": [
+    {
+      "id": "footer_comment_create",
+      "effect": "write",
+      "scopes": [
+        "write:comment:confluence"
+      ],
+      "labels": {
+        "fr": "Créer un commentaire de bas de page",
+        "en": "Create footer comment"
+      },
+      "input": {
+        "fields": {
+          "attachment_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "blog_post_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "body": {
+            "pipeline": [
+              {
+                "rule": "max_serialized_length",
+                "options": {
+                  "max_length": 1000000
+                }
+              }
+            ]
+          },
+          "custom_content_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "page_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "parent_comment_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "wiki",
+          "api",
+          "v2",
+          "footer-comments"
+        ],
+        "body": {
+          "json": {
+            "attachmentId": "input.attachment_id",
+            "blogPostId": "input.blog_post_id",
+            "body": "input.body",
+            "customContentId": "input.custom_content_id",
+            "pageId": "input.page_id",
+            "parentCommentId": "input.parent_comment_id"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "footer_comment_get",
+      "effect": "read",
+      "scopes": [
+        "read:comment:confluence"
+      ],
+      "labels": {
+        "fr": "Lire un commentaire de bas de page",
+        "en": "Get footer comment by id"
+      },
+      "input": {
+        "fields": {
+          "comment_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "body_format": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "storage",
+                    "atlas_doc_format",
+                    "view",
+                    "export_view",
+                    "anonymous_export_view",
+                    "styled_view",
+                    "editor"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "version": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "include_properties": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "include_operations": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "include_likes": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "include_versions": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "include_version": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "wiki",
+          "api",
+          "v2",
+          "footer-comments",
+          "input.comment_id"
+        ],
+        "query": {
+          "body-format": "input.body_format",
+          "version": "input.version",
+          "include-properties": "input.include_properties",
+          "include-operations": "input.include_operations",
+          "include-likes": "input.include_likes",
+          "include-versions": "input.include_versions",
+          "include-version": "input.include_version"
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "footer_comment_update",
+      "effect": "write",
+      "scopes": [
+        "write:comment:confluence"
+      ],
+      "labels": {
+        "fr": "Modifier un commentaire de bas de page",
+        "en": "Update footer comment"
+      },
+      "input": {
+        "fields": {
+          "comment_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "body": {
+            "pipeline": [
+              {
+                "rule": "max_serialized_length",
+                "options": {
+                  "max_length": 1000000
+                }
+              }
+            ]
+          },
+          "version": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "message": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ]
+                      },
+                      "number": {
+                        "pipeline": [
+                          {
+                            "rule": "integer"
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ]
+          },
+          "links": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "base": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PUT",
+        "path": [
+          "wiki",
+          "api",
+          "v2",
+          "footer-comments",
+          "input.comment_id"
+        ],
+        "body": {
+          "json": {
+            "body": "input.body",
+            "version": "input.version",
+            "_links": "input.links"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "footer_comment_delete",
+      "effect": "write",
+      "scopes": [
+        "delete:comment:confluence"
+      ],
+      "labels": {
+        "fr": "Supprimer un commentaire de bas de page",
+        "en": "Delete footer comment"
+      },
+      "input": {
+        "fields": {
+          "comment_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "wiki",
+          "api",
+          "v2",
+          "footer-comments",
+          "input.comment_id"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "inline_comment_create",
+      "effect": "write",
+      "scopes": [
+        "write:comment:confluence"
+      ],
+      "labels": {
+        "fr": "Créer un commentaire dans le texte",
+        "en": "Create inline comment"
+      },
+      "input": {
+        "fields": {
+          "blog_post_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "body": {
+            "pipeline": [
+              {
+                "rule": "max_serialized_length",
+                "options": {
+                  "max_length": 1000000
+                }
+              }
+            ]
+          },
+          "inline_comment_properties": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "textSelection": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ]
+                      },
+                      "textSelectionMatchCount": {
+                        "pipeline": [
+                          {
+                            "rule": "integer"
+                          }
+                        ]
+                      },
+                      "textSelectionMatchIndex": {
+                        "pipeline": [
+                          {
+                            "rule": "integer"
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ]
+          },
+          "page_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "parent_comment_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "wiki",
+          "api",
+          "v2",
+          "inline-comments"
+        ],
+        "body": {
+          "json": {
+            "blogPostId": "input.blog_post_id",
+            "body": "input.body",
+            "inlineCommentProperties": "input.inline_comment_properties",
+            "pageId": "input.page_id",
+            "parentCommentId": "input.parent_comment_id"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "inline_comment_get",
+      "effect": "read",
+      "scopes": [
+        "read:comment:confluence"
+      ],
+      "labels": {
+        "fr": "Lire un commentaire dans le texte",
+        "en": "Get inline comment by id"
+      },
+      "input": {
+        "fields": {
+          "comment_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "body_format": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "storage",
+                    "atlas_doc_format",
+                    "view",
+                    "export_view",
+                    "anonymous_export_view",
+                    "styled_view",
+                    "editor"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "version": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "include_properties": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "include_operations": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "include_likes": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "include_versions": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "include_version": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "wiki",
+          "api",
+          "v2",
+          "inline-comments",
+          "input.comment_id"
+        ],
+        "query": {
+          "body-format": "input.body_format",
+          "version": "input.version",
+          "include-properties": "input.include_properties",
+          "include-operations": "input.include_operations",
+          "include-likes": "input.include_likes",
+          "include-versions": "input.include_versions",
+          "include-version": "input.include_version"
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "inline_comment_update",
+      "effect": "write",
+      "scopes": [
+        "write:comment:confluence"
+      ],
+      "labels": {
+        "fr": "Modifier un commentaire dans le texte",
+        "en": "Update inline comment"
+      },
+      "input": {
+        "fields": {
+          "comment_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "body": {
+            "pipeline": [
+              {
+                "rule": "max_serialized_length",
+                "options": {
+                  "max_length": 1000000
+                }
+              }
+            ]
+          },
+          "resolved": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "version": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "message": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ]
+                      },
+                      "number": {
+                        "pipeline": [
+                          {
+                            "rule": "integer"
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PUT",
+        "path": [
+          "wiki",
+          "api",
+          "v2",
+          "inline-comments",
+          "input.comment_id"
+        ],
+        "body": {
+          "json": {
+            "body": "input.body",
+            "resolved": "input.resolved",
+            "version": "input.version"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "inline_comment_delete",
+      "effect": "write",
+      "scopes": [
+        "delete:comment:confluence"
+      ],
+      "labels": {
+        "fr": "Supprimer un commentaire dans le texte",
+        "en": "Delete inline comment"
+      },
+      "input": {
+        "fields": {
+          "comment_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "wiki",
+          "api",
+          "v2",
+          "inline-comments",
+          "input.comment_id"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "attachment_footer_comment_list",
+      "effect": "read",
+      "scopes": [
+        "read:comment:confluence"
+      ],
+      "labels": {
+        "fr": "Lister les commentaires de bas de page d'une pièce jointe",
+        "en": "Get attachment comments"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "(att)?[0-9]+"
+                }
+              }
+            ],
+            "required": true
+          },
+          "body_format": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "storage",
+                    "atlas_doc_format"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "cursor": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 250
+                }
+              }
+            ]
+          },
+          "sort": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "created-date",
+                    "-created-date",
+                    "modified-date",
+                    "-modified-date"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "version": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "wiki",
+          "api",
+          "v2",
+          "attachments",
+          "input.id",
+          "footer-comments"
+        ],
+        "query": {
+          "body-format": "input.body_format",
+          "cursor": "input.cursor",
+          "limit": "input.limit",
+          "sort": "input.sort",
+          "version": "input.version"
+        }
+      },
+      "pagination": {
+        "style": "cursor_param",
+        "param": "cursor",
+        "next": "/_links/next"
+      },
+      "max_pages": 50,
+      "errors": {
+        "style": "http_status"
+      },
+      "functions": {
+        "response": true
+      }
+    },
+    {
+      "id": "blog_post_footer_comment_list",
+      "effect": "read",
+      "scopes": [
+        "read:comment:confluence"
+      ],
+      "labels": {
+        "fr": "Lister les commentaires de bas de page d'un article de blog",
+        "en": "Get footer comments for blog post"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "body_format": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "storage",
+                    "atlas_doc_format"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "status": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "enum",
+                      "options": {
+                        "allowed": [
+                          "current",
+                          "deleted",
+                          "trashed",
+                          "historical",
+                          "draft"
+                        ],
+                        "case_sensitive": true
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "sort": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "created-date",
+                    "-created-date",
+                    "modified-date",
+                    "-modified-date"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "cursor": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 250
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "wiki",
+          "api",
+          "v2",
+          "blogposts",
+          "input.id",
+          "footer-comments"
+        ],
+        "query": {
+          "body-format": "input.body_format",
+          "status": "input.status",
+          "sort": "input.sort",
+          "cursor": "input.cursor",
+          "limit": "input.limit"
+        }
+      },
+      "pagination": {
+        "style": "cursor_param",
+        "param": "cursor",
+        "next": "/_links/next"
+      },
+      "max_pages": 50,
+      "errors": {
+        "style": "http_status"
+      },
+      "functions": {
+        "response": true
+      }
+    },
+    {
+      "id": "blog_post_inline_comment_list",
+      "effect": "read",
+      "scopes": [
+        "read:comment:confluence"
+      ],
+      "labels": {
+        "fr": "Lister les commentaires dans le texte d'un article de blog",
+        "en": "Get inline comments for blog post"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "body_format": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "storage",
+                    "atlas_doc_format"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "status": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "enum",
+                      "options": {
+                        "allowed": [
+                          "current",
+                          "deleted",
+                          "trashed",
+                          "historical",
+                          "draft"
+                        ],
+                        "case_sensitive": true
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "resolution_status": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "enum",
+                      "options": {
+                        "allowed": [
+                          "resolved",
+                          "open",
+                          "dangling",
+                          "reopened"
+                        ],
+                        "case_sensitive": true
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "sort": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "created-date",
+                    "-created-date",
+                    "modified-date",
+                    "-modified-date"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "cursor": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 250
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "wiki",
+          "api",
+          "v2",
+          "blogposts",
+          "input.id",
+          "inline-comments"
+        ],
+        "query": {
+          "body-format": "input.body_format",
+          "status": "input.status",
+          "resolution-status": "input.resolution_status",
+          "sort": "input.sort",
+          "cursor": "input.cursor",
+          "limit": "input.limit"
+        }
+      },
+      "pagination": {
+        "style": "cursor_param",
+        "param": "cursor",
+        "next": "/_links/next"
+      },
+      "max_pages": 50,
+      "errors": {
+        "style": "http_status"
+      },
+      "functions": {
+        "response": true
+      }
+    },
+    {
+      "id": "footer_comment_list",
+      "effect": "read",
+      "scopes": [
+        "read:comment:confluence"
+      ],
+      "labels": {
+        "fr": "Lister les commentaires de bas de page",
+        "en": "Get footer comments"
+      },
+      "input": {
+        "fields": {
+          "body_format": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "storage",
+                    "atlas_doc_format"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "sort": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "created-date",
+                    "-created-date",
+                    "modified-date",
+                    "-modified-date"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "cursor": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 250
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "wiki",
+          "api",
+          "v2",
+          "footer-comments"
+        ],
+        "query": {
+          "body-format": "input.body_format",
+          "sort": "input.sort",
+          "cursor": "input.cursor",
+          "limit": "input.limit"
+        }
+      },
+      "pagination": {
+        "style": "cursor_param",
+        "param": "cursor",
+        "next": "/_links/next"
+      },
+      "max_pages": 50,
+      "errors": {
+        "style": "http_status"
+      },
+      "functions": {
+        "response": true
+      }
+    },
+    {
+      "id": "footer_comment_reply_list",
+      "effect": "read",
+      "scopes": [
+        "read:comment:confluence"
+      ],
+      "labels": {
+        "fr": "Lister les réponses à un commentaire de bas de page",
+        "en": "Get children footer comments"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "body_format": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "storage",
+                    "atlas_doc_format"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "sort": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "created-date",
+                    "-created-date",
+                    "modified-date",
+                    "-modified-date"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "cursor": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 250
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "wiki",
+          "api",
+          "v2",
+          "footer-comments",
+          "input.id",
+          "children"
+        ],
+        "query": {
+          "body-format": "input.body_format",
+          "sort": "input.sort",
+          "cursor": "input.cursor",
+          "limit": "input.limit"
+        }
+      },
+      "pagination": {
+        "style": "cursor_param",
+        "param": "cursor",
+        "next": "/_links/next"
+      },
+      "max_pages": 50,
+      "errors": {
+        "style": "http_status"
+      },
+      "functions": {
+        "response": true
+      }
+    },
+    {
+      "id": "inline_comment_list",
+      "effect": "read",
+      "scopes": [
+        "read:comment:confluence"
+      ],
+      "labels": {
+        "fr": "Lister les commentaires dans le texte",
+        "en": "Get inline comments"
+      },
+      "input": {
+        "fields": {
+          "body_format": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "storage",
+                    "atlas_doc_format"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "sort": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "created-date",
+                    "-created-date",
+                    "modified-date",
+                    "-modified-date"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "cursor": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 250
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "wiki",
+          "api",
+          "v2",
+          "inline-comments"
+        ],
+        "query": {
+          "body-format": "input.body_format",
+          "sort": "input.sort",
+          "cursor": "input.cursor",
+          "limit": "input.limit"
+        }
+      },
+      "pagination": {
+        "style": "cursor_param",
+        "param": "cursor",
+        "next": "/_links/next"
+      },
+      "max_pages": 50,
+      "errors": {
+        "style": "http_status"
+      },
+      "functions": {
+        "response": true
+      }
+    },
+    {
+      "id": "inline_comment_reply_list",
+      "effect": "read",
+      "scopes": [
+        "read:comment:confluence"
+      ],
+      "labels": {
+        "fr": "Lister les réponses à un commentaire dans le texte",
+        "en": "Get children inline comments"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "body_format": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "storage",
+                    "atlas_doc_format"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "sort": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "created-date",
+                    "-created-date",
+                    "modified-date",
+                    "-modified-date"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "cursor": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 250
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "wiki",
+          "api",
+          "v2",
+          "inline-comments",
+          "input.id",
+          "children"
+        ],
+        "query": {
+          "body-format": "input.body_format",
+          "sort": "input.sort",
+          "cursor": "input.cursor",
+          "limit": "input.limit"
+        }
+      },
+      "pagination": {
+        "style": "cursor_param",
+        "param": "cursor",
+        "next": "/_links/next"
+      },
+      "max_pages": 50,
+      "errors": {
+        "style": "http_status"
+      },
+      "functions": {
+        "response": true
+      }
+    },
+    {
+      "id": "page_footer_comment_list",
+      "effect": "read",
+      "scopes": [
+        "read:comment:confluence"
+      ],
+      "labels": {
+        "fr": "Lister les commentaires de bas de page d'une page",
+        "en": "Get footer comments for page"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "body_format": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "storage",
+                    "atlas_doc_format"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "status": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "enum",
+                      "options": {
+                        "allowed": [
+                          "current",
+                          "archived",
+                          "trashed",
+                          "deleted",
+                          "historical",
+                          "draft"
+                        ],
+                        "case_sensitive": true
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "sort": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "created-date",
+                    "-created-date",
+                    "modified-date",
+                    "-modified-date"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "cursor": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 250
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "wiki",
+          "api",
+          "v2",
+          "pages",
+          "input.id",
+          "footer-comments"
+        ],
+        "query": {
+          "body-format": "input.body_format",
+          "status": "input.status",
+          "sort": "input.sort",
+          "cursor": "input.cursor",
+          "limit": "input.limit"
+        }
+      },
+      "pagination": {
+        "style": "cursor_param",
+        "param": "cursor",
+        "next": "/_links/next"
+      },
+      "max_pages": 50,
+      "errors": {
+        "style": "http_status"
+      },
+      "functions": {
+        "response": true
+      }
+    },
+    {
+      "id": "page_inline_comment_list",
+      "effect": "read",
+      "scopes": [
+        "read:comment:confluence"
+      ],
+      "labels": {
+        "fr": "Lister les commentaires dans le texte d'une page",
+        "en": "Get inline comments for page"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "body_format": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "storage",
+                    "atlas_doc_format"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "status": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "enum",
+                      "options": {
+                        "allowed": [
+                          "current",
+                          "archived",
+                          "trashed",
+                          "deleted",
+                          "historical",
+                          "draft"
+                        ],
+                        "case_sensitive": true
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "resolution_status": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "enum",
+                      "options": {
+                        "allowed": [
+                          "resolved",
+                          "open",
+                          "dangling",
+                          "reopened"
+                        ],
+                        "case_sensitive": true
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "sort": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "created-date",
+                    "-created-date",
+                    "modified-date",
+                    "-modified-date"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "cursor": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 250
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "wiki",
+          "api",
+          "v2",
+          "pages",
+          "input.id",
+          "inline-comments"
+        ],
+        "query": {
+          "body-format": "input.body_format",
+          "status": "input.status",
+          "resolution-status": "input.resolution_status",
+          "sort": "input.sort",
+          "cursor": "input.cursor",
+          "limit": "input.limit"
+        }
+      },
+      "pagination": {
+        "style": "cursor_param",
+        "param": "cursor",
+        "next": "/_links/next"
+      },
+      "max_pages": 50,
+      "errors": {
+        "style": "http_status"
+      },
+      "functions": {
+        "response": true
+      }
+    }
+  ]
+}

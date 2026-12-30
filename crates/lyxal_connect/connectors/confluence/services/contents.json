@@ -1,0 +1,1748 @@
+{
+  "operations": [
+    {
+      "id": "database_create",
+      "effect": "write",
+      "scopes": [
+        "write:database:confluence"
+      ],
+      "labels": {
+        "fr": "Créer une base de données",
+        "en": "Create database"
+      },
+      "input": {
+        "fields": {
+          "private": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "parent_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "space_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "title": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "wiki",
+          "api",
+          "v2",
+          "databases"
+        ],
+        "query": {
+          "private": "input.private"
+        },
+        "body": {
+          "json": {
+            "parentId": "input.parent_id",
+            "spaceId": "input.space_id",
+            "title": "input.title"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "database_get",
+      "effect": "read",
+      "scopes": [
+        "read:database:confluence"
+      ],
+      "labels": {
+        "fr": "Lire une base de données",
+        "en": "Get database by id"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "include_collaborators": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "include_direct_children": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "include_operations": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "include_properties": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "wiki",
+          "api",
+          "v2",
+          "databases",
+          "input.id"
+        ],
+        "query": {
+          "include-collaborators": "input.include_collaborators",
+          "include-direct-children": "input.include_direct_children",
+          "include-operations": "input.include_operations",
+          "include-properties": "input.include_properties"
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "database_delete",
+      "effect": "write",
+      "scopes": [
+        "delete:database:confluence"
+      ],
+      "labels": {
+        "fr": "Supprimer une base de données",
+        "en": "Delete database"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "wiki",
+          "api",
+          "v2",
+          "databases",
+          "input.id"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "database_ancestor_list",
+      "effect": "read",
+      "scopes": [
+        "read:content.metadata:confluence"
+      ],
+      "labels": {
+        "fr": "Lister les éléments parents d'une base de données",
+        "en": "Get all ancestors of database"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 250
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "wiki",
+          "api",
+          "v2",
+          "databases",
+          "input.id",
+          "ancestors"
+        ],
+        "query": {
+          "limit": "input.limit"
+        }
+      },
+      "output": {
+        "pointer": "/results",
+        "key": "ancestors"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "embed_create",
+      "effect": "write",
+      "scopes": [
+        "write:embed:confluence"
+      ],
+      "labels": {
+        "fr": "Créer un lien enrichi",
+        "en": "Create Smart Link in the content tree"
+      },
+      "input": {
+        "fields": {
+          "embed_url": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "parent_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "space_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "title": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "wiki",
+          "api",
+          "v2",
+          "embeds"
+        ],
+        "body": {
+          "json": {
+            "embedUrl": "input.embed_url",
+            "parentId": "input.parent_id",
+            "spaceId": "input.space_id",
+            "title": "input.title"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "embed_get",
+      "effect": "read",
+      "scopes": [
+        "read:embed:confluence"
+      ],
+      "labels": {
+        "fr": "Lire un lien enrichi",
+        "en": "Get Smart Link in the content tree by id"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "include_collaborators": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "include_direct_children": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "include_operations": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "include_properties": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "wiki",
+          "api",
+          "v2",
+          "embeds",
+          "input.id"
+        ],
+        "query": {
+          "include-collaborators": "input.include_collaborators",
+          "include-direct-children": "input.include_direct_children",
+          "include-operations": "input.include_operations",
+          "include-properties": "input.include_properties"
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "embed_delete",
+      "effect": "write",
+      "scopes": [
+        "delete:embed:confluence"
+      ],
+      "labels": {
+        "fr": "Supprimer un lien enrichi",
+        "en": "Delete Smart Link in the content tree"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "wiki",
+          "api",
+          "v2",
+          "embeds",
+          "input.id"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "embed_ancestor_list",
+      "effect": "read",
+      "scopes": [
+        "read:content.metadata:confluence"
+      ],
+      "labels": {
+        "fr": "Lister les éléments parents d'un lien enrichi",
+        "en": "Get all ancestors of Smart Link in content tree"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 250
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "wiki",
+          "api",
+          "v2",
+          "embeds",
+          "input.id",
+          "ancestors"
+        ],
+        "query": {
+          "limit": "input.limit"
+        }
+      },
+      "output": {
+        "pointer": "/results",
+        "key": "ancestors"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "folder_create",
+      "effect": "write",
+      "scopes": [
+        "write:folder:confluence"
+      ],
+      "labels": {
+        "fr": "Créer un dossier",
+        "en": "Create folder"
+      },
+      "input": {
+        "fields": {
+          "parent_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "space_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "title": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "wiki",
+          "api",
+          "v2",
+          "folders"
+        ],
+        "body": {
+          "json": {
+            "parentId": "input.parent_id",
+            "spaceId": "input.space_id",
+            "title": "input.title"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "folder_get",
+      "effect": "read",
+      "scopes": [
+        "read:folder:confluence"
+      ],
+      "labels": {
+        "fr": "Lire un dossier",
+        "en": "Get folder by id"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "include_collaborators": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "include_direct_children": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "include_operations": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "include_properties": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "wiki",
+          "api",
+          "v2",
+          "folders",
+          "input.id"
+        ],
+        "query": {
+          "include-collaborators": "input.include_collaborators",
+          "include-direct-children": "input.include_direct_children",
+          "include-operations": "input.include_operations",
+          "include-properties": "input.include_properties"
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "folder_delete",
+      "effect": "write",
+      "scopes": [
+        "delete:folder:confluence"
+      ],
+      "labels": {
+        "fr": "Supprimer un dossier",
+        "en": "Delete folder"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "wiki",
+          "api",
+          "v2",
+          "folders",
+          "input.id"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "folder_ancestor_list",
+      "effect": "read",
+      "scopes": [
+        "read:content.metadata:confluence"
+      ],
+      "labels": {
+        "fr": "Lister les éléments parents d'un dossier",
+        "en": "Get all ancestors of folder"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 250
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "wiki",
+          "api",
+          "v2",
+          "folders",
+          "input.id",
+          "ancestors"
+        ],
+        "query": {
+          "limit": "input.limit"
+        }
+      },
+      "output": {
+        "pointer": "/results",
+        "key": "ancestors"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "whiteboard_create",
+      "effect": "write",
+      "scopes": [
+        "write:whiteboard:confluence"
+      ],
+      "labels": {
+        "fr": "Créer un tableau blanc",
+        "en": "Create whiteboard"
+      },
+      "input": {
+        "fields": {
+          "private": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "locale": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "de-DE",
+                    "cs-CZ",
+                    "ko-KR",
+                    "fr-FR",
+                    "it-IT",
+                    "ja-JP",
+                    "nl-NL",
+                    "nb-NO",
+                    "da-DK",
+                    "sv-SE",
+                    "fi-FI",
+                    "ru-RU",
+                    "pl-PL",
+                    "tr-TR",
+                    "hu-HU",
+                    "en-GB",
+                    "en-US",
+                    "pt-BR",
+                    "zh-CN",
+                    "zh-TW",
+                    "es-ES"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "parent_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "space_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "template_key": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "2x2-prioritization",
+                    "4ls-retro",
+                    "annual-calendar",
+                    "brainwriting",
+                    "concept-map",
+                    "crazy-8s",
+                    "daily-sync",
+                    "disruptive-brainstorm",
+                    "dot-voting",
+                    "elevator-pitch",
+                    "flow-chart",
+                    "gap-analysis",
+                    "ice-breakers",
+                    "incident-postmortem",
+                    "journey-mapping-kit",
+                    "kanban-board",
+                    "lean-coffee",
+                    "network-of-teams",
+                    "org-chart",
+                    "pi-planning",
+                    "prioritization",
+                    "prioritization-experiment",
+                    "product-roadmap",
+                    "product-vision-board",
+                    "rice",
+                    "sailboat-retro",
+                    "service-blueprint",
+                    "simple-retrospective",
+                    "sprint-planning",
+                    "sticky-note-pack",
+                    "swimlanes",
+                    "team-formation-guide",
+                    "timeline",
+                    "timeline-workflow",
+                    "user-story-map",
+                    "workflow",
+                    "vision-board",
+                    "venn-diagram",
+                    "storyboard",
+                    "action-plan",
+                    "root-cause-analysis",
+                    "executive-summary",
+                    "stakeholder-mapping",
+                    "annual-calendar-2025-2026",
+                    "health-monitor",
+                    "okr-planning",
+                    "swot-analysis",
+                    "poker-planning",
+                    "fishbone-diagram",
+                    "risk-assessment",
+                    "bounded-context",
+                    "hopes-and-fears",
+                    "swimlane-vertical"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "title": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "wiki",
+          "api",
+          "v2",
+          "whiteboards"
+        ],
+        "query": {
+          "private": "input.private"
+        },
+        "body": {
+          "json": {
+            "locale": "input.locale",
+            "parentId": "input.parent_id",
+            "spaceId": "input.space_id",
+            "templateKey": "input.template_key",
+            "title": "input.title"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "whiteboard_get",
+      "effect": "read",
+      "scopes": [
+        "read:whiteboard:confluence"
+      ],
+      "labels": {
+        "fr": "Lire un tableau blanc",
+        "en": "Get whiteboard by id"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "include_collaborators": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "include_direct_children": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "include_operations": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "include_properties": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "wiki",
+          "api",
+          "v2",
+          "whiteboards",
+          "input.id"
+        ],
+        "query": {
+          "include-collaborators": "input.include_collaborators",
+          "include-direct-children": "input.include_direct_children",
+          "include-operations": "input.include_operations",
+          "include-properties": "input.include_properties"
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "whiteboard_delete",
+      "effect": "write",
+      "scopes": [
+        "delete:whiteboard:confluence"
+      ],
+      "labels": {
+        "fr": "Supprimer un tableau blanc",
+        "en": "Delete whiteboard"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "wiki",
+          "api",
+          "v2",
+          "whiteboards",
+          "input.id"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "whiteboard_ancestor_list",
+      "effect": "read",
+      "scopes": [
+        "read:content.metadata:confluence"
+      ],
+      "labels": {
+        "fr": "Lister les éléments parents d'un tableau blanc",
+        "en": "Get all ancestors of whiteboard"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 250
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "wiki",
+          "api",
+          "v2",
+          "whiteboards",
+          "input.id",
+          "ancestors"
+        ],
+        "query": {
+          "limit": "input.limit"
+        }
+      },
+      "output": {
+        "pointer": "/results",
+        "key": "ancestors"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "database_descendant_list",
+      "effect": "read",
+      "scopes": [
+        "read:hierarchical-content:confluence"
+      ],
+      "labels": {
+        "fr": "Lister tous les éléments rangés sous une base de données",
+        "en": "Get descendants of a database"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 250
+                }
+              }
+            ]
+          },
+          "depth": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 10
+                }
+              }
+            ]
+          },
+          "cursor": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "wiki",
+          "api",
+          "v2",
+          "databases",
+          "input.id",
+          "descendants"
+        ],
+        "query": {
+          "limit": "input.limit",
+          "depth": "input.depth",
+          "cursor": "input.cursor"
+        }
+      },
+      "pagination": {
+        "style": "cursor_param",
+        "param": "cursor",
+        "next": "/_links/next"
+      },
+      "max_pages": 50,
+      "errors": {
+        "style": "http_status"
+      },
+      "functions": {
+        "response": true
+      }
+    },
+    {
+      "id": "database_child_list",
+      "effect": "read",
+      "scopes": [
+        "read:hierarchical-content:confluence"
+      ],
+      "labels": {
+        "fr": "Lister les éléments enfants d'une base de données",
+        "en": "Get direct children of a database"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "cursor": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 250
+                }
+              }
+            ]
+          },
+          "sort": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "wiki",
+          "api",
+          "v2",
+          "databases",
+          "input.id",
+          "direct-children"
+        ],
+        "query": {
+          "cursor": "input.cursor",
+          "limit": "input.limit",
+          "sort": "input.sort"
+        }
+      },
+      "pagination": {
+        "style": "cursor_param",
+        "param": "cursor",
+        "next": "/_links/next"
+      },
+      "max_pages": 50,
+      "errors": {
+        "style": "http_status"
+      },
+      "functions": {
+        "response": true
+      }
+    },
+    {
+      "id": "embed_descendant_list",
+      "effect": "read",
+      "scopes": [
+        "read:hierarchical-content:confluence"
+      ],
+      "labels": {
+        "fr": "Lister tous les éléments rangés sous un lien enrichi",
+        "en": "Get descendants of a smart link"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 250
+                }
+              }
+            ]
+          },
+          "depth": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 10
+                }
+              }
+            ]
+          },
+          "cursor": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "wiki",
+          "api",
+          "v2",
+          "embeds",
+          "input.id",
+          "descendants"
+        ],
+        "query": {
+          "limit": "input.limit",
+          "depth": "input.depth",
+          "cursor": "input.cursor"
+        }
+      },
+      "pagination": {
+        "style": "cursor_param",
+        "param": "cursor",
+        "next": "/_links/next"
+      },
+      "max_pages": 50,
+      "errors": {
+        "style": "http_status"
+      },
+      "functions": {
+        "response": true
+      }
+    },
+    {
+      "id": "embed_child_list",
+      "effect": "read",
+      "scopes": [
+        "read:hierarchical-content:confluence"
+      ],
+      "labels": {
+        "fr": "Lister les éléments enfants d'un lien enrichi",
+        "en": "Get direct children of a Smart Link"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "cursor": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 250
+                }
+              }
+            ]
+          },
+          "sort": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "wiki",
+          "api",
+          "v2",
+          "embeds",
+          "input.id",
+          "direct-children"
+        ],
+        "query": {
+          "cursor": "input.cursor",
+          "limit": "input.limit",
+          "sort": "input.sort"
+        }
+      },
+      "pagination": {
+        "style": "cursor_param",
+        "param": "cursor",
+        "next": "/_links/next"
+      },
+      "max_pages": 50,
+      "errors": {
+        "style": "http_status"
+      },
+      "functions": {
+        "response": true
+      }
+    },
+    {
+      "id": "folder_descendant_list",
+      "effect": "read",
+      "scopes": [
+        "read:hierarchical-content:confluence"
+      ],
+      "labels": {
+        "fr": "Lister tous les éléments rangés sous un dossier",
+        "en": "Get descendants of folder"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 250
+                }
+              }
+            ]
+          },
+          "depth": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 10
+                }
+              }
+            ]
+          },
+          "cursor": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "wiki",
+          "api",
+          "v2",
+          "folders",
+          "input.id",
+          "descendants"
+        ],
+        "query": {
+          "limit": "input.limit",
+          "depth": "input.depth",
+          "cursor": "input.cursor"
+        }
+      },
+      "pagination": {
+        "style": "cursor_param",
+        "param": "cursor",
+        "next": "/_links/next"
+      },
+      "max_pages": 50,
+      "errors": {
+        "style": "http_status"
+      },
+      "functions": {
+        "response": true
+      }
+    },
+    {
+      "id": "folder_child_list",
+      "effect": "read",
+      "scopes": [
+        "read:hierarchical-content:confluence"
+      ],
+      "labels": {
+        "fr": "Lister les éléments enfants d'un dossier",
+        "en": "Get direct children of a folder"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "cursor": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 250
+                }
+              }
+            ]
+          },
+          "sort": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "wiki",
+          "api",
+          "v2",
+          "folders",
+          "input.id",
+          "direct-children"
+        ],
+        "query": {
+          "cursor": "input.cursor",
+          "limit": "input.limit",
+          "sort": "input.sort"
+        }
+      },
+      "pagination": {
+        "style": "cursor_param",
+        "param": "cursor",
+        "next": "/_links/next"
+      },
+      "max_pages": 50,
+      "errors": {
+        "style": "http_status"
+      },
+      "functions": {
+        "response": true
+      }
+    },
+    {
+      "id": "whiteboard_descendant_list",
+      "effect": "read",
+      "scopes": [
+        "read:hierarchical-content:confluence"
+      ],
+      "labels": {
+        "fr": "Lister tous les éléments rangés sous un tableau blanc",
+        "en": "Get descendants of a whiteboard"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 250
+                }
+              }
+            ]
+          },
+          "depth": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 10
+                }
+              }
+            ]
+          },
+          "cursor": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "wiki",
+          "api",
+          "v2",
+          "whiteboards",
+          "input.id",
+          "descendants"
+        ],
+        "query": {
+          "limit": "input.limit",
+          "depth": "input.depth",
+          "cursor": "input.cursor"
+        }
+      },
+      "pagination": {
+        "style": "cursor_param",
+        "param": "cursor",
+        "next": "/_links/next"
+      },
+      "max_pages": 50,
+      "errors": {
+        "style": "http_status"
+      },
+      "functions": {
+        "response": true
+      }
+    },
+    {
+      "id": "whiteboard_child_list",
+      "effect": "read",
+      "scopes": [
+        "read:hierarchical-content:confluence"
+      ],
+      "labels": {
+        "fr": "Lister les éléments enfants d'un tableau blanc",
+        "en": "Get direct children of a whiteboard"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "cursor": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 250
+                }
+              }
+            ]
+          },
+          "sort": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "wiki",
+          "api",
+          "v2",
+          "whiteboards",
+          "input.id",
+          "direct-children"
+        ],
+        "query": {
+          "cursor": "input.cursor",
+          "limit": "input.limit",
+          "sort": "input.sort"
+        }
+      },
+      "pagination": {
+        "style": "cursor_param",
+        "param": "cursor",
+        "next": "/_links/next"
+      },
+      "max_pages": 50,
+      "errors": {
+        "style": "http_status"
+      },
+      "functions": {
+        "response": true
+      }
+    }
+  ]
+}

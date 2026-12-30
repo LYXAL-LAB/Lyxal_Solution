@@ -1,0 +1,812 @@
+# Réglages du générateur (scripts/connect/generate.py) du connecteur confluence (lot P5 ; plan §17.49).
+# Confluence Cloud : pages, articles de blog, commentaires, pièces jointes, étiquettes, espaces,
+# versions, propriétés, dossiers et tableaux blancs, tâches, droits, recherche CQL, personnes.
+# Générée depuis les deux descriptions OpenAPI publiées par Atlassian (API REST v2, et API REST v1 pour
+# ce que la v2 ne sert pas), puis relue (plan §6.3).
+#
+# Aucune licence déclarée : descriptions non recopiées. Spécification lue : un répertoire de deux
+# fichiers, v1.json (https://dac-static.atlassian.com/cloud/confluence/swagger.v3.json) et v2.json
+# (https://dac-static.atlassian.com/cloud/confluence/openapi-v2.v3.json), relevés le 2026-12-30, dont
+# seule l'adresse du serveur est récrite (gabarits « your-domain » que le générateur ne réunit pas) :
+#   v1.json : servers = [{"url": "https://api.atlassian.com/ex/confluence"}]
+#   v2.json : servers = [{"url": "https://api.atlassian.com/ex/confluence/wiki/api/v2"}]
+# puis enregistrés par json.dump(d, f, ensure_ascii=False, sort_keys=True, indent=1). Régénérer :
+#   python3 -I scripts/connect/generate.py crates/lyxal_connect/connectors/confluence --spec <répertoire>
+
+# « Qui suis-je », interrogation, envoi d'une pièce jointe (en-tête propre) ; listes dont l'adresse
+# suivante est relative au site et non à l'adresse d'api.atlassian.com : curseur lu par une fonction
+# propre (functions/confluence.surql)
+keep = [
+    "user_whoami",
+    "page_changes",
+    "attachment_upload",
+    "attachment_list",
+    "blog_post_attachment_list",
+    "label_attachment_list",
+    "page_attachment_list",
+    "blog_post_list",
+    "label_blog_post_list",
+    "space_blog_post_list",
+    "attachment_footer_comment_list",
+    "blog_post_footer_comment_list",
+    "blog_post_inline_comment_list",
+    "footer_comment_list",
+    "footer_comment_reply_list",
+    "inline_comment_list",
+    "inline_comment_reply_list",
+    "page_footer_comment_list",
+    "page_inline_comment_list",
+    "database_descendant_list",
+    "database_child_list",
+    "embed_descendant_list",
+    "embed_child_list",
+    "folder_descendant_list",
+    "folder_child_list",
+    "whiteboard_descendant_list",
+    "whiteboard_child_list",
+    "attachment_label_list",
+    "blog_post_label_list",
+    "label_list",
+    "page_label_list",
+    "space_content_label_list",
+    "space_label_list",
+    "label_page_list",
+    "page_list",
+    "page_descendant_list",
+    "page_child_list",
+    "space_page_list",
+    "content_search",
+    "blog_post_permission_list",
+    "page_permission_list",
+    "attachment_property_list",
+    "blog_post_property_list",
+    "comment_property_list",
+    "page_property_list",
+    "space_property_list",
+    "search",
+    "space_permission_kind_list",
+    "space_role_list",
+    "space_list",
+    "space_permission_list",
+    "space_role_assignment_list",
+    "task_list",
+    "attachment_version_list",
+    "blog_post_like_user_list",
+    "blog_post_version_list",
+    "footer_comment_like_user_list",
+    "footer_comment_version_list",
+    "inline_comment_like_user_list",
+    "inline_comment_version_list",
+    "page_like_user_list",
+    "page_version_list",
+]
+
+[connector]
+id = "confluence"
+version = "0.1.0"
+stability = "beta"
+categories = ["productivity"]
+documentation = "https://developer.atlassian.com/cloud/confluence/rest/v2/intro/"
+# Une seule adresse pour les deux moyens : Atlassian sert par api.atlassian.com les jetons OAuth et
+# les jetons d'API à portées choisies ; cloud_id est l'identifiant du site
+base_url = "https://api.atlassian.com/ex/confluence/{cloud_id}"
+max_pages = 50
+
+[source]
+download = "https://dac-static.atlassian.com/cloud/confluence/openapi-v2.v3.json"
+url = "https://dac-static.atlassian.com/cloud/confluence/openapi-v2.v3.json et https://dac-static.atlassian.com/cloud/confluence/swagger.v3.json (téléchargées le 2026-12-30, non recopiées)"
+license = "aucune licence déclarée : non recopiée dans le dépôt, lue pour les noms, chemins et schémas"
+
+# Jeton d'API à portées (adresse du compte et jeton, en Basic) ; un jeton sans portées ne vaut que sur
+# <site>.atlassian.net et n'est pas repris. OAuth 2.0 par code (« OAuth 2.0 (3LO) ») : jeton d'une
+# heure, renouvellement tournant avec offline_access ; PKCE et révocation non décrits. L'API v2 exige
+# des portées granulaires (read:page:confluence), l'API v1 des portées classiques (search:confluence).
+[auth]
+entries = [
+    { kind = "basic", apply = "basic" },
+    { kind = "oauth2_code", apply = "bearer", authorize_url = "https://auth.atlassian.com/authorize", token_url = "https://auth.atlassian.com/oauth/token", pkce = "none", client_auth = "client_secret_post", scope_separator = " ", default_scopes = ["read:confluence-user", "search:confluence", "read:space:confluence", "read:page:confluence", "write:page:confluence", "read:comment:confluence", "write:comment:confluence", "read:attachment:confluence", "offline_access"], authorize_params = { audience = "api.atlassian.com", prompt = "consent" } },
+]
+
+[test]
+operation = "user_whoami"
+
+[whoami]
+operation = "user_whoami"
+
+# Débit : budget de points non chiffré par appel ; le 429 et son Retry-After font foi
+[rate_limit]
+level = "connection"
+per_second = 10
+
+# { statusCode, message } en v1, { errors: [{ status, code, title }] } en v2 : le code HTTP décide
+[errors]
+style = "http_status"
+
+[scope]
+reason = "administration du site (audit, thèmes, apparence, mode administrateur), données propres aux applications Connect et Forge, ou protection des données de l'offre Atlassian Guard"
+
+[[scope.rules]]
+path = ".*/custom-content.*"
+keep = false
+reason = "contenu propre aux applications Connect et Forge"
+
+[[scope.rules]]
+tag = "^(Page|Children|Descendants|Ancestors)$"
+path = "^/wiki/api/v2/(pages|spaces|labels).*"
+service = "pages"
+
+[[scope.rules]]
+tag = "^(Content - children and descendants|Content versions|Content|Experimental)$"
+path = ".*/content/.*"
+service = "pages"
+
+[[scope.rules]]
+tag = "^Blog Post$"
+service = "blog_posts"
+
+[[scope.rules]]
+tag = "^Comment$"
+service = "comments"
+
+[[scope.rules]]
+tag = "^(Attachment|Content - attachments)$"
+service = "attachments"
+
+[[scope.rules]]
+tag = "^(Label|Content labels|Label info)$"
+service = "labels"
+
+[[scope.rules]]
+tag = "^Experimental$"
+path = ".*/label$"
+service = "labels"
+
+[[scope.rules]]
+tag = "^(Version|Like|Analytics)$"
+service = "versions"
+
+[[scope.rules]]
+tag = "^Content Properties$"
+path = "^/wiki/api/v2/(pages|blogposts|attachments|comments)/.*"
+service = "properties"
+
+[[scope.rules]]
+tag = "^Space Properties$"
+service = "properties"
+
+[[scope.rules]]
+tag = "^(Folder|Whiteboard|Database|Smart Link)$"
+service = "contents"
+
+[[scope.rules]]
+tag = "^(Children|Descendants|Ancestors)$"
+path = "^/wiki/api/v2/(folders|whiteboards|databases|embeds)/.*"
+service = "contents"
+
+[[scope.rules]]
+tag = "^(Space|Space Roles|Space Permissions)$"
+service = "spaces"
+
+[[scope.rules]]
+tag = "^Content Permissions$"
+path = "^/wiki/api/v2/(pages|blogposts)/.*"
+service = "permissions"
+
+[[scope.rules]]
+tag = "^Content permissions$"
+service = "permissions"
+
+[[scope.rules]]
+tag = "^(Task|Long-running task)$"
+service = "tasks"
+
+[[scope.rules]]
+tag = "^Search$"
+service = "search"
+
+[[scope.rules]]
+tag = "^Content$"
+path = ".*/content/search$"
+service = "search"
+
+[[scope.rules]]
+tag = "^Template$"
+service = "templates"
+
+[[scope.rules]]
+tag = "^(User|Users|Group|Content watches)$"
+service = "users"
+
+[exclude]
+"GET /wiki/rest/api/user/current" = "écrite à la main : user_whoami"
+"PUT /wiki/rest/api/content/{id}/child/attachment" = "écrite à la main : attachment_upload"
+"GET /wiki/rest/api/user/email" = "adresse électronique d’une personne : réservée aux applications approuvées par Atlassian"
+"GET /wiki/rest/api/user/email/bulk" = "adresse électronique d’une personne : réservée aux applications approuvées par Atlassian"
+"POST /wiki/api/v2/user/access/check-access-by-email" = "expérimentale : l’éditeur la modifie sans préavis"
+"POST /wiki/api/v2/user/access/invite-by-email" = "expérimentale : l’éditeur la modifie sans préavis"
+"GET /wiki/api/v2/databases/{id}/fields" = "expérimentale : l’éditeur la modifie sans préavis"
+"GET /wiki/api/v2/databases/{id}/views" = "expérimentale : l’éditeur la modifie sans préavis"
+"GET /wiki/api/v2/databases/{id}/entries" = "expérimentale : l’éditeur la modifie sans préavis"
+"GET /wiki/api/v2/databases/{id}/entries/{entryId}" = "expérimentale : l’éditeur la modifie sans préavis"
+"POST /wiki/api/v2/databases/{id}/entries" = "expérimentale : l’éditeur la modifie sans préavis"
+"PATCH /wiki/api/v2/databases/{id}/entries" = "expérimentale : l’éditeur la modifie sans préavis"
+"PUT /wiki/rest/api/content/blueprint/instance/{draftId}" = "publication d’un brouillon issu d’un modèle partagé : page_update publie un brouillon"
+"POST /wiki/rest/api/content/blueprint/instance/{draftId}" = "publication d’un brouillon issu d’un modèle partagé : page_update publie un brouillon"
+"GET /wiki/rest/api/space/{spaceKey}/label" = "expérimentale : space_label_list (API v2) lit les étiquettes d’un espace"
+"GET /wiki/api/v2/attachments" = "liste à réponse propre : attachment_list"
+"GET /wiki/api/v2/blogposts/{id}/attachments" = "liste à réponse propre : blog_post_attachment_list"
+"GET /wiki/api/v2/labels/{id}/attachments" = "liste à réponse propre : label_attachment_list"
+"GET /wiki/api/v2/pages/{id}/attachments" = "liste à réponse propre : page_attachment_list"
+"GET /wiki/api/v2/blogposts" = "liste à réponse propre : blog_post_list"
+"GET /wiki/api/v2/labels/{id}/blogposts" = "liste à réponse propre : label_blog_post_list"
+"GET /wiki/api/v2/spaces/{id}/blogposts" = "liste à réponse propre : space_blog_post_list"
+"GET /wiki/api/v2/attachments/{id}/footer-comments" = "liste à réponse propre : attachment_footer_comment_list"
+"GET /wiki/api/v2/blogposts/{id}/footer-comments" = "liste à réponse propre : blog_post_footer_comment_list"
+"GET /wiki/api/v2/blogposts/{id}/inline-comments" = "liste à réponse propre : blog_post_inline_comment_list"
+"GET /wiki/api/v2/footer-comments" = "liste à réponse propre : footer_comment_list"
+"GET /wiki/api/v2/footer-comments/{id}/children" = "liste à réponse propre : footer_comment_reply_list"
+"GET /wiki/api/v2/inline-comments" = "liste à réponse propre : inline_comment_list"
+"GET /wiki/api/v2/inline-comments/{id}/children" = "liste à réponse propre : inline_comment_reply_list"
+"GET /wiki/api/v2/pages/{id}/footer-comments" = "liste à réponse propre : page_footer_comment_list"
+"GET /wiki/api/v2/pages/{id}/inline-comments" = "liste à réponse propre : page_inline_comment_list"
+"GET /wiki/api/v2/databases/{id}/descendants" = "liste à réponse propre : database_descendant_list"
+"GET /wiki/api/v2/databases/{id}/direct-children" = "liste à réponse propre : database_child_list"
+"GET /wiki/api/v2/embeds/{id}/descendants" = "liste à réponse propre : embed_descendant_list"
+"GET /wiki/api/v2/embeds/{id}/direct-children" = "liste à réponse propre : embed_child_list"
+"GET /wiki/api/v2/folders/{id}/descendants" = "liste à réponse propre : folder_descendant_list"
+"GET /wiki/api/v2/folders/{id}/direct-children" = "liste à réponse propre : folder_child_list"
+"GET /wiki/api/v2/whiteboards/{id}/descendants" = "liste à réponse propre : whiteboard_descendant_list"
+"GET /wiki/api/v2/whiteboards/{id}/direct-children" = "liste à réponse propre : whiteboard_child_list"
+"GET /wiki/api/v2/attachments/{id}/labels" = "liste à réponse propre : attachment_label_list"
+"GET /wiki/api/v2/blogposts/{id}/labels" = "liste à réponse propre : blog_post_label_list"
+"GET /wiki/api/v2/labels" = "liste à réponse propre : label_list"
+"GET /wiki/api/v2/pages/{id}/labels" = "liste à réponse propre : page_label_list"
+"GET /wiki/api/v2/spaces/{id}/content/labels" = "liste à réponse propre : space_content_label_list"
+"GET /wiki/api/v2/spaces/{id}/labels" = "liste à réponse propre : space_label_list"
+"GET /wiki/api/v2/labels/{id}/pages" = "liste à réponse propre : label_page_list"
+"GET /wiki/api/v2/pages" = "liste à réponse propre : page_list"
+"GET /wiki/api/v2/pages/{id}/descendants" = "liste à réponse propre : page_descendant_list"
+"GET /wiki/api/v2/pages/{id}/direct-children" = "liste à réponse propre : page_child_list"
+"GET /wiki/api/v2/spaces/{id}/pages" = "liste à réponse propre : space_page_list"
+"GET /wiki/rest/api/content/search" = "liste à réponse propre : content_search"
+"GET /wiki/api/v2/blogposts/{id}/permissions" = "liste à réponse propre : blog_post_permission_list"
+"GET /wiki/api/v2/pages/{id}/permissions" = "liste à réponse propre : page_permission_list"
+"GET /wiki/api/v2/attachments/{attachment-id}/properties" = "liste à réponse propre : attachment_property_list"
+"GET /wiki/api/v2/blogposts/{blogpost-id}/properties" = "liste à réponse propre : blog_post_property_list"
+"GET /wiki/api/v2/comments/{comment-id}/properties" = "liste à réponse propre : comment_property_list"
+"GET /wiki/api/v2/pages/{page-id}/properties" = "liste à réponse propre : page_property_list"
+"GET /wiki/api/v2/spaces/{space-id}/properties" = "liste à réponse propre : space_property_list"
+"GET /wiki/rest/api/search" = "liste à réponse propre : search"
+"GET /wiki/api/v2/space-permissions" = "liste à réponse propre : space_permission_kind_list"
+"GET /wiki/api/v2/space-roles" = "liste à réponse propre : space_role_list"
+"GET /wiki/api/v2/spaces" = "liste à réponse propre : space_list"
+"GET /wiki/api/v2/spaces/{id}/permissions" = "liste à réponse propre : space_permission_list"
+"GET /wiki/api/v2/spaces/{id}/role-assignments" = "liste à réponse propre : space_role_assignment_list"
+"GET /wiki/api/v2/tasks" = "liste à réponse propre : task_list"
+"GET /wiki/api/v2/attachments/{id}/versions" = "liste à réponse propre : attachment_version_list"
+"GET /wiki/api/v2/blogposts/{id}/likes/users" = "liste à réponse propre : blog_post_like_user_list"
+"GET /wiki/api/v2/blogposts/{id}/versions" = "liste à réponse propre : blog_post_version_list"
+"GET /wiki/api/v2/footer-comments/{id}/likes/users" = "liste à réponse propre : footer_comment_like_user_list"
+"GET /wiki/api/v2/footer-comments/{id}/versions" = "liste à réponse propre : footer_comment_version_list"
+"GET /wiki/api/v2/inline-comments/{id}/likes/users" = "liste à réponse propre : inline_comment_like_user_list"
+"GET /wiki/api/v2/inline-comments/{id}/versions" = "liste à réponse propre : inline_comment_version_list"
+"GET /wiki/api/v2/pages/{id}/likes/users" = "liste à réponse propre : page_like_user_list"
+"GET /wiki/api/v2/pages/{id}/versions" = "liste à réponse propre : page_version_list"
+"GET /wiki/rest/api/user/bulk" = "remplacée par user_batch_get (API v2)"
+
+[inputs]
+max_depth = 1
+# Listes demandées avec « expand » : textes à virgules
+comma_lists = true
+
+# Corps d'une page ou d'un commentaire { representation, value } : 5 Mo au plus chez Confluence, 1 Mo ici
+[inputs.object_sizes]
+body = 1000000
+
+# Jeton du service de fichiers (mediaToken) et adresses de téléchargement : attachment_download sert le
+# fichier
+[secrets]
+redact = ["mediaToken", "token", "downloadLink", "apiDownloadLink"]
+
+[redirect]
+# 302 vers l'adresse signée du service de fichiers d'Atlassian
+operations = ["attachment_download", "attachment_thumbnail_download"]
+suffixes = ["api.media.atlassian.com"]
+
+# API v1 : décalage start ; Confluence peut rendre moins que demandé (« restricted by fixed system
+# limits »), seule une page vide finit la liste
+[pagination.operations]
+blog_post_property_get = { style = "none" }
+user_batch_get = { style = "none" }
+label_content_list = { style = "offset_limit", param = "start" }
+page_watcher_list = { style = "offset_limit", param = "start" }
+content_space_watcher_list = { style = "offset_limit", param = "start" }
+group_list = { style = "offset_limit", param = "start" }
+group_search = { style = "offset_limit", param = "start" }
+group_member_list = { style = "offset_limit", param = "start" }
+long_task_list = { style = "offset_limit", param = "start" }
+user_search = { style = "offset_limit", param = "start" }
+space_watcher_list = { style = "offset_limit", param = "start" }
+template_blueprint_list = { style = "offset_limit", param = "start" }
+template_list = { style = "offset_limit", param = "start" }
+user_group_list = { style = "offset_limit", param = "start" }
+
+[output.formats]
+attachment_download = "binary"
+attachment_thumbnail_download = "binary"
+
+[output.operations]
+label_content_list = { pointer = "/associatedContents/results", key = "contents" }
+page_watcher_list = { pointer = "/results", key = "watchers" }
+content_space_watcher_list = { pointer = "/results", key = "watchers" }
+group_list = { pointer = "/results", key = "groups" }
+group_search = { pointer = "/results", key = "groups" }
+group_member_list = { pointer = "/results", key = "users" }
+long_task_list = { pointer = "/results", key = "tasks" }
+user_search = { pointer = "/results", key = "results" }
+space_watcher_list = { pointer = "/results", key = "watchers" }
+template_blueprint_list = { pointer = "/results", key = "templates" }
+template_list = { pointer = "/results", key = "templates" }
+user_group_list = { pointer = "/results", key = "groups" }
+user_batch_get = { pointer = "/results", key = "users" }
+
+# Écritures sensibles : suppressions, retraits, droits, partages et envois
+[writes]
+sensitive = [
+    "attachment_delete",
+    "attachment_property_delete",
+    "blog_post_delete",
+    "blog_post_permission_add",
+    "blog_post_permission_delete",
+    "blog_post_permission_replace",
+    "blog_post_property_delete",
+    "blog_post_restriction_state_set",
+    "comment_property_delete",
+    "content_label_remove",
+    "content_label_remove_by_name",
+    "content_version_delete",
+    "content_watch_remove",
+    "database_delete",
+    "embed_delete",
+    "folder_delete",
+    "footer_comment_delete",
+    "group_create",
+    "group_delete",
+    "group_member_add",
+    "group_member_remove",
+    "inline_comment_delete",
+    "label_watch_remove",
+    "page_archive",
+    "page_delete",
+    "page_permission_add",
+    "page_permission_delete",
+    "page_permission_replace",
+    "page_property_delete",
+    "page_restriction_state_set",
+    "page_tree_copy",
+    "page_tree_delete",
+    "space_delete",
+    "space_label_remove",
+    "space_property_delete",
+    "space_role_assignment_set",
+    "space_role_based_create",
+    "space_role_create",
+    "space_role_delete",
+    "space_role_update",
+    "space_watch_remove",
+    "template_delete",
+    "whiteboard_delete",
+]
+
+# Lectures dont les critères sont dans le corps
+[effects]
+"POST /wiki/api/v2/content/convert-ids-to-types" = "read"
+"POST /wiki/api/v2/users-bulk" = "read"
+"POST /wiki/rest/api/content/{id}/permission/check" = "read"
+
+[cases]
+config = { cloud_id = "0b2a4c1e-0000-4000-8000-000000000001" }
+
+[services.labels.pages]
+fr = "Pages"
+en = "Pages"
+
+[services.labels.blog_posts]
+fr = "Articles de blog"
+en = "Blog posts"
+
+[services.labels.comments]
+fr = "Commentaires"
+en = "Comments"
+
+[services.labels.attachments]
+fr = "Pièces jointes"
+en = "Attachments"
+
+[services.labels.labels]
+fr = "Étiquettes"
+en = "Labels"
+
+[services.labels.versions]
+fr = "Versions et mentions J’aime"
+en = "Versions and likes"
+
+[services.labels.properties]
+fr = "Propriétés"
+en = "Properties"
+
+[services.labels.contents]
+fr = "Dossiers, tableaux blancs et bases"
+en = "Folders, whiteboards and databases"
+
+[services.labels.spaces]
+fr = "Espaces"
+en = "Spaces"
+
+[services.labels.permissions]
+fr = "Droits sur les pages"
+en = "Page permissions"
+
+[services.labels.tasks]
+fr = "Tâches"
+en = "Tasks"
+
+[services.labels.search]
+fr = "Recherche"
+en = "Search"
+
+[services.labels.templates]
+fr = "Modèles"
+en = "Templates"
+
+[services.labels.users]
+fr = "Personnes et groupes"
+en = "People and groups"
+
+[labels_fr]
+attachment_delete = "Supprimer une pièce jointe"
+attachment_download = "Télécharger une pièce jointe"
+attachment_footer_comment_list = "Lister les commentaires de bas de page d'une pièce jointe"
+attachment_get = "Lire une pièce jointe"
+attachment_label_list = "Lister les étiquettes d'une pièce jointe"
+attachment_list = "Lister les pièces jointes"
+attachment_property_create = "Créer une propriété d'une pièce jointe"
+attachment_property_delete = "Supprimer une propriété d'une pièce jointe"
+attachment_property_get = "Lire une propriété d'une pièce jointe"
+attachment_property_list = "Lister les propriétés d'une pièce jointe"
+attachment_property_update = "Modifier une propriété d'une pièce jointe"
+attachment_thumbnail_download = "Télécharger la vignette d'une pièce jointe"
+attachment_update = "Modifier le nom, le type ou l'emplacement d'une pièce jointe"
+attachment_version_get = "Lire une version d'une pièce jointe"
+attachment_version_list = "Lister les versions d'une pièce jointe"
+blog_post_attachment_list = "Lister les pièces jointes d'un article de blog"
+blog_post_create = "Créer un article de blog"
+blog_post_delete = "Supprimer un article de blog"
+blog_post_footer_comment_list = "Lister les commentaires de bas de page d'un article de blog"
+blog_post_get = "Lire un article de blog"
+blog_post_inline_comment_list = "Lister les commentaires dans le texte d'un article de blog"
+blog_post_label_list = "Lister les étiquettes d'un article de blog"
+blog_post_like_count_get = "Lire le nombre de mentions J'aime d'un article de blog"
+blog_post_like_user_list = "Lister les personnes qui aiment un article de blog"
+blog_post_list = "Lister les articles de blog"
+blog_post_permission_add = "Ajouter des droits propres à un article de blog"
+blog_post_permission_delete = "Retirer des droits propres d'un article de blog"
+blog_post_permission_list = "Lister les droits propres d'un article de blog"
+blog_post_permission_replace = "Remplacer les droits propres d'un article de blog"
+blog_post_property_create = "Créer une propriété d'un article de blog"
+blog_post_property_delete = "Supprimer une propriété d'un article de blog"
+blog_post_property_get = "Lire une propriété d'un article de blog"
+blog_post_property_list = "Lister les propriétés d'un article de blog"
+blog_post_property_update = "Modifier une propriété d'un article de blog"
+blog_post_restriction_state_get = "Lire l'état de restriction d'un article de blog"
+blog_post_restriction_state_set = "Définir l'état de restriction d'un article de blog"
+blog_post_update = "Modifier un article de blog"
+blog_post_version_get = "Lire une version d'un article de blog"
+blog_post_version_list = "Lister les versions d'un article de blog"
+comment_property_create = "Créer une propriété d'un commentaire"
+comment_property_delete = "Supprimer une propriété d'un commentaire"
+comment_property_get = "Lire une propriété d'un commentaire"
+comment_property_list = "Lister les propriétés d'un commentaire"
+comment_property_update = "Modifier une propriété d'un commentaire"
+content_label_add = "Ajouter des étiquettes à un contenu"
+content_label_remove = "Retirer une étiquette d'un contenu"
+content_label_remove_by_name = "Retirer une étiquette d'un contenu (nom avec « / » admis)"
+content_permission_check = "Vérifier le droit d'une personne ou d'un groupe sur un contenu"
+content_search = "Rechercher des contenus en CQL"
+content_space_watcher_list = "Lister les personnes qui suivent l'espace d'un contenu"
+content_type_match = "Trouver le type de contenus à partir de leurs identifiants"
+content_version_delete = "Supprimer une version d'un contenu"
+content_version_restore = "Restaurer une version d'un contenu"
+content_watch_add = "Suivre un contenu"
+content_watch_get = "Savoir si une personne suit un contenu"
+content_watch_remove = "Cesser de suivre un contenu"
+database_ancestor_list = "Lister les éléments parents d'une base de données"
+database_child_list = "Lister les éléments enfants d'une base de données"
+database_create = "Créer une base de données"
+database_delete = "Supprimer une base de données"
+database_descendant_list = "Lister tous les éléments rangés sous une base de données"
+database_get = "Lire une base de données"
+embed_ancestor_list = "Lister les éléments parents d'un lien enrichi"
+embed_child_list = "Lister les éléments enfants d'un lien enrichi"
+embed_create = "Créer un lien enrichi"
+embed_delete = "Supprimer un lien enrichi"
+embed_descendant_list = "Lister tous les éléments rangés sous un lien enrichi"
+embed_get = "Lire un lien enrichi"
+folder_ancestor_list = "Lister les éléments parents d'un dossier"
+folder_child_list = "Lister les éléments enfants d'un dossier"
+folder_create = "Créer un dossier"
+folder_delete = "Supprimer un dossier"
+folder_descendant_list = "Lister tous les éléments rangés sous un dossier"
+folder_get = "Lire un dossier"
+footer_comment_create = "Créer un commentaire de bas de page"
+footer_comment_delete = "Supprimer un commentaire de bas de page"
+footer_comment_get = "Lire un commentaire de bas de page"
+footer_comment_like_count_get = "Lire le nombre de mentions J'aime d'un commentaire de bas de page"
+footer_comment_like_user_list = "Lister les personnes qui aiment un commentaire de bas de page"
+footer_comment_list = "Lister les commentaires de bas de page"
+footer_comment_reply_list = "Lister les réponses à un commentaire de bas de page"
+footer_comment_update = "Modifier un commentaire de bas de page"
+footer_comment_version_get = "Lire une version d'un commentaire de bas de page"
+footer_comment_version_list = "Lister les versions d'un commentaire de bas de page"
+group_create = "Créer un groupe"
+group_delete = "Supprimer un groupe"
+group_get = "Lire un groupe"
+group_list = "Lister les groupes"
+group_member_add = "Ajouter une personne à un groupe"
+group_member_list = "Lister les membres d'un groupe"
+group_member_remove = "Retirer une personne d'un groupe"
+group_search = "Rechercher des groupes par leur nom"
+inline_comment_create = "Créer un commentaire dans le texte"
+inline_comment_delete = "Supprimer un commentaire dans le texte"
+inline_comment_get = "Lire un commentaire dans le texte"
+inline_comment_like_count_get = "Lire le nombre de mentions J'aime d'un commentaire dans le texte"
+inline_comment_like_user_list = "Lister les personnes qui aiment un commentaire dans le texte"
+inline_comment_list = "Lister les commentaires dans le texte"
+inline_comment_reply_list = "Lister les réponses à un commentaire dans le texte"
+inline_comment_update = "Modifier un commentaire dans le texte"
+inline_comment_version_get = "Lire une version d'un commentaire dans le texte"
+inline_comment_version_list = "Lister les versions d'un commentaire dans le texte"
+label_attachment_list = "Lister les pièces jointes d'une étiquette"
+label_blog_post_list = "Lister les articles de blog d'une étiquette"
+label_content_list = "Lister les contenus d'une étiquette donnée par son nom"
+label_list = "Lister les étiquettes"
+label_page_list = "Lister les pages d'une étiquette"
+label_watch_add = "Suivre une étiquette"
+label_watch_get = "Savoir si une personne suit une étiquette"
+label_watch_remove = "Cesser de suivre une étiquette"
+long_task_get = "Lire l'avancement d'une tâche longue"
+long_task_list = "Lister les tâches longues"
+page_ancestor_list = "Lister les éléments parents d'une page"
+page_archive = "Archiver des pages"
+page_attachment_list = "Lister les pièces jointes d'une page"
+page_child_list = "Lister les éléments enfants d'une page"
+page_copy = "Copier une page"
+page_create = "Créer une page"
+page_delete = "Supprimer une page"
+page_descendant_list = "Lister tous les éléments rangés sous une page"
+page_footer_comment_list = "Lister les commentaires de bas de page d'une page"
+page_get = "Lire une page"
+page_inline_comment_list = "Lister les commentaires dans le texte d'une page"
+page_label_list = "Lister les étiquettes d'une page"
+page_like_count_get = "Lire le nombre de mentions J'aime d'une page"
+page_like_user_list = "Lister les personnes qui aiment une page"
+page_list = "Lister les pages"
+page_move = "Déplacer une page"
+page_permission_add = "Ajouter des droits propres à une page"
+page_permission_delete = "Retirer des droits propres d'une page"
+page_permission_list = "Lister les droits propres d'une page"
+page_permission_replace = "Remplacer les droits propres d'une page"
+page_property_create = "Créer une propriété d'une page"
+page_property_delete = "Supprimer une propriété d'une page"
+page_property_get = "Lire une propriété d'une page"
+page_property_list = "Lister les propriétés d'une page"
+page_property_update = "Modifier une propriété d'une page"
+page_restriction_state_get = "Lire l'état de restriction d'une page"
+page_restriction_state_set = "Définir l'état de restriction d'une page"
+page_title_update = "Modifier le titre d'une page"
+page_tree_copy = "Copier une page et toutes celles qu'elle contient"
+page_tree_delete = "Mettre à la corbeille une page et toutes celles qu'elle contient"
+page_update = "Modifier une page"
+page_version_get = "Lire une version d'une page"
+page_version_list = "Lister les versions d'une page"
+page_watcher_list = "Lister les personnes qui suivent une page"
+search = "Rechercher en CQL dans tout le site"
+space_blog_post_list = "Lister les articles de blog d'un espace"
+space_content_label_list = "Lister les étiquettes des contenus d'un espace"
+space_create = "Créer un espace"
+space_delete = "Supprimer un espace"
+space_get = "Lire un espace"
+space_label_add = "Ajouter des étiquettes à un espace"
+space_label_list = "Lister les étiquettes d'un espace"
+space_label_remove = "Retirer une étiquette d'un espace"
+space_list = "Lister les espaces"
+space_page_list = "Lister les pages d'un espace"
+space_permission_kind_list = "Lister les droits d'espace existants"
+space_permission_list = "Lister les droits accordés dans un espace"
+space_private_create = "Créer un espace privé"
+space_property_create = "Créer une propriété d'un espace"
+space_property_delete = "Supprimer une propriété d'un espace"
+space_property_get = "Lire une propriété d'un espace"
+space_property_list = "Lister les propriétés d'un espace"
+space_property_update = "Modifier une propriété d'un espace"
+space_role_assignment_list = "Lister les rôles attribués dans un espace"
+space_role_assignment_set = "Attribuer des rôles dans un espace"
+space_role_based_create = "Créer un espace avec des rôles d'espace"
+space_role_create = "Créer un rôle d'espace"
+space_role_delete = "Supprimer un rôle d'espace"
+space_role_get = "Lire un rôle d'espace"
+space_role_list = "Lister les rôles d'espace"
+space_role_mode_get = "Lire le mode des rôles d'espace du site"
+space_role_update = "Modifier un rôle d'espace"
+space_update = "Modifier un espace"
+space_watch_add = "Suivre un espace"
+space_watch_get = "Savoir si une personne suit un espace"
+space_watch_remove = "Cesser de suivre un espace"
+space_watcher_list = "Lister les personnes qui suivent un espace"
+task_get = "Lire une tâche"
+task_list = "Lister les tâches"
+task_update = "Modifier une tâche"
+template_blueprint_list = "Lister les modèles fournis par les applications"
+template_create = "Créer un modèle"
+template_delete = "Supprimer un modèle"
+template_get = "Lire un modèle"
+template_list = "Lister les modèles"
+template_update = "Modifier un modèle"
+user_anonymous_get = "Lire la fiche du visiteur anonyme"
+user_batch_get = "Lire plusieurs personnes"
+user_get = "Lire une personne"
+user_group_list = "Lister les groupes d'une personne"
+user_search = "Rechercher des personnes en CQL"
+view_count_get = "Compter les vues d'un contenu"
+viewer_count_get = "Compter les personnes qui ont vu un contenu"
+whiteboard_ancestor_list = "Lister les éléments parents d'un tableau blanc"
+whiteboard_child_list = "Lister les éléments enfants d'un tableau blanc"
+whiteboard_create = "Créer un tableau blanc"
+whiteboard_delete = "Supprimer un tableau blanc"
+whiteboard_descendant_list = "Lister tous les éléments rangés sous un tableau blanc"
+whiteboard_get = "Lire un tableau blanc"
+
+# --- Noms stables : table tenue par generate.py (dernière table du fichier) ---
+[names]
+"DELETE /wiki/api/v2/attachments/{attachment-id}/properties/{property-id}" = "attachment_property_delete"
+"DELETE /wiki/api/v2/attachments/{id}" = "attachment_delete"
+"DELETE /wiki/api/v2/blogposts/{blogpost-id}/properties/{property-id}" = "blog_post_property_delete"
+"DELETE /wiki/api/v2/blogposts/{id}" = "blog_post_delete"
+"DELETE /wiki/api/v2/blogposts/{id}/permissions" = "blog_post_permission_delete"
+"DELETE /wiki/api/v2/comments/{comment-id}/properties/{property-id}" = "comment_property_delete"
+"DELETE /wiki/api/v2/databases/{id}" = "database_delete"
+"DELETE /wiki/api/v2/embeds/{id}" = "embed_delete"
+"DELETE /wiki/api/v2/folders/{id}" = "folder_delete"
+"DELETE /wiki/api/v2/footer-comments/{comment-id}" = "footer_comment_delete"
+"DELETE /wiki/api/v2/inline-comments/{comment-id}" = "inline_comment_delete"
+"DELETE /wiki/api/v2/pages/{id}" = "page_delete"
+"DELETE /wiki/api/v2/pages/{id}/permissions" = "page_permission_delete"
+"DELETE /wiki/api/v2/pages/{page-id}/properties/{property-id}" = "page_property_delete"
+"DELETE /wiki/api/v2/space-roles/{id}" = "space_role_delete"
+"DELETE /wiki/api/v2/spaces/{space-id}/properties/{property-id}" = "space_property_delete"
+"DELETE /wiki/api/v2/whiteboards/{id}" = "whiteboard_delete"
+"DELETE /wiki/rest/api/content/{id}/label" = "content_label_remove_by_name"
+"DELETE /wiki/rest/api/content/{id}/label/{label}" = "content_label_remove"
+"DELETE /wiki/rest/api/content/{id}/pageTree" = "page_tree_delete"
+"DELETE /wiki/rest/api/content/{id}/version/{versionNumber}" = "content_version_delete"
+"DELETE /wiki/rest/api/group/by-id" = "group_delete"
+"DELETE /wiki/rest/api/group/userByGroupId" = "group_member_remove"
+"DELETE /wiki/rest/api/space/{spaceKey}" = "space_delete"
+"DELETE /wiki/rest/api/space/{spaceKey}/label" = "space_label_remove"
+"DELETE /wiki/rest/api/template/{contentTemplateId}" = "template_delete"
+"DELETE /wiki/rest/api/user/watch/content/{contentId}" = "content_watch_remove"
+"DELETE /wiki/rest/api/user/watch/label/{labelName}" = "label_watch_remove"
+"DELETE /wiki/rest/api/user/watch/space/{spaceKey}" = "space_watch_remove"
+"GET /wiki/api/v2/attachments/{attachment-id}/properties/{property-id}" = "attachment_property_get"
+"GET /wiki/api/v2/attachments/{attachment-id}/versions/{version-number}" = "attachment_version_get"
+"GET /wiki/api/v2/attachments/{id}" = "attachment_get"
+"GET /wiki/api/v2/attachments/{id}/thumbnail/download" = "attachment_thumbnail_download"
+"GET /wiki/api/v2/blogposts/{blogpost-id}/properties/{property-id}" = "blog_post_property_get"
+"GET /wiki/api/v2/blogposts/{blogpost-id}/versions/{version-number}" = "blog_post_version_get"
+"GET /wiki/api/v2/blogposts/{id}" = "blog_post_get"
+"GET /wiki/api/v2/blogposts/{id}/likes/count" = "blog_post_like_count_get"
+"GET /wiki/api/v2/blogposts/{id}/restriction-state" = "blog_post_restriction_state_get"
+"GET /wiki/api/v2/comments/{comment-id}/properties/{property-id}" = "comment_property_get"
+"GET /wiki/api/v2/databases/{id}" = "database_get"
+"GET /wiki/api/v2/databases/{id}/ancestors" = "database_ancestor_list"
+"GET /wiki/api/v2/embeds/{id}" = "embed_get"
+"GET /wiki/api/v2/embeds/{id}/ancestors" = "embed_ancestor_list"
+"GET /wiki/api/v2/folders/{id}" = "folder_get"
+"GET /wiki/api/v2/folders/{id}/ancestors" = "folder_ancestor_list"
+"GET /wiki/api/v2/footer-comments/{comment-id}" = "footer_comment_get"
+"GET /wiki/api/v2/footer-comments/{id}/likes/count" = "footer_comment_like_count_get"
+"GET /wiki/api/v2/footer-comments/{id}/versions/{version-number}" = "footer_comment_version_get"
+"GET /wiki/api/v2/inline-comments/{comment-id}" = "inline_comment_get"
+"GET /wiki/api/v2/inline-comments/{id}/likes/count" = "inline_comment_like_count_get"
+"GET /wiki/api/v2/inline-comments/{id}/versions/{version-number}" = "inline_comment_version_get"
+"GET /wiki/api/v2/pages/{id}" = "page_get"
+"GET /wiki/api/v2/pages/{id}/ancestors" = "page_ancestor_list"
+"GET /wiki/api/v2/pages/{id}/likes/count" = "page_like_count_get"
+"GET /wiki/api/v2/pages/{id}/restriction-state" = "page_restriction_state_get"
+"GET /wiki/api/v2/pages/{page-id}/properties/{property-id}" = "page_property_get"
+"GET /wiki/api/v2/pages/{page-id}/versions/{version-number}" = "page_version_get"
+"GET /wiki/api/v2/space-role-mode" = "space_role_mode_get"
+"GET /wiki/api/v2/space-roles/{id}" = "space_role_get"
+"GET /wiki/api/v2/spaces/{id}" = "space_get"
+"GET /wiki/api/v2/spaces/{space-id}/properties/{property-id}" = "space_property_get"
+"GET /wiki/api/v2/tasks/{id}" = "task_get"
+"GET /wiki/api/v2/whiteboards/{id}" = "whiteboard_get"
+"GET /wiki/api/v2/whiteboards/{id}/ancestors" = "whiteboard_ancestor_list"
+"GET /wiki/rest/api/analytics/content/{contentId}/viewers" = "viewer_count_get"
+"GET /wiki/rest/api/analytics/content/{contentId}/views" = "view_count_get"
+"GET /wiki/rest/api/content/{id}/child/attachment/{attachmentId}/download" = "attachment_download"
+"GET /wiki/rest/api/content/{id}/notification/child-created" = "page_watcher_list"
+"GET /wiki/rest/api/content/{id}/notification/created" = "content_space_watcher_list"
+"GET /wiki/rest/api/group" = "group_list"
+"GET /wiki/rest/api/group/by-id" = "group_get"
+"GET /wiki/rest/api/group/picker" = "group_search"
+"GET /wiki/rest/api/group/{groupId}/membersByGroupId" = "group_member_list"
+"GET /wiki/rest/api/label" = "label_content_list"
+"GET /wiki/rest/api/longtask" = "long_task_list"
+"GET /wiki/rest/api/longtask/{id}" = "long_task_get"
+"GET /wiki/rest/api/search/user" = "user_search"
+"GET /wiki/rest/api/space/{spaceKey}/watch" = "space_watcher_list"
+"GET /wiki/rest/api/template/blueprint" = "template_blueprint_list"
+"GET /wiki/rest/api/template/page" = "template_list"
+"GET /wiki/rest/api/template/{contentTemplateId}" = "template_get"
+"GET /wiki/rest/api/user" = "user_get"
+"GET /wiki/rest/api/user/anonymous" = "user_anonymous_get"
+"GET /wiki/rest/api/user/memberof" = "user_group_list"
+"GET /wiki/rest/api/user/watch/content/{contentId}" = "content_watch_get"
+"GET /wiki/rest/api/user/watch/label/{labelName}" = "label_watch_get"
+"GET /wiki/rest/api/user/watch/space/{spaceKey}" = "space_watch_get"
+"POST /wiki/api/v2/attachments/{attachment-id}/properties" = "attachment_property_create"
+"POST /wiki/api/v2/blogposts" = "blog_post_create"
+"POST /wiki/api/v2/blogposts/{blogpost-id}/properties" = "blog_post_property_create"
+"POST /wiki/api/v2/blogposts/{id}/permissions" = "blog_post_permission_add"
+"POST /wiki/api/v2/comments/{comment-id}/properties" = "comment_property_create"
+"POST /wiki/api/v2/content/convert-ids-to-types" = "content_type_match"
+"POST /wiki/api/v2/databases" = "database_create"
+"POST /wiki/api/v2/embeds" = "embed_create"
+"POST /wiki/api/v2/folders" = "folder_create"
+"POST /wiki/api/v2/footer-comments" = "footer_comment_create"
+"POST /wiki/api/v2/inline-comments" = "inline_comment_create"
+"POST /wiki/api/v2/pages" = "page_create"
+"POST /wiki/api/v2/pages/{id}/permissions" = "page_permission_add"
+"POST /wiki/api/v2/pages/{page-id}/properties" = "page_property_create"
+"POST /wiki/api/v2/space-roles" = "space_role_create"
+"POST /wiki/api/v2/spaces" = "space_role_based_create"
+"POST /wiki/api/v2/spaces/{id}/role-assignments" = "space_role_assignment_set"
+"POST /wiki/api/v2/spaces/{space-id}/properties" = "space_property_create"
+"POST /wiki/api/v2/users-bulk" = "user_batch_get"
+"POST /wiki/api/v2/whiteboards" = "whiteboard_create"
+"POST /wiki/rest/api/content/archive" = "page_archive"
+"POST /wiki/rest/api/content/{id}/copy" = "page_copy"
+"POST /wiki/rest/api/content/{id}/label" = "content_label_add"
+"POST /wiki/rest/api/content/{id}/pagehierarchy/copy" = "page_tree_copy"
+"POST /wiki/rest/api/content/{id}/permission/check" = "content_permission_check"
+"POST /wiki/rest/api/content/{id}/version" = "content_version_restore"
+"POST /wiki/rest/api/group" = "group_create"
+"POST /wiki/rest/api/group/userByGroupId" = "group_member_add"
+"POST /wiki/rest/api/space" = "space_create"
+"POST /wiki/rest/api/space/_private" = "space_private_create"
+"POST /wiki/rest/api/space/{spaceKey}/label" = "space_label_add"
+"POST /wiki/rest/api/template" = "template_create"
+"POST /wiki/rest/api/user/watch/content/{contentId}" = "content_watch_add"
+"POST /wiki/rest/api/user/watch/label/{labelName}" = "label_watch_add"
+"POST /wiki/rest/api/user/watch/space/{spaceKey}" = "space_watch_add"
+"PUT /wiki/api/v2/attachments/{attachment-id}/properties/{property-id}" = "attachment_property_update"
+"PUT /wiki/api/v2/blogposts/{blogpost-id}/properties/{property-id}" = "blog_post_property_update"
+"PUT /wiki/api/v2/blogposts/{id}" = "blog_post_update"
+"PUT /wiki/api/v2/blogposts/{id}/permissions" = "blog_post_permission_replace"
+"PUT /wiki/api/v2/blogposts/{id}/restriction-state" = "blog_post_restriction_state_set"
+"PUT /wiki/api/v2/comments/{comment-id}/properties/{property-id}" = "comment_property_update"
+"PUT /wiki/api/v2/footer-comments/{comment-id}" = "footer_comment_update"
+"PUT /wiki/api/v2/inline-comments/{comment-id}" = "inline_comment_update"
+"PUT /wiki/api/v2/pages/{id}" = "page_update"
+"PUT /wiki/api/v2/pages/{id}/permissions" = "page_permission_replace"
+"PUT /wiki/api/v2/pages/{id}/restriction-state" = "page_restriction_state_set"
+"PUT /wiki/api/v2/pages/{id}/title" = "page_title_update"
+"PUT /wiki/api/v2/pages/{page-id}/properties/{property-id}" = "page_property_update"
+"PUT /wiki/api/v2/space-roles/{id}" = "space_role_update"
+"PUT /wiki/api/v2/spaces/{space-id}/properties/{property-id}" = "space_property_update"
+"PUT /wiki/api/v2/tasks/{id}" = "task_update"
+"PUT /wiki/rest/api/content/{id}/child/attachment/{attachmentId}" = "attachment_update"
+"PUT /wiki/rest/api/content/{pageId}/move/{position}/{targetId}" = "page_move"
+"PUT /wiki/rest/api/space/{spaceKey}" = "space_update"
+"PUT /wiki/rest/api/template" = "template_update"

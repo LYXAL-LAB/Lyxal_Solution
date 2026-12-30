@@ -1,0 +1,301 @@
+{
+  "operations": [
+    {
+      "id": "user_search",
+      "effect": "read",
+      "scopes": [
+        "read:content-details:confluence"
+      ],
+      "labels": {
+        "fr": "Rechercher des personnes en CQL",
+        "en": "Search users"
+      },
+      "input": {
+        "fields": {
+          "cql": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "start": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 0
+                }
+              }
+            ]
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 0
+                }
+              }
+            ]
+          },
+          "expand": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "site_permission_type_filter": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "all",
+                    "externalCollaborator",
+                    "none"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "wiki",
+          "rest",
+          "api",
+          "search",
+          "user"
+        ],
+        "query": {
+          "cql": "input.cql",
+          "start": "input.start",
+          "limit": "input.limit",
+          "expand": "input.expand",
+          "sitePermissionTypeFilter": "input.site_permission_type_filter"
+        }
+      },
+      "pagination": {
+        "style": "offset_limit",
+        "param": "start"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/results",
+        "key": "results",
+        "redact": [
+          "mediaToken",
+          "token"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "search",
+      "effect": "read",
+      "scopes": [
+        "search:confluence"
+      ],
+      "labels": {
+        "fr": "Rechercher en CQL dans tout le site",
+        "en": "Search content"
+      },
+      "input": {
+        "fields": {
+          "cql": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "cqlcontext": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "cursor": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "next": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "prev": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 0
+                }
+              }
+            ]
+          },
+          "start": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 0
+                }
+              }
+            ]
+          },
+          "include_archived_spaces": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "exclude_current_spaces": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "excerpt": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "highlight",
+                    "indexed",
+                    "none",
+                    "highlight_unescaped",
+                    "indexed_unescaped"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "site_permission_type_filter": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "all",
+                    "externalCollaborator",
+                    "none"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "n": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "expand": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "wiki",
+          "rest",
+          "api",
+          "search"
+        ],
+        "query": {
+          "cql": "input.cql",
+          "cqlcontext": "input.cqlcontext",
+          "cursor": "input.cursor",
+          "next": "input.next",
+          "prev": "input.prev",
+          "limit": "input.limit",
+          "start": "input.start",
+          "includeArchivedSpaces": "input.include_archived_spaces",
+          "excludeCurrentSpaces": "input.exclude_current_spaces",
+          "excerpt": "input.excerpt",
+          "sitePermissionTypeFilter": "input.site_permission_type_filter",
+          "_": "input.n",
+          "expand": "input.expand"
+        }
+      },
+      "output": {
+        "redact": [
+          "mediaToken",
+          "token"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      },
+      "pagination": {
+        "style": "cursor_param",
+        "param": "cursor",
+        "next": "/_links/next"
+      },
+      "max_pages": 50,
+      "functions": {
+        "response": true
+      }
+    }
+  ]
+}

@@ -1,0 +1,1082 @@
+{
+  "operations": [
+    {
+      "id": "blog_post_permission_add",
+      "effect": "write",
+      "scopes": [
+        "write:page:confluence"
+      ],
+      "labels": {
+        "fr": "Ajouter des droits propres à un article de blog",
+        "en": "Add blog post permissions"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "allow_self_lockout": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "permissions": {
+            "pipeline": [
+              {
+                "rule": "array_objects",
+                "options": {
+                  "allow_empty_objects": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "is_object"
+                    },
+                    {
+                      "rule": "max_serialized_length",
+                      "options": {
+                        "max_length": 65536
+                      }
+                    }
+                  ]
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "wiki",
+          "api",
+          "v2",
+          "blogposts",
+          "input.id",
+          "permissions"
+        ],
+        "query": {
+          "allow-self-lockout": "input.allow_self_lockout"
+        },
+        "body": {
+          "json": {
+            "permissions": "input.permissions"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "blog_post_permission_replace",
+      "effect": "write",
+      "scopes": [
+        "write:page:confluence"
+      ],
+      "labels": {
+        "fr": "Remplacer les droits propres d'un article de blog",
+        "en": "Set blog post permissions"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "allow_self_lockout": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "permissions": {
+            "pipeline": [
+              {
+                "rule": "array_objects",
+                "options": {
+                  "allow_empty_objects": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "is_object"
+                    },
+                    {
+                      "rule": "max_serialized_length",
+                      "options": {
+                        "max_length": 65536
+                      }
+                    }
+                  ]
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PUT",
+        "path": [
+          "wiki",
+          "api",
+          "v2",
+          "blogposts",
+          "input.id",
+          "permissions"
+        ],
+        "query": {
+          "allow-self-lockout": "input.allow_self_lockout"
+        },
+        "body": {
+          "json": {
+            "permissions": "input.permissions"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "blog_post_permission_delete",
+      "effect": "write",
+      "scopes": [
+        "write:page:confluence"
+      ],
+      "labels": {
+        "fr": "Retirer des droits propres d'un article de blog",
+        "en": "Delete blog post permissions"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "operation": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "read",
+                    "update"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "principal_type": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "user",
+                    "group"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "principal_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "allow_self_lockout": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "wiki",
+          "api",
+          "v2",
+          "blogposts",
+          "input.id",
+          "permissions"
+        ],
+        "query": {
+          "operation": "input.operation",
+          "principal-type": "input.principal_type",
+          "principal-id": "input.principal_id",
+          "allow-self-lockout": "input.allow_self_lockout"
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "blog_post_restriction_state_get",
+      "effect": "read",
+      "scopes": [
+        "read:page:confluence"
+      ],
+      "labels": {
+        "fr": "Lire l'état de restriction d'un article de blog",
+        "en": "Get blog post restriction state"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "wiki",
+          "api",
+          "v2",
+          "blogposts",
+          "input.id",
+          "restriction-state"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "blog_post_restriction_state_set",
+      "effect": "write",
+      "scopes": [
+        "write:page:confluence"
+      ],
+      "labels": {
+        "fr": "Définir l'état de restriction d'un article de blog",
+        "en": "Set blog post restriction state"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "allow_self_lockout": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "state": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "OPEN",
+                    "EDIT_RESTRICTED",
+                    "VIEW_RESTRICTED"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PUT",
+        "path": [
+          "wiki",
+          "api",
+          "v2",
+          "blogposts",
+          "input.id",
+          "restriction-state"
+        ],
+        "query": {
+          "allow-self-lockout": "input.allow_self_lockout"
+        },
+        "body": {
+          "json": {
+            "state": "input.state"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "page_permission_add",
+      "effect": "write",
+      "scopes": [
+        "write:page:confluence"
+      ],
+      "labels": {
+        "fr": "Ajouter des droits propres à une page",
+        "en": "Add page permissions"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "allow_self_lockout": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "permissions": {
+            "pipeline": [
+              {
+                "rule": "array_objects",
+                "options": {
+                  "allow_empty_objects": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "is_object"
+                    },
+                    {
+                      "rule": "max_serialized_length",
+                      "options": {
+                        "max_length": 65536
+                      }
+                    }
+                  ]
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "wiki",
+          "api",
+          "v2",
+          "pages",
+          "input.id",
+          "permissions"
+        ],
+        "query": {
+          "allow-self-lockout": "input.allow_self_lockout"
+        },
+        "body": {
+          "json": {
+            "permissions": "input.permissions"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "page_permission_replace",
+      "effect": "write",
+      "scopes": [
+        "write:page:confluence"
+      ],
+      "labels": {
+        "fr": "Remplacer les droits propres d'une page",
+        "en": "Set page permissions"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "allow_self_lockout": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "permissions": {
+            "pipeline": [
+              {
+                "rule": "array_objects",
+                "options": {
+                  "allow_empty_objects": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "is_object"
+                    },
+                    {
+                      "rule": "max_serialized_length",
+                      "options": {
+                        "max_length": 65536
+                      }
+                    }
+                  ]
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PUT",
+        "path": [
+          "wiki",
+          "api",
+          "v2",
+          "pages",
+          "input.id",
+          "permissions"
+        ],
+        "query": {
+          "allow-self-lockout": "input.allow_self_lockout"
+        },
+        "body": {
+          "json": {
+            "permissions": "input.permissions"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "page_permission_delete",
+      "effect": "write",
+      "scopes": [
+        "write:page:confluence"
+      ],
+      "labels": {
+        "fr": "Retirer des droits propres d'une page",
+        "en": "Delete page permissions"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "operation": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "read",
+                    "update"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "principal_type": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "user",
+                    "group"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "principal_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "allow_self_lockout": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "wiki",
+          "api",
+          "v2",
+          "pages",
+          "input.id",
+          "permissions"
+        ],
+        "query": {
+          "operation": "input.operation",
+          "principal-type": "input.principal_type",
+          "principal-id": "input.principal_id",
+          "allow-self-lockout": "input.allow_self_lockout"
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "page_restriction_state_get",
+      "effect": "read",
+      "scopes": [
+        "read:page:confluence"
+      ],
+      "labels": {
+        "fr": "Lire l'état de restriction d'une page",
+        "en": "Get page restriction state"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "wiki",
+          "api",
+          "v2",
+          "pages",
+          "input.id",
+          "restriction-state"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "page_restriction_state_set",
+      "effect": "write",
+      "scopes": [
+        "write:page:confluence"
+      ],
+      "labels": {
+        "fr": "Définir l'état de restriction d'une page",
+        "en": "Set page restriction state"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "allow_self_lockout": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "state": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "OPEN",
+                    "EDIT_RESTRICTED",
+                    "VIEW_RESTRICTED"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PUT",
+        "path": [
+          "wiki",
+          "api",
+          "v2",
+          "pages",
+          "input.id",
+          "restriction-state"
+        ],
+        "query": {
+          "allow-self-lockout": "input.allow_self_lockout"
+        },
+        "body": {
+          "json": {
+            "state": "input.state"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "content_permission_check",
+      "effect": "read",
+      "scopes": [
+        "read:confluence-content.permission"
+      ],
+      "labels": {
+        "fr": "Vérifier le droit d'une personne ou d'un groupe sur un contenu",
+        "en": "Check content permissions"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "operation": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "read",
+                    "update",
+                    "delete"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          },
+          "subject": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "identifier": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "required": true
+                      },
+                      "type": {
+                        "pipeline": [
+                          {
+                            "rule": "enum",
+                            "options": {
+                              "allowed": [
+                                "user",
+                                "group"
+                              ],
+                              "case_sensitive": true
+                            }
+                          }
+                        ],
+                        "required": true
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "wiki",
+          "rest",
+          "api",
+          "content",
+          "input.id",
+          "permission",
+          "check"
+        ],
+        "body": {
+          "json": {
+            "operation": "input.operation",
+            "subject": "input.subject"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "blog_post_permission_list",
+      "effect": "read",
+      "scopes": [
+        "read:page:confluence"
+      ],
+      "labels": {
+        "fr": "Lister les droits propres d'un article de blog",
+        "en": "Get blog post permissions"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "operation": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "read",
+                    "update"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "principal_type": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "user",
+                    "group"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "principal_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "cursor": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 250
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "wiki",
+          "api",
+          "v2",
+          "blogposts",
+          "input.id",
+          "permissions"
+        ],
+        "query": {
+          "operation": "input.operation",
+          "principal-type": "input.principal_type",
+          "principal-id": "input.principal_id",
+          "cursor": "input.cursor",
+          "limit": "input.limit"
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      },
+      "pagination": {
+        "style": "cursor_param",
+        "param": "cursor",
+        "next": "/_links/next"
+      },
+      "max_pages": 50,
+      "functions": {
+        "response": true
+      }
+    },
+    {
+      "id": "page_permission_list",
+      "effect": "read",
+      "scopes": [
+        "read:page:confluence"
+      ],
+      "labels": {
+        "fr": "Lister les droits propres d'une page",
+        "en": "Get page permissions"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "operation": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "read",
+                    "update"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "principal_type": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "user",
+                    "group"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "principal_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "cursor": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 250
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "wiki",
+          "api",
+          "v2",
+          "pages",
+          "input.id",
+          "permissions"
+        ],
+        "query": {
+          "operation": "input.operation",
+          "principal-type": "input.principal_type",
+          "principal-id": "input.principal_id",
+          "cursor": "input.cursor",
+          "limit": "input.limit"
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      },
+      "pagination": {
+        "style": "cursor_param",
+        "param": "cursor",
+        "next": "/_links/next"
+      },
+      "max_pages": 50,
+      "functions": {
+        "response": true
+      }
+    }
+  ]
+}

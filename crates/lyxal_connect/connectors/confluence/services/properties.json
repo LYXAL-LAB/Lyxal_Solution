@@ -1,0 +1,1899 @@
+{
+  "operations": [
+    {
+      "id": "attachment_property_create",
+      "effect": "write",
+      "scopes": [
+        "read:attachment:confluence",
+        "write:attachment:confluence"
+      ],
+      "labels": {
+        "fr": "Créer une propriété d'une pièce jointe",
+        "en": "Create content property for attachment"
+      },
+      "input": {
+        "fields": {
+          "attachment_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "(att)?[0-9]+"
+                }
+              }
+            ],
+            "required": true
+          },
+          "key": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "value": {
+            "pipeline": [
+              {
+                "rule": "max_serialized_length",
+                "options": {
+                  "max_length": 65536
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "wiki",
+          "api",
+          "v2",
+          "attachments",
+          "input.attachment_id",
+          "properties"
+        ],
+        "body": {
+          "json": {
+            "key": "input.key",
+            "value": "input.value"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "attachment_property_get",
+      "effect": "read",
+      "scopes": [
+        "read:attachment:confluence"
+      ],
+      "labels": {
+        "fr": "Lire une propriété d'une pièce jointe",
+        "en": "Get content property for attachment by id"
+      },
+      "input": {
+        "fields": {
+          "attachment_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "(att)?0-9+"
+                }
+              }
+            ],
+            "required": true
+          },
+          "property_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "wiki",
+          "api",
+          "v2",
+          "attachments",
+          "input.attachment_id",
+          "properties",
+          "input.property_id"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "attachment_property_update",
+      "effect": "write",
+      "scopes": [
+        "read:attachment:confluence",
+        "write:attachment:confluence"
+      ],
+      "labels": {
+        "fr": "Modifier une propriété d'une pièce jointe",
+        "en": "Update content property for attachment by id"
+      },
+      "input": {
+        "fields": {
+          "attachment_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "(att)?[0-9]+"
+                }
+              }
+            ],
+            "required": true
+          },
+          "property_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "key": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "value": {
+            "pipeline": [
+              {
+                "rule": "max_serialized_length",
+                "options": {
+                  "max_length": 65536
+                }
+              }
+            ]
+          },
+          "version": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "message": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ]
+                      },
+                      "number": {
+                        "pipeline": [
+                          {
+                            "rule": "integer"
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PUT",
+        "path": [
+          "wiki",
+          "api",
+          "v2",
+          "attachments",
+          "input.attachment_id",
+          "properties",
+          "input.property_id"
+        ],
+        "body": {
+          "json": {
+            "key": "input.key",
+            "value": "input.value",
+            "version": "input.version"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "attachment_property_delete",
+      "effect": "write",
+      "scopes": [
+        "read:attachment:confluence",
+        "write:attachment:confluence"
+      ],
+      "labels": {
+        "fr": "Supprimer une propriété d'une pièce jointe",
+        "en": "Delete content property for attachment by id"
+      },
+      "input": {
+        "fields": {
+          "attachment_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "(att)?[0-9]+"
+                }
+              }
+            ],
+            "required": true
+          },
+          "property_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "wiki",
+          "api",
+          "v2",
+          "attachments",
+          "input.attachment_id",
+          "properties",
+          "input.property_id"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "blog_post_property_create",
+      "effect": "write",
+      "scopes": [
+        "read:page:confluence",
+        "write:page:confluence"
+      ],
+      "labels": {
+        "fr": "Créer une propriété d'un article de blog",
+        "en": "Create content property for blog post"
+      },
+      "input": {
+        "fields": {
+          "blogpost_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "key": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "value": {
+            "pipeline": [
+              {
+                "rule": "max_serialized_length",
+                "options": {
+                  "max_length": 65536
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "wiki",
+          "api",
+          "v2",
+          "blogposts",
+          "input.blogpost_id",
+          "properties"
+        ],
+        "body": {
+          "json": {
+            "key": "input.key",
+            "value": "input.value"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "blog_post_property_get",
+      "effect": "read",
+      "scopes": [
+        "read:page:confluence"
+      ],
+      "labels": {
+        "fr": "Lire une propriété d'un article de blog",
+        "en": "Get content property for blog post by id"
+      },
+      "input": {
+        "fields": {
+          "blogpost_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "property_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "wiki",
+          "api",
+          "v2",
+          "blogposts",
+          "input.blogpost_id",
+          "properties",
+          "input.property_id"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "blog_post_property_update",
+      "effect": "write",
+      "scopes": [
+        "read:page:confluence",
+        "write:page:confluence"
+      ],
+      "labels": {
+        "fr": "Modifier une propriété d'un article de blog",
+        "en": "Update content property for blog post by id"
+      },
+      "input": {
+        "fields": {
+          "blogpost_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "property_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "key": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "value": {
+            "pipeline": [
+              {
+                "rule": "max_serialized_length",
+                "options": {
+                  "max_length": 65536
+                }
+              }
+            ]
+          },
+          "version": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "message": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ]
+                      },
+                      "number": {
+                        "pipeline": [
+                          {
+                            "rule": "integer"
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PUT",
+        "path": [
+          "wiki",
+          "api",
+          "v2",
+          "blogposts",
+          "input.blogpost_id",
+          "properties",
+          "input.property_id"
+        ],
+        "body": {
+          "json": {
+            "key": "input.key",
+            "value": "input.value",
+            "version": "input.version"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "blog_post_property_delete",
+      "effect": "write",
+      "scopes": [
+        "read:page:confluence",
+        "write:page:confluence"
+      ],
+      "labels": {
+        "fr": "Supprimer une propriété d'un article de blog",
+        "en": "Delete content property for blogpost by id"
+      },
+      "input": {
+        "fields": {
+          "blogpost_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "property_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "wiki",
+          "api",
+          "v2",
+          "blogposts",
+          "input.blogpost_id",
+          "properties",
+          "input.property_id"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "comment_property_create",
+      "effect": "write",
+      "scopes": [
+        "read:comment:confluence",
+        "write:comment:confluence"
+      ],
+      "labels": {
+        "fr": "Créer une propriété d'un commentaire",
+        "en": "Create content property for comment"
+      },
+      "input": {
+        "fields": {
+          "comment_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "key": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "value": {
+            "pipeline": [
+              {
+                "rule": "max_serialized_length",
+                "options": {
+                  "max_length": 65536
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "wiki",
+          "api",
+          "v2",
+          "comments",
+          "input.comment_id",
+          "properties"
+        ],
+        "body": {
+          "json": {
+            "key": "input.key",
+            "value": "input.value"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "comment_property_get",
+      "effect": "read",
+      "scopes": [
+        "read:comment:confluence"
+      ],
+      "labels": {
+        "fr": "Lire une propriété d'un commentaire",
+        "en": "Get content property for comment by id"
+      },
+      "input": {
+        "fields": {
+          "comment_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "property_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "wiki",
+          "api",
+          "v2",
+          "comments",
+          "input.comment_id",
+          "properties",
+          "input.property_id"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "comment_property_update",
+      "effect": "write",
+      "scopes": [
+        "read:comment:confluence",
+        "write:comment:confluence"
+      ],
+      "labels": {
+        "fr": "Modifier une propriété d'un commentaire",
+        "en": "Update content property for comment by id"
+      },
+      "input": {
+        "fields": {
+          "comment_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "property_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "key": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "value": {
+            "pipeline": [
+              {
+                "rule": "max_serialized_length",
+                "options": {
+                  "max_length": 65536
+                }
+              }
+            ]
+          },
+          "version": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "message": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ]
+                      },
+                      "number": {
+                        "pipeline": [
+                          {
+                            "rule": "integer"
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PUT",
+        "path": [
+          "wiki",
+          "api",
+          "v2",
+          "comments",
+          "input.comment_id",
+          "properties",
+          "input.property_id"
+        ],
+        "body": {
+          "json": {
+            "key": "input.key",
+            "value": "input.value",
+            "version": "input.version"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "comment_property_delete",
+      "effect": "write",
+      "scopes": [
+        "read:comment:confluence",
+        "write:comment:confluence"
+      ],
+      "labels": {
+        "fr": "Supprimer une propriété d'un commentaire",
+        "en": "Delete content property for comment by id"
+      },
+      "input": {
+        "fields": {
+          "comment_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "property_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "wiki",
+          "api",
+          "v2",
+          "comments",
+          "input.comment_id",
+          "properties",
+          "input.property_id"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "page_property_create",
+      "effect": "write",
+      "scopes": [
+        "read:page:confluence",
+        "write:page:confluence"
+      ],
+      "labels": {
+        "fr": "Créer une propriété d'une page",
+        "en": "Create content property for page"
+      },
+      "input": {
+        "fields": {
+          "page_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "key": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "value": {
+            "pipeline": [
+              {
+                "rule": "max_serialized_length",
+                "options": {
+                  "max_length": 65536
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "wiki",
+          "api",
+          "v2",
+          "pages",
+          "input.page_id",
+          "properties"
+        ],
+        "body": {
+          "json": {
+            "key": "input.key",
+            "value": "input.value"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "page_property_get",
+      "effect": "read",
+      "scopes": [
+        "read:page:confluence"
+      ],
+      "labels": {
+        "fr": "Lire une propriété d'une page",
+        "en": "Get content property for page by id"
+      },
+      "input": {
+        "fields": {
+          "page_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "property_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "wiki",
+          "api",
+          "v2",
+          "pages",
+          "input.page_id",
+          "properties",
+          "input.property_id"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "page_property_update",
+      "effect": "write",
+      "scopes": [
+        "read:page:confluence",
+        "write:page:confluence"
+      ],
+      "labels": {
+        "fr": "Modifier une propriété d'une page",
+        "en": "Update content property for page by id"
+      },
+      "input": {
+        "fields": {
+          "page_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "property_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "key": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "value": {
+            "pipeline": [
+              {
+                "rule": "max_serialized_length",
+                "options": {
+                  "max_length": 65536
+                }
+              }
+            ]
+          },
+          "version": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "message": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ]
+                      },
+                      "number": {
+                        "pipeline": [
+                          {
+                            "rule": "integer"
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PUT",
+        "path": [
+          "wiki",
+          "api",
+          "v2",
+          "pages",
+          "input.page_id",
+          "properties",
+          "input.property_id"
+        ],
+        "body": {
+          "json": {
+            "key": "input.key",
+            "value": "input.value",
+            "version": "input.version"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "page_property_delete",
+      "effect": "write",
+      "scopes": [
+        "read:page:confluence",
+        "write:page:confluence"
+      ],
+      "labels": {
+        "fr": "Supprimer une propriété d'une page",
+        "en": "Delete content property for page by id"
+      },
+      "input": {
+        "fields": {
+          "page_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "property_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "wiki",
+          "api",
+          "v2",
+          "pages",
+          "input.page_id",
+          "properties",
+          "input.property_id"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "space_property_create",
+      "effect": "write",
+      "scopes": [
+        "read:space:confluence",
+        "write:space:confluence"
+      ],
+      "labels": {
+        "fr": "Créer une propriété d'un espace",
+        "en": "Create space property in space"
+      },
+      "input": {
+        "fields": {
+          "space_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "key": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "value": {
+            "pipeline": [
+              {
+                "rule": "max_serialized_length",
+                "options": {
+                  "max_length": 65536
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "wiki",
+          "api",
+          "v2",
+          "spaces",
+          "input.space_id",
+          "properties"
+        ],
+        "body": {
+          "json": {
+            "key": "input.key",
+            "value": "input.value"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "space_property_get",
+      "effect": "read",
+      "scopes": [
+        "read:space:confluence"
+      ],
+      "labels": {
+        "fr": "Lire une propriété d'un espace",
+        "en": "Get space property by id"
+      },
+      "input": {
+        "fields": {
+          "space_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "property_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "wiki",
+          "api",
+          "v2",
+          "spaces",
+          "input.space_id",
+          "properties",
+          "input.property_id"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "space_property_update",
+      "effect": "write",
+      "scopes": [
+        "read:space:confluence",
+        "write:space:confluence"
+      ],
+      "labels": {
+        "fr": "Modifier une propriété d'un espace",
+        "en": "Update space property by id"
+      },
+      "input": {
+        "fields": {
+          "space_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "property_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "key": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "value": {
+            "pipeline": [
+              {
+                "rule": "max_serialized_length",
+                "options": {
+                  "max_length": 65536
+                }
+              }
+            ]
+          },
+          "version": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "message": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ]
+                      },
+                      "number": {
+                        "pipeline": [
+                          {
+                            "rule": "integer"
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PUT",
+        "path": [
+          "wiki",
+          "api",
+          "v2",
+          "spaces",
+          "input.space_id",
+          "properties",
+          "input.property_id"
+        ],
+        "body": {
+          "json": {
+            "key": "input.key",
+            "value": "input.value",
+            "version": "input.version"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "space_property_delete",
+      "effect": "write",
+      "scopes": [
+        "read:space:confluence",
+        "write:space:confluence"
+      ],
+      "labels": {
+        "fr": "Supprimer une propriété d'un espace",
+        "en": "Delete space property by id"
+      },
+      "input": {
+        "fields": {
+          "space_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "property_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "wiki",
+          "api",
+          "v2",
+          "spaces",
+          "input.space_id",
+          "properties",
+          "input.property_id"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "attachment_property_list",
+      "effect": "read",
+      "scopes": [
+        "read:attachment:confluence"
+      ],
+      "labels": {
+        "fr": "Lister les propriétés d'une pièce jointe",
+        "en": "Get content properties for attachment"
+      },
+      "input": {
+        "fields": {
+          "attachment_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "(att)?[0-9]+"
+                }
+              }
+            ],
+            "required": true
+          },
+          "key": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "sort": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "key",
+                    "-key"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "cursor": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 250
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "wiki",
+          "api",
+          "v2",
+          "attachments",
+          "input.attachment_id",
+          "properties"
+        ],
+        "query": {
+          "key": "input.key",
+          "sort": "input.sort",
+          "cursor": "input.cursor",
+          "limit": "input.limit"
+        }
+      },
+      "pagination": {
+        "style": "cursor_param",
+        "param": "cursor",
+        "next": "/_links/next"
+      },
+      "max_pages": 50,
+      "errors": {
+        "style": "http_status"
+      },
+      "functions": {
+        "response": true
+      }
+    },
+    {
+      "id": "blog_post_property_list",
+      "effect": "read",
+      "scopes": [
+        "read:page:confluence"
+      ],
+      "labels": {
+        "fr": "Lister les propriétés d'un article de blog",
+        "en": "Get content properties for blog post"
+      },
+      "input": {
+        "fields": {
+          "blogpost_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "key": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "sort": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "key",
+                    "-key"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "cursor": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 250
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "wiki",
+          "api",
+          "v2",
+          "blogposts",
+          "input.blogpost_id",
+          "properties"
+        ],
+        "query": {
+          "key": "input.key",
+          "sort": "input.sort",
+          "cursor": "input.cursor",
+          "limit": "input.limit"
+        }
+      },
+      "pagination": {
+        "style": "cursor_param",
+        "param": "cursor",
+        "next": "/_links/next"
+      },
+      "max_pages": 50,
+      "errors": {
+        "style": "http_status"
+      },
+      "functions": {
+        "response": true
+      }
+    },
+    {
+      "id": "comment_property_list",
+      "effect": "read",
+      "scopes": [
+        "read:comment:confluence"
+      ],
+      "labels": {
+        "fr": "Lister les propriétés d'un commentaire",
+        "en": "Get content properties for comment"
+      },
+      "input": {
+        "fields": {
+          "comment_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "key": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "sort": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "key",
+                    "-key"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "cursor": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 250
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "wiki",
+          "api",
+          "v2",
+          "comments",
+          "input.comment_id",
+          "properties"
+        ],
+        "query": {
+          "key": "input.key",
+          "sort": "input.sort",
+          "cursor": "input.cursor",
+          "limit": "input.limit"
+        }
+      },
+      "pagination": {
+        "style": "cursor_param",
+        "param": "cursor",
+        "next": "/_links/next"
+      },
+      "max_pages": 50,
+      "errors": {
+        "style": "http_status"
+      },
+      "functions": {
+        "response": true
+      }
+    },
+    {
+      "id": "page_property_list",
+      "effect": "read",
+      "scopes": [
+        "read:page:confluence"
+      ],
+      "labels": {
+        "fr": "Lister les propriétés d'une page",
+        "en": "Get content properties for page"
+      },
+      "input": {
+        "fields": {
+          "page_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "key": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "sort": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "key",
+                    "-key"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "cursor": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 250
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "wiki",
+          "api",
+          "v2",
+          "pages",
+          "input.page_id",
+          "properties"
+        ],
+        "query": {
+          "key": "input.key",
+          "sort": "input.sort",
+          "cursor": "input.cursor",
+          "limit": "input.limit"
+        }
+      },
+      "pagination": {
+        "style": "cursor_param",
+        "param": "cursor",
+        "next": "/_links/next"
+      },
+      "max_pages": 50,
+      "errors": {
+        "style": "http_status"
+      },
+      "functions": {
+        "response": true
+      }
+    },
+    {
+      "id": "space_property_list",
+      "effect": "read",
+      "scopes": [
+        "read:space:confluence"
+      ],
+      "labels": {
+        "fr": "Lister les propriétés d'un espace",
+        "en": "Get space properties in space"
+      },
+      "input": {
+        "fields": {
+          "space_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "key": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "cursor": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 250
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "wiki",
+          "api",
+          "v2",
+          "spaces",
+          "input.space_id",
+          "properties"
+        ],
+        "query": {
+          "key": "input.key",
+          "cursor": "input.cursor",
+          "limit": "input.limit"
+        }
+      },
+      "pagination": {
+        "style": "cursor_param",
+        "param": "cursor",
+        "next": "/_links/next"
+      },
+      "max_pages": 50,
+      "errors": {
+        "style": "http_status"
+      },
+      "functions": {
+        "response": true
+      }
+    }
+  ]
+}

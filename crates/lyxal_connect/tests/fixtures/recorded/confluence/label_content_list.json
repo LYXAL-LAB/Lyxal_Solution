@@ -1,0 +1,60 @@
+{
+  "connection": "oauth",
+  "scopes": [
+    "read:confluence-content.summary"
+  ],
+  "config": {
+    "cloud_id": "0b2a4c1e-0000-4000-8000-000000000001"
+  },
+  "input": {
+    "name": "exemple"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/ex/confluence/0b2a4c1e-0000-4000-8000-000000000001/wiki/rest/api/label",
+    "query": {
+      "name": "exemple"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "associatedContents": {
+        "limit": 1,
+        "results": [
+          {
+            "contentId": 1,
+            "contentType": "page",
+            "title": "exemple"
+          }
+        ],
+        "size": 1,
+        "start": 1
+      },
+      "label": {
+        "id": "exemple",
+        "label": "exemple",
+        "name": "exemple",
+        "prefix": "exemple"
+      }
+    }
+  },
+  "output": {
+    "contents": [
+      {
+        "contentId": 1,
+        "contentType": "page",
+        "title": "exemple"
+      }
+    ]
+  },
+  "next": {
+    "start": 1
+  }
+}

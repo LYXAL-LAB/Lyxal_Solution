@@ -1,0 +1,56 @@
+{
+  "connection": "oauth",
+  "scopes": [
+    "read:comment:confluence"
+  ],
+  "config": {
+    "cloud_id": "0b2a4c1e-0000-4000-8000-000000000001"
+  },
+  "input": {
+    "id": 123,
+    "limit": 2
+  },
+  "request": {
+    "method": "GET",
+    "path": "/ex/confluence/0b2a4c1e-0000-4000-8000-000000000001/wiki/api/v2/blogposts/123/footer-comments",
+    "query": {
+      "limit": "2"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "results": [
+        {
+          "id": "1"
+        },
+        {
+          "id": "2"
+        }
+      ],
+      "_links": {
+        "next": "/wiki/api/v2/blogposts/123/footer-comments?limit=2&cursor=eyJpZCI6IjIifQ%3D%3D",
+        "base": "https://atelier.atlassian.net/wiki"
+      }
+    }
+  },
+  "output": {
+    "footer_comments": [
+      {
+        "id": "1"
+      },
+      {
+        "id": "2"
+      }
+    ]
+  },
+  "next": {
+    "cursor": "eyJpZCI6IjIifQ=="
+  }
+}
