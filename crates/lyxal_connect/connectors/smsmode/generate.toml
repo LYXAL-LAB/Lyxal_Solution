@@ -44,6 +44,16 @@ channel_list = { style = "page_number", param = "page", size = "input.page_size"
 consumption_list = { style = "page_number", param = "page", size = "input.page_size", items = "/items", total = "/totalCount" }
 transfer_list = { style = "page_number", param = "page", size = "input.page_size", items = "/items", total = "/totalCount" }
 
+# Fin lue dans le total : la taille de la page est toujours envoyée (100, maximum documenté)
+[inputs.defaults]
+message_list = { page_size = 100 }
+campaign_message_list = { page_size = 100 }
+campaign_list = { page_size = 100 }
+organisation_list = { page_size = 100 }
+channel_list = { page_size = 100 }
+consumption_list = { page_size = 100 }
+transfer_list = { page_size = 100 }
+
 # Simulations : prix et contrôle d'un envoi, rien n'est envoyé
 [effects]
 "POST /sms/v1/messages/simulate" = "read"

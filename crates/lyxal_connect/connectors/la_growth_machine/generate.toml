@@ -207,6 +207,10 @@ message_task_complete = "Terminer une tâche de message"
 post_enrich = "Lire une publication LinkedIn"
 workspace_list = "Lister les espaces de travail"
 
+# Listes sans suite déclarée : raison contrôlée par la CI (scripts/ci/check_connectors.py)
+[pagination.exceptions]
+conversation_message_list = "page n'a aucun effet selon la documentation : les 25 derniers messages sont toujours rendus"
+
 # --- Noms stables : table tenue par generate.py (dernière table du fichier) ---
 [names]
 "DELETE /campaigns/{campaignId}/steps/{stepId}/lead-messages/{leadId}" = "lead_message_delete"
@@ -267,7 +271,3 @@ workspace_list = "Lister les espaces de travail"
 "POST /manualtasks/call/complete" = "call_task_complete"
 "POST /manualtasks/message/complete" = "message_task_complete"
 "POST /posts/enrich" = "post_enrich"
-
-# Listes sans suite déclarée : raison contrôlée par la CI (scripts/ci/check_connectors.py)
-[pagination.exceptions]
-conversation_message_list = "page n'a aucun effet selon la documentation : les 25 derniers messages sont toujours rendus"

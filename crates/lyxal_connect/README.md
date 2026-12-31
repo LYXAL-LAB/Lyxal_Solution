@@ -2815,7 +2815,7 @@ adresse et empreinte sont dans chaque `coverage.md`.
 
 **À savoir avant de proposer un connecteur à un client.**
 
-* `smsmode` et `octopush` : chaque message est facturé. Octopush facture aussi la recherche d'un numéro (HLR, MNP).
+* `smsmode` et `octopush` : chaque message est facturé. Les listes de smsmode demandent 100 éléments par page si rien n'est dit. Octopush facture aussi la recherche d'un numéro (HLR, MNP).
 * `octopush` : le service ne signe pas ses alertes. Le déclencheur attend un secret dans l'en-tête `x-octopush-token`. Sans moyen
   de l'ajouter dans le compte, le déclencheur ne sert pas.
 * `systeme_io` : le webhook se crée dans systeme.io, avec un secret choisi à la main, puis se colle dans Lyxal.

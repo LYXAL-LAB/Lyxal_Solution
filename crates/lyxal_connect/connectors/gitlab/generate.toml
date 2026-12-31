@@ -762,6 +762,10 @@ version_get = "Lire la version de GitLab"
 [secrets.inputs]
 ci_id_token_sub_claim_components = "liste de champs qui composent l'identité du jeton d'un travail, jamais un jeton"
 
+# Listes sans suite déclarée : raison contrôlée par la CI (scripts/ci/check_connectors.py)
+[pagination.exceptions]
+file_blame_list = "range[start] et range[end] sont des numéros de ligne, pas une page : réponse entière"
+
 # --- Noms stables : table tenue par generate.py (dernière table du fichier) ---
 [names]
 "DELETE /api/v4/groups/{id}" = "group_delete"
@@ -1131,7 +1135,3 @@ ci_id_token_sub_claim_components = "liste de champs qui composent l'identité du
 "PUT /api/v4/projects/{id}/snippets/{snippet_id}" = "snippet_update"
 "PUT /api/v4/projects/{id}/wikis/{slug}" = "project_wiki_page_update"
 "PUT /api/v4/snippets/{id}" = "personal_snippet_update"
-
-# Listes sans suite déclarée : raison contrôlée par la CI (scripts/ci/check_connectors.py)
-[pagination.exceptions]
-file_blame_list = "range[start] et range[end] sont des numéros de ligne, pas une page : réponse entière"

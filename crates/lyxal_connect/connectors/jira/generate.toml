@@ -666,6 +666,11 @@ worklog_updated_list = "Lister les saisies de temps modifiées depuis une date"
 [cases.input.issue_property_batch_delete]
 current_value = { etat = "ancien" }
 
+# Listes sans suite déclarée : raison contrôlée par la CI (scripts/ci/check_connectors.py)
+[pagination.exceptions]
+issue_bulk_editable_field_list = "à examiner au lot F7"
+issue_bulk_transition_list = "à examiner au lot F7"
+
 # --- Noms stables : table tenue par generate.py (dernière table du fichier) ---
 [names]
 "DELETE /rest/api/3/attachment/{id}" = "attachment_delete"
@@ -934,8 +939,3 @@ current_value = { etat = "ancien" }
 "PUT /rest/api/3/version/{id}" = "version_update"
 "PUT /rest/api/3/version/{id}/mergeto/{moveIssuesTo}" = "version_merge"
 "PUT /rest/api/3/version/{id}/relatedwork" = "version_related_work_update"
-
-# Listes sans suite déclarée : raison contrôlée par la CI (scripts/ci/check_connectors.py)
-[pagination.exceptions]
-issue_bulk_editable_field_list = "à examiner au lot F7"
-issue_bulk_transition_list = "à examiner au lot F7"
