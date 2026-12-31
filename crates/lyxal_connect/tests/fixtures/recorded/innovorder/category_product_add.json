@@ -1,0 +1,73 @@
+{
+  "connection": "static",
+  "auth_mode": "session",
+  "credentials": {
+    "parts": {
+      "username": "username-essai",
+      "password": "password-essai"
+    }
+  },
+  "login": {
+    "request": {
+      "method": "POST",
+      "path": "/oauth/login",
+      "headers": {
+        "content-type": "application/x-www-form-urlencoded"
+      },
+      "body_form": {
+        "grant_type": "password",
+        "rememberMe": "false",
+        "username": "username-essai",
+        "password": "password-essai"
+      }
+    },
+    "response": {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "access_token": "jeton-session-essai"
+      }
+    }
+  },
+  "input": {
+    "menu_id": 1,
+    "category_id": 1,
+    "product_ids": [
+      464490,
+      464491
+    ]
+  },
+  "request": {
+    "method": "POST",
+    "path": "/menus/1/categories/1/products",
+    "query": {},
+    "body_json": {
+      "productIds": [
+        464490,
+        464491
+      ]
+    },
+    "headers": {
+      "authorization": "Bearer jeton-session-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "status": 200,
+      "code": "category_products_have_been_added",
+      "message": "Products have been successfully added to the category"
+    }
+  },
+  "output": {
+    "status": 200,
+    "code": "category_products_have_been_added",
+    "message": "Products have been successfully added to the category"
+  }
+}

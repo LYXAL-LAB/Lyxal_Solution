@@ -1,0 +1,52 @@
+{
+  "connection": "oauth",
+  "scopes": [
+    "store_credits:read"
+  ],
+  "config": {
+    "domain_prefix": "ma-boutique"
+  },
+  "input": {
+    "body": [
+      "0190a2b4-7c1e-7d3a-9f00-1234567890ab"
+    ]
+  },
+  "request": {
+    "method": "POST",
+    "path": "/api/2026-10/store_credits/balances-bulk",
+    "query": {},
+    "body_json": [
+      "0190a2b4-7c1e-7d3a-9f00-1234567890ab"
+    ],
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": [
+        {
+          "balance": 2,
+          "customer_id": "exemple",
+          "total_credit_issued": 2,
+          "total_credit_redeemed": 2
+        }
+      ]
+    }
+  },
+  "output": {
+    "balances_bulk": [
+      {
+        "balance": 2,
+        "customer_id": "exemple",
+        "total_credit_issued": 2,
+        "total_credit_redeemed": 2
+      }
+    ]
+  }
+}

@@ -1,0 +1,303 @@
+# Réglages du générateur (scripts/connect/generate.py) du connecteur hubrise (lot P10 ; plan §17.58).
+# HubRise : commandes, livraisons, clients, fidélité, catalogues et stocks d'un établissement, réunis
+# entre la caisse, le site et les plateformes de livraison.
+#
+# Description composée depuis les pages publiques de la référence (tables de champs et exemples), sans
+# licence et non recopiée dans le dépôt.
+#   python3 -I scripts/connect/generate.py crates/lyxal_connect/connectors/hubrise --spec <fichier>
+#
+# Une connexion porte sur un établissement (niveau « location » de HubRise) : adresses courtes, sans
+# identifiant à saisir. Le niveau « account » n'est pas repris : sa portée exclut l'autre, et le
+# « qui suis-je » n'aurait pas la même adresse.
+
+[connector]
+id = "hubrise"
+version = "0.1.0"
+stability = "beta"
+categories = ["point_of_sale"]
+keep = ["account_whoami", "order_changes"]
+documentation = "https://www.hubrise.com/developers/api/general-concepts"
+base_url = "https://api.hubrise.com/v1"
+
+[source]
+url = "https://www.hubrise.com/developers/api/general-concepts (pages lues le 2026-12-31 ; description composée depuis les tables et les exemples)"
+license = "aucune : non recopiée dans le dépôt (empreinte dans coverage.md)"
+
+# Jeton posé dans X-Access-Token, sans échéance ni renouvellement. Une demande porte UNE seule portée
+# « location[…] » : aucune par défaut, l'une des quatre offertes à choisir (profile s'y ajoute) ;
+# créer un catalogue ou une liste de clients demande la quatrième (all_…)
+[auth]
+entries = [
+    { kind = "oauth2_code", apply = "api_key_header", header = "x-access-token", authorize_url = "https://manager.hubrise.com/oauth2/v1/authorize", token_url = "https://manager.hubrise.com/oauth2/v1/token", revoke_url = "https://manager.hubrise.com/oauth2/v1/revoke", client_auth = "client_secret_basic", pkce = "none", scope_separator = ",", default_scopes = [], offered_scopes = ["location[orders.read,customer_list.read,catalog.read,inventory.read]", "location[orders.write,customer_list.read,catalog.read,inventory.read]", "location[orders.write,customer_list.write,catalog.write,inventory.write]", "location[orders.write,all_customer_lists.write,all_catalogs.write,inventory.write]", "profile"] },
+]
+
+[test]
+operation = "account_whoami"
+
+[whoami]
+operation = "account_whoami"
+
+[cases]
+auth = "oauth2_code"
+
+# { message, errors, error_type }
+[errors]
+style = "json_pointer"
+code = "/error_type"
+
+# 500 appels par minute, 2 500 par heure, 10 000 par jour : le plafond horaire commande
+[rate_limit]
+per_second = 1
+level = "connection"
+
+# Page suivante : valeur de l'en-tête x-cursor-next
+[pagination.operations]
+order_list = { style = "cursor_param", param = "cursor", next_header = "x-cursor-next", items = "" }
+customer_list_list = { style = "cursor_param", param = "cursor", next_header = "x-cursor-next", items = "" }
+customer_search = { style = "cursor_param", param = "cursor", next_header = "x-cursor-next", items = "" }
+loyalty_card_list = { style = "cursor_param", param = "cursor", next_header = "x-cursor-next", items = "" }
+loyalty_operation_list = { style = "cursor_param", param = "cursor", next_header = "x-cursor-next", items = "" }
+category_list = { style = "cursor_param", param = "cursor", next_header = "x-cursor-next", items = "" }
+product_list = { style = "cursor_param", param = "cursor", next_header = "x-cursor-next", items = "" }
+sku_list = { style = "cursor_param", param = "cursor", next_header = "x-cursor-next", items = "" }
+option_list_list = { style = "cursor_param", param = "cursor", next_header = "x-cursor-next", items = "" }
+option_search = { style = "cursor_param", param = "cursor", next_header = "x-cursor-next", items = "" }
+deal_list = { style = "cursor_param", param = "cursor", next_header = "x-cursor-next", items = "" }
+discount_list = { style = "cursor_param", param = "cursor", next_header = "x-cursor-next", items = "" }
+charge_list = { style = "cursor_param", param = "cursor", next_header = "x-cursor-next", items = "" }
+
+# Commandes, prix, stocks, points de fidélité, suppressions et effacement irréversible d'un client
+[writes]
+sensitive = ["location_update", "order_create", "order_update", "delivery_quote_accept", "customer_list_delete", "customer_anonymise", "loyalty_operation_create", "catalog_replace", "catalog_delete", "inventory_replace", "inventory_update", "catalog_inventory_replace", "catalog_inventory_update"]
+
+# Objets à clés libres : champs personnalisés, horaires par jour, offres d'une commande, détail d'un
+# paiement, valeurs nutritionnelles
+[inputs]
+free_objects = ["custom_fields", "opening_hours", "deals", "info", "nutrition"]
+
+[services.map]
+"location" = "location"
+"orders" = "orders"
+"deliveries" = "deliveries"
+"customers" = "customers"
+"catalogs" = "catalogs"
+"inventory" = "inventory"
+
+[services.labels.location]
+fr = "Établissement"
+en = "Location"
+
+[services.labels.orders]
+fr = "Commandes"
+en = "Orders"
+
+[services.labels.deliveries]
+fr = "Livraisons"
+en = "Deliveries"
+
+[services.labels.customers]
+fr = "Clients et fidélité"
+en = "Customers and loyalty"
+
+[services.labels.catalogs]
+fr = "Catalogues"
+en = "Catalogs"
+
+[services.labels.inventory]
+fr = "Stocks"
+en = "Inventory"
+
+[exclude]
+"POST /catalogs/{catalog_id}/images" = "image envoyée en octets bruts : à charger dans HubRise"
+"GET /catalogs/{catalog_id}/images/{image_id}/data" = "image rendue en octets bruts"
+
+# Codes d'appel masqué du client et du livreur
+[secrets]
+redact = ["phone_access_code", "driver_phone_access_code"]
+
+[labels_fr]
+catalog_create = "Créer un catalogue"
+catalog_delete = "Supprimer un catalogue"
+catalog_get = "Lire un catalogue entier"
+catalog_inventory_get = "Lire les stocks d'un catalogue"
+catalog_inventory_replace = "Remplacer les stocks d'un catalogue"
+catalog_inventory_update = "Modifier des stocks d'un catalogue"
+catalog_list = "Lister les catalogues"
+catalog_replace = "Remplacer le contenu d'un catalogue"
+category_get = "Lire une catégorie"
+category_list = "Lister les catégories"
+charge_get = "Lire un frais"
+charge_list = "Lister les frais"
+customer_anonymise = "Anonymiser un client (irréversible)"
+customer_create = "Créer un client"
+customer_get = "Lire un client"
+customer_list_create = "Créer un fichier clients"
+customer_list_delete = "Supprimer un fichier clients"
+customer_list_get = "Lire un fichier clients"
+customer_list_list = "Lister les fichiers clients"
+customer_list_update = "Renommer un fichier clients"
+customer_search = "Lister ou rechercher des clients"
+customer_update = "Modifier un client"
+deal_get = "Lire une offre"
+deal_list = "Lister les offres"
+delivery_create = "Créer la livraison d'une commande"
+delivery_get = "Lire la livraison d'une commande"
+delivery_quote_accept = "Accepter un devis de livraison"
+delivery_quote_create = "Proposer un devis de livraison"
+delivery_quote_get = "Lire un devis de livraison"
+delivery_quote_list = "Lister les devis de livraison"
+delivery_update = "Modifier la livraison d'une commande"
+discount_get = "Lire une remise"
+discount_list = "Lister les remises"
+image_get = "Lire la fiche d'une image"
+image_list = "Lister les images d'un catalogue"
+inventory_get = "Lire les stocks"
+inventory_replace = "Remplacer tous les stocks"
+inventory_update = "Modifier des stocks"
+location_get = "Lire l'établissement connecté"
+location_update = "Modifier les horaires et la prise de commande"
+loyalty_card_create = "Créer une carte de fidélité"
+loyalty_card_get = "Lire une carte de fidélité"
+loyalty_card_list = "Lister les cartes de fidélité"
+loyalty_card_update = "Modifier une carte de fidélité"
+loyalty_operation_create = "Ajouter ou retirer des points"
+loyalty_operation_get = "Lire un mouvement de points"
+loyalty_operation_list = "Lister les mouvements de points"
+option_get = "Lire une option"
+option_list_get = "Lire une liste d'options"
+option_list_list = "Lister les listes d'options"
+option_search = "Lister les options d'une liste"
+order_create = "Créer une commande"
+order_get = "Lire une commande"
+order_list = "Lister les commandes"
+order_update = "Modifier une commande ou son état"
+product_get = "Lire un produit"
+product_list = "Lister les produits"
+sku_get = "Lire une déclinaison"
+sku_list = "Lister les déclinaisons d'un produit"
+user_get = "Lire la personne qui a autorisé la connexion"
+
+[labels_en]
+catalog_create = "Create a catalog"
+catalog_delete = "Delete a catalog"
+catalog_get = "Get a whole catalog"
+catalog_inventory_get = "Get the inventory of a catalog"
+catalog_inventory_replace = "Replace the inventory of a catalog"
+catalog_inventory_update = "Update some inventory entries of a catalog"
+catalog_list = "List catalogs"
+catalog_replace = "Replace the content of a catalog"
+category_get = "Get a category"
+category_list = "List categories"
+charge_get = "Get a charge"
+charge_list = "List charges"
+customer_anonymise = "Anonymise a customer (irreversible)"
+customer_create = "Create a customer"
+customer_get = "Get a customer"
+customer_list_create = "Create a customer list"
+customer_list_delete = "Delete a customer list"
+customer_list_get = "Get a customer list"
+customer_list_list = "List customer lists"
+customer_list_update = "Rename a customer list"
+customer_search = "List or search customers"
+customer_update = "Update a customer"
+deal_get = "Get a deal"
+deal_list = "List deals"
+delivery_create = "Create the delivery of an order"
+delivery_get = "Get the delivery of an order"
+delivery_quote_accept = "Accept a delivery quote"
+delivery_quote_create = "Create a delivery quote"
+delivery_quote_get = "Get a delivery quote"
+delivery_quote_list = "List delivery quotes"
+delivery_update = "Update the delivery of an order"
+discount_get = "Get a discount"
+discount_list = "List discounts"
+image_get = "Get an image record"
+image_list = "List the images of a catalog"
+inventory_get = "Get the inventory"
+inventory_replace = "Replace the whole inventory"
+inventory_update = "Update some inventory entries"
+location_get = "Get the connected location"
+location_update = "Update opening hours and order acceptance"
+loyalty_card_create = "Create a loyalty card"
+loyalty_card_get = "Get a loyalty card"
+loyalty_card_list = "List loyalty cards"
+loyalty_card_update = "Update a loyalty card"
+loyalty_operation_create = "Add or remove loyalty points"
+loyalty_operation_get = "Get a loyalty operation"
+loyalty_operation_list = "List loyalty operations"
+option_get = "Get an option"
+option_list_get = "Get an option list"
+option_list_list = "List option lists"
+option_search = "List the options of an option list"
+order_create = "Create an order"
+order_get = "Get an order"
+order_list = "List orders"
+order_update = "Update an order or its status"
+product_get = "Get a product"
+product_list = "List products"
+sku_get = "Get a SKU"
+sku_list = "List the SKUs of a product"
+user_get = "Get the user who authorised the connection"
+
+# --- Noms stables : table tenue par generate.py (dernière table du fichier) ---
+[names]
+"DELETE /catalogs/{catalog_id}" = "catalog_delete"
+"DELETE /customer_lists/{customer_list_id}" = "customer_list_delete"
+"GET /catalogs/{catalog_id}" = "catalog_get"
+"GET /catalogs/{catalog_id}/categories" = "category_list"
+"GET /catalogs/{catalog_id}/categories/{category_id}" = "category_get"
+"GET /catalogs/{catalog_id}/charges" = "charge_list"
+"GET /catalogs/{catalog_id}/charges/{charge_id}" = "charge_get"
+"GET /catalogs/{catalog_id}/deals" = "deal_list"
+"GET /catalogs/{catalog_id}/deals/{deal_id}" = "deal_get"
+"GET /catalogs/{catalog_id}/discounts" = "discount_list"
+"GET /catalogs/{catalog_id}/discounts/{discount_id}" = "discount_get"
+"GET /catalogs/{catalog_id}/images" = "image_list"
+"GET /catalogs/{catalog_id}/images/{image_id}" = "image_get"
+"GET /catalogs/{catalog_id}/location/inventory" = "catalog_inventory_get"
+"GET /catalogs/{catalog_id}/option_lists" = "option_list_list"
+"GET /catalogs/{catalog_id}/option_lists/{option_list_id}" = "option_list_get"
+"GET /catalogs/{catalog_id}/option_lists/{option_list_id}/options" = "option_search"
+"GET /catalogs/{catalog_id}/option_lists/{option_list_id}/options/{option_id}" = "option_get"
+"GET /catalogs/{catalog_id}/products" = "product_list"
+"GET /catalogs/{catalog_id}/products/{product_id}" = "product_get"
+"GET /catalogs/{catalog_id}/products/{product_id}/skus" = "sku_list"
+"GET /catalogs/{catalog_id}/products/{product_id}/skus/{sku_id}" = "sku_get"
+"GET /customer_lists/{customer_list_id}" = "customer_list_get"
+"GET /customer_lists/{customer_list_id}/customers" = "customer_search"
+"GET /customer_lists/{customer_list_id}/customers/{customer_id}" = "customer_get"
+"GET /customer_lists/{customer_list_id}/loyalty_cards" = "loyalty_card_list"
+"GET /customer_lists/{customer_list_id}/loyalty_cards/{loyalty_card_id}" = "loyalty_card_get"
+"GET /customer_lists/{customer_list_id}/loyalty_cards/{loyalty_card_id}/operations" = "loyalty_operation_list"
+"GET /customer_lists/{customer_list_id}/loyalty_cards/{loyalty_card_id}/operations/{operation_id}" = "loyalty_operation_get"
+"GET /location" = "location_get"
+"GET /location/catalogs" = "catalog_list"
+"GET /location/customer_lists" = "customer_list_list"
+"GET /location/inventory" = "inventory_get"
+"GET /location/orders" = "order_list"
+"GET /location/orders/{order_id}" = "order_get"
+"GET /location/orders/{order_id}/delivery" = "delivery_get"
+"GET /location/orders/{order_id}/delivery_quotes" = "delivery_quote_list"
+"GET /location/orders/{order_id}/delivery_quotes/{delivery_quote_id}" = "delivery_quote_get"
+"GET /user" = "user_get"
+"PATCH /catalogs/{catalog_id}/location/inventory" = "catalog_inventory_update"
+"PATCH /customer_lists/{customer_list_id}" = "customer_list_update"
+"PATCH /customer_lists/{customer_list_id}/customers/{customer_id}" = "customer_update"
+"PATCH /customer_lists/{customer_list_id}/loyalty_cards/{loyalty_card_id}" = "loyalty_card_update"
+"PATCH /location" = "location_update"
+"PATCH /location/inventory" = "inventory_update"
+"PATCH /location/orders/{order_id}" = "order_update"
+"PATCH /location/orders/{order_id}/delivery" = "delivery_update"
+"POST /customer_lists/{customer_list_id}/customers" = "customer_create"
+"POST /customer_lists/{customer_list_id}/customers/{customer_id}/anonymise" = "customer_anonymise"
+"POST /customer_lists/{customer_list_id}/loyalty_cards" = "loyalty_card_create"
+"POST /customer_lists/{customer_list_id}/loyalty_cards/{loyalty_card_id}/operations" = "loyalty_operation_create"
+"POST /location/catalogs" = "catalog_create"
+"POST /location/customer_lists" = "customer_list_create"
+"POST /location/orders" = "order_create"
+"POST /location/orders/{order_id}/delivery" = "delivery_create"
+"POST /location/orders/{order_id}/delivery_quotes" = "delivery_quote_create"
+"POST /location/orders/{order_id}/delivery_quotes/{delivery_quote_id}/accept" = "delivery_quote_accept"
+"PUT /catalogs/{catalog_id}" = "catalog_replace"
+"PUT /catalogs/{catalog_id}/location/inventory" = "catalog_inventory_replace"
+"PUT /location/inventory" = "inventory_replace"

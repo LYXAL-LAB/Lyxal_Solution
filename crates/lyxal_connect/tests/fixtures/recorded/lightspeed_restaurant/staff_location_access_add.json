@@ -1,0 +1,47 @@
+{
+  "connection": "oauth",
+  "scopes": [
+    "staff-api"
+  ],
+  "input": {
+    "business_id": 1,
+    "staff_id": 1,
+    "business_location_ids": [
+      123456789,
+      987654321
+    ]
+  },
+  "request": {
+    "method": "POST",
+    "path": "/staff/v1/business/1/assignStaff/1",
+    "query": {},
+    "body_json": {
+      "businessLocationIds": [
+        123456789,
+        987654321
+      ]
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "businessLocationIds": [
+        123456789,
+        987654321
+      ]
+    }
+  },
+  "output": {
+    "businessLocationIds": [
+      123456789,
+      987654321
+    ]
+  }
+}

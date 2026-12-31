@@ -1,0 +1,135 @@
+{
+  "operations": [
+    {
+      "id": "customer_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les clients créés ou modifiés sur une période",
+        "en": "List customers created or updated in a date range"
+      },
+      "input": {
+        "fields": {
+          "group_uuid": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "start_date": {
+            "pipeline": [
+              {
+                "rule": "date_string"
+              }
+            ],
+            "required": true
+          },
+          "end_date": {
+            "pipeline": [
+              {
+                "rule": "date_string"
+              }
+            ],
+            "required": true
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "number",
+                "options": {
+                  "min_value": 0,
+                  "max_value": 10000
+                }
+              }
+            ],
+            "default": 100
+          },
+          "page": {
+            "pipeline": [
+              {
+                "rule": "number",
+                "options": {
+                  "min_value": 0
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "manager",
+          "v1",
+          "customers"
+        ],
+        "query": {
+          "groupUuid": "input.group_uuid",
+          "startDate": "input.start_date",
+          "endDate": "input.end_date",
+          "limit": "input.limit",
+          "page": "input.page"
+        }
+      },
+      "pagination": {
+        "style": "page_number",
+        "param": "page",
+        "start": 1,
+        "size": "input.limit",
+        "items": "/data",
+        "total": "/totalCount"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/data",
+        "key": "customers"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/data/code"
+      }
+    },
+    {
+      "id": "customer_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire un client",
+        "en": "Get a customer"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "manager",
+          "v1",
+          "customers",
+          "input.id"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/data/code"
+      }
+    }
+  ]
+}

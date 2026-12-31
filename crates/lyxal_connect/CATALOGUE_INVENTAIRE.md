@@ -480,7 +480,7 @@ Cosmos DB (API propres à chaque produit, autres hôtes et autres autorisations)
 | 151 | noCRM.io | CRM, ventes, prospection | clé/jeton | documentation HTML seulement | webhooks | 4 : MK NG PD ZP | 636 | très fort | lot P2 livré (nocrm : 72 opérations) |
 | 152 | Procore | BTP, chantier, terrain | OAuth2 | OpenAPI 3.0 complète (`full_oas`, 3 463 opérations, 687 étiquettes) | webhooks | 4 : MK NG PD ZP | 819 | très fort | C7 (procore : 574 opérations du cœur d'un chantier, périmètre [scope] ; reste reporté) |
 | 153 | Dolibarr | ERP, gestion commerciale | clé (DOLAPIKEY) | Swagger intégré à chaque instance (/api/index.php/explorer), aucune description statique | déclencheurs (modules) | 2 : MK PD |  | très fort | P1 (livré) |
-| 154 | Fieldwire | BTP, chantier, terrain | jeton d'API échangé contre un jeton d'accès | 634 blocs OpenAPI de la référence | webhooks | 1 : MK |  | très fort | C7 reporté (suite des listes dans des en-têtes de réponse : style de pagination à ajouter) |
+| 154 | Fieldwire | BTP, chantier, terrain | jeton d'API échangé contre un jeton d'accès | 634 blocs OpenAPI de la référence | webhooks | 1 : MK |  | très fort | C7 reporté ; faisable depuis le lot P10 (`next_header`) |
 | 155 | Divalto | ERP, gestion commerciale | — | — | — | 0 : — |  | très fort | C7 reporté (aucun portail public, API sur partenariat) |
 | 156 | EBP Bâtiment | BTP, chantier, terrain | OAuth2 (EBP) | à confirmer | — | 0 : — |  | très fort | C7 reporté (voir EBP) |
 | 157 | Finalcad | BTP, chantier, terrain | OAuth2 | documentation Postman, sans OpenAPI | à vérifier | 0 : — |  | très fort | C7 reporté (aucune description lisible par machine ; offre Entreprise) |
@@ -496,7 +496,7 @@ Cosmos DB (API propres à chaque produit, autres hôtes et autres autorisations)
 | 167 | Ankorstore | Commerce en ligne, caisse, places de marché | OAuth2 client_credentials | OpenAPI 3.1 (CC0 1.0, JSON:API) | webhooks (HMAC-SHA256) | 0 : — |  | très fort | lot C7 septies livré (ankorstore : 67 opérations ; bac à sable, abonnements de webhook et exports reportés) |
 | 168 | Boxtal | Transport, expédition, flotte | Basic / jeton | OpenAPI 3.0.1 « API v3 » (sans licence) | webhooks | 0 : — |  | très fort | C7 bis (boxtal : 7 opérations ; souscriptions aux webhooks reportées) |
 | 169 | Hiboutik | Commerce en ligne, caisse, places de marché | Basic | description servie dans chaque compte | webhooks | 0 : — |  | très fort | C7 bis reporté (description servie à un compte) |
-| 170 | Lightspeed (caisse) | Commerce en ligne, caisse, places de marché | OAuth2 | plusieurs API distinctes | webhooks | 0 : — |  | très fort | C7 bis reporté (plusieurs produits à étudier un par un) |
+| 170 | Lightspeed (caisse) | Commerce en ligne, caisse, places de marché | OAuth2 | plusieurs API distinctes | webhooks | 0 : — |  | très fort | lot P10 livré (lightspeed_retail : 196 opérations ; lightspeed_restaurant : 72) ; R-Series et eCom à étudier |
 | 171 | Mondial Relay | Transport, expédition, flotte | clé (webservice) | SOAP / XML | — | 0 : — |  | très fort | C7 bis reporté (SOAP) |
 | 172 | Cdiscount Marketplace | Commerce en ligne, caisse, places de marché | OAuth2 | référence Octopia en pages, sans description lisible par machine | — | 0 : — |  | très fort | C7 bis reporté (aucune description lisible par machine) |
 | 173 | Chronopost | Transport, expédition, flotte | compte (webservice) | SOAP | — | 0 : — |  | très fort | C7 bis reporté (SOAP) |

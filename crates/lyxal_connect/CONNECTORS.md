@@ -259,11 +259,11 @@ remise telle quelle à la requête suivante (`page`) :
 | Style | Déclaration | Requête de la page suivante | Page suivante rendue |
 | :--- | :--- | :--- | :--- |
 | `none` | — | — | — |
-| `cursor_param` | `param`, `next` (pointeur), `has_more` (pointeur, facultatif), `stop_on_empty`, `items` | paramètre `param` = curseur | `{ <param>: curseur }` (Stripe `starting_after`, Slack `cursor`) |
+| `cursor_param` | `param`, `next` (pointeur) ou `next_header` (en-tête), `has_more` (pointeur, facultatif), `stop_on_empty`, `items` | paramètre `param` = curseur | `{ <param>: curseur }` (Stripe `starting_after`, Slack `cursor`) |
 | `page_token` | `param`, `next`, `has_more`, `stop_on_empty`, `items` | paramètre `param` = jeton | `{ <param>: jeton }` (Google `pageToken`) |
 | `next_url` | `next` (pointeur de l'adresse), `stop_on_empty`, `items`, `resume` | adresse complète, ou chemin absolu `/…` | `{ url }` (Microsoft `@odata.nextLink`, HubSpot `paging.next.link`, Bridge `pagination.next_uri`) |
 | `link_header` | — | adresse complète | `{ url }` de l'en-tête `Link` `rel="next"` (GitHub, Shopify REST) |
-| `offset_limit` | `param`, `size` (liaison ou nombre, facultatif), `start` (0), `items` (pointeur, défaut : la sortie), `has_more`, `total`, `max_rank` | paramètre `param` = décalage | décalage + éléments rendus, si la page est pleine ou, sans `size`, non vide (avec `total` : tant que ce décalage reste sous le total) ; première page : le décalage donné en entrée (paramètre `param` lié à une entrée), sinon `start` |
+| `offset_limit` | `param`, `size` (liaison ou nombre, facultatif), `start` (0), `items` (pointeur, défaut : la sortie), `has_more`, `total`, `step_by_size`, `max_rank` | paramètre `param` = décalage | décalage + éléments rendus, si la page est pleine ou, sans `size`, non vide (avec `total` : tant que ce décalage reste sous le total) ; première page : le décalage donné en entrée (paramètre `param` lié à une entrée), sinon `start` |
 | `page_number` | `param`, `size` (facultatif), `start` (1), `items`, `has_more`, `total`, `max_rank` | paramètre `param` = numéro | numéro suivant, si la page est pleine ou, sans `size`, non vide (avec `total` : tant que les pages lues, fois leur taille, restent sous le total) ; première page : le numéro donné en entrée, sinon `start` |
 | `body_cursor` | `field`, `next`, `has_more` ; corps JSON objet | champ `field` du corps = curseur | `{ <field>: curseur }` (Notion `start_cursor`) |
 | `continue_operation` | `operation` (opération de suite, déclarée, en lecture), `next`, `has_more` | **l'opération de suite**, avec `{ cursor }` pour entrées | `{ cursor }` (Dropbox `…/continue`) |
@@ -283,6 +283,10 @@ Options de la pagination (lot F1) :
   pour `page_number`, dont la taille doit donc être connue à chaque appel (`size` en nombre, ou
   liée à une entrée obligatoire ou à valeur par défaut ; refusé par `ConnectorPackage` sinon).
   Total absent ou qui n'est pas un nombre, ou page sans élément : aucune suite.
+* **`step_by_size`** (`offset_limit` avec `total`, lot P10) : le décalage avance de la taille demandée,
+  jamais du nombre d'éléments rendus, et seul le total finit la liste. Pour un service qui compte rang
+  et total avant de réunir des lignes (versions d'une commande d'Innovorder) : une page courte, ou même
+  vide, n'y est pas la dernière. Taille connue à chaque appel exigée, comme pour `page_number`.
 * **`size` absent** (`page_number`, `offset_limit`, lot F5) : seule une page vide finit la liste. À
   choisir dès que le maximum du service n'est pas connu, ou s'il rend moins que demandé (BDNB : 10
   lignes) : une page plus courte que demandé ne prouve pas la fin. Avec `size`, l'entrée de taille
@@ -290,6 +294,14 @@ Options de la pagination (lot F1) :
 * **`max_rank`** (`page_number`, `offset_limit` avec `size`, lot F5) : rang au-delà duquel le service
   refuse de lire (10 000 pour Opendatasoft). La page qui le dépasserait n'est pas demandée ; si elle
   pouvait exister, la sortie de l'appel porte `truncated: true`.
+* **`next_header`** (`cursor_param`, lot P10) : en-tête de la réponse qui porte le curseur suivant
+  (`x-cursor-next` de HubRise), à la place de `next`. Nom en minuscules, jamais un en-tête du transport,
+  `set-cookie`, ni un nom qui contient `token`. Absent ou vide : fin de la liste. Plus de 2 048 caractères,
+  caractère non imprimable, ou curseur égal à celui de la page lue : `CONNECT_RESPONSE_INVALID`.
+* **Curseur qui n'avance pas** (`next` de `cursor_param` et de `page_token`, lot P11) : un curseur égal à
+  celui de la page lue rend `CONNECT_RESPONSE_INVALID`, comme pour `next_header`, au lieu de faire
+  tourner l'appelant en rond. Deux fins normales restent : `has_more` faux, et page vide (service qui
+  rend encore le curseur du dernier élément, forme possible chez Sellsy).
 * **`stop_on_empty: true`** (`cursor_param`, `page_token`, `next_url`) : pour les services qui rendent
   encore un jeton ou une adresse sur la dernière page (HelloAsso `continuationToken`, Mailgun
   `paging.next`). Aucune suite après une page
@@ -727,7 +739,7 @@ déclare :
 | `token_params` | 1 à 4 `{ name, source }` ou `{ name, value }`, noms distincts ; aucune autre clé, jamais les deux à la fois |
 | `name` | nom du champ de formulaire : 1 à 64 minuscules, chiffres ou `_`, commençant par une lettre ; jamais un champ de la demande (`grant_type`, `scope`, `client_id`, `client_secret`, `assertion`, `client_assertion`, `client_assertion_type`, `code`, `code_verifier`, `redirect_uri`, `refresh_token`, `token`, `token_type_hint`) |
 | `source` | liste fermée : `client_id` (identifiant du client de l'application de la connexion). **Jamais le secret, jamais une entrée ni la configuration** |
-| `value` | texte fixe du connecteur (`"1"`) : 1 à 64 lettres, chiffres, `_`, `.` ou `-` ; jamais saisi |
+| `value` | texte fixe du connecteur (`"1"`) : 1 à 64 lettres, chiffres, `_`, `.` ou `-` ; ou, lot P10, une adresse HTTPS fixe (`audience` de TheFork, `"https://api.thefork.io"`) : 256 caractères au plus, hôte DNS en minuscules, ni adresse IP, ni port, ni identifiant, ni paramètre, ni fragment, ni étiquette. Jamais saisi ; simple champ du formulaire, jamais une destination |
 
 Pour `oauth2_code`, les champs partent avec l'échange du code seulement, pas avec un renouvellement.
 
@@ -1701,6 +1713,11 @@ Sans compte, par la documentation et des appels anonymes en lecture. Le constat 
 | [`guesty`](connectors/guesty/) | 13 services (généré ; non recopiée) | `oauth2_client_credentials` | 335 : 333 générées et 2 écrites à la main ; 52 exclues | Cinq jetons par 24 heures ; déclencheurs `events`, `reservations_polled` |
 | [`hostaway`](connectors/hostaway/) | 10 services (généré ; non recopiée) | `oauth2_client_credentials` | 108 : 106 générées et 2 écrites à la main ; 27 exclues | Refus lus dans `status` ; déclencheur `reservations_polled` |
 | [`beds24`](connectors/beds24/) | 6 services (généré ; non recopiée) | `session` en `GET`, ou jeton de lecture en en-tête `token` | 26 : 24 générées et 2 écrites à la main ; 14 exclues | Écritures par un seul élément (`single_root`) ; déclencheur `bookings_polled` |
+| [`lightspeed_retail`](connectors/lightspeed_retail/) | 10 services (généré ; non recopiée) | `oauth2_code`, ou jeton personnel (`bearer`) ; étiquette `domain_prefix` | 196 : 194 générées et 2 écrites à la main ; 22 exclues | Suite des listes par `version` ; déclencheur `sales_polled` |
+| [`lightspeed_restaurant`](connectors/lightspeed_restaurant/) | 5 services (généré ; non recopiée) | `oauth2_code` ; étiquette `environment` | 72 : 70 générées et 2 écrites à la main ; 18 exclues | Quatre paginations selon la famille ; déclencheur `sales_polled` |
+| [`thefork`](connectors/thefork/) | 4 services (généré ; non recopiée) | `oauth2_client_credentials`, `token_params` `audience` | 17 : 15 générées et 2 écrites à la main ; 6 exclues | Essai par une réservation inconnue (404 attendu) ; déclencheur `reservations_polled` |
+| [`innovorder`](connectors/innovorder/) | 6 services (généré ; non recopiée) | `session` en formulaire ; étiquette `environment` | 120 : 118 générées et 2 écrites à la main ; 267 exclues | Déclencheur `orders_polled` |
+| [`hubrise`](connectors/hubrise/) | 6 services (généré ; non recopiée) | `oauth2_code`, jeton en `x-access-token`, révocation | 62 : 60 générées et 2 écrites à la main ; 2 exclues | Suite des listes par `next_header` ; déclencheur `orders_polled` |
 | [`webhook`](connectors/webhook/) | aucun | aucune (réception seule) | aucune | Webhook entrant générique : déclencheurs `received` (HMAC-SHA256 horodaté) et `received_token` (jeton partagé) ; point d'arrivée de l'organisation, sans connexion |
 
 Déclencheurs de webhooks (§14) : `slack` → `events` (webhook d'application, signature `v0`,
@@ -1799,7 +1816,9 @@ offre, relecture depuis la veille du curseur) ; `teamtailor` → `job_applicatio
 `candidates_polled` (relecture depuis dix minutes avant le curseur) ; `hibob` → `time_off_requests_polled` (relecture depuis la
 veille du curseur, 180 jours au plus) ; `cloudbeds` → `events` (`shared_token` dans `x-webhook-secret`, tiré par Lyxal) et
 `reservations_polled` ; `guesty` → `events` (Svix) et `reservations_polled` ; `hostaway` → `reservations_polled` ; `mews` →
-`reservations_polled` et `beds24` → `bookings_polled` (relecture depuis dix minutes avant le curseur).
+`reservations_polled` et `beds24` → `bookings_polled` (relecture depuis dix minutes avant le curseur) ; `lightspeed_retail` et
+`lightspeed_restaurant` → `sales_polled` ; `thefork` → `reservations_polled` ; `innovorder` → `orders_polled` ; `hubrise` →
+`orders_polled` (commandes nouvelles seulement).
 
 La complétion de ces connecteurs (services complets) et les nouveaux connecteurs viennent des
 lots suivants (`ROADMAP.md`).

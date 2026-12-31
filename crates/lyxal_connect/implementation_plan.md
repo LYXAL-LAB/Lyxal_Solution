@@ -5970,7 +5970,7 @@ nouveaux ; ni `lyxal_core`, ni `lyxal_crypto` ne changent. Les deux ajouts de mo
 API appelée avec des identifiants.
 
 **Pour reprendre.** Fait : les cinq connecteurs, leurs essais et les documents. Reste : les essais
-réels. La suite est le lot P10 (caisse et restauration).
+réels. La suite est le lot P10 (§17.58).
 
 Bilan : `mews` (204 opérations), `cloudbeds` (277), `guesty` (335), `hostaway` (108) et `beds24` (26), soit 950, un cas
 enregistré par opération au moins. Catalogue : 182 connecteurs dont 8 d'essai, 28 084 opérations déclarées.
@@ -6047,6 +6047,82 @@ retirée à la main, comme le ferait le générateur, sans reprendre les autres 
 
 Pour reprendre : les autres interrogations du catalogue ne disent que « modifié », ou un type
 rendu par le service ; relues, aucune n'est touchée.
+
+### 17.58. Lot P10 : Lightspeed Retail, Lightspeed Restaurant, TheFork, Innovorder et HubRise (fait) — validé par le CTO le 2026-12-31 (délégation)
+
+Ce qui existe est décrit par le `README.md` (« Connecteurs du lot P10 », « Décisions prises au lot P10 »),
+`CONNECTORS.md` (§5, §8.4, §13, §14) et `ROADMAP.md` (« Compléments du lot P10 »). Aucune table, aucun code d'erreur, aucune
+dépendance nouveaux ; ni `lyxal_core`, ni `lyxal_crypto` ne changent. Aucun compte créé, aucune API appelée avec des identifiants.
+
+**Pour reprendre.** Fait : les cinq connecteurs, les deux ajouts de format, leurs essais et les documents. Reste : les
+essais réels. La suite est le lot P11 (expédition et places de marché).
+
+Bilan : `lightspeed_retail` (196 opérations), `lightspeed_restaurant` (72), `thefork` (17), `innovorder` (120) et `hubrise` (62),
+soit 467, un cas enregistré par opération au moins. Catalogue : 187 connecteurs dont 8 d'essai, 28 551 opérations déclarées.
+
+**Validé par le CTO le 2026-12-31 (délégation)** :
+
+1. **`token_params.value` admet une adresse HTTPS fixe du paquet** (`audience` de TheFork) : 256 caractères au plus, hôte DNS (ni
+   adresse IP, ni port, ni identifiant), sans paramètre ni fragment, jamais saisie ni à étiquette. Même contrôle, mêmes essais de refus à
+   trois endroits : `ConnectorPackage` (`src/token_params.rs`), `fn::connect_definition_check` et `lyxal_outbound`. Cette valeur est
+   un champ de formulaire, jamais une destination.
+2. **`next_header` du style `cursor_param`** (HubRise), exclusif de `next` : nom d'en-tête en minuscules, jamais un en-tête qui porte
+   un secret ; valeur bornée, sans caractère de contrôle ; absente ou vide, la liste est finie ; égale à la précédente, la lecture
+   s'arrête en erreur (`CONNECT_RESPONSE_INVALID`).
+3. **Interrogation seule** pour les cinq services, aucun webhook.
+
+Décisions hors plan, **validées par le CTO le 2026-12-31 (délégation)** :
+
+4. **Catégorie `point_of_sale`** ajoutée au catalogue, avec ses libellés français et anglais.
+5. **HubRise** : niveau établissement seulement. Une demande ne porte qu'une portée `location[…]` ; aucune n'est donc mise par
+   défaut, et la personne choisit l'une des quatre offertes (lecture ; commandes en écriture ; tout en écriture ; tout en écriture, création de catalogues et de listes de clients comprise).
+6. **Innovorder** : 267 opérations exclues sur 385, chacune avec sa raison (utilisateurs et mots de passe, paiement par carte, accès de
+   caisse, remises à zéro, administration de la plateforme).
+7. **Lightspeed Restaurant** : réservations de plateforme, webhooks à mot de passe et logiciels hôteliers laissés de côté.
+8. **Lightspeed Retail** : facturation des partenaires, règles distantes, webhooks et envoi d'images laissés de côté.
+9. **TheFork** : opérations de caisse et recherche d'un client par téléphone dans l'adresse laissées de côté. Le service n'a pas de
+   « qui suis-je » : l'essai lit une réservation qui n'existe pas, et le refus attendu prouve l'accès.
+10. **`step_by_size` du style `offset_limit`** (Innovorder) : le service compte rang et total avant de réunir les versions d'une
+    commande ; le décalage avance donc de la taille demandée, et seul le total finit la liste. Exige `total` et une taille connue.
+
+**Générateur** : `next_header` dans les réglages et les cas ; valeur d'un `token_params` cherchée encodée dans le formulaire.
+
+**Fonctions du Core réutilisées** : règles des catalogues pour toutes les entrées ; `fn::validation_regex`
+(Lightspeed Restaurant, Innovorder) et `fn::validation_iso8601` (HubRise) dans les fonctions propres. **Manquante, signalée** : UUID en texte (la règle `uuid`
+n'accepte qu'un UUID natif) ; `regex` la remplace dans `thefork` et `innovorder`.
+
+| Fonction nouvelle (`$p: object`, pure, interne au connecteur) | Rôle |
+| :--- | :--- |
+| `fn::connect_op_<id>_v0_account_whoami_*` (`_thefork_v0_service_check_*`) | essai et « qui suis-je » (TheFork : essai seulement) |
+| `fn::connect_op_<id>_v0_sale_changes_*`, `_reservation_changes_*`, `_order_changes_*` | interrogation : requête depuis le curseur, éléments réduits, nouveau curseur |
+| `fn::connect_op_<id>_v0_error` (les cinq) | erreur du service en code `CONNECT_*`, sans son texte |
+
+**Signalé, rien d'écrit** :
+
+* **curseur du corps (`next`)** : aucune comparaison avec le curseur précédent n'existait pour ce champ ; l'arrêt en erreur n'est posé
+  que pour `next_header`. L'extension à `next` est validée (2026-12-31, délégation) et faite au début du lot P11 (§17.59) ;
+* **format** : webhook protégé par `Basic` (Lightspeed Restaurant, comme Hostaway).
+
+**Risques** : commande envoyée deux fois si une écriture d'issue inconnue est relancée à la main ; prix et cartes visibles aussitôt par
+les clients ; accès de TheFork, d'Innovorder et de Lightspeed Restaurant soumis à l'accord de l'éditeur ; description d'Innovorder tirée
+d'exemples : un type peut différer en réel.
+
+**Possibilités SurrealDB évaluées.**
+
+| Possibilité | Choix |
+| :--- | :--- |
+| Relations, vecteurs, séquences, vues, `LIVE`, `CHANGEFEED` | Non retenues : fonctions pures sur une requête ou une réponse, aucune donnée nouvelle |
+| Plein texte | Utilisé tel quel : les opérations nouvelles entrent dans l'index du catalogue |
+| Tables, index, événements, permissions, accès, transactions | Inchangés : paquets, curseurs, clés vues et boîte d'arrivée passent par les tables existantes |
+| Objets imbriqués | Lus en entrée par les règles du Core ; sorties réduites par les fonctions d'interrogation |
+
+**Essais.** Un fichier SurrealQL par connecteur ; refus des deux ajouts en Rust et en SurrealQL ; cas rejoués
+(`recorded_cases_lot_p10_retail`, `recorded_cases_lot_p10_restaurant`).
+
+**Checklist.** Architecture : tout reste dans `lyxal_connect`, et l'envoi du formulaire dans `lyxal_outbound`. SurrealQL : fonctions
+pures à `COMMENT`, sous la liste blanche. Rust : constantes des paquets, deux contrôles, listes d'essais. Erreurs : codes existants,
+aucun message du fournisseur recopié. Événements : inchangés. Cryptographie : aucune. Zéro dette : versions neuves en `0.1.0`. Validation
+CTO : obtenue pour les points 1 à 9 (2026-12-31, délégation).
 
 ## Annexe A — Décisions L1 à L32 en vigueur
 

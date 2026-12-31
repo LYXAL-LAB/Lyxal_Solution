@@ -1,0 +1,124 @@
+{
+  "connection": "static",
+  "auth_mode": "session",
+  "credentials": {
+    "parts": {
+      "username": "username-essai",
+      "password": "password-essai"
+    }
+  },
+  "login": {
+    "request": {
+      "method": "POST",
+      "path": "/oauth/login",
+      "headers": {
+        "content-type": "application/x-www-form-urlencoded"
+      },
+      "body_form": {
+        "grant_type": "password",
+        "rememberMe": "false",
+        "username": "username-essai",
+        "password": "password-essai"
+      }
+    },
+    "response": {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "access_token": "jeton-session-essai"
+      }
+    }
+  },
+  "input": {},
+  "request": {
+    "method": "GET",
+    "path": "/promocodes",
+    "query": {},
+    "headers": {
+      "authorization": "Bearer jeton-session-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "status": 200,
+      "code": "promocode_succeed",
+      "message": "Le promocode a été récupéré.",
+      "data": [
+        {
+          "promocodeId": 29,
+          "code": "SALUT",
+          "reductionType": "absolute",
+          "restaurantName": "Sushi shop courcelle",
+          "reductionValue": 500,
+          "isActive": true,
+          "startDate": "2017-07-01T16:46:11.000Z",
+          "endDate": "2017-08-03T22:00:00.000Z",
+          "isActivatedOnDelivery": true,
+          "isActivatedOnSitIn": false,
+          "isActivatedOnTakeAway": false,
+          "consumptionFlags": 1,
+          "nonCumulative": false,
+          "used": 0
+        },
+        {
+          "promocodeId": 32,
+          "code": "FIDELITE2017",
+          "reductionType": "percentage",
+          "restaurantName": "Sushi shop courcelle",
+          "reductionValue": 1500,
+          "isActive": true,
+          "startDate": "2017-07-02T17:08:28.000Z",
+          "endDate": "2017-07-30T22:00:00.000Z",
+          "isActivatedOnDelivery": true,
+          "isActivatedOnSitIn": false,
+          "isActivatedOnTakeAway": false,
+          "consumptionFlags": 1,
+          "nonCumulative": false,
+          "used": 0
+        }
+      ]
+    }
+  },
+  "output": {
+    "promocodes": [
+      {
+        "promocodeId": 29,
+        "code": "SALUT",
+        "reductionType": "absolute",
+        "restaurantName": "Sushi shop courcelle",
+        "reductionValue": 500,
+        "isActive": true,
+        "startDate": "2017-07-01T16:46:11.000Z",
+        "endDate": "2017-08-03T22:00:00.000Z",
+        "isActivatedOnDelivery": true,
+        "isActivatedOnSitIn": false,
+        "isActivatedOnTakeAway": false,
+        "consumptionFlags": 1,
+        "nonCumulative": false,
+        "used": 0
+      },
+      {
+        "promocodeId": 32,
+        "code": "FIDELITE2017",
+        "reductionType": "percentage",
+        "restaurantName": "Sushi shop courcelle",
+        "reductionValue": 1500,
+        "isActive": true,
+        "startDate": "2017-07-02T17:08:28.000Z",
+        "endDate": "2017-07-30T22:00:00.000Z",
+        "isActivatedOnDelivery": true,
+        "isActivatedOnSitIn": false,
+        "isActivatedOnTakeAway": false,
+        "consumptionFlags": 1,
+        "nonCumulative": false,
+        "used": 0
+      }
+    ]
+  }
+}

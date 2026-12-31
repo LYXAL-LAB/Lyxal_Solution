@@ -10,7 +10,8 @@
 //! l'échange du code, un champ de plus que ceux de la RFC 6749 (Fintecture : `app_id`, égal à
 //! l'identifiant du client déjà envoyé en `Basic` ; Shopify : `expiring=1`). La valeur est soit
 //! prise dans une **liste fermée de sources** ([`SOURCES`] : `client_id`, l'identifiant du client
-//! de l'application), soit un **texte fixe** du connecteur ([`literal`]) : jamais le secret,
+//! de l'application), soit un **texte fixe** du connecteur, adresse HTTPS comprise ([`literal`] :
+//! `audience` de TheFork, simple champ du formulaire, jamais une destination) : jamais le secret,
 //! jamais une valeur venue d'une personne. Un renouvellement n'envoie aucun champ de plus. Le nom
 //! est contrôlé par
 //! [`lyxal_outbound::auth::oauth2::token_param_name`] (minuscules, chiffres, `_` ; ni
@@ -20,7 +21,7 @@
 //! Contrôle de la forme ([`auth_problems`], appelé par `ConnectorPackage::check`) et lecture à
 //! l'appel ([`fields`]).
 
-use lyxal_outbound::auth::oauth2::{token_param_name, TOKEN_PARAMS_MAX};
+use lyxal_outbound::auth::oauth2::{token_param_name, token_param_url, TOKEN_PARAMS_MAX};
 use serde_json::Value;
 
 use crate::package::format::AuthEntry;
@@ -31,12 +32,13 @@ pub const SOURCES: &[&str] = &["client_id"];
 pub const KINDS: &[&str] = &["oauth2_client_credentials", "oauth2_code"];
 
 /// Vrai si `value` peut être le texte fixe d'un champ : 1 à 64 lettres ASCII, chiffres, `_`, `-`
-/// ou `.`.
+/// ou `.`, ou une adresse HTTPS fixe ([`token_param_url`]).
 pub fn literal(value: &str) -> bool {
-    (1..=64).contains(&value.len())
+    let text = (1..=64).contains(&value.len())
         && value
             .bytes()
-            .all(|b| b.is_ascii_alphanumeric() || matches!(b, b'_' | b'-' | b'.'))
+            .all(|b| b.is_ascii_alphanumeric() || matches!(b, b'_' | b'-' | b'.'));
+    text || token_param_url(value)
 }
 
 /// Problèmes des champs supplémentaires de la demande de jeton du moyen `auth` (position
@@ -170,7 +172,18 @@ mod tests {
             );
             assert!(auth_problems(0, &auth, None).is_empty(), "{kind}");
         }
+        // Adresse HTTPS fixe du paquet (audience de TheFork)
+        for value in ["https://api.exemple.test", "https://api.exemple.test/v1/"] {
+            let auth = entry(json!({
+                "kind": "oauth2_client_credentials",
+                "token_params": [{ "name": "audience", "value": value }]
+            }));
+            assert!(auth_problems(0, &auth, None).is_empty(), "{value}");
+        }
         for param in [
+            json!({ "name": "audience", "value": "http://api.exemple.test" }),
+            json!({ "name": "audience", "value": "https://192.0.2.1/v1" }),
+            json!({ "name": "audience", "value": "https://{region}.exemple.test" }),
             json!({ "name": "expiring", "value": "" }),
             json!({ "name": "expiring", "value": "{shop}" }),
             json!({ "name": "expiring", "value": "a b" }),

@@ -1,0 +1,112 @@
+{
+  "connection": "static",
+  "auth_mode": "session",
+  "credentials": {
+    "parts": {
+      "username": "username-essai",
+      "password": "password-essai"
+    }
+  },
+  "login": {
+    "request": {
+      "method": "POST",
+      "path": "/oauth/login",
+      "headers": {
+        "content-type": "application/x-www-form-urlencoded"
+      },
+      "body_form": {
+        "grant_type": "password",
+        "rememberMe": "false",
+        "username": "username-essai",
+        "password": "password-essai"
+      }
+    },
+    "response": {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "access_token": "jeton-session-essai"
+      }
+    }
+  },
+  "input": {
+    "customer_id": 1,
+    "first_name": "Alice",
+    "last_name": "Doe-Updated",
+    "phone": "0601020304",
+    "email": "alice.updated@example.com",
+    "badge_number": "10390970",
+    "student": {
+      "accessUntil": "2035-12-31"
+    }
+  },
+  "request": {
+    "method": "PUT",
+    "path": "/customers/1",
+    "query": {},
+    "body_json": {
+      "firstName": "Alice",
+      "lastName": "Doe-Updated",
+      "phone": "0601020304",
+      "email": "alice.updated@example.com",
+      "badgeNumber": "10390970",
+      "student": {
+        "accessUntil": "2035-12-31"
+      }
+    },
+    "headers": {
+      "authorization": "Bearer jeton-session-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "status": 200,
+      "code": "customer_update_succeed",
+      "message": "L'utilisateur a bien ete mis a jour.",
+      "data": {
+        "customerId": 5337578,
+        "firstName": "Alice",
+        "lastName": "Doe-Updated",
+        "phone": "0601020304",
+        "email": "alice.updated@example.com",
+        "badgeNumber": "10390970",
+        "brandId": 22,
+        "student": {
+          "studentId": 3703477,
+          "pricingRuleCode": "TEST",
+          "accountPaymentType": "CASH",
+          "accessUntil": "2035-12-31T00:00:00.000Z",
+          "customerId": 5337578
+        }
+      }
+    }
+  },
+  "output": {
+    "status": 200,
+    "code": "customer_update_succeed",
+    "message": "L'utilisateur a bien ete mis a jour.",
+    "data": {
+      "customerId": 5337578,
+      "firstName": "Alice",
+      "lastName": "Doe-Updated",
+      "phone": "0601020304",
+      "email": "alice.updated@example.com",
+      "badgeNumber": "10390970",
+      "brandId": 22,
+      "student": {
+        "studentId": 3703477,
+        "pricingRuleCode": "TEST",
+        "accountPaymentType": "CASH",
+        "accessUntil": "2035-12-31T00:00:00.000Z",
+        "customerId": 5337578
+      }
+    }
+  }
+}

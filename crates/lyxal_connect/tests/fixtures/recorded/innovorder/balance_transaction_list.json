@@ -1,0 +1,169 @@
+{
+  "connection": "static",
+  "auth_mode": "session",
+  "credentials": {
+    "parts": {
+      "username": "username-essai",
+      "password": "password-essai"
+    }
+  },
+  "login": {
+    "request": {
+      "method": "POST",
+      "path": "/oauth/login",
+      "headers": {
+        "content-type": "application/x-www-form-urlencoded"
+      },
+      "body_form": {
+        "grant_type": "password",
+        "rememberMe": "false",
+        "username": "username-essai",
+        "password": "password-essai"
+      }
+    },
+    "response": {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "access_token": "jeton-session-essai"
+      }
+    }
+  },
+  "input": {},
+  "request": {
+    "method": "GET",
+    "path": "/transactions",
+    "query": {},
+    "headers": {
+      "authorization": "Bearer jeton-session-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "status": 200,
+      "code": "transactions_succeed",
+      "message": "Les transactions se sont executées avec succès.",
+      "data": [
+        {
+          "customerId": 431986,
+          "firstName": "Alice",
+          "lastName": "Doe",
+          "email": "alice.doe@example.com",
+          "class": "CLASS_A",
+          "section": "SECTION_1",
+          "subSection": "SUB_1",
+          "accountPaymentType": "POSTPAYMENT",
+          "studentNumber": null,
+          "pricingRuleCode": "SUBV_TYPE_A",
+          "badgeNumber": null,
+          "sourceUserId": 69671,
+          "sourceUserFirstName": "Admin",
+          "sourceUserLastName": "User",
+          "sourceUserEmail": "admin@example.com",
+          "applyDate": "2020-07-02T09:43:07.000Z",
+          "creationDate": "2020-07-02T09:43:07.000Z",
+          "transactionId": 4289237,
+          "brandId": 491,
+          "restaurantId": null,
+          "restaurantName": null,
+          "orderId": null,
+          "externalOrderReference": null,
+          "transactionAmount": 1280,
+          "paymentAmount": 1280,
+          "transactionType": "1",
+          "paymentOrigin": "3",
+          "paymentOriginMetadata": "Manual adjustment",
+          "transactionStatus": "1",
+          "transactionSource": "1",
+          "externalUserReference": null,
+          "currency": "EUR"
+        },
+        {
+          "customerId": 321400,
+          "firstName": "Bob",
+          "lastName": "Smith",
+          "email": "bob.smith@example.com",
+          "transactionId": 4405098,
+          "brandId": 491,
+          "applyDate": "2020-07-02T10:00:00.000Z",
+          "creationDate": "2020-07-02T10:00:00.000Z",
+          "externalOrderReference": "EXT-ORD-002",
+          "transactionAmount": -474,
+          "paymentAmount": -474,
+          "transactionType": "3",
+          "paymentOrigin": null,
+          "paymentOriginMetadata": null,
+          "transactionStatus": "1",
+          "transactionSource": "1",
+          "currency": "EUR"
+        }
+      ]
+    }
+  },
+  "output": {
+    "transactions": [
+      {
+        "customerId": 431986,
+        "firstName": "Alice",
+        "lastName": "Doe",
+        "email": "alice.doe@example.com",
+        "class": "CLASS_A",
+        "section": "SECTION_1",
+        "subSection": "SUB_1",
+        "accountPaymentType": "POSTPAYMENT",
+        "studentNumber": null,
+        "pricingRuleCode": "SUBV_TYPE_A",
+        "badgeNumber": null,
+        "sourceUserId": 69671,
+        "sourceUserFirstName": "Admin",
+        "sourceUserLastName": "User",
+        "sourceUserEmail": "admin@example.com",
+        "applyDate": "2020-07-02T09:43:07.000Z",
+        "creationDate": "2020-07-02T09:43:07.000Z",
+        "transactionId": 4289237,
+        "brandId": 491,
+        "restaurantId": null,
+        "restaurantName": null,
+        "orderId": null,
+        "externalOrderReference": null,
+        "transactionAmount": 1280,
+        "paymentAmount": 1280,
+        "transactionType": "1",
+        "paymentOrigin": "3",
+        "paymentOriginMetadata": "Manual adjustment",
+        "transactionStatus": "1",
+        "transactionSource": "1",
+        "externalUserReference": null,
+        "currency": "EUR"
+      },
+      {
+        "customerId": 321400,
+        "firstName": "Bob",
+        "lastName": "Smith",
+        "email": "bob.smith@example.com",
+        "transactionId": 4405098,
+        "brandId": 491,
+        "applyDate": "2020-07-02T10:00:00.000Z",
+        "creationDate": "2020-07-02T10:00:00.000Z",
+        "externalOrderReference": "EXT-ORD-002",
+        "transactionAmount": -474,
+        "paymentAmount": -474,
+        "transactionType": "3",
+        "paymentOrigin": null,
+        "paymentOriginMetadata": null,
+        "transactionStatus": "1",
+        "transactionSource": "1",
+        "currency": "EUR"
+      }
+    ]
+  },
+  "next": {
+    "offset": 2
+  }
+}

@@ -1,0 +1,1093 @@
+{
+  "operations": [
+    {
+      "id": "staff_location_access_add",
+      "effect": "write",
+      "scopes": [
+        "staff-api"
+      ],
+      "labels": {
+        "fr": "Donner à un utilisateur l'accès à des établissements",
+        "en": "Add business location access to a user"
+      },
+      "input": {
+        "fields": {
+          "business_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "staff_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "business_location_ids": {
+            "pipeline": [
+              {
+                "rule": "array_integers"
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "staff",
+          "v1",
+          "business",
+          "input.business_id",
+          "assignStaff",
+          "input.staff_id"
+        ],
+        "body": {
+          "json": {
+            "businessLocationIds": "input.business_location_ids"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "staff_group_list",
+      "effect": "read",
+      "scopes": [
+        "staff-api"
+      ],
+      "labels": {
+        "fr": "Lister les groupes d'utilisateurs",
+        "en": "List user groups"
+      },
+      "input": {
+        "fields": {
+          "business_location_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "page": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1
+                }
+              }
+            ]
+          },
+          "size": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1
+                }
+              }
+            ]
+          },
+          "sort": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          },
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "roles": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "staff",
+          "v1",
+          "businessLocations",
+          "input.business_location_id",
+          "groups"
+        ],
+        "query": {
+          "page": "input.page",
+          "size": "input.size",
+          "sort": "input.sort",
+          "name": "input.name",
+          "roles": "input.roles"
+        }
+      },
+      "pagination": {
+        "style": "page_number",
+        "param": "page",
+        "start": 1,
+        "items": "/data/staffGroupList"
+      },
+      "max_pages": 50,
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "staff_group_get",
+      "effect": "read",
+      "scopes": [
+        "staff-api"
+      ],
+      "labels": {
+        "fr": "Lire un groupe d'utilisateurs",
+        "en": "Get a user group"
+      },
+      "input": {
+        "fields": {
+          "business_location_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "group_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "staff",
+          "v1",
+          "businessLocations",
+          "input.business_location_id",
+          "groups",
+          "input.group_id"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "shift_list",
+      "effect": "read",
+      "scopes": [
+        "staff-api"
+      ],
+      "labels": {
+        "fr": "Lister les services de l'équipe",
+        "en": "List shifts"
+      },
+      "input": {
+        "fields": {
+          "business_location_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "page": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1
+                }
+              }
+            ]
+          },
+          "size": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1
+                }
+              }
+            ]
+          },
+          "sort": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          },
+          "start_time": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              }
+            ]
+          },
+          "end_time": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              }
+            ]
+          },
+          "staff_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "staff",
+          "v1",
+          "businessLocations",
+          "input.business_location_id",
+          "shift"
+        ],
+        "query": {
+          "page": "input.page",
+          "size": "input.size",
+          "sort": "input.sort",
+          "startTime": "input.start_time",
+          "endTime": "input.end_time",
+          "staffId": "input.staff_id"
+        }
+      },
+      "pagination": {
+        "style": "page_number",
+        "param": "page",
+        "start": 1,
+        "items": "/data/shifts"
+      },
+      "max_pages": 50,
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "staff_get",
+      "effect": "read",
+      "scopes": [
+        "staff-api"
+      ],
+      "labels": {
+        "fr": "Lire un utilisateur",
+        "en": "Get a user"
+      },
+      "input": {
+        "fields": {
+          "business_location_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "staff_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "staff",
+          "v1",
+          "businessLocations",
+          "input.business_location_id",
+          "staff",
+          "input.staff_id"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "staff_location_access_remove",
+      "effect": "write",
+      "scopes": [
+        "staff-api"
+      ],
+      "labels": {
+        "fr": "Retirer à un utilisateur l'accès à un établissement",
+        "en": "Remove a user's business location access"
+      },
+      "input": {
+        "fields": {
+          "business_location_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "staff_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "staff",
+          "v1",
+          "businessLocations",
+          "input.business_location_id",
+          "unAssignStaff",
+          "input.staff_id"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "back_office_user_list",
+      "effect": "read",
+      "scopes": [
+        "staff-api"
+      ],
+      "labels": {
+        "fr": "Lister les utilisateurs du back-office",
+        "en": "List back office users"
+      },
+      "input": {
+        "fields": {
+          "business_location_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "page": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1
+                }
+              }
+            ]
+          },
+          "size": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1
+                }
+              }
+            ]
+          },
+          "sort": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          },
+          "email": {
+            "pipeline": [
+              {
+                "rule": "email",
+                "options": {
+                  "max_length": 254
+                }
+              }
+            ]
+          },
+          "is_active": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "start_date": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              }
+            ]
+          },
+          "end_date": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "staff",
+          "v1",
+          "businessLocations",
+          "input.business_location_id",
+          "userTypes",
+          "BACK_OFFICE"
+        ],
+        "query": {
+          "page": "input.page",
+          "size": "input.size",
+          "sort": "input.sort",
+          "email": "input.email",
+          "isActive": "input.is_active",
+          "startDate": "input.start_date",
+          "endDate": "input.end_date"
+        }
+      },
+      "pagination": {
+        "style": "page_number",
+        "param": "page",
+        "start": 1,
+        "items": "/data/staff"
+      },
+      "max_pages": 50,
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "back_office_role_list",
+      "effect": "read",
+      "scopes": [
+        "staff-api"
+      ],
+      "labels": {
+        "fr": "Lister les droits du back-office",
+        "en": "List back office permissions"
+      },
+      "input": {
+        "fields": {
+          "business_location_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "staff",
+          "v1",
+          "businessLocations",
+          "input.business_location_id",
+          "userTypes",
+          "BACK_OFFICE",
+          "roles"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "pos_user_list",
+      "effect": "read",
+      "scopes": [
+        "staff-api"
+      ],
+      "labels": {
+        "fr": "Lister les utilisateurs de caisse",
+        "en": "List POS users"
+      },
+      "input": {
+        "fields": {
+          "business_location_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "page": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1
+                }
+              }
+            ]
+          },
+          "size": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1
+                }
+              }
+            ]
+          },
+          "sort": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          },
+          "is_active": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "start_date": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              }
+            ]
+          },
+          "end_date": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "staff",
+          "v1",
+          "businessLocations",
+          "input.business_location_id",
+          "userTypes",
+          "POS"
+        ],
+        "query": {
+          "page": "input.page",
+          "size": "input.size",
+          "sort": "input.sort",
+          "isActive": "input.is_active",
+          "startDate": "input.start_date",
+          "endDate": "input.end_date"
+        }
+      },
+      "pagination": {
+        "style": "page_number",
+        "param": "page",
+        "start": 1,
+        "items": "/data/staff"
+      },
+      "max_pages": 50,
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "pos_user_create",
+      "effect": "write",
+      "scopes": [
+        "staff-api"
+      ],
+      "labels": {
+        "fr": "Créer un utilisateur de caisse",
+        "en": "Create a POS user"
+      },
+      "input": {
+        "fields": {
+          "business_location_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "username": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 128
+                }
+              }
+            ],
+            "required": true
+          },
+          "first_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 128
+                }
+              }
+            ]
+          },
+          "last_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 128
+                }
+              }
+            ]
+          },
+          "active": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "visible": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "group": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "report_access": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "roles": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "staff",
+          "v1",
+          "businessLocations",
+          "input.business_location_id",
+          "userTypes",
+          "POS"
+        ],
+        "body": {
+          "json": {
+            "username": "input.username",
+            "firstName": "input.first_name",
+            "lastName": "input.last_name",
+            "active": "input.active",
+            "visible": "input.visible",
+            "group": "input.group",
+            "reportAccess": "input.report_access",
+            "roles": "input.roles"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "report_access_level_list",
+      "effect": "read",
+      "scopes": [
+        "staff-api"
+      ],
+      "labels": {
+        "fr": "Lister les niveaux d'accès aux rapports",
+        "en": "List report access levels"
+      },
+      "input": {
+        "fields": {
+          "business_location_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "staff",
+          "v1",
+          "businessLocations",
+          "input.business_location_id",
+          "userTypes",
+          "POS",
+          "reportAccess"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "pos_role_list",
+      "effect": "read",
+      "scopes": [
+        "staff-api"
+      ],
+      "labels": {
+        "fr": "Lister les droits de caisse",
+        "en": "List POS permissions"
+      },
+      "input": {
+        "fields": {
+          "business_location_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "staff",
+          "v1",
+          "businessLocations",
+          "input.business_location_id",
+          "userTypes",
+          "POS",
+          "roles"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "pos_user_update",
+      "effect": "write",
+      "scopes": [
+        "staff-api"
+      ],
+      "labels": {
+        "fr": "Modifier un utilisateur de caisse",
+        "en": "Update a POS user"
+      },
+      "input": {
+        "fields": {
+          "business_location_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "staff_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "username": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 128
+                }
+              }
+            ],
+            "required": true
+          },
+          "first_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 128
+                }
+              }
+            ],
+            "required": true
+          },
+          "last_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 128
+                }
+              }
+            ],
+            "required": true
+          },
+          "active": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ],
+            "required": true
+          },
+          "visible": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ],
+            "required": true
+          },
+          "group": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "report_access": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "roles": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PUT",
+        "path": [
+          "staff",
+          "v1",
+          "businessLocations",
+          "input.business_location_id",
+          "userTypes",
+          "POS",
+          "input.staff_id"
+        ],
+        "body": {
+          "json": {
+            "username": "input.username",
+            "firstName": "input.first_name",
+            "lastName": "input.last_name",
+            "active": "input.active",
+            "visible": "input.visible",
+            "group": "input.group",
+            "reportAccess": "input.report_access",
+            "roles": "input.roles"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "account_whoami",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire l'entreprise connectée et ses établissements (qui suis-je)",
+        "en": "Read the connected business and its locations (who am I)"
+      },
+      "input": {
+        "fields": {},
+        "unknown_keys": "reject"
+      },
+      "functions": {
+        "request": true,
+        "response": true
+      },
+      "scopes": [
+        "financial-api"
+      ]
+    }
+  ]
+}

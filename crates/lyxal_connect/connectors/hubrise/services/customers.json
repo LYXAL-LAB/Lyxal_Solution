@@ -1,0 +1,1579 @@
+{
+  "operations": [
+    {
+      "id": "customer_list_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire un fichier clients",
+        "en": "Get a customer list"
+      },
+      "input": {
+        "fields": {
+          "customer_list_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "customer_lists",
+          "input.customer_list_id"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error_type"
+      }
+    },
+    {
+      "id": "customer_list_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Renommer un fichier clients",
+        "en": "Rename a customer list"
+      },
+      "input": {
+        "fields": {
+          "customer_list_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PATCH",
+        "path": [
+          "customer_lists",
+          "input.customer_list_id"
+        ],
+        "body": {
+          "json": {
+            "name": "input.name"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error_type"
+      }
+    },
+    {
+      "id": "customer_list_delete",
+      "effect": "write",
+      "labels": {
+        "fr": "Supprimer un fichier clients",
+        "en": "Delete a customer list"
+      },
+      "input": {
+        "fields": {
+          "customer_list_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "customer_lists",
+          "input.customer_list_id"
+        ]
+      },
+      "output": {
+        "format": "any"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error_type"
+      }
+    },
+    {
+      "id": "customer_search",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister ou rechercher des clients",
+        "en": "List or search customers"
+      },
+      "input": {
+        "fields": {
+          "customer_list_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "private_ref": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "email": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "phone": {
+            "pipeline": [
+              {
+                "rule": "phone"
+              }
+            ]
+          },
+          "count": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 100
+                }
+              }
+            ]
+          },
+          "cursor": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "customer_lists",
+          "input.customer_list_id",
+          "customers"
+        ],
+        "query": {
+          "private_ref": "input.private_ref",
+          "email": "input.email",
+          "phone": "input.phone",
+          "count": "input.count",
+          "cursor": "input.cursor"
+        }
+      },
+      "pagination": {
+        "style": "cursor_param",
+        "param": "cursor",
+        "next_header": "x-cursor-next",
+        "items": ""
+      },
+      "max_pages": 50,
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error_type"
+      }
+    },
+    {
+      "id": "customer_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Créer un client",
+        "en": "Create a customer"
+      },
+      "input": {
+        "fields": {
+          "customer_list_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "private_ref": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "email": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "first_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "last_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "gender": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "male",
+                    "female"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "birth_date": {
+            "pipeline": [
+              {
+                "rule": "date_string"
+              }
+            ]
+          },
+          "company_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "phone": {
+            "pipeline": [
+              {
+                "rule": "phone"
+              }
+            ]
+          },
+          "address1": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "address2": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "postal_code": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "city": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "state": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "country": {
+            "pipeline": [
+              {
+                "rule": "country_code_iso2"
+              }
+            ]
+          },
+          "latitude": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^-?[0-9]{1,12}(\\.[0-9]{1,10})?$"
+                }
+              }
+            ]
+          },
+          "longitude": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^-?[0-9]{1,12}(\\.[0-9]{1,10})?$"
+                }
+              }
+            ]
+          },
+          "delivery_notes": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "sms_marketing": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "email_marketing": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "custom_fields": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "max_serialized_length",
+                "options": {
+                  "max_length": 65536
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "customer_lists",
+          "input.customer_list_id",
+          "customers"
+        ],
+        "body": {
+          "json": {
+            "private_ref": "input.private_ref",
+            "email": "input.email",
+            "first_name": "input.first_name",
+            "last_name": "input.last_name",
+            "gender": "input.gender",
+            "birth_date": "input.birth_date",
+            "company_name": "input.company_name",
+            "phone": "input.phone",
+            "address_1": "input.address1",
+            "address_2": "input.address2",
+            "postal_code": "input.postal_code",
+            "city": "input.city",
+            "state": "input.state",
+            "country": "input.country",
+            "latitude": "input.latitude",
+            "longitude": "input.longitude",
+            "delivery_notes": "input.delivery_notes",
+            "sms_marketing": "input.sms_marketing",
+            "email_marketing": "input.email_marketing",
+            "custom_fields": "input.custom_fields"
+          }
+        }
+      },
+      "output": {
+        "redact": [
+          "phone_access_code"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error_type"
+      }
+    },
+    {
+      "id": "customer_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire un client",
+        "en": "Get a customer"
+      },
+      "input": {
+        "fields": {
+          "customer_list_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "customer_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "customer_lists",
+          "input.customer_list_id",
+          "customers",
+          "input.customer_id"
+        ]
+      },
+      "output": {
+        "redact": [
+          "phone_access_code"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error_type"
+      }
+    },
+    {
+      "id": "customer_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier un client",
+        "en": "Update a customer"
+      },
+      "input": {
+        "fields": {
+          "customer_list_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "customer_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "private_ref": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "email": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "first_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "last_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "gender": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "male",
+                    "female"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "birth_date": {
+            "pipeline": [
+              {
+                "rule": "date_string"
+              }
+            ]
+          },
+          "company_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "phone": {
+            "pipeline": [
+              {
+                "rule": "phone"
+              }
+            ]
+          },
+          "address1": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "address2": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "postal_code": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "city": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "state": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "country": {
+            "pipeline": [
+              {
+                "rule": "country_code_iso2"
+              }
+            ]
+          },
+          "latitude": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^-?[0-9]{1,12}(\\.[0-9]{1,10})?$"
+                }
+              }
+            ]
+          },
+          "longitude": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^-?[0-9]{1,12}(\\.[0-9]{1,10})?$"
+                }
+              }
+            ]
+          },
+          "delivery_notes": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "sms_marketing": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "email_marketing": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "custom_fields": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "max_serialized_length",
+                "options": {
+                  "max_length": 65536
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PATCH",
+        "path": [
+          "customer_lists",
+          "input.customer_list_id",
+          "customers",
+          "input.customer_id"
+        ],
+        "body": {
+          "json": {
+            "private_ref": "input.private_ref",
+            "email": "input.email",
+            "first_name": "input.first_name",
+            "last_name": "input.last_name",
+            "gender": "input.gender",
+            "birth_date": "input.birth_date",
+            "company_name": "input.company_name",
+            "phone": "input.phone",
+            "address_1": "input.address1",
+            "address_2": "input.address2",
+            "postal_code": "input.postal_code",
+            "city": "input.city",
+            "state": "input.state",
+            "country": "input.country",
+            "latitude": "input.latitude",
+            "longitude": "input.longitude",
+            "delivery_notes": "input.delivery_notes",
+            "sms_marketing": "input.sms_marketing",
+            "email_marketing": "input.email_marketing",
+            "custom_fields": "input.custom_fields"
+          }
+        }
+      },
+      "output": {
+        "redact": [
+          "phone_access_code"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error_type"
+      }
+    },
+    {
+      "id": "customer_anonymise",
+      "effect": "write",
+      "labels": {
+        "fr": "Anonymiser un client (irréversible)",
+        "en": "Anonymise a customer (irreversible)"
+      },
+      "input": {
+        "fields": {
+          "customer_list_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "customer_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "customer_lists",
+          "input.customer_list_id",
+          "customers",
+          "input.customer_id",
+          "anonymise"
+        ]
+      },
+      "output": {
+        "format": "any"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error_type"
+      }
+    },
+    {
+      "id": "loyalty_card_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les cartes de fidélité",
+        "en": "List loyalty cards"
+      },
+      "input": {
+        "fields": {
+          "customer_list_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "customer_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "ref": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "count": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 100
+                }
+              }
+            ]
+          },
+          "cursor": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "customer_lists",
+          "input.customer_list_id",
+          "loyalty_cards"
+        ],
+        "query": {
+          "customer_id": "input.customer_id",
+          "name": "input.name",
+          "ref": "input.ref",
+          "count": "input.count",
+          "cursor": "input.cursor"
+        }
+      },
+      "pagination": {
+        "style": "cursor_param",
+        "param": "cursor",
+        "next_header": "x-cursor-next",
+        "items": ""
+      },
+      "max_pages": 50,
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error_type"
+      }
+    },
+    {
+      "id": "loyalty_card_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Créer une carte de fidélité",
+        "en": "Create a loyalty card"
+      },
+      "input": {
+        "fields": {
+          "customer_list_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "customer_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "ref": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "customer_lists",
+          "input.customer_list_id",
+          "loyalty_cards"
+        ],
+        "body": {
+          "json": {
+            "customer_id": "input.customer_id",
+            "name": "input.name",
+            "ref": "input.ref"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error_type"
+      }
+    },
+    {
+      "id": "loyalty_card_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire une carte de fidélité",
+        "en": "Get a loyalty card"
+      },
+      "input": {
+        "fields": {
+          "customer_list_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "loyalty_card_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "customer_lists",
+          "input.customer_list_id",
+          "loyalty_cards",
+          "input.loyalty_card_id"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error_type"
+      }
+    },
+    {
+      "id": "loyalty_card_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier une carte de fidélité",
+        "en": "Update a loyalty card"
+      },
+      "input": {
+        "fields": {
+          "customer_list_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "loyalty_card_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "ref": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PATCH",
+        "path": [
+          "customer_lists",
+          "input.customer_list_id",
+          "loyalty_cards",
+          "input.loyalty_card_id"
+        ],
+        "body": {
+          "json": {
+            "name": "input.name",
+            "ref": "input.ref"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error_type"
+      }
+    },
+    {
+      "id": "loyalty_operation_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les mouvements de points",
+        "en": "List loyalty operations"
+      },
+      "input": {
+        "fields": {
+          "customer_list_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "loyalty_card_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "count": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 100
+                }
+              }
+            ]
+          },
+          "cursor": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "customer_lists",
+          "input.customer_list_id",
+          "loyalty_cards",
+          "input.loyalty_card_id",
+          "operations"
+        ],
+        "query": {
+          "count": "input.count",
+          "cursor": "input.cursor"
+        }
+      },
+      "pagination": {
+        "style": "cursor_param",
+        "param": "cursor",
+        "next_header": "x-cursor-next",
+        "items": ""
+      },
+      "max_pages": 50,
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error_type"
+      }
+    },
+    {
+      "id": "loyalty_operation_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Ajouter ou retirer des points",
+        "en": "Add or remove loyalty points"
+      },
+      "input": {
+        "fields": {
+          "customer_list_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "loyalty_card_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "order_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "reason": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "delta": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^-?[0-9]{1,12}(\\.[0-9]{1,10})?$"
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "customer_lists",
+          "input.customer_list_id",
+          "loyalty_cards",
+          "input.loyalty_card_id",
+          "operations"
+        ],
+        "body": {
+          "json": {
+            "order_id": "input.order_id",
+            "reason": "input.reason",
+            "delta": "input.delta"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error_type"
+      }
+    },
+    {
+      "id": "loyalty_operation_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire un mouvement de points",
+        "en": "Get a loyalty operation"
+      },
+      "input": {
+        "fields": {
+          "customer_list_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "loyalty_card_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "operation_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "customer_lists",
+          "input.customer_list_id",
+          "loyalty_cards",
+          "input.loyalty_card_id",
+          "operations",
+          "input.operation_id"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error_type"
+      }
+    },
+    {
+      "id": "customer_list_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les fichiers clients",
+        "en": "List customer lists"
+      },
+      "input": {
+        "fields": {
+          "count": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 100
+                }
+              }
+            ]
+          },
+          "cursor": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "location",
+          "customer_lists"
+        ],
+        "query": {
+          "count": "input.count",
+          "cursor": "input.cursor"
+        }
+      },
+      "pagination": {
+        "style": "cursor_param",
+        "param": "cursor",
+        "next_header": "x-cursor-next",
+        "items": ""
+      },
+      "max_pages": 50,
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error_type"
+      }
+    },
+    {
+      "id": "customer_list_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Créer un fichier clients",
+        "en": "Create a customer list"
+      },
+      "input": {
+        "fields": {
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "location",
+          "customer_lists"
+        ],
+        "body": {
+          "json": {
+            "name": "input.name"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error_type"
+      }
+    }
+  ]
+}

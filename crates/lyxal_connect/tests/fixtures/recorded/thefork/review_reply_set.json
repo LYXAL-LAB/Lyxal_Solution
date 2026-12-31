@@ -1,0 +1,73 @@
+{
+  "connection": "application",
+  "auth_mode": "oauth2_client_credentials",
+  "token": {
+    "request": {
+      "method": "POST",
+      "path": "/oauth/token",
+      "body_contains": [
+        "grant_type=client_credentials",
+        "audience=https%3A%2F%2Fapi.thefork.io"
+      ]
+    },
+    "response": {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "access_token": "jeton-essai",
+        "token_type": "Bearer",
+        "expires_in": 3600
+      }
+    }
+  },
+  "input": {
+    "id": "3fa85f64-5717-4562-b3fc-2c963f66afa6",
+    "content": "Great food and service!",
+    "language": "en"
+  },
+  "request": {
+    "method": "PUT",
+    "path": "/manager/v1/reviews/3fa85f64-5717-4562-b3fc-2c963f66afa6/reply",
+    "query": {},
+    "body_json": {
+      "content": "Great food and service!",
+      "language": "en"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "reviewUuid": "6f5fdab1-c91a-11ef-8d9e-0e8af7bd4d53",
+      "restaurantReply": {
+        "content": "Great food and service!",
+        "language": "en",
+        "publicationStatus": "PUBLISHED",
+        "createdTs": "2025-01-02T15:01:24.898Z",
+        "updatedTs": "2025-01-02T15:01:24.898Z",
+        "publishedTs": "2025-01-02T15:08:58.208Z",
+        "moderationReason": "REFORMULATE_REPLY_SPAM"
+      }
+    }
+  },
+  "output": {
+    "reviewUuid": "6f5fdab1-c91a-11ef-8d9e-0e8af7bd4d53",
+    "restaurantReply": {
+      "content": "Great food and service!",
+      "language": "en",
+      "publicationStatus": "PUBLISHED",
+      "createdTs": "2025-01-02T15:01:24.898Z",
+      "updatedTs": "2025-01-02T15:01:24.898Z",
+      "publishedTs": "2025-01-02T15:08:58.208Z",
+      "moderationReason": "REFORMULATE_REPLY_SPAM"
+    }
+  }
+}

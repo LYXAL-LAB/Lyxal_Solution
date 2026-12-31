@@ -1,0 +1,73 @@
+{
+  "connection": "oauth",
+  "scopes": [
+    "orders-api"
+  ],
+  "input": {
+    "business_location_id": 45454565682155,
+    "third_party_reference": "MyAwesomeThirdPartyReference",
+    "endpoint_id": "MY-AWESOME-ENDPOINT-ID",
+    "customer_info": {
+      "firstName": "Jane",
+      "lastName": "Doe",
+      "thirdPartyReference": "ZEN-7074522d-c71d-403f",
+      "email": "jane.doe@example.com",
+      "contactNumberAsE164": "+14155552671",
+      "notes": "Notes about the customer.",
+      "salutation": "Mr.",
+      "sendEmailReceipts": true
+    },
+    "order_note": "Sample Order Note",
+    "max_time_to_attempt_order_deliver_to_pos": 60000,
+    "staff_id": 1234567890,
+    "account_profile_code": "TOGOORDER",
+    "scheduled_time_for_order_as_iso8601": "2024-04-04T09:42:00.000+00:00",
+    "collection_code": "ABC-1234",
+    "order_collection_time_as_iso8601": "2024-04-04T09:42:00.000+00:00",
+    "target_printer_profile_id": 1773881235
+  },
+  "request": {
+    "method": "POST",
+    "path": "/o/op/1/order/toGo",
+    "query": {},
+    "body_json": {
+      "businessLocationId": 45454565682155,
+      "thirdPartyReference": "MyAwesomeThirdPartyReference",
+      "endpointId": "MY-AWESOME-ENDPOINT-ID",
+      "customerInfo": {
+        "firstName": "Jane",
+        "lastName": "Doe",
+        "thirdPartyReference": "ZEN-7074522d-c71d-403f",
+        "email": "jane.doe@example.com",
+        "contactNumberAsE164": "+14155552671",
+        "notes": "Notes about the customer.",
+        "salutation": "Mr.",
+        "sendEmailReceipts": true
+      },
+      "orderNote": "Sample Order Note",
+      "maxTimeToAttemptOrderDeliverToPos": 60000,
+      "staffId": 1234567890,
+      "accountProfileCode": "TOGOORDER",
+      "scheduledTimeForOrderAsIso8601": "2024-04-04T09:42:00.000+00:00",
+      "collectionCode": "ABC-1234",
+      "orderCollectionTimeAsIso8601": "2024-04-04T09:42:00.000+00:00",
+      "targetPrinterProfileId": 1773881235
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "status": "ok"
+    }
+  },
+  "output": {
+    "status": "ok"
+  }
+}

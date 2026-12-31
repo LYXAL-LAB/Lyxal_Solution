@@ -1,0 +1,76 @@
+{
+  "connection": "oauth",
+  "scopes": [
+    "products:write"
+  ],
+  "config": {
+    "domain_prefix": "ma-boutique"
+  },
+  "input": {
+    "categories": [
+      {
+        "name": "Dog Food",
+        "parent_category_id": "2cd5ff83-8a76-498a-9fe9-f28c9e24bcff"
+      }
+    ]
+  },
+  "request": {
+    "method": "POST",
+    "path": "/api/2026-10/product_categories/bulk",
+    "query": {},
+    "body_json": {
+      "categories": [
+        {
+          "name": "Dog Food",
+          "parent_category_id": "2cd5ff83-8a76-498a-9fe9-f28c9e24bcff"
+        }
+      ]
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": [
+        {
+          "PayloadID": "exemple",
+          "category_path": [
+            {
+              "id": "exemple",
+              "name": "exemple"
+            }
+          ],
+          "id": "0190a2b4-7c1e-7d3a-9f00-1234567890ab",
+          "leaf_category": false,
+          "name": "exemple",
+          "parent_category_id": "0190a2b4-7c1e-7d3a-9f00-1234567890ab",
+          "root_category_id": "0190a2b4-7c1e-7d3a-9f00-1234567890ab"
+        }
+      ]
+    }
+  },
+  "output": {
+    "data": [
+      {
+        "PayloadID": "exemple",
+        "category_path": [
+          {
+            "id": "exemple",
+            "name": "exemple"
+          }
+        ],
+        "id": "0190a2b4-7c1e-7d3a-9f00-1234567890ab",
+        "leaf_category": false,
+        "name": "exemple",
+        "parent_category_id": "0190a2b4-7c1e-7d3a-9f00-1234567890ab",
+        "root_category_id": "0190a2b4-7c1e-7d3a-9f00-1234567890ab"
+      }
+    ]
+  }
+}

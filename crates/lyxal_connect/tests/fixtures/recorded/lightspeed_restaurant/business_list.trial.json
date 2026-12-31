@@ -1,0 +1,62 @@
+{
+  "connection": "oauth",
+  "scopes": [
+    "financial-api"
+  ],
+  "config": {
+    "environment": "trial"
+  },
+  "input": {},
+  "request": {
+    "method": "GET",
+    "host": "api.trial.lsk.lightspeed.app",
+    "path": "/f/data/businesses",
+    "query": {},
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "_embedded": {
+        "businessList": [
+          {
+            "businessName": "My Business",
+            "businessId": 1234,
+            "currencyCode": "GBP",
+            "businessLocations": []
+          }
+        ]
+      },
+      "_links": {
+        "self": {
+          "href": "https:///api.ikentoo.com/data/businesses"
+        }
+      }
+    }
+  },
+  "output": {
+    "_embedded": {
+      "businessList": [
+        {
+          "businessName": "My Business",
+          "businessId": 1234,
+          "currencyCode": "GBP",
+          "businessLocations": []
+        }
+      ]
+    },
+    "_links": {
+      "self": {
+        "href": "https:///api.ikentoo.com/data/businesses"
+      }
+    }
+  },
+  "next": {
+    "page": 1
+  }
+}

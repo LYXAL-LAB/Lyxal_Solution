@@ -1,6 +1,6 @@
 # Connecteurs par secteur d'activité
 
-Étude faite le 2026-12-25, pour que chaque métier français ait une réponse. Elle complète [`CONNECTEURS_A_VENIR.md`](CONNECTEURS_A_VENIR.md) (lots P10 à P24 ; P1 à P9 sont livrés, Digiforma et Smoobu exceptés) sans le remplacer : ce qui est déjà planifié y reste, ce document dit **ce qui manque encore, métier par métier**.
+Étude faite le 2026-12-25, pour que chaque métier français ait une réponse. Elle complète [`CONNECTEURS_A_VENIR.md`](CONNECTEURS_A_VENIR.md) (lots P11 à P24 ; P1 à P10 sont livrés, Digiforma et Smoobu exceptés) sans le remplacer : ce qui est déjà planifié y reste, ce document dit **ce qui manque encore, métier par métier**.
 
 **Marques.** **[V]** : page ou fichier ouvert pendant l'étude. **[S]** : supposé, vu seulement dans un résumé de recherche ou connu par ailleurs ; à confirmer avant d'écrire le connecteur.
 
@@ -264,7 +264,8 @@ Sans documentation publique trouvée : Javelot, Aptimiz, Samsys, Hygo, xFarm, Cr
 **Métiers** : boutique de quartier, boulangerie, fleuriste, opticien (§23), pharmacie (§23), grande distribution, grossiste, vente en ligne.
 
 - **Livrés** : woocommerce, prestashop, magento, shopify, ankorstore, stripe, sumup, square, mollie, paypal, payplug, stancer, alma, sendcloud, boxtal, klaviyo, brevo, algolia.
-- **Planifiés** : Lightspeed (P10), Lengow, eBay, Back Market (P11), avis clients (P13), Akeneo, Amazon, Etsy, Wix (P23).
+- **Livrés au lot P10** : `lightspeed_retail` (caisse de magasin).
+- **Planifiés** : Lengow, eBay, Back Market (P11), avis clients (P13), Akeneo, Amazon, Etsy, Wix (P23).
 - **Déjà dans les accès à demander** : Hiboutik, Cashpad, Mirakl, Cdiscount, leboncoin, ManoMano.
 
 **Caisse, stock, fidélité**
@@ -304,7 +305,7 @@ Sans documentation publique trouvée : Javelot, Aptimiz, Samsys, Hygo, xFarm, Cr
 
 - **Données publiques** : RappelConso (rappels de produits) et prix des carburants sont **déjà accessibles** avec notre connecteur `data_economie` [V, 19 554 rappels]. À montrer aux clients, sans rien écrire.
 - **Boulangerie et fleuriste** : aucun logiciel propre au métier avec une API publique. La réponse est : caisse (Loyverse, `sumup`, `square`, Lightspeed), livraison (§13) et socle.
-- **Ordre** : P3 et P10 (caisses) → BeezUP → Octopia → Loyverse → fidélité.
+- **Ordre** : BeezUP → Octopia → Loyverse → fidélité.
 
 ## 10. G — Commerce et réparation automobiles
 
@@ -448,7 +449,7 @@ Sans documentation publique trouvée, à ne traiter que si un client le demande 
 
 **Métiers** : restaurants, cafés, restauration rapide, cantines, traiteurs, cuisines de livraison.
 
-- **Planifiés** : Lightspeed Restaurant, Innovorder, HubRise, TheFork (P10).
+- **Livrés utiles** : `lightspeed_restaurant`, `innovorder`, `hubrise`, `thefork` et le socle.
 - **Déjà dans les accès à demander** : Zelty, Zenchef, L'Addition (12 000 clients selon un comparatif tiers [S]), Cashpad.
 
 | Service | Présence | Métier, usage en France | Source technique | Authentification | Taille | Ce qui bloque | Rang |
@@ -471,7 +472,7 @@ Sans documentation publique trouvée, à ne traiter que si un client le demande 
 
 - **Données publiques** : Alim'confiance (contrôles d'hygiène) par le connecteur `opendatasoft`, livré [V].
 - **Logiciels libres** : TastyIgniter (commande et réservation).
-- **Ordre** : P10 → Koust → Deliverect (un seul connecteur, plusieurs plateformes) → Deliveroo → demandes Zelty, L'Addition, Zenchef.
+- **Ordre** : Koust → Deliverect (un seul connecteur, plusieurs plateformes) → Deliveroo → demandes Zelty, L'Addition, Zenchef.
 
 ## 14. J — Édition, médias, production de contenu
 
@@ -903,10 +904,10 @@ L'ordre est un **jugement** fondé sur trois critères : ce qui est faisable **s
 | Rang | Secteur | Pourquoi | Premier travail |
 |---|---|---|---|
 | 1 | **Socle, connecteurs génériques** (§2) | Déjà presque écrits ; servent une dizaine de secteurs | Opendatasoft et Data Fair livrés ; reste VIES |
-| 2 | **Commerce** (§9) | PrestaShop (19,3 % des boutiques) livré ; beaucoup de sources ouvertes | P3, P10, puis BeezUP, Octopia, Loyverse |
+| 2 | **Commerce** (§9) | PrestaShop (19,3 % des boutiques) livré ; beaucoup de sources ouvertes | BeezUP, Octopia, Loyverse |
 | 3 | **Formation** (§22) | Demandé par le CTO ; P7 et Wedof (dossiers CPF) livrés | Compte Digiforma, demande CFADock |
 | 4 | **Immobilier** (§18) | Apimo est faisable tout de suite, contrairement à ce qu'on pensait | Apimo, DossierFacile |
-| 5 | **Restauration** (§13) | Rien de livré ; Koust et Deliverect documentés | P10, Koust, Deliverect |
+| 5 | **Restauration** (§13) | P10 livré ; Koust et Deliverect documentés | Koust, Deliverect |
 | 6 | **Culture et événements** (§25) | Trois services français, petits et ouverts | Billetweb, Pass Culture, OpenAgenda |
 | 7 | **Déchets et eau** (§7) | Usage obligatoire [S], API d'État documentée | Trackdéchets |
 | 8 | **Collectivités et associations** (§21, §27) | API d'État ouvertes ; Aides-territoires sert les deux | Démarche Numérique, Aides-territoires, Paheko |

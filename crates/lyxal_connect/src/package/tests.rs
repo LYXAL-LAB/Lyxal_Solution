@@ -181,6 +181,21 @@ fn declaration_rules() {
         &|s| s["operations"][2]["output"]["pointer"] = json!("data"),
         "output",
     );
+    // Curseur d'un en-tête de réponse : cursor_param seulement, à la place de next, jamais un en-tête
+    // qui porte un secret
+    for refused_header in [
+        json!({ "style": "cursor_param", "param": "cursor", "next": "/next_cursor", "next_header": "x-cursor-next" }),
+        json!({ "style": "page_token", "param": "cursor", "next_header": "x-cursor-next" }),
+        json!({ "style": "cursor_param", "param": "cursor", "next_header": "X-Cursor-Next" }),
+        json!({ "style": "cursor_param", "param": "cursor", "next_header": "set-cookie" }),
+        json!({ "style": "cursor_param", "param": "cursor", "next_header": "authorization" }),
+        json!({ "style": "cursor_param", "param": "cursor", "next_header": "x-access-token" }),
+    ] {
+        check(
+            &|s| s["operations"][2]["pagination"] = refused_header.clone(),
+            "pagination.next_header",
+        );
+    }
     // Total d'une liste : numéro de page ou décalage seulement, taille d'une page connue
     check(
         &|s| s["operations"][2]["pagination"]["total"] = json!("/total"),
@@ -198,8 +213,10 @@ fn declaration_rules() {
         );
     }
     for accepted in [
+        json!({ "style": "cursor_param", "param": "cursor", "next_header": "x-cursor-next" }),
         json!({ "style": "page_number", "param": "page", "size": 20, "total": "/meta/total" }),
         json!({ "style": "offset_limit", "param": "offset", "size": "input.cursor", "total": "/total" }),
+        json!({ "style": "offset_limit", "param": "offset", "size": 20, "total": "/total", "step_by_size": true }),
         json!({ "style": "cursor_param", "param": "cursor", "next": "/next_cursor", "stop_on_empty": true, "items": "/items" }),
         json!({ "style": "next_url", "next": "/paging/next", "stop_on_empty": true, "items": "/items" }),
     ] {
@@ -227,6 +244,26 @@ fn declaration_rules() {
         });
         let outcome = ConnectorPackage::check(files, Some("test_echo"));
         assert_eq!(outcome.is_ok(), accepted, "{size_field}");
+    }
+    // Décalage qui avance de la taille demandée : total déclaré et taille connue
+    for (refused_step, reason) in [
+        (
+            json!({ "style": "offset_limit", "param": "offset", "size": 20, "step_by_size": true }),
+            "pagination.step_by_size",
+        ),
+        (
+            json!({ "style": "page_number", "param": "page", "size": 20, "total": "/total", "step_by_size": true }),
+            "pagination.step_by_size",
+        ),
+        (
+            json!({ "style": "offset_limit", "param": "offset", "total": "/total", "step_by_size": true }),
+            "taille connue attendue",
+        ),
+    ] {
+        check(
+            &|s| s["operations"][2]["pagination"] = refused_step.clone(),
+            reason,
+        );
     }
     // Fin par page vide : curseur, jeton ou adresse suivante seulement
     check(

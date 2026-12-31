@@ -1,0 +1,517 @@
+{
+  "operations": [
+    {
+      "id": "entrance_fee_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les droits d'admission",
+        "en": "List entrance fees"
+      },
+      "input": {
+        "fields": {
+          "brand_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "brands",
+          "input.brand_id",
+          "entrance_fees"
+        ]
+      },
+      "output": {
+        "pointer": "/data",
+        "key": "entrance_fees"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "grant_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les subventions repas",
+        "en": "List grants"
+      },
+      "input": {
+        "fields": {
+          "brand_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "brands",
+          "input.brand_id",
+          "grants"
+        ]
+      },
+      "output": {
+        "pointer": "/data",
+        "key": "grants"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "entrance_fee_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire un droit d'admission",
+        "en": "Get an entrance fee"
+      },
+      "input": {
+        "fields": {
+          "entrance_fee_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "entrance_fees",
+          "input.entrance_fee_id"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "grant_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire une subvention repas",
+        "en": "Get a grant"
+      },
+      "input": {
+        "fields": {
+          "grant_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "grants",
+          "input.grant_id"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "pricing_rule_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire une règle de tarif",
+        "en": "Get a pricing rule"
+      },
+      "input": {
+        "fields": {
+          "pricing_rule_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "pricing_rules",
+          "input.pricing_rule_id"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "coupon_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les codes promotionnels",
+        "en": "List coupons"
+      },
+      "input": {
+        "fields": {},
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "promocodes"
+        ]
+      },
+      "output": {
+        "pointer": "/data",
+        "key": "promocodes"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "coupon_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Créer un code promotionnel",
+        "en": "Create a coupon"
+      },
+      "input": {
+        "fields": {
+          "brand_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "code": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "reduction_type": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "reduction_value": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "quantity": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "minimum_amount": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "start_date": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              }
+            ]
+          },
+          "end_date": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              }
+            ]
+          },
+          "consumption_flags": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "restaurant_ids": {
+            "pipeline": [
+              {
+                "rule": "array_integers"
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          },
+          "no_limit": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "is_unique": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "non_cumulative": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "promocodes"
+        ],
+        "body": {
+          "json": {
+            "brandId": "input.brand_id",
+            "code": "input.code",
+            "reductionType": "input.reduction_type",
+            "reductionValue": "input.reduction_value",
+            "quantity": "input.quantity",
+            "minimumAmount": "input.minimum_amount",
+            "startDate": "input.start_date",
+            "endDate": "input.end_date",
+            "consumptionFlags": "input.consumption_flags",
+            "restaurantIds": "input.restaurant_ids",
+            "noLimit": "input.no_limit",
+            "isUnique": "input.is_unique",
+            "nonCumulative": "input.non_cumulative"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "coupon_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier un code promotionnel",
+        "en": "Update a coupon"
+      },
+      "input": {
+        "fields": {
+          "promocode_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "body_promocode_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "code": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "reduction_value": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "is_active": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "start_date": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              }
+            ]
+          },
+          "end_date": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              }
+            ]
+          },
+          "quantity": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "minimum_amount": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "consumption_flags": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "no_limit": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PUT",
+        "path": [
+          "promocodes",
+          "input.promocode_id"
+        ],
+        "body": {
+          "json": {
+            "promocodeId": "input.body_promocode_id",
+            "code": "input.code",
+            "reductionValue": "input.reduction_value",
+            "isActive": "input.is_active",
+            "startDate": "input.start_date",
+            "endDate": "input.end_date",
+            "quantity": "input.quantity",
+            "minimumAmount": "input.minimum_amount",
+            "consumptionFlags": "input.consumption_flags",
+            "noLimit": "input.no_limit"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "coupon_delete",
+      "effect": "write",
+      "labels": {
+        "fr": "Supprimer un code promotionnel",
+        "en": "Delete a coupon"
+      },
+      "input": {
+        "fields": {
+          "promocode_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "promocodes",
+          "input.promocode_id"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    }
+  ]
+}

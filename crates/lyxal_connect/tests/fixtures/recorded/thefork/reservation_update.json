@@ -1,0 +1,149 @@
+{
+  "connection": "application",
+  "auth_mode": "oauth2_client_credentials",
+  "token": {
+    "request": {
+      "method": "POST",
+      "path": "/oauth/token",
+      "body_contains": [
+        "grant_type=client_credentials",
+        "audience=https%3A%2F%2Fapi.thefork.io"
+      ]
+    },
+    "response": {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "access_token": "jeton-essai",
+        "token_type": "Bearer",
+        "expires_in": 3600
+      }
+    }
+  },
+  "input": {
+    "id": "cf5946cc-bde0-4cb1-bca5-7b59f66a5c94",
+    "meal_date": "2022-01-03T18:10:17+01:00",
+    "party_size": 2,
+    "restaurant_note": "Table by the window, high chair needed"
+  },
+  "request": {
+    "method": "PATCH",
+    "path": "/manager/v1/reservations/cf5946cc-bde0-4cb1-bca5-7b59f66a5c94",
+    "query": {},
+    "body_json": {
+      "mealDate": "2022-01-03T18:10:17+01:00",
+      "partySize": 2,
+      "restaurantNote": "Table by the window, high chair needed"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "reservationUuid": "3fa85f64-5717-4562-b3fc-2c963f66afa6",
+      "restaurantUuid": "3fa85f64-5717-4562-b3fc-2c963f66afa6",
+      "mealDate": "2022-01-03T18:10:17+01:00",
+      "mealStatus": "ARRIVED",
+      "partySize": 2,
+      "status": "RECORDED",
+      "offerUuid": "3fa85f64-5717-4562-b3fc-2c963f66afa6",
+      "customerNote": "note by the customer",
+      "restaurantNote": "note by the restaurant",
+      "customer": {
+        "customerUuid": "3fa85f64-5717-4562-b3fc-2c963f66afa6",
+        "email": "john@example.com",
+        "firstName": "John",
+        "lastName": "Doe",
+        "phone": "+33612345678",
+        "locale": "fr_FR",
+        "civility": "mr",
+        "optins": {
+          "restaurantNewsletter": true
+        }
+      },
+      "creditCardGuaranteeDetails": {
+        "guaranteeType": "imprint",
+        "amount": 25.5,
+        "currency": "EUR",
+        "minimumCancellationHours": 24,
+        "paymentGuaranteeIntent": {
+          "status": "chargeable"
+        },
+        "preauth": {
+          "status": "success",
+          "createdTs": "2022-09-03T18:00:00.000Z",
+          "modifiedTs": "2022-09-04T09:00:00.000Z",
+          "releasedTs": "2022-09-04T09:00:00.000Z"
+        }
+      },
+      "paymentMethodRequest": {
+        "guaranteeType": "imprint",
+        "amount": 50,
+        "currency": "EUR",
+        "minimumCancellationHours": 24,
+        "createdTs": "2022-09-02T10:15:00.000Z",
+        "completedTs": "2022-09-02T18:42:00.000Z",
+        "attempts": 1,
+        "expirationTs": "2022-09-03T10:15:00.000Z",
+        "paymentLink": "jeton-exemple"
+      }
+    }
+  },
+  "output": {
+    "reservationUuid": "3fa85f64-5717-4562-b3fc-2c963f66afa6",
+    "restaurantUuid": "3fa85f64-5717-4562-b3fc-2c963f66afa6",
+    "mealDate": "2022-01-03T18:10:17+01:00",
+    "mealStatus": "ARRIVED",
+    "partySize": 2,
+    "status": "RECORDED",
+    "offerUuid": "3fa85f64-5717-4562-b3fc-2c963f66afa6",
+    "customerNote": "note by the customer",
+    "restaurantNote": "note by the restaurant",
+    "customer": {
+      "customerUuid": "3fa85f64-5717-4562-b3fc-2c963f66afa6",
+      "email": "john@example.com",
+      "firstName": "John",
+      "lastName": "Doe",
+      "phone": "+33612345678",
+      "locale": "fr_FR",
+      "civility": "mr",
+      "optins": {
+        "restaurantNewsletter": true
+      }
+    },
+    "creditCardGuaranteeDetails": {
+      "guaranteeType": "imprint",
+      "amount": 25.5,
+      "currency": "EUR",
+      "minimumCancellationHours": 24,
+      "paymentGuaranteeIntent": {
+        "status": "chargeable"
+      },
+      "preauth": {
+        "status": "success",
+        "createdTs": "2022-09-03T18:00:00.000Z",
+        "modifiedTs": "2022-09-04T09:00:00.000Z",
+        "releasedTs": "2022-09-04T09:00:00.000Z"
+      }
+    },
+    "paymentMethodRequest": {
+      "guaranteeType": "imprint",
+      "amount": 50,
+      "currency": "EUR",
+      "minimumCancellationHours": 24,
+      "createdTs": "2022-09-02T10:15:00.000Z",
+      "completedTs": "2022-09-02T18:42:00.000Z",
+      "attempts": 1,
+      "expirationTs": "2022-09-03T10:15:00.000Z",
+      "paymentLink": "jeton-exemple"
+    }
+  }
+}

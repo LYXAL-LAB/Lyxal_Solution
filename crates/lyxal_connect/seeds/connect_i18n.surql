@@ -4978,3 +4978,165 @@ IF !record::exists(i18n_translation:["connect.beds24.bookings_polled", "fr", "in
 IF !record::exists(i18n_translation:["connect.beds24.bookings_polled", "en", "installation"]) THEN (
     CREATE i18n_translation:["connect.beds24.bookings_polled", "en", "installation"] CONTENT { key: i18n_key:⟨connect.beds24.bookings_polled⟩, locale: i18n_locale:⟨en⟩, text: "Beds24 booking created or updated", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Réservation Beds24 nouvelle ou modifiée"), created_at: time::now(), updated_at: time::now() }
 ) END;
+
+-- Lot P10 (caisse et restauration) : lightspeed_retail, lightspeed_restaurant, thefork, innovorder, hubrise
+
+IF !record::exists(i18n_key:⟨connect.category.point_of_sale⟩) THEN (
+    CREATE i18n_key:⟨connect.category.point_of_sale⟩ CONTENT { namespace: i18n_namespace:connect, name: "category.point_of_sale", full_key: "connect.category.point_of_sale", description: "Catégorie de connecteurs", params: [], created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.category.point_of_sale", "fr", "installation"]) THEN (
+    CREATE i18n_translation:["connect.category.point_of_sale", "fr", "installation"] CONTENT { key: i18n_key:⟨connect.category.point_of_sale⟩, locale: i18n_locale:⟨fr⟩, text: "Caisse et restauration", syntax: "plain", scope_key: "installation", is_source: true, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Caisse et restauration"), created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.category.point_of_sale", "en", "installation"]) THEN (
+    CREATE i18n_translation:["connect.category.point_of_sale", "en", "installation"] CONTENT { key: i18n_key:⟨connect.category.point_of_sale⟩, locale: i18n_locale:⟨en⟩, text: "Point of sale and restaurants", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Caisse et restauration"), created_at: time::now(), updated_at: time::now() }
+) END;
+
+IF !record::exists(i18n_key:⟨connect.lightspeed_retail.name⟩) THEN (
+    CREATE i18n_key:⟨connect.lightspeed_retail.name⟩ CONTENT { namespace: i18n_namespace:connect, name: "lightspeed_retail.name", full_key: "connect.lightspeed_retail.name", description: "Nom du connecteur lightspeed_retail", params: [], created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.lightspeed_retail.name", "fr", "installation"]) THEN (
+    CREATE i18n_translation:["connect.lightspeed_retail.name", "fr", "installation"] CONTENT { key: i18n_key:⟨connect.lightspeed_retail.name⟩, locale: i18n_locale:⟨fr⟩, text: "Lightspeed Retail (X-Series)", syntax: "plain", scope_key: "installation", is_source: true, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Lightspeed Retail (X-Series)"), created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.lightspeed_retail.name", "en", "installation"]) THEN (
+    CREATE i18n_translation:["connect.lightspeed_retail.name", "en", "installation"] CONTENT { key: i18n_key:⟨connect.lightspeed_retail.name⟩, locale: i18n_locale:⟨en⟩, text: "Lightspeed Retail (X-Series)", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Lightspeed Retail (X-Series)"), created_at: time::now(), updated_at: time::now() }
+) END;
+
+IF !record::exists(i18n_key:⟨connect.lightspeed_retail.description⟩) THEN (
+    CREATE i18n_key:⟨connect.lightspeed_retail.description⟩ CONTENT { namespace: i18n_namespace:connect, name: "lightspeed_retail.description", full_key: "connect.lightspeed_retail.description", description: "Description du connecteur lightspeed_retail", params: [], created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.lightspeed_retail.description", "fr", "installation"]) THEN (
+    CREATE i18n_translation:["connect.lightspeed_retail.description", "fr", "installation"] CONTENT { key: i18n_key:⟨connect.lightspeed_retail.description⟩, locale: i18n_locale:⟨fr⟩, text: "Caisse de magasin Lightspeed Retail X-Series : ventes, clients, produits, stocks, caisses, promotions et cartes-cadeaux", syntax: "plain", scope_key: "installation", is_source: true, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Caisse de magasin Lightspeed Retail X-Series : ventes, clients, produits, stocks, caisses, promotions et cartes-cadeaux"), created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.lightspeed_retail.description", "en", "installation"]) THEN (
+    CREATE i18n_translation:["connect.lightspeed_retail.description", "en", "installation"] CONTENT { key: i18n_key:⟨connect.lightspeed_retail.description⟩, locale: i18n_locale:⟨en⟩, text: "Lightspeed Retail X-Series point of sale: sales, customers, products, inventory, registers, promotions and gift cards", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Caisse de magasin Lightspeed Retail X-Series : ventes, clients, produits, stocks, caisses, promotions et cartes-cadeaux"), created_at: time::now(), updated_at: time::now() }
+) END;
+
+IF !record::exists(i18n_key:⟨connect.lightspeed_retail.sales_polled⟩) THEN (
+    CREATE i18n_key:⟨connect.lightspeed_retail.sales_polled⟩ CONTENT { namespace: i18n_namespace:connect, name: "lightspeed_retail.sales_polled", full_key: "connect.lightspeed_retail.sales_polled", description: "Déclencheur d'un connecteur", params: [], created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.lightspeed_retail.sales_polled", "fr", "installation"]) THEN (
+    CREATE i18n_translation:["connect.lightspeed_retail.sales_polled", "fr", "installation"] CONTENT { key: i18n_key:⟨connect.lightspeed_retail.sales_polled⟩, locale: i18n_locale:⟨fr⟩, text: "Vente Lightspeed Retail nouvelle ou modifiée", syntax: "plain", scope_key: "installation", is_source: true, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Vente Lightspeed Retail nouvelle ou modifiée"), created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.lightspeed_retail.sales_polled", "en", "installation"]) THEN (
+    CREATE i18n_translation:["connect.lightspeed_retail.sales_polled", "en", "installation"] CONTENT { key: i18n_key:⟨connect.lightspeed_retail.sales_polled⟩, locale: i18n_locale:⟨en⟩, text: "Lightspeed Retail sale created or updated", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Vente Lightspeed Retail nouvelle ou modifiée"), created_at: time::now(), updated_at: time::now() }
+) END;
+
+IF !record::exists(i18n_key:⟨connect.lightspeed_restaurant.name⟩) THEN (
+    CREATE i18n_key:⟨connect.lightspeed_restaurant.name⟩ CONTENT { namespace: i18n_namespace:connect, name: "lightspeed_restaurant.name", full_key: "connect.lightspeed_restaurant.name", description: "Nom du connecteur lightspeed_restaurant", params: [], created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.lightspeed_restaurant.name", "fr", "installation"]) THEN (
+    CREATE i18n_translation:["connect.lightspeed_restaurant.name", "fr", "installation"] CONTENT { key: i18n_key:⟨connect.lightspeed_restaurant.name⟩, locale: i18n_locale:⟨fr⟩, text: "Lightspeed Restaurant (K-Series)", syntax: "plain", scope_key: "installation", is_source: true, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Lightspeed Restaurant (K-Series)"), created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.lightspeed_restaurant.name", "en", "installation"]) THEN (
+    CREATE i18n_translation:["connect.lightspeed_restaurant.name", "en", "installation"] CONTENT { key: i18n_key:⟨connect.lightspeed_restaurant.name⟩, locale: i18n_locale:⟨en⟩, text: "Lightspeed Restaurant (K-Series)", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Lightspeed Restaurant (K-Series)"), created_at: time::now(), updated_at: time::now() }
+) END;
+
+IF !record::exists(i18n_key:⟨connect.lightspeed_restaurant.description⟩) THEN (
+    CREATE i18n_key:⟨connect.lightspeed_restaurant.description⟩ CONTENT { namespace: i18n_namespace:connect, name: "lightspeed_restaurant.description", full_key: "connect.lightspeed_restaurant.description", description: "Description du connecteur lightspeed_restaurant", params: [], created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.lightspeed_restaurant.description", "fr", "installation"]) THEN (
+    CREATE i18n_translation:["connect.lightspeed_restaurant.description", "fr", "installation"] CONTENT { key: i18n_key:⟨connect.lightspeed_restaurant.description⟩, locale: i18n_locale:⟨fr⟩, text: "Caisse de restaurant Lightspeed Restaurant K-Series : commandes, additions, ventes, articles, cartes, plans de salle et équipe", syntax: "plain", scope_key: "installation", is_source: true, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Caisse de restaurant Lightspeed Restaurant K-Series : commandes, additions, ventes, articles, cartes, plans de salle et équipe"), created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.lightspeed_restaurant.description", "en", "installation"]) THEN (
+    CREATE i18n_translation:["connect.lightspeed_restaurant.description", "en", "installation"] CONTENT { key: i18n_key:⟨connect.lightspeed_restaurant.description⟩, locale: i18n_locale:⟨en⟩, text: "Lightspeed Restaurant K-Series point of sale: orders, checks, sales, items, menus, floorplans and staff", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Caisse de restaurant Lightspeed Restaurant K-Series : commandes, additions, ventes, articles, cartes, plans de salle et équipe"), created_at: time::now(), updated_at: time::now() }
+) END;
+
+IF !record::exists(i18n_key:⟨connect.lightspeed_restaurant.sales_polled⟩) THEN (
+    CREATE i18n_key:⟨connect.lightspeed_restaurant.sales_polled⟩ CONTENT { namespace: i18n_namespace:connect, name: "lightspeed_restaurant.sales_polled", full_key: "connect.lightspeed_restaurant.sales_polled", description: "Déclencheur d'un connecteur", params: [], created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.lightspeed_restaurant.sales_polled", "fr", "installation"]) THEN (
+    CREATE i18n_translation:["connect.lightspeed_restaurant.sales_polled", "fr", "installation"] CONTENT { key: i18n_key:⟨connect.lightspeed_restaurant.sales_polled⟩, locale: i18n_locale:⟨fr⟩, text: "Vente Lightspeed Restaurant terminée", syntax: "plain", scope_key: "installation", is_source: true, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Vente Lightspeed Restaurant terminée"), created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.lightspeed_restaurant.sales_polled", "en", "installation"]) THEN (
+    CREATE i18n_translation:["connect.lightspeed_restaurant.sales_polled", "en", "installation"] CONTENT { key: i18n_key:⟨connect.lightspeed_restaurant.sales_polled⟩, locale: i18n_locale:⟨en⟩, text: "Lightspeed Restaurant sale closed", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Vente Lightspeed Restaurant terminée"), created_at: time::now(), updated_at: time::now() }
+) END;
+
+IF !record::exists(i18n_key:⟨connect.thefork.name⟩) THEN (
+    CREATE i18n_key:⟨connect.thefork.name⟩ CONTENT { namespace: i18n_namespace:connect, name: "thefork.name", full_key: "connect.thefork.name", description: "Nom du connecteur thefork", params: [], created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.thefork.name", "fr", "installation"]) THEN (
+    CREATE i18n_translation:["connect.thefork.name", "fr", "installation"] CONTENT { key: i18n_key:⟨connect.thefork.name⟩, locale: i18n_locale:⟨fr⟩, text: "TheFork", syntax: "plain", scope_key: "installation", is_source: true, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("TheFork"), created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.thefork.name", "en", "installation"]) THEN (
+    CREATE i18n_translation:["connect.thefork.name", "en", "installation"] CONTENT { key: i18n_key:⟨connect.thefork.name⟩, locale: i18n_locale:⟨en⟩, text: "TheFork", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("TheFork"), created_at: time::now(), updated_at: time::now() }
+) END;
+
+IF !record::exists(i18n_key:⟨connect.thefork.description⟩) THEN (
+    CREATE i18n_key:⟨connect.thefork.description⟩ CONTENT { namespace: i18n_namespace:connect, name: "thefork.description", full_key: "connect.thefork.description", description: "Description du connecteur thefork", params: [], created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.thefork.description", "fr", "installation"]) THEN (
+    CREATE i18n_translation:["connect.thefork.description", "fr", "installation"] CONTENT { key: i18n_key:⟨connect.thefork.description⟩, locale: i18n_locale:⟨fr⟩, text: "Réservations de restaurant TheFork : réservations, disponibilités, clients et avis", syntax: "plain", scope_key: "installation", is_source: true, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Réservations de restaurant TheFork : réservations, disponibilités, clients et avis"), created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.thefork.description", "en", "installation"]) THEN (
+    CREATE i18n_translation:["connect.thefork.description", "en", "installation"] CONTENT { key: i18n_key:⟨connect.thefork.description⟩, locale: i18n_locale:⟨en⟩, text: "TheFork restaurant bookings: reservations, availability, customers and reviews", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Réservations de restaurant TheFork : réservations, disponibilités, clients et avis"), created_at: time::now(), updated_at: time::now() }
+) END;
+
+IF !record::exists(i18n_key:⟨connect.thefork.reservations_polled⟩) THEN (
+    CREATE i18n_key:⟨connect.thefork.reservations_polled⟩ CONTENT { namespace: i18n_namespace:connect, name: "thefork.reservations_polled", full_key: "connect.thefork.reservations_polled", description: "Déclencheur d'un connecteur", params: [], created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.thefork.reservations_polled", "fr", "installation"]) THEN (
+    CREATE i18n_translation:["connect.thefork.reservations_polled", "fr", "installation"] CONTENT { key: i18n_key:⟨connect.thefork.reservations_polled⟩, locale: i18n_locale:⟨fr⟩, text: "Réservation TheFork nouvelle ou modifiée", syntax: "plain", scope_key: "installation", is_source: true, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Réservation TheFork nouvelle ou modifiée"), created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.thefork.reservations_polled", "en", "installation"]) THEN (
+    CREATE i18n_translation:["connect.thefork.reservations_polled", "en", "installation"] CONTENT { key: i18n_key:⟨connect.thefork.reservations_polled⟩, locale: i18n_locale:⟨en⟩, text: "TheFork reservation created or updated", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Réservation TheFork nouvelle ou modifiée"), created_at: time::now(), updated_at: time::now() }
+) END;
+
+IF !record::exists(i18n_key:⟨connect.innovorder.name⟩) THEN (
+    CREATE i18n_key:⟨connect.innovorder.name⟩ CONTENT { namespace: i18n_namespace:connect, name: "innovorder.name", full_key: "connect.innovorder.name", description: "Nom du connecteur innovorder", params: [], created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.innovorder.name", "fr", "installation"]) THEN (
+    CREATE i18n_translation:["connect.innovorder.name", "fr", "installation"] CONTENT { key: i18n_key:⟨connect.innovorder.name⟩, locale: i18n_locale:⟨fr⟩, text: "Innovorder", syntax: "plain", scope_key: "installation", is_source: true, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Innovorder"), created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.innovorder.name", "en", "installation"]) THEN (
+    CREATE i18n_translation:["connect.innovorder.name", "en", "installation"] CONTENT { key: i18n_key:⟨connect.innovorder.name⟩, locale: i18n_locale:⟨en⟩, text: "Innovorder", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Innovorder"), created_at: time::now(), updated_at: time::now() }
+) END;
+
+IF !record::exists(i18n_key:⟨connect.innovorder.description⟩) THEN (
+    CREATE i18n_key:⟨connect.innovorder.description⟩ CONTENT { namespace: i18n_namespace:connect, name: "innovorder.description", full_key: "connect.innovorder.description", description: "Description du connecteur innovorder", params: [], created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.innovorder.description", "fr", "installation"]) THEN (
+    CREATE i18n_translation:["connect.innovorder.description", "fr", "installation"] CONTENT { key: i18n_key:⟨connect.innovorder.description⟩, locale: i18n_locale:⟨fr⟩, text: "Caisse et commande en ligne Innovorder : commandes, cartes, produits, stocks, clients, fidélité et restaurants", syntax: "plain", scope_key: "installation", is_source: true, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Caisse et commande en ligne Innovorder : commandes, cartes, produits, stocks, clients, fidélité et restaurants"), created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.innovorder.description", "en", "installation"]) THEN (
+    CREATE i18n_translation:["connect.innovorder.description", "en", "installation"] CONTENT { key: i18n_key:⟨connect.innovorder.description⟩, locale: i18n_locale:⟨en⟩, text: "Innovorder point of sale and online ordering: orders, menus, products, stock, customers, loyalty and restaurants", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Caisse et commande en ligne Innovorder : commandes, cartes, produits, stocks, clients, fidélité et restaurants"), created_at: time::now(), updated_at: time::now() }
+) END;
+
+IF !record::exists(i18n_key:⟨connect.innovorder.orders_polled⟩) THEN (
+    CREATE i18n_key:⟨connect.innovorder.orders_polled⟩ CONTENT { namespace: i18n_namespace:connect, name: "innovorder.orders_polled", full_key: "connect.innovorder.orders_polled", description: "Déclencheur d'un connecteur", params: [], created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.innovorder.orders_polled", "fr", "installation"]) THEN (
+    CREATE i18n_translation:["connect.innovorder.orders_polled", "fr", "installation"] CONTENT { key: i18n_key:⟨connect.innovorder.orders_polled⟩, locale: i18n_locale:⟨fr⟩, text: "Commande Innovorder nouvelle ou modifiée", syntax: "plain", scope_key: "installation", is_source: true, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Commande Innovorder nouvelle ou modifiée"), created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.innovorder.orders_polled", "en", "installation"]) THEN (
+    CREATE i18n_translation:["connect.innovorder.orders_polled", "en", "installation"] CONTENT { key: i18n_key:⟨connect.innovorder.orders_polled⟩, locale: i18n_locale:⟨en⟩, text: "Innovorder order created or updated", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Commande Innovorder nouvelle ou modifiée"), created_at: time::now(), updated_at: time::now() }
+) END;
+
+IF !record::exists(i18n_key:⟨connect.hubrise.name⟩) THEN (
+    CREATE i18n_key:⟨connect.hubrise.name⟩ CONTENT { namespace: i18n_namespace:connect, name: "hubrise.name", full_key: "connect.hubrise.name", description: "Nom du connecteur hubrise", params: [], created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.hubrise.name", "fr", "installation"]) THEN (
+    CREATE i18n_translation:["connect.hubrise.name", "fr", "installation"] CONTENT { key: i18n_key:⟨connect.hubrise.name⟩, locale: i18n_locale:⟨fr⟩, text: "HubRise", syntax: "plain", scope_key: "installation", is_source: true, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("HubRise"), created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.hubrise.name", "en", "installation"]) THEN (
+    CREATE i18n_translation:["connect.hubrise.name", "en", "installation"] CONTENT { key: i18n_key:⟨connect.hubrise.name⟩, locale: i18n_locale:⟨en⟩, text: "HubRise", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("HubRise"), created_at: time::now(), updated_at: time::now() }
+) END;
+
+IF !record::exists(i18n_key:⟨connect.hubrise.description⟩) THEN (
+    CREATE i18n_key:⟨connect.hubrise.description⟩ CONTENT { namespace: i18n_namespace:connect, name: "hubrise.description", full_key: "connect.hubrise.description", description: "Description du connecteur hubrise", params: [], created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.hubrise.description", "fr", "installation"]) THEN (
+    CREATE i18n_translation:["connect.hubrise.description", "fr", "installation"] CONTENT { key: i18n_key:⟨connect.hubrise.description⟩, locale: i18n_locale:⟨fr⟩, text: "Liaison HubRise entre caisse, site et plateformes de livraison : commandes, livraisons, clients, fidélité, catalogues et stocks", syntax: "plain", scope_key: "installation", is_source: true, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Liaison HubRise entre caisse, site et plateformes de livraison : commandes, livraisons, clients, fidélité, catalogues et stocks"), created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.hubrise.description", "en", "installation"]) THEN (
+    CREATE i18n_translation:["connect.hubrise.description", "en", "installation"] CONTENT { key: i18n_key:⟨connect.hubrise.description⟩, locale: i18n_locale:⟨en⟩, text: "HubRise link between point of sale, website and delivery platforms: orders, deliveries, customers, loyalty, catalogs and inventory", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Liaison HubRise entre caisse, site et plateformes de livraison : commandes, livraisons, clients, fidélité, catalogues et stocks"), created_at: time::now(), updated_at: time::now() }
+) END;
+
+IF !record::exists(i18n_key:⟨connect.hubrise.orders_polled⟩) THEN (
+    CREATE i18n_key:⟨connect.hubrise.orders_polled⟩ CONTENT { namespace: i18n_namespace:connect, name: "hubrise.orders_polled", full_key: "connect.hubrise.orders_polled", description: "Déclencheur d'un connecteur", params: [], created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.hubrise.orders_polled", "fr", "installation"]) THEN (
+    CREATE i18n_translation:["connect.hubrise.orders_polled", "fr", "installation"] CONTENT { key: i18n_key:⟨connect.hubrise.orders_polled⟩, locale: i18n_locale:⟨fr⟩, text: "Commande HubRise nouvelle", syntax: "plain", scope_key: "installation", is_source: true, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Commande HubRise nouvelle"), created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.hubrise.orders_polled", "en", "installation"]) THEN (
+    CREATE i18n_translation:["connect.hubrise.orders_polled", "en", "installation"] CONTENT { key: i18n_key:⟨connect.hubrise.orders_polled⟩, locale: i18n_locale:⟨en⟩, text: "HubRise order created", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Commande HubRise nouvelle"), created_at: time::now(), updated_at: time::now() }
+) END;

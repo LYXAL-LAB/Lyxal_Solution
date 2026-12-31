@@ -1,0 +1,952 @@
+{
+  "operations": [
+    {
+      "id": "business_list",
+      "effect": "read",
+      "scopes": [
+        "financial-api"
+      ],
+      "labels": {
+        "fr": "Lister les entreprises et leurs établissements",
+        "en": "List businesses and their locations"
+      },
+      "input": {
+        "fields": {
+          "page": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "size": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "f",
+          "data",
+          "businesses"
+        ],
+        "query": {
+          "page": "input.page",
+          "size": "input.size"
+        }
+      },
+      "pagination": {
+        "style": "page_number",
+        "param": "page",
+        "start": 0,
+        "items": "/_embedded/businessList"
+      },
+      "max_pages": 50,
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "accounting_group_list",
+      "effect": "read",
+      "scopes": [
+        "financial-api"
+      ],
+      "labels": {
+        "fr": "Lister les groupes comptables",
+        "en": "List accounting groups"
+      },
+      "input": {
+        "fields": {
+          "business_location_id": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "f",
+          "finance",
+          "input.business_location_id",
+          "accountingGroups"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "aggregated_sales_get",
+      "effect": "read",
+      "scopes": [
+        "financial-api"
+      ],
+      "labels": {
+        "fr": "Lire les ventes regroupées",
+        "en": "Get aggregated sales"
+      },
+      "input": {
+        "fields": {
+          "business_location_id": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1
+                }
+              }
+            ],
+            "required": true
+          },
+          "date": {
+            "pipeline": [
+              {
+                "rule": "date_string"
+              }
+            ]
+          },
+          "from": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              }
+            ]
+          },
+          "to": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              }
+            ]
+          },
+          "flattened": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "group_by": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 3,
+                  "max_length": 1000000
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "f",
+          "finance",
+          "input.business_location_id",
+          "aggregatedSales"
+        ],
+        "query": {
+          "date": "input.date",
+          "from": "input.from",
+          "to": "input.to",
+          "flattened": "input.flattened",
+          "groupBy": "input.group_by"
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "daily_financials_get",
+      "effect": "read",
+      "scopes": [
+        "financial-api"
+      ],
+      "labels": {
+        "fr": "Lire les données financières du jour",
+        "en": "Get daily financials"
+      },
+      "input": {
+        "fields": {
+          "business_location_id": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1
+                }
+              }
+            ],
+            "required": true
+          },
+          "include": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "date": {
+            "pipeline": [
+              {
+                "rule": "date_string"
+              }
+            ]
+          },
+          "include_consumers": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "f",
+          "finance",
+          "input.business_location_id",
+          "dailyFinancials"
+        ],
+        "query": {
+          "include": "input.include",
+          "date": "input.date",
+          "includeConsumers": "input.include_consumers"
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "financials_get",
+      "effect": "read",
+      "scopes": [
+        "financial-api"
+      ],
+      "labels": {
+        "fr": "Lire les données financières d'une période",
+        "en": "Get financials for a period"
+      },
+      "input": {
+        "fields": {
+          "business_location_id": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1
+                }
+              }
+            ],
+            "required": true
+          },
+          "from": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              }
+            ],
+            "required": true
+          },
+          "to": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              }
+            ],
+            "required": true
+          },
+          "include": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "page_size": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "max_value": 1000
+                }
+              }
+            ]
+          },
+          "next_page_token": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "f",
+          "finance",
+          "input.business_location_id",
+          "financials",
+          "input.from",
+          "input.to"
+        ],
+        "query": {
+          "include": "input.include",
+          "pageSize": "input.page_size",
+          "nextPageToken": "input.next_page_token"
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "payment_method_list",
+      "effect": "read",
+      "scopes": [
+        "financial-api"
+      ],
+      "labels": {
+        "fr": "Lister les moyens de paiement",
+        "en": "List payment methods"
+      },
+      "input": {
+        "fields": {
+          "business_location_id": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "f",
+          "finance",
+          "input.business_location_id",
+          "paymentMethods"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "sale_by_external_reference_get",
+      "effect": "read",
+      "scopes": [
+        "financial-api"
+      ],
+      "labels": {
+        "fr": "Lire une vente par sa référence extérieure",
+        "en": "Get a sale by external reference"
+      },
+      "input": {
+        "fields": {
+          "business_location_id": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1
+                }
+              }
+            ],
+            "required": true
+          },
+          "external_reference_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "f",
+          "finance",
+          "input.business_location_id",
+          "saleByExternalReference"
+        ],
+        "query": {
+          "externalReferenceId": "input.external_reference_id"
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "tax_rate_list",
+      "effect": "read",
+      "scopes": [
+        "financial-api"
+      ],
+      "labels": {
+        "fr": "Lister les taux de taxe",
+        "en": "List tax rates"
+      },
+      "input": {
+        "fields": {
+          "business_location_id": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "f",
+          "finance",
+          "input.business_location_id",
+          "tax-rates"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "aborted_order_list",
+      "effect": "read",
+      "scopes": [
+        "financial-api"
+      ],
+      "labels": {
+        "fr": "Lister les commandes abandonnées",
+        "en": "List aborted orders"
+      },
+      "input": {
+        "fields": {
+          "business_location_id": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1
+                }
+              }
+            ],
+            "required": true
+          },
+          "date": {
+            "pipeline": [
+              {
+                "rule": "date_string"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "f",
+          "v2",
+          "beta",
+          "business-location",
+          "input.business_location_id",
+          "aborted-orders"
+        ],
+        "query": {
+          "date": "input.date"
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "lightspeed_payment_list",
+      "effect": "read",
+      "scopes": [
+        "financial-api"
+      ],
+      "labels": {
+        "fr": "Lister les paiements Lightspeed",
+        "en": "List Lightspeed payments"
+      },
+      "input": {
+        "fields": {
+          "business_location_id": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1
+                }
+              }
+            ],
+            "required": true
+          },
+          "from": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              }
+            ],
+            "required": true
+          },
+          "to": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              }
+            ]
+          },
+          "page_size": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "max_value": 100
+                }
+              }
+            ]
+          },
+          "offset": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "sort_direction": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "ASC",
+                    "DESC"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "date_type": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "CREATED",
+                    "MODIFIED"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "status": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "enum",
+                      "options": {
+                        "allowed": [
+                          "CAPTURED",
+                          "DISPUTED",
+                          "PARTIALLY_REFUNDED",
+                          "REFUNDED"
+                        ],
+                        "case_sensitive": true
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "f",
+          "v2",
+          "business-location",
+          "input.business_location_id",
+          "lightspeed-payments"
+        ],
+        "query": {
+          "from": "input.from",
+          "to": "input.to",
+          "pageSize": "input.page_size",
+          "offset": "input.offset",
+          "sortDirection": "input.sort_direction",
+          "dateType": "input.date_type",
+          "status": "input.status"
+        }
+      },
+      "pagination": {
+        "style": "cursor_param",
+        "param": "offset",
+        "next": "/nextOffset"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/payments",
+        "key": "lightspeed_payments"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "sale_list",
+      "effect": "read",
+      "scopes": [
+        "financial-api"
+      ],
+      "labels": {
+        "fr": "Lister les ventes d'une période",
+        "en": "List sales for a period"
+      },
+      "input": {
+        "fields": {
+          "business_location_id": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1
+                }
+              }
+            ],
+            "required": true
+          },
+          "from": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              }
+            ],
+            "required": true
+          },
+          "to": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              }
+            ]
+          },
+          "include": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "page_size": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "max_value": 100
+                }
+              }
+            ]
+          },
+          "next_page_token": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "f",
+          "v2",
+          "business-location",
+          "input.business_location_id",
+          "sales"
+        ],
+        "query": {
+          "from": "input.from",
+          "to": "input.to",
+          "include": "input.include",
+          "pageSize": "input.page_size",
+          "nextPageToken": "input.next_page_token"
+        }
+      },
+      "pagination": {
+        "style": "page_token",
+        "param": "nextPageToken",
+        "next": "/nextPageToken"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/sales",
+        "key": "sales"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "daily_sales_get",
+      "effect": "read",
+      "scopes": [
+        "financial-api"
+      ],
+      "labels": {
+        "fr": "Lire les ventes d'une journée",
+        "en": "Get business day sales"
+      },
+      "input": {
+        "fields": {
+          "business_location_id": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1
+                }
+              }
+            ],
+            "required": true
+          },
+          "date": {
+            "pipeline": [
+              {
+                "rule": "date_string"
+              }
+            ],
+            "required": true
+          },
+          "include": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "f",
+          "v2",
+          "business-location",
+          "input.business_location_id",
+          "sales-daily"
+        ],
+        "query": {
+          "date": "input.date",
+          "include": "input.include"
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "revenue_center_list",
+      "effect": "read",
+      "scopes": [
+        "propertymanagement"
+      ],
+      "labels": {
+        "fr": "Lister les points de vente comptables",
+        "en": "List revenue centers"
+      },
+      "input": {
+        "fields": {
+          "business_location_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "pms",
+          "v1",
+          "business-locations",
+          "input.business_location_id",
+          "revenue-centers"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "sale_changes",
+      "effect": "read",
+      "max_pages": 10,
+      "labels": {
+        "fr": "Lister les ventes closes depuis un repère",
+        "en": "List sales closed since a marker"
+      },
+      "input": {
+        "fields": {
+          "cursor": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(\\.[0-9]{1,9})?Z$"
+                }
+              }
+            ]
+          },
+          "business_location_id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9]{1,19}$"
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "functions": {
+        "request": true,
+        "response": true
+      },
+      "scopes": [
+        "financial-api"
+      ]
+    }
+  ]
+}

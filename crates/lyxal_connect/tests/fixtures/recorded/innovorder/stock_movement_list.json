@@ -1,0 +1,150 @@
+{
+  "connection": "static",
+  "auth_mode": "session",
+  "credentials": {
+    "parts": {
+      "username": "username-essai",
+      "password": "password-essai"
+    }
+  },
+  "login": {
+    "request": {
+      "method": "POST",
+      "path": "/oauth/login",
+      "headers": {
+        "content-type": "application/x-www-form-urlencoded"
+      },
+      "body_form": {
+        "grant_type": "password",
+        "rememberMe": "false",
+        "username": "username-essai",
+        "password": "password-essai"
+      }
+    },
+    "response": {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "access_token": "jeton-session-essai"
+      }
+    }
+  },
+  "input": {
+    "restaurant_id": 1
+  },
+  "request": {
+    "method": "GET",
+    "path": "/v2/restaurants/1/stock/movements",
+    "query": {},
+    "headers": {
+      "authorization": "Bearer jeton-session-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "status": 200,
+      "code": "stock_movements_list_succeed",
+      "message": "Stock movements retrieved successfully.",
+      "data": {
+        "items": [
+          {
+            "movementId": 9001,
+            "productId": 501,
+            "restaurantId": 200,
+            "brandId": 100,
+            "movementType": "SALE",
+            "quantityDelta": -2,
+            "quantityBefore": 44,
+            "quantityAfter": 42,
+            "channelId": 2,
+            "orderId": 123456,
+            "deliveryId": null,
+            "userId": null,
+            "reason": null,
+            "idempotencyKey": "order-123456-line-1",
+            "createdAt": "2026-07-01T12:15:00.000Z",
+            "productName": "Cheeseburger",
+            "productSku": "BUR-001"
+          },
+          {
+            "movementId": 9000,
+            "productId": 501,
+            "restaurantId": 200,
+            "brandId": 100,
+            "movementType": "DELIVERY",
+            "quantityDelta": 24,
+            "quantityBefore": 20,
+            "quantityAfter": 44,
+            "channelId": null,
+            "orderId": null,
+            "deliveryId": 77,
+            "userId": 12345,
+            "reason": null,
+            "idempotencyKey": null,
+            "createdAt": "2026-07-01T08:00:00.000Z",
+            "productName": "Cheeseburger",
+            "productSku": "BUR-001"
+          }
+        ],
+        "nextCursor": "c2"
+      }
+    }
+  },
+  "output": {
+    "status": 200,
+    "code": "stock_movements_list_succeed",
+    "message": "Stock movements retrieved successfully.",
+    "data": {
+      "items": [
+        {
+          "movementId": 9001,
+          "productId": 501,
+          "restaurantId": 200,
+          "brandId": 100,
+          "movementType": "SALE",
+          "quantityDelta": -2,
+          "quantityBefore": 44,
+          "quantityAfter": 42,
+          "channelId": 2,
+          "orderId": 123456,
+          "deliveryId": null,
+          "userId": null,
+          "reason": null,
+          "idempotencyKey": "order-123456-line-1",
+          "createdAt": "2026-07-01T12:15:00.000Z",
+          "productName": "Cheeseburger",
+          "productSku": "BUR-001"
+        },
+        {
+          "movementId": 9000,
+          "productId": 501,
+          "restaurantId": 200,
+          "brandId": 100,
+          "movementType": "DELIVERY",
+          "quantityDelta": 24,
+          "quantityBefore": 20,
+          "quantityAfter": 44,
+          "channelId": null,
+          "orderId": null,
+          "deliveryId": 77,
+          "userId": 12345,
+          "reason": null,
+          "idempotencyKey": null,
+          "createdAt": "2026-07-01T08:00:00.000Z",
+          "productName": "Cheeseburger",
+          "productSku": "BUR-001"
+        }
+      ],
+      "nextCursor": "c2"
+    }
+  },
+  "next": {
+    "cursor": "c2"
+  }
+}

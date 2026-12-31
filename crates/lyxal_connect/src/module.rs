@@ -544,6 +544,16 @@ pub const GUESTY: EmbeddedPackage = embedded!("guesty");
 pub const HOSTAWAY: EmbeddedPackage = embedded!("hostaway");
 /// Connecteur Beds24 (location saisonnière et hôtels, lot P9).
 pub const BEDS24: EmbeddedPackage = embedded!("beds24");
+/// Connecteur Lightspeed Retail (X-Series) (caisse de magasin, lot P10).
+pub const LIGHTSPEED_RETAIL: EmbeddedPackage = embedded!("lightspeed_retail");
+/// Connecteur Lightspeed Restaurant (K-Series) (caisse de restaurant, lot P10).
+pub const LIGHTSPEED_RESTAURANT: EmbeddedPackage = embedded!("lightspeed_restaurant");
+/// Connecteur TheFork (réservation de restaurant, lot P10).
+pub const THEFORK: EmbeddedPackage = embedded!("thefork");
+/// Connecteur Innovorder (caisse et commande en ligne de restaurant, lot P10).
+pub const INNOVORDER: EmbeddedPackage = embedded!("innovorder");
+/// Connecteur HubRise (liaison entre caisse, site et livraison, lot P10).
+pub const HUBRISE: EmbeddedPackage = embedded!("hubrise");
 
 /// Paquets enregistrés par la release. Les connecteurs d'essai [`TEST_ECHO`], [`TEST_SHOP`],
 /// [`TEST_REGION`], [`TEST_AUTH`], [`TEST_OPENAPI`], [`TEST_GRAPHQL`], [`TEST_DISCOVERY`] et [`TEST_STONE`] n'en
@@ -723,6 +733,11 @@ pub const RELEASE_CONNECTORS: &[EmbeddedPackage] = &[
     GUESTY,
     HOSTAWAY,
     BEDS24,
+    LIGHTSPEED_RETAIL,
+    LIGHTSPEED_RESTAURANT,
+    THEFORK,
+    INNOVORDER,
+    HUBRISE,
 ];
 
 /// Paquets de la release désignés par `ids` (réglage `connect.packages` de l'hôte, réservé aux

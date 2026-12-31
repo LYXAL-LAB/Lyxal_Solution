@@ -243,7 +243,7 @@ DEFINE FUNCTION OVERWRITE fn::connect_definition_check($params: object) -> objec
                     token_params: { pipeline: [{ rule: "array_objects", options: { allow_empty_objects: false } }, { rule: "array_length", options: { min_length: 1, max_length: 4 } }, { rule: "each", options: { pipeline: [{ rule: "object", options: { schema: { fields: {
                         name: { pipeline: [{ rule: "regex", options: { pattern: "^[a-z][a-z0-9_]{0,63}$" } }, { rule: "forbidden_values", options: { forbidden_values: ["grant_type", "scope", "client_id", "client_secret", "assertion", "client_assertion", "client_assertion_type", "code", "code_verifier", "redirect_uri", "refresh_token", "token", "token_type_hint"], case_sensitive: true, trim_value: false } }], required: true },
                         source: { pipeline: [{ rule: "enum", options: { allowed: ["client_id"], case_sensitive: true } }] },
-                        value: { pipeline: [{ rule: "regex", options: { pattern: "^[A-Za-z0-9_.-]{1,64}$" } }] }
+                        value: { pipeline: [{ rule: "regex", options: { pattern: "^(?:[A-Za-z0-9_.-]{1,64}|https://(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\\.)+[a-z](?:[a-z0-9-]{0,61}[a-z0-9])?(?:/[A-Za-z0-9._~-]+)*/?)$" } }, { rule: "max_length", options: { max_length: 256 } }] }
                     }, unknown_keys: "reject" } } }] } }] },
                     -- Signature HTTP de chaque requête, en plus du jeton (décision L50) : schéma
                     -- de la liste fermée du binaire ; composants signés fixés par le schéma

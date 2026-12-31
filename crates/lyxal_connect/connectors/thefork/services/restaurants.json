@@ -1,0 +1,368 @@
+{
+  "operations": [
+    {
+      "id": "available_date_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les jours où il reste des places",
+        "en": "List dates with availability"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "start_date": {
+            "pipeline": [
+              {
+                "rule": "date_string"
+              }
+            ],
+            "required": true
+          },
+          "offer_uuid": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ]
+          },
+          "end_date": {
+            "pipeline": [
+              {
+                "rule": "date_string"
+              }
+            ],
+            "required": true
+          },
+          "party_size": {
+            "pipeline": [
+              {
+                "rule": "number",
+                "options": {
+                  "min_value": 0
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "manager",
+          "v1",
+          "restaurants",
+          "input.id",
+          "availabilities"
+        ],
+        "query": {
+          "startDate": "input.start_date",
+          "offerUuid": "input.offer_uuid",
+          "endDate": "input.end_date",
+          "partySize": "input.party_size"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/data/code"
+      }
+    },
+    {
+      "id": "availability_override",
+      "effect": "write",
+      "labels": {
+        "fr": "Ouvrir ou fermer les réservations d'une période",
+        "en": "Open or close online availability for a time range"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "date": {
+            "pipeline": [
+              {
+                "rule": "date_string"
+              }
+            ],
+            "required": true
+          },
+          "start_time": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "end_time": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "is_open": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PUT",
+        "path": [
+          "manager",
+          "v1",
+          "restaurants",
+          "input.id",
+          "availabilities",
+          "override"
+        ],
+        "body": {
+          "json": {
+            "date": "input.date",
+            "startTime": "input.start_time",
+            "endTime": "input.end_time",
+            "isOpen": "input.is_open"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/data/code"
+      }
+    },
+    {
+      "id": "offer_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les offres réservables",
+        "en": "List bookable offers"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "locale": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^([a-z]{2,3})(?:_([A-Z]{2}))?$"
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "manager",
+          "v1",
+          "restaurants",
+          "input.id",
+          "offers"
+        ],
+        "query": {
+          "locale": "input.locale"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/data/code"
+      }
+    },
+    {
+      "id": "party_size_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les tailles de table disponibles",
+        "en": "List available party sizes"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "start_date": {
+            "pipeline": [
+              {
+                "rule": "date_string"
+              }
+            ],
+            "required": true
+          },
+          "end_date": {
+            "pipeline": [
+              {
+                "rule": "date_string"
+              }
+            ],
+            "required": true
+          },
+          "offer_uuid": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "manager",
+          "v1",
+          "restaurants",
+          "input.id",
+          "partySizes"
+        ],
+        "query": {
+          "startDate": "input.start_date",
+          "endDate": "input.end_date",
+          "offerUuid": "input.offer_uuid"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/data/code"
+      }
+    },
+    {
+      "id": "timeslot_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les créneaux d'un jour",
+        "en": "List bookable timeslots of a day"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "date": {
+            "pipeline": [
+              {
+                "rule": "date_string"
+              }
+            ],
+            "required": true
+          },
+          "offer_uuid": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ]
+          },
+          "party_size": {
+            "pipeline": [
+              {
+                "rule": "number",
+                "options": {
+                  "min_value": 0
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "manager",
+          "v1",
+          "restaurants",
+          "input.id",
+          "timeslots"
+        ],
+        "query": {
+          "date": "input.date",
+          "offerUuid": "input.offer_uuid",
+          "partySize": "input.party_size"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/data/code"
+      }
+    }
+  ]
+}

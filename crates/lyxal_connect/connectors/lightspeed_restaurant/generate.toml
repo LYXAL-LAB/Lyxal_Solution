@@ -1,0 +1,340 @@
+# Réglages du générateur (scripts/connect/generate.py) du connecteur lightspeed_restaurant (lot P10 ; plan §17.58).
+# Lightspeed Restaurant (K-Series) : commandes, additions, paiements, ventes, articles, cartes, plans de
+# salle et équipe d'un restaurant.
+#
+# Description OpenAPI publique, sans licence et non recopiée dans le dépôt. Le service « Reservations
+# for Platforms », réservé aux plateformes de réservation agréées, n'est pas repris.
+#   python3 -I scripts/connect/generate.py crates/lyxal_connect/connectors/lightspeed_restaurant --spec <fichier>
+#
+# Environnement choisi par la connexion : production ou essai, chacun avec son application et ses
+# adresses d'autorisation et de jeton.
+
+[connector]
+id = "lightspeed_restaurant"
+version = "0.1.0"
+stability = "beta"
+categories = ["point_of_sale"]
+keep = ["account_whoami", "sale_changes"]
+documentation = "https://api-docs.lsk.lightspeed.app/"
+base_url = "https://{environment.api}"
+
+[source]
+url = "https://api-portal.lsk.lightspeed.app/openapi/public.json (lue le 2026-12-31 ; sans les réservations de plateforme ; liste des articles déclarée comme une liste)"
+license = "aucune : non recopiée dans le dépôt (empreinte dans coverage.md)"
+
+# Jeton de 25 minutes ; sans offline_access, le renouvellement s'arrête au bout de 10 heures
+[auth]
+entries = [
+    { kind = "oauth2_code", apply = "bearer", authorize_url = "https://{environment.auth}/realms/k-series/protocol/openid-connect/auth", token_url = "https://{environment.auth}/realms/k-series/protocol/openid-connect/token", client_auth = "client_secret_basic", pkce = "none", scope_separator = " ", default_scopes = ["offline_access", "financial-api"] },
+]
+
+[test]
+operation = "account_whoami"
+
+[whoami]
+operation = "account_whoami"
+
+[cases]
+auth = "oauth2_code"
+
+[errors]
+style = "http_status"
+
+# Quatre paginations selon la famille : page comptée depuis 0 ou 1, rang, jeton
+[pagination.operations]
+business_list = { style = "page_number", param = "page", start = 0, size = "input.size", items = "/_embedded/businessList" }
+rich_item_list = { style = "page_number", param = "page", start = 0, size = "input.size", items = "/_embedded/richItemDtoList" }
+item_availability_list = { style = "page_number", param = "page", start = 0, size = "input.size", items = "/data" }
+item_availability_search = { style = "page_number", param = "page", start = 0, size = "input.size", items = "/data" }
+shift_list = { style = "page_number", param = "page", start = 1, size = "input.size", items = "/data/shifts" }
+staff_group_list = { style = "page_number", param = "page", start = 1, size = "input.size", items = "/data/staffGroupList" }
+pos_user_list = { style = "page_number", param = "page", start = 1, size = "input.size", items = "/data/staff" }
+back_office_user_list = { style = "page_number", param = "page", start = 1, size = "input.size", items = "/data/staff" }
+item_list = { style = "offset_limit", param = "offset", size = "input.amount", items = "" }
+sale_list = { style = "page_token", param = "nextPageToken", next = "/nextPageToken" }
+lightspeed_payment_list = { style = "cursor_param", param = "offset", next = "/nextOffset" }
+
+[services.map]
+"Order and Pay" = "orders"
+"Tax Breakdown" = "orders"
+"Financial" = "sales"
+"FinancialV2" = "sales"
+"PMS" = "sales"
+"Items" = "items"
+"ItemsIntegrationV2" = "items"
+"MenusIntegrationV2" = "items"
+"Rich Item" = "items"
+"Staff" = "staff"
+"ID Cards" = "id_cards"
+
+[services.labels.orders]
+fr = "Commandes et additions"
+en = "Orders and checks"
+
+[services.labels.sales]
+fr = "Ventes et finances"
+en = "Sales and financials"
+
+[services.labels.items]
+fr = "Articles et cartes"
+en = "Items and menus"
+
+[services.labels.staff]
+fr = "Équipe"
+en = "Staff"
+
+[services.labels.id_cards]
+fr = "Cartes d'identification"
+en = "ID cards"
+
+# Lectures envoyées en POST : références trop nombreuses pour l'adresse, calcul sans écriture
+[effects]
+"POST /o/op/1/itemAvailability" = "read"
+"POST /i/richItem/{businessId}/itemsBySkus" = "read"
+"POST /tp/v1/business-locations/{businessLocationId}/tax-breakdown" = "read"
+
+# Commande, encaissement, prix et cartes, accès de l'équipe
+[writes]
+sensitive = ["dine_in_order_create", "takeaway_order_create", "order_payment_create", "message_print", "item_create", "item_update", "location_item_create", "menu_create", "pos_user_create", "pos_user_update", "staff_location_access_add", "id_card_create"]
+
+[exclude]
+"GET /o/op/1/menu/load/{menuId}" = "dépréciée : menu_get (version 2)"
+"PUT /o/wh/1/webhook" = "reçoit et rend le mot de passe du point d'arrivée"
+"POST /o/wh/1/webhook" = "reçoit et rend le mot de passe du point d'arrivée"
+"GET /o/wh/1/webhook/{endpointId}" = "rend le mot de passe du point d'arrivée"
+"DELETE /o/wh/1/webhook/{endpointId}" = "les webhooks de commande se règlent avec leur mot de passe, hors de ce connecteur"
+"GET /o/wh/1/webhook/{endpointId}/business-locations" = "les webhooks de commande se règlent avec leur mot de passe, hors de ce connecteur"
+"PUT /o/wh/1/webhook/{endpointId}/business-locations/{businessLocationId}" = "enverrait les commandes d'un restaurant vers une adresse libre"
+"DELETE /o/wh/1/webhook/{endpointId}/business-locations/{businessLocationId}" = "les webhooks de commande se règlent avec leur mot de passe, hors de ce connecteur"
+"GET /staff/v1/businessLocations/{businessLocationId}/webhooks" = "les webhooks se règlent dans Lightspeed ; leur adresse porte la clé de réception"
+"POST /staff/v1/businessLocations/{businessLocationId}/webhooks" = "enverrait les données de l'équipe vers une adresse libre"
+"PATCH /staff/v1/businessLocations/{businessLocationId}/webhooks/{webhookId}" = "enverrait les données de l'équipe vers une adresse libre"
+"DELETE /staff/v1/businessLocations/{businessLocationId}/webhooks/{webhookId}" = "les webhooks se règlent dans Lightspeed"
+"GET /pms/v1/providers" = "rend la clé du logiciel hôtelier"
+"GET /pms/v1/providers/{id}" = "rend la clé du logiciel hôtelier"
+"POST /pms/v1/providers" = "reçoit et rend la clé du logiciel hôtelier"
+"PUT /pms/v1/providers/{id}" = "reçoit et rend la clé du logiciel hôtelier"
+"DELETE /pms/v1/providers/{id}" = "le logiciel hôtelier se relie dans Lightspeed"
+"PATCH /i/richItem/{businessId}/{sku}" = "image en base64 : à charger dans Lightspeed"
+
+# Code personnel d'un équipier à la caisse : choisi dans Lightspeed, jamais demandé ici
+[inputs.body_omitted]
+"POST /staff/v1/businessLocations/{businessLocationId}/userTypes/POS" = ["pinCode"]
+"PUT /staff/v1/businessLocations/{businessLocationId}/userTypes/POS/{staffId}" = ["pinCode"]
+
+[labels_fr]
+aborted_order_list = "Lister les commandes abandonnées"
+accounting_group_list = "Lister les groupes comptables"
+aggregated_sales_get = "Lire les ventes regroupées"
+allergen_list = "Lister les allergènes"
+back_office_role_list = "Lister les droits du back-office"
+back_office_user_list = "Lister les utilisateurs du back-office"
+business_list = "Lister les entreprises et leurs établissements"
+check_get = "Lire une addition"
+daily_financials_get = "Lire les données financières du jour"
+daily_sales_get = "Lire les ventes d'une journée"
+dine_in_order_create = "Créer une commande sur place"
+discount_list = "Lister les remises"
+financials_get = "Lire les données financières d'une période"
+floorplan_list = "Lister les plans de salle"
+floorplan_table_list = "Lister les tables d'un plan de salle"
+id_card_batch_create = "Créer un lot de cartes d'identification"
+id_card_consumer_update = "Modifier le nom porté par une carte"
+id_card_create = "Créer des cartes d'identification"
+id_card_get = "Lire une carte d'identification"
+item_availability_list = "Lister la disponibilité d'articles"
+item_availability_search = "Rechercher la disponibilité d'articles"
+item_create = "Créer un article"
+item_get = "Lire un article"
+item_list = "Lister les articles"
+item_screen_add = "Ajouter un article à un écran"
+item_screens_add = "Ajouter un article à des écrans"
+item_update = "Modifier un article"
+lightspeed_payment_list = "Lister les paiements Lightspeed"
+locale_get = "Lire les langues de l'entreprise"
+locale_update = "Modifier les langues de l'entreprise"
+location_item_create = "Créer un article d'un établissement"
+location_item_get = "Lire un article d'un établissement"
+menu_create = "Créer ou copier une carte"
+menu_get = "Lire une carte"
+menu_item_remove = "Retirer un article d'une carte"
+menu_list = "Lister les cartes"
+menu_screen_item_remove = "Retirer un article d'un écran de carte"
+message_print = "Imprimer un message en caisse ou en cuisine"
+modifier_list = "Lister les options d'articles"
+online_order_readiness_get = "Lire l'ouverture aux commandes en ligne"
+open_check_list = "Lister les additions ouvertes"
+order_business_list = "Lister les entreprises ouvertes aux commandes"
+order_payment_create = "Encaisser un paiement sur une commande"
+order_profile_get = "Lire un profil de commande"
+order_profile_list = "Lister les profils de commande"
+payment_method_list = "Lister les moyens de paiement"
+pos_role_list = "Lister les droits de caisse"
+pos_user_create = "Créer un utilisateur de caisse"
+pos_user_list = "Lister les utilisateurs de caisse"
+pos_user_update = "Modifier un utilisateur de caisse"
+report_access_level_list = "Lister les niveaux d'accès aux rapports"
+revenue_center_list = "Lister les points de vente comptables"
+rich_item_delete = "Supprimer la fiche détaillée d'un article"
+rich_item_get = "Lire la fiche détaillée d'un article"
+rich_item_list = "Lister les fiches détaillées d'articles"
+rich_item_picture_spec_get = "Lire les formats d'image des fiches"
+rich_item_replace = "Remplacer la fiche détaillée d'un article"
+rich_item_search = "Rechercher des fiches détaillées par références"
+sale_by_external_reference_get = "Lire une vente par sa référence extérieure"
+sale_list = "Lister les ventes d'une période"
+shift_list = "Lister les services de l'équipe"
+staff_get = "Lire un utilisateur"
+staff_group_get = "Lire un groupe d'utilisateurs"
+staff_group_list = "Lister les groupes d'utilisateurs"
+staff_location_access_add = "Donner à un utilisateur l'accès à des établissements"
+staff_location_access_remove = "Retirer à un utilisateur l'accès à un établissement"
+table_check_get = "Lire l'addition d'une table"
+takeaway_order_create = "Créer une commande à emporter"
+tax_breakdown_compute = "Calculer les taxes d'une commande proposée"
+tax_rate_list = "Lister les taux de taxe"
+
+[labels_en]
+aborted_order_list = "List aborted orders"
+accounting_group_list = "List accounting groups"
+aggregated_sales_get = "Get aggregated sales"
+allergen_list = "List allergens"
+back_office_role_list = "List back office permissions"
+back_office_user_list = "List back office users"
+business_list = "List businesses and their locations"
+check_get = "Get a check"
+daily_financials_get = "Get daily financials"
+daily_sales_get = "Get business day sales"
+dine_in_order_create = "Create a dine-in order"
+discount_list = "List discounts"
+financials_get = "Get financials for a period"
+floorplan_list = "List floorplans"
+floorplan_table_list = "List floorplan tables"
+id_card_batch_create = "Create an ID card batch"
+id_card_consumer_update = "Update the name of an ID card's consumer"
+id_card_create = "Create ID cards"
+id_card_get = "Get an ID card"
+item_availability_list = "List item availability"
+item_availability_search = "Search item availability"
+item_create = "Create an item"
+item_get = "Get an item"
+item_list = "List items"
+item_screen_add = "Add an item to a screen"
+item_screens_add = "Add an item to screens"
+item_update = "Update an item"
+lightspeed_payment_list = "List Lightspeed payments"
+locale_get = "Get the business locales"
+locale_update = "Update the business locales"
+location_item_create = "Create a business location item"
+location_item_get = "Get a business location item"
+menu_create = "Create or duplicate a menu"
+menu_get = "Get a menu"
+menu_item_remove = "Remove an item from a menu"
+menu_list = "List menus"
+menu_screen_item_remove = "Remove an item from a menu screen"
+message_print = "Print a message"
+modifier_list = "List modifiers"
+online_order_readiness_get = "Get the online order readiness"
+open_check_list = "List open checks"
+order_business_list = "List businesses open to orders"
+order_payment_create = "Apply a payment to an order"
+order_profile_get = "Get an order profile"
+order_profile_list = "List order profiles"
+payment_method_list = "List payment methods"
+pos_role_list = "List POS permissions"
+pos_user_create = "Create a POS user"
+pos_user_list = "List POS users"
+pos_user_update = "Update a POS user"
+report_access_level_list = "List report access levels"
+revenue_center_list = "List revenue centers"
+rich_item_delete = "Delete a rich item"
+rich_item_get = "Get a rich item"
+rich_item_list = "List rich items"
+rich_item_picture_spec_get = "Get the rich item picture specifications"
+rich_item_replace = "Replace a rich item"
+rich_item_search = "Search rich items by SKUs"
+sale_by_external_reference_get = "Get a sale by external reference"
+sale_list = "List sales for a period"
+shift_list = "List shifts"
+staff_get = "Get a user"
+staff_group_get = "Get a user group"
+staff_group_list = "List user groups"
+staff_location_access_add = "Add business location access to a user"
+staff_location_access_remove = "Remove a user's business location access"
+table_check_get = "Get the open check of a table"
+takeaway_order_create = "Create a takeaway order"
+tax_breakdown_compute = "Compute the tax breakdown of a proposed order"
+tax_rate_list = "List tax rates"
+
+# --- Noms stables : table tenue par generate.py (dernière table du fichier) ---
+[names]
+"DELETE /i/richItem/{businessId}/{sku}" = "rich_item_delete"
+"DELETE /items/integration/v2/business-locations/{businessLocationId}/menus/{menuId}/items/{itemId}" = "menu_item_remove"
+"DELETE /items/integration/v2/business-locations/{businessLocationId}/menus/{menuId}/screens/{screenId}/items/{itemId}" = "menu_screen_item_remove"
+"DELETE /staff/v1/businessLocations/{businessLocationId}/unAssignStaff/{staffId}" = "staff_location_access_remove"
+"GET /f/data/businesses" = "business_list"
+"GET /f/finance/{businessLocationId}/accountingGroups" = "accounting_group_list"
+"GET /f/finance/{businessLocationId}/aggregatedSales" = "aggregated_sales_get"
+"GET /f/finance/{businessLocationId}/dailyFinancials" = "daily_financials_get"
+"GET /f/finance/{businessLocationId}/financials/{from}/{to}" = "financials_get"
+"GET /f/finance/{businessLocationId}/paymentMethods" = "payment_method_list"
+"GET /f/finance/{businessLocationId}/saleByExternalReference" = "sale_by_external_reference_get"
+"GET /f/finance/{businessLocationId}/tax-rates" = "tax_rate_list"
+"GET /f/v2/beta/business-location/{businessLocationId}/aborted-orders" = "aborted_order_list"
+"GET /f/v2/business-location/{businessLocationId}/lightspeed-payments" = "lightspeed_payment_list"
+"GET /f/v2/business-location/{businessLocationId}/sales" = "sale_list"
+"GET /f/v2/business-location/{businessLocationId}/sales-daily" = "daily_sales_get"
+"GET /i/allergens" = "allergen_list"
+"GET /i/locales/{businessId}" = "locale_get"
+"GET /i/richItem/{businessId}" = "rich_item_list"
+"GET /i/richItem/{businessId}/pictureSpec" = "rich_item_picture_spec_get"
+"GET /i/richItem/{businessId}/{sku}" = "rich_item_get"
+"GET /id-cards/v1/business-locations/{businessLocationId}/cards/{cardId}" = "id_card_get"
+"GET /items/integration/v2/business-locations/{businessLocationId}/items/{itemId}" = "location_item_get"
+"GET /items/v1/items" = "item_list"
+"GET /items/v1/items/{id}" = "item_get"
+"GET /o/op/1/itemAvailability" = "item_availability_list"
+"GET /o/op/1/menu/discounts" = "discount_list"
+"GET /o/op/1/menu/list" = "menu_list"
+"GET /o/op/1/menu/modifiers" = "modifier_list"
+"GET /o/op/1/onlineOrderReadiness" = "online_order_readiness_get"
+"GET /o/op/1/order/accounts/{accountIdentifier}" = "check_get"
+"GET /o/op/1/order/table/getCheck" = "open_check_list"
+"GET /o/op/1/order/table/{tableNumber}/getCheck" = "table_check_get"
+"GET /o/op/2/menu/load/{menuId}" = "menu_get"
+"GET /o/op/data/account-profiles" = "order_profile_list"
+"GET /o/op/data/businesses" = "order_business_list"
+"GET /o/op/data/{businessLocationId}/account-profiles/tagcode/{tagCode}" = "order_profile_get"
+"GET /o/op/data/{businessLocationId}/floorplans" = "floorplan_list"
+"GET /o/op/data/{businessLocationId}/floorplans/{floorPlanId}/tables" = "floorplan_table_list"
+"GET /pms/v1/business-locations/{businessLocationId}/revenue-centers" = "revenue_center_list"
+"GET /staff/v1/businessLocations/{businessLocationId}/groups" = "staff_group_list"
+"GET /staff/v1/businessLocations/{businessLocationId}/groups/{groupId}" = "staff_group_get"
+"GET /staff/v1/businessLocations/{businessLocationId}/shift" = "shift_list"
+"GET /staff/v1/businessLocations/{businessLocationId}/staff/{staffId}" = "staff_get"
+"GET /staff/v1/businessLocations/{businessLocationId}/userTypes/BACK_OFFICE" = "back_office_user_list"
+"GET /staff/v1/businessLocations/{businessLocationId}/userTypes/BACK_OFFICE/roles" = "back_office_role_list"
+"GET /staff/v1/businessLocations/{businessLocationId}/userTypes/POS" = "pos_user_list"
+"GET /staff/v1/businessLocations/{businessLocationId}/userTypes/POS/reportAccess" = "report_access_level_list"
+"GET /staff/v1/businessLocations/{businessLocationId}/userTypes/POS/roles" = "pos_role_list"
+"PATCH /id-cards/v1/business-locations/{businessLocationId}/cards/{cardId}/consumer" = "id_card_consumer_update"
+"POST /i/richItem/{businessId}/itemsBySkus" = "rich_item_search"
+"POST /id-cards/v1/business-locations/{businessLocationId}/batches" = "id_card_batch_create"
+"POST /id-cards/v1/business-locations/{businessLocationId}/batches/{batchId}/cards" = "id_card_create"
+"POST /items/integration/v2/business-locations/{businessLocationId}/items" = "location_item_create"
+"POST /items/integration/v2/business-locations/{businessLocationId}/items/{itemId}/screens" = "item_screens_add"
+"POST /items/integration/v2/business-locations/{businessLocationId}/items/{itemId}/screens/{screenId}" = "item_screen_add"
+"POST /items/integration/v2/business-locations/{businessLocationId}/menus" = "menu_create"
+"POST /items/v1/items" = "item_create"
+"POST /o/op/1/itemAvailability" = "item_availability_search"
+"POST /o/op/1/order/local" = "dine_in_order_create"
+"POST /o/op/1/order/toGo" = "takeaway_order_create"
+"POST /o/op/1/pay" = "order_payment_create"
+"POST /o/op/1/printMsg" = "message_print"
+"POST /staff/v1/business/{businessId}/assignStaff/{staffId}" = "staff_location_access_add"
+"POST /staff/v1/businessLocations/{businessLocationId}/userTypes/POS" = "pos_user_create"
+"POST /tp/v1/business-locations/{businessLocationId}/tax-breakdown" = "tax_breakdown_compute"
+"PUT /i/locales/{businessId}" = "locale_update"
+"PUT /i/richItem/{businessId}/{sku}" = "rich_item_replace"
+"PUT /items/v1/items/{id}" = "item_update"
+"PUT /staff/v1/businessLocations/{businessLocationId}/userTypes/POS/{staffId}" = "pos_user_update"

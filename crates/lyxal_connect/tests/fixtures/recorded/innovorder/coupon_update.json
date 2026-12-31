@@ -1,0 +1,96 @@
+{
+  "connection": "static",
+  "auth_mode": "session",
+  "credentials": {
+    "parts": {
+      "username": "username-essai",
+      "password": "password-essai"
+    }
+  },
+  "login": {
+    "request": {
+      "method": "POST",
+      "path": "/oauth/login",
+      "headers": {
+        "content-type": "application/x-www-form-urlencoded"
+      },
+      "body_form": {
+        "grant_type": "password",
+        "rememberMe": "false",
+        "username": "username-essai",
+        "password": "password-essai"
+      }
+    },
+    "response": {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "access_token": "jeton-session-essai"
+      }
+    }
+  },
+  "input": {
+    "promocode_id": 1,
+    "body_promocode_id": 29,
+    "code": "SALUT",
+    "reduction_value": 500,
+    "is_active": true,
+    "start_date": "2017-06-30T22:00:00.000Z",
+    "end_date": "2017-08-04T21:59:59.059Z",
+    "quantity": 100,
+    "minimum_amount": 1000,
+    "consumption_flags": 1,
+    "no_limit": false
+  },
+  "request": {
+    "method": "PUT",
+    "path": "/promocodes/1",
+    "query": {},
+    "body_json": {
+      "promocodeId": 29,
+      "code": "SALUT",
+      "reductionValue": 500,
+      "isActive": true,
+      "startDate": "2017-06-30T22:00:00.000Z",
+      "endDate": "2017-08-04T21:59:59.059Z",
+      "quantity": 100,
+      "minimumAmount": 1000,
+      "consumptionFlags": 1,
+      "noLimit": false
+    },
+    "headers": {
+      "authorization": "Bearer jeton-session-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "status": 200,
+      "code": "promocode_updated_succeed",
+      "message": "Le promocode a été mis à jour.",
+      "data": {
+        "promocodeId": 29,
+        "code": "SALUT",
+        "isActive": true,
+        "updated_at": "..."
+      }
+    }
+  },
+  "output": {
+    "status": 200,
+    "code": "promocode_updated_succeed",
+    "message": "Le promocode a été mis à jour.",
+    "data": {
+      "promocodeId": 29,
+      "code": "SALUT",
+      "isActive": true,
+      "updated_at": "..."
+    }
+  }
+}

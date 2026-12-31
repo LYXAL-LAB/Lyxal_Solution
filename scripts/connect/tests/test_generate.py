@@ -312,6 +312,10 @@ class Pages(unittest.TestCase):
                                                 {"next": "c2"}, {}, None, {}), {"cursor": "c2"})
         self.assertIsNone(generate.expected_next({"style": "cursor_param", "param": "cursor", "next": "/next"},
                                                  {"next": ""}, {}, None, {}))
+        # Curseur rendu dans un en-tête (next_header)
+        header = {"style": "cursor_param", "param": "cursor", "next_header": "x-cursor-next"}
+        self.assertEqual(generate.expected_next(header, [1], {"x-cursor-next": "c2"}, None, {}), {"cursor": "c2"})
+        self.assertIsNone(generate.expected_next(header, [1], {}, None, {}))
         link = '<https://api.essai.lyxal.test/v1/items?page=2>; rel="next"'
         self.assertEqual(generate.expected_next({"style": "link_header"}, {}, {"link": link}, None, {}),
                          {"url": "https://api.essai.lyxal.test/v1/items?page=2"})
@@ -340,6 +344,9 @@ class Pages(unittest.TestCase):
         self.assertIsNone(generate.expected_next(page, {"data": [1, 2]}, {}, [1, 2], {"page_size": 2}))
         self.assertIsNone(generate.expected_next(page, body(5), {}, [1, 2], {}))
         # Décalage : éléments lus comparés au total, sans taille
+        steps = {"style": "offset_limit", "param": "offset", "size": 100, "total": "/meta/total", "step_by_size": True}
+        self.assertEqual(generate.expected_next(steps, {"data": [], "meta": {"total": 101}}, {}, [], {}), {"offset": 100})
+        self.assertIsNone(generate.expected_next(steps, {"data": [1], "meta": {"total": 100}}, {}, [], {}))
         offset = {"style": "offset_limit", "param": "offset", "total": "/meta/total"}
         self.assertEqual(generate.expected_next(offset, body(5), {}, [1, 2], {}), {"offset": 2})
         self.assertIsNone(generate.expected_next(offset, body(4), {}, [1, 2], {"offset": 2}, {"offset": "offset"}))
@@ -2128,6 +2135,22 @@ class LotCM1(unittest.TestCase):
         finally:
             workspace.close()
 
+    def test_oauth_token_in_its_own_header(self):
+        """Jeton OAuth 2.0 posé dans un en-tête propre (HubRise) : le cas attend le jeton, pas une clé."""
+        settings = SETTINGS.replace(
+            "[test]", '[auth]\nentries = [\n    { kind = "oauth2_code", apply = "api_key_header", header = "x-access-token", '
+            'authorize_url = "https://api.essai.lyxal.test/authorize", token_url = "https://api.essai.lyxal.test/token", '
+            'client_auth = "client_secret_basic", pkce = "none", scope_separator = " ", default_scopes = [], offered_scopes = [] },\n]\n\n'
+            '[cases]\nauth = "oauth2_code"\n\n[test]')
+        workspace = Workspace(MINIMAL, settings)
+        try:
+            self.assertEqual(workspace.run(), 0)
+            case = json.loads((workspace.cases / "widget_get.json").read_text(encoding="utf-8"))
+            self.assertEqual(case["connection"], "oauth")
+            self.assertEqual(case["request"]["headers"]["x-access-token"], "jeton-essai")
+        finally:
+            workspace.close()
+
     def test_session_cases_carry_parts_and_the_login_call(self):
         body = 'body = { json = { public_key = "secret.public_key", secret = { key = "secret.secret_key", account = "config.account", kind = { "$value" = "api" } } } }'
         workspace = Workspace(MINIMAL, self.session_settings(body, 'expires_at = "/data/expires_at"'))
@@ -2293,6 +2316,15 @@ class LotCM2(unittest.TestCase):
             self.assertEqual(workspace.run(), 0)
             case = json.loads((workspace.cases / "widget_get.json").read_text(encoding="utf-8"))
             self.assertIn("app_id=fixe-1", case["token"]["request"]["body_contains"])
+        finally:
+            workspace.close()
+
+    def test_token_params_accept_a_fixed_address_encoded_in_the_form(self):
+        workspace = Workspace(MINIMAL, SETTINGS.replace("[test]", self.SIGNED.replace('source = "client_id"', 'value = "https://api.essai.lyxal.test"')))
+        try:
+            self.assertEqual(workspace.run(), 0)
+            case = json.loads((workspace.cases / "widget_get.json").read_text(encoding="utf-8"))
+            self.assertIn("app_id=https%3A%2F%2Fapi.essai.lyxal.test", case["token"]["request"]["body_contains"])
         finally:
             workspace.close()
 

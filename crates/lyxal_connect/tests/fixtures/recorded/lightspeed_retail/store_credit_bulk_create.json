@@ -1,0 +1,72 @@
+{
+  "connection": "oauth",
+  "scopes": [
+    "store_credits:read"
+  ],
+  "config": {
+    "domain_prefix": "ma-boutique"
+  },
+  "input": {
+    "body": [
+      "0190a2b4-7c1e-7d3a-9f00-1234567890ab"
+    ]
+  },
+  "request": {
+    "method": "POST",
+    "path": "/api/2026-10/store_credits/bulk",
+    "query": {},
+    "body_json": [
+      "0190a2b4-7c1e-7d3a-9f00-1234567890ab"
+    ],
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": [
+        {
+          "balance": 2,
+          "customer_id": "0190a2b4-7c1e-7d3a-9f00-1234567890ab",
+          "id": "exemple",
+          "store_credit_transactions": [
+            {
+              "amount": -10,
+              "created_at": "2026-01-02T15:04:05Z",
+              "id": "HRZidlhg0AA=",
+              "type": "REDEMPTION",
+              "user_id": "f7ccd3f6-98c3-4eaa-b56c-54ccbf169bc7"
+            }
+          ],
+          "total_credit_issued": 2,
+          "total_credit_redeemed": 2
+        }
+      ]
+    }
+  },
+  "output": {
+    "data": [
+      {
+        "balance": 2,
+        "customer_id": "0190a2b4-7c1e-7d3a-9f00-1234567890ab",
+        "id": "exemple",
+        "store_credit_transactions": [
+          {
+            "amount": -10,
+            "created_at": "2026-01-02T15:04:05Z",
+            "id": "HRZidlhg0AA=",
+            "type": "REDEMPTION",
+            "user_id": "f7ccd3f6-98c3-4eaa-b56c-54ccbf169bc7"
+          }
+        ],
+        "total_credit_issued": 2,
+        "total_credit_redeemed": 2
+      }
+    ]
+  }
+}

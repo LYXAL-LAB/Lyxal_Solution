@@ -129,6 +129,12 @@ fn header_name(name: &str) -> bool {
             .all(|b| b.is_ascii_lowercase() || b.is_ascii_digit() || b == b'-')
 }
 
+/// En-tête de réponse qui n'est jamais un résultat ni un curseur : transport, témoin,
+/// authentification.
+fn secret_header(name: &str) -> bool {
+    RESERVED_HEADERS.contains(&name) || name == "set-cookie" || name.contains("token")
+}
+
 /// Pointeur JSON (RFC 6901) : vide, ou segments précédés de `/` (512 caractères au plus).
 fn pointer(text: &str) -> bool {
     text.len() <= 512 && (text.is_empty() || text.starts_with('/'))
@@ -1255,7 +1261,19 @@ fn operation_check(
         {
             refuse(format!("pagination.param : exigé par {style} seulement"));
         }
-        if needs_next != pagination.next.as_deref().is_some_and(pointer) {
+        if let Some(header) = &pagination.next_header {
+            if style != "cursor_param" || pagination.next.is_some() {
+                refuse(
+                    "pagination.next_header : cursor_param seulement, à la place de next".into(),
+                );
+            }
+            if !header_name(header) || secret_header(header) {
+                refuse(format!("pagination.next_header : en-tête refusé {header}"));
+            }
+        }
+        if needs_next
+            != (pagination.next.as_deref().is_some_and(pointer) || pagination.next_header.is_some())
+        {
             refuse(format!(
                 "pagination.next : pointeur exigé par {style} seulement"
             ));
@@ -1315,9 +1333,13 @@ fn operation_check(
         {
             refuse("pagination.total : pointeur de offset_limit et page_number seulement".into());
         }
-        // Total d'une liste par numéro de page : la taille d'une page doit être connue à chaque
-        // appel (nombre, ou entrée obligatoire ou à valeur par défaut)
-        if style == "page_number" && pagination.total.is_some() {
+        if pagination.step_by_size && (style != "offset_limit" || pagination.total.is_none()) {
+            refuse("pagination.step_by_size : offset_limit avec total seulement".into());
+        }
+        // Total d'une liste par numéro de page, ou décalage qui avance de la taille demandée : la
+        // taille d'une page doit être connue à chaque appel (nombre, ou entrée obligatoire ou à
+        // valeur par défaut)
+        if (style == "page_number" && pagination.total.is_some()) || pagination.step_by_size {
             let known = pagination.size.as_ref().is_some_and(|size| {
                 size.is_u64()
                     || size
@@ -1455,11 +1477,7 @@ fn output_extras_check(output: &format::Output, refuse: &mut impl FnMut(String))
                 ));
             }
             // Un en-tête du transport, d'un témoin ou d'une authentification n'est pas un résultat
-            if field == "headers"
-                && (RESERVED_HEADERS.contains(&value.as_str())
-                    || value == "set-cookie"
-                    || value.contains("token"))
-            {
+            if field == "headers" && secret_header(value) {
                 refuse(format!("output.headers.{key} : en-tête refusé {value}"));
             }
         }
