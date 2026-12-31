@@ -315,6 +315,31 @@ proptest! {
     fn json_and_text_have_the_same_dates(series in a_series()) {
         check(&calendar(&series));
     }
+
+    #[test]
+    fn a_series_takes_the_properties_of_another(one in a_series(), other in a_series(), mask: u32) {
+        write::mix(&calendar(&one), &calendar(&other), mask);
+    }
+
+    #[test]
+    fn an_event_takes_the_properties_of_another(one in any_event(), other in any_event(), mask: u32) {
+        let [one, other] = [one, other].map(|one| calendar(&format!("{MAISON}{one}")));
+        write::mix(&one, &other, mask);
+    }
+}
+
+/// Le modèle écrit vraiment des changements.
+#[test]
+fn most_changes_are_accepted() {
+    use proptest::{strategy::ValueTree, test_runner::TestRunner};
+    let mut runner = TestRunner::deterministic();
+    let model = (a_series(), a_series(), any::<u32>());
+    let accepted = (0..200).filter(|_| {
+        let (one, other, mask) = model.new_tree(&mut runner).unwrap().current();
+        write::mix(&calendar(&one), &calendar(&other), mask)
+    });
+    let accepted = accepted.count();
+    assert!(accepted > 100, "{accepted}");
 }
 
 /// Le modèle compare vraiment des dates.

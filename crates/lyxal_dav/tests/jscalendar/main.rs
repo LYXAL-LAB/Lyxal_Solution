@@ -157,8 +157,16 @@ fn write(object: &Object) -> Vec<String> {
 
 /// Jour entier ; un affichage sans l'heure n'en fait pas une date sans heure.
 fn is_all_day(object: &Object) -> bool {
+    let has_times = object.get("recurrenceRule").is_some_and(|rule| {
+        let times = ["byHour", "byMinute", "bySecond"];
+        times.iter().any(|name| rule.get(name).is_some()) || rule["frequency"] == "hourly"
+    });
+    let dates = object.get("recurrenceOverrides").and_then(Value::as_object);
+    let mut dates = dates.into_iter().flatten();
     object.get("showWithoutTime") == Some(&json!(true))
         && object.get("timeZone").is_none()
+        && !has_times
+        && dates.all(|(date, _)| date.ends_with("T00:00:00"))
         && object["start"].as_str().unwrap().ends_with("T00:00:00")
 }
 

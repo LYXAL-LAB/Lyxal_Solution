@@ -169,6 +169,60 @@ const RENAMED: &str = "\nBEGIN:VEVENT\nUID:1\nDTSTAMP:20260101T000000Z\n\
     RECURRENCE-ID;TZID=Europe/Paris:20260316T100000\nDTSTART;TZID=Europe/Paris:20260316T100000\n\
     DTEND;TZID=Europe/Paris:20260316T110000\nSUMMARY:Bilan\nX-A:1\nEND:VEVENT";
 
+/// Prend à un autre événement les propriétés que `mask` désigne. Accepté, le texte a les dates
+/// voulues ; vrai s'il l'est.
+pub fn mix(calendar: &Calendar, other: &Calendar, mask: u32) -> bool {
+    let (Ok((view, _)), Ok((from, _))) = (super::read(calendar), super::read(other)) else {
+        return false;
+    };
+    let (Some(one), Some(from)) = (view.objects().first(), from.objects().first()) else {
+        return false;
+    };
+    let mut wanted = one.object().clone();
+    let from = from.public_object();
+    let names: BTreeSet<String> = wanted.keys().chain(from.keys()).cloned().collect();
+    const FIXED: [&str; 7] = [
+        "@type",
+        "version",
+        "uid",
+        "prodId",
+        "method",
+        "recurrenceId",
+        "recurrenceIdTimeZone",
+    ];
+    let names = names.iter().filter(|name| !FIXED.contains(&name.as_str()));
+    for (rank, name) in names.enumerate() {
+        if mask >> (rank % 32) & 1 == 1 {
+            match from.get(name) {
+                Some(value) => wanted.insert(name.clone(), value.clone()),
+                None => wanted.remove(name),
+            };
+        }
+    }
+    let Ok(edits) = view.edits(0, &wanted, &mut Budget::default()) else {
+        return false;
+    };
+    let after = calendar.apply(edits, &Limits::default()).unwrap().value;
+    let alone = view.objects().len() == 1 && !wanted.contains_key("recurrenceId");
+    if one.fixed_dates().is_some() || !alone || has_lost_exception(calendar) {
+        return true;
+    }
+    let expected = super::write(&wanted);
+    if expected.is_empty() {
+        return true;
+    }
+    let expected = common::calendar(&expected.join("\n"));
+    let window = common::window("1990-01-01T00:00:00Z", "2032-01-01T00:00:00Z");
+    if let (Some(wanted), Some(found)) = (
+        occurrences(&expected, &window),
+        occurrences(&after, &window),
+    ) {
+        let texts = [calendar, &expected, &after].map(|one| one.source().as_str());
+        assert_eq!(wanted, found, "{}", texts.join("\n--\n"));
+    }
+    true
+}
+
 /// Applique un changement à l'objet complet ; rend l'agenda et les lignes parties et venues.
 fn change(
     calendar: &Calendar,
