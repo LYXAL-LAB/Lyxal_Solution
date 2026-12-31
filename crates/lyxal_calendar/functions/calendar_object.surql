@@ -17,7 +17,7 @@ DEFINE FUNCTION OVERWRITE fn::calendar_object_store($collection: object, $previo
     });
     LET $next = {
         tenant: $collection.tenant, collection: $collection.id, name: $p.name, uid: $p.uid, component: $p.component, seq: $seq,
-        create_seq: $arrival.create_seq, instances: $arrival.instances, privacy: $facts.privacy, exact: $facts.exact, event_created: $facts.created, event_updated: $facts.updated,
+        create_seq: $arrival.create_seq, instances: $arrival.instances, privacy: $facts.privacy, exact: IF array::is_empty($facts.exact) { NONE } ELSE { $facts.exact }, event_created: $facts.created, event_updated: $facts.updated,
         announced: IF $p.invitations = "sent" { NONE } ELSE IF $p.invitations = "held" { $previous.announced ?? $previous.size ?? 0 } ELSE { $previous.announced },
         draft: IF $p.invitations = "sent" { NONE } ELSE { $p.draft ?? $previous.draft },
         schedule_seq: IF !$p.scheduling { NONE } ELSE IF $p.answers == true { $previous.schedule_seq ?? $seq } ELSE { $seq },
@@ -52,11 +52,11 @@ DEFINE FUNCTION OVERWRITE fn::calendar_facts_check($v: any) -> object {
     RETURN fn::validation_fields_execute($v, {
         privacy: { checks: [|$x: any| fn::validation_enum($x, ["public", "private", "secret"], true)], required: true },
         instances: { checks: [|$x: any| fn::validation_array_length($x, 0, 1000), |$x: any| fn::validation_array_of_strings($x, true, 15, 15), |$x: any| fn::validation_array_unique($x)], required: true },
-        exact: { checks: [|$x: any| fn::validation_boolean($x)], required: true },
+        exact: { checks: [|$x: any| fn::validation_array($x), |$x: any| fn::validation_array_length($x, IF array::is_empty($x) { 0 } ELSE { 2 }, 2), |$x: any| $x.map(|$at| fn::validation_datetime($at, NONE, NONE))], required: true },
         created: { checks: [|$x: any| fn::validation_datetime($x, NONE, NONE)] },
         updated: { checks: [|$x: any| fn::validation_datetime($x, NONE, NONE)] }
     }, "reject");
-} COMMENT "Interne : contrôle de ce que l'hôte a lu dans un texte ({ privacy (public, private, secret : la classe la plus restrictive), instances (dates reçues sans leur série, 20250305T090000 ; [] sinon), exact (une seule occurrence, avec un fuseau), created et updated (dates dites par l'événement) }). Les trois premiers sont obligatoires : un oubli est refusé, jamais « public »";
+} COMMENT "Interne : contrôle de ce que l'hôte a lu dans un texte ({ privacy (public, private, secret : la classe la plus restrictive), instances (dates reçues sans leur série, 20250305T090000 ; [] sinon), exact (début et fin de son unique occurrence, avec un fuseau ; [] sinon), created et updated (dates dites par l'événement) }). Les trois premiers sont obligatoires : un oubli est refusé, jamais « public »";
 
 DEFINE FUNCTION OVERWRITE fn::calendar_uid_holder($person: object, $owner: option<record<auth_identity>>, $uid: string, $object: record<calendar_object>) -> option<record<calendar_object>> {
     LET $tenant = $person.tenant;

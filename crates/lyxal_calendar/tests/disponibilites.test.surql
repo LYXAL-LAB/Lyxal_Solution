@@ -34,7 +34,7 @@
     DEFINE FUNCTION OVERWRITE fn::essai_put($name: string, $component: string, $from: datetime, $size: int) -> bool {
         RETURN fn::calendar_object_put({
             calendar: "agenda", name: $name, object: string::concat("calendar_object:", rand::string(20)), uid: $name, component: $component, size: $size,
-            starts_at: $from, ends_at: $from + 1h, recurring: false, facts: { privacy: "public", instances: [], exact: false }, content: <bytes> $name, sealed_key: "enc:v2:cle-a:QUJD"
+            starts_at: $from, ends_at: $from + 1h, recurring: false, facts: { privacy: "public", instances: [], exact: [] }, content: <bytes> $name, sealed_key: "enc:v2:cle-a:QUJD"
         }).ok;
     };
     DEFINE FUNCTION OVERWRITE fn::essai_texts($params: object) -> object {

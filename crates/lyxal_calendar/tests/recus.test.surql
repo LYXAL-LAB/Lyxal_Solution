@@ -128,7 +128,7 @@ fn::calendar_mail_receive({ account: "mail_account:x", uid: "x", message: { mess
     LET $jean = { identity: "auth_identity:jean", tenant: "auth_organization:alpha" };
     LET $put = fn::calendar_object_put({
         person: $jean, calendar: "agenda", name: "chantier", object: "calendar_object:chantier", uid: "chantier", component: "VEVENT", size: 100, scheduling: true,
-        starts_at: d"2027-01-10T09:00:00Z", ends_at: d"2027-01-10T10:00:00Z", recurring: false, facts: { privacy: "public", instances: [], exact: false }, content: <bytes> "chiffre", sealed_key: "enc:v2:cle-a:QUJD"
+        starts_at: d"2027-01-10T09:00:00Z", ends_at: d"2027-01-10T10:00:00Z", recurring: false, facts: { privacy: "public", instances: [], exact: [] }, content: <bytes> "chiffre", sealed_key: "enc:v2:cle-a:QUJD"
     });
     DEFINE FUNCTION OVERWRITE fn::essai_counter($key: string) -> array {
         LET $outcome = fn::essai_outcome("jean", "COUNTER", "client@ailleurs.test", "chantier", $key);

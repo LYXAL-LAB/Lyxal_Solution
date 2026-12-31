@@ -29,7 +29,7 @@
     DEFINE FUNCTION OVERWRITE fn::essai_put($calendar: string, $name: string, $extra: object) -> object {
         RETURN fn::calendar_object_put(object::extend({
             calendar: $calendar, name: $name, object: string::concat("calendar_object:", rand::string(20)), uid: $name, component: "VEVENT", size: 100,
-            starts_at: d"2027-01-10T09:00:00Z", ends_at: d"2027-01-10T10:00:00Z", recurring: false, facts: { privacy: "public", instances: [], exact: false }, content: <bytes> "chiffre", sealed_key: "enc:v2:essai:QUJD"
+            starts_at: d"2027-01-10T09:00:00Z", ends_at: d"2027-01-10T10:00:00Z", recurring: false, facts: { privacy: "public", instances: [], exact: [] }, content: <bytes> "chiffre", sealed_key: "enc:v2:essai:QUJD"
         }, $extra));
     };
     DEFINE FUNCTION OVERWRITE fn::essai_objet($calendar: string, $name: string) -> object {
@@ -196,7 +196,7 @@ UPDATE calendar_collection SET state = "deleting" WHERE owner = auth_identity:ma
 -- préparation: marie quitte l'organisation après avoir écrit
 {
     LET $m = (SELECT VALUE id FROM ONLY calendar_collection WHERE owner = auth_identity:marie AND state = "active" LIMIT 1);
-    CREATE calendar_object:demarie CONTENT { tenant: auth_organization:alpha, collection: $m, name: "m.ics", uid: "m", component: "VEVENT", seq: 1, size: 10, starts_at: time::now(), ends_at: time::now() + 1h, recurring: false, privacy: "public", exact: false };
+    CREATE calendar_object:demarie CONTENT { tenant: auth_organization:alpha, collection: $m, name: "m.ics", uid: "m", component: "VEVENT", seq: 1, size: 10, starts_at: time::now(), ends_at: time::now() + 1h, recurring: false, privacy: "public" };
     CREATE calendar_body:demarie CONTENT { tenant: auth_organization:alpha, object: calendar_object:demarie, collection: $m, content: <bytes> "x", sealed_key: "enc:v2:essai:QUJD" };
     DELETE auth_member_of WHERE in = auth_identity:marie;
     UPSERT passe:m SET id_agenda = <string> $m;

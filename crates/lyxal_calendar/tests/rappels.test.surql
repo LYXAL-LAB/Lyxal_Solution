@@ -25,7 +25,7 @@
         LET $known = (SELECT VALUE id FROM ONLY calendar_object WHERE name = $name LIMIT 1);
         RETURN fn::calendar_object_put(object::extend({
             calendar: "a", name: $name, object: <string> ($known ?? type::record("calendar_object", rand::string(20))), uid: $name, component: "VEVENT", size: 100,
-            starts_at: d"2027-01-10T09:00:00Z", ends_at: d"2027-01-10T10:00:00Z", recurring: false, facts: { privacy: "public", instances: [], exact: false }, alarm: true, content: <bytes> "chiffre", sealed_key: "enc:v2:essai:QUJD"
+            starts_at: d"2027-01-10T09:00:00Z", ends_at: d"2027-01-10T10:00:00Z", recurring: false, facts: { privacy: "public", instances: [], exact: [] }, alarm: true, content: <bytes> "chiffre", sealed_key: "enc:v2:essai:QUJD"
         }, $extra));
     };
     DEFINE FUNCTION OVERWRITE fn::essai_ligne($name: string) -> any {

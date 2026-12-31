@@ -42,7 +42,7 @@
     DEFINE FUNCTION OVERWRITE fn::essai_objet($uid: string, $extra: object) -> object {
         RETURN object::extend({
             object: string::concat("calendar_object:", rand::string(20)), uid: $uid, component: "VEVENT", size: 100, starts_at: d"2027-01-10T09:00:00Z", ends_at: d"2027-01-10T10:00:00Z",
-            recurring: false, facts: { privacy: "public", instances: [], exact: false }, meeting: false, content: <bytes> "chiffre", sealed_key: "enc:v2:essai:QUJD"
+            recurring: false, facts: { privacy: "public", instances: [], exact: [] }, meeting: false, content: <bytes> "chiffre", sealed_key: "enc:v2:essai:QUJD"
         }, $extra);
     };
     DEFINE FUNCTION OVERWRITE fn::essai_lot($name: string, $options: object, $items: array) -> object {
@@ -62,7 +62,7 @@
     fn::calendar_collection_insert($m, "m", "M", {});
     LET $put = |$calendar: string, $name: string, $scheduling: bool| fn::calendar_object_put({
         calendar: $calendar, name: $name, object: string::concat("calendar_object:", $name), uid: $name, component: "VEVENT", size: 100, starts_at: d"2027-01-10T09:00:00Z",
-        ends_at: d"2027-01-10T10:00:00Z", recurring: false, facts: { privacy: "public", instances: [], exact: false }, content: <bytes> "chiffre", sealed_key: "enc:v2:essai:QUJD", scheduling: $scheduling, person: fn::essai_qui("jean")
+        ends_at: d"2027-01-10T10:00:00Z", recurring: false, facts: { privacy: "public", instances: [], exact: [] }, content: <bytes> "chiffre", sealed_key: "enc:v2:essai:QUJD", scheduling: $scheduling, person: fn::essai_qui("jean")
     });
     LET $made = [$put("a", "reunion", true), $put("b", "ailleurs", false)];
     IF !$made.all(|$one| $one.ok) { THROW <string> $made; };

@@ -25,7 +25,7 @@
     DEFINE FUNCTION OVERWRITE fn::essai_put($name: string, $object: string, $messages: array) -> object {
         RETURN fn::calendar_object_put({
             person: fn::essai_person(), calendar: "agenda", name: $name, object: $object, uid: $name, component: "VEVENT", size: 100,
-            starts_at: d"2027-01-10T09:00:00Z", ends_at: d"2027-01-10T10:00:00Z", recurring: false, facts: { privacy: "public", instances: [], exact: false }, content: <bytes> "chiffre", sealed_key: "enc:v2:cle-a:QUJD",
+            starts_at: d"2027-01-10T09:00:00Z", ends_at: d"2027-01-10T10:00:00Z", recurring: false, facts: { privacy: "public", instances: [], exact: [] }, content: <bytes> "chiffre", sealed_key: "enc:v2:cle-a:QUJD",
             scheduling: true, messages: $messages
         });
     };
@@ -43,7 +43,7 @@
     DEFINE FUNCTION OVERWRITE fn::essai_write($open: object) -> object {
         RETURN {
             collection: <string> $open.collection, seq: $open.seq, answers: false, object: <string> $open.object, uid: "visite", component: "VEVENT", size: 111,
-            starts_at: d"2027-01-10T09:00:00Z", ends_at: d"2027-01-10T10:00:00Z", recurring: false, facts: { privacy: "public", instances: [], exact: false }, content: <bytes> "note", sealed_key: "enc:v2:cle-a:QUJE"
+            starts_at: d"2027-01-10T09:00:00Z", ends_at: d"2027-01-10T10:00:00Z", recurring: false, facts: { privacy: "public", instances: [], exact: [] }, content: <bytes> "note", sealed_key: "enc:v2:cle-a:QUJE"
         };
     };
 };

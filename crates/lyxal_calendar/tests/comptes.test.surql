@@ -36,7 +36,7 @@
         RETURN fn::essai_ecrit($home, $name, $object, "VEVENT");
     };
     DEFINE FUNCTION OVERWRITE fn::essai_ecrit($home: string, $name: string, $object: record, $component: string) -> any {
-        RETURN fn::calendar_object_put({ calendar: $home, name: $name, object: <string> $object, uid: <string> $object, component: $component, size: 10, starts_at: d"2026-06-01T08:00:00Z", ends_at: d"2026-06-01T09:00:00Z", recurring: false, facts: { privacy: "public", instances: [], exact: false }, alarm: false, content: <bytes> "chiffre", sealed_key: "enc:v2:essai:QUJD" }).ok;
+        RETURN fn::calendar_object_put({ calendar: $home, name: $name, object: <string> $object, uid: <string> $object, component: $component, size: 10, starts_at: d"2026-06-01T08:00:00Z", ends_at: d"2026-06-01T09:00:00Z", recurring: false, facts: { privacy: "public", instances: [], exact: [] }, alarm: false, content: <bytes> "chiffre", sealed_key: "enc:v2:essai:QUJD" }).ok;
     };
     -- Client à jour de ses deux agendas, puis ce qui a changé depuis (session système, au nom de quelqu'un)
     DEFINE FUNCTION OVERWRITE fn::essai_marques() -> array { RETURN (SELECT id, seq AS since, seq AS base FROM [passe:x.a, passe:x.b]); };

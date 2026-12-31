@@ -108,8 +108,9 @@ DEFINE FIELD OVERWRITE instances[*].create_seq ON TABLE calendar_object
     COMMENT "Numéro de son arrivée, comme create_seq";
 
 DEFINE FIELD OVERWRITE exact ON TABLE calendar_object
-    TYPE bool
-    COMMENT "Une seule occurrence, avec un fuseau : starts_at et ends_at disent tout, sans ouvrir le texte";
+    TYPE option<array<datetime>>
+    ASSERT $value IS NONE OR (array::len($value) = 2 AND $value[0] <= $value[1])
+    COMMENT "Début et fin d'un événement à une seule occurrence, avec un fuseau : jugé et trié sans ouvrir son texte. starts_at et ends_at, eux, sont plus larges ; absent : ouvrir le texte";
 
 DEFINE FIELD OVERWRITE event_created ON TABLE calendar_object
     TYPE option<datetime>

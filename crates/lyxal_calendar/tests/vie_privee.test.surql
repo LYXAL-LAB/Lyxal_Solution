@@ -32,7 +32,7 @@
     DEFINE FUNCTION OVERWRITE fn::essai_put($home: string, $id: string, $facts: object, $more: object) -> any {
         RETURN fn::calendar_object_put(object::extend({
             calendar: $home, name: string::concat($id, ".ics"), object: string::concat("calendar_object:", $id), uid: $id, component: "VEVENT", size: 100,
-            starts_at: d"2026-06-01T08:00:00Z", ends_at: d"2026-06-01T09:00:00Z", recurring: false, facts: object::extend({ privacy: "public", instances: [], exact: true }, $facts),
+            starts_at: d"2026-06-01T08:00:00Z", ends_at: d"2026-06-01T09:00:00Z", recurring: false, facts: object::extend({ privacy: "public", instances: [], exact: [d"2026-06-01T08:00:00Z", d"2026-06-01T09:00:00Z"] }, $facts),
             content: <bytes> "chiffre", sealed_key: "enc:v2:cle-a:QUJD"
         }, $more));
     };
@@ -53,7 +53,7 @@
 -- en tant que: jean
 {
     LET $base = { calendar: "a", name: "x.ics", object: "calendar_object:x", uid: "x", component: "VEVENT", size: 1, starts_at: time::now(), ends_at: time::now(), recurring: false, content: <bytes> "x", sealed_key: "enc:v2:cle-a:QUJD" };
-    LET $facts = { privacy: "public", instances: [], exact: false };
+    LET $facts = { privacy: "public", instances: [], exact: [] };
     LET $without = |$name: string| object::from_entries(object::entries($facts).filter(|$one| $one[0] != $name));
     LET $codes = [$without("privacy"), $without("instances"), $without("exact"), object::extend($facts, { privacy: "confidential" }), object::extend($facts, { instances: ["demain"] }),
         object::extend($facts, { instances: ["20260601T080000", "20260601T080000"] }), object::extend($facts, { autre: 1 })].map(|$one| fn::calendar_object_put(object::extend($base, { facts: $one })).error.code);
@@ -124,7 +124,7 @@ fn::essai_put("a", "ouvert", {}, {}).ok AND fn::calendar_object_delete({ calenda
 -- en tant que: jean
 {
     LET $start = passe:x.a.seq;
-    LET $facts = |$dates: array| { instances: $dates, exact: false };
+    LET $facts = |$dates: array| { instances: $dates, exact: [] };
     LET $put = [fn::essai_put("a", "dates", $facts(["20260601T080000", "20260602T080000"]), {}).ok];
     LET $first = fn::calendar_account_changes({ calendars: [{ id: passe:x.a, since: $start, base: $start }] }).data;
     LET $second_seq = passe:x.a.seq;
@@ -203,7 +203,7 @@ UPDATE calendar_object:dates SET seq = collection.seq + 1, instances = [{ key: "
     LET $code = |$given: object| fn::calendar_object_scan($given).error.code;
     RETURN $whole.next IS NONE AND array::sort($whole.items.id) == $all
         AND array::sort($walk.items) == $all AND !$walk.open AND array::sort($window.items) == array::complement($all, [calendar_object:b2]) AND !$window.open
-        AND $dates.instances == ["20260601T080000", "20260602T080000", "20260603T080000"] AND $plain.instances IS NONE AND $plain.exact
+        AND $dates.instances == ["20260601T080000", "20260602T080000", "20260603T080000"] AND $plain.instances IS NONE AND $plain.exact == [d"2026-06-01T08:00:00Z", d"2026-06-01T09:00:00Z"]
         AND [{}, { calendars: [] }, { calendars: [passe:x.a, passe:x.a] }, { calendars: [passe:x.a], after: { calendar: passe:x.b, seq: 0 } }].map($code) == ["CALENDAR_INVALID_PARAMETERS", "CALENDAR_INVALID_PARAMETERS", "CALENDAR_INVALID_PARAMETERS", "CALENDAR_INVALID_PARAMETERS"]
         AND fn::calendar_objects_light([]) == [];
 };

@@ -1608,7 +1608,7 @@ personne (§5.4 du brouillon), et leur changement ne regarde qu'elle. Notre text
 
 | Table | Changement |
 | :--- | :--- |
-| `calendar_object` | `privacy` (`public`, `private`, `secret`), lue par l'hôte dans le texte, le plus restrictif de la série ; `instances : option<array<object>>` `[{ key, create_seq }]`, dates reçues sans leur série, absent sinon ; `exact` : ses deux dates disent tout (une seule occurrence, avec un fuseau) ; `event_created`, `event_updated` (tris conseillés, comme les fiches) |
+| `calendar_object` | `privacy` (`public`, `private`, `secret`), lue par l'hôte dans le texte, le plus restrictif de la série ; `instances : option<array<object>>` `[{ key, create_seq }]`, dates reçues sans leur série, absent sinon ; `exact` : début et fin de son unique occurrence, si elle a un fuseau (`starts_at` et `ends_at` sont élargis de deux heures, un fuseau pouvant changer) ; absent sinon ; `event_created`, `event_updated` (tris conseillés, comme les fiches) |
 | `calendar_tombstone` | `instance` : la date partie ; `secret` : ligne que seul le propriétaire voit |
 | `calendar_personal` (nouvelle) | `{ tenant, identity, object, collection, seq, size, content, sealed_key }`, un par personne et par objet : ses valeurs, scellées, en JSON ; supprimée avec l'objet ou l'agenda, avec la personne, quand elle ne lit plus l'agenda, ou quand l'événement devient secret |
 | `calendar_inbox` | `personal_seq` : dernier numéro des valeurs personnelles de cette personne ; `personal_size` : leur volume |
@@ -1803,7 +1803,7 @@ ni accents, mots tous exigés, phrase entre guillemets.
 
 **Une borne vaut pour la requête entière** : une seule série mal faite ne peut occuper le nœud (CVE-2025-59045 de Stalwart).
 
-**Quels textes sont ouverts.** Un événement `exact` est jugé sur ses dates en clair, tri compris. Une série, une journée entière et
+**Quels textes sont ouverts.** Un événement qui a ses dates `exact` est jugé sur elles, tri compris (un fuseau dont la règle change après l'écriture les décale jusqu'à la prochaine). Une série, une journée entière et
 une heure sans fuseau demandent leur texte : elles dépendent du fuseau de la question. `uid`, `inCalendar`, `created`, `updated` ne
 l'ouvrent jamais ; un filtre de texte l'ouvre toujours, après les autres conditions.
 
