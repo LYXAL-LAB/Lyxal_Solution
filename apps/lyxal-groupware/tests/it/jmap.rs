@@ -37,8 +37,8 @@ use crate::two_hosts::remote;
 
 const JMAP: &str =
     "[jmap]\nenabled = true\nbind = [\"127.0.0.1:0\"]\nhost = \"dav.example.test\"\n";
-const CORE: &str = "urn:ietf:params:jmap:core";
-const MAIL: &str = "urn:ietf:params:jmap:mail";
+pub(crate) const CORE: &str = "urn:ietf:params:jmap:core";
+pub(crate) const MAIL: &str = "urn:ietf:params:jmap:mail";
 const QUOTA: &str = "urn:ietf:params:jmap:quota";
 const SUBMISSION: &str = "urn:ietf:params:jmap:submission";
 pub(crate) const VACATION: &str = "urn:ietf:params:jmap:vacationresponse";
@@ -46,10 +46,10 @@ pub(crate) const SIEVE: &str = "urn:ietf:params:jmap:sieve";
 
 /// Hôte démarré avec un support de fichiers, et jean, paul et claire (autre organisation).
 pub(crate) struct Host {
-    started: Started,
+    pub(crate) started: Started,
     pub(crate) client: Surreal<Any>,
-    passwords: Passwords,
-    config: lyxal_groupware::config::GroupwareConfig,
+    pub(crate) passwords: Passwords,
+    pub(crate) config: lyxal_groupware::config::GroupwareConfig,
     pub(crate) https: SocketAddr,
     root: tempfile::TempDir,
     /// Compte de jean : `mail_account:<clé>`.
@@ -123,6 +123,10 @@ impl Host {
 
     /// Courrier au nom de jean, comme un autre de ses logiciels.
     pub(crate) async fn store(&self) -> MailStore {
+        MailStore::new(self.person().await)
+    }
+
+    pub(crate) async fn person(&self) -> lyxal_surreal::SurrealPool {
         use lyxal_auth::models::ClientInfo;
         let attempt = lyxal_auth::AppPasswordAttempt {
             username: JEAN_LOGIN.to_string(),
@@ -140,7 +144,7 @@ impl Host {
             .open(attempt, &["mail.mailbox.access"])
             .await
             .unwrap();
-        MailStore::new(session.client().await.unwrap())
+        session.client().await.unwrap()
     }
 
     /// Dossier de jean par son rôle : `mail_mailbox:<clé>`.
@@ -266,9 +270,9 @@ impl Client<'_> {
     }
 }
 
-const JSON: &str = "Content-Type: application/json\r\n";
+pub(crate) const JSON: &str = "Content-Type: application/json\r\n";
 
-fn request(calls: Value) -> String {
+pub(crate) fn request(calls: Value) -> String {
     json!({ "using": [CORE, MAIL, QUOTA, SUBMISSION, VACATION, SIEVE], "methodCalls": calls })
         .to_string()
 }
@@ -307,6 +311,15 @@ fn the_jmap_section_is_validated_and_published() {
     let on = try_config(&toml("jmap_ok", &format!("{tls}{JMAP}"))).expect("valide");
     assert_eq!(on.jmap.max_response_bytes, 32 << 20);
     assert_eq!(on.jmap.concurrent_requests_per_account, 4);
+    let streams = &on.jmap;
+    assert_eq!(
+        (
+            streams.streams_per_account,
+            streams.streams_per_person,
+            streams.streams_per_node
+        ),
+        (10, 20, 2_000)
+    );
     let published = on.dns_publish(&[]).expect("publication").jmap;
     assert_eq!(published.expect("découverte").host, HOST);
     let off = try_config(&toml("jmap_off", "")).expect("valide");
@@ -346,6 +359,18 @@ fn the_jmap_section_is_validated_and_published() {
         (
             "jmap.concurrent_requests_per_account",
             format!("{tls}{JMAP}concurrent_requests_per_account = 0\n"),
+        ),
+        (
+            "jmap.streams_per_account",
+            format!("{tls}{JMAP}streams_per_account = 0\n"),
+        ),
+        (
+            "jmap.streams_per_person",
+            format!("{tls}{JMAP}streams_per_person = 201\n"),
+        ),
+        (
+            "jmap.streams_per_node",
+            format!("{tls}{JMAP}streams_per_node = 0\n"),
         ),
         (
             "jmap.max_response_bytes",
@@ -1194,7 +1219,9 @@ async fn a_refused_request_says_only_what_the_standard_asks() {
         ("POST", "/.well-known/jmap", 405, Some("GET")),
         ("GET", "/jmap/upload/a/", 405, Some("POST")),
         ("POST", "/jmap/upload/a", 404, None),
-        ("GET", "/jmap/eventsource/", 404, None),
+        ("GET", "/jmap/eventsource/", 400, None),
+        ("POST", "/jmap/eventsource/", 405, Some("GET")),
+        ("POST", "/jmap/ws/", 405, Some("GET")),
         ("GET", "/", 404, None),
     ] {
         let reply = jean.send(method, path, "", "").await;

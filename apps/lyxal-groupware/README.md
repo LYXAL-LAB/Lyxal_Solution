@@ -343,10 +343,10 @@ copiés, déplacés, effacés, conflits, veilles, relectures, et celles du hub d
 `changes.*` ; aucune adresse, aucun compte, aucun dossier).
 
 Veille et notifications (sous-lot 8d) : avec une écoute `imap`, l'hôte inscrit le worker
-`lyxal_mail:mail.imap_changes` (`ImapChangesWorker`, criticité `Optional`), qui tient **une**
-requête `LIVE SELECT id, modseq FROM mail_account` sur la connexion fixe de la session système et
-réveille en mémoire les seules sessions du compte changé (hub `ChangeHub` remis au handler) ;
-aucune donnée de la boîte ne passe par elle. Sans requête active, les sessions en veille relisent
+`lyxal_mail:mail.changes` (`ChangesWorker`, criticité `Optional`, commun avec JMAP), qui tient deux
+requêtes `LIVE SELECT` sur la connexion fixe de la session système et réveille en mémoire les seules
+sessions du compte changé (hub `ChangeHub` remis au handler) ; aucune donnée de la boîte ne passe
+par elles. Sans requête active, les sessions en veille relisent
 leur dossier toutes les 30 s et la sonde de `lyxal_mail` passe à « dégradé » au-delà d'une
 minute. Réglages de `[imap]` : `idle_timeout_seconds` (1 800, 300 à 7 200),
 `idle_keepalive_seconds` (120, 0 à 600 ; un répartiteur garde les connexions inactives plus
@@ -667,7 +667,7 @@ et [`lyxal_contacts`](../../crates/lyxal_contacts/README.md#import-dun-fichier-v
 Code : `src/net/https.rs`, `src/dav/`, `src/web/` (connexion, corps, réponses longues et mesures,
 communs avec JMAP), `src/login.rs` (connexion commune à tous les protocoles).
 
-## 4 terdecies. JMAP : courrier (sous-lots 12c à 12g de `lyxal_mail`)
+## 4 terdecies. JMAP : courrier (sous-lots 12c à 12h de `lyxal_mail`)
 
 Section `[jmap]`, désactivée par défaut. Lecture, synchronisation, recherche, écriture, envoi, réponse d'absence et filtres
 (ces deux derniers avec `[sieve]`) dans une
@@ -680,6 +680,8 @@ boîte ; méthodes : [`lyxal_mail`](../../crates/lyxal_mail/README.md), « JMAP 
 | `POST /jmap/api` | réponse aux méthodes |
 | `POST /jmap/upload/<compte>/` | contenu téléversé : identifiant, type et taille |
 | `GET /jmap/download/<compte>/<contenu>/<nom>?type=<type>` | contenu |
+| `GET /jmap/eventsource/?types=&closeafter=&ping=` | flux des changements (EventSource) |
+| `GET /jmap/ws/` | WebSocket, sous-protocole `jmap` : requêtes et changements |
 
 * **Écoute** : celle de DAV (§4 duodecies), même contrôle du nom à chaque requête. Le nom peut être
   commun : `/jmap/` et `/.well-known/jmap` vont à JMAP, le reste à DAV.
@@ -688,8 +690,7 @@ boîte ; méthodes : [`lyxal_mail`](../../crates/lyxal_mail/README.md), « JMAP 
 * **Connexion** : HTTP Basic, mot de passe d'application au protocole `jmap` et permission
   `mail.mailbox.access` ; l'envoi demande aussi `mail.send`. Mêmes refus, tous identiques, et même contrôle à chaque requête que DAV.
 * **Session** : le compte de courrier de la personne dans l'organisation du mot de passe ;
-  aucun compte si elle n'en a pas. L'adresse de notification, obligatoire dans une session, répond
-  `404` jusqu'au sous-lot 12h.
+  aucun compte si elle n'en a pas.
 * **Téléversement** : chiffré et rangé en flux, corps limité à 50 000 000 octets (et à la taille d'un
   message), contrôlé sur la longueur annoncée puis pendant la lecture (`413`) ; 4 à la fois par
   compte, à part des requêtes (`429`, `maxConcurrentUpload`) ; coupé après 30 s sans octet ou
@@ -705,7 +706,23 @@ boîte ; méthodes : [`lyxal_mail`](../../crates/lyxal_mail/README.md), « JMAP 
   64 Kio suit le client et est abandonnée comme celles de DAV.
 * **Envoi** : même antivirus, même file et mêmes limites que les ports 587 et 465 ; il part quand un
   nœud a `[outbound]`.
-* **Journal et mesures** : comme DAV, sous `mail.https.jmap` (dont `submissions.*`) ; jamais le compte, l'adresse demandée,
+* **Notifications** : règles et repli dans [`lyxal_mail`](../../crates/lyxal_mail/README.md), « temps
+  réel JMAP ». Une place par connexion, EventSource et WebSocket ensemble : `streams_per_account` (10) et
+  `streams_per_person` (20, toutes organisations) répondent `429`, `streams_per_node` (2 000) `503`.
+  64 Kio réservés par connexion. Places et mémoire sont rendues à toute fin, panique comprise.
+* **Retour de tous les clients** après un redémarrage : 16 ouvertures avancent à la fois ; une
+  ouverture qui attend 5 s, ou qui dure 20 s, reçoit `503`. `Retry-After` est tiré au hasard entre 5 et 60 s, et le
+  `retry:` d'EventSource entre 1 et 15 s.
+* **EventSource** : `id:` seul à l'ouverture, `Last-Event-ID` accepté, `ping` de 30 à 300 s ; avec
+  `ping=0`, une ligne de commentaire toutes les 60 s révèle un client parti.
+* **WebSocket** : HTTP/1.1 seulement (`426` sinon), sous-protocole exigé (`400`), `Origin` refusé (`403`),
+  aucune compression. Mêmes méthodes, mêmes bornes et même cadence que `POST`, comptées ensemble. 8
+  messages sans réponse au plus, puis la connexion n'est plus lue ; un message entier en 30 s. Refus d'une
+  requête : `RequestError`, sans fermer. Un message est compté sur le budget du nœud avant d'être reçu.
+* **Fin d'un WebSocket** : `1008` droits perdus ou message inachevé, `1001` arrêt du nœud, `1002` trame
+  fautive, `1003` trame binaire, `1007` texte faux, `1009` message trop grand, `1013` mémoire épuisée ou
+  droits invérifiables. À l'arrêt, les requêtes en cours finissent d'abord.
+* **Journal et mesures** : comme DAV, sous `mail.https.jmap` (dont `submissions.*`, `push.*` : ouvertes, refus par borne, fins par cause, changements envoyés et leur retard ; `changes.*`) ; jamais le compte, l'adresse demandée,
   un identifiant ni un contenu.
 
 Code : `src/jmap/`, `src/web/`.

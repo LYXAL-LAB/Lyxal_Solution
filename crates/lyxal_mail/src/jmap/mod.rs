@@ -21,6 +21,7 @@ mod identity;
 mod mailbox_set;
 mod metrics;
 mod objects;
+pub mod push;
 mod query;
 mod read;
 pub mod service;
@@ -113,6 +114,8 @@ struct Inner {
     antivirus: AntivirusStage,
     hostname: String,
     filters: bool,
+    /// Contrôles des droits des connexions de notification.
+    checks: push::Checks,
     sending: SendingMetrics,
 }
 
@@ -130,6 +133,7 @@ impl MailJmap {
             antivirus: AntivirusStage::new(parts.scanner),
             hostname: parts.hostname,
             filters: parts.filters,
+            checks: push::Checks::default(),
             sending: SendingMetrics::default(),
         }))
     }

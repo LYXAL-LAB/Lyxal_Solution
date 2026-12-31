@@ -11,7 +11,8 @@
 //! sonde « dégradé ») ; deux nœuds sur la même base ; conflits avec les remises (§10.5).
 
 use bytes::Bytes;
-use lyxal_mail::imap::{ChangeHub, ChangeHubSettings, ImapChangesWorker, ImapConfig};
+use lyxal_mail::changes::{ChangeHub, ChangeHubSettings, ChangesWorker, Feed};
+use lyxal_mail::imap::ImapConfig;
 use lyxal_mail::models::{ExpungeParams, FlagsSetParams, MessageTarget};
 use lyxal_mail::net::MemoryBudget;
 use lyxal_mail::{Delivery, DeliveryFlags, MailHealthCheck};
@@ -36,7 +37,7 @@ pub(crate) struct Running {
 }
 
 pub(crate) fn run_worker(hub: &ChangeHub, bench: &Bench) -> Running {
-    let worker = ImapChangesWorker::new(hub.clone(), bench.client.clone()).expect("worker");
+    let worker = ChangesWorker::new(hub.clone(), bench.client.clone()).expect("worker");
     let cancel = CancellationToken::new();
     let descriptor = worker.descriptor().clone();
     let ctx = WorkerContext::new(
@@ -59,9 +60,9 @@ impl Running {
     }
 }
 
-async fn until_live(hub: &ChangeHub, generation: u64) {
+pub(crate) async fn until_live(hub: &ChangeHub, generation: u64) {
     let started = Instant::now();
-    while !(hub.is_live() && hub.generation() >= generation) {
+    while !(hub.inactive_for().is_none() && hub.generation() >= generation) {
         assert!(started.elapsed() < Duration::from_secs(10), "requête LIVE");
         tokio::time::sleep(Duration::from_millis(10)).await;
     }
@@ -715,11 +716,12 @@ async fn idle_falls_back_to_rereading_without_a_live_query_and_the_probe_says_so
         probe_interval: Duration::from_secs(60),
         reconnect_delay: Duration::from_millis(50),
         degraded_after: Duration::from_millis(100),
+        ..ChangeHubSettings::default()
     };
     let hub = ChangeHub::new(settings);
     let server = serve_jean(&bench, &jean, ImapConfig::default(), hub.clone()).await;
-    let probe = MailHealthCheck::new(bench.system.clone(), bench.storage.clone())
-        .with_imap_changes(hub.clone());
+    let probe =
+        MailHealthCheck::new(bench.system.clone(), bench.storage.clone()).with_changes(hub.clone());
     let ctx = ModuleContext::new(lyxal_mail::MODULE_ID);
     tokio::time::sleep(Duration::from_millis(150)).await;
     let degraded = probe.check(&ctx).await.expect("sonde");
@@ -747,7 +749,7 @@ async fn idle_falls_back_to_rereading_without_a_live_query_and_the_probe_says_so
     // Worker démarré : requête ouverte, sessions réveillées, sonde saine
     let worker = run_worker(&hub, &bench);
     until_live(&hub, 1).await;
-    assert!(hub.live_query().is_some());
+    assert!(hub.live_query(Feed::Accounts).is_some());
     let healthy = probe.check(&ctx).await.expect("sonde");
     assert_eq!(healthy.status, HealthStatus::Healthy, "{healthy:?}");
     deliver(&bench, &jean, &jean.inbox, MESSAGE).await;

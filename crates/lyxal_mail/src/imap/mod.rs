@@ -31,7 +31,6 @@
 
 mod config;
 pub(crate) mod errors;
-pub mod idle;
 mod metrics;
 mod selected;
 mod session;
@@ -44,7 +43,6 @@ pub use config::{
     DEFAULT_MAX_CONNECTIONS_PER_ACCOUNT, DEFAULT_MAX_COPY_MESSAGES, DEFAULT_MAX_SELECTED_MESSAGES,
     DEFAULT_NOTIFY_COALESCE, DEFAULT_UNAUTHENTICATED_TIMEOUT, DEFAULT_WRITE_ATTEMPTS,
 };
-pub use idle::{ChangeHub, ChangeHubSettings, ChangeSubscription, ImapChangesWorker};
 pub use metrics::ImapMetrics;
 
 use async_trait::async_trait;
@@ -52,6 +50,7 @@ use lyxal_mail_proto::imap::ImapLimits;
 use std::collections::BTreeMap;
 use std::sync::Arc;
 
+use crate::changes::ChangeHub;
 use crate::content::MailContent;
 use crate::ingest::MailIngest;
 use crate::login::MailAuthenticator;
@@ -71,7 +70,7 @@ pub struct ImapServices {
     /// Vérification des mots de passe d'application (celle du nœud, partagée avec le dépôt).
     pub authenticator: Arc<dyn MailAuthenticator>,
     /// Notifications des changements des comptes (hub du nœud, alimenté par
-    /// [`ImapChangesWorker`] ; sans worker, les sessions en veille relisent toutes les 30 s).
+    /// [`crate::changes::ChangesWorker`] ; sans worker, les sessions en veille relisent toutes les 30 s).
     pub changes: ChangeHub,
     /// Index plein texte du nœud (lot 9) : `BODY`, `TEXT`, `HEADER`, `SUBJECT`, `FROM`, `TO`,
     /// `CC`, `BCC` cherchés par l'index, contenus pas encore indexés vérifiés par la session.

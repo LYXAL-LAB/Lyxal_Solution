@@ -15,6 +15,11 @@ use super::request::{CoreLimits, Request, Response};
 
 /// Nom du sous-protocole.
 pub const SUBPROTOCOL: &str = "jmap";
+/// Taille d'un identifiant de requête, en octets. Il revient dans toute réponse, refus compris : sans
+/// borne, un refus pèserait autant que la requête.
+pub const MAX_REQUEST_ID: usize = 256;
+/// Longueur d'un `pushState` rendu par un client au plus : le serveur n'en écrit pas de plus longs.
+pub const MAX_PUSH_STATE: usize = 256;
 
 /// Message d'un client.
 #[derive(Clone, Debug, PartialEq)]
@@ -43,7 +48,36 @@ pub struct MessageError {
     /// Identifiant donné par le client.
     pub request_id: Option<String>,
     /// Refus.
-    pub error: RequestError,
+    pub error: Refusal,
+}
+
+/// Raison d'un refus.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Refusal {
+    /// Requête que la norme refuse.
+    Request(RequestError),
+    /// Le serveur n'a pas pu répondre : le statut qu'aurait eu la réponse HTTP.
+    Status(u16),
+}
+
+impl From<RequestError> for Refusal {
+    fn from(error: RequestError) -> Self {
+        Self::Request(error)
+    }
+}
+
+impl Serialize for Refusal {
+    fn serialize<S: Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
+        match self {
+            Self::Request(error) => error.serialize(serializer),
+            Self::Status(status) => {
+                let mut map = serializer.serialize_map(Some(2))?;
+                map.serialize_entry("type", "about:blank")?;
+                map.serialize_entry("status", status)?;
+                map.end()
+            }
+        }
+    }
 }
 
 impl ClientMessage {
@@ -57,9 +91,9 @@ impl ClientMessage {
         limits: &CoreLimits,
         capabilities: &[&str],
     ) -> Result<Self, MessageError> {
-        let refused = |error| MessageError {
+        let refused = |error: RequestError| MessageError {
             request_id: None,
-            error,
+            error: error.into(),
         };
         let value = limits.parse_body(text).map_err(refused)?;
         let mut members = Map::from_json(value).ok_or_else(|| refused(RequestError::NotRequest))?;
@@ -72,14 +106,19 @@ impl ClientMessage {
                     Ok(request) => Ok(Self::Request { id, request }),
                     Err(error) => Err(MessageError {
                         request_id: id,
-                        error,
+                        error: error.into(),
                     }),
                 }
             }
             Some("WebSocketPushEnable") => {
                 let mut fields = Fields::new(members);
                 let types = PushTypes::from_names(fields.nullable("dataTypes"));
-                let push_state = fields.nullable("pushState");
+                // Trop long pour venir de ce serveur : illisible, donc tout est annoncé
+                let push_state: Option<String> = fields.nullable("pushState");
+                let push_state = push_state.map(|state| match state.len() {
+                    0..=MAX_PUSH_STATE => state,
+                    _ => String::new(),
+                });
                 // Un membre inconnu est ignoré, comme dans une requête
                 fields.take_rest();
                 fields
@@ -95,7 +134,10 @@ impl ClientMessage {
 type Members = Map<String, Value>;
 
 fn take_id(mut fields: Fields) -> Result<(Option<String>, Members), RequestError> {
-    let id = fields.nullable("id");
+    let id: Option<String> = fields.nullable("id");
+    if id.as_ref().is_some_and(|id| id.len() > MAX_REQUEST_ID) {
+        return Err(RequestError::NotRequest);
+    }
     let members = fields.take_rest();
     fields
         .object(Some((id, members)))
@@ -132,7 +174,7 @@ impl Serialize for MessageError {
             #[serde(rename = "requestId")]
             request_id: Option<&'a str>,
             #[serde(flatten)]
-            error: RequestError,
+            error: Refusal,
         }
         Message {
             kind: "RequestError",
@@ -224,7 +266,17 @@ mod tests {
         }))
         .unwrap_err();
         assert_eq!(error.request_id.as_deref(), Some("R2"));
-        assert_eq!(error.error, RequestError::UnknownCapability);
+        assert_eq!(error.error, RequestError::UnknownCapability.into());
+        let failed = MessageError {
+            request_id: Some("R3".into()),
+            error: Refusal::Status(503),
+        };
+        assert_eq!(
+            serde_json::to_value(failed).unwrap(),
+            json!({
+                "@type": "RequestError", "requestId": "R3", "type": "about:blank", "status": 503
+            })
+        );
         for bad in [
             json!([]),
             json!({"using": [], "methodCalls": []}),
@@ -234,10 +286,47 @@ mod tests {
         ] {
             assert_eq!(
                 parse(&bad).unwrap_err().error,
-                RequestError::NotRequest,
+                RequestError::NotRequest.into(),
                 "{bad}"
             );
         }
+    }
+
+    #[test]
+    fn ne_repete_pas_un_identifiant_trop_long() {
+        // La requête serait refusée de toute façon : l'identifiant ne doit pas revenir
+        let ask = |length: usize| {
+            let id = "i".repeat(length);
+            parse(
+                &json!({ "@type": "Request", "id": id, "using": ["urn:autre"], "methodCalls": [] }),
+            )
+            .unwrap_err()
+        };
+        let kept = ask(MAX_REQUEST_ID);
+        assert_eq!(kept.request_id.map(|id| id.len()), Some(MAX_REQUEST_ID));
+        assert_eq!(kept.error, RequestError::UnknownCapability.into());
+        let long = ask(MAX_REQUEST_ID + 1);
+        assert_eq!(long.request_id, None);
+        assert_eq!(long.error, RequestError::NotRequest.into());
+    }
+
+    #[test]
+    fn ne_garde_ni_type_ni_etat_trop_long() {
+        let ask = |name: usize, state: usize| {
+            parse(&json!({
+                "@type": "WebSocketPushEnable",
+                "dataTypes": ["T".repeat(name)],
+                "pushState": "1".repeat(state)
+            }))
+        };
+        let kept = |answer| match answer {
+            Ok(ClientMessage::PushEnable { push_state, .. }) => push_state.map(|state| state.len()),
+            _ => None,
+        };
+        assert_eq!(kept(ask(64, MAX_PUSH_STATE)), Some(MAX_PUSH_STATE));
+        assert_eq!(kept(ask(64, MAX_PUSH_STATE + 1)), Some(0));
+        let long = ask(65, 1).unwrap_err();
+        assert_eq!(long.error, RequestError::NotRequest.into());
     }
 
     #[test]

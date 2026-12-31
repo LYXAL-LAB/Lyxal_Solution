@@ -21,8 +21,8 @@ use std::time::Duration;
 use tokio::time::Instant;
 
 use super::{Fill, Flow, ImapSession};
+use crate::changes::ChangeSubscription;
 use crate::error::MailError;
-use crate::imap::idle::ChangeSubscription;
 use crate::login::LoginRefusal;
 use crate::models::MailboxRefParams;
 

@@ -32,9 +32,10 @@ use lyxal_host::database::Database;
 use lyxal_host::services::{master_keys, storage_backends, storage_scanner};
 use lyxal_i18n::{I18nStore, Translator};
 use lyxal_mail::auth::EmbeddedSuffixList;
+use lyxal_mail::changes::{ChangeHub, ChangesWorker};
 use lyxal_mail::dkim::{DkimKeyCache, DkimProvisioner, ProvisionReport};
 use lyxal_mail::dns::{DnssecMode, DnssecProbeWorker, HickoryResolver, MailResolver};
-use lyxal_mail::imap::{ChangeHub, ImapChangesWorker, ImapHandler, ImapServices};
+use lyxal_mail::imap::{ImapHandler, ImapServices};
 use lyxal_mail::managesieve::{ManageSieveHandler, ManageSieveServices};
 use lyxal_mail::net::MemoryBudget;
 use lyxal_mail::outbound::{OutboundDispatcher, OutboundMetrics, OutboundServices};
@@ -149,6 +150,8 @@ pub struct MailHost {
     /// Envoi des rapports émis (tâche `mail.report_send`), pour ses mesures, si `[reports]
     /// enabled` et que ce nœud a le DNS.
     pub report_sender: Option<ReportSender>,
+    /// Changements des comptes, pour IMAP et JMAP.
+    pub changes: ChangeHub,
     /// Mots de passe d'application (DAV), si un protocole du nœud en demande.
     pub logins: Option<AppLogins>,
     /// Anti-spam de la remise (lot 11, sous-lot 11c), pour ses mesures, si `[spam] enabled` et
@@ -395,17 +398,18 @@ pub fn register_services(
         &blocks,
         authenticator.as_ref(),
     )?;
-    // IMAP (lot 8) : session des écoutes imap, au nom de l'utilisateur ; notifications des
-    // changements par une requête LIVE du nœud (connexion fixe), répartie en mémoire
+    // Changements des comptes pour IMAP et JMAP : deux requêtes LIVE du nœud (connexion fixe),
+    // réparties en mémoire
+    let changes = ChangeHub::default();
+    if authenticator.is_some() && (config.has_imap_listener() || config.jmap.enabled) {
+        let worker = ChangesWorker::new(changes.clone(), database.fixed().clone())?;
+        runtime.register_worker(Arc::new(worker))?;
+        probe = probe.with_changes(changes.clone());
+    }
+    // IMAP (lot 8) : session des écoutes imap, au nom de l'utilisateur
     let content = MailContent::new(storage.clone());
     let imap = match &authenticator {
         Some(authenticator) if config.has_imap_listener() => {
-            let changes = ChangeHub::default();
-            runtime.register_worker(Arc::new(ImapChangesWorker::new(
-                changes.clone(),
-                database.fixed().clone(),
-            )?))?;
-            probe = probe.with_imap_changes(changes.clone());
             let handler = ImapHandler::new(
                 config.imap.imap_config(),
                 ImapServices {
@@ -413,7 +417,7 @@ pub fn register_services(
                     ingest: ingest.clone(),
                     budget: budget.clone(),
                     authenticator: authenticator.clone(),
-                    changes,
+                    changes: changes.clone(),
                     search: search.clone(),
                 },
             )
@@ -421,7 +425,7 @@ pub fn register_services(
                 message: error.to_string(),
             })?;
             tracing::info!(
-                "IMAP actif (permission mail.mailbox.access ; notifications : worker lyxal_mail:mail.imap_changes)"
+                "IMAP actif (permission mail.mailbox.access ; notifications : worker lyxal_mail:mail.changes)"
             );
             Some(handler)
         }
@@ -616,6 +620,7 @@ pub fn register_services(
         outbound,
         report_ledger: report_ledger.clone(),
         report_sender: report_sender.clone(),
+        changes,
         logins,
         spam,
     };

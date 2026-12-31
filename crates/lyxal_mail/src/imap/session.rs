@@ -24,10 +24,10 @@ use std::time::Instant;
 use tokio::io::{AsyncReadExt, AsyncWriteExt};
 
 use super::errors::{response_for, ErrorContext};
-use super::idle::ChangeSubscription;
 use super::metrics::{Gauge, Outcome};
 use super::selected::SelectedMailbox;
 use super::Shared;
+use crate::changes::ChangeSubscription;
 use crate::error::MailError;
 use crate::login::{LoginAttempt, LoginRefusal, MailUser};
 use crate::models::{AccountGetParams, SettingsGetParams};

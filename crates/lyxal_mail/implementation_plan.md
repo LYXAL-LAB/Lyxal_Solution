@@ -1519,7 +1519,7 @@ Taille : environ 2 000 lignes, essais compris.
 
 # Sous-lot 12h — temps réel : EventSource et WebSocket
 
-> **État : à valider.** Suit J1 à J16. Le découpage validé met EventSource et WebSocket au 12h et `PushSubscription` au 12i. Les deux plans sont écrits ensemble, car ils partagent la même source de changements ; chacun reste une PR.
+> **État : validé et réalisé (délégation, 2026-12-31).** H-1 à H-5 selon les recommandations, `Quota` ajouté, précisions et écarts au §H10. Suit J1 à J16. Le découpage validé met EventSource et WebSocket au 12h et `PushSubscription` au 12i. Les deux plans sont écrits ensemble, car ils partagent la même source de changements ; chacun reste une PR.
 
 ## H1. Objet
 
@@ -1660,11 +1660,33 @@ Essais sur le binaire 3.3.4, 1 000 comptes, machine partagée. Durée d'une écr
 
 Taille : environ 3 000 lignes, essais compris.
 
+## H10. Précisions de la validation et écarts
+
+**Précisions, faites :**
+
+1. Contrôles de 1 000 connexions au-delà de 5 % d'un cœur : regrouper les connexions d'un même mot de passe sur un contrôle, sans allonger les 30 s. **Nœud : 3,8 %, objectif tenu.** Regroupés quand même, parce que la base en paie davantage : 62 % d'un cœur pour 1 000 mots de passe, 19 % pour 100 mots de passe de 10 connexions (17 % sans connexion). Seize contrôles à la fois au plus.
+2. Réouverture simultanée des 1 000 connexions mesurée ; `Retry-After` tiré au hasard ; les autres écoutes gardent leur service (mesures ci-dessous).
+3. `Origin` refusé : J3 ne dit pas par quel chemin l'écran de Lyxal recevra ces notifications. Écrit au README, question en décision dans `lm/ROADMAP.md`, sans code.
+4. Place et mémoire tenues par des valeurs rendues à leur libération : fin normale, abandon ou `panic` (essai `a_place_is_returned_even_after_a_panic`).
+5. Les deux requêtes `LIVE` coupées par la base : veille IMAP et notifications continuent, essayé par l'hôte réel (`cut_live_queries_do_not_change_imap_idle`).
+
+**Écarts au plan :**
+
+* **64 Kio réservés par connexion**, et non 16 : c'est le grain du budget du nœud.
+* **`tungstenite`** sert aux en-têtes de trame, aux codes de fermeture et à la clé d'ouverture ; lecture et écriture des trames sont écrites ici. `tokio-tungstenite` garde pour toute la connexion la place du plus grand message reçu, hors du budget : l'envelopper ne suffisait pas. Il reste le client des essais, et `tungstenite` l'oracle de 3 000 suites de trames tirées au hasard.
+* `fn::mail_change_states` rend deux listes, `accounts` et `objects`, à la place d'une seule jointe ; `fn::mail_account_scope` rend `default_quota_bytes`, le compte portant déjà sa propre limite.
+* `retry:` d'EventSource tiré au hasard, et 16 ouvertures à la fois par nœud, pour la précision 2.
+* **Une ouverture dure 20 s au plus**, puis `503` : une base muette ne garde pas la place des autres.
+* **Aucune session de base gardée par une connexion.** Trouvé par la mesure : SurrealDB refuse la 256e session ouverte sur une même connexion, et toutes les sessions des personnes sortent d'une seule. Les notifications n'en gardent plus ; **IMAP en garde une par connexion** (existait avant ce sous-lot) : décision demandée dans `lm/ROADMAP.md`.
+* Un message déposé par la personne ne change pas `EmailDelivery` : seule une réception le fait.
+
+**Mesures** (README de `lyxal_mail`, « temps réel JMAP ») : tous les objectifs sont tenus par EventSource (p95 139 ms pour 500, 3,8 % d'un cœur pour 5, 89 Kio pour 100). Vague de 1 000 : toutes ouvertes en 66 à 133 s, une connexion IMAP neuve en 0,5 à 0,7 s au p95 pendant ce temps. Le p95 de WebSocket reste à refaire sur une machine calme.
+
 ---
 
 # Sous-lot 12i — notifications application fermée (`PushSubscription`)
 
-> **État : à valider**, à coder après le 12h.
+> **État : validé (délégation, 2026-12-31), pas encore codé.** I-1 à I-5 selon les recommandations, réservation sans chef, précisions au §I10.
 
 ## I1. Objet
 
@@ -1772,3 +1794,9 @@ Essais sur le binaire 3.3.4, 10 000 abonnements.
 * **Mesures** : remise → requête reçue par le faux service, p95 ≤ 2 s ; 1 000 abonnements prévenus d'un coup ; coût d'une remise pour un compte sans abonnement : aucun.
 
 Taille : environ 3 000 lignes, essais compris. Service push réel : lot 22.
+
+## I10. Précisions de la validation
+
+1. `fn::auth_app_password_permitted` : session système seule ; aucune donnée de la personne rendue ; même code pour un mot de passe absent, expiré ou révoqué.
+2. L'adresse d'un appareil n'est jamais dans un journal, une mesure ni une erreur, hôte compris quand il est ajouté par l'exploitant.
+3. La destruction après dix échecs demande des refus du service **pour cet abonnement**. Un `403` général (clé VAPID refusée pour tous) est une panne du nœud : aucun abonnement effacé, envois suspendus, sonde « dégradé ». Le classement se fait par clé VAPID et par service, sur l'ensemble des abonnements, avant de compter un échec à l'un d'eux.

@@ -4,6 +4,10 @@
 - [ ] même base que `lyxal-server` (`database.endpoint`, `namespace`, `database`) ;
 - [ ] identifiants SurrealDB fournis par `LYXAL_GROUPWARE__DATABASE__USERNAME` et
       `LYXAL_GROUPWARE__DATABASE__PASSWORD` (aucun dans les TOML) ; compte non-root ;
+- [ ] **sur le serveur SurrealDB : `SURREAL_WEBSOCKET_MAX_ATTACHED_SESSIONS`** (256 par défaut) au-dessus
+      du nombre de connexions IMAP attendues par nœud, plus une marge de 100 : toutes les personnes d'un
+      nœud passent par une seule connexion à la base ; à la limite, IMAP, DAV et JMAP refusent toute
+      nouvelle connexion ;
 - [ ] clé maîtresse du coffre-fort fournie par `LYXAL_GROUPWARE__SECRETS__MASTER_KEY` avec
       `secrets.master_key_id` : **la même que `LYXAL__SECRETS__MASTER_KEY` de `lyxal-server`**
       (aucune dans les TOML) ; sauvegarde de la clé selon les procédures de `lyxal_secrets`
@@ -95,7 +99,7 @@
       `[imap]` relu (connexions par compte, cadence, délais, veille, bornes de la recherche :
       `search_content_max_messages`, `search_content_max_bytes` ; du tri et des fils :
       `sort_max_messages`, `thread_max_messages`, mémoire réservée sur le budget du nœud) ; worker
-      `lyxal_mail:mail.imap_changes` « en service » dans `/health` (« dégradé » : requête `LIVE`
+      `lyxal_mail:mail.changes` « en service » dans `/health` (« dégradé » : requête `LIVE`
       inactive depuis plus d'une minute, veilles relues toutes les 30 s) ;
 - [ ] **répartiteur devant IMAP** : mode TCP, en-tête PROXY envoyé (`proxy_networks` réduit à ses
       adresses), **délai d'inactivité supérieur à `imap.idle_keepalive_seconds`** (120 s par

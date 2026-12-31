@@ -15,12 +15,13 @@ use serde_json::{json, Value};
 
 use crate::support::{bench, Bench, Person};
 
-const USING: [&str; 5] = [
+const USING: [&str; 6] = [
     "urn:ietf:params:jmap:core",
     "urn:ietf:params:jmap:mail",
     "urn:ietf:params:jmap:submission",
     "urn:ietf:params:jmap:vacationresponse",
     "urn:ietf:params:jmap:sieve",
+    "urn:ietf:params:jmap:quota",
 ];
 /// Budget du nœud des essais.
 const BUDGET: u64 = 256 << 20;
@@ -68,6 +69,7 @@ impl Jmap {
             download: url(),
             upload: url(),
             event_source: url(),
+            web_socket: url(),
         };
         let server = JmapServer::new(vec![Arc::new(mail.clone())], limits, urls);
         let user = SurrealPool::from(person.client.clone());
@@ -79,6 +81,10 @@ impl Jmap {
             budget,
             account: key(&person.account),
         }
+    }
+
+    pub fn mail(&self) -> &MailJmap {
+        &self.mail
     }
 
     /// Réponses `[nom, arguments]` d'une suite d'appels.

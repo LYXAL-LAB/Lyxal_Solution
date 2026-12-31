@@ -162,10 +162,11 @@ pub use subscription::{
     SubscriptionState,
 };
 pub use sync::{
-    AccountScope, AccountScopeParams, EmailGetParams, EmailPart, EmailQueryChanges,
-    EmailQueryChangesParams, EmailQueryPage, EmailQueryParams, EmailRow, EmailRows, EmailSortKeys,
-    FoundEmail, JmapChanges, JmapChangesParams, JmapMailbox, JmapMailboxes, JmapStates,
-    MailboxChanges, RankedEmail, SieveBounds, SyncPoint,
+    AccountChange, AccountChangeRow, AccountScope, AccountScopeParams, ChangeStates,
+    ChangeStatesParams, EmailGetParams, EmailPart, EmailQueryChanges, EmailQueryChangesParams,
+    EmailQueryPage, EmailQueryParams, EmailRow, EmailRows, EmailSortKeys, FoundEmail, JmapChanges,
+    JmapChangesParams, JmapMailbox, JmapMailboxes, JmapStates, MailStates, MailboxChanges,
+    ObjectChange, ObjectChangeRow, RankedEmail, SieveBounds, SyncPoint,
 };
 pub use types::{MailBytes, MailDatetime, MailRecordId, MailValue};
 pub use upload::{

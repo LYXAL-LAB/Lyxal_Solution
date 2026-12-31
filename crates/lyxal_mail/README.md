@@ -161,7 +161,7 @@ compte actif de son organisation. Le domaine de `lyxal_auth` est lu par son cont
 | Dossiers | `mail_mailbox_create` (par nom et parent, ou par chemin complet : parents manquants créés dans la transaction, 16 niveaux, rôle sur le dernier ; `CREATE` d'IMAP), `_get`, `_list` (`deleted_count`, `keywords`, `keywords_full`), `_update` (renommage, déplacement, par chemin complet avec parents créés ; sous-dossiers réécrits et abonnements déplacés ; `INBOX` jamais renommée), `_delete` (abonnement gardé) |
 | Abonnements | `mail_subscription_list` (`{ items: [{ path, exists }], next }`, page par chemin : `after`, `limit` de 1 000, 2 000 au plus ; les abonnements des dossiers créés dépassent la limite des abonnements demandés, rien n'est tronqué), `mail_subscription_set` (idempotente, nom existant ou non) |
 | Messages | `mail_message_create`, `_get`, `_list` (curseur de date, plage d'UID ou liste d'UID épars ; projections `uid` (50 000 par page), `flags` (5 000), `summary`, `full`), `_keys` (lecture propre des clés, sous-lot 9f : projections `size` (UID et taille, photographie de POP3, 50 000 par appel), `sort` et `thread` (clés de `SORT` et de `THREAD`, 5 000 par appel) ; plage d'UID avec `limit`, ou liste de 5 000 UID ; une lecture bornée par appel ; session système de l'hôte seulement, après le contrôle du titulaire par `mail_mailbox_scope` ; § « Lot 9 : décisions du CTO et bilan »), `_changes` (depuis un numéro de modification, effacements compris), `_flags_set` (`CONDSTORE` ; état après l'appel rendu), `_move` (nouvelle fiche dans le dossier cible, ancienne retirée, même `email_id` ; un message déjà dans le dossier cible reste inchangé), `_copy` (`_move` et `_copy` : `uid_validity` de la cible pour `COPYUID`), `_expunge` (messages nommés, UID `\Deleted`, ou tous les messages du dossier par lots de 500) ; messages désignés par identifiants (`messages`) ou par UID d'un dossier (`mailbox` et `uids`, décision I32, UID absents ignorés) ; `mail_thread_get` |
-| JMAP | `mail_account_scope`, `mail_jmap_mailboxes`, `mail_email_get`, `mail_thread_get`, `mail_jmap_states`, `mail_email_changes`, `mail_thread_changes`, `mail_mailbox_changes`, `mail_email_query`, `mail_email_query_changes`, `mail_search_account_resolve` ; écriture, session système : `mail_email_create`, `_update`, `_destroy`, `mail_jmap_mailbox_create`, `_update`, `_destroy`, `mail_upload_begin`, `_commit`, `_release`, `_open`, `_purge` ; envoi, session système : `mail_identity_list`, `_changes`, `_create`, `_update`, `_delete`, `mail_jmap_submission_list`, `_recipients`, `_changes`, `_query`, `_delete` ; absence et filtres : `mail_vacation_get`, `_set`, `_prepare`, `mail_jmap_sieve_list`, `_create`, `_update`, `_delete`, `_activate` (§ « État actuel : synchronisation JMAP », « JMAP en lecture », « recherche JMAP », « JMAP en écriture », « identités et envoi JMAP », « absence et scripts par JMAP ») |
+| JMAP | `mail_account_scope`, `mail_jmap_mailboxes`, `mail_email_get`, `mail_thread_get`, `mail_jmap_states`, `mail_change_states`, `mail_email_changes`, `mail_thread_changes`, `mail_mailbox_changes`, `mail_email_query`, `mail_email_query_changes`, `mail_search_account_resolve` ; écriture, session système : `mail_email_create`, `_update`, `_destroy`, `mail_jmap_mailbox_create`, `_update`, `_destroy`, `mail_upload_begin`, `_commit`, `_release`, `_open`, `_purge` ; envoi, session système : `mail_identity_list`, `_changes`, `_create`, `_update`, `_delete`, `mail_jmap_submission_list`, `_recipients`, `_changes`, `_query`, `_delete` ; absence et filtres : `mail_vacation_get`, `_set`, `_prepare`, `mail_jmap_sieve_list`, `_create`, `_update`, `_delete`, `_activate` (§ « État actuel : synchronisation JMAP », « JMAP en lecture », « recherche JMAP », « JMAP en écriture », « identités et envoi JMAP », « absence et scripts par JMAP ») |
 | Recherche | `mail_message_search` : critères de `SEARCH` sur les métadonnées (drapeaux, mots-clés, tailles, dates, `MODSEQ`, `EMAILID`, `THREADID`, enveloppe) et feuille `text` de l'index plein texte (lot 9, § « État actuel : index plein texte »), programme en notation postfixe évalué par une pile (SurrealDB 3.3.4 refuse une fonction récursive au-delà d'une dizaine de niveaux), une fenêtre de 1 000 à 50 000 messages par appel (`next_uid`), aucun fichier lu ; `{ uids, scanned, next_uid, unindexed }` ; `MAIL_SEARCH_LIMIT` au-delà de 5 000 000 évaluations par appel |
 | Anti-spam | `mail_spam_feedback`, `mail_spam_sender_list`, `_sender_add`, `_sender_remove`, `mail_spam_model_status`, `_model_reset` ; compte de service : `mail_spam_prepare`, `_key_set`, `_sample_claim`, `_sample_record`, `_model_claim`, `_model_commit`, `_model_open`, `_sample_page`, `_retrain_due`, `_training_backlog`, `_sent_record` ; quarantaine : `mail_quarantine_list`, `_release`, `_delete` (titulaire), `_summary` (administrateur) (§ « État actuel : anti-spam, socle SurrealQL ») |
 | Index plein texte | `mail_search_key_get`, `_key_set`, `_index_write`, `_pending`, `_failed`, `_reindex`, `_status` (§ « État actuel : index plein texte ») |
@@ -1914,8 +1914,9 @@ Socle des méthodes `/changes` et des vues JMAP ; méthodes : section suivante.
 
 | Fonction | Contrat |
 | :--- | :--- |
-| `fn::mail_account_scope` | contrôle unique du titulaire sur un compte : `{ account, tenant, name, max_message_bytes }` |
+| `fn::mail_account_scope` | contrôle unique du titulaire sur un compte : `{ account, tenant, name, max_message_bytes, default_quota_bytes }` |
 | `fn::mail_jmap_states` | `{ mailbox, email, thread, delivery }` |
+| `fn::mail_change_states` | `{ accounts : 1 à 500 }` → numéros et volumes de plusieurs comptes : `{ accounts, objects }` ; session système seule ; un compte absent n'est pas rendu |
 | `fn::mail_email_changes`, `fn::mail_thread_changes`, `fn::mail_mailbox_changes` | `{ account, since, base, limit (500, 5 000 au plus) }` → `{ created, updated, destroyed, state, base, more }` ; dossiers : `counters_only` en plus |
 
 **Pages.** Un numéro n'est jamais coupé. Tant que `more` est vrai, l'appel suivant renvoie `state`
@@ -2271,6 +2272,69 @@ base embarquée, essais compilés sans optimisation) :
 | Absence, déjà répondu à cette personne | 127 ms | 138 ms |
 | Absence, réponse neuve | 227 ms | 248 ms |
 | Script `vacation`, réponse neuve | 238 ms | 265 ms |
+## État actuel : temps réel JMAP (sous-lot 12h du lot 12)
+
+Une connexion ouverte apprend qu'un type a changé, puis lit les changements par les méthodes
+`/changes`. Elle ne reçoit que des numéros d'état : jamais un sujet, une adresse ni un identifiant de
+message. Types : `Mailbox`, `Email`, `Thread`, `EmailDelivery`, `Identity`, `EmailSubmission`,
+`VacationResponse`, `SieveScript`, `Quota` ; chaque valeur est celle que rend `Foo/get`.
+`EmailDelivery` ne change qu'à la réception d'un message, pas quand la personne en dépose un.
+
+| Module | Rôle |
+| :--- | :--- |
+| `changes::ChangesWorker` | worker supervisé `lyxal_mail:mail.changes` : deux requêtes `LIVE` par nœud, sur `mail_account` et `mail_object_state`, chaînes constantes, connexion fixe de la session système |
+| `changes::ChangeHub` | répartit en mémoire ; un abonné ne reçoit que son compte, et le plus haut numéro de chaque type, jamais une file |
+| `jmap::push::Follower` | une connexion : états, identifiant, regroupement, contrôle des droits, sans HTTP |
+| `lyxal-groupware`, `src/jmap/{push,event_source,web_socket}` | EventSource (RFC 8620 §7.3) et WebSocket (RFC 8887) |
+
+* **Aucune requête par connexion** pour les changements : la notification porte déjà les numéros.
+* **Aucune perte.** La connexion s'abonne, puis lit ses états. Un client qui rend un identifiant
+  différent des états présents, ou illisible, est prévenu aussitôt ; identique, il ne reçoit rien.
+* **Regroupement** : 100 ms, puis un message par seconde au plus et par connexion.
+* **Droits** : relus au nom de la personne toutes les 30 s, décalées au hasard. Refusés, ils le sont une
+  seconde fois avec un jeton neuf, puis la connexion se ferme. Un compte supprimé la ferme aussitôt.
+  Une base injoignable ne ferme rien avant 5 minutes. Les connexions d'une même session partagent
+  un seul contrôle réussi (jamais deux sessions d'un même mot de passe : l'une peut être révoquée sans
+  l'autre) ; un refus n'est jamais partagé. Seize contrôles au plus à la fois par nœud.
+* **Aucune session de base gardée** : la connexion en demande une à chaque contrôle et à chaque requête.
+  SurrealDB en accepte 256 par connexion de l'hôte (`apps/lyxal-groupware/docs/PRODUCTION-CHECKLIST.md`).
+* **Requête `LIVE` perdue** : rouverte à part, contrôlée chaque minute par `INFO FOR TABLE`. Tant qu'il en
+  manque une, et une fois après sa réouverture, le worker relit les seuls comptes suivis, par lots de
+  500, toutes les 30 s. Sonde « dégradé » après une minute ; connexions fermées après 5 minutes sans
+  requête ni relecture. La veille d'IMAP garde son propre repli.
+* **Écriture déjà en cours à l'ouverture** : validée après la première relecture, elle échapperait à la
+  requête comme à la relecture. Une seconde relecture suit donc chaque ouverture, 30 s plus tard, et
+  réveille aussi les sessions IMAP.
+
+**Identifiant de requête du WebSocket** : 256 octets au plus. Il revient dans chaque réponse ; plus long, la
+requête est refusée (`notRequest`) sans le répéter. Les types suivis (64 noms de 64 octets au plus) sont gardés
+dans la mémoire réservée de la connexion ; un `pushState` de plus de 256 octets est lu comme un état inconnu.
+
+**Pas de navigateur.** Un en-tête `Origin` est refusé sur le WebSocket (décision J3) : un navigateur
+l'envoie toujours, et enverrait le mot de passe gardé pour ce nom depuis la page de n'importe quel site.
+Un `EventSource` de navigateur ne sait pas non plus envoyer de mot de passe choisi. L'écran de Lyxal ne
+reçoit donc pas ces notifications aujourd'hui, et rien n'est décidé sur leur chemin : voir
+[`ROADMAP.md`](ROADMAP.md), « Notifications vers l'écran de Lyxal ».
+
+Essais : `tests/it/jmap_push.rs` (neuf types, suites tirées au hasard, requêtes coupées, droits),
+`apps/lyxal-groupware/tests/it/jmap_push.rs` (deux protocoles en TLS). Mesures :
+`apps/lyxal-groupware/tests/it/jmap_push_load.rs`.
+
+| Mesure (1 000 connexions, base RocksDB, binaire optimisé, machine partagée à 4 cœurs) | EventSource | WebSocket |
+| :--- | :-: | :-: |
+| Écriture → notification reçue, 50 écritures par seconde, p50 / p95 / max (objectif p95 500 ms) | 124 / 139 / 219 ms | 127 ms en p50 ; p95 à refaire |
+| Écriture d'un compte, p50 / p95 (19 / 37 ms sans connexion) | 22 / 37 ms | 23 / 40 ms |
+| Nœud au repos, contrôles compris (objectif 5 % d'un cœur ; 0,9 % sans connexion) | 3,8 % | 3,6 % |
+| Mémoire résidente / réservée par connexion (objectif 100 Kio résidents) | 89 / 128 Kio | — / 128 Kio |
+| Les 1 000 reviennent d'un coup : ouverture p50 / p95 / max | 31 / 63 / 133 s | 20 / 60 / 66 s |
+| Pendant cette vague, connexion IMAP neuve, p50 / p95 | 154 / 503 ms | 234 / 727 ms |
+| Pendant cette vague, requête JMAP neuve, p50 / p95 | 45 / 173 ms | 53 / 299 ms |
+
+Places et mémoire rendues en moins de 50 ms après la mort de tous les clients. **Côté base**, les
+contrôles des droits coûtent bien plus que sur le nœud : 62 % d'un cœur pour 1 000 mots de passe
+différents, contre 17 % sans connexion ; 19 % pour 100 mots de passe de 10 connexions, dont les
+contrôles sont partagés. Seize contrôles au plus à la fois par nœud.
+
 ## Mesures (`scripts/bench/mailbox/bench_mail_module.py`)
 
 Mesures du 21 novembre 2026, SurrealDB 3.3.4 en mémoire, machine de développement à 4 cœurs,
@@ -2814,16 +2878,11 @@ cours (`sessions_idle`), fins de veille (`idle.timeouts`), relectures après not
 repli, relectures après notification en échec (`idle.refresh_failures` ; en veille, reprises après un délai ; sinon à la fin de la commande suivante) ; hub : `changes.notifications`, `changes.wakeups`, `changes.live_opened`,
 `changes.live`, `changes.subscriptions`.
 
-**Notifications** (`imap::idle`, décision I9) : `ImapChangesWorker` (`LyxalWorker`
-`lyxal_mail:mail.imap_changes`, inscrit par l'hôte) tient `LIVE SELECT id, modseq FROM
-mail_account` (chaîne constante) sur la connexion fixe de la session système ; seuls
-l'identifiant du compte et son numéro circulent, chaque session relit ses changements sous sa
-propre session (permissions complètes). `ChangeHub` réveille les sessions du compte par un canal
-qui ne garde que le plus haut numéro ; une écriture de la session elle-même (numéro déjà couvert
-par sa vue) ne coûte aucune relecture ; requête rouverte après une coupure (erreur, fin du flux,
-requête absente de `INFO FOR TABLE` au contrôle de chaque minute ou à la demande) et toutes les
-sessions alors relues ; sans requête active, relecture de repli toutes les 30 s et sonde
-« dégradé » au-delà d'une minute (`MailHealthCheck::with_imap_changes`).
+**Notifications** (décision I9) : la veille d'IMAP attend le hub de `lyxal_mail::changes`, décrit
+dans « État actuel : temps réel JMAP ». Seul le numéro du compte la réveille, et chaque session
+relit ses changements sous sa propre session (permissions complètes). Une écriture de la session
+elle-même (numéro déjà couvert par sa vue) ne coûte aucune relecture ; sans requête `LIVE` active,
+relecture de repli toutes les 30 s.
 
 Mesures du sous-lot 8d (base embarquée, binaire d'essai non optimisé, machine partagée ; à
 refaire sur la machine de référence) : remise → `* n EXISTS` en veille, même nœud, p50 0,15 s,
