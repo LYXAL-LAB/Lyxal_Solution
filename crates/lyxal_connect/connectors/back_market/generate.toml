@@ -52,6 +52,8 @@ return_shipment_list = { style = "next_url", next = "/next", items = "/results" 
 
 # Catalogue : contenu d'un fichier CSV, donné en texte
 [inputs]
+# Dates sans fuseau dans la documentation : texte envoyé tel quel
+plain = ["start_date", "end_date", "pickup_start_date", "pickup_end_date"]
 # Photo jointe à un message, en Base64
 base64_content = ["content"]
 
@@ -140,6 +142,9 @@ refund_create = "Rembourser une ligne de commande"
 return_shipment_get = "Lire un colis de retour"
 return_shipment_list = "Lister les colis de retour"
 task_get = "Lire l'état d'un import"
+
+[cases.input.order_update]
+serial_number = "SN-0001"
 
 # --- Noms stables : table tenue par generate.py (dernière table du fichier) ---
 [names]

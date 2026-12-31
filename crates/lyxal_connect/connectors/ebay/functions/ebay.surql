@@ -42,7 +42,7 @@ DEFINE FUNCTION OVERWRITE fn::connect_op_ebay_v0_bulk_result($p: object) -> obje
         LET $code = $refused.errors[0].errorId;
         RETURN fn::error_result("CONNECT_REMOTE_REJECTED", $language, IF fn::validation_integer($code).valid { { status: $status, provider_code: <string> $code } } ELSE { { status: $status } });
     };
-    RETURN fn::result_ok({ output: { offer_id: $rows[0].offerId, sku: $rows[0].sku } });
+    RETURN fn::result_ok({ output: { offer_id: $rows[0].offerId ?? NULL, sku: $rows[0].sku } });
 } COMMENT "eBay POST /sell/inventory/v1/bulk_update_price_quantity : lit la réponse d'un seul élément (refus rendu dans un 200 ou un 207 lu comme un refus, avec le numéro d'erreur du service)" PERMISSIONS FULL;
 
 DEFINE FUNCTION OVERWRITE fn::connect_op_ebay_v0_price_quantity_update_response($p: object) -> object {

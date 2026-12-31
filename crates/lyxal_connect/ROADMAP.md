@@ -170,8 +170,8 @@ V1, PR V1-4 : Microsoft complet » ; plan §8.1 quinquies) ; restent pour Micros
 [`CONNECTEURS_A_VENIR.md`](CONNECTEURS_A_VENIR.md) : 24 lots de
 services dans l'ordre (P1 à P24), ajouts nécessaires au format (A1 à A9), accès à demander aux éditeurs et
 seuil au-delà duquel un connecteur ne s'écrit que sur demande. Cette liste fixe l'ordre ; les restes des
-lots C ci-dessous y sont repris. P1 à P10 sont réalisés (README,
-« Connecteurs du lot P1 » à « du lot P10 »), Digiforma et Smoobu exceptés.
+lots C ci-dessous y sont repris. P1 à P11 sont réalisés (README,
+« Connecteurs du lot P1 » à « du lot P11 »), Digiforma et Smoobu exceptés.
 
 Compléments du lot P1 :
 
@@ -255,6 +255,19 @@ Compléments du lot P7 :
   signature sera publié.
 * **Wedof** : webhooks, même condition.
 * **360Learning** : envoi d'un cours SCORM (au-delà des 4 Mio d'une requête).
+
+Compléments du lot P11 :
+
+* **eBay** : écran d'accord (nom de redirection `RuName` envoyé à la place de l'adresse de retour : ajout de format) ; remboursements,
+  API Finances et Post-Order, qui exigent la signature des messages (besoin `lyxal_crypto`) ; publicité (`sell_marketing`) et envois
+  de fichiers (`sell_feed`).
+* **Back Market** : `User-Agent` propre à chaque marchand, si l'essai réel montre un refus (ajout de format).
+* **Shippo** : webhooks, dont la seule protection est un secret écrit dans l'adresse ; jeton JWT des plateformes.
+* **UPS** : alertes de suivi (webhook) ; envoi de documents d'image ; remise protégée.
+* **Lengow** : dépôt de fichiers.
+* **Colissimo** : code sécurisé de retour ; suivi, points de retrait et documents, qui relèvent d'autres services de La Poste.
+* **Curseurs** : le contrôle du curseur qui n'avance pas ne couvre ni `body_cursor`, ni `graphql_cursor`, ni `continue_operation` ;
+  le nombre de pages les borne déjà.
 
 Compléments du lot P10 :
 
@@ -349,7 +362,7 @@ Compléments du lot C3 :
 * France Travail (reporté) : les descriptions OpenAPI de francetravail.io ne sont servies qu'à
   une session du portail (`/api-peio/v2/api/<id>/openapi` refusé sans elle) ; aucune copie
   officielle lisible par machine ailleurs. À reprendre avec un compte.
-* La Poste, Okapi et Colissimo (reporté) : le portail `developer.laposte.fr` ne sert les
+* La Poste, Okapi (reporté ; Colissimo est livré au lot P11) : le portail `developer.laposte.fr` ne sert les
   descriptions qu'à un environnement de projet d'un compte (le catalogue public ne donne que les
   noms des API). À reprendre avec un compte.
 * Légifrance : adresse de production (`api.piste.gouv.fr/dila/legifrance/lf-engine-app`) et point

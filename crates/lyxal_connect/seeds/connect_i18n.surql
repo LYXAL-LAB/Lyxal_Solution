@@ -5282,3 +5282,23 @@ IF !record::exists(i18n_translation:["connect.ebay.orders_polled", "fr", "instal
 IF !record::exists(i18n_translation:["connect.ebay.orders_polled", "en", "installation"]) THEN (
     CREATE i18n_translation:["connect.ebay.orders_polled", "en", "installation"] CONTENT { key: i18n_key:⟨connect.ebay.orders_polled⟩, locale: i18n_locale:⟨en⟩, text: "Order created or updated", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Commande créée ou modifiée"), created_at: time::now(), updated_at: time::now() }
 ) END;
+
+IF !record::exists(i18n_key:⟨connect.colissimo.name⟩) THEN (
+    CREATE i18n_key:⟨connect.colissimo.name⟩ CONTENT { namespace: i18n_namespace:connect, name: "colissimo.name", full_key: "connect.colissimo.name", description: "Nom du connecteur colissimo", params: [], created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.colissimo.name", "fr", "installation"]) THEN (
+    CREATE i18n_translation:["connect.colissimo.name", "fr", "installation"] CONTENT { key: i18n_key:⟨connect.colissimo.name⟩, locale: i18n_locale:⟨fr⟩, text: "Colissimo", syntax: "plain", scope_key: "installation", is_source: true, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Colissimo"), created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.colissimo.name", "en", "installation"]) THEN (
+    CREATE i18n_translation:["connect.colissimo.name", "en", "installation"] CONTENT { key: i18n_key:⟨connect.colissimo.name⟩, locale: i18n_locale:⟨en⟩, text: "Colissimo", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Colissimo"), created_at: time::now(), updated_at: time::now() }
+) END;
+
+IF !record::exists(i18n_key:⟨connect.colissimo.description⟩) THEN (
+    CREATE i18n_key:⟨connect.colissimo.description⟩ CONTENT { namespace: i18n_namespace:connect, name: "colissimo.description", full_key: "connect.colissimo.description", description: "Description du connecteur colissimo", params: [], created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.colissimo.description", "fr", "installation"]) THEN (
+    CREATE i18n_translation:["connect.colissimo.description", "fr", "installation"] CONTENT { key: i18n_key:⟨connect.colissimo.description⟩, locale: i18n_locale:⟨fr⟩, text: "Étiquettes de transport, déclarations douanières, bordereaux de dépôt et retours en boîte aux lettres", syntax: "plain", scope_key: "installation", is_source: true, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Étiquettes de transport, déclarations douanières, bordereaux de dépôt et retours en boîte aux lettres"), created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.colissimo.description", "en", "installation"]) THEN (
+    CREATE i18n_translation:["connect.colissimo.description", "en", "installation"] CONTENT { key: i18n_key:⟨connect.colissimo.description⟩, locale: i18n_locale:⟨en⟩, text: "Shipping labels, customs declarations, handover sheets and mailbox returns", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Étiquettes de transport, déclarations douanières, bordereaux de dépôt et retours en boîte aux lettres"), created_at: time::now(), updated_at: time::now() }
+) END;

@@ -61,8 +61,8 @@ Jira, Confluence, GitLab, Bitbucket, Miro et Smartsheet), le **lot P6** (connect
 Yuman, Synchroteam, Dashdoc, Mapotempo et Samsara), le **lot P7** (connecteurs 360Learning, Edusign,
 Wedof, Dendreo et Moodle), le **lot P8** (connecteurs Welcome to the Jungle, Teamtailor, Personio,
 Hibob, Recruitee et Workable), le **lot P9** (connecteurs Mews, Cloudbeds, Guesty, Hostaway et
-Beds24) et le **lot P10** (connecteurs Lightspeed Retail, Lightspeed Restaurant, TheFork, Innovorder et
-HubRise) ; la suite est dans
+Beds24), le **lot P10** (connecteurs Lightspeed Retail, Lightspeed Restaurant, TheFork, Innovorder et
+HubRise) et le **lot P11** (connecteurs Shippo, Back Market, Lengow, UPS, eBay et Colissimo) ; la suite est dans
 [`ROADMAP.md`](ROADMAP.md). Écrire ou publier un connecteur :
 [`CONNECTORS.md`](CONNECTORS.md).
 
@@ -2702,6 +2702,97 @@ comparaison n'a été faite. Tout vient de la documentation des éditeurs.
 | 7 | Lightspeed Restaurant | Sans les réservations de plateforme, les webhooks à mot de passe ni les logiciels hôteliers |
 | 8 | Lightspeed Retail | Sans la facturation des partenaires, les règles distantes, les webhooks ni l'envoi d'images |
 | 9 | TheFork | Sans les opérations de caisse, qui relèvent d'une autre API, ni le téléphone d'un client dans l'adresse |
+
+## Connecteurs du lot P11 : expédition et places de marché
+
+Six connecteurs, en version `0.1.0`, un cas enregistré par opération au moins, essais SurrealQL dans `tests/connectors/`. Aucun
+compte créé, aucune API appelée avec des identifiants : essais réels à l'étape finale.
+
+| Connecteur | Source | Moyens | Opérations |
+| :--- | :--- | :--- | :--- |
+| `shippo` | OpenAPI de l'éditeur, non recopiée (adresse et empreinte) | jeton d'API (`ShippoToken`), d'essai ou réel | 58, dont 34 lectures ; 5 écrites à la main ; 15 exclues |
+| `back_market` | OpenAPI de l'éditeur, non recopiée (adresse et empreinte) | jeton du back-office ; plateforme (Europe, Amérique, Asie-Pacifique) ou sa préproduction | 37, dont 26 lectures ; 1 écrite à la main ; 6 exclues |
+| `lengow` | OpenAPI inscrite dans la page de l'éditeur, non recopiée (adresse et empreinte) | jeton et secret d'accès (`session`) | 21, dont 15 lectures ; 2 écrites à la main ; 4 exclues |
+| `ups` | treize descriptions de l'éditeur réunies, recopiées dans `specs/ups/` | connexion d'application (`oauth2_client_credentials`) ; production ou essai | 31, dont 17 lectures |
+| `ebay` | douze descriptions de l'éditeur réunies, non recopiées (adresse et empreinte) | jeton de renouvellement d'un vendeur (`session`), ou application seule pour les données publiques ; production ou bac à sable | 151, dont 100 lectures ; 5 écrites à la main ; 9 exclues |
+| `colissimo` | Swagger de l'éditeur, non recopié (adresse et empreinte) | clé d'API (`apikey`) ; production ou essai (`config.environment`) | 9, dont 5 lectures ; toutes à fonctions propres ; 8 exclues |
+
+**À savoir avant de proposer un connecteur à un client.**
+
+* `shippo` : le jeton décide seul du mode : `shippo_test_…` ne facture rien, `shippo_live_…` achète de vraies étiquettes. Un
+  accès par appel, et non un compte : Shippo n'offre pas de « qui suis-je » à ce jeton.
+* `back_market` : le jeton cesse d'être valable quand le mot de passe du back-office change. Il ne vaut que pour une plateforme.
+* `lengow` : une seule connexion couvre toutes les places de marché du client (Amazon, Cdiscount, Fnac…).
+* `ups` : un numéro de compte expéditeur UPS est exigé par la plupart des opérations d'envoi.
+* `ebay` : l'écran d'accord n'est pas offert : eBay y attend un nom de redirection (`RuName`) à la place d'une adresse. Le vendeur
+  remet un jeton de renouvellement, valable dix-huit mois.
+* `colissimo` : contrat Colissimo Entreprise obligatoire. Avec `config.environment` à `sandbox`, les étiquettes portent la mention
+  « DEMO », leur numéro est factice et rien n'est annoncé. Sans ce réglage, la connexion est en **production**.
+
+**Étiquettes et documents.** Colissimo rend l'étiquette et la déclaration douanière à côté du numéro du colis, en plusieurs parties
+(`output.format: "multipart"`, `CONNECTORS.md` §5). La sortie porte `parcel_number` et `documents`, chaque fichier par son nom
+(`label`, `cn23`…) : `{ size, content_type, content_base64 }`. UPS rend les siens dans son JSON, Shippo par une adresse.
+
+**Données personnelles.** Les événements des interrogations ne portent que des identifiants, des états, des montants et des dates.
+Nom, adresse et téléphone d'un destinataire ne sont ni dans un événement, ni au journal ; ils passent seulement dans l'entrée ou la
+sortie d'une opération.
+
+**Secrets.** Jamais demandés ni rendus : carte bancaire (UPS), identifiants d'un transporteur (Shippo), code sécurisé de retour
+(Colissimo), jeton de remise protégée (UPS), codes de vérification. L'adresse de l'étiquette de Shippo est rendue, par exception
+motivée : c'est elle qui permet de l'imprimer. Celle de Colissimo est retirée, le fichier étant déjà rendu.
+
+**Écritures sensibles.** Elles coûtent ou engagent un envoi : étiquettes, enlèvements, interception d'un colis, remboursements,
+prix et stocks visibles aussitôt. Une étiquette Colissimo n'est facturée qu'une fois flashée. Les connecteurs générés listent les
+leurs dans leur `coverage.md`. Celles écrites à la main :
+
+* `shippo` : `transaction_create`, `refund_create`, `pickup_create`, `manifest_create` ;
+* `lengow` : `product_upsert` ;
+* `ebay` : `price_quantity_update`, `stock_quantity_update` ;
+* `colissimo` : `label_create`, `mailbox_pickup_plan`, `customs_document_create`, `handover_sheet_create`.
+
+**Aucune clé d'idempotence n'est utilisée.** Une écriture d'issue inconnue n'est jamais rejouée : relire avant de recommencer, sinon
+deux étiquettes peuvent être achetées pour le même colis.
+
+**Refus rendus dans un succès.** Shippo (`status: "ERROR"` dans un 201), eBay (élément refusé dans un 200 ou un 207) et Colissimo
+(message `ERROR` à tout statut) sont lus comme des refus, avec le numéro du service et jamais sa phrase.
+
+**Déclencheurs.** Interrogations seulement, toutes les 5 minutes : elles repartent du curseur et ne signalent rien au premier
+passage. Ni UPS ni Colissimo n'offrent de liste à relire : aucun déclencheur.
+
+| Connecteur | Déclencheur | Forme |
+| :--- | :--- | :--- |
+| `shippo` | `labels_polled` | étiquettes nouvelles |
+| `back_market` | `orders_polled` | commandes nouvelles ou modifiées |
+| `lengow` | `orders_polled` | commandes nouvelles ou modifiées, toutes places de marché |
+| `ebay` | `orders_polled` | commandes nouvelles ou modifiées, relues depuis dix minutes avant le curseur |
+
+**Non confirmé sans compte réel** :
+
+* Shippo : ordre des étiquettes de la liste ; l'adresse d'une étiquette expire (une opération en rend une neuve) ;
+* Back Market : en-tête `User-Agent` de forme propre (`BM-…`) demandé par l'éditeur, alors que Lyxal envoie le sien ; débit ; sens
+  exact de la date de modification et ordre des commandes ;
+* Lengow : ordre et bornes du filtre de date ; taille de la liste des places de marché (4 Mio au plus) ; débit ;
+* UPS : débit ; avertissements rendus dans un succès ; longueurs exactes des champs : celles de la description se contredisent,
+  Lyxal en retient seulement un maximum large et laisse UPS refuser ;
+* eBay : ordre des commandes ; débit ; portées du jeton du vendeur ;
+* Colissimo : **tous les noms des fichiers** hors `label` et `cn23` ; place du numéro du colis (deux sont lues) ; environnement d'essai
+  en REST, documenté en SOAP seulement (l'adresse REST répond) ; débit.
+
+**Essais.** Cas rejoués (`recorded_cases_lot_p11_marketplaces`, `_ups`, `_ebay`), un fichier SurrealQL par connecteur.
+
+## Décisions prises au lot P11 (points 1 et 2 validés par le CTO le 2026-12-31, délégation ; les autres à valider)
+
+| N° | Sujet | Décision |
+| :-: | :--- | :--- |
+| 1 | Curseur | Un curseur `next` égal à celui de la page demandée, dans une page non vide, est refusé (`CONNECT_RESPONSE_INVALID`) |
+| 2 | `output.format: "multipart"` | Réponse en plusieurs parties lue en Rust, bornée, à tout statut |
+| 3 | `7bit` et `8bit` | Refusés comme encodage d'une partie : seuls `binary` et `base64` sont admis, un en-tête absent vaut `binary` |
+| 4 | Shippo | Jeton d'API seul ; adresse de l'étiquette rendue ; webhooks et comptes de transporteur en écriture exclus |
+| 5 | Back Market | Jeton du back-office, déjà encodé ; `User-Agent` propre à chaque marchand non composé (besoin signalé) |
+| 6 | UPS | Aucun déclencheur ni essai de connexion ; cartes bancaires retirées ; interception et enlèvement sensibles |
+| 7 | eBay | Moyen `session` sur un jeton de renouvellement ; écran d'accord, remboursements et API Finances attendent `RuName` et la signature des messages (besoins signalés) |
+| 8 | eBay | Écritures en lot remplacées par des écritures d'un seul élément ; publicité et envois de fichiers laissés à un complément |
+| 9 | Colissimo | Environnement choisi par `config.environment`, production par défaut ; `generateToken` et services internes exclus |
 
 ## Connecteurs du lot P9 : hôtellerie et location saisonnière
 

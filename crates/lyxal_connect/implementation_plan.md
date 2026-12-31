@@ -6122,7 +6122,7 @@ pures à `COMMENT`, sous la liste blanche. Rust : constantes des paquets, deux c
 aucun message du fournisseur recopié. Événements : inchangés. Cryptographie : aucune. Zéro dette : versions neuves en `0.1.0`. Validation
 CTO : obtenue pour les points 1 à 9 (2026-12-31, délégation).
 
-### 17.59. Lot P11 : Shippo, Back Market, Lengow, UPS, eBay et Colissimo (en cours)
+### 17.59. Lot P11 : Shippo, Back Market, Lengow, UPS, eBay et Colissimo (fait)
 
 **But.** Six connecteurs d'expédition et de places de marché, dans cet ordre, Colissimo en dernier. Aucune table, aucun code
 d'erreur, aucune dépendance nouveaux ; ni `lyxal_core`, ni `lyxal_crypto` ne changent. Aucun compte créé, aucune API appelée avec
@@ -6142,8 +6142,8 @@ liste. Validé par le CTO le 2026-12-31 (délégation).
 | `colissimo` | Swagger 2.0 de l'éditeur | clé dans l'en-tête `apikey` | étiquettes, bordereaux, passage en boîte aux lettres | `generateToken` (rend un jeton), opérations internes |
 
 **Ajout de format, validé par le CTO le 2026-12-31 (délégation) : `output.format = "multipart"`.** Colissimo répond en
-`multipart/mixed` : une partie JSON et des fichiers. Une réponse `2xx` ainsi déclarée devient
-`{ json, files: { <nom>: { size, content_type, content_base64 } } }`. Précisions du CTO :
+`multipart/mixed` : une partie JSON et des fichiers. La réponse devient un objet par nom de partie : la valeur d'une partie JSON,
+`{ size, content_type, content_base64 }` pour toute autre (`CONNECTORS.md` §5). Précisions du CTO :
 
 * lecture dans un seul fichier Rust à part, sans dépendance nouvelle, règles partagées avec l'écriture `multipart_*` ; rien de `lyxal_mail_proto` ;
 * séparateur de 1 à 70 caractères (RFC 2046), 8 parties, 16 en-têtes et 8 Kio d'en-têtes par partie, séparateur final exigé, lecture
@@ -6152,6 +6152,16 @@ liste. Validé par le CTO le 2026-12-31 (délégation).
 * mêmes règles quel que soit le statut : le code d'une erreur rendue en plusieurs parties est lu ;
 * `output.redact` avant toute fonction SurrealQL ; noms et types des parties contrôlés et bornés, jamais au journal ;
 * clé posée par le moyen d'authentification, jamais par une entrée ; étiquettes marquées sensibles, jamais rejouées à issue inconnue.
+
+**Réponses aux questions du CTO.** Aucun lecteur de réponse en plusieurs parties n'existait dans `lyxal_connect` ni `lyxal_outbound` ;
+les règles de noms et de types sont celles de l'écriture (`src/encoder.rs`). La clé de Colissimo se pose dans l'en-tête `apikey` : ni
+identifiant ni mot de passe dans le corps. Sans clé, le service répond un refus en JSON simple (400 ou 500) ; la forme d'un refus
+de `generateLabel` n'est pas documentée : les deux sont lues.
+
+**Fait autrement que prévu.** eBay : l'autorisation par code n'est pas offerte (nom de redirection `RuName` à la place de l'adresse de
+retour) ; un jeton de renouvellement du vendeur la remplace. Colissimo : environnement d'essai ajouté (`config.environment`).
+
+**À décider par le CTO** : décisions 3 à 9 du `README.md` (« Décisions prises au lot P11 »).
 
 **Fonctions du Core réutilisées** : règles des catalogues pour toutes les entrées ; `fn::validation_regex` et
 `fn::validation_iso8601` dans les fonctions propres.

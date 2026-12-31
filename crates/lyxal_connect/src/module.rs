@@ -564,6 +564,8 @@ pub const LENGOW: EmbeddedPackage = embedded!("lengow");
 pub const UPS: EmbeddedPackage = embedded!("ups");
 /// Connecteur eBay (commandes et expéditions, stock et offres, règles de vente, litiges, messages, évaluations, catégories et recherche d'annonces, lot P11).
 pub const EBAY: EmbeddedPackage = embedded!("ebay");
+/// Connecteur Colissimo (étiquettes, documents douaniers et bordereaux de La Poste, lot P11).
+pub const COLISSIMO: EmbeddedPackage = embedded!("colissimo");
 
 /// Paquets enregistrés par la release. Les connecteurs d'essai [`TEST_ECHO`], [`TEST_SHOP`],
 /// [`TEST_REGION`], [`TEST_AUTH`], [`TEST_OPENAPI`], [`TEST_GRAPHQL`], [`TEST_DISCOVERY`] et [`TEST_STONE`] n'en
@@ -753,6 +755,7 @@ pub const RELEASE_CONNECTORS: &[EmbeddedPackage] = &[
     LENGOW,
     UPS,
     EBAY,
+    COLISSIMO,
 ];
 
 /// Paquets de la release désignés par `ids` (réglage `connect.packages` de l'hôte, réservé aux

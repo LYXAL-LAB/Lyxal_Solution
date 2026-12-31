@@ -351,12 +351,14 @@ RETURN fn::connect_operations_register({ token: "connect_publication:x", connect
     LET $register = |$fingerprint: string, $operations: array| fn::connect_operations_register({ token: $ticket, connector: "test_echo", version: "0.1.0", fingerprint: $fingerprint, operations: $operations });
     LET $fingerprint = $register(string::repeat("b", 64), [$op]);
     LET $shape = $register($pkg.fingerprint, [$pkg.operations[1], object::extend($op, { effect: "delete", max_pages: 500 })]);
+    LET $format = $register($pkg.fingerprint, [object::extend($op, { output: { format: "multipart/mixed" } })]);
     LET $twice = $register($pkg.fingerprint, [$op, $op]);
     RETURN $fingerprint.error.code = "CONNECT_DEFINITION_FINGERPRINT_MISMATCH"
         AND fn::connect_publication_ticket(<record> $ticket, "test_echo", "0.1.0", string::repeat("b", 64)) == { code: "CONNECT_DEFINITION_FINGERPRINT_MISMATCH" }
         AND fn::connect_publication_ticket(<record> $ticket, "test_echo", "0.1.0", $pkg.fingerprint).connector = "test_echo"
         AND $shape.error.code = "CONNECT_OPERATION_DECLARATION_INVALID" AND array::any(object::keys($shape.error.details.fields), |$k| string::starts_with($k, "effect["))
         AND array::any(object::keys($shape.error.details.fields), |$k| string::starts_with($k, "max_pages["))
+        AND $format.error.code = "CONNECT_OPERATION_DECLARATION_INVALID" AND object::keys($format.error.details.fields) == ["output_format[0]"]
         AND $twice.error.code = "CONNECT_OPERATION_DECLARATION_INVALID" AND $twice.error.details.fields.id IS NOT NONE
         AND count(SELECT id FROM connect_operation WHERE version = "0.1.0" AND installed_at IS NOT NONE) = 0;
 };

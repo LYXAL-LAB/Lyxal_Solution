@@ -4,11 +4,9 @@
   "input": {
     "shipment_request": {
       "Request": {
-        "SubVersion": "1801",
         "RequestOption": "nonvalidate",
-        "TransactionReference": {
-          "CustomerContext": ""
-        }
+        "SubVersion": "1801",
+        "TransactionReference": {}
       },
       "Shipment": {
         "Description": "Ship WS test",
@@ -17,10 +15,9 @@
           "AttentionName": "ShipperZs Attn Name",
           "TaxIdentificationNumber": "123456",
           "Phone": {
-            "Number": "1115554758",
-            "Extension": " "
+            "Number": "1115554758"
           },
-          "ShipperNumber": " ",
+          "ShipperNumber": "A1B2C3",
           "FaxNumber": "8002222222",
           "Address": {
             "AddressLine": [
@@ -46,8 +43,7 @@
             "StateProvinceCode": "MD",
             "PostalCode": "21030",
             "CountryCode": "US"
-          },
-          "Residential": " "
+          }
         },
         "ShipFrom": {
           "Name": "T and T Designs",
@@ -67,47 +63,52 @@
           }
         },
         "PaymentInformation": {
-          "ShipmentCharge": {
-            "Type": "01",
-            "BillShipper": {
-              "AccountNumber": " "
+          "ShipmentCharge": [
+            {
+              "Type": "01",
+              "BillShipper": {}
             }
-          }
+          ]
         },
         "Service": {
           "Code": "03",
           "Description": "Express"
         },
-        "Package": {
-          "Description": " ",
-          "Packaging": {
-            "Code": "02",
-            "Description": "Nails"
-          },
-          "Dimensions": {
-            "UnitOfMeasurement": {
-              "Code": "IN",
-              "Description": "Inches"
+        "Package": [
+          {
+            "Packaging": {
+              "Code": "02",
+              "Description": "Nails"
             },
-            "Length": "10",
-            "Width": "30",
-            "Height": "45"
-          },
-          "PackageWeight": {
-            "UnitOfMeasurement": {
-              "Code": "LBS",
-              "Description": "Pounds"
+            "Dimensions": {
+              "UnitOfMeasurement": {
+                "Code": "IN",
+                "Description": "Inches"
+              },
+              "Length": "10",
+              "Width": "30",
+              "Height": "45"
             },
-            "Weight": "5"
+            "PackageWeight": {
+              "UnitOfMeasurement": {
+                "Code": "LBS",
+                "Description": "Pounds"
+              },
+              "Weight": "5"
+            }
           }
-        }
+        ]
       },
       "LabelSpecification": {
         "LabelImageFormat": {
           "Code": "GIF",
           "Description": "GIF"
         },
-        "HTTPUserAgent": "Mozilla/4.5"
+        "HTTPUserAgent": "Mozilla/4.5",
+        "LabelStockSize": {
+          "Height": "1",
+          "Width": "1"
+        }
       }
     }
   },
@@ -118,11 +119,9 @@
     "body_json": {
       "ShipmentRequest": {
         "Request": {
-          "SubVersion": "1801",
           "RequestOption": "nonvalidate",
-          "TransactionReference": {
-            "CustomerContext": ""
-          }
+          "SubVersion": "1801",
+          "TransactionReference": {}
         },
         "Shipment": {
           "Description": "Ship WS test",
@@ -131,10 +130,9 @@
             "AttentionName": "ShipperZs Attn Name",
             "TaxIdentificationNumber": "123456",
             "Phone": {
-              "Number": "1115554758",
-              "Extension": " "
+              "Number": "1115554758"
             },
-            "ShipperNumber": " ",
+            "ShipperNumber": "A1B2C3",
             "FaxNumber": "8002222222",
             "Address": {
               "AddressLine": [
@@ -160,8 +158,7 @@
               "StateProvinceCode": "MD",
               "PostalCode": "21030",
               "CountryCode": "US"
-            },
-            "Residential": " "
+            }
           },
           "ShipFrom": {
             "Name": "T and T Designs",
@@ -181,47 +178,52 @@
             }
           },
           "PaymentInformation": {
-            "ShipmentCharge": {
-              "Type": "01",
-              "BillShipper": {
-                "AccountNumber": " "
+            "ShipmentCharge": [
+              {
+                "Type": "01",
+                "BillShipper": {}
               }
-            }
+            ]
           },
           "Service": {
             "Code": "03",
             "Description": "Express"
           },
-          "Package": {
-            "Description": " ",
-            "Packaging": {
-              "Code": "02",
-              "Description": "Nails"
-            },
-            "Dimensions": {
-              "UnitOfMeasurement": {
-                "Code": "IN",
-                "Description": "Inches"
+          "Package": [
+            {
+              "Packaging": {
+                "Code": "02",
+                "Description": "Nails"
               },
-              "Length": "10",
-              "Width": "30",
-              "Height": "45"
-            },
-            "PackageWeight": {
-              "UnitOfMeasurement": {
-                "Code": "LBS",
-                "Description": "Pounds"
+              "Dimensions": {
+                "UnitOfMeasurement": {
+                  "Code": "IN",
+                  "Description": "Inches"
+                },
+                "Length": "10",
+                "Width": "30",
+                "Height": "45"
               },
-              "Weight": "5"
+              "PackageWeight": {
+                "UnitOfMeasurement": {
+                  "Code": "LBS",
+                  "Description": "Pounds"
+                },
+                "Weight": "5"
+              }
             }
-          }
+          ]
         },
         "LabelSpecification": {
           "LabelImageFormat": {
             "Code": "GIF",
             "Description": "GIF"
           },
-          "HTTPUserAgent": "Mozilla/4.5"
+          "HTTPUserAgent": "Mozilla/4.5",
+          "LabelStockSize": {
+            "Height": "1",
+            "Width": "1"
+          }
         }
       }
     },
@@ -240,7 +242,7 @@
       "ShipmentResponse": {
         "Response": {
           "ResponseStatus": {
-            "Code": "x",
+            "Code": "exemple",
             "Description": "exemple"
           },
           "Alert": [
@@ -256,31 +258,31 @@
         "ShipmentResults": {
           "Disclaimer": [
             {
-              "Code": "xx"
+              "Code": "exemple"
             }
           ],
           "ShipmentCharges": {
-            "RateChart": "x",
+            "RateChart": "exemple",
             "BaseServiceCharge": {
-              "CurrencyCode": "xxx",
+              "CurrencyCode": "exemple",
               "MonetaryValue": "exemple"
             },
             "TransportationCharges": {
-              "CurrencyCode": "xxx",
+              "CurrencyCode": "exemple",
               "MonetaryValue": "exemple"
             },
             "ItemizedCharges": [],
             "ServiceOptionsCharges": {
-              "CurrencyCode": "xxx",
+              "CurrencyCode": "exemple",
               "MonetaryValue": "exemple"
             },
             "TaxCharges": [],
             "TotalCharges": {
-              "CurrencyCode": "xxx",
+              "CurrencyCode": "exemple",
               "MonetaryValue": "exemple"
             },
             "TotalChargesWithTaxes": {
-              "CurrencyCode": "xxx",
+              "CurrencyCode": "exemple",
               "MonetaryValue": "exemple"
             }
           },
@@ -288,67 +290,67 @@
             "ItemizedCharges": [],
             "TaxCharges": [],
             "TotalCharge": {
-              "CurrencyCode": "xxx",
+              "CurrencyCode": "exemple",
               "MonetaryValue": "exemple"
             },
             "RateModifier": [],
             "TotalChargesWithTaxes": {
-              "CurrencyCode": "xxx",
+              "CurrencyCode": "exemple",
               "MonetaryValue": "exemple"
             }
           },
           "FRSShipmentData": {
             "TransportationCharges": {
               "GrossCharge": {
-                "CurrencyCode": "xxx",
+                "CurrencyCode": "exemple",
                 "MonetaryValue": "exemple"
               },
               "DiscountAmount": {
-                "CurrencyCode": "xxx",
+                "CurrencyCode": "exemple",
                 "MonetaryValue": "exemple"
               },
-              "DiscountPercentage": "x",
+              "DiscountPercentage": "exemple",
               "NetCharge": {
-                "CurrencyCode": "xxx",
+                "CurrencyCode": "exemple",
                 "MonetaryValue": "exemple"
               }
             },
             "FreightDensityRate": {
-              "Density": "x",
+              "Density": "exemple",
               "TotalCubicFeet": "exemple"
             },
             "HandlingUnits": []
           },
-          "RatingMethod": "xx",
-          "BillableWeightCalculationMethod": "xx",
+          "RatingMethod": "exemple",
+          "BillableWeightCalculationMethod": "exemple",
           "BillingWeight": {
             "UnitOfMeasurement": {
-              "Code": "xxx"
+              "Code": "exemple"
             },
-            "Weight": "exemplex"
+            "Weight": "exemple"
           },
-          "ShipmentIdentificationNumber": "exemplexxxxxxxxxxx",
+          "ShipmentIdentificationNumber": "exemple",
           "MIDualReturnShipmentKey": "exemple",
           "BarCodeImage": "exemple",
           "PackageResults": [
             {
-              "TrackingNumber": "exemplexxxxxxxxxxx"
+              "TrackingNumber": "exemple"
             }
           ],
           "ControlLogReceipt": [
             {
               "ImageFormat": {
-                "Code": "x"
+                "Code": "exemple"
               },
               "GraphicImage": "exemple"
             }
           ],
           "Form": {
-            "Code": "x",
+            "Code": "exemple",
             "Description": "exemple",
             "Image": {
               "ImageFormat": {
-                "Code": "xxx"
+                "Code": "exemple"
               },
               "GraphicImage": "exemple"
             },
@@ -358,7 +360,7 @@
           "CODTurnInPage": {
             "Image": {
               "ImageFormat": {
-                "Code": "xxx"
+                "Code": "exemple"
               },
               "GraphicImage": "exemple"
             }
@@ -366,7 +368,7 @@
           "HighValueReport": {
             "Image": {
               "ImageFormat": {
-                "Code": "xxx"
+                "Code": "exemple"
               },
               "GraphicImage": "exemple"
             }
@@ -396,7 +398,7 @@
     "ShipmentResponse": {
       "Response": {
         "ResponseStatus": {
-          "Code": "x",
+          "Code": "exemple",
           "Description": "exemple"
         },
         "Alert": [
@@ -412,31 +414,31 @@
       "ShipmentResults": {
         "Disclaimer": [
           {
-            "Code": "xx"
+            "Code": "exemple"
           }
         ],
         "ShipmentCharges": {
-          "RateChart": "x",
+          "RateChart": "exemple",
           "BaseServiceCharge": {
-            "CurrencyCode": "xxx",
+            "CurrencyCode": "exemple",
             "MonetaryValue": "exemple"
           },
           "TransportationCharges": {
-            "CurrencyCode": "xxx",
+            "CurrencyCode": "exemple",
             "MonetaryValue": "exemple"
           },
           "ItemizedCharges": [],
           "ServiceOptionsCharges": {
-            "CurrencyCode": "xxx",
+            "CurrencyCode": "exemple",
             "MonetaryValue": "exemple"
           },
           "TaxCharges": [],
           "TotalCharges": {
-            "CurrencyCode": "xxx",
+            "CurrencyCode": "exemple",
             "MonetaryValue": "exemple"
           },
           "TotalChargesWithTaxes": {
-            "CurrencyCode": "xxx",
+            "CurrencyCode": "exemple",
             "MonetaryValue": "exemple"
           }
         },
@@ -444,67 +446,67 @@
           "ItemizedCharges": [],
           "TaxCharges": [],
           "TotalCharge": {
-            "CurrencyCode": "xxx",
+            "CurrencyCode": "exemple",
             "MonetaryValue": "exemple"
           },
           "RateModifier": [],
           "TotalChargesWithTaxes": {
-            "CurrencyCode": "xxx",
+            "CurrencyCode": "exemple",
             "MonetaryValue": "exemple"
           }
         },
         "FRSShipmentData": {
           "TransportationCharges": {
             "GrossCharge": {
-              "CurrencyCode": "xxx",
+              "CurrencyCode": "exemple",
               "MonetaryValue": "exemple"
             },
             "DiscountAmount": {
-              "CurrencyCode": "xxx",
+              "CurrencyCode": "exemple",
               "MonetaryValue": "exemple"
             },
-            "DiscountPercentage": "x",
+            "DiscountPercentage": "exemple",
             "NetCharge": {
-              "CurrencyCode": "xxx",
+              "CurrencyCode": "exemple",
               "MonetaryValue": "exemple"
             }
           },
           "FreightDensityRate": {
-            "Density": "x",
+            "Density": "exemple",
             "TotalCubicFeet": "exemple"
           },
           "HandlingUnits": []
         },
-        "RatingMethod": "xx",
-        "BillableWeightCalculationMethod": "xx",
+        "RatingMethod": "exemple",
+        "BillableWeightCalculationMethod": "exemple",
         "BillingWeight": {
           "UnitOfMeasurement": {
-            "Code": "xxx"
+            "Code": "exemple"
           },
-          "Weight": "exemplex"
+          "Weight": "exemple"
         },
-        "ShipmentIdentificationNumber": "exemplexxxxxxxxxxx",
+        "ShipmentIdentificationNumber": "exemple",
         "MIDualReturnShipmentKey": "exemple",
         "BarCodeImage": "exemple",
         "PackageResults": [
           {
-            "TrackingNumber": "exemplexxxxxxxxxxx"
+            "TrackingNumber": "exemple"
           }
         ],
         "ControlLogReceipt": [
           {
             "ImageFormat": {
-              "Code": "x"
+              "Code": "exemple"
             },
             "GraphicImage": "exemple"
           }
         ],
         "Form": {
-          "Code": "x",
+          "Code": "exemple",
           "Description": "exemple",
           "Image": {
             "ImageFormat": {
-              "Code": "xxx"
+              "Code": "exemple"
             },
             "GraphicImage": "exemple"
           },
@@ -514,7 +516,7 @@
         "CODTurnInPage": {
           "Image": {
             "ImageFormat": {
-              "Code": "xxx"
+              "Code": "exemple"
             },
             "GraphicImage": "exemple"
           }
@@ -522,7 +524,7 @@
         "HighValueReport": {
           "Image": {
             "ImageFormat": {
-              "Code": "xxx"
+              "Code": "exemple"
             },
             "GraphicImage": "exemple"
           }

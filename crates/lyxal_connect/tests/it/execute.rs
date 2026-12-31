@@ -25,12 +25,12 @@ use lyxal_connect::{
     AGORAPULSE, AIRCALL, AIRTABLE, ALGOLIA, ALMA, ANKORSTORE, ANNUAIRE_ADMINISTRATION, API_CARTO,
     API_GEO, ASANA, ATTIO, AXONAUT, BACK_MARKET, BAMBOOHR, BASEROW, BDNB, BEDS24, BITBUCKET, BITLY,
     BOAMP, BODACC, BOX, BOXTAL, BREVO, BRIDGE, CALENDLY, CAL_COM, CHARGEBEE, CHIFT, CHORUS_PRO,
-    CLICKUP, CLOSE, CLOUDBEDS, CONFLUENCE, CRISP, DASHDOC, DATA_ADEME, DATA_ECONOMIE, DATA_FAIR,
-    DATA_LAPOSTE, DENDREO, DISCORD, DOLIBARR, DROPBOX, DROPCONTACT, EBAY, EDUSIGN, EVOLIZ,
-    FACTORIAL, FATHOM, FIGMA, FINTECTURE, FOLK, FRESHDESK, FRESHSERVICE, FRONT, GEOPLATEFORME,
-    GITHUB, GITLAB, GOCARDLESS, GOOGLE, GRIST, GUESTY, HELLOASSO, HIBOB, HOSTAWAY, HTTP, HUBRISE,
-    HUBSPOT, HUNTER, IADVIZE, INFOMANIAK, INFO_FINANCIERE, INNOVORDER, INPI_RNE, INQOM,
-    INSEE_MELODI, INSEE_METADONNEES, INSEE_SERIES, INSEE_SIRENE, INTERCOM, JIRA, JOTFORM,
+    CLICKUP, CLOSE, CLOUDBEDS, COLISSIMO, CONFLUENCE, CRISP, DASHDOC, DATA_ADEME, DATA_ECONOMIE,
+    DATA_FAIR, DATA_LAPOSTE, DENDREO, DISCORD, DOLIBARR, DROPBOX, DROPCONTACT, EBAY, EDUSIGN,
+    EVOLIZ, FACTORIAL, FATHOM, FIGMA, FINTECTURE, FOLK, FRESHDESK, FRESHSERVICE, FRONT,
+    GEOPLATEFORME, GITHUB, GITLAB, GOCARDLESS, GOOGLE, GRIST, GUESTY, HELLOASSO, HIBOB, HOSTAWAY,
+    HTTP, HUBRISE, HUBSPOT, HUNTER, IADVIZE, INFOMANIAK, INFO_FINANCIERE, INNOVORDER, INPI_RNE,
+    INQOM, INSEE_MELODI, INSEE_METADONNEES, INSEE_SERIES, INSEE_SIRENE, INTERCOM, JIRA, JOTFORM,
     JOURNAL_OFFICIEL, JOURS_FERIES, JUDILIBRE, KIZEO_FORMS, KLAVIYO, LA_BONNE_ALTERNANCE,
     LEARNING360, LEGIFRANCE, LEMLIST, LENGOW, LIGHTSPEED_RESTAURANT, LIGHTSPEED_RETAIL, LINEAR,
     LIVESTORM, LUCCA, MAGENTO, MAILCHIMP, MAILERLITE, MAILGUN, MAILJET, MAPOTEMPO, MEWS, MICROSOFT,
@@ -312,6 +312,7 @@ const HOSTS: &[&str] = &[
     "onlinetools.ups.com",
     "api.ebay.com",
     "apiz.ebay.com",
+    "ws.colissimo.fr",
     "manager.hubrise.com",
     "api.hubrise.com",
     "api-preprod.innovorder.fr",
@@ -1068,6 +1069,89 @@ async fn declared_operations_follow_links_continuations_json_headers_forms_and_b
         .expect_err("refus");
     assert_eq!(refused.code(), "CONNECT_REMOTE_REJECTED");
     assert_eq!(refused.details["provider_code"], "too_big");
+}
+
+/// Réponse en plusieurs parties (`output.format: "multipart"`) : document et fichiers par nom,
+/// secret retiré du document, code d'un refus lu dans la même forme ; réponse tronquée d'une
+/// écriture : issue inconnue, jamais rejouée.
+#[tokio::test]
+async fn an_answer_in_several_parts_is_read_by_part() {
+    let world = world(&[TEST_ECHO]).await;
+    let user = marie(&world).await;
+    let id = world
+        .static_connection(
+            &user,
+            "test_echo",
+            "bearer",
+            StaticCredentials::Bearer(secret("j")),
+            json!({}),
+        )
+        .await;
+    let parts = |infos: Value, file: &str, files: usize| {
+        let mut body = format!(
+            "--uuid:Ab-1\r\nContent-Type: application/json;charset=UTF-8\r\nContent-ID: <infos>\r\n\r\n{infos}\r\n"
+        );
+        for rank in 0..files {
+            body.push_str(&format!("--uuid:Ab-1\r\nContent-Type: application/pdf\r\nContent-Transfer-Encoding: binary\r\nContent-ID: <file{rank}>\r\n\r\n{file}\r\n"));
+        }
+        body.push_str("--uuid:Ab-1--");
+        body
+    };
+    let send = |status: u16, body: String| {
+        let (world, user, id) = (&world, &user, &id);
+        async move {
+            world.provider.reply(
+                "/v1/labels",
+                Reply {
+                    body,
+                    ..Reply::json(status, Value::Null)
+                        .header("content-type", "multipart/mixed; boundary=\"uuid:Ab-1\"")
+                },
+            );
+            world
+                .client
+                .execute(
+                    user,
+                    request(id, "test_echo@0/label_create", json!({ "weight": 800 })),
+                )
+                .await
+        }
+    };
+    let made = send(
+        201,
+        parts(json!({ "number": "8R1", "session_key": "x" }), "%PDF", 1),
+    )
+    .await
+    .expect("étiquette");
+    assert_eq!(
+        made.output,
+        json!({ "infos": { "number": "8R1" }, "file0": { "size": 4, "content_type": "application/pdf", "content_base64": "JVBERg==" } })
+    );
+    let refused = send(
+        400,
+        parts(json!({ "messages": [{ "id": "30000" }] }), "", 0),
+    )
+    .await
+    .expect_err("refus");
+    assert_eq!(refused.code(), "CONNECT_REMOTE_REJECTED");
+    assert_eq!(refused.details["provider_code"], "30000");
+    let cut = parts(json!({ "number": "8R2" }), "%PDF", 1);
+    let cut = send(200, cut[..cut.len() - 2].to_string())
+        .await
+        .expect_err("réponse tronquée");
+    assert_eq!(cut.code(), "CONNECT_RESPONSE_INVALID");
+    assert!(cut.outcome_unknown);
+    assert_eq!(world.provider.received("/v1/labels").len(), 3);
+    // Trois fichiers à la limite de taille (4 Mio une fois en Base64)
+    let started = std::time::Instant::now();
+    let full = send(
+        200,
+        parts(json!({ "number": "8R3" }), &"x".repeat(1024 * 1024 - 1), 3),
+    )
+    .await
+    .expect("trois fichiers");
+    println!("trois fichiers à la limite : {:?}", started.elapsed());
+    assert_eq!(full.output["file2"]["size"], 1024 * 1024 - 1);
 }
 
 #[tokio::test]
@@ -1969,9 +2053,9 @@ const REPLAY_GROUPS: &[&[&str]] = &[
     &["lightspeed_retail", "thefork"],
     &["lightspeed_restaurant", "innovorder", "hubrise"],
     // Lot P11 : expédition et places de marché (groupes : durée des essais)
-    &["shippo", "back_market", "lengow"], //g0
-    &["ups"],                             //g1
-    &["ebay"],                            //g2
+    &["shippo", "back_market", "lengow", "colissimo"],
+    &["ups"],
+    &["ebay"],
     &[
         "http",
         "test_shop",
@@ -2150,6 +2234,7 @@ pub fn package(id: &str) -> EmbeddedPackage {
         "thefork" => THEFORK,
         "innovorder" => INNOVORDER,
         "hubrise" => HUBRISE,
+        "colissimo" => COLISSIMO,
         "ebay" => EBAY,
         "ups" => UPS,
         "lengow" => LENGOW,
@@ -2706,6 +2791,10 @@ async fn replay_group(index: usize) {
                 u16::try_from(response["status"].as_u64().expect("statut")).expect("statut"),
                 response.get("body").cloned().unwrap_or(Value::Null),
             );
+            // Corps servi tel quel (`text` : réponse en plusieurs parties)
+            if let Some(text) = response.get("text") {
+                reply.body = text.as_str().expect("texte").to_string();
+            }
             for (header, value) in response
                 .get("headers")
                 .and_then(Value::as_object)

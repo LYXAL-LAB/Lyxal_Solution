@@ -16,7 +16,7 @@ use crate::error::{ConnectError, ConnectResult, DEFINITION_INVALID, RESPONSE_INV
 use crate::redact::Redaction;
 
 /// Formats déclarables par `output.format` (absent : JSON).
-pub const FORMATS: &[&str] = &["text", "binary", "any", "raw"];
+pub const FORMATS: &[&str] = &["text", "binary", "any", "raw", "multipart"];
 
 /// Forme attendue du corps d'une réponse `2xx`.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
@@ -34,6 +34,9 @@ pub enum ResponseFormat {
     Any,
     /// Tel que reçu, page HTML comprise : connecteur à adresse choisie seulement.
     Raw,
+    /// Plusieurs parties (`multipart/*`), rendues par nom : JSON lu, fichiers comme [`Self::Binary`]
+    /// ([`crate::multipart`]).
+    Multipart,
 }
 
 impl ResponseFormat {
@@ -47,6 +50,7 @@ impl ResponseFormat {
                 Some("binary") => Ok(Self::Binary),
                 Some("any") => Ok(Self::Any),
                 Some("raw") => Ok(Self::Raw),
+                Some("multipart") => Ok(Self::Multipart),
                 _ => Err(ConnectError::refused(
                     DEFINITION_INVALID,
                     "output.format illisible",
@@ -64,7 +68,7 @@ pub(crate) fn redaction_of(declaration: Option<&Value>) -> ConnectResult<Redacti
 }
 
 /// Contenu binaire d'une réponse : taille, type et octets en Base64.
-fn binary(bytes: &[u8], content_type: &str) -> Value {
+pub(crate) fn binary(bytes: &[u8], content_type: &str) -> Value {
     json!({
         "size": bytes.len(),
         "content_type": content_type,
@@ -138,20 +142,22 @@ pub(crate) fn response_value(
         let seconds = wait.as_secs() + u64::from(wait.subsec_nanos() > 0);
         headers.insert("retry-after".into(), json!(seconds.to_string()));
     }
-    let content_type = response
+    let announced_type = response
         .headers
         .get("content-type")
         .and_then(|value| value.to_str().ok())
-        .unwrap_or("")
-        .to_ascii_lowercase();
+        .unwrap_or("");
     let mut value = Map::new();
     value.insert("status".into(), json!(response.status));
     value.insert("headers".into(), Value::Object(headers));
     let bytes = response.body_bytes();
-    if !bytes.is_empty() {
+    // Plusieurs parties attendues : un succès sans corps est une réponse tronquée
+    let parts_missing =
+        format == ResponseFormat::Multipart && response.is_success() && response.status != 204;
+    if !bytes.is_empty() || parts_missing {
         if let Some(body) = body_value(
             bytes,
-            &content_type,
+            announced_type,
             response.is_success(),
             redaction,
             format,
@@ -171,11 +177,32 @@ fn html_refused() -> ConnectError {
 
 fn body_value(
     bytes: &[u8],
-    content_type: &str,
+    announced_type: &str,
     success: bool,
     redaction: &Redaction,
     format: ResponseFormat,
 ) -> ConnectResult<Option<Value>> {
+    // Plusieurs parties : lues de la même façon quel que soit le statut, pour que le code d'un refus
+    // rendu dans une partie JSON soit lu ; un refus illisible garde son statut
+    if format == ResponseFormat::Multipart
+        && (success || crate::multipart::announced(announced_type))
+    {
+        return match crate::multipart::read(bytes, announced_type) {
+            Ok(mut parts) => {
+                redaction.apply(&mut parts);
+                Ok(Some(parts))
+            }
+            Err(reason) if success => Err(ConnectError::refused(
+                RESPONSE_INVALID,
+                format!("réponse en plusieurs parties refusée : {reason}"),
+            )),
+            Err(_) => Ok(None),
+        };
+    }
+    // La séparation d'un corps en plusieurs parties distingue les majuscules : le type n'est mis en
+    // minuscules qu'ici
+    let content_type = announced_type.to_ascii_lowercase();
+    let content_type = content_type.as_str();
     // Marque d'ordre des octets (UTF-8) : certains services la placent devant leur JSON
     let document = bytes.strip_prefix(b"\xEF\xBB\xBF").unwrap_or(bytes);
     if !redaction.is_empty() {
@@ -206,7 +233,9 @@ fn body_value(
         ResponseFormat::Text => Ok(Some(text_or_binary(bytes, content_type))),
         ResponseFormat::Binary => Ok(Some(binary(bytes, content_type))),
         ResponseFormat::Any if is_html(document, content_type) => Err(html_refused()),
-        ResponseFormat::Any | ResponseFormat::Raw => Ok(Some(by_type(document, content_type))),
+        ResponseFormat::Any | ResponseFormat::Raw | ResponseFormat::Multipart => {
+            Ok(Some(by_type(document, content_type)))
+        }
     }
 }
 
@@ -292,6 +321,44 @@ mod tests {
         assert!(read(Raw, 200, "text/html", PAGE).is_some());
         // Hors 2xx : le statut parle, le corps est remis tel qu'il se lit
         assert!(read(Json, 503, "text/html", PAGE).is_some());
+    }
+
+    /// Étiquette et document JSON : secret retiré de la partie JSON ; refus lu dans la même forme ;
+    /// une autre forme de succès, ou un succès sans corps, refusée.
+    #[test]
+    fn several_parts_are_read_whatever_the_status() {
+        const KIND: &str = "multipart/mixed; boundary=Bx";
+        const PARTS: &[u8] = b"--Bx\r\nContent-Type: application/json\r\nContent-ID: <infos>\r\n\r\n{\"id\":\"30000\",\"cle\":\"x\"}\r\n--Bx\r\nContent-ID: <label>\r\n\r\n%PDF\r\n--Bx--\r\n";
+        let redaction =
+            redaction_of(Some(&json!({ "output": { "redact": ["cle"] } }))).expect("retraits");
+        let read = |status: u16, kind: &'static str, body: &[u8]| {
+            response_value(
+                &response(status, kind, body),
+                &redaction,
+                ResponseFormat::Multipart,
+            )
+            .map(|value| value.get("body").cloned())
+        };
+        for status in [200, 400, 500] {
+            let body = read(status, KIND, PARTS).ok().flatten().expect("parties");
+            assert_eq!(body["infos"], json!({ "id": "30000" }), "{status}");
+            assert_eq!(body["label"]["content_base64"], "JVBERg==");
+        }
+        // Refus en JSON simple lu ; refus illisible : le statut suffit
+        assert_eq!(
+            read(400, "application/json", b"{\"id\":1,\"cle\":2}").ok(),
+            Some(Some(json!({ "id": 1 })))
+        );
+        assert_eq!(read(500, KIND, &PARTS[..40]).ok(), Some(None));
+        assert_eq!(read(503, "text/html", PAGE).ok(), Some(None));
+        for (kind, body) in [
+            (KIND, &PARTS[..PARTS.len() - 6]),
+            ("application/json", b"{}".as_slice()),
+            ("text/html", PAGE),
+            (KIND, b""),
+        ] {
+            assert!(read(200, kind, body).is_err(), "{kind}");
+        }
     }
 
     #[test]

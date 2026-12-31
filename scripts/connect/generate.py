@@ -3430,7 +3430,7 @@ def json_api_envelope(shape: dict, flat: dict, template: bool = False) -> dict:
 
 
 # Formes du corps d'une réponse 2xx (`output.format`, lot F5) ; `json` : aucune déclaration
-RESPONSE_FORMATS = ("json", "text", "binary", "any")
+RESPONSE_FORMATS = ("json", "text", "binary", "any", "multipart")
 
 
 def described_format(spec: "Spec", operation: dict) -> str:

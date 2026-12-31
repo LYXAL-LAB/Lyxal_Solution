@@ -1,6 +1,6 @@
 # Connecteurs par secteur d'activité
 
-Étude faite le 2026-12-25, pour que chaque métier français ait une réponse. Elle complète [`CONNECTEURS_A_VENIR.md`](CONNECTEURS_A_VENIR.md) (lots P11 à P24 ; P1 à P10 sont livrés, Digiforma et Smoobu exceptés) sans le remplacer : ce qui est déjà planifié y reste, ce document dit **ce qui manque encore, métier par métier**.
+Étude faite le 2026-12-25, pour que chaque métier français ait une réponse. Elle complète [`CONNECTEURS_A_VENIR.md`](CONNECTEURS_A_VENIR.md) (lots P12 à P24 ; P1 à P11 sont livrés, Digiforma et Smoobu exceptés) sans le remplacer : ce qui est déjà planifié y reste, ce document dit **ce qui manque encore, métier par métier**.
 
 **Marques.** **[V]** : page ou fichier ouvert pendant l'étude. **[S]** : supposé, vu seulement dans un résumé de recherche ou connu par ailleurs ; à confirmer avant d'écrire le connecteur.
 
@@ -264,8 +264,8 @@ Sans documentation publique trouvée : Javelot, Aptimiz, Samsys, Hygo, xFarm, Cr
 **Métiers** : boutique de quartier, boulangerie, fleuriste, opticien (§23), pharmacie (§23), grande distribution, grossiste, vente en ligne.
 
 - **Livrés** : woocommerce, prestashop, magento, shopify, ankorstore, stripe, sumup, square, mollie, paypal, payplug, stancer, alma, sendcloud, boxtal, klaviyo, brevo, algolia.
-- **Livrés au lot P10** : `lightspeed_retail` (caisse de magasin).
-- **Planifiés** : Lengow, eBay, Back Market (P11), avis clients (P13), Akeneo, Amazon, Etsy, Wix (P23).
+- **Livrés aux lots P10 et P11** : `lightspeed_retail` (caisse de magasin), `lengow`, `ebay`, `back_market`.
+- **Planifiés** : avis clients (P13), Akeneo, Amazon, Etsy, Wix (P23).
 - **Déjà dans les accès à demander** : Hiboutik, Cashpad, Mirakl, Cdiscount, leboncoin, ManoMano.
 
 **Caisse, stock, fidélité**
@@ -390,7 +390,7 @@ Sans documentation publique trouvée, à ne traiter que si un client le demande 
 **Métiers** : transporteurs, taxis et VTC, coursiers, entrepôts, commissionnaires, transport de voyageurs.
 
 - **Livrés** : sendcloud, boxtal, data_laposte, geoplateforme, dashdoc, mapotempo, samsara.
-- **Planifiés** : Colissimo, Shippo, UPS (P11). Mondial Relay et Chronopost attendent l'ajout A6.
+- **Livrés au lot P11** : `colissimo`, `shippo`, `ups`. Mondial Relay et Chronopost attendent l'ajout A6.
 
 | Service | Présence | Métier, usage en France | Source technique | Authentification | Taille | Ce qui bloque | Rang |
 |---|---|---|---|---|---|---|---|
@@ -413,7 +413,7 @@ Sans documentation publique trouvée, à ne traiter que si un client le demande 
 
 - **Taxis et VTC** : aucun logiciel avec documentation publique trouvé. Réponse : socle, paiement, itinéraires.
 - **Données publiques** : DiaLog (arrêtés de circulation, `dialog.beta.gouv.fr/api/doc` [V]).
-- **Ordre** : demande Mobilic → P11 Colissimo → Stuart → Shiptify.
+- **Ordre** : demande Mobilic → Stuart → Shiptify.
 
 ## 12. I — Hébergement et tourisme
 
@@ -913,7 +913,7 @@ L'ordre est un **jugement** fondé sur trois critères : ce qui est faisable **s
 | 8 | **Collectivités et associations** (§21, §27) | API d'État ouvertes ; Aides-territoires sert les deux | Démarche Numérique, Aides-territoires, Paheko |
 | 9 | **Agriculture** (§3) | Cinq services lisibles sans accord ; Isagri, le plus important, demande un partenariat | Weenat, Sencrop, Baqio, Agence Bio, Hub'Eau ; demande Isagri |
 | 10 | **Hôtellerie et tourisme** (§12) | P9 livré ; les hôtels français restent fermés | Apaleo, DATAtourisme |
-| 11 | **Transport** (§11) | P6 (livré) et P11 couvrent l'essentiel | Demande Mobilic, Stuart |
+| 11 | **Transport** (§11) | P6 et P11, livrés, couvrent l'essentiel | Demande Mobilic, Stuart |
 | 12 | **Automobile** (§10) | Location et données publiques faisables ; garages et cote fermés | Fleetee, transport.data.gouv.fr ; demandes Leboncoin Auto, DARVA, logiciels de garage |
 | 13 | **BTP** (§8) | Procore et données publiques livrés ; le reste dépend d'accords | Accès éditeurs |
 | 14 | **Sécurité, propreté, intérim** (§20) | Une bonne piste : SEKUR | Demande SEKUR |

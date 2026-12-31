@@ -422,10 +422,24 @@ par opération :
 | `text` | texte (CSV, XML), jamais une page HTML entière | texte ; hors UTF-8 : comme `binary` |
 | `binary` | tout contenu | `{ size, content_type, content_base64 }` (§9) |
 | `any` | JSON, texte ou fichier selon le type annoncé, jamais une page HTML ; pour un succès que le service ne décrit pas | selon le type |
+| `multipart` (lot P11) | plusieurs parties (`multipart/*`) : un document JSON et des fichiers, 8 au plus | objet dont chaque clé est le nom d'une partie : sa valeur pour une partie JSON, `{ size, content_type, content_base64 }` pour toute autre |
 | `raw` | tout, page HTML comprise ; connecteur `destination: "user_chosen"` seulement | selon le type |
 
-`format` ne va pas avec `redact` : un secret ne se retire que d'un JSON lu. Hors `2xx`, le corps est
-remis tel qu'il se lit.
+`format` ne va pas avec `redact` (sauf `multipart`) : un secret ne se retire que d'un JSON lu. Hors
+`2xx`, le corps est remis tel qu'il se lit.
+
+**Plusieurs parties** (`multipart`, `src/multipart.rs`) : étiquette de transport et documents
+douaniers rendus avec leur numéro. Le nom d'une partie vient de `Content-Disposition` (`name`), sinon
+de `Content-ID` sans ses chevrons, sinon de son rang (`part_2`) ; mêmes règles que les noms d'un
+formulaire envoyé. Bornes : séparation de 1 à 70 caractères de la RFC 2046, 16 en-têtes et 8 Kio
+d'en-têtes par partie, 4 Mio de fichiers décodés **et** 4 Mio une fois en Base64 (soit 3 Mio de
+fichiers en tout), `content-transfer-encoding` absent, `binary` ou `base64` seulement. Séparateur
+final absent (réponse tronquée), nom répété, partie JSON illisible, autre type de réponse ou succès
+sans corps : `CONNECT_RESPONSE_INVALID`, sans citer ni nom ni type reçu ; pour une écriture, l'issue
+est inconnue et l'appel n'est pas rejoué. La lecture est la même à tous les statuts : le code d'un
+refus rendu dans une partie JSON se lit par `errors.code` (`/infos/messages/0/id`) ; un refus en JSON
+simple aussi ; un refus illisible garde son statut. `redact` s'applique aux parties, avant toute
+fonction SurrealQL.
 
 **Secrets retirés** (`output.redact`, lot F4) : un secret (mot de passe, clé, jeton d'accès, code
 d'accès, adresse signée) ne passe jamais par une opération. Quand il est accessoire dans une
@@ -893,7 +907,7 @@ le premier point :
 aux portées `scopes`, jeton `jeton-essai`) ; `request` : méthode, chemin reçu par le fournisseur,
 `host` (facultatif : hôte appelé, admis aussi dans `token.request` et `login.request`),
 `query`, `headers`, `headers_present`, `body_json`, `body_form` ou `body_contains` ; `output` (et
-`next`) ou `error` (avec `provider_code`, facultatif : code du fournisseur attendu dans le
+`next`), la réponse portant `body` (JSON) ou `text` (corps servi tel quel : plusieurs parties) ; ou `error` (avec `provider_code`, facultatif : code du fournisseur attendu dans le
 détail de l'erreur, type d'un rejet GraphQL) ; `requests` (facultatif, 1 par défaut) : nombre de requêtes attendues, la
 réponse étant servie autant de fois (un `429` est repris trois fois par le transport avant
 `CONNECT_REMOTE_RATE_LIMITED`) ; moyen `session` : `credentials.parts` (parties saisies du
@@ -1714,6 +1728,12 @@ Sans compte, par la documentation et des appels anonymes en lecture. Le constat 
 | [`thefork`](connectors/thefork/) | 4 services (généré ; non recopiée) | `oauth2_client_credentials`, `token_params` `audience` | 17 : 15 générées et 2 écrites à la main ; 6 exclues | Essai par une réservation inconnue (404 attendu) ; déclencheur `reservations_polled` |
 | [`innovorder`](connectors/innovorder/) | 6 services (généré ; non recopiée) | `session` en formulaire ; étiquette `environment` | 120 : 118 générées et 2 écrites à la main ; 267 exclues | Déclencheur `orders_polled` |
 | [`hubrise`](connectors/hubrise/) | 6 services (généré ; non recopiée) | `oauth2_code`, jeton en `x-access-token`, révocation | 62 : 60 générées et 2 écrites à la main ; 2 exclues | Suite des listes par `next_header` ; déclencheur `orders_polled` |
+| [`shippo`](connectors/shippo/) | 8 services (généré ; non recopiée) | `bearer` sous gabarit `ShippoToken` | 58 : 53 générées et 5 écrites à la main ; 15 exclues | Statut `ERROR` d'un 201 lu comme un refus ; déclencheur `labels_polled` |
+| [`back_market`](connectors/back_market/) | 5 services (généré ; non recopiée) | `bearer` sous gabarit `Basic` ; étiquette `platform` | 37 : 36 générées et 1 écrite à la main ; 6 exclues | Déclencheur `orders_polled` |
+| [`lengow`](connectors/lengow/) | 6 services (généré ; non recopiée) | `session` | 21 : 19 générées et 2 écrites à la main ; 4 exclues | Déclencheur `orders_polled` |
+| [`ups`](connectors/ups/) | 8 services (généré ; recopiée dans `specs/ups/`) | `oauth2_client_credentials` ; étiquette `environment` | 31 générées | Aucun déclencheur |
+| [`ebay`](connectors/ebay/) | 11 services (généré ; non recopiée) | `session` sur un jeton de renouvellement, `oauth2_client_credentials` ; étiquette `environment` | 151 : 146 générées et 5 écrites à la main ; 9 exclues | Déclencheur `orders_polled` |
+| [`colissimo`](connectors/colissimo/) | 2 services (fonctions propres ; non recopiée) | `api_key_header` ; `config.environment` | 9 ; 8 exclues | Fichiers en plusieurs parties (`multipart`) ; aucun déclencheur |
 | [`webhook`](connectors/webhook/) | aucun | aucune (réception seule) | aucune | Webhook entrant générique : déclencheurs `received` (HMAC-SHA256 horodaté) et `received_token` (jeton partagé) ; point d'arrivée de l'organisation, sans connexion |
 
 Déclencheurs de webhooks (§14) : `slack` → `events` (webhook d'application, signature `v0`,
@@ -1814,7 +1834,8 @@ veille du curseur, 180 jours au plus) ; `cloudbeds` → `events` (`shared_token`
 `reservations_polled` ; `guesty` → `events` (Svix) et `reservations_polled` ; `hostaway` → `reservations_polled` ; `mews` →
 `reservations_polled` et `beds24` → `bookings_polled` (relecture depuis dix minutes avant le curseur) ; `lightspeed_retail` et
 `lightspeed_restaurant` → `sales_polled` ; `thefork` → `reservations_polled` ; `innovorder` → `orders_polled` ; `hubrise` →
-`orders_polled` (commandes nouvelles seulement).
+`orders_polled` (commandes nouvelles seulement) ; `shippo` →
+`labels_polled` (étiquettes nouvelles) ; `back_market`, `lengow` et `ebay` → `orders_polled`.
 
 La complétion de ces connecteurs (services complets) et les nouveaux connecteurs viennent des
 lots suivants (`ROADMAP.md`).

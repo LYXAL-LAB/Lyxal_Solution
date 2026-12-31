@@ -672,6 +672,55 @@
         "style": "http_status"
       },
       "max_pages": 5
+    },
+    {
+      "id": "label_create",
+      "effect": "write",
+      "scopes": [
+        "echo:write"
+      ],
+      "labels": {
+        "fr": "Créer une étiquette d'essai",
+        "en": "Create a test label"
+      },
+      "input": {
+        "fields": {
+          "weight": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 30000
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "labels"
+        ],
+        "body": {
+          "json": {
+            "weight": "input.weight"
+          }
+        }
+      },
+      "output": {
+        "format": "multipart",
+        "redact": [
+          "session_key"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/infos/messages/0/id"
+      }
     }
   ]
 }

@@ -26,9 +26,10 @@
           "start_date": {
             "pipeline": [
               {
-                "rule": "iso8601",
+                "rule": "required_string",
                 "options": {
-                  "allow_fractional_seconds": true
+                  "min_length": 1,
+                  "max_length": 4096
                 }
               }
             ]
@@ -36,9 +37,10 @@
           "end_date": {
             "pipeline": [
               {
-                "rule": "iso8601",
+                "rule": "required_string",
                 "options": {
-                  "allow_fractional_seconds": true
+                  "min_length": 1,
+                  "max_length": 4096
                 }
               }
             ]
@@ -46,9 +48,10 @@
           "pickup_start_date": {
             "pipeline": [
               {
-                "rule": "iso8601",
+                "rule": "required_string",
                 "options": {
-                  "allow_fractional_seconds": true
+                  "min_length": 1,
+                  "max_length": 4096
                 }
               }
             ]
@@ -56,9 +59,10 @@
           "pickup_end_date": {
             "pipeline": [
               {
-                "rule": "iso8601",
+                "rule": "required_string",
                 "options": {
-                  "allow_fractional_seconds": true
+                  "min_length": 1,
+                  "max_length": 4096
                 }
               }
             ]
@@ -168,28 +172,44 @@
           "start_date": {
             "pipeline": [
               {
-                "rule": "date_string"
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
               }
             ]
           },
           "end_date": {
             "pipeline": [
               {
-                "rule": "date_string"
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
               }
             ]
           },
           "pickup_start_date": {
             "pipeline": [
               {
-                "rule": "date_string"
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
               }
             ]
           },
           "pickup_end_date": {
             "pipeline": [
               {
-                "rule": "date_string"
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
               }
             ]
           },

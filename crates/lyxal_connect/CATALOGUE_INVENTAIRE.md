@@ -418,7 +418,7 @@ Cosmos DB (API propres à chaque produit, autres hôtes et autres autorisations)
 | 89 | API RNB (Référentiel national des bâtiments) | BTP, chantier, terrain | aucune (lecture) / jeton (écriture) | [OpenAPI 3.1](https://rnb-api.beta.gouv.fr/api/alpha/schema/) ✓ (29 op.) | — | 0 : — |  | très fort | C2 (rnb, lectures) |
 | 90 | API Gels des avoirs (DG Trésor) | Administration, données publiques, entreprises | aucune | non vérifié (hôte non joignable) | — | 0 : — |  | très fort | C2 reporté |
 | 91 | Sitadel (permis de construire, SDES) | BTP, chantier, terrain | aucune | non vérifié (aucune description trouvée) | — | 0 : — |  | très fort | C2 reporté |
-| 92 | La Poste (Colissimo, suivi, adresses) | Transport, expédition, flotte | clé | catalogue Okapi (non vérifié) | — | 0 : — |  | très fort | C3 reporté (descriptions servies à un compte) |
+| 92 | La Poste (Colissimo, suivi, adresses) | Transport, expédition, flotte | clé | catalogue Okapi (non vérifié) | — | 0 : — |  | très fort | lot P11 livré pour les étiquettes (colissimo : 9 opérations) ; suivi et adresses reportés (Okapi) |
 | 93 | France Travail (ex-Pôle emploi) | Paie, RH, temps, recrutement | OAuth2 client_credentials | documentation par API (non vérifié) | — | 0 : — |  | très fort | C3 reporté (descriptions servies à un compte) |
 | 94 | Météo-France | Administration, données publiques, entreprises | clé (portail) | Swagger par API ✓ (20 API publiques) | — | 0 : — |  | très fort | C3 reporté (descriptions incomplètes, clé non documentée) |
 | 95 | Légifrance (DILA, PISTE) | Juridique | OAuth2 client_credentials (compte PISTE) | [Swagger 2.0](https://raw.githubusercontent.com/betagouv/api_gouv_swaggers/main/swaggers/api-legifrance-v2.json) ✓ (61 op., Licence ouverte 2.0) | — | 0 : — |  | très fort | C3 (legifrance) |
@@ -715,7 +715,7 @@ Cosmos DB (API propres à chaque produit, autres hôtes et autres autorisations)
 | 386 | Instantly | Messagerie, chat, visio | clé/jeton | — | décl. PD 3 | 4 : MK NG PD ZP | 208 | fort | C18 |
 | 387 | Kommo | CRM, ventes, prospection | personnalisée | — | décl. AP 4 | 4 : AP MK PD ZP | 198 | fort | C18 |
 | 388 | Paperform | Formulaires, sondages | clé/jeton | — | décl. AP 2, PD 3 | 4 : AP MK PD ZP | 232 | fort | C18 |
-| 389 | eBay | Commerce en ligne, caisse, places de marché | OAuth2 | [APIs.guru : api.ebay.com:sell-account](https://api.apis.guru/v2/specs/api.ebay.com/sell-account/v1.9.0/openapi.json) | — | 4 : MK NG PD ZP | 233 | fort | C18 |
+| 389 | eBay | Commerce en ligne, caisse, places de marché | OAuth2 | [APIs.guru : api.ebay.com:sell-account](https://api.apis.guru/v2/specs/api.ebay.com/sell-account/v1.9.0/openapi.json) | — | 4 : MK NG PD ZP | 233 | fort | lot P11 livré (ebay : 151 opérations) |
 | 390 | Trustpilot | Formulaires, sondages | OAuth2 / OAuth2 client_credentials | — | décl. PD 8 | 4 : MK NG PD ZP | 287 | fort | C18 |
 | 391 | Dialpad | Téléphonie, SMS, centre d'appels | OAuth2 | — | décl. PD 4 | 4 : MK NG PD ZP | 247 | fort | C18 |
 | 392 | Amazon S3 | Fichiers, documents, GED | OIDC / clé/jeton / personnalisée | Smithy (aws/api-models-aws) | décl. AP 1 | 4 : AP MK N8 ZP | 262 | fort | C18 (aws) |
@@ -748,7 +748,7 @@ Cosmos DB (API propres à chaque produit, autres hôtes et autres autorisations)
 | 419 | Formsite | CRM, ventes, prospection | — | — | décl. AP 1 | 4 : AP MK PD ZP | 390 | fort | C19 |
 | 420 | Uscreen | Commerce en ligne, caisse, places de marché | clé/jeton | — | décl. AP 5 | 4 : AP MK PD ZP | 423 | fort | C20 |
 | 421 | Heartbeat | Messagerie, chat, visio | clé/jeton | — | décl. AP 5, PD 3 | 4 : AP MK PD ZP | 451 | fort | C20 |
-| 422 | Shippo | Commerce en ligne, caisse, places de marché | clé/jeton | — | décl. AP 2 | 4 : AP MK NG ZP | 406 | fort | C20 |
+| 422 | Shippo | Commerce en ligne, caisse, places de marché | clé/jeton | — | décl. AP 2 | 4 : AP MK NG ZP | 406 | fort | lot P11 livré (shippo : 58 opérations) |
 | 423 | Better Proposals | Facturation, devis, facturation électronique | clé/jeton | — | — | 4 : MK NG PD ZP | 416 | fort | C20 |
 | 424 | Judge.me | Commerce en ligne, caisse, places de marché | OAuth2 / clé/jeton | — | décl. PD 1 | 4 : MK NG PD ZP | 437 | fort | C20 |
 | 425 | SendFox | Marketing, e-mailing, SMS | clé/jeton | — | — | 4 : AP MK PD ZP | 443 | fort | C20 |

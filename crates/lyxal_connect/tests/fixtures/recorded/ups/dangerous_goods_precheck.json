@@ -6,13 +6,10 @@
     "acceptance_audit_pre_check_request": {
       "Request": {
         "RequestOption": "Request",
-        "TransactionReference": {
-          "CustomerContext": ""
-        }
+        "TransactionReference": {}
       },
-      "OriginRecordTransactionTimestamp": "      ",
       "Shipment": {
-        "ShipperNumber": " ",
+        "ShipperNumber": "A1B2C3",
         "ShipFromAddress": {
           "AddressLine": "226 ELMWOOD AVE",
           "City": "BOGOTA",
@@ -21,9 +18,7 @@
           "CountryCode": "US"
         },
         "ShipToAddress": {
-          "AddressLinde": "MY STREET 11",
           "City": "DIEGEM",
-          "StateProvinceCode": "          ",
           "PostalCode": "1831",
           "CountryCode": "BE"
         },
@@ -32,78 +27,8 @@
           "Description": "GROUND "
         },
         "RegulationSet": "IATA",
-        "Package": {
-          "PackageIdentifier": "12",
-          "PackageWeight": {
-            "Weight": "12",
-            "UnitOfMeasurement": {
-              "Code": "KGS",
-              "Description": "KILOS"
-            }
-          },
-          "QValue": "0",
-          "OverPackedIndicator": "I",
-          "TransportationMode": "PAX",
-          "EmergencyContact": "SELF",
-          "ChemicalRecord": {
-            "ChemicalRecordIdentifier": "12",
-            "ReportableQuantity": "RQ",
-            "ClassDivisionNumber": "3",
-            "SubRiskClass": "            ",
-            "IDNumber": "UN2621",
-            "PackagingGroupType": "III",
-            "Quantity": "10",
-            "UOM": "KGS",
-            "PackagingInstructionCode": "Y344",
-            "ProperShippingName": "ACETYL METHYL CARBINOL",
-            "TechnicalName": "            ",
-            "AdditionalDescription": "N",
-            "PackagingType": "Fiberboard Box",
-            "HazardLabelRequired": "LABEL IT",
-            "PackagingTypeQuantity": "22",
-            "CommodityRegulatedLevelCode": "LQ",
-            "TransportCategory": "3",
-            "TunnelRestrictionCode": "1"
-          }
-        }
-      }
-    }
-  },
-  "request": {
-    "method": "POST",
-    "path": "/api/dangerousgoods/v3/acceptanceauditprecheck",
-    "query": {},
-    "body_json": {
-      "AcceptanceAuditPreCheckRequest": {
-        "Request": {
-          "RequestOption": "Request",
-          "TransactionReference": {
-            "CustomerContext": ""
-          }
-        },
-        "OriginRecordTransactionTimestamp": "      ",
-        "Shipment": {
-          "ShipperNumber": " ",
-          "ShipFromAddress": {
-            "AddressLine": "226 ELMWOOD AVE",
-            "City": "BOGOTA",
-            "StateProvinceCode": "NJ",
-            "PostalCode": "7603",
-            "CountryCode": "US"
-          },
-          "ShipToAddress": {
-            "AddressLinde": "MY STREET 11",
-            "City": "DIEGEM",
-            "StateProvinceCode": "          ",
-            "PostalCode": "1831",
-            "CountryCode": "BE"
-          },
-          "Service": {
-            "Code": "01",
-            "Description": "GROUND "
-          },
-          "RegulationSet": "IATA",
-          "Package": {
+        "Package": [
+          {
             "PackageIdentifier": "12",
             "PackageWeight": {
               "Weight": "12",
@@ -116,27 +41,96 @@
             "OverPackedIndicator": "I",
             "TransportationMode": "PAX",
             "EmergencyContact": "SELF",
-            "ChemicalRecord": {
-              "ChemicalRecordIdentifier": "12",
-              "ReportableQuantity": "RQ",
-              "ClassDivisionNumber": "3",
-              "SubRiskClass": "            ",
-              "IDNumber": "UN2621",
-              "PackagingGroupType": "III",
-              "Quantity": "10",
-              "UOM": "KGS",
-              "PackagingInstructionCode": "Y344",
-              "ProperShippingName": "ACETYL METHYL CARBINOL",
-              "TechnicalName": "            ",
-              "AdditionalDescription": "N",
-              "PackagingType": "Fiberboard Box",
-              "HazardLabelRequired": "LABEL IT",
-              "PackagingTypeQuantity": "22",
-              "CommodityRegulatedLevelCode": "LQ",
-              "TransportCategory": "3",
-              "TunnelRestrictionCode": "1"
-            }
+            "ChemicalRecord": [
+              {
+                "ChemicalRecordIdentifier": "12",
+                "ReportableQuantity": "RQ",
+                "ClassDivisionNumber": "3",
+                "IDNumber": "UN2621",
+                "PackagingGroupType": "III",
+                "Quantity": "10",
+                "UOM": "KGS",
+                "PackagingInstructionCode": "Y344",
+                "ProperShippingName": "ACETYL METHYL CARBINOL",
+                "AdditionalDescription": "N",
+                "PackagingType": "Fiberboard Box",
+                "HazardLabelRequired": "LABEL IT",
+                "PackagingTypeQuantity": "22",
+                "CommodityRegulatedLevelCode": "LQ",
+                "TransportCategory": "3",
+                "TunnelRestrictionCode": "1"
+              }
+            ]
           }
+        ]
+      }
+    }
+  },
+  "request": {
+    "method": "POST",
+    "path": "/api/dangerousgoods/v3/acceptanceauditprecheck",
+    "query": {},
+    "body_json": {
+      "AcceptanceAuditPreCheckRequest": {
+        "Request": {
+          "RequestOption": "Request",
+          "TransactionReference": {}
+        },
+        "Shipment": {
+          "ShipperNumber": "A1B2C3",
+          "ShipFromAddress": {
+            "AddressLine": "226 ELMWOOD AVE",
+            "City": "BOGOTA",
+            "StateProvinceCode": "NJ",
+            "PostalCode": "7603",
+            "CountryCode": "US"
+          },
+          "ShipToAddress": {
+            "City": "DIEGEM",
+            "PostalCode": "1831",
+            "CountryCode": "BE"
+          },
+          "Service": {
+            "Code": "01",
+            "Description": "GROUND "
+          },
+          "RegulationSet": "IATA",
+          "Package": [
+            {
+              "PackageIdentifier": "12",
+              "PackageWeight": {
+                "Weight": "12",
+                "UnitOfMeasurement": {
+                  "Code": "KGS",
+                  "Description": "KILOS"
+                }
+              },
+              "QValue": "0",
+              "OverPackedIndicator": "I",
+              "TransportationMode": "PAX",
+              "EmergencyContact": "SELF",
+              "ChemicalRecord": [
+                {
+                  "ChemicalRecordIdentifier": "12",
+                  "ReportableQuantity": "RQ",
+                  "ClassDivisionNumber": "3",
+                  "IDNumber": "UN2621",
+                  "PackagingGroupType": "III",
+                  "Quantity": "10",
+                  "UOM": "KGS",
+                  "PackagingInstructionCode": "Y344",
+                  "ProperShippingName": "ACETYL METHYL CARBINOL",
+                  "AdditionalDescription": "N",
+                  "PackagingType": "Fiberboard Box",
+                  "HazardLabelRequired": "LABEL IT",
+                  "PackagingTypeQuantity": "22",
+                  "CommodityRegulatedLevelCode": "LQ",
+                  "TransportCategory": "3",
+                  "TunnelRestrictionCode": "1"
+                }
+              ]
+            }
+          ]
         }
       }
     },
@@ -156,7 +150,7 @@
       "AcceptanceAuditPreCheckResponse": {
         "Response": {
           "ResponseStatus": {
-            "Code": "x",
+            "Code": "exemple",
             "Description": "exemple"
           },
           "Alert": [
@@ -175,16 +169,16 @@
             "CustomerContext": "exemple"
           }
         },
-        "ShipperNumber": "xxxxxx",
+        "ShipperNumber": "exemple",
         "Service": {
           "Code": "exemple"
         },
-        "RegulationSet": "xxx",
+        "RegulationSet": "exemple",
         "PackageResults": [
           {
-            "PackageIdentifier": "x",
-            "AccessibleIndicator": "x",
-            "EuropeBUIndicator": "x",
+            "PackageIdentifier": "exemple",
+            "AccessibleIndicator": "exemple",
+            "EuropeBUIndicator": "exemple",
             "ChemicalRecordResults": []
           }
         ]
@@ -195,7 +189,7 @@
     "AcceptanceAuditPreCheckResponse": {
       "Response": {
         "ResponseStatus": {
-          "Code": "x",
+          "Code": "exemple",
           "Description": "exemple"
         },
         "Alert": [
@@ -214,16 +208,16 @@
           "CustomerContext": "exemple"
         }
       },
-      "ShipperNumber": "xxxxxx",
+      "ShipperNumber": "exemple",
       "Service": {
         "Code": "exemple"
       },
-      "RegulationSet": "xxx",
+      "RegulationSet": "exemple",
       "PackageResults": [
         {
-          "PackageIdentifier": "x",
-          "AccessibleIndicator": "x",
-          "EuropeBUIndicator": "x",
+          "PackageIdentifier": "exemple",
+          "AccessibleIndicator": "exemple",
+          "EuropeBUIndicator": "exemple",
           "ChemicalRecordResults": []
         }
       ]
