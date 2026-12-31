@@ -209,8 +209,10 @@ DEFINE FUNCTION OVERWRITE fn::calendar_object_find($params: object) {
     LET $own = $collections.filter(|$one| $one.level = "owner").id;
     LET $writable = $collections.filter(|$one| fn::calendar_level_allows($one.level, "write")).id;
     -- Un objet inconnu, interdit ou secret garde sa place, avec son seul identifiant
+    -- Un SELECT par étape : une fermeture par ligne recopie toute la page
+    LET $asked = (SELECT VALUE (SELECT * FROM ONLY $parent.id WHERE collection IN $open AND (privacy != "secret" OR collection IN $own)) ?? { id: id } FROM $given.map(|$id| { id: $id }));
     LET $rows = (SELECT object AS id, IF name != NONE { object.collection } AS collection, IF name != NONE { $this } AS object
-        FROM fn::calendar_objects_project($given.map(|$id| (SELECT * FROM ONLY $id WHERE collection IN $open AND (privacy != "secret" OR collection IN $own)) ?? { id: $id })));
+        FROM fn::calendar_objects_project($asked));
     IF !$p.content { RETURN fn::result_ok({ calendars: $collections, items: $rows }); };
     -- Tailles relues avec les textes : au-delà de max_bytes, l'objet suivant est rendu sans le sien et clôt la réponse
     LET $kept = IF $p.max_bytes != NONE {
@@ -220,7 +222,6 @@ DEFINE FUNCTION OVERWRITE fn::calendar_object_find($params: object) {
         }).count
     } ELSE { array::len($rows) };
     LET $identity = $person.identity;
-    -- Un seul SELECT : une fermeture par ligne recopie toute la page
     LET $read = (SELECT id, collection, object,
             IF object != NONE { type::record("calendar_body", record::id(id)).{ content, sealed_key } } AS body,
             IF object.announced > 0 AND collection IN $writable { type::record("calendar_announced", record::id(id)).{ content, sealed_key } } AS announced,
