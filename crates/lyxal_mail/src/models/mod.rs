@@ -28,6 +28,7 @@ mod subscription;
 mod sync;
 mod types;
 mod upload;
+mod vacation;
 mod write;
 
 pub use account::{
@@ -120,6 +121,8 @@ pub use settings::{
     EffectiveSettings, SettingsGetParams, SettingsSetParams, SettingsView, StoredSettings,
 };
 pub use sieve::{
+    JmapSieveActivateParams, JmapSieveActivated, JmapSieveCreateParams, JmapSieveDeleteParams,
+    JmapSieveListParams, JmapSieveRow, JmapSieveRows, JmapSieveUpdateParams, JmapSieveWritten,
     SieveActivateParams, SieveActivated, SieveBrokenMarked, SieveBrokenParams, SieveMailbox,
     SievePrepareParams, SievePrepared, SieveRedirect, SieveRedirectListParams, SieveRedirectPage,
     SieveRenameParams, SieveRenamed, SieveScript, SieveScriptDeleted, SieveScriptGetParams,
@@ -162,12 +165,16 @@ pub use sync::{
     AccountScope, AccountScopeParams, EmailGetParams, EmailPart, EmailQueryChanges,
     EmailQueryChangesParams, EmailQueryPage, EmailQueryParams, EmailRow, EmailRows, EmailSortKeys,
     FoundEmail, JmapChanges, JmapChangesParams, JmapMailbox, JmapMailboxes, JmapStates,
-    MailboxChanges, RankedEmail, SyncPoint,
+    MailboxChanges, RankedEmail, SieveBounds, SyncPoint,
 };
 pub use types::{MailBytes, MailDatetime, MailRecordId, MailValue};
 pub use upload::{
     UploadBeginParams, UploadCommitParams, UploadOpenParams, UploadReleaseParams, UploadReleased,
     UploadReservation, UploadRow, UploadRows, UploadStored, UploadsPurged,
+};
+pub use vacation::{
+    StateChange, Vacation, VacationGetParams, VacationPrepareParams, VacationPrepared,
+    VacationRead, VacationReply, VacationSetParams,
 };
 pub use write::{
     EmailCreateParams, EmailCreatedRow, EmailDestroyParams, EmailDestroyed, EmailUpdateParams,

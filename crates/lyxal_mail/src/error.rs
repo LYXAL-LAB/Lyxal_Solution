@@ -130,6 +130,18 @@ impl MailError {
         }
     }
 
+    /// Vrai si la base n'a pas répondu (connexion perdue ou jamais établie).
+    pub(crate) fn is_unreachable(&self) -> bool {
+        match self {
+            Self::Surreal(error) => match error.as_ref() {
+                LyxalSurrealError::Database(error) => error.is_connection(),
+                LyxalSurrealError::ConnectTimeout { .. } => true,
+                _ => false,
+            },
+            _ => false,
+        }
+    }
+
     /// Détail d'un refus rendu par une fonction SurrealQL.
     pub(crate) fn detail(&self, name: &str) -> Option<&serde_json::Value> {
         match self {

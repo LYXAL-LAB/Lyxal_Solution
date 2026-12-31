@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
-//! Serveur JMAP du courrier (RFC 8620, 8621 et 9425), sans HTTP : l'hôte remet le corps d'une
+//! Serveur JMAP du courrier (RFC 8620, 8621, 9425 et 9661), sans HTTP : l'hôte remet le corps d'une
 //! requête et la session de base de la personne, et reçoit le corps de la réponse.
 //!
 //! * [`service`] : registre et exécution, neutres ;
@@ -25,10 +25,12 @@ mod query;
 mod read;
 pub mod service;
 mod set;
+mod sieve;
 mod state;
 mod submission;
 mod text;
 mod upload;
+mod vacation;
 
 use std::collections::BTreeMap;
 use std::sync::Arc;
@@ -41,9 +43,12 @@ use lyxal_mail_proto::jmap::core::request::CoreLimits;
 use lyxal_mail_proto::jmap::core::session::Account;
 use lyxal_mail_proto::jmap::core::types::Id;
 use lyxal_mail_proto::jmap::mail::method::{
-    MailCapability, MailMethod, SubmissionCapability, MAIL, QUOTA, SUBMISSION,
+    MailCapability, MailMethod, SieveCapability, SieveServerCapability, SubmissionCapability, MAIL,
+    QUOTA, SIEVE, SUBMISSION, VACATION_RESPONSE,
 };
 use lyxal_mail_proto::jmap::mail::search::EmailSort;
+use lyxal_mail_proto::jmap::mail::sieve::MAX_SCRIPT_NAME_BYTES;
+use lyxal_mail_proto::sieve::Profile;
 use lyxal_storage::ContentScanner;
 use lyxal_surreal::{SurrealPool, ToSql};
 use serde_json::{json, Value};
@@ -90,6 +95,8 @@ pub struct MailParts {
     pub scanner: Option<Arc<dyn ContentScanner>>,
     /// Nom de l'hôte, pour les en-têtes ajoutés aux messages envoyés.
     pub hostname: String,
+    /// Les filtres sont exécutés à la réception : absence et scripts servis.
+    pub filters: bool,
 }
 
 struct Inner {
@@ -105,6 +112,7 @@ struct Inner {
     previews: PreviewCache,
     antivirus: AntivirusStage,
     hostname: String,
+    filters: bool,
     sending: SendingMetrics,
 }
 
@@ -121,6 +129,7 @@ impl MailJmap {
             previews: PreviewCache::new(PREVIEW_CACHE_BYTES),
             antivirus: AntivirusStage::new(parts.scanner),
             hostname: parts.hostname,
+            filters: parts.filters,
             sending: SendingMetrics::default(),
         }))
     }
@@ -205,55 +214,34 @@ impl MailScope {
     }
 }
 
-/// Méthodes du courrier servies ; les autres n'existent pas encore.
-fn served(method: &str) -> Option<MailMethod> {
-    MailMethod::parse(method).filter(|method| {
-        matches!(
-            method,
-            MailMethod::MailboxGet
-                | MailMethod::MailboxChanges
-                | MailMethod::MailboxQuery
-                | MailMethod::MailboxQueryChanges
-                | MailMethod::ThreadGet
-                | MailMethod::ThreadChanges
-                | MailMethod::EmailGet
-                | MailMethod::EmailChanges
-                | MailMethod::EmailQuery
-                | MailMethod::EmailQueryChanges
-                | MailMethod::EmailParse
-                | MailMethod::MailboxSet
-                | MailMethod::EmailSet
-                | MailMethod::EmailCopy
-                | MailMethod::EmailImport
-                | MailMethod::SearchSnippetGet
-                | MailMethod::QuotaGet
-                | MailMethod::QuotaChanges
-                | MailMethod::QuotaQuery
-                | MailMethod::QuotaQueryChanges
-                | MailMethod::IdentityGet
-                | MailMethod::IdentityChanges
-                | MailMethod::IdentitySet
-                | MailMethod::EmailSubmissionGet
-                | MailMethod::EmailSubmissionChanges
-                | MailMethod::EmailSubmissionQuery
-                | MailMethod::EmailSubmissionQueryChanges
-                | MailMethod::EmailSubmissionSet
-        )
-    })
+/// Méthode du courrier servie. `filters` : le nœud exécute les filtres ; sans eux, ni absence ni
+/// scripts : une absence que personne n'enverrait n'est jamais acceptée.
+fn served(method: &str, filters: bool) -> Option<MailMethod> {
+    MailMethod::parse(method)
+        .filter(|method| filters || !matches!(method.capability(), VACATION_RESPONSE | SIEVE))
 }
 
 #[async_trait]
 impl JmapService for MailJmap {
     fn capabilities(&self) -> BTreeMap<&'static str, Value> {
-        BTreeMap::from([
+        let mut capabilities = BTreeMap::from([
             (MAIL, json!({})),
             (QUOTA, json!({})),
             (SUBMISSION, json!({})),
-        ])
+        ]);
+        if self.0.filters {
+            // Sans numéro de version, comme ManageSieve
+            let sieve = SieveServerCapability {
+                implementation: "Lyxal".to_owned(),
+            };
+            let sieve = serde_json::to_value(sieve).unwrap_or_default();
+            capabilities.extend([(VACATION_RESPONSE, json!({})), (SIEVE, sieve)]);
+        }
+        capabilities
     }
 
     fn method_capability(&self, method: &str) -> Option<&'static str> {
-        served(method).map(MailMethod::capability)
+        served(method, self.0.filters).map(MailMethod::capability)
     }
 
     async fn open(&self, user: SurrealPool) -> Result<Option<Box<dyn JmapScope>>, MethodError> {
@@ -292,6 +280,21 @@ impl JmapScope for MailScope {
             let submission = serde_json::to_value(submission).unwrap_or_default();
             account_capabilities.insert(SUBMISSION, submission);
         }
+        if self.mail.filters {
+            let bounds = self.grant.sieve();
+            let bound = |bound: i64| Some(u64::try_from(bound).unwrap_or_default());
+            let sieve = SieveCapability {
+                max_size_script_name: MAX_SCRIPT_NAME_BYTES as u64,
+                max_size_script: bound(bounds.max_script_bytes),
+                max_number_scripts: bound(bounds.max_scripts),
+                max_number_redirects: bound(bounds.max_redirects),
+                sieve_extensions: Profile::lyxal().extensions(),
+                notification_methods: None,
+                external_lists: None,
+            };
+            let sieve = serde_json::to_value(sieve).unwrap_or_default();
+            account_capabilities.extend([(VACATION_RESPONSE, json!({})), (SIEVE, sieve)]);
+        }
         Account {
             name: self.grant.name().unwrap_or_default().to_owned(),
             is_personal: true,
@@ -310,7 +313,7 @@ impl JmapScope for MailScope {
             return self.blob_copy(arguments).await;
         }
         let meter = &mut *call.meter;
-        match served(method) {
+        match served(method, self.mail.filters) {
             Some(MailMethod::MailboxGet) => self.mailbox_get(arguments).await,
             Some(MailMethod::MailboxChanges) => {
                 self.changes(objects::Synced::Mailbox, arguments).await
@@ -349,7 +352,13 @@ impl JmapScope for MailScope {
                 self.submission_query_changes(arguments)
             }
             Some(MailMethod::EmailSubmissionSet) => self.submission_set(arguments, call).await,
-            _ => Err(MethodErrorKind::UnknownMethod.into()),
+            Some(MailMethod::VacationResponseGet) => self.vacation_get(arguments).await,
+            Some(MailMethod::VacationResponseSet) => self.vacation_set(arguments, call).await,
+            Some(MailMethod::SieveScriptGet) => self.sieve_get(arguments).await,
+            Some(MailMethod::SieveScriptQuery) => self.sieve_query(arguments).await,
+            Some(MailMethod::SieveScriptSet) => self.sieve_set(arguments, call).await,
+            Some(MailMethod::SieveScriptValidate) => self.sieve_validate(arguments, call).await,
+            None => Err(MethodErrorKind::UnknownMethod.into()),
         }
     }
 }

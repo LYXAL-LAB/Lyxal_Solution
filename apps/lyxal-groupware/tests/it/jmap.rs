@@ -15,6 +15,7 @@ use axum::http::Request;
 use base64::Engine;
 use bytes::Bytes;
 use lyxal_auth::AppProtocol;
+use lyxal_groupware::net::bind::bind_listeners;
 use lyxal_groupware::net::certificates::Certificates;
 use lyxal_groupware::net::https::HttpsSockets;
 use lyxal_groupware::runtime::Started;
@@ -40,6 +41,8 @@ const CORE: &str = "urn:ietf:params:jmap:core";
 const MAIL: &str = "urn:ietf:params:jmap:mail";
 const QUOTA: &str = "urn:ietf:params:jmap:quota";
 const SUBMISSION: &str = "urn:ietf:params:jmap:submission";
+pub(crate) const VACATION: &str = "urn:ietf:params:jmap:vacationresponse";
+pub(crate) const SIEVE: &str = "urn:ietf:params:jmap:sieve";
 
 /// Hôte démarré avec un support de fichiers, et jean, paul et claire (autre organisation).
 pub(crate) struct Host {
@@ -75,7 +78,7 @@ impl Host {
         let started = lyxal_groupware::runtime::start(
             &config,
             &database,
-            Vec::new(),
+            bind_listeners(&config).expect("écoutes"),
             sockets,
             Certificates::load(&config.tls).expect("certificats"),
         )
@@ -105,6 +108,11 @@ impl Host {
 
     pub(crate) fn memory(&self) -> u64 {
         self.started.mail.snapshot().memory.used_bytes
+    }
+
+    /// Adresse de l'écoute SMTP `smtp`.
+    pub(crate) fn smtp(&self) -> SocketAddr {
+        self.started.mail.local_addrs("smtp")[0]
     }
 
     pub(crate) fn metric(&self, name: &str) -> u64 {
@@ -261,7 +269,8 @@ impl Client<'_> {
 const JSON: &str = "Content-Type: application/json\r\n";
 
 fn request(calls: Value) -> String {
-    json!({ "using": [CORE, MAIL, QUOTA, SUBMISSION], "methodCalls": calls }).to_string()
+    json!({ "using": [CORE, MAIL, QUOTA, SUBMISSION, VACATION, SIEVE], "methodCalls": calls })
+        .to_string()
 }
 
 pub(crate) fn key(record: &str) -> String {
@@ -1191,10 +1200,10 @@ async fn a_refused_request_says_only_what_the_standard_asks() {
         let reply = jean.send(method, path, "", "").await;
         assert_eq!((reply.status, reply.header("allow")), (status, allow));
     }
-    // Méthodes des sous-lots suivants, et capacité non citée
+    // Méthode sans existence, d'un sous-lot suivant, et capacité non citée
     let account = key(&host.account);
     let own = json!({ "accountId": account });
-    for method in ["VacationResponse/get", "PushSubscription/get", "x"] {
+    for method in ["VacationResponse/changes", "PushSubscription/get", "x"] {
         let reply = jean.call(method, own.clone()).await;
         assert_eq!(reply["type"], "unknownMethod", "{method}");
     }

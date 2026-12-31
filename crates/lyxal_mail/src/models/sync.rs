@@ -34,6 +34,19 @@ pub struct AccountScope {
     pub max_message_bytes: i64,
     /// La personne a le droit d'envoyer (`mail.send`).
     pub may_send: bool,
+    /// Limites des scripts Sieve.
+    pub sieve: SieveBounds,
+}
+
+/// Limites des scripts Sieve d'un compte.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, SurrealValue)]
+pub struct SieveBounds {
+    /// Scripts au plus.
+    pub max_scripts: i64,
+    /// Taille d'un script au plus, en octets.
+    pub max_script_bytes: i64,
+    /// Redirections par message au plus.
+    pub max_redirects: i64,
 }
 
 /// États JMAP d'un compte : numéro de modification du dernier changement de chaque type.
@@ -51,6 +64,10 @@ pub struct JmapStates {
     pub identity: i64,
     /// Envois (`EmailSubmission`).
     pub submission: i64,
+    /// Réponse d'absence (`VacationResponse`).
+    pub vacation: i64,
+    /// Scripts Sieve (`SieveScript`).
+    pub sieve: i64,
 }
 
 /// Point d'une synchronisation : tout est rendu jusqu'à `state`, et le client tenait `base`

@@ -359,6 +359,8 @@ pub(crate) struct Outbound {
     keys: Arc<DkimKeyCache>,
     /// Anti-spam de la chaîne de remise du worker, s'il est actif.
     pub(crate) spam: Option<lyxal_mail::SpamEngine>,
+    /// Filtres et réponses d'absence de la route locale du worker.
+    pub(crate) sieve: Option<lyxal_mail::SieveEngine>,
 }
 
 pub(crate) async fn outbound() -> Outbound {
@@ -397,6 +399,7 @@ pub(crate) async fn outbound_on(bench: Bench) -> Outbound {
         secrets,
         keys: Arc::new(DkimKeyCache::new()),
         spam: None,
+        sieve: None,
     }
 }
 
@@ -455,6 +458,9 @@ impl Outbound {
         let mut pipeline = DeliveryPipeline::new(self.bench.ingest.clone());
         if let Some(engine) = &self.spam {
             pipeline = pipeline.with_spam(engine.clone());
+        }
+        if let Some(engine) = &self.sieve {
+            pipeline = pipeline.with_sieve(engine.clone());
         }
         OutboundDispatcher::new(
             config,

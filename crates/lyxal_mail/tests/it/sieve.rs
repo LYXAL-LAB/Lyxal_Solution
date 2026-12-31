@@ -10,7 +10,7 @@ use bytes::Bytes;
 use lyxal_mail::delivery::{PipelineResult, ReceivedMessage, RecipientTarget, TargetAccount};
 use lyxal_mail::models::{
     ActiveSieve, ForwardReception, MailDatetime, SieveActivateParams, SieveScriptListParams,
-    SieveScriptPutParams, SieveSeenClaimParams, SieveSummary,
+    SieveScriptPutParams, SieveSeenClaimParams, SieveSummary, VacationSetParams,
 };
 use lyxal_mail::{DeliveryPipeline, SieveEngine, SieveSettings};
 use lyxal_mail_proto::sieve::{CompileLimits, Compiler, Profile};
@@ -20,8 +20,8 @@ use std::time::Instant;
 use crate::smtp::{count, messages_in, people, serve, stored, Client, Options, Server, HOSTNAME};
 use crate::support::{Bench, Person};
 
-/// Écrit et active le script de `person` (compilé comme ManageSieve le fera).
-pub(crate) async fn install(person: &Person, name: &str, script: &str) {
+/// Écrit le script de `person` (compilé comme ManageSieve le fait) ; rend son identifiant.
+pub(crate) async fn put(person: &Person, name: &str, script: &str) -> String {
     let compiled = Compiler::new(&Profile::lyxal(), CompileLimits::default())
         .compile(script.as_bytes())
         .unwrap_or_else(|error| panic!("script : {error}"));
@@ -45,18 +45,29 @@ pub(crate) async fn install(person: &Person, name: &str, script: &str) {
         })
         .await
         .expect("script écrit");
+    written.script.to_sql()
+}
+
+/// Active un script de `person`, ou arrête le script actif.
+pub(crate) async fn activate(person: &Person, script: Option<String>) {
     person
         .store
         .sieve_script_activate(SieveActivateParams {
             account: None,
-            script: Some(written.script.to_sql()),
+            script,
             name: None,
         })
         .await
         .expect("script activé");
 }
 
-async fn server(bench: &Bench) -> Server {
+/// Écrit et active le script de `person`.
+pub(crate) async fn install(person: &Person, name: &str, script: &str) {
+    let written = put(person, name, script).await;
+    activate(person, Some(written)).await;
+}
+
+pub(crate) async fn server(bench: &Bench) -> Server {
     let mut options = Options::new();
     options.sieve = Some(
         SieveEngine::new(bench.system.clone(), SieveSettings::default(), HOSTNAME).expect("moteur"),
@@ -64,13 +75,13 @@ async fn server(bench: &Bench) -> Server {
     serve(bench, options).await
 }
 
-fn mail(from: &str, to: &str, subject: &str) -> String {
+pub(crate) fn mail(from: &str, to: &str, subject: &str) -> String {
     format!(
         "From: {from}\r\nTo: <{to}>\r\nSubject: {subject}\r\nDate: Tue, 3 Nov 2026 10:00:00 +0100\r\nMessage-ID: <{subject}@ailleurs.test>\r\n\r\nBonjour.\r\n"
     )
 }
 
-async fn send(server: &Server, from: &str, to: &[&str], message: &str) -> String {
+pub(crate) async fn send(server: &Server, from: &str, to: &[&str], message: &str) -> String {
     let (mut client, _) = Client::connect(server).await;
     client.cmd("EHLO client.ailleurs.test").await;
     let mail = client.cmd(&format!("MAIL FROM:<{from}>")).await;
@@ -84,7 +95,7 @@ async fn send(server: &Server, from: &str, to: &[&str], message: &str) -> String
     reply
 }
 
-async fn submissions(bench: &Bench, origin: &str) -> i64 {
+pub(crate) async fn submissions(bench: &Bench, origin: &str) -> i64 {
     count(
         bench,
         &format!("(SELECT VALUE id FROM mail_submission WHERE origin = '{origin}')"),
@@ -499,6 +510,7 @@ fn received(
     sender: &str,
     id: usize,
     active: Option<ActiveSieve>,
+    absent: bool,
 ) -> ReceivedMessage {
     let bytes = crate::measures::message(&format!("sieve-{id}"));
     let bytes = Bytes::from(
@@ -517,6 +529,7 @@ fn received(
             accounts: vec![TargetAccount {
                 account: RecordId::parse_simple(&person.account).expect("compte"),
                 sieve: active,
+                vacation: absent,
             }],
         }],
         traps: Vec::new(),
@@ -551,7 +564,8 @@ async fn active_script(person: &Person) -> Option<ActiveSieve> {
         })
 }
 
-/// Latences triées (ms) de `n` remises successives à `person` (un expéditeur par message),
+/// Latences triées (ms) de `n` remises successives à `person` (un expéditeur par message, ou le
+/// même pour tous ; `absent` : compte absent),
 /// puis débit de `n` autres remises, 8 à la fois.
 async fn series(
     pipeline: &DeliveryPipeline,
@@ -559,17 +573,16 @@ async fn series(
     address: &str,
     n: usize,
     first: usize,
+    (absent, one_sender): (bool, bool),
 ) -> (Vec<f64>, f64) {
+    let sender = |id: usize| match one_sender {
+        true => "toujours@ailleurs.test".to_string(),
+        false => format!("s{id}@ailleurs.test"),
+    };
     let active = active_script(person).await;
     let mut latencies = Vec::with_capacity(n);
     for id in first..first + n {
-        let message = received(
-            person,
-            address,
-            &format!("s{id}@ailleurs.test"),
-            id,
-            active.clone(),
-        );
+        let message = received(person, address, &sender(id), id, active.clone(), absent);
         let begun = Instant::now();
         let result = pipeline.deliver(&message).await;
         assert!(
@@ -584,15 +597,7 @@ async fn series(
     for chunk in ids.chunks(8) {
         let messages: Vec<ReceivedMessage> = chunk
             .iter()
-            .map(|id| {
-                received(
-                    person,
-                    address,
-                    &format!("s{id}@ailleurs.test"),
-                    *id,
-                    active.clone(),
-                )
-            })
+            .map(|id| received(person, address, &sender(*id), *id, active.clone(), absent))
             .collect();
         let results =
             futures::future::join_all(messages.iter().map(|message| pipeline.deliver(message)))
@@ -640,22 +645,66 @@ async fn measures_delivery_with_and_without_a_script() {
     let pipeline = DeliveryPipeline::new(bench.ingest.clone()).with_sieve(engine.clone());
     let n = 200;
     // Échauffement, puis sans script, avec un script de 20 règles, avec une réponse d'absence
-    series(&pipeline, &marie, "marie@alpha.test", 20, 1_000_000).await;
-    let (plain, plain_rate) = series(&pipeline, &marie, "marie@alpha.test", n, 0).await;
-    let (filtered, filtered_rate) = series(&pipeline, &jean, "jean@alpha.test", n, 10_000).await;
+    series(
+        &pipeline,
+        &marie,
+        "marie@alpha.test",
+        20,
+        1_000_000,
+        (false, false),
+    )
+    .await;
+    let (plain, plain_rate) =
+        series(&pipeline, &marie, "marie@alpha.test", n, 0, (false, false)).await;
+    let (filtered, filtered_rate) = series(
+        &pipeline,
+        &jean,
+        "jean@alpha.test",
+        n,
+        10_000,
+        (false, false),
+    )
+    .await;
     install(
         &jean,
         "absence",
         "require \"vacation\";\r\nvacation :days 1 \"Absent\";\r\n",
     )
     .await;
-    let (vacation, vacation_rate) = series(&pipeline, &jean, "jean@alpha.test", n, 20_000).await;
+    let (vacation, vacation_rate) = series(
+        &pipeline,
+        &jean,
+        "jean@alpha.test",
+        n,
+        20_000,
+        (false, false),
+    )
+    .await;
+    // Absence réglée (sous-lot 12g), sans script : réponse neuve à chacun, puis déjà faite
+    let away = VacationSetParams {
+        account: marie.account.clone(),
+        if_state: None,
+        enabled: true,
+        from_date: None,
+        to_date: None,
+        subject: None,
+        text_body: Some("Absente".into()),
+        html_body: None,
+    };
+    marie.store.vacation_set(away).await.expect("absence");
+    let marie_address = "marie@alpha.test";
+    let (absent, absent_rate) =
+        series(&pipeline, &marie, marie_address, n, 30_000, (true, false)).await;
+    let (again, again_rate) =
+        series(&pipeline, &marie, marie_address, n, 40_000, (true, true)).await;
     let metrics = engine.metrics().snapshot();
     println!("moteur : {engine_name}");
     for (name, sorted, rate) in [
         ("sans script", &plain, plain_rate),
         ("script de 20 règles", &filtered, filtered_rate),
-        ("réponse d'absence", &vacation, vacation_rate),
+        ("script `vacation`, réponse neuve", &vacation, vacation_rate),
+        ("absence, réponse neuve", &absent, absent_rate),
+        ("absence, déjà répondu", &again, again_rate),
     ] {
         println!(
             "{name} : p50 {:.1} ms, p95 {:.1} ms, p99 {:.1} ms ; {rate:.0} remises/s (8 à la fois)",

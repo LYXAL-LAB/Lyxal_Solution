@@ -10,28 +10,28 @@
 -- États (internes)
 -- ----------------------------------------------------------------------------
 
-DEFINE FUNCTION OVERWRITE fn::mail_submission_state_key($account: record<mail_account>) -> record<mail_submission_state> {
-    RETURN type::record("mail_submission_state", record::id($account));
-} COMMENT "Interne : fiche des états JMAP des identités et des envois du compte $account (clé du compte)";
+DEFINE FUNCTION OVERWRITE fn::mail_object_state_key($account: record<mail_account>) -> record<mail_object_state> {
+    RETURN type::record("mail_object_state", record::id($account));
+} COMMENT "Interne : fiche des états JMAP du compte $account autres que ceux de ses messages (clé du compte)";
 
-DEFINE FUNCTION OVERWRITE fn::mail_submission_state_next($account: record<mail_account>, $kind: string) -> int {
-    LET $id = fn::mail_submission_state_key($account);
+DEFINE FUNCTION OVERWRITE fn::mail_object_state_next($account: record<mail_account>, $kind: string) -> int {
+    LET $id = fn::mail_object_state_key($account);
     RETURN IF $kind = "identity" {
         (UPSERT ONLY $id SET account = $account, identity += 1).identity
-    } ELSE {
+    } ELSE IF $kind = "submission" {
         (UPSERT ONLY $id SET account = $account, submission += 1).submission
+    } ELSE IF $kind = "vacation" {
+        (UPSERT ONLY $id SET account = $account, vacation += 1).vacation
+    } ELSE {
+        (UPSERT ONLY $id SET account = $account, sieve += 1).sieve
     };
-} COMMENT "Interne : avance et rend le numéro de modification des identités ($kind identity) ou des envois (submission) du compte $account, dans la transaction du changement";
+} COMMENT "Interne : avance et rend le numéro de modification du type $kind (identity, submission, vacation, sieve) du compte $account, dans la transaction du changement";
 
 DEFINE FUNCTION OVERWRITE fn::mail_jmap_type_state($account: object, $type: string) -> object {
-    IF $type NOTINSIDE ["identity", "submission"] { RETURN { state: $account.states[$type], floor: $account.changes_floor }; };
-    LET $row = (SELECT * FROM ONLY fn::mail_submission_state_key($account.id));
-    RETURN IF $type = "identity" {
-        { state: $row.identity ?? 0, floor: $row.identity_floor ?? 0 }
-    } ELSE {
-        { state: $row.submission ?? 0, floor: $row.submission_floor ?? 0 }
-    };
-} COMMENT "Interne : { state, floor } du type JMAP $type d'un compte ($account : { id, states, changes_floor }) : mailbox, email et thread sur le compte ; identity et submission sur mail_submission_state (0 si rien n'a été écrit)";
+    IF $type NOTINSIDE ["identity", "submission", "vacation", "sieve"] { RETURN { state: $account.states[$type], floor: $account.changes_floor }; };
+    LET $row = (SELECT * FROM ONLY fn::mail_object_state_key($account.id));
+    RETURN { state: $row[$type] ?? 0, floor: $row[string::concat($type, "_floor")] ?? 0 };
+} COMMENT "Interne : { state, floor } du type JMAP $type d'un compte ($account : { id, states, changes_floor }) : mailbox, email et thread sur le compte ; identity, submission, vacation et sieve sur mail_object_state (0 si rien n'a été écrit)";
 
 -- ----------------------------------------------------------------------------
 -- fn::mail_identity_sync (interne)
@@ -52,7 +52,7 @@ DEFINE FUNCTION OVERWRITE fn::mail_identity_sync($previous: any, $next: any) -> 
     FOR $account IN array::complement($had, $has) {
         LET $lost = array::filter((SELECT id, address FROM mail_identity WHERE account = $account AND modseq > 0 AND destroyed_at IS NONE), |$i| $i.address = $address
             OR ($separator IS NOT NONE AND string::concat(string::split(string::split($i.address, "@")[0], $separator)[0], "@", string::split($i.address, "@")[1]) = $address));
-        FOR $identity IN $lost.id { UPDATE $identity SET destroyed_at = time::now(), modseq = fn::mail_submission_state_next($account, "identity"); };
+        FOR $identity IN $lost.id { UPDATE $identity SET destroyed_at = time::now(), modseq = fn::mail_object_state_next($account, "identity"); };
     };
     FOR $account IN array::complement($has, $had) {
         LET $holder = (SELECT tenant, identity FROM ONLY $account);
@@ -62,7 +62,7 @@ DEFINE FUNCTION OVERWRITE fn::mail_identity_sync($previous: any, $next: any) -> 
 } COMMENT "Interne : effet d'une écriture d'adresse ($previous, $next) sur les identités : identité automatique créée pour chaque compte qui gagne le droit d'envoyer sous l'adresse (adresse active du compte, senders d'un alias actif), identités de cette adresse et de ses sous-adresses marquées détruites pour chaque compte qui le perd. Appelée par fn::mail_counters_apply : une lecture d'identités n'écrit jamais";
 
 DEFINE FUNCTION OVERWRITE fn::mail_identity_write($account: record<mail_account>, $holder: object, $fields: object) -> option<object> {
-    LET $modseq = fn::mail_submission_state_next($account, "identity");
+    LET $modseq = fn::mail_object_state_next($account, "identity");
     RETURN (CREATE ONLY type::record("mail_identity", string::concat("i", string::replace(<string> rand::uuid::v7(), "-", ""))) CONTENT object::extend($fields, {
         tenant: $holder.tenant, account: $account, owner: $holder.identity, modseq: $modseq, create_modseq: $modseq
     }));
@@ -189,7 +189,7 @@ DEFINE FUNCTION OVERWRITE fn::mail_identity_update($params: object) {
     IF $opened.code IS NOT NONE { RETURN fn::error_result($opened.code, $p.language, {}); };
     LET $row = fn::mail_identity_find($p.account, $p.identity);
     IF $row IS NONE { RETURN fn::error_result("MAIL_IDENTITY_NOT_FOUND", $p.language, { identity: $p.identity }); };
-    LET $modseq = fn::mail_submission_state_next($p.account, "identity");
+    LET $modseq = fn::mail_object_state_next($p.account, "identity");
     LET $updated = (UPDATE ONLY $row.id SET modseq = $modseq, name = $p.name ?? name, reply_to = $p.reply_to ?? reply_to, bcc = $p.bcc ?? bcc,
         text_signature = $p.text_signature ?? text_signature, html_signature = $p.html_signature ?? html_signature);
     IF $updated == NONE { THROW "MAIL_WRITE_FORBIDDEN"; };
@@ -213,7 +213,7 @@ DEFINE FUNCTION OVERWRITE fn::mail_identity_delete($params: object) {
     LET $row = fn::mail_identity_find($p.account, $p.identity);
     IF $row IS NONE { RETURN fn::error_result("MAIL_IDENTITY_NOT_FOUND", $p.language, { identity: $p.identity }); };
     IF $row.automatic { RETURN fn::error_result("MAIL_IDENTITY_PROTECTED", $p.language, { identity: $p.identity }); };
-    LET $modseq = fn::mail_submission_state_next($p.account, "identity");
+    LET $modseq = fn::mail_object_state_next($p.account, "identity");
     LET $updated = (UPDATE ONLY $row.id SET modseq = $modseq, destroyed_at = time::now());
     IF $updated == NONE { THROW "MAIL_WRITE_FORBIDDEN"; };
     RETURN fn::result_ok({ destroyed: true, old_state: $opened.state, new_state: $modseq });

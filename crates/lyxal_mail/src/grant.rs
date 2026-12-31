@@ -17,7 +17,9 @@
 //!   [`SearchIndex::resolve_account`](crate::SearchIndex::resolve_account) →
 //!   `fn::mail_search_account_resolve` ;
 //! * écriture JMAP (sous-lot 12e) : `fn::mail_email_create`, `_update` et `_destroy`,
-//!   `fn::mail_jmap_mailbox_*` et `fn::mail_upload_*`, avec le compte de la preuve.
+//!   `fn::mail_jmap_mailbox_*` et `fn::mail_upload_*`, avec le compte de la preuve ;
+//! * absence et scripts par JMAP (sous-lot 12g) : `fn::mail_vacation_get`, `_set` et
+//!   `fn::mail_jmap_sieve_*`, de même.
 //!
 //! Un seul `fn::mail_can` au nom de l'utilisateur par commande, par photographie ou par requête.
 //! Les deux premières fonctions refusent toute autre identité que la session système et un dossier
@@ -26,7 +28,7 @@
 use crate::error::MailResult;
 use crate::models::{
     AccountScopeParams, EmailQueryParams, JmapChangesParams, MailRecordId, MailboxScopeParams,
-    MessageKeysParams, SyncPoint,
+    MessageKeysParams, SieveBounds, SyncPoint,
 };
 use crate::store::MailStore;
 use lyxal_surreal::ToSql;
@@ -95,6 +97,7 @@ pub struct AccountGrant {
     name: Option<String>,
     max_message_bytes: u64,
     may_send: bool,
+    sieve: SieveBounds,
 }
 
 impl std::fmt::Debug for AccountGrant {
@@ -127,7 +130,13 @@ impl AccountGrant {
             name: scope.name,
             max_message_bytes: u64::try_from(scope.max_message_bytes).unwrap_or_default(),
             may_send: scope.may_send,
+            sieve: scope.sieve,
         })
+    }
+
+    /// Limites des scripts Sieve du compte.
+    pub fn sieve(&self) -> SieveBounds {
+        self.sieve
     }
 
     /// Compte contrôlé.

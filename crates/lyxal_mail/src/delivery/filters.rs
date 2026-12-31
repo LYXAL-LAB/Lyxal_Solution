@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
-//! Étape « filtres » d'un compte qui a un script Sieve actif (plan du lot 10, §4.4 et §4.5 ;
-//! décisions V4, V6, V7) : réservation de la remise, exécution du script, envois, messages
-//! produits, inscription.
+//! Étape « filtres » d'un compte qui a un script Sieve actif ou une réponse d'absence en cours
+//! (plan du lot 10, §4.4 et §4.5, décisions V4, V6, V7 ; plan du sous-lot 12g) : réservation de la
+//! remise, exécution du script, envois, messages produits, réponse d'absence, inscription.
 //!
 //! Ordre, pour qu'un nouvel essai ne fasse jamais rien deux fois :
 //!
@@ -35,10 +35,12 @@ use crate::dkim::ReturnToken;
 use crate::error::{MailError, MailResult};
 use crate::ingest::{MailIngest, ReceivedDelivery, Reservation};
 use crate::models::{
-    ActiveSieve, DeliverySieve, ForwardReception, SubmissionBeginParams, SubmissionOrigin,
+    DeliverySieve, ForwardReception, SieveSeen, SubmissionBeginParams, SubmissionOrigin,
     SubmissionRecipient,
 };
-use crate::sieve::{AccountRun, FilterPlan, SendKind, SieveEngine, SkipReason};
+use crate::sieve::{
+    AbsenceRun, AbsenceSkip, AccountRun, FilterPlan, SendKind, SieveEngine, SkipReason, MAX_SEEN,
+};
 
 /// Passages par ce nœud (`Received: … by <nœud>`) au-delà desquels rien n'est redirigé.
 const MAX_OWN_HOPS: usize = 3;
@@ -82,7 +84,6 @@ pub(crate) async fn deliver(
     input: &FilterInput<'_>,
     recipient: &RecipientTarget,
     account: &TargetAccount,
-    active: &ActiveSieve,
     delivery: ReceivedDelivery,
 ) -> MailResult<DeliveryOutcome> {
     let ingest = input.ingest;
@@ -100,21 +101,34 @@ pub(crate) async fn deliver(
         }
         Reservation::Reserved(reserved) => reserved,
     };
-    let run = AccountRun {
-        account: &account.account,
-        delivery_key: &delivery.delivery_key,
-        tenant: &recipient.tenant,
-        active,
-        envelope_from: input.sender,
-        envelope_to: &recipient.rcpt,
-        address: &recipient.address,
-        scanned: input.scanned,
-        quarantine: input.quarantine,
-        junk: input.junk,
-        spam: input.spam,
+    let script = match &account.sieve {
+        None => None,
+        Some(active) => {
+            let run = AccountRun {
+                account: &account.account,
+                delivery_key: &delivery.delivery_key,
+                tenant: &recipient.tenant,
+                active,
+                envelope_from: input.sender,
+                envelope_to: &recipient.rcpt,
+                address: &recipient.address,
+                scanned: input.scanned,
+                quarantine: input.quarantine,
+                junk: input.junk,
+                spam: input.spam,
+            };
+            input.engine.run(&run, input.parsed).await?
+        }
     };
-    let Some(script) = input.engine.run(&run, input.parsed).await? else {
-        return ingest.complete(reserved, delivery, None).await;
+    let Some(script) = script else {
+        // Sans script, ou script supprimé depuis la résolution
+        let plan = FilterPlan::filed(delivery.targets.clone());
+        let seen = absence(input, recipient, account, &plan, false, &delivery, 0).await?;
+        let written = seen.map(|entry| DeliverySieve {
+            seen: vec![entry],
+            rejected: None,
+        });
+        return ingest.complete(reserved, delivery, written).await;
     };
     let metrics = input.engine.counters();
     let mut plan = script.plan;
@@ -211,6 +225,18 @@ pub(crate) async fn deliver(
             produced.extend(messages);
         }
     }
+    let known = seen.len();
+    let reply = absence(
+        input,
+        recipient,
+        account,
+        &plan,
+        script.answered,
+        &delivery,
+        known,
+    )
+    .await?;
+    seen.extend(reply.map(|entry| (SeenKind::Vacation, entry)));
     // Message reçu ; refusé : la raison est gardée avec la fiche d'idempotence, un nouvel essai
     // reçoit le même refus (et l'avis est repris par sa clé d'idempotence)
     let targets = plan.targets(MessageRef::Original).to_vec();
@@ -261,6 +287,73 @@ fn merge(
         },
         other => other,
     }
+}
+
+/// Réponse d'absence du compte ; rend l'identifiant vu à noter quand elle est en file. Seule une
+/// base injoignable est rendue : toute autre erreur est comptée et le message est remis.
+async fn absence(
+    input: &FilterInput<'_>,
+    recipient: &RecipientTarget,
+    account: &TargetAccount,
+    plan: &FilterPlan,
+    answered: bool,
+    delivery: &ReceivedDelivery,
+    known: usize,
+) -> MailResult<Option<SieveSeen>> {
+    if !account.vacation {
+        return Ok(None);
+    }
+    let run = AbsenceRun {
+        account: &account.account,
+        tenant: &recipient.tenant,
+        delivery_key: &delivery.delivery_key,
+        envelope_from: input.sender,
+        envelope_to: &recipient.rcpt,
+        plan,
+    };
+    let reply = async {
+        if input.junk {
+            return Ok(Err(AbsenceSkip::Junk));
+        }
+        if answered {
+            return Ok(Err(AbsenceSkip::Script));
+        }
+        if known >= MAX_SEEN {
+            return Ok(Err(AbsenceSkip::Limit));
+        }
+        let reply = match input.engine.absence(&run, input.parsed).await? {
+            Ok(reply) => reply,
+            Err(skip) => return Ok(Err(skip)),
+        };
+        let key = derived_key(&delivery.delivery_key, "absence", 0);
+        let content = Bytes::from(reply.message);
+        let queued = vacation(
+            input,
+            &delivery.account,
+            &reply.from,
+            &reply.to,
+            content,
+            key,
+        );
+        Ok(match queued.await? {
+            None => Ok(reply.seen),
+            Some(SkipReason::Limit) => Err(AbsenceSkip::Limit),
+            Some(_) => Err(AbsenceSkip::Forbidden),
+        })
+    };
+    let result = match reply.await {
+        Ok(result) => result,
+        Err(error @ MailError::Surreal(_)) if error.is_unreachable() => return Err(error),
+        Err(error) => {
+            tracing::warn!(code = %error.code(), "réponse d'absence non faite : message remis sans elle");
+            Err(AbsenceSkip::Failed)
+        }
+    };
+    input
+        .engine
+        .counters()
+        .absence(result.as_ref().err().copied());
+    Ok(result.ok())
 }
 
 /// Redirection mise en file (origine `redirect`) ; `Some` : non faite, pour ce motif.
@@ -326,7 +419,8 @@ async fn vacation(
             orcpt: None,
         }],
         size: i64::try_from(content.len()).unwrap_or(i64::MAX),
-        smtputf8: Some(!to.is_ascii() || content.iter().any(|byte| *byte >= 0x80)),
+        // Corps 8 bits seul : `8BITMIME` suffit (RFC 6531 §3.1)
+        smtputf8: Some(!to.is_ascii() || !header(content).is_ascii()),
         eight_bit: Some(content.iter().any(|byte| *byte >= 0x80)),
         dsn: None,
         client_reference: None,
@@ -425,6 +519,12 @@ fn first_field_end(content: &[u8]) -> usize {
         }
     }
     end
+}
+
+/// En-tête d'un message.
+fn header(content: &[u8]) -> &[u8] {
+    let end = content.windows(4).position(|window| window == b"\r\n\r\n");
+    end.map_or(content, |end| &content[..end])
 }
 
 /// Adresse du `From` de tête d'une réponse d'absence (premier champ écrit par l'interprète).

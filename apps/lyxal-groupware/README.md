@@ -667,11 +667,12 @@ et [`lyxal_contacts`](../../crates/lyxal_contacts/README.md#import-dun-fichier-v
 Code : `src/net/https.rs`, `src/dav/`, `src/web/` (connexion, corps, réponses longues et mesures,
 communs avec JMAP), `src/login.rs` (connexion commune à tous les protocoles).
 
-## 4 terdecies. JMAP : courrier (sous-lots 12c à 12f de `lyxal_mail`)
+## 4 terdecies. JMAP : courrier (sous-lots 12c à 12g de `lyxal_mail`)
 
-Section `[jmap]`, désactivée par défaut. Lecture, synchronisation, recherche, écriture et envoi dans une
+Section `[jmap]`, désactivée par défaut. Lecture, synchronisation, recherche, écriture, envoi, réponse d'absence et filtres
+(ces deux derniers avec `[sieve]`) dans une
 boîte ; méthodes : [`lyxal_mail`](../../crates/lyxal_mail/README.md), « JMAP en lecture »,
-« recherche JMAP », « JMAP en écriture » et « identités et envoi JMAP ». La recherche dans le texte demande l'index du nœud (`[search]`).
+« recherche JMAP », « JMAP en écriture », « identités et envoi JMAP » et « absence et scripts par JMAP ». La recherche dans le texte demande l'index du nœud (`[search]`).
 
 | Adresse | Réponse |
 | :--- | :--- |

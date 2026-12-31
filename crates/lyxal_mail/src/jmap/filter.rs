@@ -221,7 +221,7 @@ fn number(value: u64) -> i64 {
     i64::try_from(value).unwrap_or(i64::MAX)
 }
 
-fn date(value: UtcDate) -> Result<MailDatetime, MethodError> {
+pub(super) fn date(value: UtcDate) -> Result<MailDatetime, MethodError> {
     let value = value.get();
     MailDatetime::from_timestamp(value.unix_timestamp(), value.nanosecond()).ok_or_else(unsupported)
 }

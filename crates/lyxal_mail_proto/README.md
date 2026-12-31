@@ -463,7 +463,8 @@ aucun arrêt du processus ; aucune entrée-sortie : le crate compile et exécute
   `summary()` lit dans le code ce que le script peut faire (`requires`, `redirect` et cible
   calculée, `vacation`, `reject`, `editheader`, `include`), `compiled_bytes()` sa taille.
 * **Profil** (`Profile::lyxal`, plan §5.1) : comparateurs `i;octet`, `i;ascii-casemap`,
-  `i;ascii-numeric`, `fileinto`, `envelope`, `encoded-character`, `relational`, `subaddress`,
+  `i;ascii-numeric`, `fileinto`, `envelope`, `encoded-character` (`${hex:…}`, `${unicode:…}`, comme `${nom}` de `variables`, laissés tels
+  quels sans leur `require`), `relational`, `subaddress`,
   `copy`, `body`, `imap4flags`, `variables`, `vacation`, `vacation-seconds`, `date`, `index`,
   `mailbox`, `special-use`, `mailboxid`, `duplicate`, `include`, `reject`, `ereject`,
   `editheader`, `mime`, `foreverypart`, `extracttext`, `replace`, `enclose`, `environment`,
@@ -508,7 +509,10 @@ aucun arrêt du processus ; aucune entrée-sortie : le crate compile et exécute
   aucune réponse à `<>`, à `MAILER-DAEMON`, `owner-*`, `*-request`, à un message
   `Auto-Submitted` autre que `no`, `Precedence: bulk`, `list` ou `junk`, `List-*`, ni à un
   message dont aucune adresse du compte n'est destinataire ; sujet `Auto: <sujet>` par défaut ;
-  une réponse par expéditeur et par période (demande `Seen` de sorte `Vacation`).
+  une réponse par expéditeur et par période (demande `Seen` de sorte `Vacation`). En-têtes en
+  ASCII (RFC 2047), sans caractère de contrôle ni champ mal formé du message reçu.
+  `sieve::absence` (sous-lot 12g) engendre et compile le script d'une seule action d'une absence
+  réglée hors des filtres : textes échappés, texte et HTML en une entité de 512 Kio au plus.
 * **En-têtes protégés** : `editheader`, `replace` et `enclose` ne retirent ni n'ajoutent
   `Received`, `Authentication-Results`, `DKIM-Signature`, `Return-Path`, `Auto-Submitted` ni
   aucun `ARC-*` (sans égard à la casse).
@@ -950,7 +954,8 @@ session POP3 pour `USER` / `PASS` et `AUTH PLAIN` (sous-lot 9e).
   `jmap_filter` (programme borné, même réponse que le filtre d'origine) et `jmap_message` (message
   créé puis relu, sujet et texte gardés ; message quelconque lu avec toutes ses propriétés)
   (sous-lot 12b, dictionnaire `fuzz/jmap.dict`), `jmap_snippet` (sous-lot 12d : extrait borné, marques
-  fermées, aucun autre HTML), paquet hors du workspace ;
+  fermées, aucun autre HTML), `sieve_absence` (sous-lot 12g : textes et message reçu quelconques,
+  script toujours compilé, une réponse au plus, relue, chaque en-tête une fois), paquet hors du workspace ;
   lancées par la CI (`scripts/ci/groupware_fuzz.sh lyxal_mail_proto`) : 30 s par cible sur une
   demande qui touche le crate, 600 s chaque semaine ; une heure par cible au lot 21
   (`cargo +nightly-2026-10-20 fuzz run <cible>`). Au lot 8, `imap_receiver` a trouvé une
@@ -969,7 +974,8 @@ session POP3 pour `USER` / `PASS` et `AUTH PLAIN` (sous-lot 9e).
   exécutions, `jmap_reference` 3 392 580, `jmap_patch` 2 503 026, `jmap_filter` 2 937 280,
   `jmap_message` 518 539, aucun arrêt (l'assertion de `jmap_patch` était fausse au premier
   passage : cible corrigée). Sous-lot 12d : `jmap_snippet` 163 660 exécutions en 120 s,
-  `jmap_message` 179 729 en 60 s, aucun arrêt.
+  `jmap_message` 179 729 en 60 s, aucun arrêt. Sous-lot 12g : `sieve_absence` 489 057
+  exécutions en 300 s, aucun arrêt.
 * `tests/sieve.rs` (sous-lot 10a) : exemples des RFC 5228, 5229, 5230, 5231, 5232, 3894, 5173,
   5233, 5235, 5293, 5429, 5490, 6609 et 7352 ; extensions refusées et `include :global` ;
   position des erreurs ; borne de la taille du script ; bornes d'instructions, de mémoire,
