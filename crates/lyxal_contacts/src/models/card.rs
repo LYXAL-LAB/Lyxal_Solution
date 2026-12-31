@@ -99,7 +99,8 @@ pub(crate) struct CardFindParams {
 }
 
 /// Résultat de `fn::contacts_card_find` : autant de places que de fiches demandées, jusqu'à la
-/// première trop longue.
+/// première trop longue, dans l'ordre demandé. Ni `books`, ni l'`id` et le `book` de chaque place :
+/// la recherche les tient déjà de ses fiches légères.
 #[derive(Clone, SurrealValue)]
 pub(crate) struct CardTexts {
     pub(crate) items: Vec<FoundCard>,
@@ -130,7 +131,8 @@ pub(crate) struct CardScan {
     pub(crate) next: Option<ScanPlace>,
 }
 
-/// Ce qui est en clair d'une fiche.
+/// Ce qui est en clair d'une fiche. Sans son `seq`, propre à son carnet : d'une fiche lue deux fois,
+/// la dernière lecture vaut.
 #[derive(Clone, SurrealValue)]
 pub(crate) struct LightCard {
     pub(crate) id: ContactsRecordId,
