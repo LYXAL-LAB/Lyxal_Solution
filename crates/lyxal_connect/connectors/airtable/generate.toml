@@ -521,3 +521,7 @@ workspace_restriction_update = "Modifier les restrictions d'un espace de travail
 "POST /v0/meta/workspaces/{workspaceId}/updateRestrictions" = "workspace_restriction_update"
 "POST /v0/{baseId}/{tableIdOrName}" = "record_create"
 "POST /v0/{baseId}/{tableIdOrName}/{recordId}/comments" = "comment_create"
+
+# Listes sans suite déclarée : raison contrôlée par la CI (scripts/ci/check_connectors.py)
+[pagination.exceptions]
+webhook_payload_list = "curseur de transaction gardé par l'appelant d'un appel à l'autre : lui seul fait avancer la liste"

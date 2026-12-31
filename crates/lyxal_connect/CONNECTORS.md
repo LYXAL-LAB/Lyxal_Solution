@@ -259,7 +259,7 @@ remise telle quelle à la requête suivante (`page`) :
 | Style | Déclaration | Requête de la page suivante | Page suivante rendue |
 | :--- | :--- | :--- | :--- |
 | `none` | — | — | — |
-| `cursor_param` | `param`, `next` (pointeur) ou `next_header` (en-tête), `has_more` (pointeur, facultatif), `stop_on_empty`, `items` | paramètre `param` = curseur | `{ <param>: curseur }` (Stripe `starting_after`, Slack `cursor`) |
+| `cursor_param` | `param`, `next` (pointeur) ou `next_header` (en-tête), `has_more` (pointeur, facultatif), `stop_on_empty`, `increasing`, `items` | paramètre `param` = curseur | `{ <param>: curseur }` (Stripe `starting_after`, Slack `cursor`) |
 | `page_token` | `param`, `next`, `has_more`, `stop_on_empty`, `items` | paramètre `param` = jeton | `{ <param>: jeton }` (Google `pageToken`) |
 | `next_url` | `next` (pointeur de l'adresse), `stop_on_empty`, `items`, `resume` | adresse complète, ou chemin absolu `/…` | `{ url }` (Microsoft `@odata.nextLink`, HubSpot `paging.next.link`, Bridge `pagination.next_uri`) |
 | `link_header` | — | adresse complète | `{ url }` de l'en-tête `Link` `rel="next"` (GitHub, Shopify REST) |
@@ -292,8 +292,9 @@ Options de la pagination (lot F1) :
   lignes) : une page plus courte que demandé ne prouve pas la fin. Avec `size`, l'entrée de taille
   porte ce maximum.
 * **Liste contrôlée** (lot P12) : `items`, sinon `output.pointer`, doit désigner une liste dans la réponse enregistrée de
-  l'opération ; la CI le refuse sinon. `[pagination.exceptions]` des réglages : `{ <opération> = "<raison>" }`, pour un exemple
-  du service incomplet ou mal formé.
+  l'opération. Une opération `*_list` qui a une entrée de page (`after`, `before`, `cursor`, `offset`, `page`…) déclare
+  sa suite. La CI refuse les deux cas sinon, sauf raison écrite dans `[pagination.exceptions]` des réglages :
+  `{ <opération> = "<raison>" }`. Elle compte et affiche les raisons « à examiner au lot F7 ».
 * **`max_rank`** (`page_number`, `offset_limit` avec `size`, lot F5) : rang au-delà duquel le service
   refuse de lire (10 000 pour Opendatasoft). La page qui le dépasserait n'est pas demandée ; si elle
   pouvait exister, la sortie de l'appel porte `truncated: true`.
@@ -309,6 +310,11 @@ Options de la pagination (lot F1) :
   encore un jeton ou une adresse sur la dernière page (HelloAsso `continuationToken`, Mailgun
   `paging.next`). Aucune suite après une page
   sans élément (les éléments sont ceux du pointeur `items`, sinon la sortie).
+* **`increasing: true`** (`cursor_param` avec `next`, sans `stop_on_empty`, lot P12) : pour un service dont un filtre
+  peut vider une page avant la fin de la liste (`payment_type_list` de Lightspeed Retail). Le curseur est un entier et
+  doit dépasser celui de la page demandée (zéro, ou l'entrée de l'appelant, sur la première). Zéro, valeur absente ou
+  borne qui n'avance pas : fin de la liste si la page est vide, `CONNECT_RESPONSE_INVALID` si elle porte des éléments
+  (valeur absente : fin dans les deux cas).
 * **Corps d'une lecture en POST** (`next_url`, `link_header`) : le corps déclaré, filtres compris, repart
   avec chaque page suivante ; les paramètres de requête sont ceux de l'adresse rendue.
 * **`resume`** (`next_url`, lot F6) : liaison d'une entrée facultative qui porte l'adresse gardée

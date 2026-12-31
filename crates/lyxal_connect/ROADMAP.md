@@ -256,6 +256,9 @@ Compléments du lot P7 :
 * **Wedof** : webhooks, même condition.
 * **360Learning** : envoi d'un cours SCORM (au-delà des 4 Mio d'une requête).
 
+**Lot F7** (avant P13) : relire les 101 listes marquées « à examiner au lot F7 » dans `[pagination.exceptions]`, déclarer leur suite
+ou écrire leur raison, puis retirer cette mention de `scripts/ci/check_connectors.py`.
+
 Compléments du lot P12 :
 
 * **Octopush** : déclencheur sans secret partagé, si l'essai réel montre qu'aucun en-tête ne peut être ajouté (interrogation).

@@ -77,3 +77,47 @@
         AND ($refused(503)).error.code = "CONNECT_REMOTE_UNAVAILABLE" AND ($refused(404)).error.code = "CONNECT_REMOTE_REJECTED"
         AND !string::contains(<string> $refused(404), "phrase");
 };
+
+-- test: listes suivies sur plusieurs pages : produits, cartes cadeaux, expéditions, catégories, appareils d'un client, tarifs, moyens de paiement
+-- en tant que: runner
+{
+    LET $pkg = fn::test_connector_lightspeed_retail();
+    LET $op = |$id: string| array::find($pkg.operations, |$o| $o.id = $id);
+    LET $read = |$id: string, $body: any, $page: any, $given: object| (fn::connect_declared_response($op($id), { response: { status: 200, headers: {}, body: $body }, input: $given, page: $page, language: "fr" })).data;
+    LET $ask = |$id: string, $page: any, $given: object| (fn::connect_declared_request($op($id), { input: $given, page: $page, config: {}, account: {}, language: "fr" })).query;
+    LET $aisle = |$id: string, $more: bool| { data: { data: { categories: [{ id: $id }] }, page_info: { has_next: $more, last_seen: $id } } };
+    RETURN
+        -- Produits : version la plus haute ; version omise sur la page vide ; une seule fiche avec sku
+        ($read("product_list", { data: [{ id: "p1" }, { id: "p2" }], version: { min: 5, max: 9 } }, NONE, {})).next == { after: "9" }
+        AND ($ask("product_list", { after: "9" }, {})).after = "9"
+        AND ($read("product_list", { data: [{ id: "p3" }], version: { min: 12, max: 12 } }, { after: "9" }, {})).next == { after: "12" }
+        AND ($read("product_list", { data: [] }, { after: "12" }, {})).next IS NONE
+        AND ($read("product_list", { data: { id: "p1" } }, NONE, { sku: "ABC" })).next IS NONE
+        AND ($read("product_list", { data: { id: "p1" } }, NONE, { sku: "ABC" })).output.data.id = "p1"
+        -- Cartes cadeaux : avant la dernière carte lue
+        AND ($read("gift_card_list", { data: [{ id: "g9" }, { id: "g5" }] }, NONE, {})).next == { before: "g5" }
+        AND ($ask("gift_card_list", { before: "g5" }, { page_size: 2 })) == { before: "g5", page_size: "2" }
+        AND ($read("gift_card_list", { data: [{ id: "g1" }] }, { before: "g5" }, {})).next == { before: "g1" }
+        AND ($read("gift_card_list", { data: [] }, { before: "g1" }, {})).next IS NONE
+        -- Expéditions : numéro de page, page courte suivie, page vide finale
+        AND ($read("fulfillment_list", { data: [{ id: "f1" }] }, NONE, {})).next == { page_number: 2 }
+        AND ($ask("fulfillment_list", { page_number: 2 }, {})).page_number = "2"
+        AND ($read("fulfillment_list", { data: [{ id: "f2" }] }, { page_number: 2 }, {})).next == { page_number: 3 }
+        AND ($read("fulfillment_list", { data: [] }, { page_number: 3 }, {})).next IS NONE
+        -- Catégories et appareils : suite dite par le service
+        AND ($read("product_category_list", $aisle("c1", true), NONE, {})).next == { after: "c1" }
+        AND ($read("product_category_list", $aisle("c2", false), { after: "c1" }, {})).next IS NONE
+        AND ($read("customer_service_item_list", { job_items: [{ item_id: "i1" }, { item_id: "i2" }], has_next: true }, NONE, {})).next == { after: "i2" }
+        AND ($read("customer_service_item_list", { job_items: [{ item_id: "i3" }], has_next: false }, { after: "i2" }, {})).next IS NONE
+        -- Tarifs : offset est ignoré sans page_size, qui a donc une valeur par défaut
+        AND ($op("price_book_entry_list")).input.fields.page_size.default = 100
+        AND ($read("price_book_entry_list", { data: [{ id: "t1" }, { id: "t2" }] }, NONE, { page_size: 2 })).next == { offset: 2 }
+        AND ($read("price_book_entry_list", { data: [] }, { offset: 2 }, { page_size: 2 })).next IS NONE
+        -- Moyens de paiement : page vidée par un filtre suivie ; borne nulle ou à zéro, fin
+        AND ($read("payment_type_list", { data: [{ id: "m1" }], version: { min: 1, max: 4 } }, NONE, { outlet_id: "o1" })).next == { after: "4" }
+        AND ($read("payment_type_list", { data: [], version: { min: 5, max: 30 } }, { after: "4" }, { outlet_id: "o1" })).next == { after: "30" }
+        AND ($ask("payment_type_list", { after: "30" }, { outlet_id: "o1" })) == { after: "30", outlet_id: "o1" }
+        AND ($read("payment_type_list", { data: [{ id: "m2" }], version: { min: 31, max: 31 } }, { after: "30" }, { outlet_id: "o1" })).next == { after: "31" }
+        AND ($read("payment_type_list", { data: [], version: { min: 0, max: 0 } }, { after: "31" }, { outlet_id: "o1" })).next IS NONE
+        AND ($read("payment_type_list", { data: [], version: { min: NULL, max: NULL } }, { after: "31" }, { outlet_id: "o1" })).next IS NONE;
+};

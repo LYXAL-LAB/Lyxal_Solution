@@ -1707,7 +1707,7 @@ s'ajoutent au parcours commun)
 | Guesty | API ouverte pendant l'essai ; liste des logements ; cinq connexions par jour ; signature des alertes |
 | Hostaway | **toute la description** ; heure des modifications ; première requête juste après la connexion |
 | Beds24 | crédits par lecture ; jeton renouvelé ; écriture d'une réservation |
-| Lightspeed Retail | ventes modifiées ; premier passage sans rien signaler ; jeton renouvelé ; débit |
+| Lightspeed Retail | ventes modifiées ; premier passage sans rien signaler ; jeton renouvelé ; débit ; moyens de paiement filtrés : une page vidée par le filtre, avec une borne nulle ou à zéro, alors que d'autres éléments restent (la liste s'arrêterait là) |
 | Lightspeed Restaurant | échange du code ; ventes fermées en retard ; pages de chaque famille |
 | TheFork | essai par une réservation inconnue ; heure des modifications ; débit du contrat |
 | Innovorder | **toute la description** ; durée d'une session ; ordre et heure des commandes modifiées |

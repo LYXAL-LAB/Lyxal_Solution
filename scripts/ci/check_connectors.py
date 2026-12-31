@@ -256,19 +256,76 @@ def pointed(value, pointer: str):
     return value
 
 
-def unlisted_pages(directory: Path, cases: Path | None = None) -> list[str]:
-    """Listes paginées dont le pointeur ne désigne pas une liste dans la réponse enregistrée (lot P12). Une réponse
-    lue par une fonction propre trouve elle-même ses éléments : elle n'est pas concernée."""
-    cases = cases or CONNECT / "tests" / "fixtures" / "recorded" / directory.name
+# Entrées par lesquelles un service fait demander la page suivante (nom ramené en minuscules soulignées)
+PAGE_INPUTS = {"after", "before", "cursor", "offset", "page", "page_number", "page_index", "page_token", "page_cursor",
+               "skip", "start", "start_at", "start_index", "starting_after", "next_token", "next_page", "next_cursor",
+               "from_id", "since_id", "continuation_token"}
+# Raison provisoire d'une liste dont la documentation n'a pas encore été relue, comptée à chaque passage ; le lot F7
+# la ramène à zéro et la retire
+TO_REVIEW = "à examiner au lot F7"
+# Raisons des connecteurs écrits à la main, qui n'ont pas de generate.toml
+WRITTEN_BY_HAND = {
+    "moodle": {"assignment_submission_list": "before est la date de remise la plus récente demandée, pas une page : liste entière"},
+    "salesforce": {
+        "deleted_record_list": "start et end sont les dates d'un intervalle, pas une page : liste entière",
+        "updated_record_list": "start et end sont les dates d'un intervalle, pas une page : liste entière",
+    },
+}
+
+
+def pagination_exceptions(directory: Path):
+    """Raisons écrites d'un connecteur : `[pagination.exceptions]` de ses réglages, ou `WRITTEN_BY_HAND`."""
     settings = directory / "generate.toml"
-    exceptions = tomllib.loads(settings.read_text(encoding="utf-8")).get("pagination", {}).get("exceptions", {}) if settings.exists() else {}
+    if not settings.exists():
+        return WRITTEN_BY_HAND.get(directory.name, {})
+    return tomllib.loads(settings.read_text(encoding="utf-8")).get("pagination", {}).get("exceptions", {})
+
+
+def page_inputs(operation: dict) -> list[str]:
+    """Paramètres de page d'une opération déclarée, liés à une entrée de l'appelant."""
+    bound = set()
+
+    def walk(value) -> None:
+        for key, item in value.items() if isinstance(value, dict) else enumerate(value) if isinstance(value, list) else ():
+            if isinstance(item, str) and item.startswith("input."):
+                last = re.sub(r".*\[(?=.)|\]$", "", str(key))
+                bound.add(re.sub(r"(?<=[a-z])(?=[A-Z])", "_", last).lower())
+            else:
+                walk(item)
+
+    http = operation.get("http") or {}
+    walk({"query": http.get("query"), "body": http.get("body")})
+    return sorted(bound & PAGE_INPUTS)
+
+
+def reviews_left(directory: Path) -> int:
+    """Listes dont la raison est encore `TO_REVIEW`."""
+    reasons = pagination_exceptions(directory)
+    return sum(reason == TO_REVIEW for reason in reasons.values()) if isinstance(reasons, dict) else 0
+
+
+def unlisted_pages(directory: Path, cases: Path | None = None) -> list[str]:
+    """Listes paginées dont le pointeur ne désigne pas une liste dans la réponse enregistrée, et opérations `*_list` qui
+    ont une entrée de page sans suite déclarée (lot P12). Une réponse lue par une fonction propre trouve elle-même ses
+    éléments et sa suite : elle n'est pas concernée."""
+    cases = cases or CONNECT / "tests" / "fixtures" / "recorded" / directory.name
+    exceptions = pagination_exceptions(directory)
     if not isinstance(exceptions, dict) or not all(isinstance(reason, str) and reason.strip() for reason in exceptions.values()):
         return [f"{directory.name} : [pagination.exceptions] : {{ <opération> = \"<raison>\" }} attendu"]
     failures, used = [], set()
     for service in sorted((directory / "services").glob("*.json")):
         for operation in json.loads(service.read_text(encoding="utf-8"))["operations"]:
             pagination, case = operation.get("pagination") or {}, cases / f"{operation['id']}.json"
-            if pagination.get("style", "none") == "none" or (operation.get("functions") or {}).get("response") or not case.exists():
+            if (operation.get("functions") or {}).get("response"):
+                continue
+            if pagination.get("style", "none") == "none":
+                if operation["id"].endswith("_list") and (asked := page_inputs(operation)):
+                    used.add(operation["id"])
+                    if operation["id"] not in exceptions:
+                        failures.append(f"{directory.name} : opération {operation['id']}, entrée de page ({', '.join(asked)}) sans suite déclarée : "
+                                        "l'écrire ([pagination.operations]), ou en donner la raison ([pagination.exceptions])")
+                continue
+            if not case.exists():
                 continue
             pointer = pagination.get("items") or (operation.get("output") or {}).get("pointer")
             counted = pagination["style"] in ("offset_limit", "page_number") or pagination.get("stop_on_empty")
@@ -383,6 +440,7 @@ def main() -> int:
         )
     print(f"Paquets : {len(connectors)} acceptés attendus (dont {len(generated)} généré(s)), "
           f"{len(refused)} refus attendus, {len(packages_refused)} paquet(s) refusé(s) attendu(s), {len(accepted)} acceptés d'essai ; primitives du Core permises : {len(embedded)}.")
+    print(f"Listes à examiner au lot F7 : {sum(map(reviews_left, connectors))}.")
     print(f"Échecs : {len(failures)}.")
     for failure in failures:
         print(f"::error::{failure}")

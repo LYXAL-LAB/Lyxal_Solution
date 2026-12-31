@@ -2683,6 +2683,9 @@ comparaison n'a été faite. Tout vient de la documentation des éditeurs.
 **Non confirmé sans compte réel** :
 
 * Lightspeed Retail : ordre des résultats de la recherche au premier passage ; en son absence, la seconde lecture rattrape ;
+* Lightspeed Retail : page de `payment_type_list` vidée par un filtre avec une borne nulle ou à zéro alors que d'autres éléments
+  restent (la liste s'arrêterait là) ; ordre de `custom_inventory_adjustment_reason_list`, que la référence ne garantit pas
+  (au-delà de 100 raisons, un élément pourrait être sauté) ;
 * Lightspeed Restaurant : PKCE et authentification du client au point de jeton ; ventes fermées en retard au-delà de deux heures ;
 * TheFork : refus d'une réservation inconnue rendu en 404, sur lequel repose l'essai de la connexion ; heure des modifications ;
 * Innovorder : **toute la description**, tirée des exemples de la référence ; durée d'une session ; type du numéro d'une commande ;
@@ -2865,6 +2868,9 @@ adresses de téléchargement signées, clés d'abonnement d'un navigateur. Les a
 | 5 | Octopush | Secret partagé dans un en-tête exigé, faute de signature ; sous-comptes, transferts de crédit par jeton et codes à usage unique exclus |
 | 6 | Batch | API de la plateforme par projet seule ; téléchargement des exports exclu (redirection vers un hôte non documenté) |
 | 7 | Customer.io | API App et Track sous la clé privée ; API Pipelines, liens d'aperçu et envoi de fichiers exclus |
+
+Validé par le CTO le 2026-12-31 (délégation) : `increasing` du style `cursor_param` (`CONNECTORS.md` §5), et le contrôle des listes
+qui offrent une entrée de page sans suite déclarée (plan §17.60).
 
 ## Connecteurs du lot P9 : hôtellerie et location saisonnière
 

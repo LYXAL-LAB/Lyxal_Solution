@@ -6291,6 +6291,22 @@ La description préparée au lot P10 pour Lightspeed Retail et Innovorder a ét�
 génération redonne Lightspeed Retail à l'identique. Pour Innovorder, trois opérations changent : `order_list` exige une `limit` d'au
 moins 1, `external_id_set` accepte un fournisseur nul et `product_list` offre `should_include_vat_and_dates`.
 
+**Listes sans suite** (relecture de Lightspeed Retail). Une liste qui offre `after`, `offset` ou `page` sans déclarer de suite rend sa
+première page comme si c'était tout.
+
+* `lightspeed_retail` : suite déclarée pour `product_list`, `gift_card_list`, `fulfillment_list`, `product_category_list`,
+  `customer_service_item_list` et `payment_type_list` ; `price_book_entry_list` envoie toujours `page_size`, sans lequel le service
+  ignore `offset`. `promotion_promo_code_list` et `variant_attribute_list` n'ont aucune entrée de page dans la référence.
+* **`increasing` du style `cursor_param`** (validé par le CTO le 2026-12-31, délégation) : le curseur entier doit dépasser celui
+  de la page demandée. Zéro ou borne qui n'avance pas : fin sur une page vide, `CONNECT_RESPONSE_INVALID` sur une page qui porte
+  des éléments. Pour les moyens de paiement de Lightspeed Retail, dont un filtre peut vider une page avant la fin. Contrôle du
+  paquet et fonctions SurrealQL ; l'exécution en Rust ne change pas.
+* **Contrôle durable** : `check_connectors.py` refuse une opération `*_list` qui a une entrée de page sans suite ni raison écrite.
+  Les raisons connues sont écrites ; 101 listes portent « à examiner au lot F7 », et le contrôle affiche ce nombre.
+
+**Lot F7** (après P12, avant P13) : relire la documentation de ces 101 listes, déclarer leur suite ou écrire leur vraie raison,
+puis retirer la mention provisoire du contrôle.
+
 Points non confirmés et décisions : `README.md`, « Connecteurs du lot P12 ».
 
 ## Annexe A — Décisions L1 à L32 en vigueur

@@ -4954,7 +4954,7 @@ class Generator:
             # paramètre `include` ; lot C7 septies) : la réponse est rendue entière, la liste
             # restant comptée dans /data par la pagination
             pagination = self.pagination(name, operation, inputs, output)
-            if pagination and (pagination["style"] in ("offset_limit", "page_number") or pagination.get("stop_on_empty")):
+            if pagination and (pagination["style"] in ("offset_limit", "page_number") or pagination.get("stop_on_empty") or pagination.get("increasing")):
                 pagination.setdefault("items", output["pointer"])
             return None, pagination
         whole, lost = self.enveloped(*found)
@@ -4982,7 +4982,7 @@ class Generator:
         """Une pagination par rang (`offset_limit`, `page_number`) ou arrêtée par une page vide
         (`stop_on_empty`) compte les éléments de la page : sans liste désignée, la page suivante ne
         serait jamais demandée, sans erreur. Les opérations en défaut arrêtent la génération."""
-        if not pagination or not (pagination["style"] in ("offset_limit", "page_number") or pagination.get("stop_on_empty")):
+        if not pagination or not (pagination["style"] in ("offset_limit", "page_number") or pagination.get("stop_on_empty") or pagination.get("increasing")):
             return
         if pagination.get("items") is not None or (output or {}).get("pointer") is not None:
             return
@@ -6897,6 +6897,12 @@ def expected_next(pagination: dict | None, body, headers: dict, data, values: di
         if pagination.get("stop_on_empty"):
             listed = pointer_get(body, pagination["items"]) if pagination.get("items") else data
             if not isinstance(listed, list) or not listed:
+                return None
+        if pagination.get("increasing"):
+            # Borne entière qui dépasse celle de la page lue, ou l'entrée de l'appelant sur la première
+            reached = values.get((query or {}).get(pagination["param"]))
+            floor = reached if isinstance(reached, int) and not isinstance(reached, bool) else 0
+            if not cursor.isdigit() or int(cursor) <= floor:
                 return None
         key = pagination.get("field") if style in ("body_cursor", "graphql_cursor") else "cursor" if style == "continue_operation" else pagination["param"]
         return {key: cursor}

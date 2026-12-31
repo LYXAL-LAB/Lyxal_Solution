@@ -1395,6 +1395,14 @@ fn operation_check(
                 "pagination.stop_on_empty : cursor_param, page_token et next_url seulement".into(),
             );
         }
+        if pagination.increasing
+            && (style != "cursor_param" || pagination.next.is_none() || pagination.stop_on_empty)
+        {
+            refuse(
+                "pagination.increasing : cursor_param avec next, sans stop_on_empty, seulement"
+                    .into(),
+            );
+        }
         if style == "continue_operation" {
             let next = pagination.operation.as_deref().and_then(|name| {
                 all.iter()

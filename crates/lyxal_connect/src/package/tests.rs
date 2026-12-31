@@ -219,6 +219,7 @@ fn declaration_rules() {
         json!({ "style": "offset_limit", "param": "offset", "size": 20, "total": "/total", "step_by_size": true }),
         json!({ "style": "cursor_param", "param": "cursor", "next": "/next_cursor", "stop_on_empty": true, "items": "/items" }),
         json!({ "style": "next_url", "next": "/paging/next", "stop_on_empty": true, "items": "/items" }),
+        json!({ "style": "cursor_param", "param": "cursor", "next": "/version/max", "increasing": true, "items": "/items" }),
     ] {
         let mut files = echo_files();
         edit_service(&mut files, |s| {
@@ -263,6 +264,17 @@ fn declaration_rules() {
         check(
             &|s| s["operations"][2]["pagination"] = refused_step.clone(),
             reason,
+        );
+    }
+    // Borne qui doit avancer : pointeur de cursor_param, sans fin par page vide
+    for refused_increase in [
+        json!({ "style": "page_token", "param": "cursor", "next": "/version/max", "increasing": true }),
+        json!({ "style": "cursor_param", "param": "cursor", "next_header": "x-cursor-next", "increasing": true }),
+        json!({ "style": "cursor_param", "param": "cursor", "next": "/version/max", "stop_on_empty": true, "increasing": true }),
+    ] {
+        check(
+            &|s| s["operations"][2]["pagination"] = refused_increase.clone(),
+            "pagination.increasing",
         );
     }
     // Fin par page vide : curseur, jeton ou adresse suivante seulement
