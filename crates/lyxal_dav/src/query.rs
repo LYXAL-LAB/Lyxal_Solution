@@ -42,6 +42,16 @@ impl<C> Filter<C> {
         }
     }
 
+    /// L'une des conditions est-elle ainsi ?
+    pub fn contains(&self, is: &impl Fn(&C) -> bool) -> bool {
+        match self {
+            Self::All(all) | Self::Any(all) | Self::None(all) => {
+                all.iter().any(|one| one.contains(is))
+            }
+            Self::Is(condition) => is(condition),
+        }
+    }
+
     /// Première condition que tout résultat remplit, parmi celles que `pick` reconnaît.
     pub fn required<'f, T>(&'f self, pick: &impl Fn(&'f C) -> Option<T>) -> Option<T> {
         match self {
@@ -81,6 +91,11 @@ impl Words {
         }
         words.retain(|word| !word.is_empty());
         Self(words)
+    }
+
+    /// Rien à chercher.
+    pub fn is_empty(&self) -> bool {
+        self.0.is_empty()
     }
 
     /// Chacun est-il dans l'un de ces textes, déjà pliés ?
@@ -148,6 +163,31 @@ mod tests {
             assert_eq!(Words::parse(text).0, words, "{text}");
         }
         assert_eq!(format!("{:?}", Words::parse("a b")), "Words(2)");
+    }
+
+    #[test]
+    fn an_unknown_answer_counts_only_if_the_others_do_not_decide() {
+        use Filter::{All, Any, None as Neither};
+        let is = |answer| Filter::Is(answer);
+        let (yes, no, unsure) = (Some(true), Some(false), None);
+        for (filter, answer) in [
+            (All(vec![]), yes),
+            (Any(vec![]), no),
+            (Neither(vec![]), yes),
+            (All(vec![is(yes), is(unsure)]), unsure),
+            (All(vec![is(unsure), is(no)]), no),
+            (Any(vec![is(unsure), is(yes)]), yes),
+            (Any(vec![is(no), is(unsure)]), unsure),
+            (Neither(vec![is(unsure), is(yes)]), no),
+            (Neither(vec![is(no), is(unsure)]), unsure),
+            (Neither(vec![Neither(vec![is(yes)])]), yes),
+        ] {
+            assert_eq!(filter.judge(&mut |answer| *answer), answer, "{filter:?}");
+        }
+        let number = |one: &i32| (*one > 1).then_some(*one);
+        let nested = All(vec![Any(vec![is(3)]), All(vec![is(1), is(2)])]);
+        assert_eq!(nested.required(&number), Some(2));
+        assert!(nested.contains(&|one| *one == 3) && !nested.contains(&|one| *one == 4));
     }
 
     #[test]

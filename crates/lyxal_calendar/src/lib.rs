@@ -23,7 +23,9 @@ mod object;
 mod privacy;
 mod reminder;
 mod schedule;
+pub mod search;
 mod store;
+mod view;
 
 use lyxal_secrets::{FileKeys, SealedTexts};
 

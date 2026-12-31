@@ -33,7 +33,7 @@ use crate::{
     Budget, Parsed,
 };
 use kept::ICALENDAR;
-pub use occurrence::{restrict, EventOccurrence, EventOccurrences, RecurrenceKey};
+pub use occurrence::{exceptions, restrict, EventOccurrence, EventOccurrences, RecurrenceKey};
 
 /// Événements d'un texte, vus en JSCalendar.
 #[derive(Clone)]

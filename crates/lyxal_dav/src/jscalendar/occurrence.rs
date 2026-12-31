@@ -11,8 +11,13 @@ use super::{
 };
 use crate::{
     civil,
+    ical::Property,
     json::{check_received, widened, ConvertError, JsonLimit, JsonLimits, Object},
-    recur::{at_origins, expand_dated, moment::Moment, Window, ZonedMoment},
+    recur::{
+        at_origins, expand_dated,
+        moment::{Context, Moment},
+        Window, ZonedMoment,
+    },
     tz::{Zone, ZoneResolver},
     Budget,
 };
@@ -136,6 +141,23 @@ impl EventView<'_> {
             found: found.collect(),
             complete,
         }
+    }
+
+    /// Début de l'événement ou de la série, tel que l'écrit le texte.
+    pub fn start(
+        &self,
+        object: usize,
+        zones: &ZoneResolver<'_>,
+        budget: &mut Budget,
+    ) -> Option<ZonedMoment> {
+        let component = self.objects.get(object)?.trace.main.id?;
+        let entry = self
+            .calendar
+            .component(component)?
+            .entry(&Property::Dtstart)?;
+        let mut context = Context::new(self.calendar, zones, budget);
+        let start = context.moment(entry, entry.values().first()?)?;
+        Some(start.shown())
     }
 
     /// Occurrences entières d'une série, sans `iCalendar`, à leurs dates d'origine : début et
@@ -265,6 +287,34 @@ impl EventView<'_> {
     }
 }
 
+/// Donne à `each` chaque exception d'une série : sa clé, et l'occurrence entière. Les dates retirées
+/// n'en ont pas.
+pub fn exceptions(
+    object: &Object,
+    limits: &JsonLimits,
+    budget: &mut Budget,
+    mut each: impl FnMut(&str, Object, &mut Budget) -> Result<(), ConvertError>,
+) -> Result<(), ConvertError> {
+    let limits = &widened(limits, object);
+    let mut whole = object.clone();
+    let Some(Value::Object(overrides)) = whole.remove(OVERRIDES) else {
+        return Ok(());
+    };
+    // Une exception relit tout l'objet
+    let weight = u64::try_from(size_of(&whole) / 64).unwrap_or(u64::MAX);
+    for (key, said) in &overrides {
+        let Some(said) = said.as_object().filter(|said| !is_excluded(said)) else {
+            continue;
+        };
+        budget.spend(weight.saturating_add(1));
+        exhausted(budget)?;
+        let mut one = whole.clone();
+        occurrence(&mut one, key, Some(Cow::Borrowed(said)), limits)?;
+        each(key, one, budget)?;
+    }
+    Ok(())
+}
+
 /// Ce qu'une personne voit d'un événement : `filter` réduit l'objet, puis chaque exception une fois
 /// entière, et les patchs disent ce qui reste. `filter` ne touche ni `start` ni ce qu'une exception
 /// ne peut pas changer.
@@ -274,39 +324,26 @@ pub fn restrict(
     limits: &JsonLimits,
     budget: &mut Budget,
 ) -> Result<Object, ConvertError> {
-    let limits = &widened(limits, object);
-    let mut whole = object.clone();
-    let overrides = whole.remove(OVERRIDES);
-    let mut seen = whole.clone();
-    filter(&mut seen);
-    let Some(Value::Object(overrides)) = overrides else {
+    let mut seen = object.clone();
+    let Some(Value::Object(mut left)) = seen.remove(OVERRIDES) else {
+        filter(&mut seen);
         return Ok(seen);
     };
-    // Une exception relit tout l'objet
-    let weight = u64::try_from(size_of(&whole) / 64).unwrap_or(u64::MAX);
-    let mut left = Object::new();
-    for (key, said) in overrides {
-        if !budget.spend(weight.saturating_add(1)) {
-            break;
-        }
-        let Some(said) = said
-            .as_object()
-            .filter(|said| !said.contains_key("excluded"))
-        else {
-            left.insert(key, said);
-            continue;
-        };
-        let mut one = whole.clone();
-        occurrence(&mut one, &key, Some(Cow::Borrowed(said)), limits)?;
+    filter(&mut seen);
+    exceptions(object, limits, budget, |key, mut one, budget| {
         filter(&mut one);
         let mut base = seen.clone();
-        occurrence(&mut base, &key, None, limits)?;
+        occurrence(&mut base, key, None, limits)?;
         let said = patch(&base, &one, limits.max_path_bytes, budget);
-        left.insert(key, said.into());
-    }
-    exhausted(budget)?;
+        left.insert(key.into(), said.into());
+        exhausted(budget)
+    })?;
     seen.insert(OVERRIDES.into(), left.into());
     Ok(seen)
+}
+
+fn is_excluded(said: &Object) -> bool {
+    said.contains_key("excluded")
 }
 
 impl EventObject {

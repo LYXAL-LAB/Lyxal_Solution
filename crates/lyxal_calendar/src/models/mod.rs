@@ -22,6 +22,7 @@ pub use account::{
     Account, AccountCalendar, AccountChanges, AccountChangesParams, AccountListParams,
     CalendarMark, CalendarReached, EventPage, EventRef, EventRow, ObjectScanParams, ScanMark,
 };
+pub(crate) use account::{EventFindParams, FoundCalendar, FoundEvents};
 pub use collection::{
     Availability, Calendar, CalendarCreateParams, CalendarDeleteParams, CalendarDeleted,
     CalendarGetParams, CalendarHomeParams, CalendarListParams, CalendarPage, CalendarSummary,

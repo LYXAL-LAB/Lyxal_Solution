@@ -29,7 +29,7 @@ impl Address {
     }
 
     /// Adresse d'un `mailto:` (RFC 6068), sans ce qui suit `?`.
-    pub(crate) fn from_mailto(uri: &str) -> Option<Self> {
+    pub fn from_mailto(uri: &str) -> Option<Self> {
         let (scheme, address) = uri.trim().split_at_checked(7)?;
         let address = address.split('?').next()?;
         scheme

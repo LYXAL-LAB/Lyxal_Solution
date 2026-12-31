@@ -132,6 +132,11 @@ impl CalendarStore {
         self.call_fn("calendar_object_scan", params).await
     }
 
+    /// `fn::calendar_object_find`.
+    pub(crate) async fn object_find(&self, params: EventFindParams) -> Call<FoundEvents> {
+        self.call_fn("calendar_object_find", params).await
+    }
+
     /// `fn::calendar_object_put`.
     pub(crate) async fn object_put(&self, params: ObjectPutParams) -> Call<ObjectWritten> {
         self.call_fn_replayed(REPLAY, "calendar_object_put", params)

@@ -3,7 +3,8 @@
 //! Comptes d'une personne et leurs changements, par identifiant.
 
 use super::{
-    AccessLevel, Availability, CalendarDatetime, CalendarRecordId, PersonRef, StoredProperty,
+    AccessLevel, Availability, CalendarBytes, CalendarDatetime, CalendarRecordId, PersonRef,
+    StoredProperty,
 };
 use lyxal_surreal::SurrealValue;
 use std::fmt;
@@ -225,4 +226,42 @@ pub struct EventPage {
     pub items: Vec<EventRow>,
     /// Suite ; absente : fini.
     pub next: Option<ScanMark>,
+}
+
+/// Paramètres de `fn::calendar_object_find`.
+#[derive(Clone, SurrealValue)]
+pub(crate) struct EventFindParams {
+    /// Objets, 1 à 500.
+    pub(crate) objects: Vec<CalendarRecordId>,
+    /// Texte chiffré compris.
+    pub(crate) content: bool,
+    /// Octets de texte au plus, en tout.
+    pub(crate) max_bytes: Option<i64>,
+    pub(crate) person: Option<PersonRef>,
+}
+
+/// Agenda d'un objet trouvé.
+#[derive(Clone, SurrealValue)]
+pub(crate) struct FoundCalendar {
+    pub(crate) id: CalendarRecordId,
+    pub(crate) level: AccessLevel,
+    /// Adresses du propriétaire, avec les textes d'un agenda d'autrui.
+    pub(crate) addresses: Vec<String>,
+}
+
+/// Objet demandé par son identifiant ; sans agenda : inconnu, interdit ou secret.
+#[derive(Clone, SurrealValue)]
+pub(crate) struct FoundEvent {
+    pub(crate) collection: Option<CalendarRecordId>,
+    pub(crate) content: Option<CalendarBytes>,
+    pub(crate) sealed_key: Option<String>,
+    /// Vrai si le texte aurait dépassé `max_bytes` ; dernier de la réponse.
+    pub(crate) too_long: Option<bool>,
+}
+
+/// Résultat de `fn::calendar_object_find`.
+#[derive(Clone, SurrealValue)]
+pub(crate) struct FoundEvents {
+    pub(crate) calendars: Vec<FoundCalendar>,
+    pub(crate) items: Vec<FoundEvent>,
 }
