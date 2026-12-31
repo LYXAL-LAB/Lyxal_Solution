@@ -80,7 +80,8 @@ DEFINE FUNCTION OVERWRITE fn::contacts_account_changes($params: object) {
     -- Suppressions oubliées depuis ce que le client avait, ou numéro inconnu
     IF $states.any(|$one| $one.base > $one.since OR $one.since > $one.seq OR ($one.had > 0 AND $one.had < $one.floor)) { RETURN fn::error_result("CONTACTS_SYNC_TOKEN_EXPIRED", $p.language, {}); };
     -- Un carnet entier tient dans la page si son numéro n'a pas avancé de plus que la place restante : une fiche par numéro
-    -- au plus. Le premier qui n'y tient pas est lu à part, borné, et clôt la page : dans une fermeture, LIMIT ne borne pas la lecture
+    -- au plus. Le premier qui n'y tient pas est lu à part, borné, et clôt la page : dans une fermeture, ou avec ORDER BY, LIMIT
+    -- ne borne pas la lecture ; l'index rend les numéros dans l'ordre
     LET $moved = $states.filter(|$one| $one.since < $one.seq);
     LET $fit = array::fold($moved, { left: $p.limit, count: 0, open: true }, |$acc, $one| {
         LET $left = $acc.left - ($one.seq - $one.since);
@@ -93,8 +94,8 @@ DEFINE FUNCTION OVERWRITE fn::contacts_account_changes($params: object) {
     LET $base = $large.base;
     LET $room = $fit.left + 1;
     LET $rows = IF $large == NONE { [] } ELSE { array::concat(
-        (SELECT id, seq, create_seq > $base AS arrived, false AS gone FROM contacts_card WHERE book = $place AND seq > $since ORDER BY seq LIMIT $room),
-        (SELECT card AS id, seq, true AS gone FROM contacts_tombstone WHERE book = $place AND seq > $since AND card IS NOT NONE ORDER BY seq LIMIT $room)
+        (SELECT id, seq, create_seq > $base AS arrived, false AS gone FROM contacts_card WITH INDEX contacts_card_seq WHERE book = $place AND seq > $since LIMIT $room),
+        (SELECT card AS id, seq, true AS gone FROM contacts_tombstone WITH INDEX contacts_tombstone_seq WHERE book = $place AND seq > $since AND card IS NOT NONE LIMIT $room)
     ) };
     LET $sorted = (SELECT * FROM $rows ORDER BY seq);
     LET $cut = array::len($sorted) > $fit.left;
@@ -195,8 +196,8 @@ DEFINE FUNCTION OVERWRITE fn::contacts_card_scan($params: object) {
         LET $start = IF $id = $p.after.book { $since } ELSE { 0 };
         RETURN { id: $id, since: $start, most: math::min([$book.card_count, $book.seq - $start]) };
     });
-    -- Carnets qui tiennent entiers dans la page, puis le premier qui déborde, lu à part et borné : dans une fermeture, LIMIT
-    -- ne borne pas la lecture
+    -- Carnets qui tiennent entiers dans la page, puis le premier qui déborde, lu à part et borné : dans une fermeture, ou avec
+    -- ORDER BY, LIMIT ne borne pas la lecture ; l'index rend les numéros dans l'ordre
     LET $fit = array::fold($order, { left: $p.limit, count: 0, open: true }, |$acc, $one| {
         LET $left = $acc.left - $one.most;
         RETURN IF $acc.open AND $left >= 0 { { left: $left, count: $acc.count + 1, open: true } } ELSE { object::extend($acc, { open: false }) };
@@ -207,6 +208,6 @@ DEFINE FUNCTION OVERWRITE fn::contacts_card_scan($params: object) {
     LET $place = $large.id;
     LET $start = $large.since;
     LET $left = $fit.left;
-    LET $rows = IF $left = 0 { [] } ELSE { (SELECT * FROM contacts_card WHERE book = $place AND seq > $start ORDER BY seq LIMIT $left) };
+    LET $rows = (SELECT * FROM contacts_card WITH INDEX contacts_card_seq WHERE book = $place AND seq > $start LIMIT $left);
     RETURN fn::result_ok({ items: fn::contacts_cards_light(array::concat($whole, $rows)), next: { book: $place, seq: array::last($rows).seq ?? $start } });
 } COMMENT "Fiches légères de carnets, pour filtrer et trier sans ouvrir de texte ({ books (1 à 1 000), uid (seulement celles qui le portent), after (le next de la page d'avant, mêmes books), limit (5 000 au plus), person }) : { items : [{ id, book, uid, kind, display_name, given, surname, organization, emails, members, created et updated (dates dites par la fiche), size, seq }], next (absent : fini) }. Une fiche modifiée entre deux pages peut revenir, avec un seq plus grand ; aucune n'est oubliée tant qu'elle reste dans son carnet. CONTACTS_NOT_FOUND : un carnet n'est pas lisible. Droit : lire chaque carnet, ou session système au nom de person ({ identity, tenant })";

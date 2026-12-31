@@ -81,7 +81,8 @@ DEFINE FUNCTION OVERWRITE fn::calendar_account_changes($params: object) {
     -- Suppressions oubliées depuis ce que le client avait, ou numéro inconnu
     IF $states.any(|$one| $one.base > $one.since OR $one.since > $one.seq OR ($one.had > 0 AND $one.had < $one.floor)) { RETURN fn::error_result("CALENDAR_SYNC_TOKEN_EXPIRED", $p.language, {}); };
     -- Un agenda entier tient dans la page si son numéro n'a pas avancé de plus que la place restante : un objet par numéro
-    -- au plus. Le premier qui n'y tient pas est lu à part, borné, et clôt la page : dans une fermeture, LIMIT ne borne pas la lecture
+    -- au plus. Le premier qui n'y tient pas est lu à part, borné, et clôt la page : dans une fermeture, ou avec ORDER BY, LIMIT
+    -- ne borne pas la lecture ; l'index rend les numéros dans l'ordre
     LET $moved = $states.filter(|$one| $one.since < $one.seq);
     LET $fit = array::fold($moved, { left: $p.limit, count: 0, open: true }, |$acc, $one| {
         LET $left = $acc.left - ($one.seq - $one.since);
@@ -94,8 +95,8 @@ DEFINE FUNCTION OVERWRITE fn::calendar_account_changes($params: object) {
     LET $base = $large.base;
     LET $room = $fit.left + 1;
     LET $rows = IF $large == NONE { [] } ELSE { array::concat(
-        (SELECT id, seq, create_seq > $base AS arrived, false AS gone FROM calendar_object WHERE collection = $place AND component = "VEVENT" AND seq > $since ORDER BY seq LIMIT $room),
-        (SELECT object AS id, seq, true AS gone FROM calendar_tombstone WHERE collection = $place AND seq > $since AND object IS NOT NONE ORDER BY seq LIMIT $room)
+        (SELECT id, seq, create_seq > $base AS arrived, false AS gone FROM calendar_object WITH INDEX calendar_object_seq WHERE collection = $place AND component = "VEVENT" AND seq > $since LIMIT $room),
+        (SELECT object AS id, seq, true AS gone FROM calendar_tombstone WITH INDEX calendar_tombstone_seq WHERE collection = $place AND seq > $since AND object IS NOT NONE LIMIT $room)
     ) };
     LET $sorted = (SELECT * FROM $rows ORDER BY seq);
     LET $cut = array::len($sorted) > $fit.left;
