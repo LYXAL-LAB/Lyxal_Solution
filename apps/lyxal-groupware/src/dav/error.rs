@@ -5,7 +5,7 @@
 
 use crate::error::{
     GroupwareErrorInfo, DAV_BAD_REQUEST, DAV_RATE_LIMITED, DAV_TOO_LARGE, DAV_UNAUTHORIZED,
-    DAV_UNAVAILABLE,
+    DAV_UNAVAILABLE, PERSON_SESSIONS_FULL,
 };
 use crate::web::body::BodyError;
 use crate::web::{retry_after, Refused, CHALLENGE, RETRY_UNAVAILABLE};
@@ -28,6 +28,8 @@ pub(super) enum DavError {
     TooLarge,
     /// Mémoire, base ou clés indisponibles.
     Unavailable,
+    /// Plus de place pour la session d'une personne ; attente demandée.
+    SessionsFull(Duration),
     /// Corps non reçu dans le délai.
     Timeout,
     /// Adresse inconnue, ou que la personne ne peut pas voir.
@@ -51,6 +53,7 @@ impl DavError {
                 Some(DAV_TOO_LARGE)
             }
             Self::Unavailable => Some(DAV_UNAVAILABLE),
+            Self::SessionsFull(_) => Some(PERSON_SESSIONS_FULL),
             Self::Condition(_)
             | Self::Timeout
             | Self::NotFound
@@ -65,7 +68,7 @@ impl DavError {
             Self::Unauthorized => StatusCode::UNAUTHORIZED,
             Self::RateLimited(_) => StatusCode::TOO_MANY_REQUESTS,
             Self::TooLarge => StatusCode::PAYLOAD_TOO_LARGE,
-            Self::Unavailable => StatusCode::SERVICE_UNAVAILABLE,
+            Self::Unavailable | Self::SessionsFull(_) => StatusCode::SERVICE_UNAVAILABLE,
             Self::Timeout => StatusCode::REQUEST_TIMEOUT,
             Self::NotFound => StatusCode::NOT_FOUND,
             Self::MediaType => StatusCode::UNSUPPORTED_MEDIA_TYPE,
@@ -96,6 +99,7 @@ impl From<Refused> for DavError {
             Refused::NoIdentity => Self::NotFound,
             Refused::Concurrent(delay) | Refused::Requests(delay) => Self::RateLimited(delay),
             Refused::Unavailable => Self::Unavailable,
+            Refused::SessionsFull(delay) => Self::SessionsFull(delay),
         }
     }
 }
@@ -124,6 +128,12 @@ impl IntoResponse for DavError {
             }
             Self::Unavailable => {
                 headers.insert(header::RETRY_AFTER, retry_after(RETRY_UNAVAILABLE));
+            }
+            Self::SessionsFull(delay) => {
+                headers.insert(header::RETRY_AFTER, retry_after(*delay));
+                let text = HeaderValue::from_static("text/plain; charset=utf-8");
+                headers.insert(header::CONTENT_TYPE, text);
+                *response.body_mut() = Body::from(PERSON_SESSIONS_FULL.message);
             }
             Self::Condition(condition) => match condition.document() {
                 Ok(document) => {

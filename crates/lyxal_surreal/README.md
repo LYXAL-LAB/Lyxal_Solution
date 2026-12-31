@@ -62,7 +62,8 @@ let fixed = pool.fixed();                        // toujours la même connexion
 | Élément | Rôle |
 | :- | :- |
 | `SurrealPool::connect(&options, connections)` | Ouvre `connections` clients par `create_surreal_client`, l'un après l'autre ; la première ouverture en échec rend son erreur et ferme les clients déjà ouverts. Base embarquée (`mem://`, `memory`) : **un seul client** quel que soit `connections` (le moteur embarqué n'a pas de connexion, et chaque ouverture y créerait une base distincte) |
-| `SurrealPool::from(client)` | Pool d'un seul client : la forme d'un store posé sur un client unique (session d'un utilisateur, tests) |
+| `SurrealPool::from(client)` | Pool d'un seul client : la forme d'un store posé sur un client unique (tests, commandes) |
+| `SurrealPool::holding(client, held)` | Le même, qui garde `held` tant qu'une copie du pool existe et le libère après le client : place de la session d'une personne comptée par `lyxal_host::persons` |
 | `client()` | Client du tour suivant ; deux appels successifs rendent deux clients différents dès que le pool en a plusieurs |
 | `fixed()` | Connexion fixe : toujours le premier client. Pour ce qui tient à une connexion (requête `LIVE` et sa vérification, session d'un utilisateur clonée puis authentifiée) ou n'a pas à être réparti (installation, moteur du runtime) |
 | `clients()`, `size()` | Tous les clients (la connexion fixe en premier) et leur nombre, 1 au moins |

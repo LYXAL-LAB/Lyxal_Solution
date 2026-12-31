@@ -41,6 +41,9 @@ pub struct SurrealPool {
     shared: Arc<Shared>,
 }
 
+/// Valeur gardée avec les clients d'un pool.
+type Held = Arc<dyn std::any::Any + Send + Sync>;
+
 /// Clients et tour partagés par les copies d'un pool.
 struct Shared {
     /// Premier client : la connexion fixe du pool.
@@ -49,6 +52,9 @@ struct Shared {
     others: Vec<Surreal<Any>>,
     /// Appels déjà distribués.
     turn: AtomicUsize,
+    /// Gardé jusqu'à la libération des clients ([`SurrealPool::holding`]). Dernier champ : libéré
+    /// après eux.
+    _held: Option<Held>,
 }
 
 /// Résultat de la sonde des clients d'un pool (`SurrealPool::probe`).
@@ -105,13 +111,24 @@ impl SurrealPool {
     }
 
     fn of(first: Surreal<Any>, others: Vec<Surreal<Any>>) -> Self {
+        Self::build(first, others, None)
+    }
+
+    fn build(first: Surreal<Any>, others: Vec<Surreal<Any>>, held: Option<Held>) -> Self {
         Self {
             shared: Arc::new(Shared {
                 first,
                 others,
                 turn: AtomicUsize::new(0),
+                _held: held,
             }),
         }
+    }
+
+    /// Pool d'un seul client, qui garde `held` tant qu'une de ses copies existe, et le libère
+    /// après le client (place d'une session comptée par l'hôte, par exemple).
+    pub fn holding(client: Surreal<Any>, held: Arc<dyn std::any::Any + Send + Sync>) -> Self {
+        Self::build(client, Vec::new(), Some(held))
     }
 
     /// Client du tour suivant. Deux appels successifs rendent deux clients différents dès que
@@ -299,6 +316,21 @@ mod tests {
             assert_eq!(slot(pool.client()).await, 7);
         }
         assert_eq!(slot(pool.fixed()).await, 7);
+    }
+
+    /// La valeur gardée vit autant que la dernière copie du pool.
+    #[tokio::test]
+    async fn the_held_value_lives_as_long_as_the_clients() {
+        let held = Arc::new(());
+        let client = create_surreal_client(&options("mem://"))
+            .await
+            .expect("base embarquée");
+        let pool = SurrealPool::holding(client, held.clone());
+        let copy = pool.clone();
+        drop(pool);
+        assert_eq!(Arc::strong_count(&held), 2);
+        drop(copy);
+        assert_eq!(Arc::strong_count(&held), 1);
     }
 
     #[tokio::test]

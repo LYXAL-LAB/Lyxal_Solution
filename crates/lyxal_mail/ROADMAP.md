@@ -28,12 +28,6 @@ racine du dépôt ; chaque lot a son propre plan, validé par le CTO avant toute
   le webmail : son propre serveur ouvre la connexion et la relaie à la page ; un ticket court, obtenu
   par la session interactive et lié à une origine déclarée, ouvre le WebSocket ; la page interroge à
   intervalle régulier.
-* **Sessions des personnes sur une seule connexion à la base.** `lyxal_host::persons` ouvre la session
-  de chaque personne sur une même connexion WebSocket. SurrealDB 3.3.4 en accepte 256 par connexion
-  (`SURREAL_WEBSOCKET_MAX_ATTACHED_SESSIONS`), et une connexion IMAP garde la sienne : vers la 255e, le
-  nœud refuse toute nouvelle connexion, IMAP, DAV et JMAP. Une connexion n'utilise pas non plus tous les
-  cœurs de la base. En attendant, la variable est relevée sur le serveur SurrealDB. Proposé : plusieurs
-  connexions sans compte, prises à tour de rôle ; IMAP pourrait aussi rendre sa session pendant la veille.
 * **Coût des contrôles de droits** (12i) : environ 15 ms de processeur de la base par contrôle, donc
   50 % d'un cœur pour 1 000 mots de passe toutes les 30 s. Proposé avec `fn::auth_app_password_permitted` :
   un contrôle par lots, en session système.

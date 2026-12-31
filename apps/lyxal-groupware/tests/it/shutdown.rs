@@ -101,6 +101,9 @@ async fn host_starts_serves_health_and_drains_on_shutdown() {
             Duration::from_secs(5),
         ),
         started.mail.clone(),
+        lyxal_host::database::Database::from(client.clone())
+            .persons()
+            .clone(),
     );
     assert_eq!(get(&router, "/live").await.0, StatusCode::NO_CONTENT);
     assert_eq!(get(&router, "/ready").await.0, StatusCode::NO_CONTENT);

@@ -11,7 +11,7 @@
 //! n'est qu'une enveloppe ; DAV et JMAP l'appellent directement (`crate::web`).
 //!
 //! Une session ouvre un client SurrealDB **au nom de l'utilisateur** : session neuve sur la
-//! connexion sans compte de l'hôte (`lyxal_host::persons`), rendue seulement une fois le jeton
+//! des connexions sans compte de l'hôte (`lyxal_host::persons`), rendue seulement une fois le jeton
 //! d'accès accepté (accès `lyxal_auth_<emplacement>`), comme les routes de `lyxal-server` ; un
 //! jeton renouvelé ouvre une autre session. Les fonctions des modules s'y exécutent sous les
 //! droits de l'utilisateur, recalculés par la base ; le jeton est renouvelé (`AppPasswordService::renew`) avant son expiration, et
@@ -31,7 +31,7 @@ use lyxal_auth::{
 };
 use lyxal_crypto::{SecretString, StaticKeyResolver};
 use lyxal_host::database::Database;
-use lyxal_host::persons::PersonSessions;
+use lyxal_host::persons::{PersonSession, PersonSessionError, PersonSessions};
 use lyxal_mail::login::{
     required_permission, LoginAttempt, LoginRefusal, MailAuthenticator, MailUser,
 };
@@ -105,11 +105,7 @@ impl AppLogins {
             return Err(LoginRefusal::Forbidden);
         }
         let client = self.persons.open(token.expose_secret()).await;
-        let client = client.map_err(|error| {
-            tracing::warn!(error = %error, "session SurrealDB de l'utilisateur refusée");
-            LoginRefusal::Unavailable
-        })?;
-        Ok((caller, SurrealPool::from(client)))
+        Ok((caller, client.map_err(not_opened)?.into()))
     }
 
     /// Vérifie `attempt` ; la session doit porter **au moins une** des permissions
@@ -154,7 +150,7 @@ pub struct UserSession {
     /// Quand renouveler le jeton d'accès.
     renew_at: Instant,
     /// Client authentifié par ce jeton.
-    opened: Option<SurrealPool>,
+    opened: Option<PersonSession>,
 }
 
 /// Quand renouveler un jeton reçu à l'instant.
@@ -181,8 +177,8 @@ impl UserSession {
         if Instant::now() >= self.renew_at {
             return self.renewed().await;
         }
-        if let Some(client) = &self.opened {
-            return Ok(client.clone());
+        if let Some(session) = self.opened.as_ref().filter(|session| !session.is_lost()) {
+            return Ok(session.clone().into());
         }
         match self.connect().await {
             // La base refuse aussi le jeton d'un accès révoqué : le renouvellement les distingue
@@ -191,8 +187,8 @@ impl UserSession {
         }
     }
 
-    /// Oublie le client, que le prochain appel rouvrira. La base compte les sessions ouvertes sur
-    /// la connexion commune aux personnes : une attente n'en garde pas.
+    /// Oublie le client, que le prochain appel rouvrira : une attente ne garde pas de place parmi
+    /// les sessions des personnes.
     pub(crate) fn release(&mut self) {
         self.opened = None;
     }
@@ -211,17 +207,23 @@ impl UserSession {
     }
 
     async fn connect(&mut self) -> Result<SurrealPool, LoginRefusal> {
-        let session = self
-            .persons
-            .open(self.login.access_token.expose_secret())
-            .await
-            .map_err(|error| {
-                tracing::warn!(error = %error, "session SurrealDB de l'utilisateur refusée");
-                LoginRefusal::Unavailable
-            })?;
-        let client = SurrealPool::from(session);
-        self.opened = Some(client.clone());
-        Ok(client)
+        // La place de la session remplacée sert à la nouvelle
+        self.opened = None;
+        let token = self.login.access_token.expose_secret();
+        let session = self.persons.open(token).await.map_err(not_opened)?;
+        self.opened = Some(session.clone());
+        Ok(session.into())
+    }
+}
+
+/// Session SurrealDB non ouverte : panne, ou nœud sans place libre.
+fn not_opened(error: PersonSessionError) -> LoginRefusal {
+    tracing::warn!(%error, "session SurrealDB de l'utilisateur refusée");
+    match error {
+        PersonSessionError::Full => LoginRefusal::Full,
+        PersonSessionError::Refused(_)
+        | PersonSessionError::Unavailable(_)
+        | PersonSessionError::Timeout => LoginRefusal::Unavailable,
     }
 }
 

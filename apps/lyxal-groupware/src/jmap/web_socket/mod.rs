@@ -411,6 +411,10 @@ impl Desk {
             Err(LoginRefusal::Unavailable) => {
                 return Done::Answer(refused(asked.id, JmapError::Unavailable, asked.record));
             }
+            Err(LoginRefusal::Full) => {
+                let error = self.site.door.full().into();
+                return Done::Answer(refused(asked.id, error, asked.record));
+            }
             Err(_) => return Done::Rights(Box::new(asked)),
         };
         let opened = match server.open(user).await {

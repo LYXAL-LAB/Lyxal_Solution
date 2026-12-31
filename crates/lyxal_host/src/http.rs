@@ -287,7 +287,7 @@ async fn live() -> StatusCode {
 
 /// Prêt si les composants de l'hôte le sont, si une connexion au moins de la session système
 /// répond (une connexion muette parmi plusieurs est journalisée, elle ne retire pas le nœud) et
-/// si la connexion des sessions de personne répond, toujours sans droits.
+/// si une connexion au moins des sessions des personnes répond, toutes toujours sans droits.
 async fn ready(State(state): State<HostHealth>) -> StatusCode {
     if !state.registry.ready().await {
         return StatusCode::SERVICE_UNAVAILABLE;
@@ -305,7 +305,7 @@ async fn ready(State(state): State<HostHealth>) -> StatusCode {
         );
     }
     if let Err(error) = &persons {
-        tracing::warn!(%error, "connexion SurrealDB des sessions de personne inutilisable");
+        tracing::warn!(%error, "connexions SurrealDB des sessions des personnes inutilisables");
     }
     if probe.reachable() && persons.is_ok() {
         StatusCode::NO_CONTENT
@@ -333,6 +333,16 @@ async fn health<E>(State(state): State<HostHealth>) -> Result<Response, E>
 where
     E: From<RuntimeError> + IntoResponse,
 {
+    let persons = match state.database.persons().crowded() {
+        None => (HealthState::Healthy, None),
+        Some(reason) => {
+            tracing::warn!(%reason, "places des sessions des personnes bientôt épuisées");
+            (HealthState::Degraded, Some(reason))
+        }
+    };
+    (state.registry)
+        .set("person_sessions", persons.0, persons.1)
+        .await;
     let host = state.registry.snapshot().await;
     let observer = RuntimeObserver::new(
         state.runtime.store(),

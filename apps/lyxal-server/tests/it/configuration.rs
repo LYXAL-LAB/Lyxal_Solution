@@ -377,6 +377,8 @@ pub(crate) fn remote_config(endpoint: String) -> lyxal_host::config::DatabaseCon
         ),
         connect_timeout_seconds: 5,
         connections: std::num::NonZeroUsize::MIN,
+        person_connections: lyxal_host::config::default_person_connections(),
+        person_sessions: lyxal_host::config::default_person_sessions(),
     }
 }
 
@@ -406,6 +408,8 @@ async fn remote_database_without_credentials_is_refused() {
         password: None,
         connect_timeout_seconds: 1,
         connections: std::num::NonZeroUsize::MIN,
+        person_connections: lyxal_host::config::default_person_connections(),
+        person_sessions: lyxal_host::config::default_person_sessions(),
     };
     let error = lyxal_host::database::connect_database(&config)
         .await

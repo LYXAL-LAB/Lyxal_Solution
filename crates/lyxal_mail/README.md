@@ -2296,7 +2296,7 @@ message. Types : `Mailbox`, `Email`, `Thread`, `EmailDelivery`, `Identity`, `Ema
   Une base injoignable ne ferme rien avant 5 minutes. Les connexions d'un même mot de passe partagent
   un seul contrôle réussi ; un refus n'est jamais partagé. Seize contrôles au plus à la fois par nœud.
 * **Aucune session de base gardée** : la connexion en demande une à chaque contrôle et à chaque requête.
-  SurrealDB en accepte 256 par connexion de l'hôte (`apps/lyxal-groupware/docs/PRODUCTION-CHECKLIST.md`).
+  Leur nombre est borné par nœud (`lyxal_host::persons`) ; une connexion IMAP garde la sienne.
 * **Requête `LIVE` perdue** : rouverte à part, contrôlée chaque minute par `INFO FOR TABLE`. Tant qu'il en
   manque une, et une fois après sa réouverture, le worker relit les seuls comptes suivis, par lots de
   500, toutes les 30 s. Sonde « dégradé » après une minute ; connexions fermées après 5 minutes sans
@@ -2806,7 +2806,7 @@ ses paragraphes, « plan du lot 8, §n »).
 **Authentification commune** (`login`, décision I6) : `MailAuthenticator` (fourni par l'hôte :
 mots de passe d'application de `lyxal_auth`), `MailUser` (store SurrealDB **au nom de
 l'utilisateur**, jeton renouvelé), `LoginAttempt` (identifiants, adresse réelle, protocole, nom
-du logiciel donné par `ID`), `LoginRefusal` (`invalid`, `forbidden`, `locked`, `unavailable`) ;
+du logiciel donné par `ID`), `LoginRefusal` (`invalid`, `forbidden`, `locked`, `unavailable`, `full` : plus de place sur le nœud) ;
 permission exigée par protocole (`required_permission` : `mail.send` pour le dépôt,
 `mail.mailbox.access` pour IMAP, POP3 et ManageSieve). Le protocole de la tentative est contrôlé
 par `lyxal_auth` contre ceux choisis à la création du mot de passe d'application (`smtp` pour

@@ -6,7 +6,7 @@
 use super::problem;
 use crate::error::{
     GroupwareErrorInfo, JMAP_BAD_REQUEST, JMAP_RATE_LIMITED, JMAP_TOO_LARGE, JMAP_UNAUTHORIZED,
-    JMAP_UNAVAILABLE,
+    JMAP_UNAVAILABLE, PERSON_SESSIONS_FULL,
 };
 use crate::web::body::BodyError;
 use crate::web::{retry_after, Refused, CHALLENGE, RETRY_UNAVAILABLE};
@@ -46,6 +46,8 @@ pub(super) enum JmapError {
     Method(Method),
     /// Mémoire, base ou clés indisponibles.
     Unavailable,
+    /// Plus de place pour la session d'une personne ; attente demandée.
+    SessionsFull(Duration),
     /// Nœud plein de connexions de notification, ou trop occupé à en ouvrir ; attente demandée.
     Busy(Duration),
     /// Trop de connexions de notification pour ce compte ou cette personne : limite, et attente
@@ -73,6 +75,7 @@ impl JmapError {
             | Self::RateLimited(_)
             | Self::TooManyStreams(..) => Some(JMAP_RATE_LIMITED),
             Self::Unavailable | Self::Busy(_) | Self::Failed => Some(JMAP_UNAVAILABLE),
+            Self::SessionsFull(_) => Some(PERSON_SESSIONS_FULL),
             Self::OverQuota
             | Self::Timeout
             | Self::NotFound
@@ -95,7 +98,9 @@ impl JmapError {
             Self::Timeout => StatusCode::REQUEST_TIMEOUT,
             Self::NotFound => StatusCode::NOT_FOUND,
             Self::Method(_) => StatusCode::METHOD_NOT_ALLOWED,
-            Self::Unavailable | Self::Busy(_) => StatusCode::SERVICE_UNAVAILABLE,
+            Self::Unavailable | Self::Busy(_) | Self::SessionsFull(_) => {
+                StatusCode::SERVICE_UNAVAILABLE
+            }
             Self::Origin => StatusCode::FORBIDDEN,
             Self::Upgrade => StatusCode::UPGRADE_REQUIRED,
             Self::Failed => StatusCode::INTERNAL_SERVER_ERROR,
@@ -164,6 +169,7 @@ impl From<Refused> for JmapError {
             Refused::Concurrent(delay) => Self::Concurrent(delay),
             Refused::Requests(delay) => Self::RateLimited(delay),
             Refused::Unavailable => Self::Unavailable,
+            Refused::SessionsFull(delay) => Self::SessionsFull(delay),
         }
     }
 }
@@ -196,6 +202,15 @@ impl IntoResponse for JmapError {
             Self::ConcurrentUpload(_) => limit("maxConcurrentUpload"),
             Self::UploadTooLarge => limit("maxSizeUpload"),
             Self::TooManyStreams(name, _) => limit(name),
+            Self::SessionsFull(_) => problem(
+                status,
+                &json!({
+                    "type": "about:blank",
+                    "status": status.as_u16(),
+                    "title": status.canonical_reason(),
+                    "detail": PERSON_SESSIONS_FULL.message,
+                }),
+            ),
             _ => problem(
                 status,
                 &json!({
@@ -214,6 +229,7 @@ impl IntoResponse for JmapError {
             | Self::ConcurrentUpload(delay)
             | Self::RateLimited(delay)
             | Self::TooManyStreams(_, delay)
+            | Self::SessionsFull(delay)
             | Self::Busy(delay) => {
                 headers.insert(header::RETRY_AFTER, retry_after(delay));
             }

@@ -375,7 +375,7 @@ async fn check(
         for renew in [false, true] {
             let user = match person.client(renew).await {
                 Ok(user) => user,
-                Err(LoginRefusal::Unavailable) => return Check::Unavailable,
+                Err(LoginRefusal::Unavailable | LoginRefusal::Full) => return Check::Unavailable,
                 Err(_) => return Check::Denied,
             };
             match mail.grant(user).await {

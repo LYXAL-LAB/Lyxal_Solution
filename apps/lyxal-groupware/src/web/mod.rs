@@ -39,6 +39,8 @@ const MAX_CLIENT_NAME: usize = 64;
 const RETRY_CONCURRENT: Duration = Duration::from_secs(1);
 /// Attente demandée quand la mémoire, la base ou les clés manquent.
 pub(crate) const RETRY_UNAVAILABLE: Duration = Duration::from_secs(5);
+/// Attente demandée quand le nœud n'a plus de place pour la session d'une personne.
+pub(crate) const RETRY_FULL: Duration = Duration::from_secs(30);
 
 /// Connexion qui porte une requête.
 #[derive(Clone)]
@@ -91,6 +93,8 @@ pub(crate) enum Refused {
     Requests(Duration),
     /// Base ou clés indisponibles.
     Unavailable,
+    /// Le nœud n'a plus de place pour la session d'une personne ; attente demandée.
+    SessionsFull(Duration),
 }
 
 impl Door {
@@ -150,7 +154,13 @@ impl Door {
         Ok(guard)
     }
 
-    /// Compte un refus de connexion ; la connexion est fermée, sauf en cas de panne.
+    /// Compte un refus faute de place pour la session de la personne.
+    pub(crate) fn full(&self) -> Refused {
+        self.metrics.count("logins.full", 1);
+        Refused::SessionsFull(RETRY_FULL)
+    }
+
+    /// Compte un refus de connexion ; la connexion est fermée, sauf en cas de panne ou de nœud plein.
     pub(crate) fn refused(&self, refusal: LoginRefusal, link: &Link) -> Refused {
         self.metrics.count(
             match refusal {
@@ -158,14 +168,18 @@ impl Door {
                 LoginRefusal::Forbidden => "logins.forbidden",
                 LoginRefusal::Locked => "logins.locked",
                 LoginRefusal::Unavailable => "logins.unavailable",
+                LoginRefusal::Full => "logins.full",
             },
             1,
         );
-        if refusal == LoginRefusal::Unavailable {
-            return Refused::Unavailable;
+        match refusal {
+            LoginRefusal::Unavailable => Refused::Unavailable,
+            LoginRefusal::Full => Refused::SessionsFull(RETRY_FULL),
+            LoginRefusal::Invalid | LoginRefusal::Forbidden | LoginRefusal::Locked => {
+                link.close.cancel();
+                Refused::Unauthorized
+            }
         }
-        link.close.cancel();
-        Refused::Unauthorized
     }
 }
 

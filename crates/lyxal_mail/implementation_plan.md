@@ -1677,10 +1677,28 @@ Taille : environ 3 000 lignes, essais compris.
 * `fn::mail_change_states` rend deux listes, `accounts` et `objects`, à la place d'une seule jointe ; `fn::mail_account_scope` rend `default_quota_bytes`, le compte portant déjà sa propre limite.
 * `retry:` d'EventSource tiré au hasard, et 16 ouvertures à la fois par nœud, pour la précision 2.
 * **Une ouverture dure 20 s au plus**, puis `503` : une base muette ne garde pas la place des autres.
-* **Aucune session de base gardée par une connexion.** Trouvé par la mesure : SurrealDB refuse la 256e session ouverte sur une même connexion, et toutes les sessions des personnes sortent d'une seule. Les notifications n'en gardent plus ; **IMAP en garde une par connexion** (existait avant ce sous-lot) : décision demandée dans `lm/ROADMAP.md`.
+* **Aucune session de base gardée par une connexion.** Trouvé par la mesure : SurrealDB refuse la 256e session ouverte sur une même connexion, et toutes les sessions des personnes sortent d'une seule. Les notifications n'en gardent plus ; **IMAP en garde une par connexion** : réglé par le lot « sessions des personnes ».
 * Un message déposé par la personne ne change pas `EmailDelivery` : seule une réception le fait.
 
 **Mesures** (README de `lyxal_mail`, « temps réel JMAP ») : tous les objectifs sont tenus par EventSource (p95 139 ms pour 500, 3,8 % d'un cœur pour 5, 89 Kio pour 100). Vague de 1 000 : toutes ouvertes en 66 à 133 s, une connexion IMAP neuve en 0,5 à 0,7 s au p95 pendant ce temps. Le p95 de WebSocket reste à refaire sur une machine calme.
+
+---
+
+# Lot court — sessions des personnes
+
+> **État : validé par le CTO (délégation, 2026-12-31).**
+
+**Objet.** SurrealDB 3.3.4 accepte 256 sessions par connexion WebSocket, celle d'origine comprise ; toutes les personnes d'un nœud passaient par une seule. L'hôte doit tenir ce plafond lui-même.
+
+1. **`lyxal_host::persons`** : plusieurs connexions sans compte, ouvertes au besoin, chacune prouvée sans droits. Une session va sur la connexion la moins chargée ; `[database] person_sessions` (200 par défaut, 255 au plus) par connexion, `person_connections` (32 par défaut) connexions au plus. `PersonSessions::open` rend une `PersonSession` qui porte sa place, rendue à sa libération (fin, abandon, `panic`) ; le store qui la reçoit garde cette place (`SurrealPool::holding`).
+2. **Connexion perdue.** Coupée, le SDK la rouvre et y rejoue ses sessions. Muette, elle ne reçoit plus de session neuve ; après trois sondes de suite en échec (worker `person_sessions`, toutes les 10 s), une connexion neuve qui répond la remplace, et ses sessions sont dites perdues : leur porteur en rouvre une. Base entière en panne : la remplaçante n'aboutit pas, rien n'est jeté.
+3. **Plafond.** `PersonSessionError::Full`, rendu tout de suite : `LoginRefusal::Full`, `NO [LIMIT]` en IMAP, `-ERR [SYS/TEMP]` en POP3, `NO (TRYLATER)` en ManageSieve, `454 4.7.0` au dépôt, `503` et `Retry-After` en DAV et JMAP (`GROUPWARE_PERSON_SESSIONS_FULL`) comme dans `lyxal-server` (`SERVER_PERSON_SESSIONS_FULL`), chacun avec son texte et sa mesure.
+4. **Sonde** `person_sessions` de `/health` : « dégradé » à 80 % des places, ou pendant 5 minutes après un refus. 80 % laisse un cinquième des places pour agir avant le premier refus.
+5. **Autres places** : connexions système (stores, `LIVE`) comptées sur l'hôte réel ; fil de notifications de `lyxal-server`, qui garde une session par flux, compris dans le point 1.
+
+**Essais** : par l'hôte réel, base 3.3.4 à sa limite par défaut : 600 sessions IMAP à la fois, puis DAV et JMAP ; une connexion sur trois perdue ; 1 000 ouvertures et fermetures sans fuite ; mémoire et latence par session avant et après.
+
+**Possibilités SurrealDB évaluées** : aucune table ni fonction nouvelle. Relever la limite du serveur (`SURREAL_WEBSOCKET_MAX_ATTACHED_SESSIONS`) : non retenu, un réglage oublié refuse toutes les personnes. Sessions HTTP (`/rpc`, 16 384 pour tout le serveur) : non retenues, limite commune aux nœuds.
 
 ---
 

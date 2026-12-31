@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 //! Port HTTP de l'hôte : `/live`, `/ready`, `/health` (ceux de `lyxal_host`, même contrat que
-//! `lyxal-server`) et `/metrics` (écoutes de courrier et budget mémoire, sans adresse IP). Le
+//! `lyxal-server`) et `/metrics` (sessions des personnes, écoutes de courrier et budget mémoire, sans adresse IP). Le
 //! port se lie par défaut à `127.0.0.1` : les routes ne demandent aucun jeton. Au choix de
 //! l'exploitant, le port se sert derrière un répartiteur qui envoie l'en-tête PROXY
 //! (`http.proxy_networks`) et en TLS (`http.tls`), avec les certificats des écoutes.
@@ -17,6 +17,7 @@ use axum::routing::get;
 use axum::{Json, Router};
 use lyxal_host::http::{health_routes, HostHealth, HttpStream, PrepareConnection};
 use lyxal_host::net::{log_network, normalize_ip};
+use lyxal_host::persons::{PersonSessions, PersonSessionsSnapshot};
 use proxy_header::io::ProxiedStream;
 use serde::Serialize;
 use std::net::SocketAddr;
@@ -27,21 +28,25 @@ use std::time::Instant;
 struct MetricsState {
     started_at: Instant,
     mail: MailNet,
+    persons: PersonSessions,
 }
 
 #[derive(Serialize)]
 struct MetricsResponse {
     uptime_seconds: u64,
+    /// Sessions des personnes sur les connexions à la base, et leur plafond.
+    person_sessions: PersonSessionsSnapshot,
     mail: MailSnapshot,
 }
 
 /// Routeur du port HTTP de l'hôte.
-pub fn router(health: HostHealth, mail: MailNet) -> Router {
+pub fn router(health: HostHealth, mail: MailNet, persons: PersonSessions) -> Router {
     Router::new()
         .route("/metrics", get(metrics))
         .with_state(MetricsState {
             started_at: Instant::now(),
             mail,
+            persons,
         })
         .merge(health_routes::<(), GroupwareError>(health))
 }
@@ -49,6 +54,7 @@ pub fn router(health: HostHealth, mail: MailNet) -> Router {
 async fn metrics(State(state): State<MetricsState>) -> Json<MetricsResponse> {
     Json(MetricsResponse {
         uptime_seconds: state.started_at.elapsed().as_secs(),
+        person_sessions: state.persons.snapshot(),
         mail: state.mail.snapshot(),
     })
 }

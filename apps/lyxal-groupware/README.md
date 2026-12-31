@@ -121,7 +121,7 @@ arrête le démarrage, sans être écrite au journal).
 | :--- | :--- |
 | `application` | `name`, `environment` |
 | `http` | `bind` (port de santé, `127.0.0.1:8090` par défaut : les routes ne demandent aucun jeton), `graceful_shutdown_seconds`, `tls` (`false` par défaut ; `true` : TLS avec les certificats de `[tls]`, ALPN `h2` et `http/1.1`), `proxy_networks` (en-tête PROXY exigé depuis ces réseaux, §5.3) |
-| `database` | `endpoint`, `namespace`, `database`, `connect_timeout_seconds` (même base que `lyxal-server`), `connections` (connexions de la session système : par défaut le nombre de cœurs, 16 au plus ; `0` refusé) |
+| `database` | `endpoint`, `namespace`, `database`, `connect_timeout_seconds` (même base que `lyxal-server`), `connections` (connexions de la session système : par défaut le nombre de cœurs, 16 au plus ; `0` refusé), `person_connections` (32) et `person_sessions` (200, 255 au plus) : connexions des sessions des personnes, et sessions par connexion (§7) |
 | `runtime` | délais d'installation, de démarrage et d'arrêt d'un module |
 | `limits` | voir §6 |
 | `tls` | `default = { certificate, private_key }` (certificat par défaut), `[[tls.certificates]]` (`names`, `certificate`, `private_key`), `reload_interval_seconds` (60, de 5 à 86 400), `handshake_timeout_seconds` (30, de 1 à 300) ; voir §5 |
@@ -316,7 +316,7 @@ destinataires, délais, limites de session). L'hôte lui remet :
   (`AUTH_APP_PASSWORD_NO_PERMISSION`) sont traduits en `LoginRefusal::Forbidden`, comme une
   permission absente : même réponse qu'un mauvais mot de passe pour le client, mesure
   `forbidden` à part, pour tous les protocoles ;
-* pour chaque connexion réussie, un client SurrealDB **au nom de l'utilisateur** : session de la
+* pour chaque connexion réussie, un client SurrealDB **au nom de l'utilisateur** : session d'une
   connexion sans compte (`lyxal_host::persons`), rendue une fois le jeton d'accès accepté (accès
   `lyxal_auth_<emplacement>` défini par `lyxal-server`) ; `AppPasswordService::renew` en ouvre
   une neuve une minute avant l'expiration ; le pool reste à la session système ;
@@ -815,7 +815,7 @@ dans la section `[smtp]` (§3).
 ## 7. Santé, mesures, journal
 
 * Port HTTP (`127.0.0.1:8090` par défaut) : `/live` (`204`), `/ready` (`204` ; `503` au démarrage,
-  à l'arrêt, et quand aucune connexion de la session système ne répond à la sonde), `/health` (`host` : composants `groupware`, `database`, `http` ; `modules` :
+  à l'arrêt, et quand aucune connexion de la session système ne répond à la sonde), `/health` (`host` : composants `groupware`, `database`, `http`, `person_sessions` ; `modules` :
   sondes du runtime, sans message interne ; `503` si un module est en panne) — mêmes routes que
   `lyxal-server`, par `lyxal_host` ; `/metrics` (JSON) : par écoute, connexions servies,
   ouvertes, plafond, refus par raison (en-têtes PROXY refusés compris), connexions venues par
@@ -827,6 +827,13 @@ dans la section `[smtp]` (§3).
   registre des rapports à émettre) ; écoute HTTPS et DAV (`mail.https`, §4 duodecies) ; rapports
   émis (`mail.reports_sent`, §4 nonies). Aucune
   adresse IP, aucun domaine.
+* **Sessions des personnes** (`lyxal_host::persons`) : chaque connexion IMAP, POP3, ManageSieve et de
+  dépôt garde une session de la base, chaque requête DAV et JMAP en prend une. Toutes les places
+  prises, le client l'apprend tout de suite et garde sa connexion : `NO [LIMIT]` (IMAP),
+  `-ERR [SYS/TEMP]` (POP3), `NO (TRYLATER)` (ManageSieve), `454 4.7.0` (dépôt), `503` (DAV et JMAP).
+  Mesures `person_sessions` (connexions, places, refus, connexions remplacées), et `auth.full`,
+  `auth_refused.full` ou `logins.full` par protocole. `/health` : `person_sessions` « dégradé » à
+  80 % des places, puis 5 minutes après un refus.
 * Sonde de `lyxal_mail` (une seule par module : `MailListenersHealthCheck` composée avec
   `MailHealthCheck`) : d'abord le service du courrier (« malade » si ses réglages sont
   illisibles, « dégradé » sans support de stockage ou sans clé maîtresse, antivirus configuré
@@ -862,6 +869,7 @@ installées avec le socle (hors empreinte du socle), contrôlées contre `src/er
 | `GROUPWARE_DAV_RATE_LIMITED` | Trop de requêtes DAV pour ce compte (`429`) |
 | `GROUPWARE_DAV_TOO_LARGE` | Corps de plus de 1 Mio, ou de 20 Mio à importer (`413`), trop d'adresses (`403`) |
 | `GROUPWARE_DAV_UNAVAILABLE` | Mémoire, base ou clés indisponibles (`503`) |
+| `GROUPWARE_PERSON_SESSIONS_FULL` | Plus de place pour la session d'une personne, en DAV et en JMAP (`503`, `Retry-After: 30`) |
 | `GROUPWARE_API_FORBIDDEN` | Import dans un agenda ou un carnet que la personne lit seulement (`403`) |
 | `GROUPWARE_API_NOT_FOUND` | Adresse de `/api/v1/` inconnue, ou hors des droits du mot de passe (`404`) |
 | `GROUPWARE_API_MEDIA_TYPE` | Type du fichier à importer absent ou refusé (`415`) |

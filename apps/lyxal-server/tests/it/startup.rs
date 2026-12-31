@@ -102,6 +102,8 @@ async fn server_starts_on_a_pool_of_connections_and_ready_follows_the_database()
     config.database = remote_config(endpoint);
     config.database.connections = std::num::NonZeroUsize::new(3).expect("connexions");
     config.database.connect_timeout_seconds = 3;
+    config.database.person_connections = std::num::NonZeroUsize::MIN;
+    config.database.person_sessions = std::num::NonZeroUsize::MIN;
     let config = Arc::new(config);
 
     let database = lyxal_host::database::connect_database(&config.database)
@@ -129,6 +131,25 @@ async fn server_starts_on_a_pool_of_connections_and_ready_follows_the_database()
         assert_eq!(status, StatusCode::OK, "{reply}");
         assert_eq!(reply["data"]["host"], "lyxal_server", "{reply}");
     }
+    // Une seule place : prise, la requête suivante est refusée tout de suite et par son nom
+    let held = database.persons().open(&admin).await.expect("session");
+    let (status, reply) = send(&router, "GET", MODULES, Some(&admin), None).await;
+    assert_eq!(status, StatusCode::SERVICE_UNAVAILABLE, "{reply}");
+    let code = &reply["error"]["code"];
+    assert_eq!(code, "SERVER_PERSON_SESSIONS_FULL", "{reply}");
+    drop(held);
+    let (status, reply) = send(&router, "GET", MODULES, Some(&admin), None).await;
+    assert_eq!(status, StatusCode::OK, "{reply}");
+    let (_, health) = get(&router, "/health").await;
+    let persons = &health["host"]["components"]["person_sessions"];
+    assert_eq!(persons["state"], "degraded", "{health}");
+    let (_, metrics) = get(&router, "/metrics").await;
+    let persons = &metrics["person_sessions"];
+    assert_eq!(
+        (&persons["sessions"], &persons["refused"]),
+        (&0.into(), &1.into())
+    );
+
     // Chaque connexion du pool est restée dans la session système (aucune n'a pris le jeton)
     for client in database.clients() {
         let mut response = client
