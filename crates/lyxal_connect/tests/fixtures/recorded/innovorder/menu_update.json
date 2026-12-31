@@ -1,0 +1,92 @@
+{
+  "connection": "static",
+  "auth_mode": "session",
+  "credentials": {
+    "parts": {
+      "username": "username-essai",
+      "password": "password-essai"
+    }
+  },
+  "login": {
+    "request": {
+      "method": "POST",
+      "path": "/oauth/login",
+      "headers": {
+        "content-type": "application/x-www-form-urlencoded"
+      },
+      "body_form": {
+        "grant_type": "password",
+        "rememberMe": "false",
+        "username": "username-essai",
+        "password": "password-essai"
+      }
+    },
+    "response": {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "access_token": "jeton-session-essai"
+      }
+    }
+  },
+  "input": {
+    "menu_id": 1,
+    "name": "Updated Menu Name",
+    "channels": [
+      2
+    ],
+    "pos_devices": [
+      8063
+    ],
+    "is_sync_from_pos_enabled": true
+  },
+  "request": {
+    "method": "PUT",
+    "path": "/v2/menus/1",
+    "query": {},
+    "body_json": {
+      "name": "Updated Menu Name",
+      "channels": [
+        2
+      ],
+      "posDevices": [
+        8063
+      ],
+      "isSyncFromPosEnabled": true
+    },
+    "headers": {
+      "authorization": "Bearer jeton-session-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "status": 200,
+      "code": "menu_update_succeed",
+      "message": "Menu has been successfully updated.",
+      "data": {
+        "menuId": 106477,
+        "name": "Updated Menu Name",
+        "updated_at": "2025-11-29T10:00:00.000Z",
+        "deactivatedUpsellingPagesCount": 0
+      }
+    }
+  },
+  "output": {
+    "status": 200,
+    "code": "menu_update_succeed",
+    "message": "Menu has been successfully updated.",
+    "data": {
+      "menuId": 106477,
+      "name": "Updated Menu Name",
+      "updated_at": "2025-11-29T10:00:00.000Z",
+      "deactivatedUpsellingPagesCount": 0
+    }
+  }
+}

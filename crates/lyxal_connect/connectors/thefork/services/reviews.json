@@ -1,0 +1,217 @@
+{
+  "operations": [
+    {
+      "id": "review_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les avis d'une période",
+        "en": "List reviews in a date range"
+      },
+      "input": {
+        "fields": {
+          "restaurant_uuid": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "start_date": {
+            "pipeline": [
+              {
+                "rule": "date_string"
+              }
+            ],
+            "required": true
+          },
+          "end_date": {
+            "pipeline": [
+              {
+                "rule": "date_string"
+              }
+            ],
+            "required": true
+          },
+          "with_comment_only": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 100
+                }
+              }
+            ]
+          },
+          "page": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "manager",
+          "v1",
+          "reviews"
+        ],
+        "query": {
+          "restaurantUuid": "input.restaurant_uuid",
+          "startDate": "input.start_date",
+          "endDate": "input.end_date",
+          "withCommentOnly": "input.with_comment_only",
+          "limit": "input.limit",
+          "page": "input.page"
+        }
+      },
+      "pagination": {
+        "style": "page_number",
+        "param": "page",
+        "start": 1,
+        "size": "input.limit",
+        "items": "/data",
+        "has_more": "/hasNext"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/data",
+        "key": "reviews"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/data/code"
+      }
+    },
+    {
+      "id": "review_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire un avis",
+        "en": "Get a review"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "manager",
+          "v1",
+          "reviews",
+          "input.id"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/data/code"
+      }
+    },
+    {
+      "id": "review_reply_set",
+      "effect": "write",
+      "labels": {
+        "fr": "Répondre à un avis",
+        "en": "Reply to a review"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "content": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "language": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[a-z]{2,3}$"
+                }
+              }
+            ],
+            "required": true,
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PUT",
+        "path": [
+          "manager",
+          "v1",
+          "reviews",
+          "input.id",
+          "reply"
+        ],
+        "body": {
+          "json": {
+            "content": "input.content",
+            "language": "input.language"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/data/code"
+      }
+    }
+  ]
+}

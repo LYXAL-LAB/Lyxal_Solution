@@ -1,0 +1,61 @@
+{
+  "connection": "oauth",
+  "scopes": [
+    "products:write"
+  ],
+  "config": {
+    "domain_prefix": "ma-boutique"
+  },
+  "input": {
+    "id": "exemple",
+    "body": [
+      {
+        "codes": [
+          {
+            "code": "exemple",
+            "type": "CUSTOM"
+          }
+        ]
+      }
+    ]
+  },
+  "request": {
+    "method": "POST",
+    "path": "/api/2026-10/product_families/exemple/products",
+    "query": {},
+    "body_json": [
+      {
+        "codes": [
+          {
+            "code": "exemple",
+            "type": "CUSTOM"
+          }
+        ]
+      }
+    ],
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 201,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": {
+        "product_ids": [
+          "exemple"
+        ]
+      }
+    }
+  },
+  "output": {
+    "data": {
+      "product_ids": [
+        "exemple"
+      ]
+    }
+  }
+}

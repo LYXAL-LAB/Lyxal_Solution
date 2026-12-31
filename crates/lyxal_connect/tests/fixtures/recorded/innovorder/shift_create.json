@@ -1,0 +1,109 @@
+{
+  "connection": "static",
+  "auth_mode": "session",
+  "credentials": {
+    "parts": {
+      "username": "username-essai",
+      "password": "password-essai"
+    }
+  },
+  "login": {
+    "request": {
+      "method": "POST",
+      "path": "/oauth/login",
+      "headers": {
+        "content-type": "application/x-www-form-urlencoded"
+      },
+      "body_form": {
+        "grant_type": "password",
+        "rememberMe": "false",
+        "username": "username-essai",
+        "password": "password-essai"
+      }
+    },
+    "response": {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "access_token": "jeton-session-essai"
+      }
+    }
+  },
+  "input": {
+    "brand_id": 15,
+    "restaurant_id": 4200,
+    "name": "Night Service",
+    "days_of_week": "5,6",
+    "start": 1320,
+    "end": 120,
+    "ends_tomorrow": true,
+    "color": "#9C27B0",
+    "is_enabled": true,
+    "is_default": false
+  },
+  "request": {
+    "method": "POST",
+    "path": "/shifts",
+    "query": {},
+    "body_json": {
+      "brandId": 15,
+      "restaurantId": 4200,
+      "name": "Night Service",
+      "daysOfWeek": "5,6",
+      "start": 1320,
+      "end": 120,
+      "endsTomorrow": true,
+      "color": "#9C27B0",
+      "isEnabled": true,
+      "isDefault": false
+    },
+    "headers": {
+      "authorization": "Bearer jeton-session-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 201,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "status": 201,
+      "code": "shift_created",
+      "message": "Shift created.",
+      "data": {
+        "shiftId": 303,
+        "brandId": 15,
+        "restaurantId": 4200,
+        "name": "Night Service",
+        "daysOfWeek": "5,6",
+        "start": 1320,
+        "end": 120,
+        "endsTomorrow": true,
+        "color": "#9C27B0",
+        "isEnabled": true,
+        "isDefault": false
+      }
+    }
+  },
+  "output": {
+    "status": 201,
+    "code": "shift_created",
+    "message": "Shift created.",
+    "data": {
+      "shiftId": 303,
+      "brandId": 15,
+      "restaurantId": 4200,
+      "name": "Night Service",
+      "daysOfWeek": "5,6",
+      "start": 1320,
+      "end": 120,
+      "endsTomorrow": true,
+      "color": "#9C27B0",
+      "isEnabled": true,
+      "isDefault": false
+    }
+  }
+}

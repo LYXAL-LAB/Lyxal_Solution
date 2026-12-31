@@ -1,0 +1,120 @@
+{
+  "connection": "static",
+  "auth_mode": "session",
+  "credentials": {
+    "parts": {
+      "username": "username-essai",
+      "password": "password-essai"
+    }
+  },
+  "login": {
+    "request": {
+      "method": "POST",
+      "path": "/oauth/login",
+      "headers": {
+        "content-type": "application/x-www-form-urlencoded"
+      },
+      "body_form": {
+        "grant_type": "password",
+        "rememberMe": "false",
+        "username": "username-essai",
+        "password": "password-essai"
+      }
+    },
+    "response": {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "access_token": "jeton-session-essai"
+      }
+    }
+  },
+  "input": {
+    "menu_id": 1,
+    "name": "Cooking Level",
+    "type": 1,
+    "min_choice": 1,
+    "max_choice": 1,
+    "ticket_label": "COOK",
+    "web_availability": true,
+    "kiosk_availability": true,
+    "step_product": [
+      {
+        "productId": 991,
+        "step_product": {
+          "price": 0,
+          "position": 1
+        }
+      },
+      {
+        "productId": 992,
+        "step_product": {
+          "price": 0,
+          "position": 2
+        }
+      }
+    ]
+  },
+  "request": {
+    "method": "POST",
+    "path": "/menus/1/steps",
+    "query": {},
+    "body_json": {
+      "name": "Cooking Level",
+      "type": 1,
+      "minChoice": 1,
+      "maxChoice": 1,
+      "ticketLabel": "COOK",
+      "webAvailability": true,
+      "kioskAvailability": true,
+      "stepProduct": [
+        {
+          "productId": 991,
+          "step_product": {
+            "price": 0,
+            "position": 1
+          }
+        },
+        {
+          "productId": 992,
+          "step_product": {
+            "price": 0,
+            "position": 2
+          }
+        }
+      ]
+    },
+    "headers": {
+      "authorization": "Bearer jeton-session-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 201,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "status": 201,
+      "code": "step_create_succeed",
+      "data": {
+        "stepId": 560,
+        "signature": "1e8b4d7a2c9f",
+        "name": "Cooking Level",
+        "type": 1
+      }
+    }
+  },
+  "output": {
+    "status": 201,
+    "code": "step_create_succeed",
+    "data": {
+      "stepId": 560,
+      "signature": "1e8b4d7a2c9f",
+      "name": "Cooking Level",
+      "type": 1
+    }
+  }
+}

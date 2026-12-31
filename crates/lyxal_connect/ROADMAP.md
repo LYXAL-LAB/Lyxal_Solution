@@ -170,8 +170,8 @@ V1, PR V1-4 : Microsoft complet » ; plan §8.1 quinquies) ; restent pour Micros
 [`CONNECTEURS_A_VENIR.md`](CONNECTEURS_A_VENIR.md) : 24 lots de
 services dans l'ordre (P1 à P24), ajouts nécessaires au format (A1 à A9), accès à demander aux éditeurs et
 seuil au-delà duquel un connecteur ne s'écrit que sur demande. Cette liste fixe l'ordre ; les restes des
-lots C ci-dessous y sont repris. P1 à P9 sont réalisés (README,
-« Connecteurs du lot P1 » à « du lot P9 »), Digiforma et Smoobu exceptés.
+lots C ci-dessous y sont repris. P1 à P10 sont réalisés (README,
+« Connecteurs du lot P1 » à « du lot P10 »), Digiforma et Smoobu exceptés.
 
 Compléments du lot P1 :
 
@@ -255,6 +255,15 @@ Compléments du lot P7 :
   signature sera publié.
 * **Wedof** : webhooks, même condition.
 * **360Learning** : envoi d'un cours SCORM (au-delà des 4 Mio d'une requête).
+
+Compléments du lot P10 :
+
+* **HubRise** : changements d'état des commandes, si le service offre un filtre sur la date de modification ou signe ses alertes
+  sous une forme que Lyxal vérifie ; connexion au niveau du compte ; envoi d'images.
+* **Lightspeed Retail** : images de produits en plusieurs parties (ajout A2) ; alertes signées.
+* **Lightspeed Restaurant** : alertes, protégées par un identifiant et un mot de passe `Basic` ; réservations, pour les plateformes agréées.
+* **TheFork** : alertes, et opérations de caisse (API distincte).
+* **Innovorder** : description à reprendre si l'éditeur publie un fichier OpenAPI.
 
 Compléments du lot P9 :
 

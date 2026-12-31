@@ -1,0 +1,62 @@
+{
+  "connection": "oauth",
+  "scopes": [],
+  "input": {
+    "cursor": "2026-01-02T00:00:00Z"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/v1/location/orders",
+    "query": {
+      "after": "2026-01-01T23:50:00Z",
+      "count": "100"
+    },
+    "headers": {}
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": [
+      {
+        "id": "5dpm9",
+        "location_id": "3r4s3-1",
+        "ref": "17654321",
+        "private_ref": null,
+        "status": "new",
+        "service_type": "delivery",
+        "channel": "Site web",
+        "created_at": "2026-01-02T17:07:53+02:00",
+        "created_by": "Site Exemple",
+        "expected_time": "2026-01-02T19:07:52+02:00",
+        "total": "17.10 EUR",
+        "customer": {
+          "first_name": "Camille",
+          "last_name": "Exemple"
+        }
+      }
+    ]
+  },
+  "output": {
+    "items": [
+      {
+        "key": "5dpm9",
+        "type": "order.created",
+        "data": {
+          "order_id": "5dpm9",
+          "location_id": "3r4s3-1",
+          "ref": "17654321",
+          "status": "new",
+          "service_type": "delivery",
+          "channel": "Site web",
+          "created_by": "Site Exemple",
+          "created_at": "2026-01-02T17:07:53+02:00",
+          "expected_time": "2026-01-02T19:07:52+02:00",
+          "total": "17.10 EUR"
+        }
+      }
+    ],
+    "cursor": "2026-01-02T15:07:53Z"
+  }
+}

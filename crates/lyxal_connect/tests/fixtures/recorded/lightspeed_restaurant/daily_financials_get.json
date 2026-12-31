@@ -1,0 +1,130 @@
+{
+  "connection": "oauth",
+  "scopes": [
+    "financial-api"
+  ],
+  "input": {
+    "business_location_id": 45454565682155,
+    "date": "2021-10-28",
+    "include_consumers": true
+  },
+  "request": {
+    "method": "GET",
+    "path": "/f/finance/45454565682155/dailyFinancials",
+    "query": {
+      "date": "2021-10-28",
+      "includeConsumers": "true"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "businessName": "My Business",
+      "nextStartOfDayAsIso8601": "2023-07-28T05:30:00-05:00",
+      "businessLocationId": 123456789,
+      "sales": [
+        {
+          "accountReference": "57X0j3hzTZ2oo9sdVWiUog==",
+          "accountFiscId": "A65315.17",
+          "receiptId": "R65315.13",
+          "source": {
+            "initialAccountId": "A65315.13",
+            "previousAccountId": "A65315.15"
+          },
+          "salesLines": [
+            {}
+          ],
+          "payments": [
+            {}
+          ],
+          "timeofOpening": "2023-02-14T19:58:48.224Z",
+          "timeofCloseAndPaid": "2023-02-14T20:04:08.734Z",
+          "cancelled": false,
+          "externalFiscalNumber": "exemple",
+          "tableNumber": "1",
+          "tableName": "Dining Room, Table 1",
+          "accountProfileCode": "AAP",
+          "ownerName": "Manager",
+          "ownerId": 14670,
+          "type": "SALE",
+          "externalReferences": [
+            "\"TASK:OO-{businessLocationId}-{unique-reference-code}\", \"TASK:OO-{businessLocationId}-(another-unique-reference-code)\""
+          ],
+          "nbCovers": 2.0,
+          "dineIn": true,
+          "deviceId": 75125,
+          "deviceName": "ipad9",
+          "voidReason": "Unhappy Client"
+        }
+      ],
+      "dataComplete": false,
+      "_links": {
+        "self": {
+          "href": "https://api.ikentoo.com/f/finance/141948669132802/financials/2021-08-30T14:00:00Z/2023-09-03T15:30:00Z?pageSize=10&include=payments",
+          "templated": true
+        },
+        "nextPage": {
+          "href": "https://api.ikentoo.com/f/finance/141948669132802/financials/2021-08-30T14:00:00Z/2023-09-03T15:30:00Z?pageSize=10&include=payments&nextPageToken=A65315.18",
+          "templated": true
+        }
+      }
+    }
+  },
+  "output": {
+    "businessName": "My Business",
+    "nextStartOfDayAsIso8601": "2023-07-28T05:30:00-05:00",
+    "businessLocationId": 123456789,
+    "sales": [
+      {
+        "accountReference": "57X0j3hzTZ2oo9sdVWiUog==",
+        "accountFiscId": "A65315.17",
+        "receiptId": "R65315.13",
+        "source": {
+          "initialAccountId": "A65315.13",
+          "previousAccountId": "A65315.15"
+        },
+        "salesLines": [
+          {}
+        ],
+        "payments": [
+          {}
+        ],
+        "timeofOpening": "2023-02-14T19:58:48.224Z",
+        "timeofCloseAndPaid": "2023-02-14T20:04:08.734Z",
+        "cancelled": false,
+        "externalFiscalNumber": "exemple",
+        "tableNumber": "1",
+        "tableName": "Dining Room, Table 1",
+        "accountProfileCode": "AAP",
+        "ownerName": "Manager",
+        "ownerId": 14670,
+        "type": "SALE",
+        "externalReferences": [
+          "\"TASK:OO-{businessLocationId}-{unique-reference-code}\", \"TASK:OO-{businessLocationId}-(another-unique-reference-code)\""
+        ],
+        "nbCovers": 2.0,
+        "dineIn": true,
+        "deviceId": 75125,
+        "deviceName": "ipad9",
+        "voidReason": "Unhappy Client"
+      }
+    ],
+    "dataComplete": false,
+    "_links": {
+      "self": {
+        "href": "https://api.ikentoo.com/f/finance/141948669132802/financials/2021-08-30T14:00:00Z/2023-09-03T15:30:00Z?pageSize=10&include=payments",
+        "templated": true
+      },
+      "nextPage": {
+        "href": "https://api.ikentoo.com/f/finance/141948669132802/financials/2021-08-30T14:00:00Z/2023-09-03T15:30:00Z?pageSize=10&include=payments&nextPageToken=A65315.18",
+        "templated": true
+      }
+    }
+  }
+}

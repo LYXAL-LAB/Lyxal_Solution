@@ -1,0 +1,147 @@
+{
+  "connection": "static",
+  "auth_mode": "session",
+  "credentials": {
+    "parts": {
+      "username": "username-essai",
+      "password": "password-essai"
+    }
+  },
+  "login": {
+    "request": {
+      "method": "POST",
+      "path": "/oauth/login",
+      "headers": {
+        "content-type": "application/x-www-form-urlencoded"
+      },
+      "body_form": {
+        "grant_type": "password",
+        "rememberMe": "false",
+        "username": "username-essai",
+        "password": "password-essai"
+      }
+    },
+    "response": {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "access_token": "jeton-session-essai"
+      }
+    }
+  },
+  "input": {
+    "brand_id": 491,
+    "customer_id": 130069,
+    "amount": 500,
+    "type": "1",
+    "source": "7",
+    "payment_origin": "4",
+    "restaurant_id": 1234,
+    "payment_origin_meta_data": "Online reload via API",
+    "external_order_reference": "EXT-ORD-001",
+    "external_user_reference": "EXT-USR-001",
+    "external_user_reference_id": "abc-123",
+    "external_daily_order_id": "DAILY-001",
+    "device_id": "device-001",
+    "unique_transaction_id": "unique-txn-001",
+    "accept_partial_transaction": false,
+    "is_partial_payment_accepted": false,
+    "unit_currency": false
+  },
+  "request": {
+    "method": "POST",
+    "path": "/transactions/ewallet",
+    "query": {},
+    "body_json": {
+      "brandId": 491,
+      "customerId": 130069,
+      "amount": 500,
+      "type": "1",
+      "source": "7",
+      "paymentOrigin": "4",
+      "restaurantId": 1234,
+      "paymentOriginMetaData": "Online reload via API",
+      "externalOrderReference": "EXT-ORD-001",
+      "externalUserReference": "EXT-USR-001",
+      "externalUserReferenceId": "abc-123",
+      "externalDailyOrderId": "DAILY-001",
+      "deviceId": "device-001",
+      "uniqueTransactionId": "unique-txn-001",
+      "acceptPartialTransaction": false,
+      "isPartialPaymentAccepted": false,
+      "unitCurrency": false
+    },
+    "headers": {
+      "authorization": "Bearer jeton-session-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "status": 200,
+      "code": "transaction_succeed",
+      "message": "Transaction has been proceed with success.",
+      "data": {
+        "transactionId": 592901,
+        "amount": 500,
+        "type": "1",
+        "source": "7",
+        "paymentOrigin": "4",
+        "brandId": 491,
+        "customerId": 130069,
+        "restaurantId": 1234,
+        "currency": "EUR",
+        "status": "1",
+        "externalOrderReference": "EXT-ORD-001",
+        "applyDate": "2024-01-15T10:30:00.000Z",
+        "created_at": "2024-01-15T10:30:00.000Z",
+        "customer": {
+          "customerId": 130069,
+          "firstName": "Alice",
+          "lastName": "Doe",
+          "email": "alice.doe@example.com",
+          "studentNumber": null,
+          "classroom": null,
+          "oldBalance": "1000",
+          "newBalance": "1500"
+        }
+      }
+    }
+  },
+  "output": {
+    "status": 200,
+    "code": "transaction_succeed",
+    "message": "Transaction has been proceed with success.",
+    "data": {
+      "transactionId": 592901,
+      "amount": 500,
+      "type": "1",
+      "source": "7",
+      "paymentOrigin": "4",
+      "brandId": 491,
+      "customerId": 130069,
+      "restaurantId": 1234,
+      "currency": "EUR",
+      "status": "1",
+      "externalOrderReference": "EXT-ORD-001",
+      "applyDate": "2024-01-15T10:30:00.000Z",
+      "created_at": "2024-01-15T10:30:00.000Z",
+      "customer": {
+        "customerId": 130069,
+        "firstName": "Alice",
+        "lastName": "Doe",
+        "email": "alice.doe@example.com",
+        "studentNumber": null,
+        "classroom": null,
+        "oldBalance": "1000",
+        "newBalance": "1500"
+      }
+    }
+  }
+}

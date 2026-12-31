@@ -1,0 +1,53 @@
+{
+  "connection": "oauth",
+  "scopes": [
+    "orders-api"
+  ],
+  "input": {
+    "i_kaccount_id": 0,
+    "i_kaccount_identifier": "A1234.56",
+    "third_party_payment_reference": "12345678901234",
+    "endpoint_id": "MY-AWESOME-ENDPOINT-ID",
+    "business_location_id": 45454565682155,
+    "task_ttl_in_ms": 60000,
+    "device_id": 12345678980,
+    "payment_method": "OOPAYMENT",
+    "payment_amount": 20.06,
+    "tip_amount": 2.5,
+    "target_printer_profile_id": 1773881235
+  },
+  "request": {
+    "method": "POST",
+    "path": "/o/op/1/pay",
+    "query": {},
+    "body_json": {
+      "iKaccountId": 0,
+      "iKaccountIdentifier": "A1234.56",
+      "thirdPartyPaymentReference": "12345678901234",
+      "endpointId": "MY-AWESOME-ENDPOINT-ID",
+      "businessLocationId": 45454565682155,
+      "taskTtlInMs": 60000,
+      "deviceId": 12345678980,
+      "paymentMethod": "OOPAYMENT",
+      "paymentAmount": 20.06,
+      "tipAmount": 2.5,
+      "targetPrinterProfileId": 1773881235
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "status": "ok"
+    }
+  },
+  "output": {
+    "status": "ok"
+  }
+}

@@ -1,0 +1,98 @@
+{
+  "connection": "static",
+  "auth_mode": "session",
+  "credentials": {
+    "parts": {
+      "username": "username-essai",
+      "password": "password-essai"
+    }
+  },
+  "login": {
+    "request": {
+      "method": "POST",
+      "path": "/oauth/login",
+      "headers": {
+        "content-type": "application/x-www-form-urlencoded"
+      },
+      "body_form": {
+        "grant_type": "password",
+        "rememberMe": "false",
+        "username": "username-essai",
+        "password": "password-essai"
+      }
+    },
+    "response": {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "access_token": "jeton-session-essai"
+      }
+    }
+  },
+  "input": {
+    "restaurant_id": 1
+  },
+  "request": {
+    "method": "GET",
+    "path": "/table-layouts",
+    "query": {
+      "restaurantId": "1"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-session-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "status": 200,
+      "code": "table_layout_succeed",
+      "message": "Table layout found.",
+      "data": [
+        {
+          "tableLayoutUuid": "f0e1d2c3-b4a5-6789-0fed-cba987654321",
+          "restaurantId": 200,
+          "name": "Ground Floor Layout",
+          "rooms": [
+            {
+              "roomId": "a1b2c3d4-e5f6-7890-abcd-ef1234567890",
+              "name": "Main Dining Hall",
+              "position": 0
+            },
+            {
+              "roomId": "dd445566-7788-99aa-bbcc-ddeeff001122",
+              "name": "Terrace",
+              "position": 1
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "output": {
+    "table_layouts": [
+      {
+        "tableLayoutUuid": "f0e1d2c3-b4a5-6789-0fed-cba987654321",
+        "restaurantId": 200,
+        "name": "Ground Floor Layout",
+        "rooms": [
+          {
+            "roomId": "a1b2c3d4-e5f6-7890-abcd-ef1234567890",
+            "name": "Main Dining Hall",
+            "position": 0
+          },
+          {
+            "roomId": "dd445566-7788-99aa-bbcc-ddeeff001122",
+            "name": "Terrace",
+            "position": 1
+          }
+        ]
+      }
+    ]
+  }
+}

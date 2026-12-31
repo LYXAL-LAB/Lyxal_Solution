@@ -1,0 +1,51 @@
+{
+  "connection": "oauth",
+  "scopes": [
+    "id-cards"
+  ],
+  "input": {
+    "business_location_id": 1,
+    "batch_id": 1,
+    "card_count": 1
+  },
+  "request": {
+    "method": "POST",
+    "path": "/id-cards/v1/business-locations/1/batches/1/cards",
+    "query": {},
+    "body_json": {
+      "cardCount": 1
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 201,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "batchId": 12345,
+      "cards": [
+        {
+          "id": 98765,
+          "consumerRecordId": 54321,
+          "consumerId": 13579,
+          "url": "https://example.com/id-cards/98765/qr-code"
+        }
+      ]
+    }
+  },
+  "output": {
+    "batchId": 12345,
+    "cards": [
+      {
+        "id": 98765,
+        "consumerRecordId": 54321,
+        "consumerId": 13579,
+        "url": "https://example.com/id-cards/98765/qr-code"
+      }
+    ]
+  }
+}

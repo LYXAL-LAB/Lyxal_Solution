@@ -1,0 +1,139 @@
+{
+  "connection": "static",
+  "auth_mode": "session",
+  "credentials": {
+    "parts": {
+      "username": "username-essai",
+      "password": "password-essai"
+    }
+  },
+  "login": {
+    "request": {
+      "method": "POST",
+      "path": "/oauth/login",
+      "headers": {
+        "content-type": "application/x-www-form-urlencoded"
+      },
+      "body_form": {
+        "grant_type": "password",
+        "rememberMe": "false",
+        "username": "username-essai",
+        "password": "password-essai"
+      }
+    },
+    "response": {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "access_token": "jeton-session-essai"
+      }
+    }
+  },
+  "input": {
+    "menu_id": 1,
+    "signature": "exemple",
+    "name": "Cheeseburger XL",
+    "price": 1350,
+    "vat": 1000,
+    "vat_group_id": 12,
+    "web_availability": true,
+    "kiosk_availability": true,
+    "tags": [
+      101
+    ],
+    "claim_order": 10,
+    "product_step": [
+      {
+        "stepId": 560,
+        "menuId": 106477,
+        "product_step": {
+          "position": 1
+        }
+      },
+      {
+        "stepId": 561,
+        "menuId": 106477,
+        "product_step": {
+          "position": 2
+        }
+      }
+    ],
+    "pos": {
+      "ticketLabel": "CHZBRG XL",
+      "discountable": true
+    }
+  },
+  "request": {
+    "method": "PUT",
+    "path": "/menus/1/products/exemple",
+    "query": {},
+    "body_json": {
+      "name": "Cheeseburger XL",
+      "price": 1350,
+      "vat": 1000,
+      "vatGroupId": 12,
+      "webAvailability": true,
+      "kioskAvailability": true,
+      "tags": [
+        101
+      ],
+      "claimOrder": 10,
+      "productStep": [
+        {
+          "stepId": 560,
+          "menuId": 106477,
+          "product_step": {
+            "position": 1
+          }
+        },
+        {
+          "stepId": 561,
+          "menuId": 106477,
+          "product_step": {
+            "position": 2
+          }
+        }
+      ],
+      "pos": {
+        "ticketLabel": "CHZBRG XL",
+        "discountable": true
+      }
+    },
+    "headers": {
+      "authorization": "Bearer jeton-session-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "status": 200,
+      "code": "product_update_succeed",
+      "message": "Product updated.",
+      "data": {
+        "productId": 464471,
+        "menuId": 106477,
+        "signature": "9b2f4c1a7e3d",
+        "name": "Cheeseburger XL",
+        "price": 1350
+      }
+    }
+  },
+  "output": {
+    "status": 200,
+    "code": "product_update_succeed",
+    "message": "Product updated.",
+    "data": {
+      "productId": 464471,
+      "menuId": 106477,
+      "signature": "9b2f4c1a7e3d",
+      "name": "Cheeseburger XL",
+      "price": 1350
+    }
+  }
+}

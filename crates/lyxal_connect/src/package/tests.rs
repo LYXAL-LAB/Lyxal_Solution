@@ -181,6 +181,21 @@ fn declaration_rules() {
         &|s| s["operations"][2]["output"]["pointer"] = json!("data"),
         "output",
     );
+    // Curseur d'un en-tête de réponse : cursor_param seulement, à la place de next, jamais un en-tête
+    // qui porte un secret
+    for refused_header in [
+        json!({ "style": "cursor_param", "param": "cursor", "next": "/next_cursor", "next_header": "x-cursor-next" }),
+        json!({ "style": "page_token", "param": "cursor", "next_header": "x-cursor-next" }),
+        json!({ "style": "cursor_param", "param": "cursor", "next_header": "X-Cursor-Next" }),
+        json!({ "style": "cursor_param", "param": "cursor", "next_header": "set-cookie" }),
+        json!({ "style": "cursor_param", "param": "cursor", "next_header": "authorization" }),
+        json!({ "style": "cursor_param", "param": "cursor", "next_header": "x-access-token" }),
+    ] {
+        check(
+            &|s| s["operations"][2]["pagination"] = refused_header.clone(),
+            "pagination.next_header",
+        );
+    }
     // Total d'une liste : numéro de page ou décalage seulement, taille d'une page connue
     check(
         &|s| s["operations"][2]["pagination"]["total"] = json!("/total"),
@@ -198,6 +213,7 @@ fn declaration_rules() {
         );
     }
     for accepted in [
+        json!({ "style": "cursor_param", "param": "cursor", "next_header": "x-cursor-next" }),
         json!({ "style": "page_number", "param": "page", "size": 20, "total": "/meta/total" }),
         json!({ "style": "offset_limit", "param": "offset", "size": "input.cursor", "total": "/total" }),
         json!({ "style": "cursor_param", "param": "cursor", "next": "/next_cursor", "stop_on_empty": true, "items": "/items" }),

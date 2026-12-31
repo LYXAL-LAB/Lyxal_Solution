@@ -1,0 +1,166 @@
+{
+  "id": "lightspeed_retail",
+  "version": "0.1.0",
+  "labels": {
+    "name": "connect.lightspeed_retail.name",
+    "description": "connect.lightspeed_retail.description"
+  },
+  "categories": [
+    "point_of_sale"
+  ],
+  "stability": "beta",
+  "documentation": "https://x-series-api.lightspeedhq.com/",
+  "hosts": {
+    "exact": [],
+    "suffixes": [
+      "retail.lightspeed.app"
+    ]
+  },
+  "base_url": "https://{domain_prefix}.retail.lightspeed.app/api/2026-10",
+  "address_labels": {
+    "domain_prefix": {
+      "source": "config",
+      "pipeline": [
+        {
+          "rule": "regex",
+          "options": {
+            "pattern": "^[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?$"
+          }
+        }
+      ]
+    }
+  },
+  "auth": [
+    {
+      "kind": "oauth2_code",
+      "apply": "bearer",
+      "authorize_url": "https://secure.retail.lightspeed.app/connect",
+      "token_url": "https://{domain_prefix}.retail.lightspeed.app/api/1.0/token",
+      "client_auth": "client_secret_post",
+      "pkce": "none",
+      "scope_separator": " ",
+      "default_scopes": [
+        "retailer:read",
+        "payment_types:read"
+      ],
+      "offered_scopes": [
+        "consignments:write:inventory_count",
+        "consignments:write:stock_order",
+        "consignments:write:stock_transfer"
+      ]
+    },
+    {
+      "kind": "bearer",
+      "apply": "bearer"
+    }
+  ],
+  "rate_limit": {
+    "per_second": 1,
+    "level": "connection"
+  },
+  "test": {
+    "operation": "account_whoami"
+  },
+  "whoami": {
+    "operation": "account_whoami"
+  },
+  "services": [
+    {
+      "id": "sales",
+      "labels": {
+        "fr": "Ventes et devis",
+        "en": "Sales and quotes"
+      }
+    },
+    {
+      "id": "products",
+      "labels": {
+        "fr": "Articles",
+        "en": "Products"
+      }
+    },
+    {
+      "id": "inventory",
+      "labels": {
+        "fr": "Stocks et transferts",
+        "en": "Inventory and transfers"
+      }
+    },
+    {
+      "id": "customers",
+      "labels": {
+        "fr": "Clients",
+        "en": "Customers"
+      }
+    },
+    {
+      "id": "credits",
+      "labels": {
+        "fr": "Cartes cadeaux et avoirs",
+        "en": "Gift cards and store credits"
+      }
+    },
+    {
+      "id": "promotions",
+      "labels": {
+        "fr": "Promotions et codes promotionnels",
+        "en": "Promotions and promo codes"
+      }
+    },
+    {
+      "id": "fulfillments",
+      "labels": {
+        "fr": "Préparation des commandes",
+        "en": "Fulfillments"
+      }
+    },
+    {
+      "id": "services",
+      "labels": {
+        "fr": "Ordres de service",
+        "en": "Service orders"
+      }
+    },
+    {
+      "id": "stores",
+      "labels": {
+        "fr": "Boutiques, caisses et paiements",
+        "en": "Outlets, registers and payments"
+      }
+    },
+    {
+      "id": "account",
+      "labels": {
+        "fr": "Compte, utilisateurs et règles",
+        "en": "Account, users and rules"
+      }
+    }
+  ],
+  "triggers": [
+    {
+      "id": "sales_polled",
+      "kind": "polling",
+      "operation": "sale_changes",
+      "dedup": "key",
+      "interval_seconds": 300,
+      "config": {
+        "fields": {
+          "outlet_id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}(-[0-9a-fA-F]{4}){3}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "labels": {
+        "name": "connect.lightspeed_retail.sales_polled"
+      }
+    }
+  ]
+}

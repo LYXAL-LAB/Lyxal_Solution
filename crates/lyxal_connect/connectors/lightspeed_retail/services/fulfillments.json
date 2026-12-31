@@ -1,0 +1,717 @@
+{
+  "operations": [
+    {
+      "id": "fulfillment_list",
+      "effect": "read",
+      "scopes": [
+        "sales:read",
+        "fulfillments:read"
+      ],
+      "labels": {
+        "fr": "Lister les préparations de commandes",
+        "en": "Get Fulfillments Summary"
+      },
+      "input": {
+        "fields": {
+          "outlet_id": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          },
+          "sale_id": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          },
+          "fulfillment_type": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "enum",
+                      "options": {
+                        "allowed": [
+                          "PICKUP",
+                          "DISPATCH",
+                          "SERVICE"
+                        ],
+                        "case_sensitive": true
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "fulfillment_state": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "enum",
+                      "options": {
+                        "allowed": [
+                          "OPEN",
+                          "STARTED",
+                          "PICKED",
+                          "PACKED",
+                          "FULFILLED"
+                        ],
+                        "case_sensitive": true
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "page_number": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1
+                }
+              }
+            ]
+          },
+          "page_size": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 100
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "fulfillments"
+        ],
+        "query": {
+          "outlet_id": "input.outlet_id",
+          "sale_id": "input.sale_id",
+          "fulfillment_type": "input.fulfillment_type",
+          "fulfillment_state": "input.fulfillment_state",
+          "page_number": "input.page_number",
+          "page_size": "input.page_size"
+        }
+      },
+      "output": {
+        "pointer": "/data",
+        "key": "fulfillments"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "sale_fulfill",
+      "effect": "write",
+      "scopes": [
+        "sales:write",
+        "fulfillments:write"
+      ],
+      "labels": {
+        "fr": "Remettre toute une vente",
+        "en": "Fulfill a Sale"
+      },
+      "input": {
+        "fields": {
+          "sale_id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "fulfillments",
+          "fulfill"
+        ],
+        "body": {
+          "json": {
+            "sale_id": "input.sale_id"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "fulfillment_fulfill",
+      "effect": "write",
+      "scopes": [
+        "sales:write",
+        "fulfillments:write"
+      ],
+      "labels": {
+        "fr": "Remettre des lignes d'une préparation",
+        "en": "Fulfill line items within a sale"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "line_items": {
+            "pipeline": [
+              {
+                "rule": "array_objects",
+                "options": {
+                  "allow_empty_objects": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000,
+                  "min_length": 1
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "is_object"
+                    },
+                    {
+                      "rule": "object",
+                      "options": {
+                        "schema": {
+                          "fields": {
+                            "quantity": {
+                              "pipeline": [
+                                {
+                                  "rule": "number",
+                                  "options": {
+                                    "min_value": 0
+                                  }
+                                }
+                              ],
+                              "required": true
+                            },
+                            "sale_line_item_id": {
+                              "pipeline": [
+                                {
+                                  "rule": "regex",
+                                  "options": {
+                                    "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                                  }
+                                }
+                              ],
+                              "required": true
+                            },
+                            "source_breakdown": {
+                              "pipeline": [
+                                {
+                                  "rule": "is_object"
+                                },
+                                {
+                                  "rule": "object",
+                                  "options": {
+                                    "schema": {
+                                      "fields": {
+                                        "quantity_from_not_started": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "number",
+                                              "options": {
+                                                "min_value": 0
+                                              }
+                                            }
+                                          ],
+                                          "required": true
+                                        },
+                                        "quantity_from_packed": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "number",
+                                              "options": {
+                                                "min_value": 0
+                                              }
+                                            }
+                                          ],
+                                          "required": true
+                                        },
+                                        "quantity_from_picked": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "number",
+                                              "options": {
+                                                "min_value": 0
+                                              }
+                                            }
+                                          ],
+                                          "required": true
+                                        }
+                                      },
+                                      "unknown_keys": "reject"
+                                    }
+                                  }
+                                }
+                              ]
+                            }
+                          },
+                          "unknown_keys": "reject"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            ],
+            "required": true
+          },
+          "version": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 0
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "fulfillments",
+          "input.id",
+          "fulfill"
+        ],
+        "body": {
+          "json": {
+            "line_items": "input.line_items",
+            "version": "input.version"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "fulfillment_history_get",
+      "effect": "read",
+      "scopes": [
+        "sales:read",
+        "fulfillments:read"
+      ],
+      "labels": {
+        "fr": "Lire l'historique d'une préparation",
+        "en": "Get Fulfillment History"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 0
+                }
+              }
+            ]
+          },
+          "cursor": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "fulfillments",
+          "input.id",
+          "history"
+        ],
+        "query": {
+          "limit": "input.limit",
+          "cursor": "input.cursor"
+        }
+      },
+      "pagination": {
+        "style": "cursor_param",
+        "param": "cursor",
+        "next": "/next_cursor"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/data",
+        "key": "history"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "fulfillment_pack",
+      "effect": "write",
+      "scopes": [
+        "sales:write",
+        "fulfillments:write"
+      ],
+      "labels": {
+        "fr": "Emballer des lignes d'une préparation",
+        "en": "Partial Pack line items within a sale"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "line_items": {
+            "pipeline": [
+              {
+                "rule": "array_objects",
+                "options": {
+                  "allow_empty_objects": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000,
+                  "min_length": 1
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "is_object"
+                    },
+                    {
+                      "rule": "object",
+                      "options": {
+                        "schema": {
+                          "fields": {
+                            "quantity": {
+                              "pipeline": [
+                                {
+                                  "rule": "number"
+                                }
+                              ],
+                              "required": true
+                            },
+                            "sale_line_item_id": {
+                              "pipeline": [
+                                {
+                                  "rule": "regex",
+                                  "options": {
+                                    "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                                  }
+                                }
+                              ],
+                              "required": true
+                            },
+                            "source_breakdown": {
+                              "pipeline": [
+                                {
+                                  "rule": "is_object"
+                                },
+                                {
+                                  "rule": "object",
+                                  "options": {
+                                    "schema": {
+                                      "fields": {
+                                        "quantity_from_not_started": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "number",
+                                              "options": {
+                                                "min_value": 0
+                                              }
+                                            }
+                                          ],
+                                          "required": true
+                                        },
+                                        "quantity_from_picked": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "number",
+                                              "options": {
+                                                "min_value": 0
+                                              }
+                                            }
+                                          ],
+                                          "required": true
+                                        }
+                                      },
+                                      "unknown_keys": "reject"
+                                    }
+                                  }
+                                }
+                              ]
+                            }
+                          },
+                          "unknown_keys": "reject"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            ],
+            "required": true
+          },
+          "version": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 0
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "fulfillments",
+          "input.id",
+          "pack"
+        ],
+        "body": {
+          "json": {
+            "line_items": "input.line_items",
+            "version": "input.version"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "fulfillment_pick",
+      "effect": "write",
+      "scopes": [
+        "sales:write",
+        "fulfillments:write"
+      ],
+      "labels": {
+        "fr": "Prélever des lignes d'une préparation",
+        "en": "Partial Pick line items within a sale"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "line_items": {
+            "pipeline": [
+              {
+                "rule": "array_objects",
+                "options": {
+                  "allow_empty_objects": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000,
+                  "min_length": 1
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "is_object"
+                    },
+                    {
+                      "rule": "object",
+                      "options": {
+                        "schema": {
+                          "fields": {
+                            "quantity": {
+                              "pipeline": [
+                                {
+                                  "rule": "number"
+                                }
+                              ],
+                              "required": true
+                            },
+                            "sale_line_item_id": {
+                              "pipeline": [
+                                {
+                                  "rule": "regex",
+                                  "options": {
+                                    "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                                  }
+                                }
+                              ],
+                              "required": true
+                            }
+                          },
+                          "unknown_keys": "reject"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            ],
+            "required": true
+          },
+          "version": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 0
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "fulfillments",
+          "input.id",
+          "pick"
+        ],
+        "body": {
+          "json": {
+            "line_items": "input.line_items",
+            "version": "input.version"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    }
+  ]
+}

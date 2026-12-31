@@ -1,0 +1,92 @@
+{
+  "connection": "static",
+  "auth_mode": "session",
+  "credentials": {
+    "parts": {
+      "username": "username-essai",
+      "password": "password-essai"
+    }
+  },
+  "login": {
+    "request": {
+      "method": "POST",
+      "path": "/oauth/login",
+      "headers": {
+        "content-type": "application/x-www-form-urlencoded"
+      },
+      "body_form": {
+        "grant_type": "password",
+        "rememberMe": "false",
+        "username": "username-essai",
+        "password": "password-essai"
+      }
+    },
+    "response": {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "access_token": "jeton-session-essai"
+      }
+    }
+  },
+  "input": {
+    "restaurant_id": 1,
+    "delivery_id": 1
+  },
+  "request": {
+    "method": "GET",
+    "path": "/v2/restaurants/1/stock/deliveries/1",
+    "query": {},
+    "headers": {
+      "authorization": "Bearer jeton-session-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "status": 200,
+      "code": "stock_delivery_retrieve_succeed",
+      "message": "Stock delivery retrieved successfully.",
+      "data": {
+        "deliveryId": 77,
+        "restaurantId": 200,
+        "brandId": 100,
+        "userId": 12345,
+        "deliveryDate": "2026-07-01",
+        "supplier": "Metro",
+        "reference": "BL-2026-0701",
+        "sourceFileUrl": null,
+        "parsedPayload": null,
+        "status": "CONFIRMED",
+        "itemsCount": 2,
+        "createdAt": "2026-07-01T08:00:00.000Z",
+        "confirmedAt": "2026-07-01T08:00:00.000Z"
+      }
+    }
+  },
+  "output": {
+    "status": 200,
+    "code": "stock_delivery_retrieve_succeed",
+    "message": "Stock delivery retrieved successfully.",
+    "data": {
+      "deliveryId": 77,
+      "restaurantId": 200,
+      "brandId": 100,
+      "userId": 12345,
+      "deliveryDate": "2026-07-01",
+      "supplier": "Metro",
+      "reference": "BL-2026-0701",
+      "sourceFileUrl": null,
+      "parsedPayload": null,
+      "status": "CONFIRMED",
+      "itemsCount": 2,
+      "createdAt": "2026-07-01T08:00:00.000Z",
+      "confirmedAt": "2026-07-01T08:00:00.000Z"
+    }
+  }
+}

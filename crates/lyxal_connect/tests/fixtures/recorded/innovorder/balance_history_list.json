@@ -1,0 +1,135 @@
+{
+  "connection": "static",
+  "auth_mode": "session",
+  "credentials": {
+    "parts": {
+      "username": "username-essai",
+      "password": "password-essai"
+    }
+  },
+  "login": {
+    "request": {
+      "method": "POST",
+      "path": "/oauth/login",
+      "headers": {
+        "content-type": "application/x-www-form-urlencoded"
+      },
+      "body_form": {
+        "grant_type": "password",
+        "rememberMe": "false",
+        "username": "username-essai",
+        "password": "password-essai"
+      }
+    },
+    "response": {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "access_token": "jeton-session-essai"
+      }
+    }
+  },
+  "input": {
+    "customer_id": 1
+  },
+  "request": {
+    "method": "GET",
+    "path": "/customers/1/balance_history",
+    "query": {},
+    "headers": {
+      "authorization": "Bearer jeton-session-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "status": 200,
+      "code": "balance_succeed",
+      "message": "You have access to this balance.",
+      "data": [
+        {
+          "transactionId": 483134,
+          "type": "1",
+          "currency": "EUR",
+          "amount": 50000,
+          "paymentOrigin": "1",
+          "customerId": 510,
+          "createdAt": "2023-08-30T10:02:15.000Z",
+          "source": "1",
+          "balanceBefore": -197000,
+          "balanceAfter": -147000
+        },
+        {
+          "transactionId": 410706,
+          "type": "3",
+          "currency": "EUR",
+          "amount": -300000,
+          "customerId": 510,
+          "createdAt": "2023-05-05T14:41:36.000Z",
+          "source": "2",
+          "balanceBefore": 103000,
+          "balanceAfter": -197000,
+          "omnichannelOrder": {
+            "reportOrderId": 239190,
+            "omnichannelOrderId": "286911",
+            "totalPriceDiscountedWithTaxIncluded": 300000,
+            "items": [
+              {
+                "name": "Eau Nestlé",
+                "quantity": 1000,
+                "totalPriceWithTaxIncluded": 300000
+              }
+            ]
+          }
+        }
+      ]
+    }
+  },
+  "output": {
+    "balance_history": [
+      {
+        "transactionId": 483134,
+        "type": "1",
+        "currency": "EUR",
+        "amount": 50000,
+        "paymentOrigin": "1",
+        "customerId": 510,
+        "createdAt": "2023-08-30T10:02:15.000Z",
+        "source": "1",
+        "balanceBefore": -197000,
+        "balanceAfter": -147000
+      },
+      {
+        "transactionId": 410706,
+        "type": "3",
+        "currency": "EUR",
+        "amount": -300000,
+        "customerId": 510,
+        "createdAt": "2023-05-05T14:41:36.000Z",
+        "source": "2",
+        "balanceBefore": 103000,
+        "balanceAfter": -197000,
+        "omnichannelOrder": {
+          "reportOrderId": 239190,
+          "omnichannelOrderId": "286911",
+          "totalPriceDiscountedWithTaxIncluded": 300000,
+          "items": [
+            {
+              "name": "Eau Nestlé",
+              "quantity": 1000,
+              "totalPriceWithTaxIncluded": 300000
+            }
+          ]
+        }
+      }
+    ]
+  },
+  "next": {
+    "offset": 2
+  }
+}

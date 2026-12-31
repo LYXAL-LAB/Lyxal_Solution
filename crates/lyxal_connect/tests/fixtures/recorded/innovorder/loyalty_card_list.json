@@ -1,0 +1,87 @@
+{
+  "connection": "static",
+  "auth_mode": "session",
+  "credentials": {
+    "parts": {
+      "username": "username-essai",
+      "password": "password-essai"
+    }
+  },
+  "login": {
+    "request": {
+      "method": "POST",
+      "path": "/oauth/login",
+      "headers": {
+        "content-type": "application/x-www-form-urlencoded"
+      },
+      "body_form": {
+        "grant_type": "password",
+        "rememberMe": "false",
+        "username": "username-essai",
+        "password": "password-essai"
+      }
+    },
+    "response": {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "access_token": "jeton-session-essai"
+      }
+    }
+  },
+  "input": {
+    "brand_id": 1
+  },
+  "request": {
+    "method": "GET",
+    "path": "/loyalty_cards",
+    "query": {
+      "brand_id": "1"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-session-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "status": 200,
+      "code": "loyalty_card_success",
+      "message": "You can access this loyalty card.",
+      "data": [
+        {
+          "loyaltyCardId": 1001,
+          "cardNumber": "CARD-001234",
+          "customerId": 5001,
+          "brandId": 10,
+          "batchNumber": "BATCH-2024-01",
+          "balance": 1500,
+          "status": "active",
+          "createdAt": "2024-01-15T10:00:00Z"
+        }
+      ]
+    }
+  },
+  "output": {
+    "loyalty_cards": [
+      {
+        "loyaltyCardId": 1001,
+        "cardNumber": "CARD-001234",
+        "customerId": 5001,
+        "brandId": 10,
+        "batchNumber": "BATCH-2024-01",
+        "balance": 1500,
+        "status": "active",
+        "createdAt": "2024-01-15T10:00:00Z"
+      }
+    ]
+  },
+  "next": {
+    "offset": 1
+  }
+}

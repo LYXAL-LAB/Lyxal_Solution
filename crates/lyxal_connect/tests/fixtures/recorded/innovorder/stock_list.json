@@ -1,0 +1,130 @@
+{
+  "connection": "static",
+  "auth_mode": "session",
+  "credentials": {
+    "parts": {
+      "username": "username-essai",
+      "password": "password-essai"
+    }
+  },
+  "login": {
+    "request": {
+      "method": "POST",
+      "path": "/oauth/login",
+      "headers": {
+        "content-type": "application/x-www-form-urlencoded"
+      },
+      "body_form": {
+        "grant_type": "password",
+        "rememberMe": "false",
+        "username": "username-essai",
+        "password": "password-essai"
+      }
+    },
+    "response": {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "access_token": "jeton-session-essai"
+      }
+    }
+  },
+  "input": {
+    "restaurant_id": 1
+  },
+  "request": {
+    "method": "GET",
+    "path": "/v2/restaurants/1/stock",
+    "query": {},
+    "headers": {
+      "authorization": "Bearer jeton-session-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "status": 200,
+      "code": "stock_list_succeed",
+      "message": "Stock inventory retrieved successfully.",
+      "data": {
+        "items": [
+          {
+            "productId": 501,
+            "name": "Cheeseburger",
+            "signature": "a1b2c3d4e5f6",
+            "sku": "BUR-001",
+            "categoryNames": [
+              "Burgers"
+            ],
+            "currentQuantity": 42,
+            "safetyStock": 10,
+            "webAvailability": true,
+            "kioskAvailability": true,
+            "menuId": 300
+          },
+          {
+            "productId": 502,
+            "name": "Fries",
+            "signature": "f6e5d4c3b2a1",
+            "sku": null,
+            "categoryNames": [
+              "Sides"
+            ],
+            "currentQuantity": 0,
+            "safetyStock": null,
+            "webAvailability": false,
+            "kioskAvailability": false,
+            "menuId": 300
+          }
+        ],
+        "nextCursor": 502
+      }
+    }
+  },
+  "output": {
+    "status": 200,
+    "code": "stock_list_succeed",
+    "message": "Stock inventory retrieved successfully.",
+    "data": {
+      "items": [
+        {
+          "productId": 501,
+          "name": "Cheeseburger",
+          "signature": "a1b2c3d4e5f6",
+          "sku": "BUR-001",
+          "categoryNames": [
+            "Burgers"
+          ],
+          "currentQuantity": 42,
+          "safetyStock": 10,
+          "webAvailability": true,
+          "kioskAvailability": true,
+          "menuId": 300
+        },
+        {
+          "productId": 502,
+          "name": "Fries",
+          "signature": "f6e5d4c3b2a1",
+          "sku": null,
+          "categoryNames": [
+            "Sides"
+          ],
+          "currentQuantity": 0,
+          "safetyStock": null,
+          "webAvailability": false,
+          "kioskAvailability": false,
+          "menuId": 300
+        }
+      ],
+      "nextCursor": 502
+    }
+  },
+  "next": {
+    "cursor": "502"
+  }
+}

@@ -1,0 +1,76 @@
+{
+  "connection": "static",
+  "auth_mode": "session",
+  "credentials": {
+    "parts": {
+      "username": "username-essai",
+      "password": "password-essai"
+    }
+  },
+  "login": {
+    "request": {
+      "method": "POST",
+      "path": "/oauth/login",
+      "headers": {
+        "content-type": "application/x-www-form-urlencoded"
+      },
+      "body_form": {
+        "grant_type": "password",
+        "rememberMe": "false",
+        "username": "username-essai",
+        "password": "password-essai"
+      }
+    },
+    "response": {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "access_token": "jeton-session-essai"
+      }
+    }
+  },
+  "input": {
+    "brand_id": 1
+  },
+  "request": {
+    "method": "GET",
+    "path": "/brands/1/grants",
+    "query": {},
+    "headers": {
+      "authorization": "Bearer jeton-session-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "status": 200,
+      "code": "grants_found",
+      "message": "The grants have been found.",
+      "data": [
+        {
+          "grantId": 301,
+          "name": "Employee Lunch Grant",
+          "code": "EMP_LUNCH",
+          "amount": 700,
+          "brandId": 100
+        }
+      ]
+    }
+  },
+  "output": {
+    "grants": [
+      {
+        "grantId": 301,
+        "name": "Employee Lunch Grant",
+        "code": "EMP_LUNCH",
+        "amount": 700,
+        "brandId": 100
+      }
+    ]
+  }
+}

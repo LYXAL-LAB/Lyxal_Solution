@@ -1,0 +1,1047 @@
+{
+  "operations": [
+    {
+      "id": "gift_card_list",
+      "effect": "read",
+      "scopes": [
+        "gift_cards:read"
+      ],
+      "labels": {
+        "fr": "Lister les cartes cadeaux",
+        "en": "List gift cards"
+      },
+      "input": {
+        "fields": {
+          "before": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "page_size": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "max_value": 1000
+                }
+              }
+            ]
+          },
+          "card_number": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "status": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "ACTIVE",
+                    "INACTIVE",
+                    "REDEEMED",
+                    "VOIDED",
+                    "EXPIRED"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "gift_cards"
+        ],
+        "query": {
+          "before": "input.before",
+          "page_size": "input.page_size",
+          "card_number": "input.card_number",
+          "status": "input.status"
+        }
+      },
+      "output": {
+        "pointer": "/data",
+        "key": "gift_cards"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "gift_card_create",
+      "effect": "write",
+      "scopes": [
+        "gift_cards:write:issue"
+      ],
+      "labels": {
+        "fr": "Créer une carte cadeau",
+        "en": "Create gift card"
+      },
+      "input": {
+        "fields": {
+          "amount": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ],
+            "required": true
+          },
+          "expires_at": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "number": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 64
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[-0-9a-zA-Z]{1,64}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "sale_id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ]
+          },
+          "time_zone": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "user_id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "gift_cards"
+        ],
+        "body": {
+          "json": {
+            "amount": "input.amount",
+            "expires_at": "input.expires_at",
+            "number": "input.number",
+            "sale_id": "input.sale_id",
+            "time_zone": "input.time_zone",
+            "user_id": "input.user_id"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "gift_card_by_id_get",
+      "effect": "read",
+      "scopes": [
+        "gift_cards:read"
+      ],
+      "labels": {
+        "fr": "Lire une carte cadeau par son identifiant",
+        "en": "Find gift card by id"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "gift_cards",
+          "by_id",
+          "input.id"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "gift_card_void",
+      "effect": "write",
+      "scopes": [
+        "gift_cards:write:issue"
+      ],
+      "labels": {
+        "fr": "Annuler une carte cadeau",
+        "en": "Void gift card by id"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "gift_cards",
+          "by_id",
+          "input.id"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "gift_card_by_number_get",
+      "effect": "read",
+      "scopes": [
+        "gift_cards:read"
+      ],
+      "labels": {
+        "fr": "Lire une carte cadeau par son numéro",
+        "en": "Find gift card by number"
+      },
+      "input": {
+        "fields": {
+          "card_number": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "gift_cards",
+          "by_number",
+          "input.card_number"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "gift_card_by_number_void",
+      "effect": "write",
+      "scopes": [
+        "gift_cards:write:issue"
+      ],
+      "labels": {
+        "fr": "Annuler une carte cadeau par son numéro",
+        "en": "Void gift card by number"
+      },
+      "input": {
+        "fields": {
+          "card_number": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "gift_cards",
+          "by_number",
+          "input.card_number"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "gift_card_transaction_get",
+      "effect": "read",
+      "scopes": [
+        "gift_cards:read"
+      ],
+      "labels": {
+        "fr": "Lire la carte cadeau d'une opération",
+        "en": "Find gift card by transaction id"
+      },
+      "input": {
+        "fields": {
+          "transaction_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "system_id": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "x-series",
+                    "e-series"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "gift_cards",
+          "transactions",
+          "input.transaction_id"
+        ],
+        "query": {
+          "system_id": "input.system_id"
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "gift_card_transaction_reverse",
+      "effect": "write",
+      "scopes": [
+        "gift_cards:write:redeem"
+      ],
+      "labels": {
+        "fr": "Annuler une opération de carte cadeau",
+        "en": "Reverse gift card transaction"
+      },
+      "input": {
+        "fields": {
+          "transaction_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "gift_cards",
+          "transactions",
+          "input.transaction_id"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "gift_card_transaction_create",
+      "effect": "write",
+      "scopes": [
+        "gift_cards:write:redeem"
+      ],
+      "labels": {
+        "fr": "Utiliser ou recharger une carte cadeau",
+        "en": "Create a gift card transaction"
+      },
+      "input": {
+        "fields": {
+          "card_number": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "amount": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ],
+            "required": true
+          },
+          "client_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "expires_at": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "time_zone": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "type": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "REDEEMING",
+                    "RELOADING"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          },
+          "user_id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "gift_cards",
+          "input.card_number",
+          "transactions"
+        ],
+        "body": {
+          "json": {
+            "amount": "input.amount",
+            "client_id": "input.client_id",
+            "expires_at": "input.expires_at",
+            "time_zone": "input.time_zone",
+            "type": "input.type",
+            "user_id": "input.user_id"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "store_credit_list",
+      "effect": "read",
+      "scopes": [
+        "store_credits:read"
+      ],
+      "labels": {
+        "fr": "Lister les avoirs",
+        "en": "Get store credit usage for the store"
+      },
+      "input": {
+        "fields": {
+          "page_size": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1
+                }
+              }
+            ]
+          },
+          "offset": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 0
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "store_credits"
+        ],
+        "query": {
+          "page_size": "input.page_size",
+          "offset": "input.offset"
+        }
+      },
+      "pagination": {
+        "style": "offset_limit",
+        "param": "offset"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/data",
+        "key": "store_credits"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "store_credit_balance_search",
+      "effect": "read",
+      "scopes": [
+        "store_credits:read"
+      ],
+      "labels": {
+        "fr": "Rechercher des soldes d'avoir",
+        "en": "Bulk Store Credit customers balances"
+      },
+      "input": {
+        "fields": {
+          "body": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000,
+                  "min_length": 1
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "regex",
+                      "options": {
+                        "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                      }
+                    }
+                  ]
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "store_credits",
+          "balances-bulk"
+        ],
+        "body": {
+          "json": "input.body"
+        }
+      },
+      "output": {
+        "pointer": "/data",
+        "key": "balances_bulk"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "store_credit_bulk_create",
+      "effect": "write",
+      "scopes": [
+        "store_credits:read"
+      ],
+      "labels": {
+        "fr": "Créer des avoirs en lot",
+        "en": "Bulk Store Credit customers"
+      },
+      "input": {
+        "fields": {
+          "body": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000,
+                  "min_length": 1
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "regex",
+                      "options": {
+                        "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                      }
+                    }
+                  ]
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "store_credits",
+          "bulk"
+        ],
+        "body": {
+          "json": "input.body"
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "store_credit_report_get",
+      "effect": "read",
+      "scopes": [
+        "store_credits:read"
+      ],
+      "labels": {
+        "fr": "Lire le rapport des avoirs",
+        "en": "Store credit report"
+      },
+      "input": {
+        "fields": {},
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "store_credits",
+          "report"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "store_credit_get",
+      "effect": "read",
+      "scopes": [
+        "store_credits:read"
+      ],
+      "labels": {
+        "fr": "Lire l'avoir d'un client et ses mouvements",
+        "en": "Store Credit operations and a balance of a customer"
+      },
+      "input": {
+        "fields": {
+          "customer_id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 1000
+                }
+              }
+            ]
+          },
+          "offset": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 0
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "store_credits",
+          "input.customer_id"
+        ],
+        "query": {
+          "limit": "input.limit",
+          "offset": "input.offset"
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "store_credit_balance_get",
+      "effect": "read",
+      "scopes": [
+        "store_credits:read"
+      ],
+      "labels": {
+        "fr": "Lire le solde d'avoir d'un client",
+        "en": "Store Credit balance of a customer"
+      },
+      "input": {
+        "fields": {
+          "customer_id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "store_credits",
+          "input.customer_id",
+          "balance"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "store_credit_hold_create",
+      "effect": "write",
+      "scopes": [
+        "store_credits:write:redeem"
+      ],
+      "labels": {
+        "fr": "Réserver un montant d'avoir",
+        "en": "Create a store credit HOLD transaction"
+      },
+      "input": {
+        "fields": {
+          "customer_id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "amount": {
+            "pipeline": [
+              {
+                "rule": "allowed_types",
+                "options": {
+                  "allowed_types": [
+                    "decimal",
+                    "float",
+                    "int",
+                    "string"
+                  ]
+                }
+              }
+            ],
+            "required": true
+          },
+          "client_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 36
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "store_credits",
+          "input.customer_id",
+          "hold"
+        ],
+        "body": {
+          "json": {
+            "amount": "input.amount",
+            "client_id": "input.client_id"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "store_credit_hold_reverse",
+      "effect": "write",
+      "scopes": [
+        "store_credits:write:redeem"
+      ],
+      "labels": {
+        "fr": "Annuler une réservation d'avoir",
+        "en": "Reverse a store credit HOLD transaction"
+      },
+      "input": {
+        "fields": {
+          "customer_id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "reference_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "store_credits",
+          "input.customer_id",
+          "hold",
+          "reverse"
+        ],
+        "body": {
+          "json": {
+            "reference_id": "input.reference_id"
+          }
+        }
+      },
+      "output": {
+        "format": "any"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "store_credit_transaction_create",
+      "effect": "write",
+      "scopes": [
+        "store_credits:write:issue"
+      ],
+      "labels": {
+        "fr": "Émettre ou utiliser un avoir",
+        "en": "Create a store credit transaction"
+      },
+      "input": {
+        "fields": {
+          "customer_id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "body": {
+            "pipeline": [
+              {
+                "rule": "max_serialized_length",
+                "options": {
+                  "max_length": 65536
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "store_credits",
+          "input.customer_id",
+          "transactions"
+        ],
+        "body": {
+          "json": "input.body"
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    }
+  ]
+}

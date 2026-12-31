@@ -1,0 +1,127 @@
+{
+  "connection": "static",
+  "auth_mode": "session",
+  "credentials": {
+    "parts": {
+      "username": "username-essai",
+      "password": "password-essai"
+    }
+  },
+  "login": {
+    "request": {
+      "method": "POST",
+      "path": "/oauth/login",
+      "headers": {
+        "content-type": "application/x-www-form-urlencoded"
+      },
+      "body_form": {
+        "grant_type": "password",
+        "rememberMe": "false",
+        "username": "username-essai",
+        "password": "password-essai"
+      }
+    },
+    "response": {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "access_token": "jeton-session-essai"
+      }
+    }
+  },
+  "input": {
+    "customer_id": 1
+  },
+  "request": {
+    "method": "GET",
+    "path": "/customers/1",
+    "query": {},
+    "headers": {
+      "authorization": "Bearer jeton-session-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "status": 200,
+      "code": "customer_succeed",
+      "message": "Vous pouvez accéder à ce client",
+      "data": {
+        "customerId": 2792749,
+        "firstName": "LONS",
+        "lastName": "CARTE INVITE",
+        "phone": null,
+        "email": "395@sodexo.com",
+        "badgeNumber": "395",
+        "brandId": 2158,
+        "ewalletOverdraftAmount": 1000000,
+        "created_at": "2023-06-09T16:40:42.000Z",
+        "student": {
+          "studentId": 1749852,
+          "studentNumber": "395",
+          "class": "BEL",
+          "section": "110900",
+          "subSection": null,
+          "pricingRuleCode": "INVITE",
+          "customerId": 2792749,
+          "accountPaymentType": "POSTPAYMENT",
+          "accountType": "POSTPAYMENT",
+          "guestGroupId": 3207,
+          "pricingRuleId": 5771
+        },
+        "badges": [
+          {
+            "badgeId": 3887136,
+            "value": "395",
+            "type": "classic",
+            "isDefault": true
+          }
+        ],
+        "ewalletAutoReload": false
+      }
+    }
+  },
+  "output": {
+    "status": 200,
+    "code": "customer_succeed",
+    "message": "Vous pouvez accéder à ce client",
+    "data": {
+      "customerId": 2792749,
+      "firstName": "LONS",
+      "lastName": "CARTE INVITE",
+      "phone": null,
+      "email": "395@sodexo.com",
+      "badgeNumber": "395",
+      "brandId": 2158,
+      "ewalletOverdraftAmount": 1000000,
+      "created_at": "2023-06-09T16:40:42.000Z",
+      "student": {
+        "studentId": 1749852,
+        "studentNumber": "395",
+        "class": "BEL",
+        "section": "110900",
+        "subSection": null,
+        "pricingRuleCode": "INVITE",
+        "customerId": 2792749,
+        "accountPaymentType": "POSTPAYMENT",
+        "accountType": "POSTPAYMENT",
+        "guestGroupId": 3207,
+        "pricingRuleId": 5771
+      },
+      "badges": [
+        {
+          "badgeId": 3887136,
+          "value": "395",
+          "type": "classic",
+          "isDefault": true
+        }
+      ],
+      "ewalletAutoReload": false
+    }
+  }
+}

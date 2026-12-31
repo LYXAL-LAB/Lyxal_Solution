@@ -1,0 +1,101 @@
+{
+  "connection": "static",
+  "auth_mode": "session",
+  "credentials": {
+    "parts": {
+      "username": "username-essai",
+      "password": "password-essai"
+    }
+  },
+  "login": {
+    "request": {
+      "method": "POST",
+      "path": "/oauth/login",
+      "headers": {
+        "content-type": "application/x-www-form-urlencoded"
+      },
+      "body_form": {
+        "grant_type": "password",
+        "rememberMe": "false",
+        "username": "username-essai",
+        "password": "password-essai"
+      }
+    },
+    "response": {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "access_token": "jeton-session-essai"
+      }
+    }
+  },
+  "input": {
+    "brand_id": 1
+  },
+  "request": {
+    "method": "GET",
+    "path": "/brands/1/legal",
+    "query": {},
+    "headers": {
+      "authorization": "Bearer jeton-session-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "status": 200,
+      "code": "brand_legal_succeed",
+      "data": {
+        "legalId": 42,
+        "socialReason": "Innovorder Burgers SAS",
+        "organizationType": "SAS",
+        "capital": "50000",
+        "commerceRegistryCity": "Paris",
+        "siren": "123456789",
+        "taxNumber": "FR12345678901",
+        "industryClassificationCode": "5610A",
+        "publicationDirectorName": "Jean Dupont",
+        "publicationDirectorFunction": "CEO",
+        "webmasterName": "Tech Team",
+        "webmasterEmail": "tech@innovorder.com",
+        "address": {
+          "addressId": 731240,
+          "locality": "Paris",
+          "postalCode": "75001",
+          "lat": 48.868,
+          "lng": 2.329
+        }
+      }
+    }
+  },
+  "output": {
+    "status": 200,
+    "code": "brand_legal_succeed",
+    "data": {
+      "legalId": 42,
+      "socialReason": "Innovorder Burgers SAS",
+      "organizationType": "SAS",
+      "capital": "50000",
+      "commerceRegistryCity": "Paris",
+      "siren": "123456789",
+      "taxNumber": "FR12345678901",
+      "industryClassificationCode": "5610A",
+      "publicationDirectorName": "Jean Dupont",
+      "publicationDirectorFunction": "CEO",
+      "webmasterName": "Tech Team",
+      "webmasterEmail": "tech@innovorder.com",
+      "address": {
+        "addressId": 731240,
+        "locality": "Paris",
+        "postalCode": "75001",
+        "lat": 48.868,
+        "lng": 2.329
+      }
+    }
+  }
+}

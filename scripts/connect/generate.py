@@ -80,7 +80,7 @@ import re
 import sys
 import tomllib
 from pathlib import Path
-from urllib.parse import quote, urlparse
+from urllib.parse import quote, quote_plus, urlparse
 
 METHODS = ("get", "post", "put", "patch", "delete")
 OTHER_METHODS = ("head", "options", "trace")
@@ -6031,7 +6031,7 @@ class Generator:
             if pagination.get("has_more"):
                 pointer_set(body, pagination["has_more"], True)
             style = pagination["style"]
-            if style in ("cursor_param", "page_token", "body_cursor", "continue_operation", "graphql_cursor") and pointer_get(body, pagination["next"]) in (None, ""):
+            if style in ("cursor_param", "page_token", "body_cursor", "continue_operation", "graphql_cursor") and "next" in pagination and pointer_get(body, pagination["next"]) in (None, ""):
                 pointer_set(body, pagination["next"], "c2")
             if style == "next_url":
                 # Adresse de la page suivante : ajoutée quand elle manque, et à la place du mot
@@ -6092,8 +6092,9 @@ class Generator:
             secret = TEST_SECRET["session" if auth["kind"] == "session" else "bearer"]
             headers["authorization"] = (auth.get("token_template") or "Bearer {token}").replace("{token}", secret)
         elif auth["apply"] == "api_key_header":
-            # Moyen session appliqué dans un en-tête propre (token de Beds24) : jeton de session
-            headers[auth["header"]] = TEST_SECRET["session" if auth["kind"] == "session" else "api_key"]
+            # Jeton posé dans un en-tête propre : moyen session (Beds24), OAuth 2.0 (HubRise)
+            secret = "session" if auth["kind"] == "session" else "bearer" if auth["kind"].startswith("oauth2_") else "api_key"
+            headers[auth["header"]] = TEST_SECRET[secret]
         elif auth["apply"] == "basic":
             headers["authorization"] = "Basic " + base64.b64encode(":".join(TEST_BASIC).encode()).decode()
         if auth["apply"] != "none":
@@ -6240,7 +6241,7 @@ class Generator:
             unknown = sorted({str(p.get("source")) for p in params if "value" not in p} - {"client_id"})
             if unknown:
                 raise GenerateError(f"[auth] token_params : source inconnue {', '.join(unknown)} (client_id ou texte fixe value attendu)")
-            request["body_contains"] = ["grant_type=client_credentials"] + [f"{p['name']}={p.get('value', TEST_CLIENT_ID)}" for p in params]
+            request["body_contains"] = ["grant_type=client_credentials"] + [f"{p['name']}={quote_plus(str(p.get('value', TEST_CLIENT_ID)), safe='*')}" for p in params]
         token = {
             "token": {
                 "request": request,
@@ -6397,6 +6398,8 @@ class Generator:
                 body, headers = MEDIA_EXAMPLE_TEXT, {"content-type": "text/plain; charset=utf-8"}
             for header in ((model["output"] or {}).get("headers") or {}).values():
                 headers.setdefault(header, f"{self.case_base()}/operations/essai")
+            if (model["pagination"] or {}).get("next_header"):
+                headers[model["pagination"]["next_header"]] = "c2"
             if (model["pagination"] or {}).get("style") == "link_header":
                 headers["link"] = f"<{self.case_base()}/page-2>; rel=\"next\""
             case: dict = {"connection": connection}
@@ -6879,7 +6882,8 @@ def expected_next(pagination: dict | None, body, headers: dict, data, values: di
     if pagination.get("has_more") and pointer_get(body, pagination["has_more"]) is not True:
         return None
     if style in ("cursor_param", "page_token", "body_cursor", "continue_operation", "graphql_cursor"):
-        cursor = pointer_get(body, pagination["next"])
+        # Curseur dans un en-tête de la réponse (next_header)
+        cursor = headers.get(pagination["next_header"]) if "next_header" in pagination else pointer_get(body, pagination["next"])
         if cursor is None or isinstance(cursor, (dict, list)):
             return None
         cursor = as_text(cursor)

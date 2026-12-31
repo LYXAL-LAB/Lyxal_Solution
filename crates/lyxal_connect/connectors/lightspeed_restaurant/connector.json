@@ -1,0 +1,125 @@
+{
+  "id": "lightspeed_restaurant",
+  "version": "0.1.0",
+  "labels": {
+    "name": "connect.lightspeed_restaurant.name",
+    "description": "connect.lightspeed_restaurant.description"
+  },
+  "categories": [
+    "point_of_sale"
+  ],
+  "stability": "beta",
+  "documentation": "https://api-docs.lsk.lightspeed.app/",
+  "hosts": {
+    "exact": [
+      "api.lsk.lightspeed.app",
+      "api.trial.lsk.lightspeed.app",
+      "auth.lsk-demo.app",
+      "auth.lsk-prod.app"
+    ],
+    "suffixes": []
+  },
+  "base_url": "https://{environment.api}",
+  "address_labels": {
+    "environment": {
+      "source": "config",
+      "default": "production",
+      "hosts": {
+        "production": {
+          "api": "api.lsk.lightspeed.app",
+          "auth": "auth.lsk-prod.app"
+        },
+        "trial": {
+          "api": "api.trial.lsk.lightspeed.app",
+          "auth": "auth.lsk-demo.app"
+        }
+      }
+    }
+  },
+  "auth": [
+    {
+      "kind": "oauth2_code",
+      "apply": "bearer",
+      "authorize_url": "https://{environment.auth}/realms/k-series/protocol/openid-connect/auth",
+      "token_url": "https://{environment.auth}/realms/k-series/protocol/openid-connect/token",
+      "client_auth": "client_secret_basic",
+      "pkce": "none",
+      "scope_separator": " ",
+      "default_scopes": [
+        "offline_access",
+        "financial-api"
+      ]
+    }
+  ],
+  "test": {
+    "operation": "account_whoami"
+  },
+  "whoami": {
+    "operation": "account_whoami"
+  },
+  "services": [
+    {
+      "id": "orders",
+      "labels": {
+        "fr": "Commandes et additions",
+        "en": "Orders and checks"
+      }
+    },
+    {
+      "id": "sales",
+      "labels": {
+        "fr": "Ventes et finances",
+        "en": "Sales and financials"
+      }
+    },
+    {
+      "id": "items",
+      "labels": {
+        "fr": "Articles et cartes",
+        "en": "Items and menus"
+      }
+    },
+    {
+      "id": "staff",
+      "labels": {
+        "fr": "Équipe",
+        "en": "Staff"
+      }
+    },
+    {
+      "id": "id_cards",
+      "labels": {
+        "fr": "Cartes d'identification",
+        "en": "ID cards"
+      }
+    }
+  ],
+  "triggers": [
+    {
+      "id": "sales_polled",
+      "kind": "polling",
+      "operation": "sale_changes",
+      "dedup": "key",
+      "interval_seconds": 300,
+      "config": {
+        "fields": {
+          "business_location_id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9]{1,19}$"
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "labels": {
+        "name": "connect.lightspeed_restaurant.sales_polled"
+      }
+    }
+  ]
+}

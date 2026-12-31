@@ -1,0 +1,97 @@
+{
+  "connection": "static",
+  "auth_mode": "session",
+  "credentials": {
+    "parts": {
+      "username": "username-essai",
+      "password": "password-essai"
+    }
+  },
+  "login": {
+    "request": {
+      "method": "POST",
+      "path": "/oauth/login",
+      "headers": {
+        "content-type": "application/x-www-form-urlencoded"
+      },
+      "body_form": {
+        "grant_type": "password",
+        "rememberMe": "false",
+        "username": "username-essai",
+        "password": "password-essai"
+      }
+    },
+    "response": {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "access_token": "jeton-session-essai"
+      }
+    }
+  },
+  "input": {
+    "name": "Summer Menu",
+    "restaurant_id": 6801,
+    "channels": [
+      1,
+      2
+    ],
+    "pos_devices": [
+      8063
+    ],
+    "is_sync_from_pos_enabled": false
+  },
+  "request": {
+    "method": "POST",
+    "path": "/v2/menus",
+    "query": {},
+    "body_json": {
+      "name": "Summer Menu",
+      "restaurantId": 6801,
+      "channels": [
+        1,
+        2
+      ],
+      "posDevices": [
+        8063
+      ],
+      "isSyncFromPosEnabled": false
+    },
+    "headers": {
+      "authorization": "Bearer jeton-session-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 201,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "status": 201,
+      "code": "menu_v2_creation_succeed",
+      "message": "Menu has been successfully created.",
+      "data": {
+        "menuId": 107001,
+        "name": "Summer Menu",
+        "is_enabled": true,
+        "created_at": "2025-11-28T10:00:00.000Z",
+        "deactivatedUpsellingPagesCount": 0
+      }
+    }
+  },
+  "output": {
+    "status": 201,
+    "code": "menu_v2_creation_succeed",
+    "message": "Menu has been successfully created.",
+    "data": {
+      "menuId": 107001,
+      "name": "Summer Menu",
+      "is_enabled": true,
+      "created_at": "2025-11-28T10:00:00.000Z",
+      "deactivatedUpsellingPagesCount": 0
+    }
+  }
+}

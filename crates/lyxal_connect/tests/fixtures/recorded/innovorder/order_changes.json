@@ -1,0 +1,107 @@
+{
+  "connection": "static",
+  "auth_mode": "session",
+  "credentials": {
+    "parts": {
+      "username": "username-essai",
+      "password": "password-essai"
+    }
+  },
+  "login": {
+    "request": {
+      "method": "POST",
+      "path": "/oauth/login",
+      "headers": {
+        "content-type": "application/x-www-form-urlencoded"
+      },
+      "body_form": {
+        "grant_type": "password",
+        "rememberMe": "false",
+        "username": "username-essai",
+        "password": "password-essai"
+      }
+    },
+    "response": {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "access_token": "jeton-session-essai"
+      }
+    }
+  },
+  "input": {
+    "restaurant_id": "200",
+    "cursor": "2026-01-02T00:00:00.000Z"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/v1/orders",
+    "query": {
+      "restaurantId": "200",
+      "ticketStartDate": "2026-01-01T23:00:00.000Z",
+      "order": "lastUpdateDate",
+      "limit": "100",
+      "offset": "0"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-session-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "status": 200,
+      "code": "omnichannel_orders_succeed",
+      "data": {
+        "count": 1,
+        "omnichannelOrders": [
+          {
+            "omnichannelOrderId": "12345678",
+            "orderUuid": "a1b2c3d4-e5f6-4890-abcd-ef1234567890",
+            "brandId": 100,
+            "restaurantId": 200,
+            "status": "PAID",
+            "channelId": "2",
+            "consumptionModeId": 1,
+            "ticketNumber": "A042",
+            "currency": "EUR",
+            "startDate": "2026-01-02T10:30:00.000Z",
+            "lastUpdateDate": "2026-01-02T10:32:00.000Z",
+            "totalPriceWithTaxIncluded": 1850,
+            "customer": {
+              "firstName": "Camille",
+              "lastName": "Exemple"
+            }
+          }
+        ]
+      }
+    }
+  },
+  "output": {
+    "items": [
+      {
+        "key": "12345678|2026-01-02T10:32:00.000Z",
+        "type": "order.changed",
+        "data": {
+          "order_id": "12345678",
+          "order_uuid": "a1b2c3d4-e5f6-4890-abcd-ef1234567890",
+          "restaurant_id": 200,
+          "status": "PAID",
+          "ticket_number": "A042",
+          "channel_id": "2",
+          "consumption_mode_id": 1,
+          "currency": "EUR",
+          "total": 1850,
+          "started_at": "2026-01-02T10:30:00.000Z",
+          "changed_at": "2026-01-02T10:32:00.000Z"
+        }
+      }
+    ],
+    "cursor": "2026-01-02T10:32:00.000Z"
+  }
+}

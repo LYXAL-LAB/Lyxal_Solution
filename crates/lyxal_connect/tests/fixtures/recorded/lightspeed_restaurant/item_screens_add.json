@@ -1,0 +1,85 @@
+{
+  "connection": "oauth",
+  "scopes": [
+    "items"
+  ],
+  "input": {
+    "business_location_id": 1,
+    "item_id": 1,
+    "screen_placements": [
+      {
+        "screenId": 101
+      }
+    ]
+  },
+  "request": {
+    "method": "POST",
+    "path": "/items/integration/v2/business-locations/1/items/1/screens",
+    "query": {},
+    "body_json": {
+      "screenPlacements": [
+        {
+          "screenId": 101
+        }
+      ]
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "added": [
+        101,
+        102
+      ],
+      "unchanged": [
+        103
+      ],
+      "failed": [
+        {
+          "screenId": 101,
+          "error": {
+            "status": "BAD_REQUEST",
+            "timestamp": "2026-01-15T10:00:00Z",
+            "message": "exemple",
+            "errorCode": "ikentoo.error.name.in-use",
+            "details": "My Item",
+            "arguments": [],
+            "parameters": {},
+            "apiSubExceptions": []
+          }
+        }
+      ]
+    }
+  },
+  "output": {
+    "added": [
+      101,
+      102
+    ],
+    "unchanged": [
+      103
+    ],
+    "failed": [
+      {
+        "screenId": 101,
+        "error": {
+          "status": "BAD_REQUEST",
+          "timestamp": "2026-01-15T10:00:00Z",
+          "message": "exemple",
+          "errorCode": "ikentoo.error.name.in-use",
+          "details": "My Item",
+          "arguments": [],
+          "parameters": {},
+          "apiSubExceptions": []
+        }
+      }
+    ]
+  }
+}

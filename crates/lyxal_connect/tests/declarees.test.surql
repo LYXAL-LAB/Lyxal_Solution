@@ -349,6 +349,34 @@ RETURN fn::connect_declared_request({ http: { method: "POST", path: ["spreadshee
         AND $path("9339811") == ["past_meetings", "9339811"];
 };
 
+-- test: page suivante dans un en-tête (next_header) : curseur rendu ; absent ou vide : fin ; mal formé, trop long ou égal à celui de la page lue : erreur
+-- en tant que: runner
+{
+    LET $read = |$headers: object, $page: any| fn::connect_declared_response({ pagination: { style: "cursor_param", param: "cursor", next_header: "x-cursor-next" } }, { response: { status: 200, headers: $headers, body: [1] }, input: {}, page: $page, language: "fr" });
+    RETURN ($read({ "x-cursor-next": "cjkl44" }, NONE)).data == { output: [1], next: { cursor: "cjkl44" } }
+        AND ($read({ "x-cursor-next": "cjkl45" }, { cursor: "cjkl44" })).data.next == { cursor: "cjkl45" }
+        AND ($read({}, { cursor: "cjkl44" })).data == { output: [1] }
+        AND ($read({ "x-cursor-next": "" }, NONE)).data == { output: [1] }
+        AND ($read({ "x-cursor-next": "cjkl44" }, { cursor: "cjkl44" })).error.code = "CONNECT_RESPONSE_INVALID"
+        AND ($read({ "x-cursor-next": "a\tb" }, NONE)).error.code = "CONNECT_RESPONSE_INVALID"
+        AND ($read({ "x-cursor-next": string::repeat("a", 2049) }, NONE)).error.code = "CONNECT_RESPONSE_INVALID";
+};
+
+-- test: curseur du corps égal à celui de la page lue : erreur si la page porte des éléments, fin de la liste si elle est vide ou si le service l'annonce ; nombre comparé à son texte
+-- en tant que: runner
+{
+    LET $read = |$more: object, $body: object, $page: any| fn::connect_declared_response({ output: { pointer: "/data" }, pagination: object::extend({ style: "cursor_param", param: "after", next: "/next" }, $more) }, { response: { status: 200, headers: {}, body: $body }, input: {}, page: $page, language: "fr" });
+    RETURN ($read({}, { data: [1], next: "b" }, { after: "a" })).data == { output: [1], next: { after: "b" } }
+        AND ($read({}, { data: [1], next: "a" }, NONE)).data.next == { after: "a" }
+        AND ($read({}, { data: [1], next: "a" }, { after: "a" })).error.code = "CONNECT_RESPONSE_INVALID"
+        AND ($read({ style: "page_token" }, { data: [1], next: "a" }, { after: "a" })).error.code = "CONNECT_RESPONSE_INVALID"
+        AND ($read({}, { data: [1], next: 20 }, { after: "20" })).error.code = "CONNECT_RESPONSE_INVALID"
+        AND ($read({}, { data: [], next: "a" }, { after: "a" })).data == { output: [] }
+        AND ($read({ items: "/rows" }, { data: 1, rows: [], next: "a" }, { after: "a" })).data == { output: 1 }
+        AND ($read({ has_more: "/more" }, { data: [1], more: false, next: "a" }, { after: "a" })).data == { output: [1] }
+        AND ($read({ has_more: "/more" }, { data: [1], more: true, next: "a" }, { after: "a" })).error.code = "CONNECT_RESPONSE_INVALID";
+};
+
 -- test: pages suivantes : fin par page vide malgré un jeton (stop_on_empty), adresse relative, adresse de la page lue jamais rendue
 -- en tant que: runner
 {

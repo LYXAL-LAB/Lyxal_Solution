@@ -152,7 +152,7 @@ pub struct TokenParamEntry {
     pub name: String,
     /// Source de la valeur.
     pub source: Option<String>,
-    /// Texte fixe ([`crate::token_params::literal`]).
+    /// Texte fixe ou adresse HTTPS fixe ([`crate::token_params::literal`]).
     pub value: Option<String>,
 }
 
@@ -560,6 +560,9 @@ pub struct Pagination {
     pub field: Option<String>,
     /// Pointeur JSON de la valeur suivante (curseur, jeton, adresse).
     pub next: Option<String>,
+    /// En-tête de la réponse qui porte le curseur suivant, à la place de `next` (`cursor_param` ;
+    /// HubRise `x-cursor-next`).
+    pub next_header: Option<String>,
     /// Pointeur JSON d'un booléen « encore des éléments ».
     pub has_more: Option<String>,
     /// Pointeur JSON des éléments de la page (défaut : celui de la sortie).

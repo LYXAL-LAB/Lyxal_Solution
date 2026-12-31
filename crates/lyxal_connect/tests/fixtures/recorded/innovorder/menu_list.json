@@ -1,0 +1,94 @@
+{
+  "connection": "static",
+  "auth_mode": "session",
+  "credentials": {
+    "parts": {
+      "username": "username-essai",
+      "password": "password-essai"
+    }
+  },
+  "login": {
+    "request": {
+      "method": "POST",
+      "path": "/oauth/login",
+      "headers": {
+        "content-type": "application/x-www-form-urlencoded"
+      },
+      "body_form": {
+        "grant_type": "password",
+        "rememberMe": "false",
+        "username": "username-essai",
+        "password": "password-essai"
+      }
+    },
+    "response": {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "access_token": "jeton-session-essai"
+      }
+    }
+  },
+  "input": {},
+  "request": {
+    "method": "GET",
+    "path": "/v2/menus",
+    "query": {},
+    "headers": {
+      "authorization": "Bearer jeton-session-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "status": 200,
+      "code": "menu_succeed",
+      "message": "You can access these menus.",
+      "data": [
+        {
+          "menuId": 106477,
+          "name": "Main Menu",
+          "channels": [
+            {
+              "channelId": 2,
+              "name": "web"
+            }
+          ],
+          "posDevices": [
+            {
+              "posDeviceId": 8063,
+              "deviceName": "Main Register"
+            }
+          ],
+          "isActive": true
+        }
+      ]
+    }
+  },
+  "output": {
+    "menus": [
+      {
+        "menuId": 106477,
+        "name": "Main Menu",
+        "channels": [
+          {
+            "channelId": 2,
+            "name": "web"
+          }
+        ],
+        "posDevices": [
+          {
+            "posDeviceId": 8063,
+            "deviceName": "Main Register"
+          }
+        ],
+        "isActive": true
+      }
+    ]
+  }
+}

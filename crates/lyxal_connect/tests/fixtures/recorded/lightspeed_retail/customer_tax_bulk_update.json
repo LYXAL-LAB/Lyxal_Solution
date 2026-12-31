@@ -1,0 +1,100 @@
+{
+  "connection": "oauth",
+  "scopes": [
+    "customers:write"
+  ],
+  "config": {
+    "domain_prefix": "ma-boutique"
+  },
+  "input": {
+    "customer_tax": [
+      {
+        "customer_id": "550e8400-e29b-41d4-a716-446655440000",
+        "tax_id": "123e4567-e89b-12d3-a456-426614174000"
+      },
+      {
+        "customer_id": "550e8400-e29b-41d4-a716-446655440001",
+        "tax_id": null
+      }
+    ]
+  },
+  "request": {
+    "method": "POST",
+    "path": "/api/2026-10/customer_taxes/bulk",
+    "query": {},
+    "body_json": {
+      "customer_tax": [
+        {
+          "customer_id": "550e8400-e29b-41d4-a716-446655440000",
+          "tax_id": "123e4567-e89b-12d3-a456-426614174000"
+        },
+        {
+          "customer_id": "550e8400-e29b-41d4-a716-446655440001",
+          "tax_id": null
+        }
+      ]
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": {
+        "results": {
+          "failed": [],
+          "successful": [
+            {
+              "created_at": "2025-01-15T10:30:00+00:00",
+              "customer_id": "550e8400-e29b-41d4-a716-446655440000",
+              "index": 0,
+              "tax_id": "123e4567-e89b-12d3-a456-426614174000",
+              "updated_at": "2025-01-15T10:30:00+00:00"
+            },
+            {
+              "customer_id": "550e8400-e29b-41d4-a716-446655440001",
+              "index": 1,
+              "tax_id": null
+            }
+          ]
+        },
+        "summary": {
+          "error_count": 0,
+          "success_count": 2,
+          "total_processed": 2
+        }
+      }
+    }
+  },
+  "output": {
+    "data": {
+      "results": {
+        "failed": [],
+        "successful": [
+          {
+            "created_at": "2025-01-15T10:30:00+00:00",
+            "customer_id": "550e8400-e29b-41d4-a716-446655440000",
+            "index": 0,
+            "tax_id": "123e4567-e89b-12d3-a456-426614174000",
+            "updated_at": "2025-01-15T10:30:00+00:00"
+          },
+          {
+            "customer_id": "550e8400-e29b-41d4-a716-446655440001",
+            "index": 1,
+            "tax_id": null
+          }
+        ]
+      },
+      "summary": {
+        "error_count": 0,
+        "success_count": 2,
+        "total_processed": 2
+      }
+    }
+  }
+}

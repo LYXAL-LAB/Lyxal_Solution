@@ -1,0 +1,96 @@
+{
+  "connection": "static",
+  "auth_mode": "session",
+  "credentials": {
+    "parts": {
+      "username": "username-essai",
+      "password": "password-essai"
+    }
+  },
+  "login": {
+    "request": {
+      "method": "POST",
+      "path": "/oauth/login",
+      "headers": {
+        "content-type": "application/x-www-form-urlencoded"
+      },
+      "body_form": {
+        "grant_type": "password",
+        "rememberMe": "false",
+        "username": "username-essai",
+        "password": "password-essai"
+      }
+    },
+    "response": {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "access_token": "jeton-session-essai"
+      }
+    }
+  },
+  "input": {
+    "menu_id": 1,
+    "layout": [
+      {
+        "categoryId": 30085,
+        "position": 1,
+        "parentCategoryId": null
+      },
+      {
+        "categoryId": 30090,
+        "position": 2,
+        "parentCategoryId": null
+      },
+      {
+        "categoryId": 30091,
+        "position": 1,
+        "parentCategoryId": 30090
+      }
+    ]
+  },
+  "request": {
+    "method": "PUT",
+    "path": "/menus/1/categories/layout",
+    "query": {},
+    "body_json": {
+      "layout": [
+        {
+          "categoryId": 30085,
+          "position": 1,
+          "parentCategoryId": null
+        },
+        {
+          "categoryId": 30090,
+          "position": 2,
+          "parentCategoryId": null
+        },
+        {
+          "categoryId": 30091,
+          "position": 1,
+          "parentCategoryId": 30090
+        }
+      ]
+    },
+    "headers": {
+      "authorization": "Bearer jeton-session-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "status": 200,
+      "code": "category_layout_updated"
+    }
+  },
+  "output": {
+    "status": 200,
+    "code": "category_layout_updated"
+  }
+}
