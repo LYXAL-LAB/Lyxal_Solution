@@ -51,8 +51,11 @@ struct Seen {
 async fn everything(bench: &Bench) -> BTreeMap<String, Seen> {
     let rows: Vec<Seen> = bench
         .values(
-            "SELECT id, collection, seq, instance, (SELECT VALUE seq FROM ONLY calendar_personal WHERE object = $parent.id LIMIT 1) AS personal
-             FROM (SELECT id, collection, seq, (instances.key ?? [NONE]) AS instance FROM calendar_object WHERE component = 'VEVENT' AND privacy != 'secret' SPLIT instance)",
+            "RETURN array::flatten((SELECT id, collection, seq, instances, (SELECT VALUE seq FROM ONLY calendar_personal WHERE object = $parent.id LIMIT 1) AS personal
+                 FROM calendar_object WHERE component = 'VEVENT' AND privacy != 'secret')
+                 .map(|$row| ($row.instances ?? [{ key: NONE }]).map(|$one| {
+                     id: $row.id, collection: $row.collection, seq: $row.seq, personal: $row.personal, instance: $one.key
+                 })))",
         )
         .await;
     let keyed = rows.into_iter().map(|row| {

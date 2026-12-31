@@ -1704,12 +1704,12 @@ valeur personnelle n'en publie pas avant le 20j.
 impl EventView<'_> {
     /// Occurrences d'une fenêtre, triées ; `complete` faux si le budget ou la borne les a coupées.
     pub fn occurrences(&self, window: &Window, zones: &ZoneResolver, budget: &mut Budget) -> EventOccurrences;
-    /// Occurrence entière à sa date d'origine : `start` et `recurrenceId` posés, sans règle ni exceptions.
-    pub fn occurrence(&self, object: usize, key: &RecurrenceKey, zones: &ZoneResolver, budget: &mut Budget)
-        -> Result<Option<Object>, ConvertError>;
-    /// Série dont cette occurrence dit `wanted`, ou n'est plus (`None`) : à remettre à `edits`.
-    pub fn with_occurrence(&self, object: usize, key: &RecurrenceKey, wanted: Option<&Object>, budget: &mut Budget)
-        -> Result<Object, ConvertError>;
+    /// Occurrences entières à leurs dates d'origine : `start` et `recurrenceId` posés, sans règle ni exceptions.
+    pub fn occurrences_at(&self, object: usize, keys: &[RecurrenceKey], zones: &ZoneResolver, budget: &mut Budget)
+        -> Result<Vec<Option<Object>>, ConvertError>;
+    /// Série dont ces occurrences disent ce qui est voulu, ou ne sont plus (`None`) : à remettre à `edits`.
+    pub fn with_occurrences(&self, object: usize, changes: &[(RecurrenceKey, Option<&Object>)], zones: &ZoneResolver,
+        budget: &mut Budget) -> Result<Object, ConvertError>;
 }
 ```
 

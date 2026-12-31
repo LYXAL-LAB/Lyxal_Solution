@@ -52,7 +52,7 @@ async fn rows(bench: &Bench, name: &str) -> Vec<EventRow> {
 #[tokio::test]
 async fn a_secret_stays_secret_written_copied_moved_or_imported() {
     let bench = bench().await;
-    let jean = bench.person("jean").await;
+    let jean = bench.colleague("jean").await;
     jean.send("PROPFIND", "", &[("depth", "1")], "").await;
     jean.send("MKCALENDAR", "pro/", &[], "").await;
     let text = secret(&event("a", "Visite"));
@@ -103,10 +103,13 @@ async fn a_secret_meeting_stays_secret_for_its_guests() {
 
 #[tokio::test(flavor = "multi_thread")]
 async fn a_secret_invitation_by_mail_stays_secret() {
-    let (bench, ..) = correspondents().await;
+    let (bench, _, bruno) = correspondents().await;
     let client = "client@ailleurs.test";
-    let text = secret(&meeting(&["bruno@lyxal.test"]))
-        .replace("anne@lyxal.test", client)
+    let first = meeting(&["bruno@lyxal.test"]).replace("anne@lyxal.test", client);
+    assert_eq!(bruno.put(MEETING, &first).await.status, 201);
+    assert_eq!(classes(&bench).await, ["public"]);
+    let text = secret(&first)
+        .replace("SUMMARY", "SEQUENCE:1\r\nSUMMARY")
         .replace("BEGIN:VEVENT", "METHOD:REQUEST\r\nBEGIN:VEVENT");
     let id = RecordId::new("calendar_message", "courrier");
     let tenant = RecordId::new("auth_organization", "alpha");
